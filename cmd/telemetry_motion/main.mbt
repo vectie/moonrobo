@@ -77,7 +77,7 @@ fn run(args : Array[String]) -> Unit raise {
     println(output.trim_end())
   } else {
     println(
-      ({ "input_file": args[1].to_json(), "motion": motion.to_json() } : Json).stringify(
+      ({ "input_file": Json(args[1]), "motion": Json(motion) } : Json).stringify(
         indent=2,
       ),
     )
@@ -89,7 +89,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

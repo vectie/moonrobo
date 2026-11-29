@@ -38,7 +38,7 @@ pub fn settings_for_method(
     "replay-prefix", "replay-prefix-extended", "replay-prefix-anchor",
   ].contains(method_name)
   let gradient = json_text(
-    config_default(config, "actor_feedback_gradient", "full".to_json()),
+    config_default(config, "actor_feedback_gradient", Json("full")),
   )
   guard gradient == "full" || gradient == "stop-policy-inputs" else {
     fail("unknown policy-input gradient route")
@@ -117,14 +117,16 @@ pub fn model_diagnostics(
 ///|
 pub fn inherited_record(record : Json, source : String) -> Json raise {
   let record = json_fields(record)
-  record["file"] = path_child(source, json_text(record["file"])).to_json()
+  record["file"] = Json(path_child(source, json_text(record["file"])))
   let behavior = json_fields(record["behavior"])
-  behavior["checkpoint"] = path_child(source, json_text(behavior["checkpoint"])).to_json()
+  behavior["checkpoint"] = Json(
+    path_child(source, json_text(behavior["checkpoint"])),
+  )
   if behavior.get("direction_file") is Some(file) {
-    behavior["direction_file"] = path_child(source, json_text(file)).to_json()
+    behavior["direction_file"] = Json(path_child(source, json_text(file)))
   }
-  record["behavior"] = behavior.to_json()
-  record.to_json()
+  record["behavior"] = Json(behavior)
+  Json(record)
 }
 
 ///|
@@ -132,19 +134,21 @@ fn reused_run(run : Json, source : String) -> Json raise {
   let result = json_fields(run)
   let rewrite = (metadata : Json) => {
     let fields = json_fields(metadata)
-    fields["checkpoint"] = path_child(source, json_text(fields["checkpoint"])).to_json()
-    fields.to_json()
+    fields["checkpoint"] = Json(
+      path_child(source, json_text(fields["checkpoint"])),
+    )
+    Json(fields)
   }
   result["checkpoint"] = rewrite(result["checkpoint"])
-  result["cycles"] = json_array(result["cycles"])
-    .map(cycle => {
+  result["cycles"] = Json(
+    json_array(result["cycles"]).map(cycle => {
       let fields = json_fields(cycle)
       fields["checkpoint"] = rewrite(fields["checkpoint"])
-      fields.to_json()
-    })
-    .to_json()
-  result["reused_from_study"] = source.to_json()
-  result.to_json()
+      Json(fields)
+    }),
+  )
+  result["reused_from_study"] = Json(source)
+  Json(result)
 }
 
 ///|
@@ -258,7 +262,7 @@ pub async fn verify_reconstructed_cycle(
   }
   let (previous_model, _) = load_reference_dynamics(model_file)
   let previous_value = load_reference_value(value_file, clips=value.clips)
-  guard actor.to_json() == previous_actor.to_json() else {
+  guard Json(actor) == Json(previous_actor) else {
     fail("reconstructed actor differs at cycle \{cycle}")
   }
   guard model.network.parameters == previous_model.network.parameters else {
@@ -274,17 +278,17 @@ pub async fn verify_reconstructed_cycle(
       fail("reconstructed model normalization differs at cycle \{cycle}")
     }
   }
-  guard value.to_json() == previous_value.to_json() else {
+  guard Json(value) == Json(previous_value) else {
     fail("reconstructed value differs at cycle \{cycle}")
   }
   {
     "cycle": cycle,
     "actor_state_sha256": state_digest(actor),
     "model_state_sha256": @artifacts.sha256(
-      @utf8.encode(model.checkpoint(Json::null()).to_json().stringify()),
+      @utf8.encode(Json(model.checkpoint(Json::null())).stringify()),
     ),
     "value_state_sha256": @artifacts.sha256(
-      @utf8.encode(value.to_json().stringify()),
+      @utf8.encode(Json(value).stringify()),
     ),
     "all_tensors_identical": true,
   }

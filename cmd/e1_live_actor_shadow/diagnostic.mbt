@@ -1,11 +1,13 @@
 ///|
+#derive(FromJson)
 priv struct ModelLimit {
   joint : String
   lower : Double
   upper : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct Configuration {
   format : String
   joint_calibration : @mapping.Calibration
@@ -15,7 +17,7 @@ priv struct Configuration {
   duration_ms : Int32
   maximum_sensor_age_ms : Int32
   calibration_scope : String
-} derive(FromJson)
+}
 
 ///|
 // This is a stationary diagnostic reference, not an evaluated motion skill.

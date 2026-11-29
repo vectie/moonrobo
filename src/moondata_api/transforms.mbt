@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataTransformQuery {
   input_dataset_id : String
   output_dataset_id : String
@@ -9,9 +10,10 @@ pub(all) struct MoonDataTransformQuery {
   lineage_id : String
   step_kind : String
   summary_contains : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataTransformList {
   root : String
   query : MoonDataTransformQuery
@@ -25,7 +27,7 @@ pub(all) struct MoonDataTransformList {
   transforms : Array[@moondata_core.TransformRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn transform_query(

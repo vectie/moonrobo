@@ -38,7 +38,7 @@ pub fn g1_plan(
     source.kilograms_per_unit == 1.0 else {
     fail("fixed G1 recipe currently requires Z-up metre/kilogram USD assets")
   }
-  let body_paths : Map[String, Unit] = {}
+  let body_paths : Map[String, Unit] = Map([])
   for body in source.bodies {
     guard !body_paths.contains(body.path) &&
       body.path != "" &&
@@ -51,7 +51,7 @@ pub fn g1_plan(
   }
   let names = @aligned.joint_names()
   let positions = @aligned.default_joint_positions()
-  let canonical : Map[String, Joint] = {}
+  let canonical : Map[String, Joint] = Map([])
   for joint in source.joints {
     guard joint.body0.length() <= 1 &&
       joint.body1.length() <= 1 &&

@@ -16,6 +16,7 @@ pub fn stored_curation_request(String, String, String, Int64, output_dataset_id?
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredCurationRequest {
   root : String
   input_dataset_id : String
@@ -26,22 +27,23 @@ pub(all) struct StoredCurationRequest {
   lineage_id : String
   created_at_ms : Int64
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredCurationResult {
   root : String
   input_dataset_id : String
   curated_dataset_id : String
   version_id : String
   quality_run_id : String
-  accepted_episode_count : Int
+  accepted_episode_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   dataset : @moondata_core.DatasetManifest
   version : @moondata_core.DatasetVersion
   transform : @moondata_core.TransformRun
   lineage : @moondata_core.LineageManifest
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

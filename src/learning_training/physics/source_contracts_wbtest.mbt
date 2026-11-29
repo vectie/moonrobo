@@ -178,9 +178,9 @@ async test "explicit all-case evaluation yields nine trials without widening val
   let cases : Array[Json] = ["train", "validation", "test"].map(split => {
     (
       {
-        "id": split.to_json(),
+        "id": Json(split),
         "family": "toy",
-        "split": split.to_json(),
+        "split": Json(split),
         "keyframe": "home",
         "motion": "stand",
         "friction": 1,
@@ -203,10 +203,7 @@ async test "explicit all-case evaluation yields nine trials without widening val
   )
   assert_eq(trials.length(), 9)
   assert_eq(episodes.length(), 9)
-  assert_eq(
-    field(counted_summary(summary, trials.length()), "trials"),
-    (9).to_json(),
-  )
+  assert_eq(field(counted_summary(summary, trials.length()), "trials"), Json(9))
   let (_, selected, selection) = evaluate(
     runtime,
     cases,

@@ -12,7 +12,7 @@ async fn bf16_allocator_cap(root : String, config : Json) -> Int64 {
   guard valid_checkpoint_sha(pin) && file_hash(path) == pin else {
     fail("compiled allocator guard SHA256 mismatch")
   }
-  let actual = install_allocator_cap(@utf8.encode(path + "\x00"))
+  let actual = install_allocator_cap(@utf8.encode(path + "\u{0}"))
   guard actual == 21474836480L else {
     fail("unable to verify native CUDA allocator cap (status \{actual})")
   }
@@ -111,7 +111,7 @@ fn bf16_profile(
 
 ///|
 async fn verify_bf16_bundle(root : String) -> Json {
-  let pins : Map[String, String] = {}
+  let pins : Map[String, String] = Map([])
   for (relative, expected) in bf16_packages() {
     let path = root + "/" + relative
     let hash = @crypto.SHA256::new()

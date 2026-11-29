@@ -35,6 +35,8 @@ import {
   "moonbitlang/x/fs" @fsx,
 }
 
+supported_targets = "native"
+
 import {
   "vectie/moonrobo/src/moondata_blob",
   "vectie/moonrobo/src/moondata_index",

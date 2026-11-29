@@ -82,7 +82,7 @@ pub fn digital_trial_catalogue(root : String) -> Json {
   {
     "contract_id": "moonrobo.digital-trial-catalogue.v1",
     "state": state,
-    "entries": entries.to_json(),
+    "entries": Json(entries),
     "limit": 32,
     "truncated": truncated,
     "physical_execution_allowed": false,

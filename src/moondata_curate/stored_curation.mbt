@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredCurationRequest {
   root : String
   input_dataset_id : @moondata_core.DatasetId
@@ -9,9 +10,10 @@ pub(all) struct StoredCurationRequest {
   lineage_id : String
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredCurationResult {
   root : String
   input_dataset_id : @moondata_core.DatasetId
@@ -25,7 +27,7 @@ pub(all) struct StoredCurationResult {
   version : @moondata_core.DatasetVersion
   transform : @moondata_core.TransformRun
   lineage : @moondata_core.LineageManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn stored_curation_request(

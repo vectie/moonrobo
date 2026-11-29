@@ -8,12 +8,13 @@ struct Receipt {
 }
 
 ///|
+#derive(FromJson)
 struct ReceiptFields {
   format : String
   generation : String
   iteration : Int32
   files : Map[String, String]
-} derive(FromJson)
+}
 
 ///|
 /// Legacy generations omit the field or store null. Attested v1 generations
@@ -71,6 +72,7 @@ fn verify_attestation(
 }
 
 ///|
+#derive(ToJson)
 struct GenerationAudit {
   directory : String
   checkpoint_format : String
@@ -83,7 +85,7 @@ struct GenerationAudit {
   streamed_sidecar_count : Int32
   planned_peak_host_bytes : Int64
   held_state_attestation_verified : Bool?
-} derive(ToJson)
+}
 
 ///|
 fn option(args : Array[String], name : String) -> String? raise {
@@ -105,10 +107,13 @@ fn required(args : Array[String], name : String) -> String raise {
 }
 
 ///|
+// Eq/Debug preserve exact command-mode assertions in single_generation_wbtest.
+#warnings("-unused_value")
+#derive(Eq, Debug)
 priv enum AuditMode {
   Generation(String)
   Pair(String, String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn mode_option(args : Array[String], name : String) -> String? raise {

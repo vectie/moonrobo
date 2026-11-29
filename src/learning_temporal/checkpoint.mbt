@@ -57,7 +57,7 @@ pub fn TemporalPolicy::checkpoint(
 
 ///|
 fn integers(values : Array[Double]) -> Array[Int32] raise {
-  values.map(fn(v) {
+  values.map(v => {
     guard @numeric.finite(v) &&
       v >= 0.0 &&
       v <= 2147483647.0 &&
@@ -269,7 +269,7 @@ pub async fn load_paired_value(
   if path.has_suffix(".pt") {
     let payload = @artifacts.load_torch_checkpoint(path)
     let initialization = payload.field("initialization")
-    guard initialization.field("sha256").plain_json() == actor_sha256.to_json() &&
+    guard initialization.field("sha256").plain_json() == Json(actor_sha256) &&
       initialization.field("critic_actor_update").plain_json() == 0 else {
       fail("PPO requires the incoming actor's initial calibrated legacy value")
     }

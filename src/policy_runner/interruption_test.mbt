@@ -43,7 +43,7 @@ test "explicit runner interruption is idempotent and preserves a replacement" {
             state: Interrupted,
             detail: "host ended",
             ..
-          }
+          },
         ),
       )
     }

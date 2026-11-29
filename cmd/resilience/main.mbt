@@ -19,12 +19,11 @@ async fn execute(input_path : String, output_path : String) -> String {
     Err(error) =>
       ({ "accepted": false, "error": error } : Json).stringify(indent=2)
     Ok(report) => {
-      let rendered = report.to_json().stringify(indent=2) + "\n"
+      let rendered = Json(report).stringify(indent=2) + "\n"
       @fs.write_file(
         output_path,
         @encoding/utf8.encode(rendered),
-        create=0o644,
-        truncate=true,
+        permission=0o644,
       ) catch {
         error =>
           return (

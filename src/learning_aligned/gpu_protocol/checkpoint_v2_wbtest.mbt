@@ -16,12 +16,12 @@ async test "stream-v2 protocol preserves v1 warm reset semantics and rejects cor
     let target = contract_env(target_device)
     assert_false(target.restore_v2(root, saved))
     ignore(env.restore(legacy))
-    assert_eq(target.snapshot().to_json(), env.snapshot().to_json())
+    assert_eq(Json(target.snapshot()), Json(env.snapshot()))
     assert_eq(target.frames, env.frames)
     assert_eq(target.previous, env.previous)
     assert_eq(target_device.mu, device.mu)
     assert_eq(target_device.com, device.com)
-    let before = target.snapshot().to_json()
+    let before = Json(target.snapshot())
     let resets = target_device.resets.length()
     let contexts = target_device.contexts.length()
     // Correct SHA and finite stored values are insufficient: the original
@@ -33,7 +33,7 @@ async test "stream-v2 protocol preserves v1 warm reset semantics and rejects cor
     } noraise {
       _ => fail("overflowing sampler probabilities accepted")
     }
-    assert_eq(target.snapshot().to_json(), before)
+    assert_eq(Json(target.snapshot()), before)
     assert_eq(target_device.resets.length(), resets)
     assert_eq(target_device.contexts.length(), contexts)
     let corrupt = @fs.open(
@@ -47,7 +47,7 @@ async test "stream-v2 protocol preserves v1 warm reset semantics and rejects cor
     } noraise {
       _ => fail("corrupt sampler accepted")
     }
-    assert_eq(target.snapshot().to_json(), before)
+    assert_eq(Json(target.snapshot()), before)
     assert_eq(target_device.resets.length(), resets)
     assert_eq(target_device.contexts.length(), contexts)
   }

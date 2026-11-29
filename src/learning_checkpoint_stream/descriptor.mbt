@@ -1,6 +1,7 @@
 ///|
 /// A raw, little-endian sidecar in a sealed checkpoint generation.
 /// The field owner defines the semantic meaning and finite-value policy.
+#derive(ToJson, FromJson)
 pub(all) struct BlobDescriptor {
   file : String
   dtype : String
@@ -8,7 +9,7 @@ pub(all) struct BlobDescriptor {
   count : Int64
   byte_length : Int64
   sha256 : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub extend BlobDescriptor with ToJson::{to_json}

@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterRuntimeIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, path : String, message : String) -> AdapterRuntimeIssue {
@@ -620,7 +621,7 @@ fn adapter_result_from_receipt(
     external_job_id: "moonrobo-local-\{request.attempt_id}",
     status: receipt.status,
     output_digest: if receipt.status == "succeeded" {
-      @moondata_core.text_checksum(receipt.to_json().stringify())
+      @moondata_core.text_checksum(Json(receipt).stringify())
     } else {
       ""
     },
@@ -666,7 +667,7 @@ fn persist_terminal(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  match write_json(receipt_path, receipt.to_json()) {
+  match write_json(receipt_path, Json(receipt)) {
     Ok(_) => ()
     Err(error) => return Err(error)
   }
@@ -676,7 +677,7 @@ fn persist_terminal(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  match write_json(result_path, result.to_json()) {
+  match write_json(result_path, Json(result)) {
     Ok(_) => ()
     Err(error) => return Err(error)
   }
@@ -690,7 +691,7 @@ fn persist_terminal(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  match write_json(state_path, state.to_json()) {
+  match write_json(state_path, Json(state)) {
     Ok(_) => Ok(result)
     Err(error) => Err(error)
   }
@@ -768,11 +769,11 @@ pub fn invoke(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  match write_json(request_path, request.to_json()) {
+  match write_json(request_path, Json(request)) {
     Ok(_) => ()
     Err(error) => return Err(error)
   }
-  match write_json(state_path, running_record(request).to_json()) {
+  match write_json(state_path, Json(running_record(request))) {
     Ok(_) => ()
     Err(error) => return Err(error)
   }
@@ -854,7 +855,7 @@ fn persist_reconciliation(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  match write_json(path, report.to_json()) {
+  match write_json(path, Json(report)) {
     Ok(_) => Ok(report)
     Err(error) => Err(error)
   }
@@ -997,7 +998,7 @@ fn command_accepted(value : Json) -> Bool? {
 ///|
 fn reconcile_command(
   workspace_root : String,
-  robobook_ref : String,
+  _robobook_ref : String,
   request : @suite_adapter.MoonflowAdapterRequest,
   contract : @suite_adapter.AdapterOperationContract,
 ) -> Result[@suite_adapter.AdapterOperationReceipt?, AdapterRuntimeIssue] {
@@ -1196,7 +1197,7 @@ pub fn reconcile(
       Ok(value) => value
       Err(error) => return Err(error)
     }
-    match write_json(result_path, result.to_json()) {
+    match write_json(result_path, Json(result)) {
       Ok(_) => ()
       Err(error) => return Err(error)
     }

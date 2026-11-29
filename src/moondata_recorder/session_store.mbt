@@ -91,7 +91,7 @@ pub fn write_recorder_session(
   let path = recorder_session_path(root, session.session_id)
   let next_path = path + ".next"
   let previous_path = path + ".previous"
-  let body = session.to_json().stringify(indent=2)
+  let body = Json(session).stringify(indent=2)
   match write_recorder_text(next_path, body) {
     Ok(_) => ()
     Err(error) => return Err(error)

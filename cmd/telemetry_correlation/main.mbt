@@ -75,8 +75,10 @@ fn run(args : Array[String]) -> Unit raise {
         (
           {
             "format": "moonrobo.telemetry-correlation-file.v1",
-            "source_sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)).to_json(),
-            "correlation": report.to_json(),
+            "source_sha256": Json(
+              @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+            ),
+            "correlation": Json(report),
           } : Json).stringify(indent=2),
       )
   }
@@ -87,7 +89,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println("telemetry_correlation: \{error}")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

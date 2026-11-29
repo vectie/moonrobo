@@ -1,7 +1,7 @@
 ///|
 test "disabled profiling preserves callback results and errors without a plugin" {
   assert_false(@learning_tensor.profiling_enabled())
-  let calls = Ref::new(0)
+  let calls = Ref::Ref(0)
   assert_eq(
     @learning_tensor.profile_span("disabled", () => {
       calls.val += 1
@@ -14,7 +14,9 @@ test "disabled profiling preserves callback results and errors without a plugin"
   @learning_tensor.profile_end(0L)
   @learning_tensor.profile_cancel(0L)
   try
-    @learning_tensor.profile_span("error", () => fail("original callback error"))
+    @learning_tensor.profile_span("error", fn() -> Unit raise {
+      fail("original callback error")
+    })
   catch {
     error => assert_true(error.to_string().contains("original callback error"))
   } noraise {
@@ -66,7 +68,7 @@ test "bounded CPU profiling nests, cancels, drops and never invents GPU times" {
   }
   @learning_tensor.profile_end(inner)
   try
-    @learning_tensor.profile_span("cancelled", () => {
+    @learning_tensor.profile_span("cancelled", fn() -> Unit raise {
       fail("original callback error")
     })
   catch {
@@ -87,9 +89,9 @@ test "bounded CPU profiling nests, cancels, drops and never invents GPU times" {
     is {
       "schema": String("moonrobo.execution-profile.v1"),
       "synchronized": False,
-      "recorded_spans": Number(3),
-      "dropped_spans": Number(1),
-      "open_spans": Number(0),
+      "recorded_spans": Number(3, ..),
+      "dropped_spans": Number(1, ..),
+      "open_spans": Number(0, ..),
       "spans": Array(spans),
       ..
     } else {
@@ -99,7 +101,7 @@ test "bounded CPU profiling nests, cancels, drops and never invents GPU times" {
   assert_true(
     spans[0]
     is {
-      "parent_id": Number(0),
+      "parent_id": Number(0, ..),
       "gpu_status": String("disabled"),
       "gpu_elapsed_ms": Null,
       ..
@@ -108,7 +110,7 @@ test "bounded CPU profiling nests, cancels, drops and never invents GPU times" {
   assert_true(
     spans[1]
     is {
-      "parent_id": Number(1),
+      "parent_id": Number(1, ..),
       "gpu_status": String("disabled"),
       "gpu_elapsed_ms": Null,
       ..
@@ -117,7 +119,7 @@ test "bounded CPU profiling nests, cancels, drops and never invents GPU times" {
   assert_true(
     spans[2]
     is {
-      "parent_id": Number(1),
+      "parent_id": Number(1, ..),
       "cancelled": True,
       "gpu_status": String("cancelled"),
       "gpu_elapsed_ms": Null,

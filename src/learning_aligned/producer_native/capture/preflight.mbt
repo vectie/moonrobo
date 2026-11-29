@@ -38,7 +38,7 @@ async fn prepare(config : CaptureConfig) -> Prepared {
   guard text(manifest, "specialization_sha256") ==
     specialization.specialization_sha256 &&
     text(manifest, "source_sha256") == specialization.source_sha256 &&
-    json_field(manifest, "entries") == specialization.entries.to_json() &&
+    json_field(manifest, "entries") == Json(specialization.entries) &&
     text(manifest, "source_path") == "kernels.cu" else {
     fail(
       "kernel capture: compiled specialization/source/typed entries differ from current lowerer",
@@ -209,11 +209,9 @@ async fn prepare(config : CaptureConfig) -> Prepared {
   {
     entry,
     specialization,
-    manifest,
     manifest_bytes,
     notice,
     image,
-    image_path,
     image_kind,
     image_sha256,
     buffers,

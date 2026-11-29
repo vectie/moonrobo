@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataQualityGateView {
   quality_run_id : @moondata_core.QualityRunId
   status : String
   finding_count : Int32
   blocker_count : Int32
   warning_count : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataExportView {
   export_manifest_id : @moondata_core.ExportManifestId
   target_format : String
   status : String
   output_refs : Array[@moondata_core.DataRef]
   report : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataAnnotationView {
   annotation_set_id : @moondata_core.AnnotationSetId
   status : String
@@ -26,9 +29,10 @@ pub(all) struct MoonDataAnnotationView {
   target_refs : Array[@moondata_core.MoonDataRef]
   evidence_refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataReplayView {
   replay_artifact_id : @moondata_core.ReplayArtifactId
   viewer_profile : String
@@ -37,9 +41,10 @@ pub(all) struct MoonDataReplayView {
   source_refs : Array[@moondata_core.MoonDataRef]
   generated_refs : Array[@moondata_core.DataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDatasetSlice {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -64,7 +69,7 @@ pub(all) struct MoonDataDatasetSlice {
   replays : Array[MoonDataReplayView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn quality_gate_view(

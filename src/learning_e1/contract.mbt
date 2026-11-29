@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct E1AlignmentIssue {
   code : String
   detail : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn issue(code : String, detail : String) -> E1AlignmentIssue {
@@ -97,6 +98,7 @@ pub fn validate_snapshot(
 ///|
 /// Caller-supplied calibrated vectors keep unknown E1 IMU frame and quaternion
 /// conventions out of the policy contract. None of these values is invented.
+#derive(Debug)
 pub(all) struct E1ObservationInput {
   default_q : Array[Double]
   reference_delta_q : Array[Double]
@@ -105,7 +107,7 @@ pub(all) struct E1ObservationInput {
   gravity_body : Array[Double]
   reference_orientation_6d : Array[Double]?
   reference_displacement_body : Array[Double]?
-} derive(Debug)
+}
 
 ///|
 /// E1 analogue of paper Table A.1: 78, 84 or 87 features for 24 joints.

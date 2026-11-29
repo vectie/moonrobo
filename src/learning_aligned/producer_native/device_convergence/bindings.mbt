@@ -13,7 +13,7 @@ pub fn validate_bindings(
     bindings.length() == selected[0].parameters.length() else {
     fail("device convergence entry/binding cardinality differs")
   }
-  let indexed : Map[String, Binding] = {}
+  let indexed : Map[String, Binding] = Map([])
   for binding in bindings {
     guard !indexed.contains(binding.name) else {
       fail("duplicate device convergence binding")

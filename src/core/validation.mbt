@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ValidationIssue {
   path : String
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ValidationReport {
   valid : Bool
   issues : Array[ValidationIssue]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(path : String, code : String, message : String) -> ValidationIssue {
@@ -42,7 +44,7 @@ fn validate_capability_ids(
   issues : Array[ValidationIssue],
   capabilities : Array[CapabilitySpec],
 ) -> Unit {
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   for capability in capabilities {
     require_non_blank(issues, "capabilities[].id", capability.id)
     match seen.get(capability.id) {
@@ -64,7 +66,7 @@ fn validate_joint_indices(
   issues : Array[ValidationIssue],
   joints : Array[JointSpec],
 ) -> Unit {
-  let seen : Map[Int32, Bool] = {}
+  let seen : Map[Int32, Bool] = Map([])
   for joint in joints {
     require_non_blank(issues, "joints[].name", joint.name)
     if joint.index < 0 {

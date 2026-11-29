@@ -171,7 +171,7 @@ test "source eight-step model thirty-two-step actor and imagined critic update" 
   )
   let replica = contract_learner(horizon=32, hist=10)
   replica.restore(learner.snapshot())
-  assert_eq(replica.snapshot().to_json(), learner.snapshot().to_json())
+  assert_eq(Json(replica.snapshot()), Json(learner.snapshot()))
 }
 
 ///|
@@ -328,7 +328,7 @@ test "source evaluation subset replica and training environment contracts" {
   let learner = contract_learner(frames=4)
   let resets = []
   let actions = []
-  let frame = Ref::new(0)
+  let frame = Ref(0)
   let settings : EvaluationSettings = {
     eval_mode: true,
     auto_reset: false,
@@ -372,11 +372,8 @@ test "source evaluation subset replica and training environment contracts" {
   guard report is Object(fields) else {
     fail("evaluation report must be object")
   }
-  assert_eq(
-    fields.get("evaluation_simulated_physical_steps"),
-    Some((12).to_json()),
-  )
-  assert_eq(fields.get("full_catalog_evaluated"), Some(true.to_json()))
+  assert_eq(fields.get("evaluation_simulated_physical_steps"), Some(Json(12)))
+  assert_eq(fields.get("full_catalog_evaluated"), Some(Json(true)))
   assert_true(
     (Ok(
       learner.evaluate(
@@ -424,8 +421,8 @@ test "source full-clip driver clears history across failure and subset evaluatio
   let motion = MotionLibrary::new(clips, fixture_kin(), source_fps=50.0)
   let config = contract_learner().config
   let learner = Learner::new(fixture_kin(), motion, config~, seed=7U)
-  let frame = Ref::new(0)
-  let previous = Ref::new(Array::make(29, 0.0))
+  let frame = Ref(0)
+  let previous = Ref(Array::make(29, 0.0))
   let resets = []
   let actions = []
   let reset : (Int32) -> Unit raise = f => {
@@ -514,8 +511,8 @@ test "source full-clip driver clears history across failure and subset evaluatio
   )
   let report = subset.report_json(motion.names, {})
   guard report is Object(fields) else { fail("evaluation report") }
-  assert_eq(fields["full_catalog_evaluated"], false.to_json())
-  assert_eq(fields["catalog_clip_count"], (2).to_json())
+  assert_eq(fields["full_catalog_evaluated"], Json(false))
+  assert_eq(fields["catalog_clip_count"], Json(2))
   assert_true(subset.benchmark_complete)
 }
 
@@ -530,6 +527,6 @@ test "source warm-reset-refill retains learner counters but clears replay and hi
   restored.restore(saved, false)
   assert_eq(restored.replay.size(), 0)
   assert_eq(restored.histories, [[]])
-  assert_eq(restored.learner.snapshot().to_json(), saved.learner.to_json())
-  assert_eq(restored.counters.to_json(), saved.counters.to_json())
+  assert_eq(Json(restored.learner.snapshot()), Json(saved.learner))
+  assert_eq(Json(restored.counters), Json(saved.counters))
 }

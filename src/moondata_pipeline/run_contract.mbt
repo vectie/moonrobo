@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PipelineRunError {
   stage_id : String
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PipelineStageRun {
   stage_id : String
   status : String
@@ -14,9 +16,10 @@ pub(all) struct PipelineStageRun {
   started_at_ms : Int64
   completed_at_ms : Int64
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PipelineRun {
   schema_version : String
   run_id : String
@@ -33,7 +36,7 @@ pub(all) struct PipelineRun {
   error : PipelineRunError?
   validation_report_id : String
   validation_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn local_file_pipeline_stage_ids() -> Array[String] {

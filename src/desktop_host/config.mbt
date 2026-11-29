@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesktopRoute {
   http_method : String
   path : String
   body : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesktopHostConfig {
   robobook_root : String
   ui_root : String
@@ -14,7 +16,7 @@ pub(all) struct DesktopHostConfig {
   sidecar_path : String
   bridge_host : String
   bridge_port : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_host() -> String {
@@ -460,7 +462,7 @@ pub fn health_json(config : DesktopHostConfig) -> Json {
 ///|
 fn route_catalog_json() -> Array[Json] {
   [
-    for route in route_catalog() => route.to_json()
+    for route in route_catalog() => Json(route)
   ]
 }
 

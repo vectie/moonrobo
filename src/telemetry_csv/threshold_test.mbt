@@ -94,8 +94,7 @@ test "Int64 endpoints and maximum span remain exact in JSON and CSV" {
   assert_eq(result.episodes.length(), 1)
   assert_eq(result.episodes[0].observed_span_ms, 9223372036854775807L)
   assert_true(
-    result
-    .to_json()
+    Json(result)
     .stringify()
     .contains("\"last_timestamp_ms\":\"9223372036854775807\""),
   )
@@ -112,8 +111,7 @@ test "Int64 endpoints and maximum span remain exact in JSON and CSV" {
     max_gap_ms=0L,
   ).unwrap()
   assert_true(
-    singles
-    .to_json()
+    Json(singles)
     .stringify()
     .contains("\"first_timestamp_ms\":\"9007199254740993\""),
   )

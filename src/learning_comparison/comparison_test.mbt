@@ -35,6 +35,9 @@ test "zero residual model agrees with persistence on the shared initial scale" {
   }
   assert_eq(metrics, expected)
   assert_true(
-    (try? @learning_comparison.common_metrics(model, windows, [0.0])) is Err(_),
+    (Ok(@learning_comparison.common_metrics(model, windows, [0.0])) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

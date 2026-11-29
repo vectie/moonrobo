@@ -9,14 +9,14 @@ fn PyValue::uint64(self : PyValue) -> UInt64 raise {
 }
 
 ///|
-struct NativeModule {
+priv struct NativeModule {
   hash : String
   name : String
   filename : String
 }
 
 ///|
-struct NativeSnapshot {
+priv struct NativeSnapshot {
   id : UInt32
   pointer : UInt64
   capacity : UInt64
@@ -66,7 +66,7 @@ async fn Scene::save_native(
   let device = graph.attr("device")
   let context = device.attr("context").uint64()
   let stream = device.attr("stream").attr("cuda_stream").uint64()
-  let arch = py.method(device, "get_cuda_compile_arch").int()
+  let arch = py.method_name(device, "get_cuda_compile_arch").int()
   guard path.has_suffix(".wrp") else { fail("APIC path must end in .wrp") }
   let folder = path[:path.length() - 4].to_owned() + "_modules"
   if !@fs.exists(folder) {
@@ -74,7 +74,8 @@ async fn Scene::save_native(
   }
   let modules : Array[NativeModule] = []
   let module_files : Array[Json] = []
-  for entry in py.method(capture.attr("collected_modules"), "items").list(py) {
+  for
+    entry in py.method_name(capture.attr("collected_modules"), "items").list(py) {
     let hash = py.index(entry, 0).text()
     let info = py.index(entry, 1)
     let filename = info.item(py.literal("binary_filename")).text()
@@ -101,19 +102,19 @@ async fn Scene::save_native(
     let meta_source = parent.join("/") + "/" + meta
     let metadata : Json = if @fs.exists(meta_source) {
       let meta_sha = copy_module_file(meta_source, folder + "/" + meta)
-      { "path": meta.to_json(), "sha256": meta_sha.to_json() }
+      { "path": Json(meta), "sha256": Json(meta_sha) }
     } else {
       Json::null()
     }
     modules.push({ hash, name, filename, })
     module_files.push({
-      "binary": filename.to_json(),
-      "binary_sha256": image_sha.to_json(),
+      "binary": Json(filename),
+      "binary_sha256": Json(image_sha),
       "optional_warp_cache_metadata": metadata,
-      "module_hash": hash.to_json(),
+      "module_hash": Json(hash),
     })
   }
-  let entries = py.method(capture.attr("_regions"), "values").list(py)
+  let entries = py.method_name(capture.attr("_regions"), "values").list(py)
   let transient_ids = capture.attr("_transient_regions")
   let snapshots : Array[NativeSnapshot] = []
   for entry in entries {
@@ -126,15 +127,19 @@ async fn Scene::save_native(
       id: id.to_uint(),
       pointer: py.index(entry, 1).uint64(),
       capacity: py.index(entry, 2).uint64(),
-      transient: py.method(transient_ids, "__contains__", args=[raw_id]).bool(),
+      transient: py
+      .method_name(transient_ids, "__contains__", args=[raw_id])
+      .bool(),
     })
   }
   let bindings : Array[(String, UInt32)] = []
   for region in regions {
-    let id = py.method(capture, "get_region_id", args=[region.base]).uint64()
+    let id = py
+      .method_name(capture, "get_region_id", args=[region.base])
+      .uint64()
     guard snapshots.any(item => {
       item.id.to_uint64() == id &&
-      item.pointer == region.ptr.to_uint64() &&
+      item.pointer == region.ptr.reinterpret_as_uint64() &&
       item.capacity == region.bytes.to_uint64() &&
       !item.transient
     }) else {
@@ -142,7 +147,9 @@ async fn Scene::save_native(
     }
     bindings.push((region.name, id.to_uint()))
   }
-  let kernels = py.method(capture.attr("collected_kernels"), "values").list(py)
+  let kernels = py
+    .method_name(capture.attr("collected_kernels"), "values")
+    .list(py)
   let meshes = capture.attr("collected_mesh_ids").list(py)
   let model_owner = self.model.identity()
   // Do all async file IO before borrowing the thread-affine native recording.
@@ -196,10 +203,10 @@ async fn Scene::save_native(
   }
   {
     "format": "moonrobo.apic-native-save.v1",
-    "path": path.to_json(),
-    "operation_count": count.to_json(),
-    "modules": module_files.to_json(),
-    "snapshot_regions": snapshots.length().to_json(),
+    "path": Json(path),
+    "operation_count": Json(count),
+    "modules": Json(module_files),
+    "snapshot_regions": Json(snapshots.length()),
     "python_capture_save_called": false,
     "live_capture_owner": "upstream-Python-SDK",
     "runtime_parity_verified": false,

@@ -40,9 +40,9 @@ pub async fn run_model(options : Map[String, String]) -> Unit {
   let omitted : Array[Json] = []
   let mut maximum_restore_error = 0.0
   let seeds : Array[Int32] = @json.from_json(
-    optional(config, "seeds", [int(config, "seed")].to_json()),
+    optional(config, "seeds", Json([int(config, "seed")])),
   )
-  let rng = @numeric.Rng::new(int(config, "seed").to_uint() + 1U)
+  let rng = @numeric.Rng::new(int(config, "seed").reinterpret_as_uint() + 1U)
   let (lower, upper) = runtime.control_bounds()
   for case in arr(experiment, "cases") {
     for seed in seeds {
@@ -157,7 +157,7 @@ pub async fn run_model(options : Map[String, String]) -> Unit {
             let translations : Array[@probes.Translation] = []
             let translation_rows : Array[Json] = []
             let shifts : Array[Array[Double]] = @json.from_json(
-              optional(config, "translation_shifts_m", [].to_json()),
+              optional(config, "translation_shifts_m", Json::array([])),
             )
             for shift in shifts {
               if shift.length() != 2 {
@@ -383,7 +383,7 @@ pub async fn run_model(options : Map[String, String]) -> Unit {
       )
     }
   }
-  let checkpoints : Map[String, String] = {}
+  let checkpoints : Map[String, String] = Map([])
   checkpoints[initial_path] = digest(initial_path)
   checkpoints[corrected_path] = digest(corrected_path)
   let report : Json = {

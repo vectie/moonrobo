@@ -32,9 +32,11 @@ async fn run_native_training() -> Unit {
   let checkpoint_mode = checkpoint_format(args)
   // A fresh launch never reads/restores a generation, but still saves one.
   // Resolve this once and keep the same scope for every memory recheck.
-  let resume = option(args, "--resume")
-  let include_restore = resume is Some(_)
-  errdefer report_data_ready_failure(s.distributed)
+  let resume_checkpoint = option(args, "--resume")
+  let include_restore = resume_checkpoint is Some(_)
+  errdefer @async.protect_from_cancel(() => {
+    report_data_ready_failure(s.distributed)
+  })
   let root_output = required(args, "--output")
   let output = match s.distributed {
     None => root_output
@@ -181,7 +183,7 @@ async fn run_native_training() -> Unit {
     )
   }
   if @fs.exists(output) {
-    guard resume is Some(_) else {
+    guard resume_checkpoint is Some(_) else {
       fail("existing output directory: use --resume to preserve the run")
     }
   } else {
@@ -325,7 +327,7 @@ async fn run_native_training() -> Unit {
     fields["compiled_bf16_package_sha256"] = pins
   }
   // have not yet been allocated. Failures leave the original run untouched.
-  let saved_generation = match resume {
+  let saved_generation = match resume_checkpoint {
     Some(pointer) => Some(read_checkpoint(pointer, identity))
     None => None
   }
@@ -495,7 +497,7 @@ async fn run_native_training() -> Unit {
     @gpu.rank_seed(s.seed, collective),
     physical_preflight.map(x => x.manifest_sha256).unwrap_or(""),
   )
-  let environment_closed = Ref::new(false)
+  let environment_closed = Ref::Ref(false)
   defer (if !environment_closed.val { (environment.close_fn)() })
   let resume_kind = match saved_generation {
     None => "fresh"
@@ -534,17 +536,19 @@ async fn run_native_training() -> Unit {
   } else {
     None
   }
-  errdefer (if telemetry is Some(diagnostic) {
-    diagnostic.status = "failed"
-    save_cuda_telemetry(output, diagnostic) catch {
-      error =>
-        println(
-          (
-            {
-              "stage": "cuda-memory-telemetry-save-failed",
-              "error": Json(error.to_string()),
-            } : Json).stringify(),
-        )
+  errdefer @async.protect_from_cancel(() => {
+    if telemetry is Some(diagnostic) {
+      diagnostic.status = "failed"
+      save_cuda_telemetry(output, diagnostic) catch {
+        error =>
+          println(
+            (
+              {
+                "stage": "cuda-memory-telemetry-save-failed",
+                "error": Json(error.to_string()),
+              } : Json).stringify(),
+          )
+      }
     }
   })
   if telemetry is Some(diagnostic) {
@@ -715,7 +719,12 @@ async fn run_native_training() -> Unit {
   if s.operator_diagnostics {
     let diagnostic = @json.parse(@tensor.operator_diagnostics_report())
     guard diagnostic
-      is { "completed": True, "cancelled": False, "open_ranges": Number(0), .. } else {
+      is {
+        "completed": True,
+        "cancelled": False,
+        "open_ranges": Number(0, ..),
+        ..
+      } else {
       fail("selected operator diagnostic capture was not complete")
     }
     @fs.write_file(

@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TransformStep {
   step_id : String
   kind : String
   config_json : String
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn transform_step(
@@ -17,6 +18,7 @@ pub fn transform_step(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TransformRun {
   transform_run_id : TransformRunId
   input_dataset_id : DatasetId
@@ -29,7 +31,7 @@ pub(all) struct TransformRun {
   lineage_id : String
   steps : Array[TransformStep]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn transform_run(

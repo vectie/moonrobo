@@ -15,12 +15,12 @@ import {
 // Types and methods
 pub(all) struct BatchAdapter {
   backend : String
-  num_envs : Int
+  num_envs : Int32
   joint_names : Array[String]
   read_states : () -> Array[@learning_aligned.State] raise
-  write_resets : (Array[Int], Array[@learning_aligned.State]) -> Unit raise
-  apply_context : (Array[Int], Array[Array[Double]], Double) -> Unit raise
-  step_substeps : (Array[Array[Double]], Int, Double) -> Unit raise
+  write_resets : (Array[Int32], Array[@learning_aligned.State]) -> Unit raise
+  apply_context : (Array[Int32], Array[Array[Double]], Double) -> Unit raise
+  step_substeps : (Array[Array[Double]], Int32, Double) -> Unit raise
   synchronize : () -> Unit raise
 }
 
@@ -29,30 +29,32 @@ pub(all) struct BatchStep {
   done : Array[Bool]
   timeout : Array[Bool]
   active : Array[Bool]
-  reset_ids : Array[Int]
+  reset_ids : Array[Int32]
 }
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ProtocolConfig {
   asset_path : String
   asset_sha256 : String
   gamma : Double
   self_collisions : Bool
   reset_noise : Bool
-  max_episode_steps : Int
+  max_episode_steps : Int32
   context_resampling : String
   physics_dt : Double
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ProtocolSnapshotV2 {
   format : String
   config : ProtocolConfig
-  num_envs : Int
+  num_envs : Int32
   xi : @learning_checkpoint_stream.BlobDescriptor
   sampler : @learning_aligned.SamplerCheckpointV2
-  rng : UInt
+  rng : UInt32
   exact_resume : Bool
   replay_refill_required : Bool
-} derive(ToJson, @json.FromJson)
+}
 pub fn ProtocolSnapshotV2::blobs(Self) -> Array[@learning_checkpoint_stream.BlobDescriptor]
 
 pub struct TrackingProtocol {
@@ -62,9 +64,9 @@ pub struct TrackingProtocol {
   kin : @learning_aligned.Kinematics
   sampler : @learning_aligned.ReturnBinSampler
   rng : @moonnum.Rng
-  frames : Array[Int]
-  episode_steps : Array[Int]
-  start_bins : Array[Int]
+  frames : Array[Int32]
+  episode_steps : Array[Int32]
+  start_bins : Array[Int32]
   previous : Array[Array[Double]]
   xi : Array[Array[Double]]
   returns : Array[Double]
@@ -75,30 +77,31 @@ pub struct TrackingProtocol {
   reuse_pre_step_state : Bool
   mut pending_inspection : Array[@learning_aligned.CollectorFrame]?
 }
-pub fn TrackingProtocol::evaluation_reset(Self, Int) -> Unit raise
+pub fn TrackingProtocol::evaluation_reset(Self, Int32) -> Unit raise
 pub fn TrackingProtocol::evaluation_step(Self, Array[Double]) -> @learning_aligned.Transition raise
 pub fn TrackingProtocol::for_evaluation(Self) -> Unit raise
 pub fn TrackingProtocol::inspect(Self) -> Array[@learning_aligned.CollectorFrame] raise
-pub fn TrackingProtocol::new(BatchAdapter, @learning_aligned.Kinematics, @learning_aligned.MotionLibrary, ProtocolConfig, eval_mode? : Bool, seed? : UInt, reuse_pre_step_state? : Bool) -> Self raise
-pub fn TrackingProtocol::reset(Self, ids? : Array[Int], frames? : Array[Int]) -> Unit raise
-pub fn TrackingProtocol::restore(Self, WarmState) -> Json raise
+pub fn TrackingProtocol::new(BatchAdapter, @learning_aligned.Kinematics, @learning_aligned.MotionLibrary, ProtocolConfig, eval_mode? : Bool, seed? : UInt32, reuse_pre_step_state? : Bool) -> Self raise
+pub fn TrackingProtocol::reset(Self, ids? : Array[Int32], frames? : Array[Int32]) -> Unit raise
+pub fn TrackingProtocol::restore(Self, WarmState) -> @json.Json raise
 pub async fn TrackingProtocol::restore_v2(Self, String, ProtocolSnapshotV2) -> Bool
 pub fn TrackingProtocol::snapshot(Self) -> WarmState
 pub fn TrackingProtocol::step(Self, Array[Array[Double]]) -> BatchStep raise
 pub async fn TrackingProtocol::write_snapshot_v2(Self, String) -> ProtocolSnapshotV2
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct WarmState {
   format : String
   config : ProtocolConfig
-  num_envs : Int
+  num_envs : Int32
   xi : Array[Array[Double]]
   bin_returns : Array[Double]
   bin_average : Array[Double]
-  bin_completed : Array[Int]
-  rng : UInt
+  bin_completed : Array[Int32]
+  rng : UInt32
   exact_resume : Bool
   replay_refill_required : Bool
-} derive(ToJson, @json.FromJson)
+}
 
 // Type aliases
 

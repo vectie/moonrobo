@@ -48,7 +48,7 @@ test "planar coupled coordinates separation and numeric lineage across outages" 
   assert_eq(r.rows[5].candidate_right_sample_index, None)
   assert_eq(r.rows[3].baseline.x, 20.0)
   assert_eq(r.rows[3].candidate, None)
-  assert_true(r.rows[3].to_json().stringify().contains("\"candidate\":null"))
+  assert_true(Json(r.rows[3]).stringify().contains("\"candidate\":null"))
   let summary = r.summary.unwrap()
   assert_eq(
     (
@@ -110,9 +110,8 @@ test "planar strict declaration parser and no compatibility inference" {
       "{}",
       "[]",
       "bad",
-      valid[:valid.length() - 1].to_string() + ",\"extra\":1}",
-      valid[:valid.length() - 1].to_string() +
-      ",\"alignment\":\"first-sample\"}",
+      valid[:valid.length() - 1].to_owned() + ",\"extra\":1}",
+      valid[:valid.length() - 1].to_owned() + ",\"alignment\":\"first-sample\"}",
     ] {
     assert_true(@telemetry_csv.parse_planar_recipe(text) is Err(_))
   }
@@ -146,7 +145,7 @@ test "planar no pairs stays unknown and exact-only does not draw routes" {
   ).unwrap()
   assert_eq((r.compared_count, r.unmatched_count), (0, 2))
   assert_eq(r.summary, None)
-  assert_true(r.to_json().stringify().contains("\"summary\":null"))
+  assert_true(Json(r).stringify().contains("\"summary\":null"))
   assert_true(!r.to_svg().unwrap().contains("<line"))
   assert_true(
     @telemetry_csv.compare_planar_csv(a, b, planar_recipe(), start_ms=10L)

@@ -116,7 +116,7 @@ fn parent_runner(
 }
 
 ///|
-struct EvaluationCell {
+priv struct EvaluationCell {
   episodes : Array[@native_physics.Episode]
   trials : Array[Json]
   maximum_feature_error : Double
@@ -139,7 +139,7 @@ fn study_rollout(
   fall_upright : Double,
 ) -> (@native_physics.Episode, @native_physics.Trial, Double, Double, Double) raise {
   let case : @native_physics.Case = @json.from_json(case_json)
-  let rng = @numeric.Rng::new(reset_seed.to_uint())
+  let rng = @numeric.Rng::new(reset_seed.reinterpret_as_uint())
   let offset = offset_for_case(runtime, case_json, rng)
   let schedule = sines_for_case(runtime, case_json, rng)
   runtime.reset(case.keyframe, case.friction)
@@ -303,8 +303,8 @@ fn evaluate_cell(
     let row = trial.to_json()
     match row {
       Object(fields) => {
-        fields["episode_id"] = id.to_json()
-        fields["scope"] = scope.to_json()
+        fields["episode_id"] = Json(id)
+        fields["scope"] = Json(scope)
         ignore(fields.remove("replay"))
       }
       _ => ()

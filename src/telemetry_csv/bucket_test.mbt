@@ -185,7 +185,7 @@ test "full Int64 window width one compresses billions of empty buckets exactly" 
     (1L, 9223372036854775806L),
   )
   assert_true(r.to_csv().length() < 2000)
-  let json = r.to_json().stringify()
+  let json = Json(r).stringify()
   assert_true(json.contains("\"9223372036854775808\""))
   assert_true(json.contains("\"9223372036854775807\""))
 }

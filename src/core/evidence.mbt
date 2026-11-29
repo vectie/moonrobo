@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DryRunEvidence {
   dry_run_receipt_id : ReceiptId
   source_receipt_id : ReceiptId
@@ -8,9 +9,10 @@ pub(all) struct DryRunEvidence {
   summary : String
   created_at_ms : Int64
   artifact_paths : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ApprovalRecord {
   approval_id : String
   dry_run_receipt_id : ReceiptId
@@ -18,9 +20,10 @@ pub(all) struct ApprovalRecord {
   approved_by : Requester
   note : String
   created_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeDispatchEvidence {
   dispatch_id : String
   request_id : String
@@ -35,9 +38,10 @@ pub(all) struct BridgeDispatchEvidence {
   message : String
   created_at_ms : Int64
   runtime_log_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionSnapshot {
   snapshot_id : String
   task_id : String
@@ -62,21 +66,23 @@ pub(all) struct TaskExecutionSnapshot {
   command_outcome_status : String
   command_outcome_verified : Bool
   captured_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionProof {
   status : String
   verified : Bool
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommandOutcomeEvidence {
   status : String
   verified : Bool
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dry_run_evidence(

@@ -39,7 +39,7 @@ fn Manifest::resource_summary(
   }
   let mut disk_bytes = 0L
   let mut largest_file = 0L
-  let hashes : Map[String, String] = {}
+  let hashes : Map[String, String] = Map([])
   for file in self.files {
     guard file_sizes.get(file.path) is Some(bytes) else {
       fail("APIC verified file size missing: " + file.path)
@@ -48,8 +48,8 @@ fn Manifest::resource_summary(
     largest_file = largest_file.max(bytes)
     hashes[file.path] = file.sha256
   }
-  let regions : Map[String, SharedRegion] = {}
-  let bytes_by_dtype : Map[String, Int64] = {}
+  let regions : Map[String, SharedRegion] = Map([])
+  let bytes_by_dtype : Map[String, Int64] = Map([])
   let mut union_bytes = 0L
   let mut largest_region = 0L
   for region in self.shared_regions {
@@ -67,7 +67,7 @@ fn Manifest::resource_summary(
       ) +
       region.bytes.to_int64()
   }
-  let view_summary : Map[String, Json] = {}
+  let view_summary : Map[String, Json] = Map([])
   for name, view in self.views {
     guard regions.get(view.binding) is Some(region) else {
       fail("APIC view has no shared allocation: " + name)
@@ -77,15 +77,15 @@ fn Manifest::resource_summary(
       (self.num_envs - 1).to_int64() * view.row_stride_elements.to_int64() +
       (view.width - 1).to_int64() * view.component_stride_elements.to_int64()
     view_summary[name] = {
-      "shape": [self.num_envs.to_json(), view.width.to_json()],
-      "binding": view.binding.to_json(),
-      "scalar_type": region.scalar_type.to_json(),
-      "scalar_bytes": scalar.to_json(),
-      "binding_bytes": region.bytes.to_json(),
-      "offset_elements": view.offset_elements.to_json(),
-      "row_stride_elements": view.row_stride_elements.to_json(),
-      "component_stride_elements": view.component_stride_elements.to_json(),
-      "last_byte_exclusive": ((last + 1L) * scalar).to_json(),
+      "shape": [Json(self.num_envs), Json(view.width)],
+      "binding": Json(view.binding),
+      "scalar_type": Json(region.scalar_type),
+      "scalar_bytes": Json(scalar),
+      "binding_bytes": Json(region.bytes),
+      "offset_elements": Json(view.offset_elements),
+      "row_stride_elements": Json(view.row_stride_elements),
+      "component_stride_elements": Json(view.component_stride_elements),
+      "last_byte_exclusive": Json((last + 1L) * scalar),
     }
   }
   let graphs = ["step", "reset", "context", "refresh"].mapi((i, role) => {
@@ -96,28 +96,28 @@ fn Manifest::resource_summary(
         self.graphs.refresh,
       ][i]
     {
-      "role": role.to_json(),
-      "path": path.to_json(),
-      "file_bytes": file_sizes.get_or_default(path, 0L).to_json(),
-      "sha256": hashes.get_or_default(path, "").to_json(),
+      "role": Json(role),
+      "path": Json(path),
+      "file_bytes": Json(file_sizes.get_or_default(path, 0L)),
+      "sha256": Json(hashes.get_or_default(path, "")),
     }
   })
   {
     "format": "moonrobo.apic-resource-lower-bound.v1",
-    "num_envs": self.num_envs.to_json(),
+    "num_envs": Json(self.num_envs),
     "capacity_profile": Json(profile.name()),
-    "file_count": self.files.length().to_json(),
-    "bundle_disk_bytes": disk_bytes.to_json(),
-    "largest_file_bytes": largest_file.to_json(),
-    "shared_numeric_region_count": self.shared_regions.length().to_json(),
-    "shared_numeric_union_bytes": union_bytes.to_json(),
+    "file_count": Json(self.files.length()),
+    "bundle_disk_bytes": Json(disk_bytes),
+    "largest_file_bytes": Json(largest_file),
+    "shared_numeric_region_count": Json(self.shared_regions.length()),
+    "shared_numeric_union_bytes": Json(union_bytes),
     "shared_numeric_union_source": "verified_manifest_numeric_union",
-    "shared_numeric_bytes_by_dtype": bytes_by_dtype.to_json(),
-    "largest_shared_region_bytes": largest_region.to_json(),
+    "shared_numeric_bytes_by_dtype": Json(bytes_by_dtype),
+    "largest_shared_region_bytes": Json(largest_region),
     "shared_union_counted_once": true,
-    "four_graph_shared_allocation_lower_bound_bytes": union_bytes.to_json(),
-    "graphs": graphs.to_json(),
-    "views": view_summary.to_json(),
+    "four_graph_shared_allocation_lower_bound_bytes": Json(union_bytes),
+    "graphs": Json(graphs),
+    "views": Json(view_summary),
     "cuda_scratch_bytes": Json::null(),
     "private_graph_allocation_bytes": Json::null(),
     "opaque_mesh_allocation_bytes": Json::null(),

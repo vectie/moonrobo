@@ -24,7 +24,7 @@ test "restored temporal control preserves integration history command phase and 
   let frames : Array[Array[Double]] = []
   let mut nominal : Array[Double] = []
   let mut phase = 0
-  let origins : Map[Int32, Origin] = {}
+  let origins : Map[Int32, @physics.Origin] = Map([])
   let predict = fn(obs : Array[Double], goal : Array[Double]) {
     if frames.is_empty() {
       nominal = [obs[0]]
@@ -85,7 +85,9 @@ test "restored temporal control preserves integration history command phase and 
   let original_state = runtime.state()
   let original_integration = runtime.integration()
   for (start, origin) in origins {
-    let actual = physical_return(runtime, origin, actor, 0.02, 0.99, 1.0)
+    let actual = @physics.physical_return(
+      runtime, origin, actor, 0.02, 0.99, 1.0,
+    )
     assert_eq(actual.steps, 10 - start)
     assert_false(actual.failed)
     assert_eq(runtime.state(), original_state)
@@ -107,9 +109,13 @@ test "restored temporal control preserves integration history command phase and 
   let changed_history = origin.history.map(fn(row) { row.copy() })
   changed_history[0] = Array::make(9, 10.0)
   changed_history[1] = Array::make(9, 10.0)
-  let changed : Origin = { ..origin, history: changed_history, }
-  let new_actions = physical_return(runtime, changed, actor, 0.02, 0.99, 1.0).actions
-  let old_actions = physical_return(runtime, origin, actor, 0.02, 0.99, 1.0).actions
+  let changed : @physics.Origin = { ..origin, history: changed_history, }
+  let new_actions = @physics.physical_return(
+      runtime, changed, actor, 0.02, 0.99, 1.0,
+    ).actions
+  let old_actions = @physics.physical_return(
+      runtime, origin, actor, 0.02, 0.99, 1.0,
+    ).actions
   assert_true(
     Array::makei(new_actions.length(), fn(i) {
       (new_actions[i][0] - old_actions[i][0]).abs()

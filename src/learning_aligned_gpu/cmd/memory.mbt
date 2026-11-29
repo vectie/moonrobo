@@ -4,11 +4,6 @@ fn memory_available(text : String) -> Int64 raise {
 }
 
 ///|
-async fn constrain_cgroup(available : Int64, root : String, v2 : Bool) -> Int64 {
-  @linuxmem.constrain_cgroup(available, root, v2)
-}
-
-///|
 async fn host_available() -> Int64 {
   @linuxmem.host_available()
 }
@@ -36,6 +31,7 @@ fn mlp_parameters(
 }
 
 ///|
+#derive(ToJson)
 struct MemoryPlan {
   host_free_bytes : Int64
   cuda_free_bytes : Int64?
@@ -44,7 +40,7 @@ struct MemoryPlan {
   components : Map[String, Int64]
   phase_plan : @admission.Plan?
   admission_decision : @admission.Decision?
-} derive(ToJson)
+}
 
 ///|
 fn estimate_memory(

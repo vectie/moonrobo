@@ -1,7 +1,7 @@
 ///|
 /// Pure per-origin/gradient contract from test_temporal_probe.py. Native restore/phase contracts are translated in physics/probe_contract_test.mbt.
 fn toy_probe_returns(
-  actor : TemporalPolicy,
+  actor : @learning_temporal.TemporalPolicy,
   states : Array[Array[Double]],
   goals : Array[Array[Double]],
   tape : @numeric.Tape,
@@ -11,7 +11,7 @@ fn toy_probe_returns(
     let history = Array::makei(3, fn(_) {
       tape.vector(contract_observation(state, [0.0]))
     })
-    temporal_imagination(
+    @learning_temporal.temporal_imagination(
       tape,
       tape.vector(state),
       history,

@@ -26,7 +26,7 @@ fn add_buffer(
 
 ///|
 async fn read_buffers(config : Config) -> Map[String, HostBuffer] {
-  let result : Map[String, HostBuffer] = {}
+  let result : Map[String, HostBuffer] = Map([])
   let total = Ref(0)
   for input in config.buffers {
     guard @contracts.sha256_hex(input.sha256) else {

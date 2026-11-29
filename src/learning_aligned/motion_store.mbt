@@ -48,7 +48,8 @@ pub fn[A] FrameStore::gather(
 }
 
 ///|
-pub fn[A] FrameStore::op_get(self : FrameStore[A], index : Int32) -> A {
+#alias("_[_]")
+pub fn[A] FrameStore::get(self : FrameStore[A], index : Int32) -> A {
   if index < 0 || index >= self.count {
     abort("motion frame index out of bounds")
   }

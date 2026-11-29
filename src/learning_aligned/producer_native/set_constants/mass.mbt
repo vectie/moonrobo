@@ -1,5 +1,5 @@
 ///|
-struct Jacobian {
+priv struct Jacobian {
   linear : Array[@geometry.Vec3]
   angular : Array[@geometry.Vec3]
   dynamic : Bool
@@ -191,9 +191,7 @@ pub fn rigid_reference(
     )
   }
   let dof_invweight = dof_inverse_weights(model, inverse)
-  let body_invweight = jacobians.map(fn(jac) {
-    body_inverse_weight(jac, inverse)
-  })
+  let body_invweight = jacobians.map(jac => body_inverse_weight(jac, inverse))
   let parents = model.bodies.map(body => body.parent)
   let masses = @constants.subtree_masses({
       parent: parents,

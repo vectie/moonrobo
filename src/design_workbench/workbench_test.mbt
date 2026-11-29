@@ -78,10 +78,10 @@ fn save(
 test "R8 edited loop mechanism and scenario reach the actual produced artifacts" {
   let root = fixture_root("edited-semantics")
   guard design(revision="r2") is Object(fields) else { fail("fixture") }
-  fields["task_loop"] = [
+  fields["task_loop"] = Json([
     "Dig shallow trench", "Transfer material", "Haul bounded route", "Unload safely",
     "Inspect returned mechanism",
-  ].to_json()
+  ])
   let mechanisms : Json = [
     { "id": "scoop-head", "kind": "bounded-scoop" },
     { "id": "hopper", "kind": "tipping-hopper" },
@@ -246,7 +246,7 @@ test "R8 actual producer saves builds reopens and exports exact MoonMoon robot i
   )
   @fsx.write_string_to_file(
     "/tmp/moonrobo-r8-simulation-input.json",
-    envelope.to_json().stringify(indent=2) + "\n",
+    Json(envelope).stringify(indent=2) + "\n",
   )
   @fsx.write_string_to_file(
     "/tmp/moonrobo-r8-built-view.json",

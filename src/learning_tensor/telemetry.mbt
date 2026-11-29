@@ -3,6 +3,7 @@
 /// initialization or the last explicit peak reset by any caller in this process.
 /// CUDA free/total are device-wide runtime observations, not allocator counters.
 /// The two sources are sampled sequentially; this is not an atomic global view.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct CudaMemoryStats {
   device : Int32
   synchronized : Bool
@@ -12,7 +13,7 @@ pub(all) struct CudaMemoryStats {
   reserved_peak_bytes : Int64
   cuda_free_bytes : Int64
   cuda_total_bytes : Int64
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 #borrow(backend)

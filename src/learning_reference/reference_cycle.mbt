@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct ReferenceLearningConfig {
   gamma : Double
   gae_lambda : Double
@@ -17,15 +18,16 @@ pub(all) struct ReferenceLearningConfig {
   actor_trajectory_states : Bool
   actor_critic_tail : Bool
   feedback_gradient : FeedbackGradient
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct PpoUpdateResult {
   actor_steps : Int32
   maximum_kl : Double
   kl_early_stopped : Bool
   last_policy_loss : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn optimize_ppo_actor(

@@ -152,9 +152,10 @@ pub fn dry_run(command : @sdk.SdkE1HighControlCommand) -> Json {
 
 ///|
 /// Watch mode seeds the initial signature so an existing command is not replayed.
+#derive(Debug)
 pub(all) struct WatchState {
   mut signature : (Int64, Int64)?
-} derive(Debug)
+}
 
 ///|
 pub fn WatchState::new(watch : Bool, existing : (Int64, Int64)?) -> WatchState {

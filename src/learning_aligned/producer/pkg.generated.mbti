@@ -6,13 +6,14 @@ import {
 }
 
 // Values
-pub async fn export_bundle(ExportConfig) -> Json
+pub async fn export_bundle(ExportConfig) -> @json.Json
 
-pub async fn trace_sdk(ExportConfig, String, String, String, diagnostic? : Bool) -> Json
+pub async fn trace_sdk(ExportConfig, String, String, String, diagnostic? : Bool) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ExportConfig {
   adapter : String
   python : String
@@ -23,27 +24,27 @@ pub(all) struct ExportConfig {
   usd_variants : Map[String, String]
   source_mjcf : String
   output : String
-  num_envs : Int
-  device_id : Int
+  num_envs : Int32
+  device_id : Int32
   self_collisions : Bool
   capacity_profile : String?
-} derive(ToJson, @json.FromJson)
+}
 
 #external
 pub type Interpreter
 pub fn Interpreter::call(Self, PyValue, args? : Array[PyValue], kw? : Array[(String, PyValue)]) -> PyValue raise
 pub fn Interpreter::dictionary(Self, Array[(String, PyValue)]) -> PyValue raise
-pub fn Interpreter::literal(Self, Json) -> PyValue raise
-pub fn Interpreter::method(Self, PyValue, String, args? : Array[PyValue], kw? : Array[(String, PyValue)]) -> PyValue raise
-pub fn Interpreter::module(Self, String) -> PyValue raise
+pub fn Interpreter::literal(Self, @json.Json) -> PyValue raise
+pub fn Interpreter::method_name(Self, PyValue, String, args? : Array[PyValue], kw? : Array[(String, PyValue)]) -> PyValue raise
 pub fn Interpreter::open(String, String, String) -> Self raise
 pub fn Interpreter::sequence(Self, Array[PyValue]) -> PyValue raise
+pub fn Interpreter::source_module(Self, String) -> PyValue raise
 
-type OracleOperation derive(@json.FromJson)
+#derive(@json.FromJson)
+type OracleOperation
 
-type OracleTape derive(@json.FromJson)
-
-type OracleViews
+#derive(@json.FromJson)
+type OracleTape
 
 pub type PyValue
 pub fn PyValue::attr(Self, String) -> Self raise
@@ -51,17 +52,14 @@ pub fn PyValue::has_attr(Self, String) -> Bool raise
 pub fn PyValue::identity(Self) -> UInt64
 pub fn PyValue::is_instance(Self, Self) -> Bool raise
 pub fn PyValue::item(Self, Self) -> Self raise
-pub fn PyValue::json(Self) -> Json raise
-pub fn PyValue::length(Self) -> Int raise
+pub fn PyValue::json(Self) -> @json.Json raise
+pub fn PyValue::length(Self) -> Int32 raise
 pub fn PyValue::set_attr(Self, String, Self) -> Unit raise
 pub fn PyValue::set_item(Self, Self, Self) -> Unit raise
 pub fn PyValue::text(Self) -> String raise
 
-type Region
-
-type Scene
-
-type View derive(ToJson)
+#derive(@json.ToJson)
+type View
 
 // Type aliases
 

@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct Budget {
   bundle_bytes : Int64
   shared_region_bytes : Int64
@@ -9,7 +10,7 @@ struct Budget {
   host_cap_bytes : Int64
   device_cap_bytes : Int64
   estimate_only : Bool
-} derive(ToJson)
+}
 
 ///|
 fn option(args : Array[String], name : String) -> String? raise {
@@ -95,7 +96,7 @@ fn audit_region_bytes(value : Json, maximum : Int64) -> Int64 raise {
     fail("invalid exact audit region byte bound")
   }
   let bytes = match value {
-    Number(number) => {
+    Number(number, ..) => {
       guard finite(number) && number > 0.0 && number <= maximum.to_double() else {
         fail("audit shared region exceeds profile member bound")
       }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ComparedSample {
   elapsed_ms : Int64
   baseline_timestamp_ms : Int64
@@ -8,16 +9,18 @@ pub(all) struct ComparedSample {
   baseline : Array[Double]
   candidate : Array[Double]
   delta : Array[Double]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ComparisonGap {
   elapsed_ms : Int64
   baseline_timestamp_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DifferenceSummary {
   channel : String
   mean_delta : Double
@@ -25,9 +28,10 @@ pub(all) struct DifferenceSummary {
   root_mean_square_delta : Double
   max_absolute_delta : Double
   max_absolute_elapsed_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Comparison {
   format : String
   timebase : String
@@ -46,7 +50,7 @@ pub(all) struct Comparison {
   summaries : Array[DifferenceSummary]
   samples : Array[ComparedSample]
   gaps : Array[ComparisonGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Compare candidate minus baseline at baseline sample times. Each run's first

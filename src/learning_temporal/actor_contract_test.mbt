@@ -3,9 +3,9 @@
 test "changing a future observation cannot change prior causal histories" {
   let values = [[1.0], [2.0], [3.0], [4.0]]
   let times = [0.0, 0.02, 0.1, 0.12]
-  let before = causal_history(values, times, 3, 0.02)
+  let before = @learning_temporal.causal_history(values, times, 3, 0.02)
   let changed = [[1.0], [2.0], [3.0], [999.0]]
-  let after = causal_history(changed, times, 3, 0.02)
+  let after = @learning_temporal.causal_history(changed, times, 3, 0.02)
   for i in 0..<3 {
     assert_eq(before[i], after[i])
   }
@@ -31,8 +31,10 @@ async test "zero adapter and native checkpoint preserve legacy action and reject
   let folder = @fs.tmpdir(prefix="moonrobo-temporal-actor-")
   defer (@fs.rmdir(folder, recursive=true) catch { _ => () })
   let path = folder + "/temporal-actor-contract.moon.json"
-  ignore(save_temporal(path, actor, { "selected_update": 0 }))
-  let restored = load_temporal(path)
+  ignore(
+    @learning_temporal.save_temporal(path, actor, { "selected_update": 0 }),
+  )
+  let restored = @learning_temporal.load_temporal(path)
   assert_eq(
     restored.predict(history, goal, future),
     actor.predict(history, goal, future),
@@ -41,7 +43,7 @@ async test "zero adapter and native checkpoint preserve legacy action and reject
   let base : @training.Actor? = Some(@training.actor_from_checkpoint(encoded)) catch {
     _ => None
   }
-  assert_true(base.is_none())
+  assert_true(base is None)
 }
 
 ///|
@@ -71,7 +73,7 @@ test "temporal imagination equals the legacy constant-goal recurrence and has gr
       }
     })
   }
-  let result = temporal_imagination(
+  let result = @learning_temporal.temporal_imagination(
     tape,
     initial,
     [obs],
@@ -130,7 +132,7 @@ test "temporal imagination equals the legacy constant-goal recurrence and has gr
   let changed = [[0.2], [0.1], [-0.1], [-0.2], [0.2]]
   let tape2 = @numeric.Tape::new()
   let b = tape2.vector(actor.parameters())
-  let result2 = temporal_imagination(
+  let result2 = @learning_temporal.temporal_imagination(
     tape2,
     tape2.vector(contract_state()),
     [tape2.vector(contract_observation(contract_state(), [0.0]))],

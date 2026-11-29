@@ -153,7 +153,7 @@ pub fn prepare_arrays(
     fail("scalar_type must be f32 or f64")
   }
   let (nb, nj, nq, nv, nw) = validate_prepared(p)
-  let arrays : Map[String, HostArray] = {}
+  let arrays : Map[String, HostArray] = Map([])
   fn ints(
     name : String,
     data : Array[Int32],

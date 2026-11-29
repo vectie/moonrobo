@@ -223,7 +223,7 @@ test "IMU explicit timestamp precision keeps exact original stamp" {
   assert_eq(result.recording.samples[0].timestamp_ms, 2147483647999L)
   assert_eq(result.sources[0].nanosec, 999999999)
   assert_eq(result.sources[0].discarded_nanoseconds, 999999)
-  assert_true(result.to_json().stringify().contains("\"2147483647999\""))
+  assert_true(Json(result).stringify().contains("\"2147483647999\""))
   for
     bad in [
       imu_message(sec=-1),
@@ -290,10 +290,10 @@ test "IMU recipe strictness also applies to directly constructed values" {
       @telemetry_csv.import_imu_jsonl(imu_message(), recipe) is Err(_),
     )
     assert_true(
-      @telemetry_csv.parse_imu_recipe(recipe.to_json().stringify()) is Err(_),
+      @telemetry_csv.parse_imu_recipe(Json(recipe).stringify()) is Err(_),
     )
   }
-  let text = imu_recipe().to_json().stringify()
+  let text = Json(imu_recipe()).stringify()
   assert_eq(@telemetry_csv.parse_imu_recipe(text).unwrap(), imu_recipe())
   for
     bad in [

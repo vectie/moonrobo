@@ -1,6 +1,5 @@
 import {
   "vectie/moonrobo/src/learning_calibration/verification",
-  "moonbitlang/async",
   "moonbitlang/core/env",
 }
 

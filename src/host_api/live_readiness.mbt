@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboLiveReadinessResponse {
   status : String
   ready_for_live_sdk : Bool
@@ -30,7 +31,7 @@ pub(all) struct MoonroboLiveReadinessResponse {
   next_route : String
   next_title : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moonrobo_live_readiness_path() -> String {
@@ -260,7 +261,7 @@ pub fn moonrobo_live_readiness_response(root : String) -> HostApiResponse {
     status == "verified"
   json_response(
     200,
-    MoonroboLiveReadinessResponse::{
+    Json(MoonroboLiveReadinessResponse::{
       status,
       ready_for_live_sdk,
       can_run_proof_session,
@@ -297,6 +298,6 @@ pub fn moonrobo_live_readiness_response(root : String) -> HostApiResponse {
       next_route,
       next_title,
       message: live_readiness_message(status, next_route),
-    }.to_json(),
+    }),
   )
 }

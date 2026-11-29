@@ -1,6 +1,7 @@
 ///|
 /// Experimental integral-effort feedback with fixed position references. All
 /// budgets are explicit shadow settings, not commissioned actuator parameters.
+#derive(FromJson, ToJson)
 pub(all) struct PositionHoldSettings {
   format : String
   power_qualified : Bool
@@ -8,7 +9,7 @@ pub(all) struct PositionHoldSettings {
   bias_limit_nm : Array[Double]
   slew_limit_nm_per_s : Array[Double]
   maximum_error_rad : Double
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend PositionHoldSettings with @json.FromJson::{from_json}

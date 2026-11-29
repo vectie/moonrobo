@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct JointLayout {
   nq : Int32
   nv : Int32
   na : Int32
   qpos_addresses : Array[Int32]
   qvel_addresses : Array[Int32]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn mujoco_state(
@@ -49,6 +50,7 @@ pub fn mujoco_state(
 }
 
 ///|
+#derive(ToJson)
 priv struct ExportStep {
   time_s : Double
   state : Array[Double]
@@ -59,23 +61,21 @@ priv struct ExportStep {
   reward : Double
   terminated : Bool
   truncated : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ExportEpisode {
   id : String
   source_family : String
   split : String
   context : Array[Double]
   steps : Array[ExportStep]
-} derive(ToJson)
+}
 
 ///|
 fn axes(prefix : String, n : Int32, unit : String) -> Array[Json] {
-  Array::makei(n, i => {
-    "name": "\{prefix}.\{i}".to_json(),
-    "unit": unit.to_json(),
-  })
+  Array::makei(n, i => { "name": Json("\{prefix}.\{i}"), "unit": Json(unit) })
 }
 
 ///|
@@ -148,29 +148,26 @@ pub fn decode_replay(
   let qaxes = axes("qpos", layout.nq, "rad")
   let vaxes = axes("qvel", layout.nv, "rad/s")
   for i in 0..<3 {
-    qaxes[i] = { "name": "qpos.\{i}".to_json(), "unit": "m" }
-    vaxes[i] = { "name": "qvel.\{i}".to_json(), "unit": "m/s" }
+    qaxes[i] = { "name": Json("qpos.\{i}"), "unit": "m" }
+    vaxes[i] = { "name": Json("qvel.\{i}"), "unit": "m/s" }
   }
   for i in 3..<7 {
-    qaxes[i] = { "name": "qpos.\{i}".to_json(), "unit": "1" }
+    qaxes[i] = { "name": Json("qpos.\{i}"), "unit": "1" }
   }
   qaxes.append(vaxes)
   let names = joint_names()
   let obsaxes : Array[Json] = names.map(name => {
-    "name": (name + ".relative_position").to_json(),
+    "name": Json(name + ".relative_position"),
     "unit": "rad",
   })
   obsaxes.append(
-    names.map(name => {
-      "name": (name + ".velocity").to_json(),
-      "unit": "rad/s",
-    }),
+    names.map(name => { "name": Json(name + ".velocity"), "unit": "rad/s" }),
   )
   obsaxes.append(axes("angular_velocity_local", 3, "rad/s"))
   obsaxes.append(axes("projected_gravity", 3, "1"))
   obsaxes.append(
     names.map(name => {
-      "name": (name + ".previous_normalized_action").to_json(),
+      "name": Json(name + ".previous_normalized_action"),
       "unit": "1",
     }),
   )
@@ -182,26 +179,25 @@ pub fn decode_replay(
   }
   let context_axes : Array[Json] = [{ "name": "friction", "unit": "1" }]
   context_axes.append(
-    names.map(name => {
-      "name": (name + ".calibration").to_json(),
-      "unit": "rad",
-    }),
+    names.map(name => { "name": Json(name + ".calibration"), "unit": "rad" }),
   )
   context_axes.append(axes("torso_com_offset", 3, "m"))
   {
     "format": "moonrobo.motion-dataset.v1",
     "dataset_id": "g1-aligned-replay",
-    "model_ref": ("mujoco:" + scene + ":sha256:" + scene_sha256).to_json(),
+    "model_ref": Json("mujoco:" + scene + ":sha256:" + scene_sha256),
     "provenance": "Retained training replay only; clean observations and preview goals reconstructed from saved physical states. No held-out split; no evaluation transitions included.",
     "frame_convention": "Explicit aligned71 to compiled MuJoCo qpos/qvel; root quaternion wxyz, linear velocity world, angular velocity body-local; actions default+calibration+joint-scale*normalized_action; preview qd*0.1.",
-    "dt_s": control_dt.to_json(),
-    "state_axes": qaxes.to_json(),
-    "observation_axes": obsaxes.to_json(),
-    "action_axes": names
-    .map(name => { "name": (name + ".setpoint").to_json(), "unit": "rad" })
-    .to_json(),
-    "goal_axes": axes("reference_preview", 73 * goal_frames, "mixed-scaled").to_json(),
-    "context_axes": context_axes.to_json(),
-    "episodes": episodes.to_json(),
+    "dt_s": Json(control_dt),
+    "state_axes": Json(qaxes),
+    "observation_axes": Json(obsaxes),
+    "action_axes": Json(
+      names.map(name => { "name": Json(name + ".setpoint"), "unit": "rad" }),
+    ),
+    "goal_axes": Json(
+      axes("reference_preview", 73 * goal_frames, "mixed-scaled"),
+    ),
+    "context_axes": Json(context_axes),
+    "episodes": Json(episodes),
   }
 }

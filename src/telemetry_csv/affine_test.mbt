@@ -84,7 +84,7 @@ test "affine range flags describe extrapolation only" {
 ///|
 test "affine reusable normalization recipe agrees with every selected prediction" {
   let fit = @telemetry_csv.fit_affine_csv(affine_fixture(), affine_recipe()).unwrap()
-  let text = fit.normalization_recipe().to_json().stringify()
+  let text = Json(fit.normalization_recipe()).stringify()
   let parsed = @telemetry_csv.parse_normalization_recipe(text).unwrap()
   let normalized = @telemetry_csv.normalize_csv(affine_fixture(), parsed).unwrap()
   assert_eq(normalized.recording.channels, [
@@ -245,7 +245,7 @@ test "affine exact Int64 time survives JSON and residual export" {
     holdout_end=9223372036854775807L,
   )
   let fit = @telemetry_csv.fit_affine_csv(text, recipe).unwrap()
-  assert_true(fit.to_json().stringify().contains("\"9223372036854775807\""))
+  assert_true(Json(fit).stringify().contains("\"9223372036854775807\""))
   assert_eq(
     @telemetry_csv.parse(fit.residual_csv("holdout").unwrap()).unwrap().samples[0].timestamp_ms,
     9223372036854775807L,
@@ -254,7 +254,7 @@ test "affine exact Int64 time survives JSON and residual export" {
 
 ///|
 test "affine recipe rejects duplicate unknown missing and numeric timestamp fields" {
-  let text = affine_recipe().to_json().stringify()
+  let text = Json(affine_recipe()).stringify()
   assert_eq(@telemetry_csv.parse_affine_recipe(text).unwrap(), affine_recipe())
   assert_true(
     @telemetry_csv.parse_affine_recipe(

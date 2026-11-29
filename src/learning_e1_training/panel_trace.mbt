@@ -8,6 +8,7 @@ priv enum TracePolicy {
 }
 
 ///|
+#derive(ToJson)
 priv struct PanelFrame {
   frame : Int32
   state_before : Array[Double]
@@ -24,7 +25,7 @@ priv struct PanelFrame {
   tilt_error : Double
   floor_contact_bodies : Array[String]
   terminated : Bool
-} derive(ToJson)
+}
 
 ///|
 fn trace_setpoint(
@@ -134,13 +135,13 @@ fn measure_trial(
     }
     if capture {
       let state = env.inspect()[0].state
-      let ref = motion.states[f.frame + 1]
-      let z = (state.p[2] - ref.p[2]).abs()
-      let tilt = (state.rotation[8] - ref.rotation[8]).abs()
+      let reference_frame = motion.states[f.frame + 1]
+      let z = (state.p[2] - reference_frame.p[2]).abs()
+      let tilt = (state.rotation[8] - reference_frame.rotation[8]).abs()
       let terms = @aligned.reward(
         kin,
         state,
-        ref,
+        reference_frame,
         motion.bodies[f.frame + 1],
         action,
         f.previous,
@@ -168,8 +169,8 @@ fn measure_trial(
         frame: i + 1,
         state_before: tr.s,
         state_after: tr.s1,
-        reference_z: ref.p[2],
-        reference_zz: ref.rotation[8],
+        reference_z: reference_frame.p[2],
+        reference_zz: reference_frame.rotation[8],
         robot_zz: state.rotation[8],
         setpoint_rad: trace_setpoint(robot, action, f.xi),
         alternate_setpoint_rad: trace_setpoint(robot, alternate, f.xi),

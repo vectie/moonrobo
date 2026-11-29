@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataExportQuery {
   version_id : String
   dataset_id : String
@@ -6,9 +7,10 @@ pub(all) struct MoonDataExportQuery {
   status : String
   quality_run_id : String
   output_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataExportList {
   root : String
   query : MoonDataExportQuery
@@ -19,7 +21,7 @@ pub(all) struct MoonDataExportList {
   exports : Array[@moondata_core.ExportManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn export_query(

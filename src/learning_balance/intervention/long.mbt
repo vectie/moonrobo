@@ -1,5 +1,5 @@
 ///|
-struct Segment {
+priv struct Segment {
   mut points : Int32
   mut saturated : Int32
   mut oracle_saturated : Int32
@@ -13,7 +13,7 @@ pub async fn prior_learned(
   fit : String,
   long_folder : String,
 ) -> Map[(Int32, String, Int32), Array[Json]] {
-  let result : Map[(Int32, String, Int32), Array[Json]] = {}
+  let result : Map[(Int32, String, Int32), Array[Json]] = Map([])
   for
     (folder, scope) in [
       (long_folder, "thirty-second-development"),
@@ -92,7 +92,7 @@ pub fn probe_long(
   let history = policy.map(fn(p) {
     @balance.BalanceHistory::full_memory(p.geometry, dt)
   })
-  let segments : Map[String, Segment] = {}
+  let segments : Map[String, Segment] = Map([])
   let measurements : Array[Json] = []
   let mut last : Json = Json::null()
   let mut index = 0
@@ -103,7 +103,7 @@ pub fn probe_long(
       nominal = Array::makei(goal.length(), fn(i) { obs[i] })
     }
     let oracle = try! teacher.predict(obs, goal)
-    let (rotation, feet, com) = try! teacher.measurements()
+    let (rotation, feet, _com) = try! teacher.measurements()
     let inverse = @balance.transpose(rotation)
     let (error, velocity) = teacher.memory()
     let local_error = @balance.matvec(inverse, error.unwrap())
@@ -194,9 +194,9 @@ pub fn probe_long(
         stats.velocity_squared += d * d
       }
       stats.feature_points += 1
-      feature_json = feature.to_json()
-      learned_json = learned.to_json()
-      derived_json = derived.to_json()
+      feature_json = Json(feature)
+      learned_json = Json(learned)
+      derived_json = Json(derived)
     }
     for j in groups["ankle"] {
       if (action[j] - goal[j]).abs() >= parameters.residual_bound - 2.0e-6 {
@@ -206,7 +206,7 @@ pub fn probe_long(
         stats.oracle_saturated += 1
       }
     }
-    let group_errors : Map[String, Double] = {}
+    let group_errors : Map[String, Double] = Map([])
     for group, ids in groups {
       let mut squared = 0.0
       for j in ids {
@@ -217,20 +217,22 @@ pub fn probe_long(
     }
     let waist = groups["ankle_waist"][groups["ankle_waist"].length() - 1]
     last = {
-      "step": index.to_json(),
-      "time_s": (index.to_double() * dt).to_json(),
-      "root_height_m": runtime.root_height().to_json(),
-      "upright_z": rotation[8].to_json(),
-      "local_com_error_m": local_error.to_json(),
-      "true_filtered_velocity_m_s": local_velocity.to_json(),
-      "foot_site_height_m": feet.map(fn(f) { f[2] }).to_json(),
-      "support_m": Array::makei(3, fn(j) { (feet[0][j] + feet[1][j]) / 2.0 }).to_json(),
-      "contacts": runtime.contacts().to_json(),
-      "actual_ankle": groups["ankle"].map(fn(j) { action[j] }).to_json(),
-      "oracle_ankle": groups["ankle"].map(fn(j) { oracle[j] }).to_json(),
-      "actual_waist_pitch": [action[waist]].to_json(),
-      "oracle_waist_pitch": [oracle[waist]].to_json(),
-      "joint_rmse_by_group_rad": group_errors.to_json(),
+      "step": Json(index),
+      "time_s": Json(index.to_double() * dt),
+      "root_height_m": Json(runtime.root_height()),
+      "upright_z": Json(rotation[8]),
+      "local_com_error_m": Json(local_error),
+      "true_filtered_velocity_m_s": Json(local_velocity),
+      "foot_site_height_m": Json(feet.map(fn(f) { f[2] })),
+      "support_m": Json(
+        Array::makei(3, fn(j) { (feet[0][j] + feet[1][j]) / 2.0 }),
+      ),
+      "contacts": Json(runtime.contacts()),
+      "actual_ankle": Json(groups["ankle"].map(fn(j) { action[j] })),
+      "oracle_ankle": Json(groups["ankle"].map(fn(j) { oracle[j] })),
+      "actual_waist_pitch": Json([action[waist]]),
+      "oracle_waist_pitch": Json([oracle[waist]]),
+      "joint_rmse_by_group_rad": Json(group_errors),
       "observation_feature": feature_json,
       "derived_ankle": derived_json,
       "learned_ankle": learned_json,
@@ -241,7 +243,7 @@ pub fn probe_long(
     index += 1
     action
   }
-  let rng = @numeric.Rng::new(reset.to_uint())
+  let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
   let (episode, trial) = runtime.rollout(
     case,
     reset,
@@ -258,36 +260,37 @@ pub fn probe_long(
   if (index - 1) % stride != 0 {
     measurements.push(last)
   }
-  let finalized : Map[String, Json] = {}
+  let finalized : Map[String, Json] = Map([])
   for phase, stats in segments {
     let fields : Map[String, Json] = {
-      "points": stats.points.to_json(),
-      "ankle_saturated": stats.saturated.to_json(),
-      "oracle_ankle_saturated": stats.oracle_saturated.to_json(),
-      "feature_points": stats.feature_points.to_json(),
-      "ankle_saturation_fraction": (stats.saturated.to_double() /
-      (4 * stats.points).to_double()).to_json(),
-      "oracle_ankle_saturation_fraction": (stats.oracle_saturated.to_double() /
-      (4 * stats.points).to_double()).to_json(),
+      "points": Json(stats.points),
+      "ankle_saturated": Json(stats.saturated),
+      "oracle_ankle_saturated": Json(stats.oracle_saturated),
+      "feature_points": Json(stats.feature_points),
+      "ankle_saturation_fraction": Json(
+        stats.saturated.to_double() / (4 * stats.points).to_double(),
+      ),
+      "oracle_ankle_saturation_fraction": Json(
+        stats.oracle_saturated.to_double() / (4 * stats.points).to_double(),
+      ),
     }
     if stats.feature_points > 0 {
-      let rms : Map[String, Double] = {}
+      let rms : Map[String, Double] = Map([])
       for key, squared in stats.action_squared {
         rms[key] = (squared /
         (stats.feature_points * (if key == "parent_other" { 25 } else { 4 })).to_double()).sqrt()
       }
-      fields["action_rmse_rad"] = rms.to_json()
-      fields["velocity_rmse_m_s"] = (stats.velocity_squared /
-        (3 * stats.feature_points).to_double())
-        .sqrt()
-        .to_json()
+      fields["action_rmse_rad"] = Json(rms)
+      fields["velocity_rmse_m_s"] = Json(
+        (stats.velocity_squared / (3 * stats.feature_points).to_double()).sqrt(),
+      )
     }
     finalized[phase] = Json::object(fields)
   }
   (
     episode,
     trial,
-    { "segments": finalized.to_json(), "measurements": measurements.to_json() },
+    { "segments": Json(finalized), "measurements": Json(measurements) },
   )
 }
 
@@ -307,7 +310,7 @@ pub async fn run_long(
   let collection = @artifacts.load_json(fit + "/collection.json")
   let teacher = @artifacts.load_json(fit + "/teacher.json")
   let provider_sha = @artifacts.sha256(@fs.read_file(provider_source).binary())
-  guard field(teacher, "provider_sha256") == provider_sha.to_json() else {
+  guard field(teacher, "provider_sha256") == Json(provider_sha) else {
     fail("long intervention teacher implementation changed")
   }
   let parameters = @balance_native.parameters_from_json(
@@ -368,7 +371,7 @@ pub async fn run_long(
           fit + "/policy/actor-full-seed-" + seed.to_string() + ".pt"
         }
         let p = @balance_policy.load(path)
-        guard p.window.is_none() else {
+        guard p.window is None else {
           fail("long intervention expects full causal memory head")
         }
         Some(p)
@@ -376,10 +379,10 @@ pub async fn run_long(
       None => None
     }
     let initial : Json = match policy {
-      Some(p) => p.checkpoint(Json::null()).to_json()
+      Some(p) => Json(p.checkpoint(Json::null()))
       None => Json::null()
     }
-    let evaluated_modes = if seed.is_none() { ["teacher_all"] } else { modes }
+    let evaluated_modes = if seed is None { ["teacher_all"] } else { modes }
     let conditions : Array[(Json, Int32, Int32?)] = []
     for reset in wave_seeds {
       conditions.push((wave[0], reset, seed))
@@ -447,35 +450,35 @@ pub async fn run_long(
           Object(fields) => fields.copy()
           _ => abort("trial is not an object")
         }
-        fields["episode_id"] = ident.to_json()
-        fields["scope"] = scope.to_json()
-        fields["context_parent_seed"] = context_parent.to_json()
+        fields["episode_id"] = Json(ident)
+        fields["scope"] = Json(scope)
+        fields["context_parent_seed"] = Json(context_parent)
         episodes.push(episode)
         trials.push(Json::object(fields))
         diagnostics.push(diagnostic)
         segments.push({
-          "case_id": trial.case_id.to_json(),
-          "seed": trial.seed.to_json(),
-          "scope": scope.to_json(),
+          "case_id": Json(trial.case_id),
+          "seed": Json(trial.seed),
+          "scope": Json(scope),
           "segments": field(diagnostic, "segments"),
         })
       }
-      let summaries : Map[String, Json] = {}
+      let summaries : Map[String, Json] = Map([])
       for scope in ["wave-development", "sine-training-family-audit"] {
         let selected = trials.filter(fn(t) {
           match t {
-            Object(fields) => fields.get("scope") == Some(scope.to_json())
+            Object(fields) => fields.get("scope") == Some(Json(scope))
             _ => false
           }
         })
         summaries[scope] = @balance.summarize_recorded_trials(selected)
       }
       logs.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
         "dataset": runtime.dataset(episodes, "moonbit-long-intervention", dt~),
-        "trials": trials.to_json(),
-        "diagnostics": diagnostics.to_json(),
+        "trials": Json(trials),
+        "diagnostics": Json(diagnostics),
       })
       ignore(
         @artifacts.save_jsonl(output + "/intervention-physics.jsonl.gz", logs),
@@ -495,22 +498,22 @@ pub async fn run_long(
           } else {
             fit + "/policy/actor-full-seed-" + s.to_string() + ".pt"
           }
-          @artifacts.sha256(@fs.read_file(path).binary()).to_json()
+          Json(@artifacts.sha256(@fs.read_file(path).binary()))
         }
         None => Json::null()
       }
       rows.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
-        "episodes": episodes.length().to_json(),
-        "transitions": transitions.to_json(),
-        "summaries": summaries.to_json(),
-        "trials": trials.to_json(),
-        "segments": segments.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
+        "episodes": Json(episodes.length()),
+        "transitions": Json(transitions),
+        "summaries": Json(summaries),
+        "trials": Json(trials),
+        "segments": Json(segments),
         "checkpoint_sha256": digest,
       })
       if policy is Some(p) {
-        guard p.checkpoint(Json::null()).to_json() == initial else {
+        guard Json(p.checkpoint(Json::null())) == initial else {
           fail("long intervention mutated frozen actor/head/normalization")
         }
       }
@@ -523,20 +526,20 @@ pub async fn run_long(
     for scope in ["wave-development", "sine-training-family-audit"] {
       let trials : Array[Json] = []
       for row in rows {
-        if field(row, "mode") != mode.to_json() {
+        if field(row, "mode") != Json(mode) {
           continue
         }
         let all : Array[Json] = @json.from_json(field(row, "trials"))
         for trial in all {
-          if field(trial, "scope") == scope.to_json() {
+          if field(trial, "scope") == Json(scope) {
             trials.push(trial)
           }
         }
       }
       pooled.push(
         @report_contract.pooled(trials, {
-          "mode": mode.to_json(),
-          "scope": scope.to_json(),
+          "mode": Json(mode),
+          "scope": Json(scope),
         }),
       )
     }
@@ -544,23 +547,25 @@ pub async fn run_long(
   let report : Json = {
     "format": "moonrobo.g1-balance-long-intervention.v1",
     "config": config,
-    "rows": rows.to_json(),
-    "pooled": pooled.to_json(),
-    "exact_prior_learned_episodes": repeated.to_json(),
+    "rows": Json(rows),
+    "pooled": Json(pooled),
+    "exact_prior_learned_episodes": Json(repeated),
     "actor_and_head_unchanged": true,
-    "fit_report_sha256": @artifacts.sha256(
-      @fs.read_file(fit + "/report.json").binary(),
-    ).to_json(),
-    "long_report_sha256": @artifacts.sha256(
-      @fs.read_file(long_folder + "/report.json").binary(),
-    ).to_json(),
-    "teacher_sha256": @artifacts.sha256(
-      @fs.read_file(fit + "/teacher.json").binary(),
-    ).to_json(),
-    "teacher_provider_sha256": provider_sha.to_json(),
-    "physics_log_sha256": @artifacts.sha256(
-      @fs.read_file(output + "/intervention-physics.jsonl.gz").binary(),
-    ).to_json(),
+    "fit_report_sha256": Json(
+      @artifacts.sha256(@fs.read_file(fit + "/report.json").binary()),
+    ),
+    "long_report_sha256": Json(
+      @artifacts.sha256(@fs.read_file(long_folder + "/report.json").binary()),
+    ),
+    "teacher_sha256": Json(
+      @artifacts.sha256(@fs.read_file(fit + "/teacher.json").binary()),
+    ),
+    "teacher_provider_sha256": Json(provider_sha),
+    "physics_log_sha256": Json(
+      @artifacts.sha256(
+        @fs.read_file(output + "/intervention-physics.jsonl.gz").binary(),
+      ),
+    ),
     "learned_policy_qualified": false,
     "physical_execution_allowed": false,
     "source_language": "moonbit",

@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetWorkEvidence {
   episode : @dataset.DatasetEpisode
   quality : @dataset.DatasetQualityReport
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskMessageWorkEvidence {
   message_path : String
   plan : @task.RobotTaskMessagePlan
@@ -12,9 +14,10 @@ pub(all) struct TaskMessageWorkEvidence {
   dry_run_collected : Bool
   approved : Bool
   executed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationWorkEvidence {
   plan_id : String
   status : String
@@ -30,9 +33,10 @@ pub(all) struct RuntimeCalibrationWorkEvidence {
   resolution_id : String
   resolution_status : String
   validation_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProofSessionWorkEvidence {
   status : String
   ready : Bool
@@ -41,18 +45,20 @@ pub(all) struct ProofSessionWorkEvidence {
   percent : Int32
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GatewayCommandWorkEvidence {
   status : String
   ready : Bool
   next_route : String
   message : String
   latest_gateway_command_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotPlatformWorkItem {
   work_id : String
   kind : String
@@ -62,9 +68,10 @@ pub(all) struct RobotPlatformWorkItem {
   target_id : String
   target_path : String
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotPlatformQueue {
   queue_id : String
   robot_id : @core.RobotId
@@ -73,7 +80,7 @@ pub(all) struct RobotPlatformQueue {
   item_count : Int32
   high_priority_count : Int32
   items : Array[RobotPlatformWorkItem]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dataset_work_evidence(
@@ -550,5 +557,5 @@ pub fn project(
 
 ///|
 pub fn queue_json(queue : RobotPlatformQueue, indent~ : Int32 = 2) -> String {
-  queue.to_json().stringify(indent~)
+  Json(queue).stringify(indent~)
 }

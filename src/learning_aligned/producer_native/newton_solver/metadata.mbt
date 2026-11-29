@@ -157,7 +157,7 @@ pub fn validate_metadata(r : Request, data : Map[String, Bytes]) -> Unit raise {
         guard [3, 4, 6].contains(dim) else {
           fail("elliptic contact dimension must be 3,4,6")
         }
-        let seen : Map[Int32, Unit] = {}
+        let seen : Map[Int32, Unit] = Map([])
         for axis in 0..<dim {
           let linked = int_at(data["contact_efc_address"], con * 6 + axis)
           guard linked >= ne + nf &&

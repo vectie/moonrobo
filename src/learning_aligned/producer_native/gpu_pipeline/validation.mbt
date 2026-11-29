@@ -38,11 +38,13 @@ fn index_owner(view : View, immutable : Map[String, Unit]) -> Unit {
 ///|
 fn validate_g1(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let r : @kernels.SpecializationRequest = @json.from_json(module.request)
+  let r : @kernels.SpecializationRequest = @json.from_json(
+    pipeline_module.request,
+  )
   let bodies = call.entry.key == "publish-body-state" ||
     call.entry.key == "publish-body-pose" ||
     call.entry.key == "publish-body-velocity"
@@ -84,7 +86,7 @@ fn validate_g1(
       if ["user_to_backend", "backend_to_user", "dst_to_src", "joint_indices"].contains(
           param.name,
         ) {
-        let seen : Map[Int32, Unit] = {}
+        let seen : Map[Int32, Unit] = Map([])
         for i in 0..<shape[0] {
           let value = scalar_i32(view, buffers, [i])
           guard value >= 0 && value < shape[0] && !seen.contains(value) else {
@@ -116,11 +118,11 @@ fn scalar_argument(call : Call, name : String) -> Int32 raise {
 ///|
 fn validate_physics(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let r : @physics_kernels.Request = @json.from_json(module.request)
+  let r : @physics_kernels.Request = @json.from_json(pipeline_module.request)
   let w = r.nworld
   let nv = r.nv
   match call.entry.key {
@@ -277,24 +279,26 @@ fn validate_physics(
 ///|
 fn validate_call(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  match module.kind {
+  match pipeline_module.kind {
     "moonrobo-g1-concrete-kernel-module-v1" => {
-      validate_g1(call, module, buffers, immutable)
+      validate_g1(call, pipeline_module, buffers, immutable)
       if call.entry.parameters.any(p => p.name == "num_bodies") {
-        let r : @kernels.SpecializationRequest = @json.from_json(module.request)
+        let r : @kernels.SpecializationRequest = @json.from_json(
+          pipeline_module.request,
+        )
         guard scalar_argument(call, "num_bodies") == r.num_bodies else {
           fail("G1 scalar num_bodies differs from specialization")
         }
       }
     }
     "moonrobo-mjw-concrete-physics-module-v1" =>
-      validate_physics(call, module, buffers, immutable)
+      validate_physics(call, pipeline_module, buffers, immutable)
     "moonrobo-native-primitive-contact-module-v1" => {
-      let r : @narrowphase.Request = @json.from_json(module.request)
+      let r : @narrowphase.Request = @json.from_json(pipeline_module.request)
       let bindings = call.entry.parameters.map(fn(p) {
         let v = call.named[p.name]
         @narrowphase.Binding::{
@@ -303,7 +307,7 @@ fn validate_call(
           dtype: v.dtype,
           shape: v.shape,
           byte_strides: v.byte_strides,
-          byte_offset: v.offset_bytes.to_int64(),
+          byte_offset: v.offset_bytes.reinterpret_as_int64(),
           buffer_bytes: buffers[v.buffer].bytes.length().to_int64(),
         }
       })
@@ -320,20 +324,20 @@ fn validate_call(
       }
     }
     "moonrobo-device-convergence-module-v1" =>
-      validate_convergence(call, module, buffers, immutable)
+      validate_convergence(call, pipeline_module, buffers, immutable)
     "moonrobo-native-convex-gjk-module-v1"
     | "moonrobo-mathdx-tile-module-v1"
     | "moonrobo-native-convex-contact-module-v1" =>
-      validate_stage(call, module, buffers)
+      validate_stage(call, pipeline_module, buffers)
     "moonrobo-native-mixed-sparse-solver-module-v1"
     | "moonrobo-native-sparse-lu-module-v1" =>
-      validate_sparse_solver(call, module, buffers, immutable)
+      validate_sparse_solver(call, pipeline_module, buffers, immutable)
     "moonrobo-native-newton-solver-module-v1" =>
-      validate_newton_solver(call, module, buffers, immutable)
+      validate_newton_solver(call, pipeline_module, buffers, immutable)
     "moonrobo-native-solver-metrics-module-v1" =>
-      validate_solver_metrics(call, module, buffers, immutable)
+      validate_solver_metrics(call, pipeline_module, buffers, immutable)
     "moonrobo-native-solver-adapters-module-v1" =>
-      validate_solver_adapters(call, module, buffers, immutable)
+      validate_solver_adapters(call, pipeline_module, buffers, immutable)
     _ => fail("unsupported module")
   }
 }
@@ -343,13 +347,13 @@ fn validate_call(
 /// retains the initial-zero proof even through earlier branches and copies.
 fn protect_counters(
   program : Array[Op],
-  protected : Map[String, String],
+  protected_status : Map[String, String],
   collect : Bool,
 ) -> Unit raise {
   for op in program {
     match op {
       Kernel(call) => {
-        let key = call.module + "::" + call.entry.key
+        let key = call.pipeline_module + "::" + call.entry.key
         if collect {
           let names = if call.entry.key == "nxn-broadphase" {
             ["ncollision_out"]
@@ -366,20 +370,20 @@ fn protect_counters(
             } else {
               key
             }
-            guard !protected.contains(owner) ||
+            guard !protected_status.contains(owner) ||
               (
                 producer == "native-terminal-contact-stream" &&
-                protected[owner] == producer
+                protected_status[owner] == producer
               ) else {
               fail("counter owners may not alias independent atomic producers")
             }
-            protected[owner] = producer
+            protected_status[owner] = producer
           }
         } else {
           for param in call.entry.parameters {
             if param.kind == "array" && param.access != "input" {
               let owner = call.named[param.name].buffer
-              if protected.get(owner) is Some(producer) {
+              if protected_status.get(owner) is Some(producer) {
                 guard producer == key ||
                   (
                     producer == "native-terminal-contact-stream" &&
@@ -395,7 +399,7 @@ fn protect_counters(
       }
       CopyBytes(copy) =>
         if !collect {
-          guard !protected.contains(copy.destination) else {
+          guard !protected_status.contains(copy.destination) else {
             fail(
               "copy may not overwrite protected zero-initialized counter owner",
             )
@@ -403,10 +407,10 @@ fn protect_counters(
         }
       ZeroBytes(_) => ()
       If(_, yes, no) => {
-        protect_counters(yes, protected, collect)
-        protect_counters(no, protected, collect)
+        protect_counters(yes, protected_status, collect)
+        protect_counters(no, protected_status, collect)
       }
-      While(_, body) => protect_counters(body, protected, collect)
+      While(_, body) => protect_counters(body, protected_status, collect)
     }
   }
 }

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 struct UrdfEditorPluginParameterForm {
   name : String
   value : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn clean_plugin_parameter_tag_name(raw : String) -> String {

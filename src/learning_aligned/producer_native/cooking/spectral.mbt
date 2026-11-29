@@ -87,11 +87,12 @@ fn maxd(a : Double, b : Double) -> Double {
 }
 
 ///|
+#derive(ToJson)
 pub(all) struct InertiaCorrection {
   mass : Double
   inertia : Array[Double]
   corrected : Bool
-} derive(ToJson)
+}
 
 ///|
 /// Pinned verify_and_correct_inertia ordering/tolerances, using CPU/Double

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeHealthRecord {
   health_id : String
   recorded_at_ms : Int64
@@ -17,7 +18,7 @@ pub(all) struct RuntimeHealthRecord {
   telemetry_path : String
   telemetry_frame_id : String
   telemetry_captured_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn record(

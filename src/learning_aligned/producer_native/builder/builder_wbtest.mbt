@@ -76,7 +76,7 @@ fn fixture_plan() -> @scene.ScenePlan {
         joint_name: "hinge",
         joint_path: "hinge",
         joint_index: 0,
-        default_position_radians: @math.pi / 2.0,
+        default_position_radians: @math.PI / 2.0,
         default_velocity_radians: 0.0,
         effort_limit: 10.0,
         velocity_limit: 2.0,
@@ -101,7 +101,7 @@ test "prepared reset FK and two-world global offsets remain consistent" {
     { transform: @geo.transform3(@geo.identity_basis3(), @geo.vec3(0, 0, 0)), },
     {
       transform: @geo.transform3(
-        @geo.yaw_basis3(@math.pi / 2.0),
+        @geo.yaw_basis3(@math.PI / 2.0),
         @geo.vec3(10, 0, 0),
       ),
     },

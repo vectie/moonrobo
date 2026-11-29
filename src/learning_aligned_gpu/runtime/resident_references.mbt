@@ -5,6 +5,7 @@
 /// The host reserve includes 32 bytes per staged value for array capacity and
 /// conversion copies, plus 64 KiB per live source/preview state. Allocator and
 /// CUDA context reservations remain the responsibility of runtime admission.
+#derive(Debug, ToJson)
 pub(all) struct ResidentReferenceUsage {
   frames : Int32
   goal_frames : Int32
@@ -12,7 +13,7 @@ pub(all) struct ResidentReferenceUsage {
   device_build_peak_bytes : Int64
   host_build_reserve_bytes : Int64
   build_block_rows : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn resident_reference_usage(

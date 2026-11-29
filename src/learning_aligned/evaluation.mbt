@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ClipEvaluation {
   clip_id : String
   expected_steps : Int32
@@ -6,9 +7,10 @@ pub(all) struct ClipEvaluation {
   terminated : Bool
   strict_rmse : Map[String, Double]?
   termination_frame : Int32?
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ClipSummary {
   clip_id : String
   expected_steps : Int32
@@ -22,9 +24,10 @@ pub(all) struct ClipSummary {
   termination_frame : Int32?
   strict_passed : Bool?
   strict_rmse : Map[String, Double]?
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct EvaluationSummary {
   max_step_reward : Double
   norm_return : Double
@@ -40,7 +43,7 @@ pub(all) struct EvaluationSummary {
   strict_passed : Int32
   strict_all_passed : Bool
   per_clip : Array[ClipSummary]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn strict_rmse_limits() -> Map[String, Double] {
@@ -66,23 +69,23 @@ pub fn EvaluationSummary::report_json(
   let rows = self.per_clip.map(row => {
     let index = catalog.search(row.clip_id).unwrap_or(-1)
     let fields : Map[String, Json] = {
-      "clip_id": row.clip_id.to_json(),
-      "expected_steps": row.expected_steps.to_json(),
-      "executed_steps": row.executed_steps.to_json(),
-      "undiscounted_return": row.undiscounted_return.to_json(),
-      "maximum_full_clip_return": row.maximum_full_clip_return.to_json(),
-      "normalized_return": row.normalized_return.to_json(),
-      "failed": row.failed.to_json(),
-      "completed_full_duration": row.completed_full_duration.to_json(),
-      "protocol_complete": row.protocol_complete.to_json(),
-      "termination_frame": row.termination_frame.to_json(),
-      "metadata": { "clip_index": index.to_json(), "start_frame": 0 },
+      "clip_id": Json(row.clip_id),
+      "expected_steps": Json(row.expected_steps),
+      "executed_steps": Json(row.executed_steps),
+      "undiscounted_return": Json(row.undiscounted_return),
+      "maximum_full_clip_return": Json(row.maximum_full_clip_return),
+      "normalized_return": Json(row.normalized_return),
+      "failed": Json(row.failed),
+      "completed_full_duration": Json(row.completed_full_duration),
+      "protocol_complete": Json(row.protocol_complete),
+      "termination_frame": Json(row.termination_frame),
+      "metadata": { "clip_index": Json(index), "start_frame": 0 },
     }
     if row.strict_rmse is Some(metrics) {
       fields["strict_tracking"] = {
-        "rmse": metrics.to_json(),
-        "limits": strict_rmse_limits().to_json(),
-        "passed": row.strict_passed.unwrap_or(false).to_json(),
+        "rmse": Json(metrics),
+        "limits": Json(strict_rmse_limits()),
+        "passed": Json(row.strict_passed.unwrap_or(false)),
       }
     }
     Json::object(fields)
@@ -94,35 +97,38 @@ pub fn EvaluationSummary::report_json(
       "requested_horizon": "entire clip, no episode time limit",
       "failure": "hard reference-relative training termination",
       "normalization": "sum reward / ((frame_count - 1) * max_step_reward)",
-      "max_step_reward": self.max_step_reward.to_json(),
+      "max_step_reward": Json(self.max_step_reward),
       "aggregation": "equal clip mean; separate frame-weighted mean",
       "strict_tracking_is_separate": true,
       "physical_settings": physical_settings,
     },
-    "n_clips": rows.length().to_json(),
-    "norm_return": self.norm_return.to_json(),
-    "norm_return_framew": self.norm_return_framew.to_json(),
-    "n_failed": self.failed.length().to_json(),
-    "failed": self.failed.to_json(),
-    "n_completed": self.completed.to_json(),
-    "incomplete_protocol_clips": self.incomplete_protocol_clips.to_json(),
-    "missing_clips": self.missing_clips.to_json(),
-    "unexpected_clips": self.unexpected_clips.to_json(),
-    "benchmark_complete": self.benchmark_complete.to_json(),
-    "evaluation_physical_steps": self.physical_steps.to_json(),
-    "evaluation_simulated_physical_steps": (self.physical_steps *
-    simulated_replica_count).to_json(),
-    "catalog_clip_count": catalog.length().to_json(),
-    "full_catalog_evaluated": (self.benchmark_complete &&
-    self.per_clip.length() == catalog.length() &&
-    self.per_clip.all(row => catalog.contains(row.clip_id))).to_json(),
+    "n_clips": Json(rows.length()),
+    "norm_return": Json(self.norm_return),
+    "norm_return_framew": Json(self.norm_return_framew),
+    "n_failed": Json(self.failed.length()),
+    "failed": Json(self.failed),
+    "n_completed": Json(self.completed),
+    "incomplete_protocol_clips": Json(self.incomplete_protocol_clips),
+    "missing_clips": Json(self.missing_clips),
+    "unexpected_clips": Json(self.unexpected_clips),
+    "benchmark_complete": Json(self.benchmark_complete),
+    "evaluation_physical_steps": Json(self.physical_steps),
+    "evaluation_simulated_physical_steps": Json(
+      self.physical_steps * simulated_replica_count,
+    ),
+    "catalog_clip_count": Json(catalog.length()),
+    "full_catalog_evaluated": Json(
+      self.benchmark_complete &&
+      self.per_clip.length() == catalog.length() &&
+      self.per_clip.all(row => catalog.contains(row.clip_id)),
+    ),
     "strict_tracking": {
-      "evaluated_clips": self.strict_evaluated.to_json(),
-      "passed_clips": self.strict_passed.to_json(),
-      "all_passed": self.strict_all_passed.to_json(),
+      "evaluated_clips": Json(self.strict_evaluated),
+      "passed_clips": Json(self.strict_passed),
+      "all_passed": Json(self.strict_all_passed),
       "interpretation": "additional engineering gate; not the paper's failure count",
     },
-    "per_clip": rows.to_json(),
+    "per_clip": Json(rows),
   }
 }
 
@@ -255,6 +261,7 @@ pub fn summarize_evaluations(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct EvaluationSettings {
   eval_mode : Bool
   auto_reset : Bool
@@ -262,7 +269,7 @@ pub(all) struct EvaluationSettings {
   observation_noise : Bool
   domain_randomization : Bool
   simulated_replica_count : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn Learner::evaluate(

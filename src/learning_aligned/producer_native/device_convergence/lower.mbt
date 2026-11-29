@@ -111,7 +111,7 @@ pub fn lower(request : Request) -> Lowered raise {
     )
   }
   let entries : Array[Entry] = []
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   let blocks = [
     "// Copyright 2026 The Newton Developers\n// SPDX-License-Identifier: Apache-2.0\n// MuJoCo-Warp 3.15 solver convergence transitions; serial FP32 per-world CG reduction.\n#define WP_NO_CRT\n#include \"builtin.h\"\nstatic_assert(sizeof(wp::array_t<float>)==56 && sizeof(bool)==1,\"Warp 1.17 64-bit ABI required\");\n",
   ]
@@ -136,8 +136,8 @@ pub fn lower(request : Request) -> Lowered raise {
   let generated_sha = @artifacts.sha256(@utf8.encode(source))
   let identity : Json = {
     "format": "moonrobo-device-convergence-specialization-v1",
-    "request": request.to_json(),
-    "entries": entries.to_json(),
+    "request": Json(request),
+    "entries": Json(entries),
     "source_sha256": Json(generated_sha),
     "upstream_solver_sha256": Json(source_sha256()),
     "warp_version": "1.17.0",

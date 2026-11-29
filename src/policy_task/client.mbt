@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct Advertisement {
   now_ms : Int64
   catalog : @skills.Catalog
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub extend Advertisement with ToJson::{to_json}

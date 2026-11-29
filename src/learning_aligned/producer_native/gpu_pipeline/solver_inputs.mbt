@@ -17,11 +17,11 @@ fn freeze_newton_inputs(
             }
           }
         }
-        if modules[call.module].kind ==
+        if modules[call.pipeline_module].kind ==
           "moonrobo-native-newton-solver-module-v1" &&
           ["initialize-state", "unconstrained"].contains(call.entry.key) {
           let request : @newton_solver.Request = @json.from_json(
-            modules[call.module].request,
+            modules[call.pipeline_module].request,
           )
           for name in @newton_solver.immutable_parameters(request) {
             frozen[call.named[name].buffer] = ()

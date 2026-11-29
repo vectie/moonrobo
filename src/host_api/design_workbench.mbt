@@ -20,7 +20,7 @@ pub fn design_workbench_response(
   let result = (fn() -> Json raise {
     if operation == "catalogue" {
       guard request is Object(_) else { fail("Catalogue requires an object") }
-      return @design_workbench.catalogue(root).to_json()
+      return Json(@design_workbench.catalogue(root))
     }
     if operation == "save" {
       guard request
@@ -50,7 +50,7 @@ pub fn design_workbench_response(
         @design_workbench.inspect_revision(root, id, revision)
       }
       "export" =>
-        @design_workbench.export_input(root, id, revision, digest).to_json()
+        Json(@design_workbench.export_input(root, id, revision, digest))
       _ => fail("Unknown design workbench operation")
     }
   })() catch {

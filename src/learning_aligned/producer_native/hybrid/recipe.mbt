@@ -32,7 +32,7 @@ fn recipe_entry(
       guard object_field(value, name) is Array(items) &&
         items.length() == 29 &&
         items.get(index) is Some(item) &&
-        object_field(item, "name") == joint.to_json() else {
+        object_field(item, "name") == Json(joint) else {
         fail("native scene recipe does not preserve canonical joint order")
       }
       Some(item)

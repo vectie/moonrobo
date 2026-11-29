@@ -141,23 +141,26 @@ pub fn write_validation_report(String, @moondata_core.ValidationReport) -> Resul
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataStoreInit {
   root : String
-  created_dir_count : Int
+  created_dir_count : Int32
   directories : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataStoreIssue {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PersistedManifest {
   artifact_kind : String
   artifact_id : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

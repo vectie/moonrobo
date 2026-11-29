@@ -1,15 +1,4 @@
 ///|
-fn PairConstant::copy(self : PairConstant) -> PairConstant {
-  {
-    ..self,
-    solref: self.solref.copy(),
-    solreffriction: self.solreffriction.copy(),
-    solimp: self.solimp.copy(),
-    friction: self.friction.copy(),
-  }
-}
-
-///|
 fn PairConstant::validate(self : PairConstant) -> Unit raise ConstantsError {
   check_tuple(self.solref, 2, "pair solref")
   check_tuple(self.solreffriction, 2, "pair solreffriction")
@@ -73,8 +62,8 @@ pub fn update_pairs(
       }
     }
   }
-  request.existing.mapi(fn(world, row) {
-    row.mapi(fn(pair, old) {
+  request.existing.mapi((world, row) => {
+    row.mapi((pair, old) => {
       old.validate()
       let index = world * request.pairs_per_world + pair
       let updated : PairConstant = {

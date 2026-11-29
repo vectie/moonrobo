@@ -236,7 +236,7 @@ test "CUDA telemetry extended retention remains bounded and records the configur
   assert_eq(setting(diagnostic.report(), "omitted_sample_count", 0L), 3L)
   guard diagnostic.report() is Object(report) else { fail("report") }
   assert_eq(setting(report["options"], "max_retained_samples", 0), 512)
-  let identity : Json = {}
+  let identity : Json = Json::empty_object()
   guard telemetry_launch_identity(identity, true, max_samples=512)
     is Object(fields) else {
     fail("identity")

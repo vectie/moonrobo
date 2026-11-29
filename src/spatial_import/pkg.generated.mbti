@@ -3,6 +3,7 @@ package "vectie/moonrobo/src/spatial_import"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -11,11 +12,13 @@ pub fn ingest_moonmold_engineering(String, expected_editable_parent_digest~ : St
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EngineeringImportIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EngineeringSpatialInput {
   artifact_id : String
   artifact_digest : String
@@ -31,7 +34,7 @@ pub(all) struct EngineeringSpatialInput {
   unresolved_gaps : Array[String]
   authority_envelope_id : String
   qualification_claimed : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 

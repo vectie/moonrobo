@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct TemporalPPOSample {
   point : ValuePoint
   latent : Array[Double]
@@ -6,7 +7,7 @@ pub(all) struct TemporalPPOSample {
   old_log_prob : Double
   advantage : Double
   weight : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn actor_inputs(actor : TemporalPolicy, point : ValuePoint) -> TemporalPoint {
@@ -48,6 +49,7 @@ fn full_batch_kl(
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct TemporalPPOLosses {
   actor_steps : Int32
   critic_steps : Int32
@@ -56,7 +58,7 @@ pub(all) struct TemporalPPOLosses {
   final_policy_loss : Double
   value_before_rmse : Double
   value_after_rmse : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Finite-return weighted PPO, including full-batch KL early stopping after every actor step. MC advantages are scaled without centering, preserving their score-function direction.
@@ -84,8 +86,8 @@ pub fn optimize(
     let d = sample.advantage - mean
     variance += d * d / count
   }
-  let denominator = @math.maximum(variance.sqrt(), 1.0)
-  let weight_denominator = @math.maximum(mean_weight, 1.0e-8)
+  let denominator = @cmp.maximum(variance.sqrt(), 1.0)
+  let weight_denominator = @cmp.maximum(mean_weight, 1.0e-8)
   let normalized_advantage = batch.map(fn(s) { s.advantage / denominator })
   let normalized_weight = batch.map(fn(s) { s.weight / weight_denominator })
   let points = batch.map(fn(s) { s.point })
@@ -152,7 +154,7 @@ pub fn optimize(
       actor_steps += 1
       last_policy_loss = loss.value
       let kl = full_batch_kl(actor, batch, config.raw_action_std)
-      maximum_kl = @math.maximum(maximum_kl, kl)
+      maximum_kl = @cmp.maximum(maximum_kl, kl)
       if kl > config.target_kl {
         stopped = true
         break

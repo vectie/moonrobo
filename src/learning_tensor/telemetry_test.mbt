@@ -11,7 +11,7 @@ test "CUDA memory snapshot preserves exact Int64 counters through JSON" {
     cuda_total_bytes: 9007199254740998L,
   }
   let restored : @learning_tensor.CudaMemoryStats = @json.from_json(
-    @json.parse(snapshot.to_json().stringify()),
+    @json.parse(Json(snapshot).stringify()),
   )
   assert_eq(restored, snapshot)
 }

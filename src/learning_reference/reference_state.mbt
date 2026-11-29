@@ -1,6 +1,6 @@
 ///|
 pub fn ReferenceActor::snapshot(self : ReferenceActor) -> ReferenceActor raise {
-  @json.from_json(self.to_json())
+  @json.from_json(Json(self))
 }
 
 ///|
@@ -13,7 +13,7 @@ pub fn fork_actor_optimizer(
   let branch_optimizer = optimizer.snapshot()
   let branch_generator = @numeric.Rng::new(1U)
   branch_generator.set_state(generator.state())
-  guard branch.to_json() == actor.to_json() &&
+  guard Json(branch) == Json(actor) &&
     branch_optimizer.to_json() == optimizer.to_json() &&
     branch_generator.state() == generator.state() else {
     fail("actor/optimizer/sampler fork differs")
@@ -29,7 +29,7 @@ pub async fn save_reference_value(
 ) -> String {
   let checkpoint = @artifacts.Checkpoint::new(
     "moonrobo.g1-reference-value.moonbit.v1",
-    { "value": value.to_json(), "provenance": provenance },
+    { "value": Json(value), "provenance": provenance },
   )
   let parameters = value.parameters()
   checkpoint.put("parameters", [parameters.length()], parameters)
@@ -70,7 +70,7 @@ pub async fn load_reference_value(
 
 ///|
 pub fn state_digest(actor : ReferenceActor) -> String {
-  @artifacts.sha256(@utf8.encode(actor.to_json().stringify()))
+  @artifacts.sha256(@utf8.encode(Json(actor).stringify()))
 }
 
 ///|
@@ -87,6 +87,7 @@ pub fn generator_digest(generator : @numeric.Rng) -> String {
 /// Native portable training state. The serialized model is its own validated
 /// checkpoint; replay and all optimizer moments are retained for exact native
 /// continuation. This is not a Torch state_dict interchange format.
+#derive(ToJson, FromJson)
 pub(all) struct ReferenceTrainingState {
   actor : ReferenceActor
   value : ReferenceValue
@@ -99,7 +100,7 @@ pub(all) struct ReferenceTrainingState {
   cycle : Int32
   config : Json
   provenance : Json
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub async fn save_training_state(
@@ -109,7 +110,7 @@ pub async fn save_training_state(
   state.model.validate()
   let checkpoint = @artifacts.Checkpoint::new(
     "moonrobo.g1-reference-training-state.moonbit.v1",
-    state.to_json(),
+    Json(state),
   )
   let parameters = state.actor.parameters()
   checkpoint.put("actor.parameters", [parameters.length()], parameters)

@@ -52,7 +52,7 @@ pub async fn run_counterfactual(
         expected_sha256=digest,
       ),
     )
-    checkpoint_digests[checkpoint_path] = digest.to_json()
+    checkpoint_digests[checkpoint_path] = Json(digest)
     let predict = (obs, goal) => actor.predict(obs, goal)
     for case_json in cases {
       if text(case_json, "split") != "train" {
@@ -62,7 +62,7 @@ pub async fn run_counterfactual(
       guard ["stand", "pose_offset"].contains(case.motion) else {
         fail("counterfactual branch goals must be constant")
       }
-      let rng = @numeric.Rng::new(reset_seed.to_uint())
+      let rng = @numeric.Rng::new(reset_seed.reinterpret_as_uint())
       let origins : Map[Int32, BranchOrigin] = Map([])
       let controls : Array[Array[Double]] = []
       let trace = fn(
@@ -120,8 +120,8 @@ pub async fn run_counterfactual(
       for start in snapshots {
         guard origins.get(start) is Some(raw_origin) else {
           omitted.push({
-            "parent_episode_id": parent_id.to_json(),
-            "start_step": start.to_json(),
+            "parent_episode_id": Json(parent_id),
+            "start_step": Json(start),
             "reason": "parent-already-ended",
           })
           continue
@@ -131,16 +131,16 @@ pub async fn run_counterfactual(
           parent_episode_id: parent_id,
         }
         saved_origins.push({
-          "integration": origin.integration.to_json(),
-          "start_step": origin.start_step.to_json(),
-          "previous": origin.previous.to_json(),
-          "goal": origin.goal.to_json(),
-          "parent_episode_id": parent_id.to_json(),
+          "integration": Json(origin.integration),
+          "start_step": Json(origin.start_step),
+          "previous": Json(origin.previous),
+          "goal": Json(origin.goal),
+          "parent_episode_id": Json(parent_id),
         })
         let pulse_rng = @numeric.Rng::new(
-          reset_seed.to_uint() ^
-          (policy_seed.to_uint() * 0x9E3779B9U) ^
-          (start.to_uint() * 0x85EBCA6BU) ^
+          reset_seed.reinterpret_as_uint() ^
+          (policy_seed.reinterpret_as_uint() * 0x9E3779B9U) ^
+          (start.reinterpret_as_uint() * 0x85EBCA6BU) ^
           1931U,
         )
         let bound = number(config, "pulse_clip_rad")
@@ -167,7 +167,7 @@ pub async fn run_counterfactual(
             runtime, origin, case, predict, pulse, branch_config, episode_id,
           )
           if sign == 0 {
-            restore_error = @math.maximum(
+            restore_error = @cmp.maximum(
               restore_error,
               unperturbed_replay_error(parent, start, episode),
             )
@@ -184,38 +184,38 @@ pub async fn run_counterfactual(
           let row = episode.to_json()
           match row {
             Object(fields) => {
-              fields["parent_episode_id"] = parent_id.to_json()
-              fields["parent_step"] = start.to_json()
-              fields["perturbation_rad"] = pulse.to_json()
-              fields["pulse_steps"] = branch_config.pulse_steps.to_json()
+              fields["parent_episode_id"] = Json(parent_id)
+              fields["parent_step"] = Json(start)
+              fields["perturbation_rad"] = Json(pulse)
+              fields["pulse_steps"] = Json(branch_config.pulse_steps)
             }
             _ => ()
           }
           episodes.push(episode)
           episode_json.push(row)
           trials.push({
-            "episode_id": episode.id.to_json(),
-            "case_id": case.id.to_json(),
-            "parent_step": start.to_json(),
-            "steps": episode.steps.length().to_json(),
-            "failed": trial.failed.to_json(),
-            "end_reason": trial.end_reason.to_json(),
-            "branch_seconds": trial.simulated_seconds.to_json(),
-            "parent_elapsed_seconds": (start.to_double() * branch_config.dt).to_json(),
-            "joint_rmse_rad": trial.joint_rmse_rad.to_json(),
-            "pulse_sign": sign.to_json(),
-            "replay": trial.replay.to_json(),
+            "episode_id": Json(episode.id),
+            "case_id": Json(case.id),
+            "parent_step": Json(start),
+            "steps": Json(episode.steps.length()),
+            "failed": Json(trial.failed),
+            "end_reason": Json(trial.end_reason),
+            "branch_seconds": Json(trial.simulated_seconds),
+            "parent_elapsed_seconds": Json(start.to_double() * branch_config.dt),
+            "joint_rmse_rad": Json(trial.joint_rmse_rad),
+            "pulse_sign": Json(sign),
+            "replay": Json(trial.replay),
           })
         }
       }
       parents.push({
-        "episode_id": parent_id.to_json(),
-        "case_id": case.id.to_json(),
-        "policy_seed": policy_seed.to_json(),
-        "reset_seed": reset_seed.to_json(),
-        "steps": parent.steps.length().to_json(),
-        "end_reason": parent_trial.end_reason.to_json(),
-        "origins": saved_origins.to_json(),
+        "episode_id": Json(parent_id),
+        "case_id": Json(case.id),
+        "policy_seed": Json(policy_seed),
+        "reset_seed": Json(reset_seed),
+        "steps": Json(parent.steps.length()),
+        "end_reason": Json(parent_trial.end_reason),
+        "origins": Json(saved_origins),
       })
     }
   }
@@ -227,29 +227,31 @@ pub async fn run_counterfactual(
   )
   match dataset {
     Object(fields) => {
-      fields["dataset_id"] = "g1-counterfactual-physical-branches".to_json()
-      fields["provenance"] = "MuJoCo restored training-only pre-fall integration states; antithetic finite action pulses; source-family ownership retained".to_json()
+      fields["dataset_id"] = Json("g1-counterfactual-physical-branches")
+      fields["provenance"] = Json(
+        "MuJoCo restored training-only pre-fall integration states; antithetic finite action pulses; source-family ownership retained",
+      )
     }
     _ => ()
   }
   let summary : Json = {
-    "episodes": episodes.length().to_json(),
-    "transitions": transitions.to_json(),
-    "falls": falls.to_json(),
-    "branch_time_limits": (episodes.length() - falls).to_json(),
-    "after_two_second_transitions": late_transitions.to_json(),
-    "maximum_unperturbed_replay_error": restore_error.to_json(),
-    "omitted_origins": omitted.length().to_json(),
+    "episodes": Json(episodes.length()),
+    "transitions": Json(transitions),
+    "falls": Json(falls),
+    "branch_time_limits": Json(episodes.length() - falls),
+    "after_two_second_transitions": Json(late_transitions),
+    "maximum_unperturbed_replay_error": Json(restore_error),
+    "omitted_origins": Json(omitted.length()),
   }
   let report : Json = {
     "format": "moonrobo.moonbit-counterfactual-collection.v1",
     "config": config,
     "experiment": experiment,
-    "checkpoint_sha256": checkpoint_digests.to_json(),
+    "checkpoint_sha256": Json(checkpoint_digests),
     "summary": summary,
-    "parents": parents.to_json(),
-    "omitted": omitted.to_json(),
-    "trials": trials.to_json(),
+    "parents": Json(parents),
+    "omitted": Json(omitted),
+    "trials": Json(trials),
     "physical_execution_allowed": false,
     "scope": "training-only finite branches, not qualification trials",
     "parity_status": "awaiting-python-comparison",

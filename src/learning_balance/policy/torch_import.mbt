@@ -1,9 +1,10 @@
 ///|
+#derive(FromJson)
 struct GeometrySpec {
   joint_names : Array[String]
   bodies : Array[@balance.Body]
   feet : Array[@balance.Foot]
-} derive(FromJson)
+}
 
 ///|
 fn number(value : @artifacts.TorchValue) -> Double raise {
@@ -92,7 +93,7 @@ pub fn from_torch_payload(
   } else {
     "moonrobo.g1-learned-balance-actor.v1"
   }
-  guard payload.field("format").plain_json() == expected.to_json() else {
+  guard payload.field("format").plain_json() == Json(expected) else {
     fail("legacy balance action-mapping format differs")
   }
   let parent = @temporal.temporal_from_torch_payload(payload.field("parent"))

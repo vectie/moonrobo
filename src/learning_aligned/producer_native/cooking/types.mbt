@@ -1,6 +1,7 @@
 ///|
 /// Explicit triangulated local-space geometry. Empty velocities mean the
 /// Newton Mesh.finalize zero velocity buffer; empty groups mean no grouping.
+#derive(FromJson, ToJson)
 pub(all) struct MeshRequest {
   vertices : Array[Double]
   indices : Array[Int32]
@@ -9,7 +10,7 @@ pub(all) struct MeshRequest {
   bvh_constructor : String
   bvh_leaf_size : Int32
   support_winding_number : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Owned little-endian contiguous f32 vec3 points/velocities and i32 indices.
@@ -27,9 +28,10 @@ pub struct PreparedMesh {
 }
 
 ///|
+#derive(FromJson)
 pub(all) struct ExecuteRequest {
   request : MeshRequest
   adapter : String
   warp_library : String
   output : String
-} derive(FromJson)
+}

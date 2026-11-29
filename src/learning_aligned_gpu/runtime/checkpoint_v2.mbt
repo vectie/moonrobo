@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct RuntimeSnapshotV2 {
   format : String
   config : @aligned.LearnerConfig
@@ -17,7 +18,7 @@ pub(all) struct RuntimeSnapshotV2 {
   history_values : @checkpoint_stream.BlobDescriptor
   replay : @aligned.ReplayCheckpointV2
   distributed : DistributedRankSnapshot?
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn RuntimeSnapshotV2::blobs(

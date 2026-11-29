@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookConversationTurn {
   turn_id : String
   message_id : String
@@ -13,15 +14,16 @@ pub(all) struct MoonBookConversationTurn {
   physical_execution_allowed : Bool
   message_path : String
   evidence_paths : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookConversationThread {
   thread_id : String
   turn_count : Int32
   latest_task_id : String
   turns : Array[MoonBookConversationTurn]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn turn_id(plan : @task.RobotTaskMessagePlan) -> String {

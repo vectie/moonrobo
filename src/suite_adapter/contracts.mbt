@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterOperationContract {
   operation_id : String
   version : String
@@ -10,9 +11,10 @@ pub(all) struct AdapterOperationContract {
   review_required : Bool
   physical_execution_allowed : Bool
   evidence_outputs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct MoonflowAdapterRequest {
   request_id : String
   run_id : String
@@ -32,9 +34,10 @@ pub(all) struct MoonflowAdapterRequest {
   input_artifacts : Array[String]
   timeout_ms : Int32
   created_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonflowAdapterResult {
   result_id : String
   request_id : String
@@ -48,9 +51,10 @@ pub(all) struct MoonflowAdapterResult {
   error_kind : String
   compensable : Bool
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterAttemptRecord {
   contract_id : String
   adapter_id : String
@@ -64,9 +68,10 @@ pub(all) struct AdapterAttemptRecord {
   adapter_result_ref : String
   started_at : String
   updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterOperationReceipt {
   contract_id : String
   adapter_id : String
@@ -86,9 +91,10 @@ pub(all) struct AdapterOperationReceipt {
   error_kind : String
   message : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterReconciliationReport {
   contract_id : String
   adapter_id : String
@@ -100,9 +106,10 @@ pub(all) struct AdapterReconciliationReport {
   result : MoonflowAdapterResult
   message : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterOperationReadiness {
   operation_id : String
   ready : Bool
@@ -110,9 +117,10 @@ pub(all) struct AdapterOperationReadiness {
   authority_class : String
   next_route : String
   blockers : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterReadiness {
   contract_id : String
   adapter_id : String
@@ -122,9 +130,10 @@ pub(all) struct AdapterReadiness {
   physical_effects_exposed : Bool
   operations : Array[AdapterOperationReadiness]
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterHealthAttestation {
   contract_id : String
   adapter_id : String
@@ -138,15 +147,17 @@ pub(all) struct AdapterHealthAttestation {
   operation_refs : Array[String]
   evidence_ref : String
   evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboBookRef {
   contract_id : String
   robobook_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GovernedCommandGoal {
   contract_id : String
   robot_id : String
@@ -154,7 +165,7 @@ pub(all) struct GovernedCommandGoal {
   goal : String
   now_ms : Int64
   remember : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn wire_object(value : Json, label : String) -> Map[String, Json] raise {

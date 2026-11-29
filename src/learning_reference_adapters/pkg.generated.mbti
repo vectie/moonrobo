@@ -3,23 +3,25 @@ package "vectie/moonrobo/src/learning_reference_adapters"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_aligned",
   "vectie/moonrobo/src/learning_artifacts",
 }
 
 // Values
-pub async fn export_torch_replay(String, String, String, String, String, expected_identity? : Json, expected_config? : Json) -> Json
+pub async fn export_torch_replay(String, String, String, String, String, expected_identity? : @json.Json, expected_config? : @json.Json) -> @json.Json
 
 pub fn replay_from_torch(@learning_artifacts.TorchValue) -> PassiveReplay raise
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct PassiveReplay {
   rows : Array[Array[@learning_aligned.Transition]]
-  identity : Json
-  config : Json
-} derive(@debug.Debug)
+  identity : @json.Json
+  config : @json.Json
+}
 
 // Type aliases
 

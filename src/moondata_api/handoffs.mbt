@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataHandoffDossierQuery {
   version_id : String
   readiness_status : String
   validation_report_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataHandoffDossierList {
   root : String
   query : MoonDataHandoffDossierQuery
@@ -29,7 +31,7 @@ pub(all) struct MoonDataHandoffDossierList {
   handoffs : Array[@moondata_core.HandoffDossier]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn handoff_dossier_query(

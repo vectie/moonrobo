@@ -70,14 +70,7 @@ async test "task host composes a prepared reference sensor numerical actor and c
       let endpoint = "http://127.0.0.1:\{server.addr.port()}"
       let running = group.spawn(allow_failure=true, () => host.serve(server))
       let advertisement = for ;; {
-        let value = Some(@task.fetch_catalog(endpoint)) catch {
-          error => {
-            if @async.is_cancellation_error(error) {
-              raise error
-            }
-            None
-          }
-        }
+        let value = Some(@task.fetch_catalog(endpoint)) catch { _ => None }
         if value is Some(advertisement) {
           break advertisement
         }
@@ -114,7 +107,8 @@ async test "task host composes a prepared reference sensor numerical actor and c
       assert_eq(previous_values, [0.0, 1.0, 1.0])
       running.cancel()
       running.wait() catch {
-        error => if !@async.is_cancellation_error(error) { raise error }
+        @async.WaitedTaskAlreadyCancelled => ()
+        error => raise error
       }
       assert_eq(stops.val, 1)
     })

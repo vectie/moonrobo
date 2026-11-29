@@ -232,7 +232,7 @@ pub async fn physical_group(
       let id = json_text(json_field(trial, "episode_id")) +
         "-\{tag}-\{role}-seed-\{seed}-cycle-\{cycle}"
       let trial_fields = json_fields(trial)
-      trial_fields["episode_id"] = id.to_json()
+      trial_fields["episode_id"] = Json(id)
       let path = folder + "/physics/" + role + "/" + id + ".npz"
       let hash = @artifacts.save_npz(path, collected_npz(batch))
       let relative = if path.has_prefix(root + "/") {
@@ -264,7 +264,7 @@ pub async fn physical_group(
         "maximum_reference_feature_error": feature_error,
       })
       batches.push(batch)
-      trials.push(trial_fields.to_json())
+      trials.push(Json(trial_fields))
     }
   }
   {

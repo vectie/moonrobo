@@ -8,6 +8,7 @@ pub(all) struct CollectorFrame {
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct TrainingCounters {
   mut physical_transitions : Int32
   mut imagined_transitions : Int32
@@ -15,7 +16,7 @@ pub(all) struct TrainingCounters {
   mut model_updates : Int32
   mut critic_updates : Int32
   mut model_fit_transition_slots : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn TrainingCounters::new() -> TrainingCounters {
@@ -30,6 +31,7 @@ pub fn TrainingCounters::new() -> TrainingCounters {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TrainingOptions {
   iterations : Int32
   warmup_steps : Int32
@@ -37,16 +39,17 @@ pub(all) struct TrainingOptions {
   update_to_data : Double
   learning_rate_decay_iterations : Int32
   action_noise : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct IterationMetrics {
   iteration : Int32
   learning_rate : Double
   world : WorldFitMetrics
   policy : PolicyMetrics?
   actor_readiness : ActorReadiness?
-} derive(Debug, ToJson)
+}
 
 ///|
 pub struct TrainingRunner {

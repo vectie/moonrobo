@@ -1,14 +1,16 @@
 ///|
 /// The first actual observation of a selected qualifying threshold episode.
 /// This is not an interpolated crossing, a command timestamp, or a clock sync.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventAnchor {
   episode_index : Int32
   qualifying_episode_count : Int32
   episode : ThresholdEpisode
   source_value : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventComparison {
   format : String
   registration : String
@@ -20,7 +22,7 @@ pub(all) struct EventComparison {
   baseline_anchor : EventAnchor
   candidate_anchor : EventAnchor
   comparison : Comparison
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Register two recordings on explicitly selected observed threshold episodes.

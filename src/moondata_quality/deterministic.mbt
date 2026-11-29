@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QualityConfig {
   min_frame_count : Int32
   max_frame_gap_ms : Int64
   expected_robot_id : String
   expected_bridge_id : String
   require_stopped_episode : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_quality_config(

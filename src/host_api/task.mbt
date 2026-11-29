@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoontownTaskSubmissionResponse {
   persisted : Bool
   plan : @task.ObservationTaskPlan
   observation : @pipeline.ObservationSubmission
   resident : @resident.ResidentRobotAgent
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoontownTaskMessageResponse {
   persisted : Bool
   message_path : String
@@ -15,41 +17,47 @@ pub(all) struct MoontownTaskMessageResponse {
   observation : @pipeline.ObservationSubmission?
   resident : @resident.ResidentRobotAgent
   memory : MoonBookMemoryResponse
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageRecord {
   message_path : String
   plan : @task.RobotTaskMessagePlan
   status : @moonbook.TaskMessageExecutionStatus
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageListResponse {
   message_count : Int32
   messages : Array[MoonBookTaskMessageRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageStatusResponse {
   status : @moonbook.TaskMessageExecutionStatus
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookConversationResponse {
   conversation : @moonbook.MoonBookConversationThread
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageIntentEvaluationResponse {
   persisted : Bool
   message_path : String
   message_plan : @task.RobotTaskMessagePlan
   receipt_path : String
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageIntentDryRunResponse {
   persisted : Bool
   message_path : String
@@ -58,9 +66,10 @@ pub(all) struct MoonBookTaskMessageIntentDryRunResponse {
   dry_run_path : String
   dry_run : @core.DryRunEvidence
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageIntentApprovalResponse {
   persisted : Bool
   message_path : String
@@ -69,9 +78,10 @@ pub(all) struct MoonBookTaskMessageIntentApprovalResponse {
   approval_path : String
   approval : @core.ApprovalRecord
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookTaskMessageIntentExecutionResponse {
   persisted : Bool
   message_path : String
@@ -85,7 +95,7 @@ pub(all) struct MoonBookTaskMessageIntentExecutionResponse {
   bridge_dispatch : @core.BridgeDispatchEvidence
   execution_snapshot : @core.TaskExecutionSnapshot
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moontown_observe_task_path() -> String {
@@ -309,10 +319,7 @@ fn task_message_records(
 pub fn moonbook_task_messages_response(root : String) -> HostApiResponse {
   match task_message_records(root) {
     Ok(messages) =>
-      json_response(
-        200,
-        { message_count: messages.length(), messages, }.to_json(),
-      )
+      json_response(200, Json({ message_count: messages.length(), messages, }))
     Err(response) => response
   }
 }
@@ -333,7 +340,9 @@ pub fn moonbook_conversation_response(root : String) -> HostApiResponse {
       }
       json_response(
         200,
-        { conversation: @moonbook.task_message_conversation_thread(turns), }.to_json(),
+        Json({
+          conversation: @moonbook.task_message_conversation_thread(turns),
+        }),
       )
     }
     Err(response) => response
@@ -395,7 +404,7 @@ pub fn moonbook_task_message_response(
   path : String,
 ) -> HostApiResponse {
   match load_task_message_record(root, path) {
-    Ok(record) => json_response(200, record.to_json())
+    Ok(record) => json_response(200, Json(record))
     Err(response) => response
   }
 }
@@ -531,7 +540,7 @@ pub fn moonbook_task_message_status_response(
     Ok(record) => record
     Err(response) => return response
   }
-  json_response(200, { status: record.status, }.to_json())
+  json_response(200, Json({ status: record.status, }))
 }
 
 ///|
@@ -618,13 +627,13 @@ pub fn moonbook_task_message_evaluate_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       message_path: record.message_path,
       message_plan: record.plan,
       receipt_path,
       result,
-    }.to_json(),
+    }),
   )
 }
 
@@ -667,7 +676,7 @@ pub fn moonbook_task_message_dry_run_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       message_path: record.message_path,
       message_plan: record.plan,
@@ -675,7 +684,7 @@ pub fn moonbook_task_message_dry_run_response(
       dry_run_path,
       dry_run,
       result,
-    }.to_json(),
+    }),
   )
 }
 
@@ -734,7 +743,7 @@ pub fn moonbook_task_message_approve_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       message_path: record.message_path,
       message_plan: record.plan,
@@ -742,7 +751,7 @@ pub fn moonbook_task_message_approve_response(
       approval_path,
       approval,
       result,
-    }.to_json(),
+    }),
   )
 }
 
@@ -823,7 +832,7 @@ pub fn moonbook_task_message_execute_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       message_path: record.message_path,
       message_plan: record.plan,
@@ -836,7 +845,7 @@ pub fn moonbook_task_message_execute_response(
       bridge_dispatch: persisted.bridge_dispatch,
       execution_snapshot,
       result,
-    }.to_json(),
+    }),
   )
 }
 
@@ -1034,7 +1043,7 @@ fn write_task_message_plan(
     @runtime.write_moonbook_task_message_json(
       root,
       message_plan.task.task_id,
-      message_plan.to_json().stringify(indent=2),
+      Json(message_plan).stringify(indent=2),
     ) {
     Ok(path) => Ok(path)
     Err(issue) =>
@@ -1080,12 +1089,12 @@ pub fn moontown_observe_task_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       plan: @task.accepted_plan(plan),
       observation,
       resident: resident_after_task(root, book),
-    }.to_json(),
+    }),
   )
 }
 
@@ -1127,7 +1136,7 @@ pub fn moontown_task_message_response(
     }
     return json_response(
       200,
-      {
+      Json({
         persisted: true,
         message_path,
         message_plan,
@@ -1135,7 +1144,7 @@ pub fn moontown_task_message_response(
         observation: None,
         resident,
         memory,
-      }.to_json(),
+      }),
     )
   }
   let plan = match
@@ -1166,7 +1175,7 @@ pub fn moontown_task_message_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       message_path,
       message_plan,
@@ -1174,6 +1183,6 @@ pub fn moontown_task_message_response(
       observation: Some(observation),
       resident,
       memory,
-    }.to_json(),
+    }),
   )
 }

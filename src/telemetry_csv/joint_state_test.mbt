@@ -90,7 +90,7 @@ test "JointState floors only explicitly and retains discarded nanoseconds" {
   assert_eq(imported.sources[0].sec, 2147483647)
   assert_eq(imported.sources[0].nanosec, 999999999)
   assert_eq(imported.sources[0].discarded_nanoseconds, 999999)
-  assert_true(imported.to_json().stringify().contains("\"2147483647999\""))
+  assert_true(Json(imported).stringify().contains("\"2147483647999\""))
   assert_eq(
     @telemetry_csv.parse(imported.to_csv().unwrap()).unwrap(),
     imported.recording,
@@ -236,7 +236,7 @@ test "JointState literal Unicode joint selection and descriptive labels" {
 
 ///|
 test "JointState recipe requires explicit policy and unambiguous mapping" {
-  let good = joint_recipe().to_json().stringify()
+  let good = Json(joint_recipe()).stringify()
   assert_eq(
     @telemetry_csv.parse_joint_state_recipe(good).unwrap(),
     joint_recipe(),

@@ -29,7 +29,7 @@ pub async fn constrain_cgroup(
   if !@fs.exists(limit_path) || !@fs.exists(used_path) {
     return available
   }
-  let raw = @utf8.decode(@fs.read_file(limit_path).binary()).trim_space()
+  let raw = @utf8.decode(@fs.read_file(limit_path).binary()).trim()
   if raw == "max" {
     return available
   }
@@ -38,7 +38,7 @@ pub async fn constrain_cgroup(
     return available
   }
   let used = @string.parse_int64(
-    @utf8.decode(@fs.read_file(used_path).binary()).trim_space(),
+    @utf8.decode(@fs.read_file(used_path).binary()).trim(),
   )
   available.min((limit - used).max(0L))
 }

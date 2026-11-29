@@ -1,10 +1,11 @@
 ///|
+#derive(FromJson)
 priv struct PanelClip {
   id : String
   sha256 : String
   catalog_index : Int32
   expected_steps : Int32
-} derive(FromJson)
+}
 
 ///|
 /// Simulate every pinned reference, including candidates outside the E1
@@ -83,8 +84,8 @@ pub async fn benchmark_panel(
   let clips : Array[@aligned.MotionClip] = []
   let g1_clips : Array[@aligned.MotionClip] = []
   let reports : Array[Json] = []
-  let seen : Map[String, Bool] = {}
-  let seen_indices : Map[Int32, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
+  let seen_indices : Map[Int32, Bool] = Map([])
   @fs.mkdir(output, recursive=true)
   if record_references {
     @fs.mkdir(output + "/fitted")

@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ExportedActor {
   format : String
   identity : Identity
@@ -6,7 +7,7 @@ pub(all) struct ExportedActor {
   archive_sha256 : String
   source_checkpoint_sha256 : String
   contract : Json
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Embodiment-aware frozen inference. Public actions contain only physical axes.

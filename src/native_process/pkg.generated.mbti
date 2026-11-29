@@ -7,26 +7,28 @@ import {
 }
 
 // Values
-pub fn is_running(Int) -> Bool
+pub fn is_running(Int32) -> Bool
 
-pub fn run_shell_script(String) -> Result[Int, ProcessIssue]
+pub fn run_shell_script(String) -> Result[Int32, ProcessIssue]
 
 pub fn start_shell_script(String) -> Result[StartedProcess, ProcessIssue]
 
-pub fn stop(Int) -> Result[Bool, ProcessIssue]
+pub fn stop(Int32) -> Result[Bool, ProcessIssue]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProcessIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StartedProcess {
-  pid : Int
+  pid : Int32
   running : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

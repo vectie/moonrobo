@@ -186,7 +186,7 @@ fn optimizer_execution_gate(stage : Ref[String]) -> Unit raise {
 
 ///|
 test "actual learner checked-norm Adam and deferred metrics preserve all update paths" {
-  let stage = Ref::new("startup")
+  let stage = Ref("startup")
   optimizer_execution_gate(stage) catch {
     @tensor.TensorError::Native(message) =>
       fail("optimizer learner gate at \{stage.val}: " + message)

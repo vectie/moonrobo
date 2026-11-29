@@ -28,7 +28,7 @@ fn run() -> Unit raise {
   }
   println(response.body)
   if response.status != 200 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
@@ -42,7 +42,7 @@ fn main {
         "physical_execution_allowed": false,
       }
       println(diagnostic.stringify(indent=2))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

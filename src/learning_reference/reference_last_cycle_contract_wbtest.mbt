@@ -56,7 +56,7 @@ test "original learning actor origin sampler covers resets or complete trajector
       trajectory_states=trajectory,
     )
     let rng = @numeric.Rng::new(1024U)
-    let seen : Map[Int32, Bool] = {}
+    let seen : Map[Int32, Bool] = Map([])
     for _ in 0..<1024 {
       seen[candidates[rng.index(candidates.length())]] = true
     }

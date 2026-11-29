@@ -1,10 +1,8 @@
 import {
   "vectie/moonrobo/src/telemetry_csv" @telemetry,
   "moonbitlang/x/fs" @fsx,
-  "moonbitlang/x/sys",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
-  "moonbitlang/core/json",
 }
 
 supported_targets = "native"

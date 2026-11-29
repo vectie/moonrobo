@@ -20,15 +20,18 @@ pub fn upload(
   host : HostLayout,
   context : @dispatch.Context,
 ) -> DeviceLayout raise {
-  let buffers : Map[String, @dispatch.Buffer] = {}
-  let owned_arrays : Map[String, HostArray] = {}
-  let aliases : Map[String, ArrayAlias] = {}
+  let buffers : Map[String, @dispatch.Buffer] = Map([])
+  let owned_arrays : Map[String, HostArray] = Map([])
+  let aliases : Map[String, ArrayAlias] = Map([])
   for key in host.aliases.keys() {
     ignore(host.resolve(key))
     let value = host.aliases[key]
     aliases[key] = { ..value, shape: value.shape.copy(), }
   }
-  try {
+  {
+    errdefer (for buffer in buffers.values() {
+      buffer.close()
+    })
     for name in host.array_names() {
       let array = host.array(name)
       array.validate()
@@ -40,13 +43,6 @@ pub fn upload(
       buffers[name] = buffer
       // Buffer.write synchronizes before borrowed host storage is released.
       buffer.write(array.bytes)
-    }
-  } catch {
-    error => {
-      for buffer in buffers.values() {
-        buffer.close()
-      }
-      raise error
     }
   }
   let snapshot = {

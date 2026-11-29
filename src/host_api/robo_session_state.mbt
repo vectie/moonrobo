@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboExecutionProof {
   execution_count : Int32
   verified_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboSessionState {
   session_id : String
   thread_id : String
@@ -24,7 +26,7 @@ pub(all) struct RoboSessionState {
   execution_verified : Bool
   recovery_kind : String
   recovery_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn robo_session_task_message_record(

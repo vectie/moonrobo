@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 struct DataReadyCoordinator {
   format : String
   session_id : String
@@ -6,9 +7,10 @@ struct DataReadyCoordinator {
   timeout_seconds : Int32
   created_unix_ms : Int64
   expires_unix_ms : Int64
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DataReadyRecord {
   format : String
   session_id : String
@@ -18,9 +20,10 @@ struct DataReadyRecord {
   created_unix_ms : Int64
   expires_unix_ms : Int64
   launch_identity_sha256 : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DataReadyRelease {
   format : String
   session_id : String
@@ -28,7 +31,7 @@ struct DataReadyRelease {
   created_unix_ms : Int64
   expires_unix_ms : Int64
   ready : Array[DataReadyRecord]
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn data_ready_digest(value : String) -> Bool {

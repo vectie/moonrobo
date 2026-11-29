@@ -116,13 +116,13 @@ test "frame transformed route retains outages and observed distance" {
 
 ///|
 test "frame recipe parsing requires explicit unambiguous complete fields" {
-  let valid = frame_recipe().to_json().stringify()
+  let valid = Json(frame_recipe()).stringify()
   assert_eq(@telemetry_csv.parse_frame_recipe(valid), Ok(frame_recipe()))
   for
     text in ["[]", "{}", "bad JSON", "{\"source_x\":\"x\",\"source_x\":\"y\"}"] {
     assert_true(@telemetry_csv.parse_frame_recipe(text) is Err(_))
   }
-  let extended = valid[:valid.length() - 1].to_string() + ",\"unexpected\":1}"
+  let extended = valid[:valid.length() - 1].to_owned() + ",\"unexpected\":1}"
   assert_true(@telemetry_csv.parse_frame_recipe(extended) is Err(_))
 }
 

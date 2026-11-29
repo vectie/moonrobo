@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NormalizeRequest {
   root : String
   raw_dataset_id : @moondata_core.DatasetId
@@ -7,9 +8,10 @@ pub(all) struct NormalizeRequest {
   lineage_id : String
   normalized_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NormalizeResult {
   root : String
   raw_dataset_id : @moondata_core.DatasetId
@@ -21,7 +23,7 @@ pub(all) struct NormalizeResult {
   dataset : @moondata_core.DatasetManifest
   transform : @moondata_core.TransformRun
   lineage : @moondata_core.LineageManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn normalize_request(

@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct LabeledCollection {
   episodes : Array[@native_physics.Episode]
   teacher_targets : Array[Array[Array[Double]]]
   latent_samples : Array[Array[Array[Double]]]
   trials : Array[@native_physics.Trial]
   points : Array[@temporal.TemporalPoint]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Train-family labeling on clean or disturbed student rollouts. Teacher targets are separate labels; applied_action always remains the student's physically executed setpoint.
@@ -44,9 +45,9 @@ pub fn collect_labeled(
       }
       let label_policy = teacher_factory.map(fn(factory) { factory() })
       let generator = @numeric.Rng::new(
-        noise_seed + (2 * case_index + seed_index).to_uint(),
+        noise_seed + (2 * case_index + seed_index).reinterpret_as_uint(),
       )
-      let reset_generator = @numeric.Rng::new(reset.to_uint())
+      let reset_generator = @numeric.Rng::new(reset.reinterpret_as_uint())
       let frames : Array[Array[Double]] = []
       let targets : Array[Array[Double]] = []
       let samples : Array[Array[Double]] = []
@@ -131,7 +132,7 @@ pub fn collect_labeled(
         actor.temporal.future_length,
         dt,
         reference,
-        targets?=if teacher.is_some() || label_policy.is_some() {
+        targets?=if teacher is Some(_) || label_policy is Some(_) {
           Some(targets)
         } else {
           None
@@ -224,7 +225,7 @@ pub fn select_score(
       "summary": summary_json(result),
       "training_audit": summary_json(summarize(training.trials)),
       "validation": summary_json(validation),
-      "trials": trials.to_json(),
+      "trials": Json(trials),
     },
   )
 }
@@ -241,7 +242,7 @@ pub fn audit(
   dt : Double,
   role : String,
 ) -> Array[Json] raise {
-  latent_stds.map(fn(std) {
+  latent_stds.map(std => {
     let checked = collect_labeled(
       runtime,
       actor,
@@ -254,20 +255,21 @@ pub fn audit(
       None,
     )
     {
-      "role": role.to_json(),
-      "latent_std": std.to_json(),
+      "role": Json(role),
+      "latent_std": Json(std),
       "dataset": runtime.dataset(
         checked.episodes,
         "moonbit-temporal-disturbance",
         dt~,
       ),
       "summary": summary_json(summarize(checked.trials)),
-      "trials": checked.trials.to_json(),
+      "trials": Json(checked.trials),
     }
   })
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct DisturbanceRunConfig {
   collection : Array[ScheduledCase]
   experiment : Array[ScheduledCase]
@@ -290,7 +292,7 @@ pub(all) struct DisturbanceRunConfig {
   sampling_seed : UInt32
   validation_seeds : Array[Int32]
   test_seeds : Array[Int32]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Actual teacher-labeled student-state aggregation, with optional latent disturbance and train-audit plus validation selection. No canonical/test/audit labels enter optimization.
@@ -355,7 +357,7 @@ pub async fn run_disturbance(
       actor,
       config.collection,
       [reset, reset + 1],
-      config.noise_seed + round.to_uint(),
+      config.noise_seed + round.reinterpret_as_uint(),
       config.collection_latent_std,
       config.duration_s,
       config.dt,
@@ -375,14 +377,14 @@ pub async fn run_disturbance(
       fail("disturbance collection produced no training labels")
     }
     logs.push({
-      "round": (round + 1).to_json(),
+      "round": Json(round + 1),
       "dataset": runtime.dataset(
         fresh.episodes,
         "moonbit-temporal-disturbance",
         dt=config.dt,
       ),
-      "teacher_action_targets": fresh.teacher_targets.to_json(),
-      "latent_samples": fresh.latent_samples.to_json(),
+      "teacher_action_targets": Json(fresh.teacher_targets),
+      "latent_samples": Json(fresh.latent_samples),
       "maximum_input_alignment_error": 0.0,
     })
     ignore(@artifacts.save_jsonl(output + ".physics.jsonl.gz", logs))
@@ -415,21 +417,21 @@ pub async fn run_disturbance(
       selected = round + 1
     }
     history.push({
-      "round": (round + 1).to_json(),
+      "round": Json(round + 1),
       "selection": evidence,
-      "action_loss": loss.to_json(),
-      "transitions": transitions.to_json(),
-      "falls": falls.to_json(),
+      "action_loss": Json(loss),
+      "transitions": Json(transitions),
+      "falls": Json(falls),
     })
   }
   let metadata : Json = {
-    "config": config.to_json(),
-    "incoming_actor": incoming.to_json(),
-    "original_data_sha256": @artifacts.sha256(
-      @fs.read_file(original_path).binary(),
-    ).to_json(),
-    "teacher_source_sha256": config.teacher_provider_sha256.to_json(),
-    "selected_round": selected.to_json(),
+    "config": Json(config),
+    "incoming_actor": Json(incoming),
+    "original_data_sha256": Json(
+      @artifacts.sha256(@fs.read_file(original_path).binary()),
+    ),
+    "teacher_source_sha256": Json(config.teacher_provider_sha256),
+    "selected_round": Json(selected),
     "physical_execution_allowed": false,
     "precision": "float64",
     "rng": "MoonBit xorshift32; not Torch-equivalent",
@@ -494,15 +496,15 @@ pub async fn run_disturbance(
   )
   let report : Json = {
     "format": "moonrobo.moonbit-temporal-disturbance-fit.v1",
-    "selected_round": selected.to_json(),
-    "history": history.to_json(),
-    "training_transitions": transitions.to_json(),
-    "training_falls": falls.to_json(),
+    "selected_round": Json(selected),
+    "history": Json(history),
+    "training_transitions": Json(transitions),
+    "training_falls": Json(falls),
     "baseline": summary_json(baseline),
-    "baseline_trials": baseline_trials.to_json(),
+    "baseline_trials": Json(baseline_trials),
     "candidate": summary_json(candidate),
-    "candidate_trials": candidate_trials.to_json(),
-    "checkpoint_sha256": digest.to_json(),
+    "candidate_trials": Json(candidate_trials),
+    "checkpoint_sha256": Json(digest),
     "reload_matches": true,
     "physical_execution_allowed": false,
     "parity_verified": false,

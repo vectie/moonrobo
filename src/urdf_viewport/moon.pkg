@@ -2,7 +2,6 @@ import {
   "vectie/moonnum/geometry",
   "vectie/moonrobo/src/core",
   "vectie/moonrobo/src/urdf",
-  "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
 

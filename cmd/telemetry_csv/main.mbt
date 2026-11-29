@@ -1,7 +1,7 @@
 ///|
 fn report_error(message : String) -> Unit {
   println(({ "error": message } : Json).stringify())
-  @sys.exit(2)
+  @env.exit(2)
 }
 
 ///|
@@ -44,7 +44,7 @@ fn main {
     }
   }
   match @telemetry.explore_csv(text, start_ms~, end_ms~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(message) => report_error(message)
   }
 }

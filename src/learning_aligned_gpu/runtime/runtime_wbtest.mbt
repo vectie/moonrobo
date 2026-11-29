@@ -255,10 +255,10 @@ test "GPU runner tiny CPU collection learner update and resume warmup" {
   assert_eq(runner.replay.size(), 3)
   assert_eq(learner.policy.obs_norm.count, 3.0)
   let saved = runner.snapshot()
-  let decoded : RuntimeSnapshot = @json.from_json(saved.to_json())
+  let decoded : RuntimeSnapshot = @json.from_json(Json(saved))
   assert_eq(decoded.counters.imagined_transitions, 4L)
   assert_true(decoded.distributed is None)
-  let legacy = saved.to_json()
+  let legacy = Json(saved)
   if legacy is Object(fields) {
     ignore(fields.remove("distributed"))
   }

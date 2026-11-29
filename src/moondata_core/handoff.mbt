@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HandoffDossier {
   handoff_dossier_id : HandoffDossierId
   version_id : DatasetVersionId
@@ -29,7 +30,7 @@ pub(all) struct HandoffDossier {
   validation_findings : Array[ValidationFinding]
   generated_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn handoff_dossier(

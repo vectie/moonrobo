@@ -98,7 +98,7 @@ pub async fn calibrate_noise(
         let noise_rng = @numeric.Rng::new(
           noise64.to_int().reinterpret_as_uint(),
         )
-        let reset_rng = @numeric.Rng::new(reset.to_uint())
+        let reset_rng = @numeric.Rng::new(reset.reinterpret_as_uint())
         let (offset, schedule) = @balance_physics.sample_reference(
           runtime, raw, reset,
         )

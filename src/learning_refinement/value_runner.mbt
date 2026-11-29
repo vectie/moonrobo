@@ -21,7 +21,7 @@ async fn refresh(
     10000 * seed +
     update / integer(config, "critic_refresh_every")
   let actor_sha = @artifacts.sha256(
-    @utf8.encode(actor.parameters().to_json().stringify()),
+    @utf8.encode(Json(actor.parameters()).stringify()),
   )
   let data = collect_value_data(
     runtime,
@@ -34,11 +34,11 @@ async fn refresh(
   let dataset = data_json(runtime, data, collection)
   let record : Json = {
     "role": "critic-training",
-    "actor_update": update.to_json(),
-    "reset_seed": reset.to_json(),
-    "actor_state_sha256": actor_sha.to_json(),
+    "actor_update": Json(update),
+    "reset_seed": Json(reset),
+    "actor_state_sha256": Json(actor_sha),
     "dataset": dataset,
-    "soft_return_targets": data.points.map(p => p.target).to_json(),
+    "soft_return_targets": Json(data.points.map(p => p.target)),
     "tail_at_original_task_end": 0,
   }
   let audit = if update == 0 {
@@ -72,14 +72,14 @@ async fn refresh(
     }
   }
   let row : Json = {
-    "actor_update": update.to_json(),
-    "reset_seed": reset.to_json(),
-    "actor_state_sha256": actor_sha.to_json(),
-    "dataset_sha256": @artifacts.sha256(@utf8.encode(dataset.stringify())).to_json(),
-    "episodes": data.episodes.length().to_json(),
-    "transitions": data.points.length().to_json(),
-    "falls": falls.to_json(),
-    "time_limits": time_limits.to_json(),
+    "actor_update": Json(update),
+    "reset_seed": Json(reset),
+    "actor_state_sha256": Json(actor_sha),
+    "dataset_sha256": Json(@artifacts.sha256(@utf8.encode(dataset.stringify()))),
+    "episodes": Json(data.episodes.length()),
+    "transitions": Json(data.points.length()),
+    "falls": Json(falls),
+    "time_limits": Json(time_limits),
     "training": training,
     "optimizer_steps": field(config, "critic_fit_steps"),
   }
@@ -105,11 +105,13 @@ async fn refresh(
     match record {
       Object(fields) => {
         fields["independent_audit"] = {
-          "reset_seed": (integer(config, "initial_audit_seed") + 10000 * seed).to_json(),
+          "reset_seed": Json(
+            integer(config, "initial_audit_seed") + 10000 * seed,
+          ),
           "dataset": data_json(runtime, audit, collection),
-          "soft_return_targets": audit.points.map(p => p.target).to_json(),
+          "soft_return_targets": Json(audit.points.map(p => p.target)),
         }
-        fields["probe_origins"] = data.origins.to_json()
+        fields["probe_origins"] = Json(data.origins)
       }
       _ => ()
     }
@@ -118,7 +120,7 @@ async fn refresh(
         output + "/initial-value-seed-" + seed.to_string() + ".moon.json",
         value,
         {
-          "actor_checkpoint_sha256": incoming_sha.to_json(),
+          "actor_checkpoint_sha256": Json(incoming_sha),
           "critic_actor_update": 0,
           "calibrated": true,
           "config": config,
@@ -147,13 +149,13 @@ async fn save_pair(
   critic_update : Int32,
 ) -> String {
   let embedded = value.checkpoint({
-    "critic_actor_update": critic_update.to_json(),
+    "critic_actor_update": Json(critic_update),
     "calibrated": true,
   })
   let actor_metadata = match metadata {
     Object(fields) => {
       let fields = fields.copy()
-      fields["temporal_value_checkpoint"] = embedded.to_json()
+      fields["temporal_value_checkpoint"] = Json(embedded)
       Json::object(fields)
     }
     _ => metadata
@@ -161,8 +163,8 @@ async fn save_pair(
   let sha = @temporal.save_temporal(path, actor, actor_metadata)
   ignore(
     @temporal.save_value(value_path, value, {
-      "actor_checkpoint_sha256": sha.to_json(),
-      "critic_actor_update": critic_update.to_json(),
+      "actor_checkpoint_sha256": Json(sha),
+      "critic_actor_update": Json(critic_update),
       "calibrated": true,
       "training": metadata,
     }),
@@ -264,7 +266,7 @@ pub async fn run_value_training(
       number(config, "gamma"),
       number(config, "duration_s"),
       @numeric.Rng::new(
-        (integer(config, "critic_initial_seed") + seed).to_uint(),
+        (integer(config, "critic_initial_seed") + seed).reinterpret_as_uint(),
       ),
       fall_height=number(config, "fall_height_m"),
       fall_upright=number(config, "fall_upright_z"),
@@ -278,13 +280,13 @@ pub async fn run_value_training(
       number(config, "actor_learning_rate"),
     )
     let actor_rng = @numeric.Rng::new(
-      (integer(config, "sampling_seed") + seed).to_uint(),
+      (integer(config, "sampling_seed") + seed).reinterpret_as_uint(),
     )
     let extra_rng = @numeric.Rng::new(
-      (integer(config, "sampling_seed") + seed + 1000000).to_uint(),
+      (integer(config, "sampling_seed") + seed + 1000000).reinterpret_as_uint(),
     )
     let value_rng = @numeric.Rng::new(
-      (integer(config, "critic_sampling_seed") + seed).to_uint(),
+      (integer(config, "critic_sampling_seed") + seed).reinterpret_as_uint(),
     )
     let initial = evaluate(
       runtime, actor, experiment, validation_seeds, "validation",
@@ -354,11 +356,11 @@ pub async fn run_value_training(
           runtime, actor, experiment, validation_seeds, "validation",
         )
         history.push({
-          "update": update.to_json(),
+          "update": Json(update),
           "validation": summary_json(current.summary),
-          "imagined_return": objective.to_json(),
-          "gradient_norm": norm.to_json(),
-          "critic_actor_update": critic_update.to_json(),
+          "imagined_return": Json(objective),
+          "gradient_norm": Json(norm),
+          "critic_actor_update": Json(critic_update),
         })
         if @training.ranks_above(current.summary, best) {
           best = current.summary
@@ -371,11 +373,11 @@ pub async fn run_value_training(
     }
     let training_seconds = (@async.now() - start_time).to_double() / 1000
     let evidence : Json = {
-      "checkpoint": incoming.to_json(),
-      "sha256": incoming_sha.to_json(),
-      "dynamics_sha256": dynamics_sha.to_json(),
-      "teacher_replay_sha256": data_sha.to_json(),
-      "selected_critic_actor_update": selected_critic_update.to_json(),
+      "checkpoint": Json(incoming),
+      "sha256": Json(incoming_sha),
+      "dynamics_sha256": Json(dynamics_sha),
+      "teacher_replay_sha256": Json(data_sha),
+      "selected_critic_actor_update": Json(selected_critic_update),
     }
     let latest_name = "latest-actor-seed-" + seed.to_string() + ".moon.json"
     ignore(
@@ -403,7 +405,7 @@ pub async fn run_value_training(
       value,
       inherit_temporal_metadata(parent_metadata, {
         "config": config,
-        "selected_update": selected.to_json(),
+        "selected_update": Json(selected),
         "initialization": evidence,
         "critic_status": "finite-horizon-physical-return",
       }),
@@ -451,10 +453,10 @@ pub async fn run_value_training(
     let final_audit = value_error(restored_value, final_data.points)
     records.push({
       "role": "selected-value-audit",
-      "actor_update": selected.to_json(),
-      "reset_seed": (integer(config, "selected_audit_seed") + 10000 * seed).to_json(),
+      "actor_update": Json(selected),
+      "reset_seed": Json(integer(config, "selected_audit_seed") + 10000 * seed),
       "dataset": data_json(runtime, final_data, collection),
-      "soft_return_targets": final_data.points.map(p => p.target).to_json(),
+      "soft_return_targets": Json(final_data.points.map(p => p.target)),
     })
     let log_name = "critic-physics-seed-" + seed.to_string() + ".jsonl.gz"
     let log_sha = @artifacts.save_jsonl(output + "/" + log_name, records)
@@ -483,26 +485,26 @@ pub async fn run_value_training(
               baseline.summary,
               trials=baseline.trials.length(),
             ),
-            "trials": baseline.trials.to_json(),
+            "trials": Json(baseline.trials),
           },
           "candidate": {
             "summary": summary_json(
               candidate.summary,
               trials=candidate.trials.length(),
             ),
-            "trials": candidate.trials.to_json(),
+            "trials": Json(candidate.trials),
           },
         },
       ),
     )
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": selected.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
-      "checkpoint_sha256": sha.to_json(),
-      "training_seconds": training_seconds.to_json(),
-      "history": history.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest_name),
+      "checkpoint_sha256": Json(sha),
+      "training_seconds": Json(training_seconds),
+      "history": Json(history),
       "initialization": evidence,
       "dynamics_unchanged": true,
       "reload_matches": true,
@@ -514,23 +516,25 @@ pub async fn run_value_training(
         candidate.summary,
         trials=candidate.trials.length(),
       ),
-      "qualifies": @training.qualifies(
-        candidate.summary,
-        number(config, "max_mean_joint_rmse_rad"),
-      ).to_json(),
+      "qualifies": Json(
+        @training.qualifies(
+          candidate.summary,
+          number(config, "max_mean_joint_rmse_rad"),
+        ),
+      ),
       "temporal_value": {
-        "selected_critic_actor_update": selected_critic_update.to_json(),
+        "selected_critic_actor_update": Json(selected_critic_update),
         "selected_audit": final_audit,
       },
       "critic_physics": {
-        "file": log_name.to_json(),
-        "sha256": log_sha.to_json(),
-        "batches": calibrations.to_json(),
+        "file": Json(log_name),
+        "sha256": Json(log_sha),
+        "batches": Json(calibrations),
       },
     })
   }
   let shared_digest = @artifacts.sha256(
-    @utf8.encode(shared.unwrap().to_json().stringify()),
+    @utf8.encode(Json(shared.unwrap()).stringify()),
   )
   ignore(
     @artifacts.save_json(output + "/report.json", {
@@ -538,16 +542,16 @@ pub async fn run_value_training(
       "training_kind": "temporal-physical-finite-value-model-refinement",
       "config": config,
       "experiment": experiment,
-      "runs": runs.to_json(),
+      "runs": Json(runs),
       "checkpoint_selection": "validation-physics-only",
-      "dynamics_sha256": dynamics_sha.to_json(),
+      "dynamics_sha256": Json(dynamics_sha),
       "dynamics_training_batch_sha256": field(
         checkpoint.metadata,
         "training_batch_sha256",
       ),
-      "shared_teacher_sha256": data_sha.to_json(),
-      "shared_teacher_points_sha256": shared_digest.to_json(),
-      "shared_teacher_actor_starts": shared.unwrap().length().to_json(),
+      "shared_teacher_sha256": Json(data_sha),
+      "shared_teacher_points_sha256": Json(shared_digest),
+      "shared_teacher_actor_starts": Json(shared.unwrap().length()),
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",
     }),

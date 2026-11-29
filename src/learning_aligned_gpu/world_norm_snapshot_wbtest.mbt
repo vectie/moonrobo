@@ -53,10 +53,7 @@ test "world norm snapshot preserves window gradients Adam and refreshed statisti
         )
       }
       micro_compare_adam(b.opt_world, a.opt_world, ap.length())
-      assert_eq(
-        a.checkpoint_metadata().to_json(),
-        b.checkpoint_metadata().to_json(),
-      )
+      assert_eq(Json(a.checkpoint_metadata()), Json(b.checkpoint_metadata()))
     }
   }
 }

@@ -59,7 +59,7 @@ pub fn runtime_validation_session_response(
         @runtime.write_runtime_calibration_plan(
           root,
           calibration.plan_id,
-          calibration.to_json().stringify(indent=2),
+          Json(calibration).stringify(indent=2),
         ) {
         Ok(path) => path
         Err(issue) =>
@@ -225,7 +225,7 @@ fn runtime_validation_session_response_json(
       "status": calibration.status,
       "action_count": calibration.action_count,
       "blocking_action_count": calibration.blocking_action_count,
-      "plan": calibration.to_json(),
+      "plan": Json(calibration),
     },
   }
 }

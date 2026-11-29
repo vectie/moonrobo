@@ -26,7 +26,7 @@ pub fn compare_fixture(Fixture, Map[String, @learning_artifacts.NumericArray], S
 
 pub fn contract(String) -> CaseContract raise
 
-pub fn contract_inventory() -> Json
+pub fn contract_inventory() -> @json.Json
 
 pub fn contracts() -> Array[CaseContract]
 
@@ -45,6 +45,7 @@ pub async fn verify_catalog40(String, String) -> Map[String, @learning_artifacts
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CandidateManifest {
   format : String
   fixture_sha256 : String
@@ -52,18 +53,20 @@ pub(all) struct CandidateManifest {
   candidate_sources : Map[String, FileIdentity]
   output : FileIdentity
   implementation_backend : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct CaseContract {
   id : String
   original_method : String
   required : Array[String]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FileIdentity {
   path : String
   sha256 : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct Fixture {
   manifest : FixtureManifest
@@ -72,6 +75,7 @@ pub(all) struct Fixture {
   expected : Map[String, @learning_artifacts.NumericArray]
 }
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FixtureManifest {
   format : String
   case_id : String
@@ -82,9 +86,9 @@ pub(all) struct FixtureManifest {
   original_test : FileIdentity
   torch_version : String
   device : String
-  threads : Int
+  threads : Int32
   dtype : String
-  config : Json
+  config : @json.Json
   input : FileIdentity
   expected : FileIdentity
   rng_before_sha256 : String
@@ -93,7 +97,7 @@ pub(all) struct FixtureManifest {
   oracle_adapter : FileIdentity?
   input_keys : Array[String]
   expected_keys : Array[String]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub type Oracle
 pub fn Oracle::evaluate(Self, String, Map[String, @learning_artifacts.NumericArray]) -> Map[String, @learning_artifacts.NumericArray] raise
@@ -101,14 +105,15 @@ pub fn Oracle::open(String) -> Self raise
 pub fn Oracle::put(Self, String, @learning_artifacts.NumericArray) -> Unit raise
 pub fn Oracle::version(Self) -> String
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Verification {
   case_id : String
   fixture_sha256 : String
   candidate_sha256 : String
-  output_count : Int
+  output_count : Int32
   maxima : Map[String, Double]
   passed : Bool
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

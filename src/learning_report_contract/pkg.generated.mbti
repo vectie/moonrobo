@@ -1,12 +1,16 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/src/learning_report_contract"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
-pub async fn attach(Json, Json) -> Json
+pub async fn attach(@json.Json, @json.Json) -> @json.Json
 
-pub async fn capture(String, Array[(String, String)]) -> Json
+pub async fn capture(String, Array[(String, String)]) -> @json.Json
 
-pub fn pooled(Array[Json], Json) -> Json raise
+pub fn pooled(Array[@json.Json], @json.Json) -> @json.Json raise
 
 // Errors
 

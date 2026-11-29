@@ -1,35 +1,40 @@
 ///|
 /// Explicit offline execution configuration. Parsing/validation never executes
 /// CUDA; execute does. All paths point to existing bytes with explicit SHA pins.
+#derive(FromJson, ToJson)
 pub(all) struct ModuleInput {
   id : String
   directory : String
   manifest_sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct BufferInput {
   name : String
   path : String
   sha256 : String
   scalar_type : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Imports the actual finalizer's layout.json and exact raw array files.
+#derive(FromJson, ToJson)
 pub(all) struct HostImport {
   prefix : String
   directory : String
   manifest_sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Command {
   operation : String
   parameters : Json
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Config {
   dispatch_plugin : String
   writer_plugin : String
@@ -43,52 +48,58 @@ pub(all) struct Config {
   mode : String
   launch_captured_graph : Bool
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct View {
   buffer : String
   dtype : String
   shape : Array[Int32]
   byte_strides : Array[Int32]
   offset_bytes : UInt64
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson(fields(pipeline_module(rename="module"))), ToJson(fields(pipeline_module(rename="module"))))
 pub(all) struct Launch {
-  module : String
+  pipeline_module : String
   entry : String
   arguments : Map[String, Json]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Copy {
   source : String
   source_offset : UInt64
   destination : String
   destination_offset : UInt64
   count_bytes : UInt64
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Zero {
   buffer : String
   offset_bytes : UInt64
   count_bytes : UInt64
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct Branch {
   condition : View
   on_true : Array[Command]
   on_false : Array[Command]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Loop {
   condition : View
   body : Array[Command]
-} derive(FromJson)
+}
 
 ///|
 pub(all) struct HostBuffer {
@@ -98,6 +109,7 @@ pub(all) struct HostBuffer {
 }
 
 ///|
+#derive(FromJson, ToJson)
 struct Parameter {
   name : String
   c_type : String
@@ -105,10 +117,10 @@ struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(FromJson, ToJson)
+}
 
 ///|
-struct Entry {
+priv struct Entry {
   key : String
   forward : String
   shape : Array[Int32]
@@ -116,23 +128,23 @@ struct Entry {
 }
 
 ///|
+#derive(FromJson, ToJson)
 struct LaunchPolicy {
   block_dim : Int32
   forward_smem : Int32
   backward_smem : Int32
   grid_stride : Bool
   coord_mult : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
-struct Module {
+priv struct Module {
   id : String
   kind : String
   request : Json
   manifest : Bytes
   manifest_sha256 : String
   source : Bytes
-  source_name : String
   source_sha256 : String
   image : Bytes
   image_kind : String
@@ -144,7 +156,7 @@ struct Module {
 }
 
 ///|
-enum Argument {
+priv enum Argument {
   Array(View, Int32)
   Int32(Int32)
   Boolean(Bool)
@@ -153,15 +165,15 @@ enum Argument {
 }
 
 ///|
-struct Call {
-  module : String
+priv struct Call {
+  pipeline_module : String
   entry : Entry
   arguments : Array[Argument]
   named : Map[String, View]
 }
 
 ///|
-enum Op {
+priv enum Op {
   Kernel(Call)
   CopyBytes(Copy)
   ZeroBytes(Zero)
@@ -170,7 +182,7 @@ enum Op {
 }
 
 ///|
-struct Prepared {
+priv struct Prepared {
   modules : Map[String, Module]
   buffers : Map[String, HostBuffer]
   program : Array[Op]
@@ -189,8 +201,8 @@ struct Prepared {
 ///|
 /// Persistent per-world native solver failure state, shared only by kernels
 /// authenticated as belonging to one concrete module specialization.
-struct StickyStatus {
-  module : String
+priv struct StickyStatus {
+  pipeline_module : String
   view : View
 }
 

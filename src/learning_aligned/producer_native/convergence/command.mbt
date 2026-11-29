@@ -83,7 +83,7 @@ fn validate_command(request : CommandRequest) -> Unit raise ConvergenceError {
 pub fn prepare(request : CommandRequest) -> Json raise {
   validate_command(request)
   let result = match request.operation {
-    "linesearch" => linesearch(@json.from_json(request.parameters)).to_json()
+    "linesearch" => Json(linesearch(@json.from_json(request.parameters)))
     "convergence" => convergence(@json.from_json(request.parameters)).to_json()
     _ =>
       raise Unsupported(
@@ -92,7 +92,7 @@ pub fn prepare(request : CommandRequest) -> Json raise {
   }
   {
     "format": "moonrobo-host-convergence-fragment-v1",
-    "operation": request.operation.to_json(),
+    "operation": Json(request.operation),
     "result": result,
     "numeric_backend": "CPU/Double",
     "mujoco_warp_version": "3.15.0",

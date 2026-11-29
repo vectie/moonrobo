@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ActorMetadata {
   architecture_and_weights : ReferenceActor
   kinematics : Json
@@ -6,7 +7,7 @@ pub(all) struct ActorMetadata {
   provenance : Json
   critic_status : String
   physical_execution_allowed : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Portable MoonBit JSON checkpoint; never interprets Torch pickle as JSON.
@@ -32,7 +33,7 @@ pub async fn save_reference_actor(
   }
   let checkpoint = @artifacts.Checkpoint::new(
     "moonrobo.g1-reference-actor.moonbit.v1",
-    metadata.to_json(),
+    Json(metadata),
   )
   let parameters = actor.parameters()
   checkpoint.put("parameters", [parameters.length()], parameters)
@@ -71,11 +72,12 @@ pub async fn load_reference_actor(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ReferenceArchive {
   metadata : Json
   layout : Json
   arrays : Map[String, @artifacts.NumericArray]
-} derive(Debug)
+}
 
 ///|
 pub fn json_field(object : Json, name : String) -> Json raise {

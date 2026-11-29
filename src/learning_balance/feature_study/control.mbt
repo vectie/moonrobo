@@ -94,7 +94,7 @@ pub fn control(
               student
             }
           }
-          let rng = @numeric.Rng::new(reset.to_uint())
+          let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
           let (episode, trial) = runtime.rollout(
             case,
             reset,
@@ -140,20 +140,20 @@ pub fn control(
         transitions += episode.steps.length()
       }
       logs.push({
-        "seed": parent_seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(parent_seed),
+        "mode": Json(mode),
         "dataset": runtime.dataset(episodes, "moonbit-feature-feedback", dt~),
-        "trials": trials_json.to_json(),
+        "trials": Json(trials_json),
       })
       rows.push({
-        "seed": parent_seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(parent_seed),
+        "mode": Json(mode),
         "summary": @balance.summarize_recorded_trials(trials_json),
-        "maximum_online_offline_feature_error": maximum_offline_error.to_json(),
-        "episodes": episodes.length().to_json(),
-        "transitions": transitions.to_json(),
-        "trials": trials_json.to_json(),
-        "actor_sha256": digest.to_json(),
+        "maximum_online_offline_feature_error": Json(maximum_offline_error),
+        "episodes": Json(episodes.length()),
+        "transitions": Json(transitions),
+        "trials": Json(trials_json),
+        "actor_sha256": Json(digest),
       })
     }
     guard actor.parameters() == initial else {
@@ -181,7 +181,7 @@ pub async fn run(
   let config = @artifacts.load_json(config_path)
   let teacher = @artifacts.load_json(teacher_path)
   let experiment = @artifacts.load_json(experiment_path)
-  guard @artifacts.sha256(@fs.read_file(provider_source).binary()).to_json() ==
+  guard Json(@artifacts.sha256(@fs.read_file(provider_source).binary())) ==
     field(teacher, "provider_sha256") else {
     fail("feature teacher implementation changed")
   }
@@ -202,11 +202,11 @@ pub async fn run(
     ("feature_provider_sha256", feature_source),
     ("teacher_provider_sha256", provider_source),
   ])
-  guard geometry.to_json() is Object(geometry_fields) else {
+  guard Json(geometry) is Object(geometry_fields) else {
     fail("kinematics object required")
   }
   geometry_fields["format"] = "moonrobo.balance-kinematics.v1"
-  geometry_fields["joint_names"] = runtime.joint_names().to_json()
+  geometry_fields["joint_names"] = Json(runtime.joint_names())
   let kinematics_sha = @artifacts.save_json(
     output + "/kinematics.json",
     Json::object(geometry_fields),
@@ -228,7 +228,7 @@ pub async fn run(
   let verification_sha = @artifacts.save_json(
     output + "/feature-verification.json",
     {
-      "rows": verified.to_json(),
+      "rows": Json(verified),
       "scope": "Privileged state provides verification truth only; observation-derived modules use static model constants and current/past observations",
       "dtypes": ["float64", "float32"],
       "float32_parity_verified": false,
@@ -265,18 +265,20 @@ pub async fn run(
   let report : Json = {
     "format": "moonrobo.g1-observation-balance-features.v1",
     "config": config,
-    "kinematics_sha256": kinematics_sha.to_json(),
-    "input_log_sha256": source_sha.to_json(),
+    "kinematics_sha256": Json(kinematics_sha),
+    "input_log_sha256": Json(source_sha),
     "random_pose_geometry": poses,
-    "verified_episodes": verified.length().to_json(),
-    "verified_points": points.to_json(),
-    "verification_sha256": verification_sha.to_json(),
-    "control": rows.to_json(),
-    "control_log_sha256": log_sha.to_json(),
-    "provider_sha256": @artifacts.sha256(@fs.read_file(study_source).binary()).to_json(),
-    "feature_provider_sha256": @artifacts.sha256(
-      @fs.read_file(feature_source).binary(),
-    ).to_json(),
+    "verified_episodes": Json(verified.length()),
+    "verified_points": Json(points),
+    "verification_sha256": Json(verification_sha),
+    "control": Json(rows),
+    "control_log_sha256": Json(log_sha),
+    "provider_sha256": Json(
+      @artifacts.sha256(@fs.read_file(study_source).binary()),
+    ),
+    "feature_provider_sha256": Json(
+      @artifacts.sha256(@fs.read_file(feature_source).binary()),
+    ),
     "scope": "Privileged state is verification truth only; control features use static model constants and current/past observations",
     "learned_policy_qualified": false,
     "physical_execution_allowed": false,

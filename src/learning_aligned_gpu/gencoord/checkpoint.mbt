@@ -1,10 +1,11 @@
 ///|
+#derive(ToJson, @json.FromJson)
 struct WeightIndex {
   format : String
   norm_counts : Array[Int64]
   updates : Int32
   physical_steps : Int32
-} derive(ToJson, @json.FromJson)
+}
 
 ///|
 fn Optimizer::checkpoint(
@@ -79,7 +80,7 @@ pub fn GenLearner::save_weights(
     updates,
     physical_steps: steps,
   }
-  @fs.write_string_to_file(dir + "/complete.json", info.to_json().stringify())
+  @fs.write_string_to_file(dir + "/complete.json", Json(info).stringify())
 }
 
 ///|

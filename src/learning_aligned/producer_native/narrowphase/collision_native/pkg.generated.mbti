@@ -7,26 +7,27 @@ import {
 }
 
 // Values
-pub async fn run(Config) -> Json
+pub async fn run(Config) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Config {
   adapter : String
   mujoco_library : String
   mjb : String
   qpos : Array[Double]
-  contact_capacity : Int
+  contact_capacity : Int32
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct Session {
   // private fields
 }
 pub fn Session::close(Self) -> Unit
-pub fn Session::collide(Self, Array[Double]) -> Json raise
-pub fn Session::open(String, String, String, Int) -> Self raise
+pub fn Session::collide(Self, Array[Double]) -> @json.Json raise
+pub fn Session::open(String, String, String, Int32) -> Self raise
 
 // Type aliases
 

@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BundleCheck {
   code : String
   path : String
   ok : Bool
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BundleIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn ok(code : String, path : String, message : String) -> BundleCheck {
@@ -267,7 +269,7 @@ pub fn checks_ready(checks : Array[BundleCheck]) -> Bool {
 ///|
 fn checks_json(checks : Array[BundleCheck]) -> Array[Json] {
   [
-    for check in checks => check.to_json()
+    for check in checks => Json(check)
   ]
 }
 
@@ -286,21 +288,25 @@ fn bridge_sidecar_json(
         port=config.bridge_port,
       )
       {
-        "spec": spec.to_json(),
-        "status": @bridge_sidecar.status_for_spec(
-          spec,
-          !spec.command.is_empty() && @fsx.path_exists(spec.command[0]),
-        ).to_json(),
-        "runtime": @bridge_sidecar.runtime_spec_for_profile(
-          book.profile,
-          config.robobook_root,
-          sidecar_path=release_sdk_bridge_path(bundle_root),
-          collector_path=release_sdk_native_path(bundle_root),
-          writer_path=release_sdk_native_path(bundle_root),
-          backend=Native,
-          host=config.bridge_host,
-          port=config.bridge_port,
-        ).to_json(),
+        "spec": Json(spec),
+        "status": Json(
+          @bridge_sidecar.status_for_spec(
+            spec,
+            !spec.command.is_empty() && @fsx.path_exists(spec.command[0]),
+          ),
+        ),
+        "runtime": Json(
+          @bridge_sidecar.runtime_spec_for_profile(
+            book.profile,
+            config.robobook_root,
+            sidecar_path=release_sdk_bridge_path(bundle_root),
+            collector_path=release_sdk_native_path(bundle_root),
+            writer_path=release_sdk_native_path(bundle_root),
+            backend=Native,
+            host=config.bridge_host,
+            port=config.bridge_port,
+          ),
+        ),
       }
     }
     Err(error) =>
@@ -345,7 +351,7 @@ fn runtime_supervisor_json(
   bundle_root : String,
 ) -> Json {
   match runtime_supervisor_plan(config, bundle_root) {
-    Ok(plan) => plan.to_json()
+    Ok(plan) => Json(plan)
     Err(error) =>
       {
         "error": {

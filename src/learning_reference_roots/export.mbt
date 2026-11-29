@@ -42,7 +42,7 @@ pub async fn export_stream(
   let geometry = @ref.kinematics_from_spec(metadata.kinematics)
   let native = @ref.config_default(report, "numerical_backend", Json::null()) ==
     "moonbit-float64"
-  let clips = references.map(fn(reference) {
+  let clips = references.map(reference => {
     let clip = reference.clip()
     if native {
       clip
@@ -64,7 +64,7 @@ pub async fn export_stream(
     metadata.dt_s,
   )
   let runtime = @physics.Runtime::open(library, scene)
-  let returns_by_id : Map[String, Json] = {}
+  let returns_by_id : Map[String, Json] = Map([])
   let baseline_trials = rows(report, "baseline_trials")
   let baseline_returns = rows(report, "baseline_returns")
   guard baseline_trials.length() == baseline_returns.length() else {

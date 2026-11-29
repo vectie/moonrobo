@@ -24,7 +24,7 @@ fn runtime_inspection_options(
   guard args.length() >= 2 && args[1] == "inspect-runtime" else {
     fail("invalid inspect-runtime invocation")
   }
-  let values : Map[String, String] = {}
+  let values : Map[String, String] = Map([])
   for i = 2; i < args.length(); i = i + 2 {
     let key = args[i]
     guard ["--adapter", "--device", "--capacity-profile", "--output"].contains(

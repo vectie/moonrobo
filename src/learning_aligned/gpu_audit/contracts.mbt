@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 struct Operation {
   id : String
   kind : String
@@ -7,23 +8,26 @@ struct Operation {
   targets : Array[Array[Double]]
   context : Array[Array[Double]]
   ground_mu : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct Tape {
   format : String
   num_envs : Int32
   operations : Array[Operation]
   selected_worlds : Array[Int32]?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct Snapshot {
   id : String
   readback : @gpu.AuditReadback
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Oracle {
   format : String
   bundle_manifest_sha256 : String
@@ -32,16 +36,17 @@ struct Oracle {
   snapshots : Array[Snapshot]
   num_envs : Int32?
   selected_worlds : Array[Int32]?
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct Check {
   operation : String
   name : String
   max_abs_error : Double
   tolerance : Double
   passed : Bool
-} derive(ToJson)
+}
 
 ///|
 fn finite(value : Double) -> Bool {

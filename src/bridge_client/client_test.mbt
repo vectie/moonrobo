@@ -86,13 +86,13 @@ test "bridge client parses execute response envelopes" {
 ///|
 test "bridge client parses route contract" {
   let profile = @core.noetix_e1_profile("noetix-e1-lab-01", "Noetix E1 Lab 01")
-  let text = @bridge_protocol.bridge_contract(profile, true, operations=[
+  let text = Json(
+    @bridge_protocol.bridge_contract(profile, true, operations=[
       Contract,
       LatestTelemetry,
       ExecuteIntent,
-    ])
-    .to_json()
-    .stringify(indent=2)
+    ]),
+  ).stringify(indent=2)
   let contract = @bridge_client.bridge_contract_from_body(text).unwrap()
   assert_eq(contract.bridge_id, "sdk-e1")
   assert_eq(contract.routes.length(), 3)

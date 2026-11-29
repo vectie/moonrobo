@@ -96,7 +96,7 @@ pub fn observation_start_response(
       return error_response(400, error.code, error.path, error.message)
   }
   match @pipeline.start_observation(root, request) {
-    Ok(response) => json_response(200, response.to_json())
+    Ok(response) => json_response(200, Json(response))
     Err(error) => pipeline_error_response(error)
   }
 }
@@ -146,7 +146,7 @@ pub fn observation_frame_response(
       return error_response(400, error.code, error.path, error.message)
   }
   match @pipeline.ingest_observation_frame(root, session_id, frame) {
-    Ok(response) => json_response(200, response.to_json())
+    Ok(response) => json_response(200, Json(response))
     Err(error) => pipeline_error_response(error)
   }
 }
@@ -170,7 +170,7 @@ pub fn observation_stop_response(
       return error_response(400, error.code, error.path, error.message)
   }
   match @pipeline.stop_observation(root, session_id, request) {
-    Ok(response) => json_response(200, response.to_json())
+    Ok(response) => json_response(200, Json(response))
     Err(error) => pipeline_error_response(error)
   }
 }

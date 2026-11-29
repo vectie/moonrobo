@@ -1,10 +1,8 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/float",
   "moonbitlang/x/crypto",
 }
 
@@ -15,3 +13,7 @@ options(
     "compression_portable.mbt": [ "wasm", "wasm-gc", "js", "llvm" ],
   },
 )
+
+import {
+  "moonbitlang/async",
+} for "test"

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct LearnerConfig {
   wm_hidden : Array[Int32]
   policy_hidden : Array[Int32]
@@ -16,7 +17,7 @@ pub(all) struct LearnerConfig {
   critic_epochs : Int32
   critic_minibatches : Int32
   observation_noise : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn LearnerConfig::default() -> LearnerConfig {
@@ -194,6 +195,7 @@ pub fn Learner::fit_world_model(
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct PolicyMetrics {
   policy_loss : Double
   critic_loss : Double
@@ -202,7 +204,7 @@ pub(all) struct PolicyMetrics {
   imagined_survival : Double
   imagined_steps : Int32
   critic_updates : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn Learner::update_policy(

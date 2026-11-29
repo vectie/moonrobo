@@ -1,6 +1,7 @@
 ///|
 /// Physical byte strides and compound element size observed by native SDK
 /// metadata. Indexed/gathered views are refused unless separately materialized.
+#derive(Debug)
 pub(all) struct RawView {
   address : UInt64
   shape : Array[Int32]
@@ -8,17 +9,18 @@ pub(all) struct RawView {
   element_bytes : Int32
   scalar_type : ScalarType
   affine : Bool
-} derive(Debug)
+}
 
 ///|
 /// Public JSON shape matches the existing APIC runtime manifest.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BufferView {
   binding : String
   offset_elements : Int32
   row_stride_elements : Int32
   component_stride_elements : Int32
   width : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn NumericUnion::region(

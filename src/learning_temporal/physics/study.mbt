@@ -105,7 +105,7 @@ fn study_evaluate(
         seed,
         study_num(experiment, "duration_s"),
         study_num(experiment, "control_dt_s"),
-        @numeric.Rng::new(seed.to_uint()),
+        @numeric.Rng::new(seed.reinterpret_as_uint()),
         offset?,
         schedule?,
         fall_height=study_num(experiment, "fall_height_m"),
@@ -114,7 +114,7 @@ fn study_evaluate(
       trials.push(trial)
     }
   }
-  { "summary": study_summary(trials), "trials": trials.to_json() }
+  { "summary": study_summary(trials), "trials": Json(trials) }
 }
 
 ///|
@@ -170,14 +170,14 @@ fn study_base_evaluate(
       let (offset, schedule) = @balance_native.sample_reference(
         runtime, raw, seed,
       )
-      let rng = @numeric.Rng::new(seed.to_uint())
+      let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
       let policy = base.map(fn(actor) {
         fn(obs, goal) { actor.predict(obs, goal) }
       })
       let (_, trial) = runtime.rollout(
         case,
         seed,
-        if base.is_some() {
+        if base is Some(_) {
           "policy"
         } else {
           "position"
@@ -194,7 +194,7 @@ fn study_base_evaluate(
       trials.push(trial)
     }
   }
-  { "summary": study_summary(trials), "trials": trials.to_json() }
+  { "summary": study_summary(trials), "trials": Json(trials) }
 }
 
 ///|
@@ -232,10 +232,10 @@ fn study_points(
       Some(Null) | None => None
       Some(value) => Some(@json.from_json(value))
     }
-    guard case.motion != "pose_offset" || offset.is_some() else {
+    guard case.motion != "pose_offset" || offset is Some(_) else {
       fail("dynamic teacher data must preserve its actual reference offset")
     }
-    guard case.motion != "random_joint_sines" || schedule.is_some() else {
+    guard case.motion != "random_joint_sines" || schedule is Some(_) else {
       fail(
         "dynamic teacher data must preserve its actual reference schedule; do not resample legacy RNG",
       )
@@ -285,8 +285,8 @@ fn study_dataset(
     guard episode.to_json() is Object(fields) else {
       fail("invalid episode encoding")
     }
-    fields["reference_offset_rad"] = offset.to_json()
-    fields["reference_schedule"] = schedule.to_json()
+    fields["reference_offset_rad"] = Json(offset)
+    fields["reference_schedule"] = Json(schedule)
     Json::object(fields)
   })
   runtime.dataset(
@@ -323,12 +323,12 @@ pub fn temporal_metadata(
   result["base_config"] = base_config
   result["model_ref"] = model_ref
   result["config"] = config
-  result["selected_update"] = update.to_json()
+  result["selected_update"] = Json(update)
   result["initialization"] = evidence
-  result["history_length"] = actor.temporal.history_length.to_json()
-  result["future_length"] = actor.temporal.future_length.to_json()
-  result["adapter_width"] = actor.temporal.adapter.dimensions[1].to_json()
-  result["critic_status"] = critic_status.to_json()
+  result["history_length"] = Json(actor.temporal.history_length)
+  result["future_length"] = Json(actor.temporal.future_length)
+  result["adapter_width"] = Json(actor.temporal.adapter.dimensions[1])
+  result["critic_status"] = Json(critic_status)
   result["source_language"] = "moonbit"
   Json::object(result)
 }
@@ -383,7 +383,7 @@ pub async fn run_supervised_study(
         let feedback = @balance_native.NativeBalanceTeacher::new(
           runtime, parameters, dt,
         )
-        let rng = @numeric.Rng::new(seed.to_uint())
+        let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
         let (offset, schedule) = @balance_native.sample_reference(
           runtime, raw, seed,
         )
@@ -409,14 +409,16 @@ pub async fn run_supervised_study(
     ignore(@artifacts.save_json(output + "/dataset.json", dataset))
     let report : Json = {
       "format": "moonrobo.g1-temporal-teacher.v1",
-      "episodes": episodes.length().to_json(),
-      "transitions": episodes
-      .fold(init=0, fn(n, e) { n + e.steps.length() })
-      .to_json(),
-      "falls": trials.filter(fn(t) { t.failed }).length().to_json(),
-      "trials": trials.to_json(),
+      "episodes": Json(episodes.length()),
+      "transitions": Json(
+        episodes.fold(init=0, fn(n, e) { n + e.steps.length() }),
+      ),
+      "falls": Json(trials.filter(fn(t) { t.failed }).length()),
+      "trials": Json(trials),
       "collection": collection,
-      "teacher_sha256": @artifacts.sha256(@fs.read_file(teacher_path).binary()).to_json(),
+      "teacher_sha256": Json(
+        @artifacts.sha256(@fs.read_file(teacher_path).binary()),
+      ),
       "source_language": "moonbit",
       "physical_execution_allowed": false,
     }
@@ -464,7 +466,7 @@ pub async fn run_supervised_study(
       h,
       f,
       study_int(config, "adapter_width"),
-      @numeric.Rng::new(seed.to_uint()),
+      @numeric.Rng::new(seed.reinterpret_as_uint()),
     )
     // Zero final adapter must preserve each actual action. This is checked on
     // every original point before any collection or optimizer step.
@@ -479,7 +481,7 @@ pub async fn run_supervised_study(
       study_num(config, "actor_learning_rate"),
     )
     let rng = @numeric.Rng::new(
-      (study_int(config, "sampling_seed") + seed).to_uint(),
+      (study_int(config, "sampling_seed") + seed).reinterpret_as_uint(),
     )
     let first = study_evaluate(
       runtime,
@@ -567,10 +569,10 @@ pub async fn run_supervised_study(
         fail("no newly labeled temporal samples")
       }
       logs.push({
-        "round": (round + 1).to_json(),
-        "actor_sha256": actor_digest.to_json(),
+        "round": Json(round + 1),
+        "actor_sha256": Json(actor_digest),
         "dataset": study_dataset(runtime, episodes, collection),
-        "teacher_action_targets": targets.to_json(),
+        "teacher_action_targets": Json(targets),
         "target_order": "one list per episode, one action per step; actual applied_action remains student control",
         "maximum_input_alignment_error": 0,
       })
@@ -596,14 +598,14 @@ pub async fn run_supervised_study(
         Some("validation"),
       )
       history.push({
-        "round": (round + 1).to_json(),
+        "round": Json(round + 1),
         "validation": study_field(current, "summary"),
-        "action_loss": loss.to_json(),
-        "episodes": episodes.length().to_json(),
-        "transitions": episodes
-        .fold(init=0, fn(n, e) { n + e.steps.length() })
-        .to_json(),
-        "falls": trials.filter(fn(t) { t.failed }).length().to_json(),
+        "action_loss": Json(loss),
+        "episodes": Json(episodes.length()),
+        "transitions": Json(
+          episodes.fold(init=0, fn(n, e) { n + e.steps.length() }),
+        ),
+        "falls": Json(trials.filter(fn(t) { t.failed }).length()),
         "maximum_input_alignment_error": 0,
       })
       if study_better(current, best) {
@@ -616,10 +618,14 @@ pub async fn run_supervised_study(
     let log_path = output + "/student-physics-seed-\{seed}.jsonl.gz"
     let log_sha = @artifacts.save_jsonl(log_path, logs)
     let evidence : Json = {
-      "incoming_checkpoint": incoming.to_json(),
-      "incoming_sha256": @artifacts.sha256(@fs.read_file(incoming).binary()).to_json(),
-      "teacher_sha256": @artifacts.sha256(@fs.read_file(teacher_path).binary()).to_json(),
-      "student_physics_sha256": log_sha.to_json(),
+      "incoming_checkpoint": Json(incoming),
+      "incoming_sha256": Json(
+        @artifacts.sha256(@fs.read_file(incoming).binary()),
+      ),
+      "teacher_sha256": Json(
+        @artifacts.sha256(@fs.read_file(teacher_path).binary()),
+      ),
+      "student_physics_sha256": Json(log_sha),
       "config": config,
       "source_language": "moonbit",
     }
@@ -677,23 +683,25 @@ pub async fn run_supervised_study(
       }),
     )
     runs.push({
-      "seed": seed.to_json(),
-      "selected_round": selected.to_json(),
-      "selected_update": (selected * study_int(config, "updates_per_round")).to_json(),
-      "training_seconds": training_seconds.to_json(),
+      "seed": Json(seed),
+      "selected_round": Json(selected),
+      "selected_update": Json(selected * study_int(config, "updates_per_round")),
+      "training_seconds": Json(training_seconds),
       "initial_matches_legacy": true,
-      "history": history.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest.to_json(),
+      "history": Json(history),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest),
       "candidate": study_field(candidate, "summary"),
-      "qualifies": study_qualifies(
-        study_field(candidate, "summary"),
-        config,
-        study_num(experiment, "duration_s"),
-      ).to_json(),
+      "qualifies": Json(
+        study_qualifies(
+          study_field(candidate, "summary"),
+          config,
+          study_num(experiment, "duration_s"),
+        ),
+      ),
       "student_physics": {
         "file": "student-physics-seed-\{seed}.jsonl.gz",
-        "sha256": log_sha.to_json(),
+        "sha256": Json(log_sha),
       },
       "reload_matches": true,
     })
@@ -702,17 +710,17 @@ pub async fn run_supervised_study(
   let report : Json = {
     "format": "moonrobo.g1-temporal-fit.v1",
     "config": config,
-    "runs": runs.to_json(),
+    "runs": Json(runs),
     "checkpoint_selection": "validation-physics-only",
     "training_kind": "teacher-supervision-and-student-state-labeling",
-    "data_sha256": @artifacts.sha256(@fs.read_file(data_path).binary()).to_json(),
-    "provider_sha256": @artifacts.sha256(@fs.read_file(provider).binary()).to_json(),
-    "provider_source": provider.to_json(),
+    "data_sha256": Json(@artifacts.sha256(@fs.read_file(data_path).binary())),
+    "provider_sha256": Json(@artifacts.sha256(@fs.read_file(provider).binary())),
+    "provider_source": Json(provider),
     "source_language": "moonbit",
     "physical_execution_allowed": false,
-    "any_qualified": runs
-    .any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) })
-    .to_json(),
+    "any_qualified": Json(
+      runs.any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) }),
+    ),
     "numerical_parity_verified": false,
   }
   ignore(@artifacts.save_json(output + "/report.json", report))

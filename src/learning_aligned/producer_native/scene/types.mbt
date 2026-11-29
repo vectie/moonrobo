@@ -1,5 +1,6 @@
 ///|
 /// Values use USD-authored units unless their field explicitly says SI/radians.
+#derive(FromJson, ToJson)
 pub(all) struct RigidBody {
   path : String
   name : String
@@ -9,9 +10,10 @@ pub(all) struct RigidBody {
   mass_properties : Json
   velocity : Array[Double]
   angular_velocity_degrees : Array[Double]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Joint {
   path : String
   name : String
@@ -28,9 +30,10 @@ pub(all) struct Joint {
   collision_enabled : Bool
   excluded_from_articulation : Bool
   drives : Json
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CollisionShape {
   path : String
   body : String?
@@ -40,9 +43,10 @@ pub(all) struct CollisionShape {
   material : String?
   enabled : Bool
   approximation : String?
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct ArticulationIR {
   format : String
   root : String
@@ -57,9 +61,10 @@ pub(all) struct ArticulationIR {
   articulation_roots : Array[String]
   unsupported_features : Array[String]
   extension_properties : Json
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Actuator {
   name : String
   joint_name : String
@@ -73,9 +78,10 @@ pub(all) struct Actuator {
   damping : Double
   armature : Double
   action_scale : Double
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct ScenePlan {
   format : String
   source : ArticulationIR
@@ -85,4 +91,4 @@ pub(all) struct ScenePlan {
   sdk_revision_pins : Json
   newton_model_constructed : Bool
   physical_equivalence_verified : Bool
-} derive(ToJson)
+}

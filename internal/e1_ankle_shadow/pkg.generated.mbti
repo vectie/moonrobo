@@ -20,34 +20,35 @@ pub struct Detector {
   moving_right_elbow : Bool
   leg_tolerance_rad : Double
   stationary_tolerance_rad : Double
-  mut healthy_streak : Int
+  mut healthy_streak : Int32
   mut good : Packet
   mut last : Packet?
   mut pending : Packet?
-  mut left_events : Int
-  mut right_only_events : Int
+  mut left_events : Int32
+  mut right_only_events : Int32
   mut max_confirmation_ns : Int64
 }
 pub fn Detector::begin_hold(Self, moving_right_elbow? : Bool, leg_tolerance_rad? : Double, stationary_tolerance_rad? : Double) -> Self raise
 pub fn Detector::new(Packet, confirm_isolated? : Bool, suspended? : Bool) -> Self
 pub fn Detector::observe(Self, Packet) -> Verdict
 
+#derive(@json.FromJson)
 pub(all) struct Packet {
-  seq : Int
+  seq : Int32
   source_ns : Int64
   arrival_ns : Int64
   q : Array[Double]
   qd : Array[Double]
-  error : Array[Int]
-} derive(@json.FromJson)
+  error : Array[Int32]
+}
 pub fn Packet::confirms_standing_start(Self, Self) -> Bool
-pub fn Packet::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Packet::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Packet::starts_on_standing_spike(Self) -> Bool
 
 pub(all) enum Verdict {
   Use
   Wait
-  Stop(String, Int)
+  Stop(String, Int32)
 }
 
 // Type aliases

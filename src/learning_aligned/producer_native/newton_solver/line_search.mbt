@@ -20,7 +20,7 @@ fn line_helper_source(_r : Request) -> String {
 }
 
 ///|
-fn line_body(r : Request, incremental~ : Bool = false) -> String {
+fn line_body(_r : Request, incremental~ : Bool = false) -> String {
   let text =
     #|int count=wp::index(s.nefc,w),ne=wp::index(s.ne,w);
     #|for(int i=0;i<MR_NV;i++){float mv=0.0f;for(int j=0;j<MR_NV;j++)mv+=wp::index(s.mass_dense,w,i,j)*wp::index(s.ctx_search,w,j);wp::index(s.ctx_mv,w,i)=mv;}

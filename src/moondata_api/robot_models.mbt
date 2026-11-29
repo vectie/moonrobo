@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRobotModelQuery {
   model_id_contains : String
   robot_id : String
@@ -8,9 +9,10 @@ pub(all) struct MoonDataRobotModelQuery {
   data_kind : String
   link_name : String
   joint_name : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRobotModelList {
   root : String
   query : MoonDataRobotModelQuery
@@ -23,7 +25,7 @@ pub(all) struct MoonDataRobotModelList {
   models : Array[@moondata_core.RobotModelManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robot_model_query(

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationRunSubmissionResponse {
   persisted : Bool
   plan : @task.ObservationTaskPlan
@@ -9,7 +10,7 @@ pub(all) struct ObservationRunSubmissionResponse {
   review : @review.ProcessReview
   review_path : String
   resident : @resident.ResidentRobotAgent
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moontown_observe_run_path() -> String {
@@ -62,7 +63,7 @@ pub fn moontown_observe_run_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: run.persisted,
       plan: run.plan,
       observation: run.observation,
@@ -72,6 +73,6 @@ pub fn moontown_observe_run_response(
       review: run.review,
       review_path: run.review_path,
       resident: resident_after_task(root, book),
-    }.to_json(),
+    }),
   )
 }

@@ -1,58 +1,66 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum RobotKind {
   Humanoid
   Quadruped
   Arm
   MobileBase
   Unknown(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum BridgeKind {
   Mock
   Sim
   SdkE1
   Ros2
   UnknownBridge(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum CommandClass {
   Observe
   Simulate
   HighControl
   LowControl
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotModelRef {
   primary : String
   alternates : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeRef {
   id : BridgeId
   kind : BridgeKind
   config_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JointSpec {
   name : String
   index : Int32
   min_position : Double?
   max_position : Double?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SensorSpec {
   id : String
   kind : String
   label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilitySpec {
   id : CapabilityId
   command_class : CommandClass
@@ -60,9 +68,10 @@ pub(all) struct CapabilitySpec {
   enabled : Bool
   requires_approval : Bool
   requires_dry_run : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotLimits {
   telemetry_freshness_ms : Int32
   heartbeat_ms : Int32
@@ -70,9 +79,10 @@ pub(all) struct RobotLimits {
   high_control_max_x_abs : Double
   high_control_max_yaw_abs : Double
   high_control_max_duration_ms : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotProfile {
   id : RobotId
   label : String
@@ -85,7 +95,7 @@ pub(all) struct RobotProfile {
   sensors : Array[SensorSpec]
   capabilities : Array[CapabilitySpec]
   limits : RobotLimits
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn capability(

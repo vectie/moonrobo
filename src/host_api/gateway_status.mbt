@@ -88,7 +88,7 @@ fn moonrobo_gateway_status(
 ///|
 pub fn moonrobo_gateway_status_response(root : String) -> HostApiResponse {
   match moonrobo_gateway_status(root) {
-    Ok(status) => json_response(200, status.to_json())
+    Ok(status) => json_response(200, Json(status))
     Err(response) => response
   }
 }

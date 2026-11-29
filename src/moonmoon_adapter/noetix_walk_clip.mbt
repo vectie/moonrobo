@@ -1,28 +1,32 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixFootPhaseSpec {
   role : String
   phase_start : Double
   phase_end : Double
   support : Bool
   lock_window : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixJointAnchor {
   joint_id : String
   side : String
   field : String
   phase : Double
   position_rad : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixJointCurveParam {
   name : String
   value : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixAuthoredJointSample {
   phase : Double
   left_hip_rad : Double
@@ -35,9 +39,10 @@ pub(all) struct MoonmoonNoetixAuthoredJointSample {
   right_ankle_rad : Double
   right_shoulder_rad : Double
   right_elbow_rad : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixWalkClipContract {
   clip_id : String
   source : String
@@ -59,7 +64,7 @@ pub(all) struct MoonmoonNoetixWalkClipContract {
   blockers : Array[String]
   ready : Bool
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn foot_phase_spec(

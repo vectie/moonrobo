@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayAnnotationRequest {
   annotation_id : String
   frame_id : String
@@ -7,21 +8,23 @@ pub(all) struct ReplayAnnotationRequest {
   severity : String
   requester : @core.Requester
   created_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayAnnotationResponse {
   persisted : Bool
   annotation_path : String
   annotation : @annotation.ReplayAnnotation
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayAnnotationListResponse {
   session_id : String
   annotation_count : Int32
   annotations : Array[@annotation.ReplayAnnotation]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn replay_annotations_path(session_id : String) -> String {
@@ -146,7 +149,11 @@ pub fn replay_annotations_response(
     Ok(annotations) =>
       json_response(
         200,
-        { session_id, annotation_count: annotations.length(), annotations, }.to_json(),
+        Json({
+          session_id,
+          annotation_count: annotations.length(),
+          annotations,
+        }),
       )
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
@@ -165,7 +172,7 @@ pub fn replay_annotation_response(
       )
   }
   match @runtime.read_replay_annotation(root, session_id, annotation_id) {
-    Ok(annotation) => json_response(200, annotation.to_json())
+    Ok(annotation) => json_response(200, Json(annotation))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -199,8 +206,5 @@ pub fn replay_annotation_submission_response(
     Err(issue) =>
       return error_response(500, issue.code, issue.path, issue.message)
   }
-  json_response(
-    200,
-    { persisted: true, annotation_path, annotation, }.to_json(),
-  )
+  json_response(200, Json({ persisted: true, annotation_path, annotation, }))
 }

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationCheck {
   code : String
   status : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationReport {
   report_id : String
   generated_at_ms : Int64
@@ -22,9 +24,10 @@ pub(all) struct RuntimeValidationReport {
   warn_count : Int32
   fail_count : Int32
   checks : Array[RuntimeValidationCheck]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeMappingProof {
   robot_id : String
   bridge_id : String
@@ -35,9 +38,10 @@ pub(all) struct RuntimeMappingProof {
   status : String
   first_mismatch_report_id : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationSession {
   session_id : String
   generated_at_ms : Int64
@@ -54,9 +58,10 @@ pub(all) struct RuntimeValidationSession {
   mapping_proof : RuntimeMappingProof
   report_ids : Array[String]
   reports : Array[RuntimeValidationReport]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationAction {
   action_id : String
   blocker_code : String
@@ -65,9 +70,10 @@ pub(all) struct RuntimeCalibrationAction {
   evidence_path : String
   summary : String
   next_step : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationPlan {
   plan_id : String
   generated_at_ms : Int64
@@ -79,9 +85,10 @@ pub(all) struct RuntimeCalibrationPlan {
   action_count : Int32
   blocking_action_count : Int32
   actions : Array[RuntimeCalibrationAction]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationResolution {
   resolution_id : String
   plan_id : String
@@ -94,7 +101,7 @@ pub(all) struct RuntimeCalibrationResolution {
   evidence_path : String
   next_validation_route : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn check(

@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct CheckpointMetadata {
   schema : Int32
   config : @aligned.LearnerConfig
@@ -19,7 +20,7 @@ pub(all) struct CheckpointMetadata {
   smc_xi_normalization : Bool?
   smc_actor_return : Bool?
   normalizers : Array[@aligned.NormSnapshot]
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn Learner::normalizers(self : Learner) -> Array[RunningNorm] {
@@ -81,7 +82,7 @@ pub fn Learner::restore_metadata(
     )
   }
   guard saved.schema == 1 &&
-    saved.config.to_json() == self.config.to_json() &&
+    Json(saved.config) == Json(self.config) &&
     saved.observation_mode == self.mode_name() &&
     saved.precision == "float32" &&
     saved.mlp_precision.unwrap_or(Fp32) == self.optimizations.mlp_precision &&

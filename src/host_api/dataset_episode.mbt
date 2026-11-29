@@ -108,7 +108,7 @@ pub fn dataset_episode_response(
     Ok(episode) => episode
     Err(response) => return response
   }
-  json_response(200, episode.to_json())
+  json_response(200, Json(episode))
 }
 
 ///|
@@ -127,5 +127,5 @@ pub fn dataset_episode_quality_response(
     Ok(episode) => episode
     Err(response) => return response
   }
-  json_response(200, @dataset.quality_report(episode).to_json())
+  json_response(200, Json(@dataset.quality_report(episode)))
 }

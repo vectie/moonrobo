@@ -16,6 +16,7 @@ pub fn stored_replay_request(String, String, Int64, replay_artifact_id? : String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredReplayRequest {
   root : String
   version_id : String
@@ -23,8 +24,9 @@ pub(all) struct StoredReplayRequest {
   viewer_profile : String
   created_at_ms : Int64
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredReplayResult {
   root : String
   version_id : String
@@ -34,14 +36,14 @@ pub(all) struct StoredReplayResult {
   replay_payload_path : String
   replay_payload_byte_count : Int64
   replay_payload_checksum : String
-  accepted_episode_count : Int
-  frame_count : Int
+  accepted_episode_count : Int32
+  frame_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   manifest : @moondata_core.ReplayArtifact
   replay_manifest : @moondata_store.PersistedManifest
   replay_payload_ref : @moondata_core.DataRef
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

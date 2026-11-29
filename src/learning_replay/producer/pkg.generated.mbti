@@ -2,6 +2,7 @@
 package "vectie/moonrobo/src/learning_replay/producer"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_physics",
   "vectie/moonrobo/src/learning_replay",
 }
@@ -11,12 +12,11 @@ pub fn capture_frame(@learning_physics.Runtime, Double) -> @learning_replay.Pose
 
 pub async fn export_model(@learning_physics.Runtime, String, String, String) -> @learning_replay.Model
 
-pub async fn export_reference_study(library~ : String, scene~ : String, study_path~ : String, references_directory~ : String, output_directory~ : String, source_directory? : String, seed? : Int, start_step? : Int, clip_ids? : Array[String], limit? : Int) -> Json
+pub async fn export_reference_study(library~ : String, scene~ : String, study_path~ : String, references_directory~ : String, output_directory~ : String, source_directory? : String, seed? : Int32, start_step? : Int32, clip_ids? : Array[String], limit? : Int32) -> @json.Json
 
 // Errors
 
 // Types and methods
-type NativeModel
 
 // Type aliases
 

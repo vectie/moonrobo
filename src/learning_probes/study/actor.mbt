@@ -1,13 +1,13 @@
 ///|
-fn merged(base : Json, override : Json) -> Json raise {
-  guard base is Object(a) && override is Object(b) else {
+fn merged(base : Json, override_path : Json) -> Json raise {
+  guard base is Object(a) && override_path is Object(b) else {
     fail("settings must be objects")
   }
   let result = a.copy()
   for k, v in b {
     result[k] = v
   }
-  result.to_json()
+  Json(result)
 }
 
 ///|
@@ -63,7 +63,7 @@ pub async fn run_actor(
   let summaries : Array[Json] = []
   let saved_origins : Array[Json] = []
   let bindings : Array[Json] = []
-  let checkpoints : Map[String, String] = {}
+  let checkpoints : Map[String, String] = Map([])
   let mut maximum_restore_error = 0.0
   for seed in ints(config, "policy_seeds") {
     let actor_path = checkpoint_path(
@@ -79,7 +79,7 @@ pub async fn run_actor(
     )
     let settings = merged(field(cp.metadata, "config"), config)
     if paired && settings is Object(m) {
-      m["actor_critic_bootstrap"] = true.to_json()
+      m["actor_critic_bootstrap"] = Json(true)
     }
     let full_settings = merged(settings, {
       "horizon": if paired {
@@ -140,7 +140,7 @@ pub async fn run_actor(
       context: s.context,
     })
     let rng = @numeric.Rng::new(
-      (int(config, "sampling_seed") + seed).to_uint() + 1U,
+      (int(config, "sampling_seed") + seed).reinterpret_as_uint() + 1U,
     )
     let n = if paired {
       int(config, "direction_batch_size")
@@ -228,7 +228,7 @@ pub async fn run_actor(
         "model_round": optional(
           model_cp.metadata,
           "online_model_round",
-          (0).to_json(),
+          Json(0),
         ),
       })
       let distributions : Array[(String, Array[@training.ActorStart])] = if paired {
@@ -445,7 +445,7 @@ pub async fn run_actor(
     "scope": "Fresh-optimizer Adam directions, fixed critic, exact restored physics origins; separate physical reward and critic tails. MoonBit float64/native checkpoints with xorshift32 replay sampling.",
   }
   if !paired && report is Object(m) {
-    m["dynamics_sha256"] = digest(option(options, "--dynamics")).to_json()
+    m["dynamics_sha256"] = Json(digest(option(options, "--dynamics")))
   }
   write(output + "/report.json", report)
   if report is Object(m) {

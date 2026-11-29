@@ -21,8 +21,8 @@ fn collect_teacher_labels(
     }
     let case : @native_physics.Case = @json.from_json(case_json)
     for seed in [reset_base, reset_base + 1] {
-      let reset_rng = @numeric.Rng::new(seed.to_uint())
-      let offset_rng = @numeric.Rng::new(seed.to_uint() ^ 1729U)
+      let reset_rng = @numeric.Rng::new(seed.reinterpret_as_uint())
+      let offset_rng = @numeric.Rng::new(seed.reinterpret_as_uint() ^ 1729U)
       let teacher = @balance_physics.NativeBalanceTeacher::new(
         runtime,
         parameters,
@@ -53,7 +53,7 @@ fn collect_teacher_labels(
       let schedule = joint_sines(
         runtime,
         case_json,
-        @numeric.Rng::new(seed.to_uint() ^ 2718U),
+        @numeric.Rng::new(seed.reinterpret_as_uint() ^ 2718U),
       )
       let (episode, _) = runtime.rollout(
         case,
@@ -164,7 +164,7 @@ pub async fn run_supervised(
       "providers/motion_learning/balance_teacher.py",
     ).binary()
     guard field(teacher, "provider_sha256") ==
-      @artifacts.sha256(original_teacher).to_json() else {
+      Json(@artifacts.sha256(original_teacher)) else {
       fail(
         "teacher fitted Python source digest differs; cross-language parity still requires validation",
       )
@@ -175,7 +175,7 @@ pub async fn run_supervised(
   }
   let runs : Array[Json] = []
   for seed in seeds {
-    let rng = @numeric.Rng::new(seed.to_uint())
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
     let prior = match policies_directory {
       Some(dir) =>
         Some(
@@ -275,22 +275,22 @@ pub async fn run_supervised(
           ignore(recent.remove(0))
         }
         let digest = @artifacts.sha256(
-          @utf8.encode(actor.network.parameters.to_json().stringify()),
+          @utf8.encode(Json(actor.network.parameters).stringify()),
         )
         let versioned_episodes = episodes.map(e => {
           ..e,
           id: e.id + "-aggregation-" + (update - 1).to_string() + "-" + digest,
         })
         streams.push({
-          "round": update.to_json(),
-          "policy_state_sha256": digest.to_json(),
-          "teacher_sha256": teacher_sha.to_json(),
+          "round": Json(update),
+          "policy_state_sha256": Json(digest),
+          "teacher_sha256": Json(teacher_sha),
           "dataset": runtime.dataset(
             versioned_episodes,
             text(collection, "source_revision"),
             dt=number(collection, "control_dt_s"),
           ),
-          "teacher_action_targets": fresh.map(p => p.target).to_json(),
+          "teacher_action_targets": Json(fresh.map(p => p.target)),
           "target_order": "episode order, then step order; applied_action is student control",
         })
       }
@@ -323,10 +323,10 @@ pub async fn run_supervised(
           @numeric.Rng::new(2718U),
         )
         history.push({
-          "update": update.to_json(),
-          "action_loss": loss.to_json(),
+          "update": Json(update),
+          "action_loss": Json(loss),
           "validation": summary_json(current),
-          "recent_points": recent.length().to_json(),
+          "recent_points": Json(recent.length()),
         })
         if @training.ranks_above(current, best) {
           best = current
@@ -343,16 +343,18 @@ pub async fn run_supervised(
     }
     let metadata : Json = {
       "config": config,
-      "seed": seed.to_json(),
-      "training_batch_sha256": batch.digest.to_json(),
-      "selected_update": actual_selected.to_json(),
-      "training_kind": (if aggregate {
-        "dataset-aggregation"
-      } else {
-        "behavior-cloning"
-      }).to_json(),
+      "seed": Json(seed),
+      "training_batch_sha256": Json(batch.digest),
+      "selected_update": Json(actual_selected),
+      "training_kind": Json(
+        if aggregate {
+          "dataset-aggregation"
+        } else {
+          "behavior-cloning"
+        },
+      ),
       "critic_status": "untrained-zero-output",
-      "teacher_sha256": teacher_sha.to_json(),
+      "teacher_sha256": Json(teacher_sha),
       "model_ref": field(batch.layout, "model_ref"),
     }
     let latest_update = if aggregate {
@@ -429,7 +431,7 @@ pub async fn run_supervised(
         {
           "candidate": physics_group(candidate, trials),
           "baseline": physics_group(baseline, baseline_trials),
-          "trials": trials.to_json(),
+          "trials": Json(trials),
         },
       ),
     )
@@ -452,37 +454,41 @@ pub async fn run_supervised(
       ""
     }
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": actual_selected.to_json(),
-      "selected_round": selected.to_json(),
-      "training_seconds": training_seconds.to_json(),
-      "training_action_rmse_rad": training_action_rmse.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
-      "checkpoint_sha256": sha.to_json(),
-      "actor_changed": changed.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(actual_selected),
+      "selected_round": Json(selected),
+      "training_seconds": Json(training_seconds),
+      "training_action_rmse_rad": Json(training_action_rmse),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest_name),
+      "checkpoint_sha256": Json(sha),
+      "actor_changed": Json(changed),
       "candidate": counted_summary(candidate, trials.length()),
       "baseline": counted_summary(baseline, baseline_trials.length()),
-      "history": history.to_json(),
-      "student_physics_sha256": stream_sha.to_json(),
-      "qualifies": @training.qualifies(
-        candidate,
-        optional_number(config, "max_mean_joint_rmse_rad", 1.0 / 0.0),
-      ).to_json(),
+      "history": Json(history),
+      "student_physics_sha256": Json(stream_sha),
+      "qualifies": Json(
+        @training.qualifies(
+          candidate,
+          optional_number(config, "max_mean_joint_rmse_rad", 1.0 / 0.0),
+        ),
+      ),
       "reload_matches": true,
     })
   }
   ignore(
     @artifacts.save_json(output + "/report.json", {
       "format": "moonrobo.moonbit-supervised-fit.v1",
-      "training_kind": (if aggregate {
-        "dataset-aggregation"
-      } else {
-        "behavior-cloning"
-      }).to_json(),
+      "training_kind": Json(
+        if aggregate {
+          "dataset-aggregation"
+        } else {
+          "behavior-cloning"
+        },
+      ),
       "config": config,
-      "runs": runs.to_json(),
-      "training_batch_sha256": batch.digest.to_json(),
+      "runs": Json(runs),
+      "training_batch_sha256": Json(batch.digest),
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",
     }),

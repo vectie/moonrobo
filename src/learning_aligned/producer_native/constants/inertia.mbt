@@ -75,7 +75,7 @@ pub fn principal_inertia(
   }
   let mut scale = 0.0
   for value in flat {
-    scale = @math.maximum(scale, value.abs())
+    scale = @cmp.maximum(scale, value.abs())
   }
   if scale == 0.0 {
     return {
@@ -242,8 +242,8 @@ pub fn update_bodies(
       "body mapping/output rows must have equal positive cardinality",
     )
   }
-  request.mapping.mapi(fn(world, row) {
-    row.mapi(fn(body, index) {
+  request.mapping.mapi((world, row) => {
+    row.mapi((body, index) => {
       let previous = request.existing[world][body]
       guard finite(previous.mass) &&
         previous.mass >= 0.0 &&

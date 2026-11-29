@@ -2,7 +2,7 @@
 /// Hand-written primitive checkpoint schema; never invokes Python, Torch RNG,
 /// MuJoCo, corpus loading, export or training.
 fn fixture() -> @artifacts.TorchValue {
-  let data : Map[String, @artifacts.TorchValue] = {}
+  let data : Map[String, @artifacts.TorchValue] = Map([])
   for
     (name, width) in [
       ("s", 71),

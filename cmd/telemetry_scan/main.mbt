@@ -41,13 +41,13 @@ fn run(args : Array[String]) -> Unit raise {
     println(
       (
         {
-          "input_file": args[1].to_json(),
-          "format": recording.format.to_json(),
-          "coordinates": recording.coordinates.to_json(),
-          "timing": recording.timing.to_json(),
-          "scan_index": index.to_json(),
-          "scan_count": recording.scans.length().to_json(),
-          "scan": scan.to_json(),
+          "input_file": Json(args[1]),
+          "format": Json(recording.format),
+          "coordinates": Json(recording.coordinates),
+          "timing": Json(recording.timing),
+          "scan_index": Json(index),
+          "scan_count": Json(recording.scans.length()),
+          "scan": Json(scan),
         } : Json).stringify(indent=2),
     )
   }
@@ -58,7 +58,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

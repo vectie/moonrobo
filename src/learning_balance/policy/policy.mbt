@@ -1,12 +1,13 @@
 ///|
 /// Complete inference bundle with frozen temporal parent, fitted feedback, geometry and episode-local observer convention.
+#derive(Debug)
 pub(all) struct BalancePolicy {
   parent : @temporal.TemporalPolicy
   head : @balance.FeedbackHead
   geometry : @balance.Kinematics
   dt : Double
   window : Int32?
-} derive(Debug)
+}
 
 ///|
 pub fn BalancePolicy::checkpoint(
@@ -18,11 +19,11 @@ pub fn BalancePolicy::checkpoint(
     Sustained(_) => "sustained-balance-actor"
   }
   @artifacts.Checkpoint::new(kind, {
-    "parent": self.parent.checkpoint({ "frozen": true }).to_json(),
-    "head": self.head.to_json(),
-    "kinematics": self.geometry.to_json(),
-    "dt_s": self.dt.to_json(),
-    "window": self.window.to_json(),
+    "parent": Json(self.parent.checkpoint({ "frozen": true })),
+    "head": Json(self.head),
+    "kinematics": Json(self.geometry),
+    "dt_s": Json(self.dt),
+    "window": Json(self.window),
     "transport": "gravity_gyro",
     "provenance": provenance,
     "physical_execution_allowed": false,

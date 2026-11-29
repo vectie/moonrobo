@@ -1,11 +1,12 @@
 ///|
 /// Recorded, calibrated actor features in training order. The SDK adapter owns
 /// raw motor/IMU mapping; this file never loads an SDK or sends a motor command.
+#derive(ToJson, FromJson)
 pub(all) struct ActorReplayFrame {
   captured_at_ms : Int64
   observation : Array[Double]
   goals : Array[Double]
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub extend ActorReplayFrame with ToJson::{to_json}
@@ -14,12 +15,13 @@ pub extend ActorReplayFrame with ToJson::{to_json}
 pub extend ActorReplayFrame with @json.FromJson::{from_json}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ActorReplay {
   format : String
   catalog : @skills.Catalog
   request : @skills.Request
   frames : Map[String, Array[ActorReplayFrame]]
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub extend ActorReplay with ToJson::{to_json}

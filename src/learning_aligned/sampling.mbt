@@ -1,8 +1,9 @@
 ///|
+#derive(Debug)
 pub(all) struct ResetBin {
   start : Int32
   clip_end : Int32
-} derive(Debug)
+}
 
 ///|
 pub struct ReturnBinSampler {
@@ -122,12 +123,13 @@ pub fn ReturnBinSampler::sample(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct CompletedEpisode {
   bin : Int32
   discounted_return : Double
   // All optional bootstrap fields are supplied together as a tuple.
   bootstrap : (Int32, Double, Bool)?
-} derive(Debug)
+}
 
 ///|
 pub fn ReturnBinSampler::update(

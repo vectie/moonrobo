@@ -1,19 +1,21 @@
 ///|
 /// A human-selected closed interval. Reasons are user annotations, not verified
 /// diagnoses. Overlapping intervals retain every matching ID in recipe order.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExclusionInterval {
   id : String
   start_ms : Int64
   end_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExclusionRecipe {
   editor_label : String
   max_gap_ms : Int64
   intervals : Array[ExclusionInterval]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_exclusion_recipe(recipe : ExclusionRecipe) -> Result[Unit, String] {

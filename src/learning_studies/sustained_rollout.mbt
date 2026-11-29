@@ -8,7 +8,7 @@ fn teacher_rollout(
   parameters : @balance.FeedbackParameters,
 ) -> (@native_physics.Episode, Json) raise {
   let case : @native_physics.Case = @json.from_json(case_json)
-  let rng = @numeric.Rng::new(reset.to_uint())
+  let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
   let offset = offset_for_case(runtime, case_json, rng)
   let schedule = sines_for_case(runtime, case_json, rng)
   let teacher = @balance_native.NativeBalanceTeacher::new(
@@ -48,7 +48,7 @@ fn sustained_rollout(
     fail("sustained policy bundle required")
   }
   let case : @native_physics.Case = @json.from_json(case_json)
-  let rng = @numeric.Rng::new(reset.to_uint())
+  let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
   let offset = offset_for_case(runtime, case_json, rng)
   let schedule = sines_for_case(runtime, case_json, rng)
   runtime.reset(case.keyframe, case.friction)
@@ -124,7 +124,7 @@ fn sustained_rollout(
   let trial = trial.to_json()
   match trial {
     Object(fields) => {
-      fields["episode_id"] = id.to_json()
+      fields["episode_id"] = Json(id)
       ignore(fields.remove("replay"))
     }
     _ => ()
@@ -133,9 +133,9 @@ fn sustained_rollout(
     episode,
     trial,
     {
-      "feature_error": feature_error.to_json(),
-      "action_error_rad": action_error.to_json(),
-      "other_channel_error": other_error.to_json(),
+      "feature_error": Json(feature_error),
+      "action_error_rad": Json(action_error),
+      "other_channel_error": Json(other_error),
     },
   )
 }

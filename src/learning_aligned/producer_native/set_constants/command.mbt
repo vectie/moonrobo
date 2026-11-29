@@ -52,7 +52,7 @@ pub fn prepare_set_constants(request : CommandRequest) -> Json raise {
     qpos: request.current_qpos,
     qpos0: request.qpos0,
   })
-  let results = Array::makei(worlds, fn(world) {
+  let results = Array::makei(worlds, world => {
     rigid_reference(
       request.models[world % request.models.length()],
       request.qpos0[world],
@@ -63,11 +63,11 @@ pub fn prepare_set_constants(request : CommandRequest) -> Json raise {
     "numeric_backend": "CPU/Double",
     "newton_revision": "71eeba16a717d4dcf0b9dd7056a7b6f863054dc3",
     "mujoco_warp_version": "3.15.0",
-    "worlds": results.to_json(),
-    "saved_qpos": reference.saved().to_json(),
-    "reference_qpos": reference.reference().to_json(),
-    "restore_qpos_input": reference.restore().to_json(),
-    "omitted_feature_counts": features.to_json(),
+    "worlds": Json(results),
+    "saved_qpos": Json(reference.saved()),
+    "reference_qpos": Json(reference.reference()),
+    "restore_qpos_input": Json(reference.restore()),
+    "omitted_feature_counts": Json(features),
     "mass_assembly": "rigid-body kinetic-energy Jacobian sum plus authored armature",
     "mass_solve": "moonnum checked dense LU",
     "full_set_const_closure": false,

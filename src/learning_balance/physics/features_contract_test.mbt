@@ -41,7 +41,7 @@ test "static geometry matches MuJoCo for anchor reference arbitrary root and fix
     fixture_library(),
     "src/learning_balance/physics/testdata/balance.xml",
   )
-  let geometry = make_spec(runtime)
+  let geometry = @physics.make_spec(runtime)
   assert_eq(geometry.nu, 1)
   let rng = @numeric.Rng::new(21U)
   runtime.reset("home", 1.0)
@@ -120,14 +120,14 @@ test "real support Jacobian compensation leaves free base generalized torque zer
     }
   }
   assert_eq(sites.length(), 2)
-  let feet = sites.map(fn(i) { runtime.site_world_pos(i) })
+  let feet = sites.map(i => runtime.site_world_pos(i))
   let com = runtime.subtree_com(runtime.root_body())
   let cop = @balance.clip(
     com[0],
     (feet[0][0] + feet[1][0]) / 2.0 - 0.04,
     (feet[0][0] + feet[1][0]) / 2.0 + 0.04,
   )
-  let jacobian = sites.mapi(fn(i, site) {
+  let jacobian = sites.mapi((i, site) => {
     let point = feet[i].copy()
     point[0] = cop
     runtime.point_jacobian(point, runtime.site_body(site))[2]

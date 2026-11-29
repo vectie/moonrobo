@@ -1,18 +1,22 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/src/learning_aligned/producer_native/model"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
 pub async fn prepare_model(String, String, String) -> CompiledModel
 
-pub async fn validate_usd(String, String, Map[String, String]) -> Json
+pub async fn validate_usd(String, String, Map[String, String]) -> @json.Json
 
 // Errors
 
 // Types and methods
 pub struct CompiledModel {
-  descriptor : Json
+  descriptor : @json.Json
   mjb : Bytes
-  receipt : Json
+  receipt : @json.Json
 }
 
 // Type aliases

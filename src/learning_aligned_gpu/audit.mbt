@@ -1,10 +1,11 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct TensorStateDigest {
   sha256 : String
   dtype : String
   shape : Array[Int32]
   elements : Int64
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn digest_field(hash : @crypto.SHA256, label : String, bytes : Bytes) -> Unit {
@@ -53,7 +54,7 @@ pub fn tensor_state_digest(value : @tensor.Tensor) -> TensorStateDigest raise {
   let hash = @crypto.SHA256::new()
   digest_field(hash, "schema", @utf8.encode("moonrobo.finite-tensor-state.v1"))
   digest_field(hash, "dtype", @utf8.encode(dtype))
-  digest_field(hash, "shape", @utf8.encode(shape.to_json().stringify()))
+  digest_field(hash, "shape", @utf8.encode(Json(shape).stringify()))
   digest_tensor_chunks(hash, value.stop_gradient(), shape, 0, elements)
   {
     sha256: @crypto.bytes_to_hex_string(hash.finalize()),
@@ -207,12 +208,14 @@ fn audit_optimizers(
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct AdamAuditState {
   present : Bool
   step : Int64
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct AdamAuditGroup {
   indices : Array[Int32]
   learning_rate : Double
@@ -221,16 +224,18 @@ struct AdamAuditGroup {
   eps : Double
   weight_decay : Double
   amsgrad : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct AdamAuditMetadata {
   parameter_count : Int32
   states : Array[AdamAuditState]
   groups : Array[AdamAuditGroup]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct OptimizerStateDigest {
   name : String
   sha256 : String
@@ -240,9 +245,10 @@ pub(all) struct OptimizerStateDigest {
   metadata : Json
   parameter_elements : Int64
   moment_elements : Int64
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct SharedStateDigest {
   format : String
   sha256 : String
@@ -250,7 +256,7 @@ pub(all) struct SharedStateDigest {
   normalizers_sha256 : String
   optimizers : Array[OptimizerStateDigest]
   host_chunk_values : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn sha_text(text : String) -> String {
@@ -319,7 +325,7 @@ fn optimizer_state_digest(
     digest_field(
       parameters,
       "parameter-\{i}",
-      @utf8.encode(parameter.to_json().stringify()),
+      @utf8.encode(Json(parameter).stringify()),
     )
     parameter_elements += parameter.elements
     if state.present {
@@ -331,7 +337,7 @@ fn optimizer_state_digest(
         digest_field(
           moments,
           "parameter-\{i}-moment-\{kind}",
-          @utf8.encode(moment.to_json().stringify()),
+          @utf8.encode(Json(moment).stringify()),
         )
         moment_elements += moment.elements
       }
@@ -339,7 +345,7 @@ fn optimizer_state_digest(
   }
   let parameters_sha256 = @crypto.bytes_to_hex_string(parameters.finalize())
   let moments_sha256 = @crypto.bytes_to_hex_string(moments.finalize())
-  let metadata_json = metadata.to_json()
+  let metadata_json = Json(metadata)
   let metadata_sha256 = sha_text(metadata_json.stringify())
   let total = @crypto.SHA256::new()
   digest_field(total, "schema", @utf8.encode("moonrobo.optimizer-state.v1"))

@@ -6,6 +6,7 @@ const BatchArithmeticLimit : Int64 = 9223372036854775807L
 /// exclude array spare capacity, object headers, allocator caches, FFI upload
 /// copies, geometry temporaries and autograd. sampled_transition_values retains
 /// the full logical compatibility inventory, not the blocked decoder live peak.
+#derive(Debug, ToJson)
 pub(all) struct BatchShapeUsage {
   kind : String
   batch : Int32
@@ -26,7 +27,7 @@ pub(all) struct BatchShapeUsage {
   sampled_mask_values : Int64
   critic_permutation_values : Int64
   noise_values_per_block : Int64
-} derive(Debug, ToJson)
+}
 
 ///|
 fn bounded_sum(values : Array[Int64], limit : Int64) -> Int64 raise {
@@ -47,7 +48,7 @@ fn bounded_sum(values : Array[Int64], limit : Int64) -> Int64 raise {
 /// This does not change CLI limits or authorize an allocation/learner run.
 /// ```mbt check
 /// test {
-///   let limits = BatchLimits::paper_scale()
+///   let limits = @runtime.BatchLimits::paper_scale()
 ///   assert_eq(limits.max_reference_frames, 135168)
 ///   assert_eq(limits.max_tensor_values, 127016960L)
 /// }
@@ -62,7 +63,7 @@ pub fn BatchLimits::paper_scale() -> BatchLimits {
 /// world_batch_from_windows remain caller-owned and are not included here.
 /// ```mbt check
 /// test {
-///   let usage = world_batch_shape_usage(2048, 8)
+///   let usage = @runtime.world_batch_shape_usage(2048, 8)
 ///   assert_eq(usage.logical_tensor_values, 3358720L)
 ///   assert_eq(usage.sample_block_size, 256)
 /// }

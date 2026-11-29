@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookMemoryCard {
   memory_id : String
   robot_id : String
@@ -10,9 +11,10 @@ pub(all) struct MoonBookMemoryCard {
   evidence_path : String
   next_route : String
   created_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookMemoryPack {
   pack_id : String
   robot_id : String
@@ -21,7 +23,7 @@ pub(all) struct MoonBookMemoryPack {
   card_count : Int32
   highest_priority : Int32
   cards : Array[MoonBookMemoryCard]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn card(
@@ -347,5 +349,5 @@ pub fn memory_pack_json(
   pack : MoonBookMemoryPack,
   indent~ : Int32 = 2,
 ) -> String {
-  pack.to_json().stringify(indent~)
+  Json(pack).stringify(indent~)
 }

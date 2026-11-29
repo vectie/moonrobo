@@ -247,8 +247,8 @@ test "native multi-step model and imagined actor critic updates with restartable
   assert_true(finite(updated.policy_loss) && finite(updated.gradient_norm))
   assert_eq(wm_before, learner.wm.net.parameters)
   let saved = learner.snapshot()
-  let json = saved.to_json()
+  let json = Json(saved)
   let copy : LearnerSnapshot = @json.from_json(json)
   learner.restore(copy)
-  assert_eq(learner.snapshot().to_json(), json)
+  assert_eq(Json(learner.snapshot()), json)
 }

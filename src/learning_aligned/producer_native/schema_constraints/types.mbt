@@ -1,24 +1,27 @@
 ///|
 /// Inputs contain only authored USD values, not composed schema fallbacks.
 /// JSON strings "+inf" / "-inf" encode numeric schema sentinels explicitly.
+#derive(FromJson, ToJson)
 pub(all) struct SchemaRequest {
   resolvers : Array[String]
   prim_type : String
   attributes : Map[String, Json]
   keys : Array[String]
   defaults : Map[String, Json]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Joint {
   world : Int32
   linear_dofs : Int32
   angular_dofs : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Newton body/joint indices and Newton xyz+xyzw relpose. None preserves the
 /// public helper defaults; in particular a missing weld pose uses its sentinel.
+#derive(FromJson, ToJson)
 pub(all) struct Equality {
   kind : String
   world : Int32
@@ -34,11 +37,12 @@ pub(all) struct Equality {
   enabled : Bool
   solref : Array[Double]?
   solimp : Array[Double]?
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Names are the caller's actual exported MuJoCo names, not inferred from USD
 /// labels. Only pure equalities are supported; loop/mimic projections are not.
+#derive(FromJson, ToJson)
 pub(all) struct EqualityRequest {
   world_count : Int32
   body_world : Array[Int32]
@@ -46,7 +50,7 @@ pub(all) struct EqualityRequest {
   joints : Array[Joint]
   joint_names : Array[String]
   rows : Array[Equality]
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub struct NumericArray {

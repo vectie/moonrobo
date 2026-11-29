@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboSessionResponse {
   status : String
   has_task_message : Bool
@@ -14,7 +15,7 @@ pub(all) struct RoboSessionResponse {
   turn_count : Int32
   memory : @moonbook.MoonBookMemoryPack
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robo_session_path() -> String {
@@ -218,7 +219,7 @@ pub fn robo_session_response(root : String) -> HostApiResponse {
   )
   json_response(
     200,
-    RoboSessionResponse::{
+    Json(RoboSessionResponse::{
       status: session_status(has_task, mapping, proof),
       has_task_message: has_task,
       session,
@@ -233,6 +234,6 @@ pub fn robo_session_response(root : String) -> HostApiResponse {
       turn_count,
       memory,
       message: "Robo session is projected from MoonBook task messages, RoboBook evidence, MoonRobo loop/turn artifacts, and the current MoonClaw handoff state.",
-    }.to_json(),
+    }),
   )
 }

@@ -30,13 +30,14 @@ pub fn PositionHoldShadow::next(
 
 ///|
 /// A request to commission an unqualified hold, never a qualification receipt.
+#derive(FromJson, ToJson)
 pub(all) struct PositionHoldTrialSettings {
   format : String
   power_qualified : Bool
   maximum_active_ms : Int32
   shadow_audit_sha256 : String
   feedback : PositionHoldSettings
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend PositionHoldTrialSettings with @json.FromJson::{from_json}

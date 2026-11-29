@@ -72,6 +72,7 @@ pub fn project(MoonroboProductStatusInput) -> MoonroboProductStatus
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboProductCapability {
   code : String
   label : String
@@ -79,8 +80,9 @@ pub(all) struct MoonroboProductCapability {
   evidence_path : String
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboProductHomes {
   moonrobo_product_home : String
   moonrobo_gateway_commands_path : String
@@ -101,35 +103,37 @@ pub(all) struct MoonroboProductHomes {
   moonrobo_adapter_health_path : String
   moonclaw_product_home : String
   moonclaw_robot_routine_runs_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboProductStatus {
   service : String
   root : String
   status : String
   ready : Bool
-  percent : Int
-  completed_count : Int
-  total_count : Int
+  percent : Int32
+  completed_count : Int32
+  total_count : Int32
   robot_id : String
   bridge_id : String
   next_route : String
   product_homes : MoonroboProductHomes
   capabilities : Array[MoonroboProductCapability]
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboProductStatusInput {
   root : String
   robot_id : String
   bridge_id : String
   mapped : Bool
   has_task_message : Bool
-  memory_card_count : Int
+  memory_card_count : Int32
   can_submit_gateway_command : Bool
   physical_execution_allowed : Bool
   loop_ready : Bool
-  loop_percent : Int
+  loop_percent : Int32
   loop_status : String
   live_readiness_status : String
   latest_task_execution_path : String
@@ -137,11 +141,11 @@ pub(all) struct MoonroboProductStatusInput {
   latest_robo_loop_path : String
   latest_proof_session_path : String
   proof_session_feedback_closed : Bool
-  proof_session_feedback_binding_success_count : Int
-  proof_session_latest_feedback_status : Int
+  proof_session_feedback_binding_success_count : Int32
+  proof_session_latest_feedback_status : Int32
   proof_session_latest_feedback_message : String
   next_route : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

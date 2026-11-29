@@ -7,45 +7,46 @@ import {
 }
 
 // Values
-pub const DRUM_FRAMES : Int = 2401
+pub const DRUM_FRAMES : Int32 = 2401
 
-pub const DT_MS : Int = 20
+pub const DT_MS : Int32 = 20
 
-pub const ELBOW_SLOT : Int = 3
+pub const ELBOW_SLOT : Int32 = 3
 
-pub const FRAMES : Int = 751
+pub const FRAMES : Int32 = 751
 
-pub const RAISED_DRUM_FRAMES : Int = 8551
+pub const RAISED_DRUM_FRAMES : Int32 = 8551
 
-pub const RIGHT_ELBOW_SLOT : Int = 14
+pub const RIGHT_ELBOW_SLOT : Int32 = 14
 
-pub const TYPING_ELBOW_FRAMES : Int = 6101
+pub const TYPING_ELBOW_FRAMES : Int32 = 6101
 
 pub const TYPING_LEFT_RAD : Double = -1.4477981791899937
 
 pub const TYPING_RIGHT_RAD : Double = -0.5434064639344343
 
-pub fn drum_offsets(Int) -> (Double, Double) raise
+pub fn drum_offsets(Int32) -> (Double, Double) raise
 
-pub fn leg_position_in_range(Int, Double) -> Bool
+pub fn leg_position_in_range(Int32, Double) -> Bool
 
-pub fn leg_slot(Int) -> Bool
+pub fn leg_slot(Int32) -> Bool
 
-pub fn raised_drum_targets(Int, Double, Double) -> (Double, Double) raise
+pub fn raised_drum_targets(Int32, Double, Double) -> (Double, Double) raise
 
 pub fn reported_leg_effort_shadow_available(ArrayView[Double]) -> Bool
 
-pub fn typing_elbow_targets(Int, Double, Double) -> (Double, Double) raise
+pub fn typing_elbow_targets(Int32, Double, Double) -> (Double, Double) raise
 
 // Errors
 
 // Types and methods
+#derive(@json.FromJson)
 pub(all) struct Clip {
   joint : String
-  step_ms : Int
+  step_ms : Int32
   offset_degrees : Array[Double]
-} derive(@json.FromJson)
-pub fn Clip::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn Clip::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Clip::gentle() -> Self
 pub fn Clip::slow_fold_return() -> Self
 pub fn Clip::tracking_tolerance_deg(Self) -> Double
@@ -54,19 +55,20 @@ pub fn Clip::validate(Self) -> Unit raise
 pub struct DrumPath {
   // private fields
 }
-pub fn DrumPath::frame_index(Self) -> Int
+pub fn DrumPath::frame_index(Self) -> Int32
 pub fn DrumPath::new(ArrayView[@sdk_e1_low.MotorCommand]) -> Self raise
 pub fn DrumPath::next(Self, Sample, Int64) -> Array[@sdk_e1_low.MotorCommand] raise
 pub fn DrumPath::raised(ArrayView[@sdk_e1_low.MotorCommand]) -> Self raise
 pub fn DrumPath::typing_pose(ArrayView[@sdk_e1_low.MotorCommand]) -> Self raise
 
+#derive(@json.FromJson)
 pub(all) struct Motor {
-  id : Int
+  id : Int32
   position : Double
   velocity : Double
-  error : Int
-} derive(@json.FromJson)
-pub fn Motor::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+  error : Int32
+}
+pub fn Motor::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
 pub struct Path {
   // private fields
@@ -75,6 +77,7 @@ pub fn Path::cancel(Self) -> Unit
 pub fn Path::new(Clip, ArrayView[@sdk_e1_low.MotorCommand], suspended? : Bool) -> Self raise
 pub fn Path::next(Self, Sample, Int64) -> Array[@sdk_e1_low.MotorCommand] raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct PositionHoldSettings {
   format : String
   power_qualified : Bool
@@ -82,9 +85,9 @@ pub(all) struct PositionHoldSettings {
   bias_limit_nm : Array[Double]
   slew_limit_nm_per_s : Array[Double]
   maximum_error_rad : Double
-} derive(ToJson, @json.FromJson)
-pub fn PositionHoldSettings::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn PositionHoldSettings::to_json(Self) -> Json
+}
+pub fn PositionHoldSettings::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn PositionHoldSettings::to_json(Self) -> @json.Json
 pub fn PositionHoldSettings::validate(Self) -> Unit raise
 
 pub struct PositionHoldShadow {
@@ -99,41 +102,44 @@ pub struct PositionHoldTrial {
 pub fn PositionHoldTrial::new(PositionHoldTrialSettings, Sample) -> Self raise
 pub fn PositionHoldTrial::next(Self, Sample, Int64) -> Array[@sdk_e1_low.MotorCommand] raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct PositionHoldTrialSettings {
   format : String
   power_qualified : Bool
-  maximum_active_ms : Int
+  maximum_active_ms : Int32
   shadow_audit_sha256 : String
   feedback : PositionHoldSettings
-} derive(ToJson, @json.FromJson)
-pub fn PositionHoldTrialSettings::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn PositionHoldTrialSettings::to_json(Self) -> Json
+}
+pub fn PositionHoldTrialSettings::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn PositionHoldTrialSettings::to_json(Self) -> @json.Json
 pub fn PositionHoldTrialSettings::validate(Self) -> Unit raise
 
+#derive(@json.FromJson)
 pub(all) struct Sample {
   source_ns : Int64
   receipt_ms : Int64
   motors : Array[Motor]
-} derive(@json.FromJson)
+}
 pub fn Sample::effort_matched_candidate(Self, ArrayView[@sdk_e1_low.MotorCommand]) -> Array[@sdk_e1_low.MotorCommand] raise
-pub fn Sample::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Sample::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Sample::reported_leg_effort_shadow_candidate(Self, ArrayView[Double], shadow~ : Bool) -> Array[@sdk_e1_low.MotorCommand] raise
 pub fn Sample::stand_candidate(Self) -> Array[@sdk_e1_low.MotorCommand] raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct SupportedElbowSettings {
   format : String
   power_qualified : Bool
-  hold_ms : Int
-  motion_ms : Int
-  return_hold_ms : Int
-  maximum_total_ms : Int
+  hold_ms : Int32
+  motion_ms : Int32
+  return_hold_ms : Int32
+  maximum_total_ms : Int32
   amplitude_deg : Double
   stationary_tolerance_deg : Double
   following_tolerance_deg : Double
   feedback : PositionHoldSettings
-} derive(ToJson, @json.FromJson)
-pub fn SupportedElbowSettings::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn SupportedElbowSettings::to_json(Self) -> Json
+}
+pub fn SupportedElbowSettings::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SupportedElbowSettings::to_json(Self) -> @json.Json
 pub fn SupportedElbowSettings::validate(Self) -> Unit raise
 
 pub struct SupportedElbowTrial {
@@ -142,7 +148,7 @@ pub struct SupportedElbowTrial {
 pub fn SupportedElbowTrial::elapsed_ms(Self, Int64) -> Int64
 pub fn SupportedElbowTrial::new(SupportedElbowSettings, Sample) -> Self raise
 pub fn SupportedElbowTrial::next(Self, Sample, Int64, shadow~ : Bool) -> Array[@sdk_e1_low.MotorCommand] raise
-pub fn SupportedElbowTrial::reference_frame(Self) -> Int
+pub fn SupportedElbowTrial::reference_frame(Self) -> Int32
 
 pub struct SupportedHoldFeedback {
   // private fields

@@ -11,7 +11,7 @@ pub async fn run_critic(options : Map[String, String]) -> Unit {
   let dt = num(experiment, "control_dt_s")
   let records : Array[Json] = []
   let summaries : Array[Json] = []
-  let digests : Map[String, String] = {}
+  let digests : Map[String, String] = Map([])
   for seed in ints(config, "policy_seeds") {
     let path = checkpoint_path(directory, "actor-seed-\{seed}")
     let checkpoint = @training.load_learning_checkpoint(path, "g1-actor")
@@ -123,8 +123,8 @@ pub async fn run_critic(options : Map[String, String]) -> Unit {
       let rows = records.filter(r => {
         match r {
           Object(m) =>
-            m.get("policy_seed") == Some(seed.to_json()) &&
-            m.get("critic") == Some(label.to_json())
+            m.get("policy_seed") == Some(Json(seed)) &&
+            m.get("critic") == Some(Json(label))
           _ => false
         }
       })

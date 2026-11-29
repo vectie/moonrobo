@@ -29,7 +29,7 @@ pub async fn run_integration(
     fail("reference manifest changed")
   }
   let schedule = @ref.ReferenceSchedule::new(
-    references.map(fn(r) { r.clip() }),
+    references.map(r => r.clip()),
     geometry,
     [0],
     metadata.dt_s,
@@ -49,8 +49,8 @@ pub async fn run_integration(
     initial_path
   }
   let behavior : Json = {
-    "checkpoint": initial_relative.to_json(),
-    "sha256": digest(initial_path).to_json(),
+    "checkpoint": Json(initial_relative),
+    "sha256": Json(digest(initial_path)),
   }
   let baseline = @ref.physical_group(
     runtime,
@@ -80,10 +80,10 @@ pub async fn run_integration(
   let variants : Array[String] = @json.from_json(field(config, "variants"))
   let all_records = rows(source_report, "physical_records")
   for seed in seeds {
-    let training_records = all_records.filter(fn(r) {
+    let training_records = all_records.filter(r => {
       integer(r, "seed") == seed && text(r, "role") == "common-first-collection"
     })
-    let diagnostic_records = all_records.filter(fn(r) {
+    let diagnostic_records = all_records.filter(r => {
       integer(r, "seed") == seed && text(r, "role") == "model-diagnostic"
     })
     let training = archived_batch(
@@ -100,8 +100,8 @@ pub async fn run_integration(
       schedule,
       number(learning, "gamma"),
     )
-    let training_ids = training_records.map(fn(r) { text(r, "episode_id") })
-    guard diagnostic_records.all(fn(r) {
+    let training_ids = training_records.map(r => text(r, "episode_id"))
+    guard diagnostic_records.all(r => {
       !training_ids.contains(text(r, "episode_id"))
     }) else {
       fail("diagnostic episodes overlap training corpus")
@@ -127,7 +127,9 @@ pub async fn run_integration(
       action_stats,
       context_stats,
       integer(learning, "model_width"),
-      @numeric.Rng::new((integer(config, "model_seed_base") + seed).to_uint()),
+      @numeric.Rng::new(
+        (integer(config, "model_seed_base") + seed).reinterpret_as_uint(),
+      ),
       translation_invariant=true,
     )
     let initial_weights = initial_model.network.parameters.copy()
@@ -173,7 +175,7 @@ pub async fn run_integration(
         initial_weights.length(),
         number(learning, "model_learning_rate"),
       )
-      let sampler = @numeric.Rng::new((70000 + seed).to_uint())
+      let sampler = @numeric.Rng::new((70000 + seed).reinterpret_as_uint())
       let samples : Array[Array[Int32]] = []
       let fit_started = @async.now()
       let loss = @ref.fit_model_updates(
@@ -194,19 +196,19 @@ pub async fn run_integration(
         None => paired_sample_sha = Some(samples_sha)
       }
       let fit : Json = {
-        "updates": settings.model_updates.to_json(),
-        "windows": replay.windows().length().to_json(),
-        "loss": loss.to_json(),
-        "seconds": ((@async.now() - fit_started).to_double() / 1000.0).to_json(),
+        "updates": Json(settings.model_updates),
+        "windows": Json(replay.windows().length()),
+        "loss": Json(loss),
+        "seconds": Json((@async.now() - fit_started).to_double() / 1000.0),
         "replay_mode": "recent-fifo",
         "anchor_windows": 0,
-        "recent_windows": replay.windows().length().to_json(),
+        "recent_windows": Json(replay.windows().length()),
         "anchor_samples": 0,
-        "sample_indices_sha256": @ref.sample_indices_digest(samples).to_json(),
+        "sample_indices_sha256": Json(@ref.sample_indices_digest(samples)),
       }
       let checkpoint_name = variant + "-seed-" + seed.to_string() + ".moon.json"
       let checkpoint = model.checkpoint({
-        "training_episode_ids": training_ids.to_json(),
+        "training_episode_ids": Json(training_ids),
         "source_report_sha256": field(config, "source_report_sha256"),
         "diagnostic_records_fitted": false,
         "numeric_precision": "float64",
@@ -279,9 +281,9 @@ pub async fn run_integration(
         "moonrobo.g1-reference-parameter-direction.moonbit.v1",
         {
           "base_actor_sha256": field(behavior, "sha256"),
-          "parameter_names": actor.parameter_names().to_json(),
-          "gradient_norm": norm.to_json(),
-          "calibration_response": response.to_json(),
+          "parameter_names": Json(actor.parameter_names()),
+          "gradient_norm": Json(norm),
+          "calibration_response": Json(response),
         },
       )
       saved.put("direction", [direction.length()], direction)
@@ -329,9 +331,9 @@ pub async fn run_integration(
             Object(fields) => fields.copy()
             _ => abort("behavior is not object")
           }
-          fields["direction_file"] = direction_name.to_json()
-          fields["direction_sha256"] = direction_sha.to_json()
-          fields["coefficient"] = amount.to_json()
+          fields["direction_file"] = Json(direction_name)
+          fields["direction_sha256"] = Json(direction_sha)
+          fields["coefficient"] = Json(amount)
           let fresh = @ref.physical_group(
             runtime,
             references,
@@ -370,17 +372,17 @@ pub async fn run_integration(
               returns.length().to_double()
           }
           outcomes.push({
-            "logit_rms_target": amplitude.to_json(),
-            "sign": sign.to_json(),
-            "coefficient": amount.to_json(),
-            "achieved_logit_rms": achieved.to_json(),
-            "predicted_return_before": predicted_before.to_json(),
-            "predicted_return_after": predicted_after.to_json(),
-            "predicted_change": (predicted_after - predicted_before).to_json(),
-            "trials": fresh.trials.to_json(),
-            "returns": returns.to_json(),
-            "prefix_change_mean": prefix_change.to_json(),
-            "full_change_mean": full_change.to_json(),
+            "logit_rms_target": Json(amplitude),
+            "sign": Json(sign),
+            "coefficient": Json(amount),
+            "achieved_logit_rms": Json(achieved),
+            "predicted_return_before": Json(predicted_before),
+            "predicted_return_after": Json(predicted_after),
+            "predicted_change": Json(predicted_after - predicted_before),
+            "trials": Json(fresh.trials),
+            "returns": Json(returns),
+            "prefix_change_mean": Json(prefix_change),
+            "full_change_mean": Json(full_change),
           })
         }
       }
@@ -390,38 +392,38 @@ pub async fn run_integration(
       }
       actor.set_parameters(base)
       runs.push({
-        "seed": seed.to_json(),
-        "variant": variant.to_json(),
-        "initial_model_state_sha256": initial_hash.to_json(),
+        "seed": Json(seed),
+        "variant": Json(variant),
+        "initial_model_state_sha256": Json(initial_hash),
         "fit": fit,
-        "checkpoint": checkpoint_name.to_json(),
-        "checkpoint_sha256": checkpoint_sha.to_json(),
+        "checkpoint": Json(checkpoint_name),
+        "checkpoint_sha256": Json(checkpoint_sha),
         "critic": value_source,
-        "training_records": training_records.to_json(),
-        "diagnostic_records": diagnostic_records.to_json(),
-        "diagnostics": metrics.to_json(),
-        "direction_file": direction_name.to_json(),
-        "direction_sha256": direction_sha.to_json(),
-        "gradient_norm": norm.to_json(),
-        "calibration_response": response.to_json(),
-        "outcomes": outcomes.to_json(),
+        "training_records": Json(training_records),
+        "diagnostic_records": Json(diagnostic_records),
+        "diagnostics": Json(metrics),
+        "direction_file": Json(direction_name),
+        "direction_sha256": Json(direction_sha),
+        "gradient_norm": Json(norm),
+        "calibration_response": Json(response),
+        "outcomes": Json(outcomes),
       })
     }
   }
   let report : Json = {
     "format": "moonrobo.g1-reference-root-integration.v1",
     "config": config,
-    "source_study": source.to_json(),
-    "references": references_path.to_json(),
+    "source_study": Json(source),
+    "references": Json(references_path),
     "reference_manifest_sha256": field(
       source_report, "reference_manifest_sha256",
     ),
-    "baseline_trials": baseline.trials.to_json(),
-    "baseline_returns": baseline_returns.to_json(),
-    "runs": runs.to_json(),
-    "physical_records": records.to_json(),
-    "provider_sha256": digest(provider_source).to_json(),
-    "provider_seconds": ((@async.now() - started).to_double() / 1000.0).to_json(),
+    "baseline_trials": Json(baseline.trials),
+    "baseline_returns": Json(baseline_returns),
+    "runs": Json(runs),
+    "physical_records": Json(records),
+    "provider_sha256": Json(digest(provider_source)),
+    "provider_seconds": Json((@async.now() - started).to_double() / 1000.0),
     "physical_execution_allowed": false,
     "release_qualified": false,
     "scope": "Paired offline fitting and local physical direction diagnostics; not policy training, qualification or cost-to-target",

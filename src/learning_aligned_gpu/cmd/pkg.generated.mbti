@@ -11,17 +11,23 @@ import {
 // Errors
 
 // Types and methods
-type ActorArtifact derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ActorArtifact
 
-type CheckpointFormat derive(Eq)
+#derive(Eq)
+type CheckpointFormat
 
-type DataReadyCoordinator derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DataReadyCoordinator
 
-type DataReadyRecord derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DataReadyRecord
 
-type DataReadyRelease derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DataReadyRelease
 
-type DistributedSettings derive(ToJson)
+#derive(@json.ToJson)
+type DistributedSettings
 
 type EnvironmentCheckpointSource
 
@@ -29,29 +35,38 @@ type EvaluationEnvironment
 
 type ExecutionEnvironment
 
-type GenerationReceipt derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type GenerationReceipt
 
 type InferenceArchive
 
-type InferenceSource derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type InferenceSource
 
 type LoadedGeneration
 
-type MemoryPlan derive(ToJson)
+#derive(@json.ToJson)
+type MemoryPlan
 
-type NativeFp32Policy derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type NativeFp32Policy
 
-type PhysicsPreflight derive(ToJson)
+#derive(@json.ToJson)
+type PhysicsPreflight
 
-type RendezvousFile derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type RendezvousFile
 
-type SavedGeneration derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SavedGeneration
 
 type Settings
 
-type StreamEnvironment derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type StreamEnvironment
 
-type StreamGeneration derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type StreamGeneration
 
 // Type aliases
 

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetEpisode {
   episode_id : String
   format_version : Int32
@@ -17,16 +18,18 @@ pub(all) struct DatasetEpisode {
   annotation_count : Int32
   annotation_ids : Array[String]
   frames : Array[@replay.ReplayFrameSummary]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetQualityIssue {
   code : String
   severity : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetQualityReport {
   episode_id : String
   passed : Bool
@@ -36,7 +39,7 @@ pub(all) struct DatasetQualityReport {
   frame_count : Int32
   artifact_count : Int32
   issues : Array[DatasetQualityIssue]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn review_id(review : @review.ProcessReview?) -> String {
@@ -128,7 +131,7 @@ pub fn episode(
 
 ///|
 pub fn episode_json(episode : DatasetEpisode, indent~ : Int32 = 2) -> String {
-  episode.to_json().stringify(indent~)
+  Json(episode).stringify(indent~)
 }
 
 ///|
@@ -247,5 +250,5 @@ pub fn quality_report_json(
   report : DatasetQualityReport,
   indent~ : Int32 = 2,
 ) -> String {
-  report.to_json().stringify(indent~)
+  Json(report).stringify(indent~)
 }

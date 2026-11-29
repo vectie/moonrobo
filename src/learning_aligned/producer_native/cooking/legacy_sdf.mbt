@@ -1,11 +1,12 @@
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct LegacySdfOptions {
   margin : Double
   shape_margin : Double
   narrow_band : Array[Double]
   max_resolution : Int32
   target_voxel_size : Double?
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Each tile is an actual aligned voxel-origin xyz int32 triple. Values are
@@ -258,7 +259,7 @@ pub fn open_tile_volume(
     finite(prepared.background) else {
     fail("invalid sparse volume input")
   }
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   for i in 0..<(prepared.tiles.length() / 12) {
     let key = []
     for k in 0..<3 {
@@ -324,7 +325,7 @@ pub fn CookedField::sample_volume(
     fail("volume sample output span differs")
   }
   let values = Array::makei(bytes.length() / 4, i => {
-    Float::reinterpret_from_int(word(bytes, i * 4).to_int()).to_double()
+    Float::reinterpret_from_int(word(bytes, i * 4).reinterpret_as_int()).to_double()
   })
   guard values.all(finite) else { fail("nonfinite native volume query result") }
   values

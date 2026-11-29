@@ -14,7 +14,7 @@ pub fn digital_trial_response(
         error.to_string(),
       )
   }
-  json_response(200, view.to_json())
+  json_response(200, Json(view))
 }
 
 ///|

@@ -56,8 +56,8 @@ pub async fn run_feedback_response(
     fail("physical tape source changed")
   }
   let old_report = read(old_source + "/report.json")
-  let old_records : Map[String, Json] = {}
-  let prior_records : Map[String, Json] = {}
+  let old_records : Map[String, Json] = Map([])
+  let prior_records : Map[String, Json] = Map([])
   for r in array(old_report, "physical_records") {
     old_records[text(r, "episode_id")] = r
   }
@@ -155,7 +155,7 @@ pub async fn run_feedback_response(
       "inputs": inputs_file,
       "inputs_sha256": inputs_sha,
     }
-    let baselines : Map[String, Json] = {}
+    let baselines : Map[String, Json] = Map([])
     for mode in modes {
       if mode == "open-tape" {
         guard prior_records.get(text(condition, "baseline")) is Some(base) else {
@@ -189,7 +189,7 @@ pub async fn run_feedback_response(
       }
       records.push(baselines[mode])
     }
-    let responses : Map[String, ModelResponse] = {}
+    let responses : Map[String, ModelResponse] = Map([])
     for mode in modes {
       responses[mode] = model_response(
         model, actor, geometry, schedule, inputs, target, zero, mode, lower, upper,
@@ -330,16 +330,18 @@ pub async fn run_feedback_response(
           }
           let plus = field(pair, "plus")
           let minus = field(pair, "minus")
-          p["model_directional"] = ((
-            number(plus, "model_return") - number(minus, "model_return")
-          ) /
-          (2 * amplitude)).to_json()
-          p["physics_directional"] = ((
-            number(plus, "physics_return") - number(minus, "physics_return")
-          ) /
-          (2 * amplitude)).to_json()
-          p["positive_physics_gain"] = (number(plus, "physics_return") -
-          number(field(baselines[mode], "returns"), "32")).to_json()
+          p["model_directional"] = Json(
+            (number(plus, "model_return") - number(minus, "model_return")) /
+            (2 * amplitude),
+          )
+          p["physics_directional"] = Json(
+            (number(plus, "physics_return") - number(minus, "physics_return")) /
+            (2 * amplitude),
+          )
+          p["positive_physics_gain"] = Json(
+            number(plus, "physics_return") -
+            number(field(baselines[mode], "returns"), "32"),
+          )
           outcomes.push(pair)
         }
         direction_rows.push({
@@ -367,7 +369,7 @@ pub async fn run_feedback_response(
       @ref.state_digest(actor) != frozen_actor {
       fail("feedback diagnostic changed learned tensors")
     }
-    let baseline_ids : Map[String, Json] = {}
+    let baseline_ids : Map[String, Json] = Map([])
     for mode in modes {
       baseline_ids[mode] = field(baselines[mode], "episode_id")
     }
@@ -395,7 +397,7 @@ pub async fn run_feedback_response(
     "scope": field(config, "scope"),
   }
   if report is Object(m) {
-    m["provider_sha256"] = provider_digest("feedback.mbt").to_json()
+    m["provider_sha256"] = Json(provider_digest("feedback.mbt"))
   }
   ignore(@artifacts.save_json(output + "/report.json", report))
 }

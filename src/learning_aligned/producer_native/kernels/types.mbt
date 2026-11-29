@@ -1,14 +1,16 @@
 ///|
 /// This concrete lowerer specializes the pinned G1 array hooks, not arbitrary
 /// Python/Warp source, Newton dynamics, or the MuJoCo-Warp constraint solver.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct SpecializationRequest {
   num_envs : Int32
   num_joints : Int32
   num_bodies : Int32
   kernels : Array[String]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -16,9 +18,10 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
@@ -27,18 +30,20 @@ pub(all) struct Entry {
   upstream_file_sha256 : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Specialization {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : SpecializationRequest
   entries : Array[Entry]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CompileConfig {
   specialization : SpecializationRequest
   isaaclab_root : String
@@ -47,12 +52,13 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror LowerError {
   Invalid(String)
-} derive(Debug)
+}
 
 ///|
 pub fn isaaclab_revision() -> String {

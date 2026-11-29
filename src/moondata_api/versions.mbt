@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataVersionQuery {
   dataset_id : String
   status : String
@@ -6,9 +7,10 @@ pub(all) struct MoonDataVersionQuery {
   episode_id : String
   quality_run_id : String
   summary_contains : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataVersionList {
   root : String
   query : MoonDataVersionQuery
@@ -22,7 +24,7 @@ pub(all) struct MoonDataVersionList {
   versions : Array[@moondata_core.DatasetVersion]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn version_query(

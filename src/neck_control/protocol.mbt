@@ -5,7 +5,7 @@ fn request_packet(
   parameters : Array[Byte],
 ) -> Bytes {
   let buffer = @buffer.Buffer()
-  buffer.write_bytes(b"\xff\xff")
+  buffer.write_bytesview(b"\xff\xff")
   buffer.write_byte(id.to_byte())
   buffer.write_byte((parameters.length() + 2).to_byte())
   buffer.write_byte(instruction.to_byte())

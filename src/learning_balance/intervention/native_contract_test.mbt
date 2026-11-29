@@ -26,9 +26,9 @@ test "window teachers reset filter state and retain exactly N error frames" {
   let full = @balance_native.NativeBalanceTeacher::new(
     runtime, parameters, 0.02,
   )
-  let short = WindowTeacher::new(runtime, parameters, 10, 0.02)
-  let long = WindowTeacher::new(runtime, parameters, 50, 0.02)
-  let zero = WindowTeacher::new(runtime, parameters, 1, 0.02)
+  let short = @intervention.WindowTeacher::new(runtime, parameters, 10, 0.02)
+  let long = @intervention.WindowTeacher::new(runtime, parameters, 50, 0.02)
+  let zero = @intervention.WindowTeacher::new(runtime, parameters, 1, 0.02)
   let zero_action = Array::make(5, 0.0)
   let errors : Array[Array[Double]] = []
   for i in 0..<35 {
@@ -63,7 +63,7 @@ test "window teachers reset filter state and retain exactly N error frames" {
     }
     assert_eq(zero.predict(obs, zero_action), zero_action)
   }
-  let fresh = WindowTeacher::new(runtime, parameters, 10, 0.02)
+  let fresh = @intervention.WindowTeacher::new(runtime, parameters, 10, 0.02)
   assert_eq(
     fresh.predict(runtime.observation(zero_action), zero_action),
     zero_action,

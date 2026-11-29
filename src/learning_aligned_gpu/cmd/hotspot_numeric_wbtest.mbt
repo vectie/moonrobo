@@ -42,7 +42,7 @@ fn hotspot_tensor_near(
 ///|
 fn hotspot_gate_memory(backend : @tensor.Backend, label : String) -> Unit raise {
   let stats = backend.cuda_memory_stats(0, synchronize=true)
-  println("HOTSPOT_GATE_MEMORY \{label} \{stats.to_json().stringify()}")
+  println("HOTSPOT_GATE_MEMORY \{label} \{Json(stats).stringify()}")
   guard stats.cuda_free_bytes > 17179869184L &&
     stats.reserved_peak_bytes < 34359738368L else {
     fail(

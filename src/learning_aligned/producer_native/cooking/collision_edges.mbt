@@ -1,5 +1,5 @@
 ///|
-struct RingCorner {
+priv struct RingCorner {
   previous : Int32
   next : Int32
   normal : @geo.Vec3
@@ -30,7 +30,7 @@ pub fn fully_concave_edges(
   let canonical = topology.canonical_ids
   let v = mesh.vertices()
   let idx = mesh.triangles()
-  let positions : Map[Int32, @geo.Vec3] = {}
+  let positions : Map[Int32, @geo.Vec3] = Map([])
   let minimum = point(v, 0)
   let maximum = point(v, 0)
   let mut lo = minimum
@@ -64,8 +64,8 @@ pub fn fully_concave_edges(
     return edges.copy()
   }
   let orientation = if signed_volume > 0 { 1.0 } else { -1.0 }
-  let counts : Map[(Int32, Int32), Int32] = {}
-  let groups : Map[(Int32, Int32), Array[Int32]] = {}
+  let counts : Map[(Int32, Int32), Int32] = Map([])
+  let groups : Map[(Int32, Int32), Array[Int32]] = Map([])
   for i in 0..<(topology.edges.length() / 2) {
     let key = edge_key(
       canonical[topology.edges[i * 2]],
@@ -74,7 +74,7 @@ pub fn fully_concave_edges(
     counts[key] = topology.adjacent_faces[i].length()
     groups[key] = topology.adjacent_faces[i]
   }
-  let rings : Map[Int32, Array[RingCorner]] = {}
+  let rings : Map[Int32, Array[RingCorner]] = Map([])
   for t in 0..<mesh.triangle_count {
     let tri = [
       canonical[idx[t * 3]],
@@ -113,14 +113,14 @@ pub fn fully_concave_edges(
       rings[vertex].push({ previous, next, normal, valid, })
     }
   }
-  let fully : Map[Int32, Unit] = {}
+  let fully : Map[Int32, Unit] = Map([])
   let tolerance = 1.0e-7 * diagonal
   for vertex, corners in rings {
     if corners.length() < 3 || !corners.all(c => c.valid) {
       continue
     }
-    let successor : Map[Int32, Int32] = {}
-    let incoming : Map[Int32, Unit] = {}
+    let successor : Map[Int32, Int32] = Map([])
+    let incoming : Map[Int32, Unit] = Map([])
     let mut valid = true
     let mut sum = @geo.vec3(0, 0, 0)
     for corner in corners {
@@ -136,7 +136,7 @@ pub fn fully_concave_edges(
     }
     let first = corners[0].previous
     let mut current = first
-    let visited : Map[Int32, Unit] = {}
+    let visited : Map[Int32, Unit] = Map([])
     while !visited.contains(current) && successor.contains(current) {
       visited[current] = ()
       current = successor[current]
@@ -200,7 +200,7 @@ pub fn fully_concave_edges(
 }
 
 ///|
-struct EdgeBox {
+priv struct EdgeBox {
   center : @geo.Vec3
   direction : @geo.Vec3
   tangent : @geo.Vec3
@@ -340,6 +340,7 @@ pub fn absorb_edges(
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CollisionEdgeOptions {
   lower_angle : Double
   upper_angle : Double
@@ -350,7 +351,7 @@ pub(all) struct CollisionEdgeOptions {
   half_normal_relative : Double?
   half_lateral : Double?
   half_lateral_relative : Double?
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn resolve_extent(

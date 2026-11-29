@@ -148,7 +148,7 @@ pub fn lower(request : Request) -> Lowered raise {
     !request.pairs.is_empty() else {
     raise Unsupported::Invalid("invalid/overflowing narrowphase dimensions")
   }
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   let branches : Array[String] = []
   let supported : Array[String] = []
   for pair in request.pairs {
@@ -210,9 +210,9 @@ pub fn lower(request : Request) -> Lowered raise {
   let source_sha256 = @artifacts.sha256(@utf8.encode(source))
   let identity : Json = {
     "format": "moonrobo-native-primitive-contacts-v1",
-    "request": request.to_json(),
-    "entry": entry.to_json(),
-    "source_sha256": source_sha256.to_json(),
+    "request": Json(request),
+    "entry": Json(entry),
+    "source_sha256": Json(source_sha256),
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
   }

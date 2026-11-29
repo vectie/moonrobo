@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredHandoffRequest {
   root : String
   version_id : @moondata_core.DatasetVersionId
   handoff_dossier_id : @moondata_core.HandoffDossierId
   generated_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredHandoffResult {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -26,7 +28,7 @@ pub(all) struct StoredHandoffResult {
   dossier : @moondata_core.HandoffDossier
   dossier_manifest : @moondata_store.PersistedManifest
   validation_result : @moondata_validate.StoredValidationResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn stored_handoff_request(

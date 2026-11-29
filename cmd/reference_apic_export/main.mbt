@@ -263,9 +263,7 @@ async fn main {
         @json.parse(@fs.read_file(config).text()),
       )
       println(
-        @solver_metrics.preconditioner_plan(request)
-        .to_json()
-        .stringify(indent=2),
+        Json(@solver_metrics.preconditioner_plan(request)).stringify(indent=2),
       )
     }
     [_, "prepare-solver-backbone", config] => {
@@ -278,9 +276,9 @@ async fn main {
       )
       let include_fluid : Bool = @json.from_json(include_fluid)
       println(
-        @solver_metrics.backbone_factor_plan(request, include_fluid~)
-        .to_json()
-        .stringify(indent=2),
+        Json(@solver_metrics.backbone_factor_plan(request, include_fluid~)).stringify(
+          indent=2,
+        ),
       )
     }
     [_, "compile-solver-adapters", config] => {
@@ -296,9 +294,7 @@ async fn main {
         @json.parse(@fs.read_file(config).text()),
       )
       println(
-        @solver_adapters.compact_smooth_plan(request)
-        .to_json()
-        .stringify(indent=2),
+        Json(@solver_adapters.compact_smooth_plan(request)).stringify(indent=2),
       )
     }
     [_, "prepare-compact-constraints", config] => {
@@ -306,9 +302,9 @@ async fn main {
         @json.parse(@fs.read_file(config).text()),
       )
       println(
-        @solver_adapters.compact_constraint_plan(request)
-        .to_json()
-        .stringify(indent=2),
+        Json(@solver_adapters.compact_constraint_plan(request)).stringify(
+          indent=2,
+        ),
       )
     }
     [_, "prepare-incremental-newton", config] => {

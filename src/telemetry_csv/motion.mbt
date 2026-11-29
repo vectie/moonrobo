@@ -1,44 +1,49 @@
 ///|
 /// Explicit source and derived labels; units describe, but do not convert, values.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MotionChannel {
   source : String
   target : String
   source_unit : String
   output_unit : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One derivative's exact source stencil, in the selected channel order.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MotionStencil {
   timestamp_ms : Int64
   segment : Int32
   source_sample_indices : Array[Int32]
   source_timestamps_ms : Array[Int64]
   source_values : Array[Array[Double]]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct MotionUnavailable {
   source_sample_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct MotionGap {
   left_sample_index : Int32
   right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetryMotion {
   format : String
   timebase : String
   order : Int32
-  method : String
+  analysis_method : String
   timestamp_assignment : String
   max_gap_ms : Int64
   source_sample_count : Int32
@@ -48,7 +53,7 @@ pub(all) struct TelemetryMotion {
   stencils : Array[MotionStencil]
   unavailable : Array[MotionUnavailable]
   gaps : Array[MotionGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Differentiate explicitly selected recorded position channels. Order 1 is
@@ -188,7 +193,7 @@ pub fn motion_csv(
     format: "moonrobo.telemetry-motion.v1",
     timebase: "milliseconds-as-recorded; derivative-time-unit=seconds",
     order,
-    method: if order == 1 {
+    analysis_method: if order == 1 {
       "two-point-interval-average"
     } else {
       "nonuniform-three-point-second-derivative"

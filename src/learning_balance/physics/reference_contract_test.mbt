@@ -2,8 +2,8 @@
 /// Native replay contracts from test_full_body_reference.py, using a versioned toy scene instead of the optional Menagerie download. Pure frame/quality contracts are in reference_test.mbt.
 fn recorded_reference(
   runtime : @native_physics.Runtime,
-) -> NativeReference raise {
-  let frames : Array[ReferenceFrame] = []
+) -> @physics.NativeReference raise {
+  let frames : Array[@physics.ReferenceFrame] = []
   let case : @native_physics.Case = {
     id: "stand",
     family: "procedural-stand",
@@ -21,11 +21,13 @@ fn recorded_reference(
     0.02,
     fn() { rng.normal() },
     trace=fn(i, _, _) {
-      frames.push(try! capture_frame(runtime, i.to_double() * 0.02))
+      frames.push(try! @physics.capture_frame(runtime, i.to_double() * 0.02))
     },
   )
-  frames.push(capture_frame(runtime, episode.steps.length().to_double() * 0.02))
-  NativeReference::new(
+  frames.push(
+    @physics.capture_frame(runtime, episode.steps.length().to_double() * 0.02),
+  )
+  @physics.NativeReference::new(
     runtime,
     frames,
     episode.steps.map(fn(s) { s.applied_action }),
@@ -49,7 +51,7 @@ test "source control replay from nonzero origin evolves without state overwrites
     split: "train",
     friction: 1.0,
   }
-  let (episode, trial) = replay_reference(
+  let (episode, trial) = @physics.replay_reference(
     runtime, reference, case, 7, "source-setpoint",
   )
   assert_eq(episode.steps.length(), reference.controls.length() - 7)
@@ -97,7 +99,7 @@ test "reference policy interface matches next joint positions and explicit tail 
     previews.push(valid)
     [future[0][0]]
   }
-  let (actual, _) = replay_reference(
+  let (actual, _) = @physics.replay_reference(
     runtime,
     reference,
     case,
@@ -105,14 +107,14 @@ test "reference policy interface matches next joint positions and explicit tail 
     "policy",
     policy~,
   )
-  let (expected, _) = replay_reference(
+  let (expected, _) = @physics.replay_reference(
     runtime, reference, case, 7, "joint-position",
   )
-  assert_eq(actual.steps.to_json(), expected.steps.to_json())
+  assert_eq(Json(actual.steps), Json(expected.steps))
   assert_true(previews[0].all(fn(v) { v }))
   assert_eq(previews[previews.length() - 1].filter(fn(v) { v }).length(), 1)
   let altered = reference.controls.map(fn(row) { row.map(fn(x) { x + 100.0 }) })
-  let changed = NativeReference::new(
+  let changed = @physics.NativeReference::new(
     runtime,
     reference.frames,
     altered,

@@ -5,8 +5,9 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 
 pkgtype(kind: "executable")
+
+supported_targets = "native"

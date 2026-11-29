@@ -47,15 +47,15 @@ test "Safety gate requires dry run then approval for high control" {
     intent,
   )
   assert_true(approved.decision == Allow)
-  assert_true(receipt_status_for_verdict(approved) == ReadyForExecution)
-  let ready = receipt_from_verdict(
+  assert_true(@core.receipt_status_for_verdict(approved) == ReadyForExecution)
+  let ready = @core.receipt_from_verdict(
     "receipt-ready",
     profile.bridge.id,
     intent,
     approved,
     10L,
   )
-  let executed = executed_receipt(
+  let executed = @core.executed_receipt(
     "receipt-executed",
     ready,
     20L,
@@ -63,7 +63,7 @@ test "Safety gate requires dry run then approval for high control" {
   )
   assert_true(executed.status == Executed)
   assert_true(executed.ended_at_ms is Some(20L))
-  let dispatch = bridge_dispatch_evidence(
+  let dispatch = @core.bridge_dispatch_evidence(
     "dispatch-request-execute-intent-1-20",
     "request-execute-intent-1-20",
     profile.bridge.id,
@@ -79,15 +79,15 @@ test "Safety gate requires dry run then approval for high control" {
   )
   assert_eq(dispatch.intent_id, "intent-1")
   assert_eq(dispatch.receipt_id, "receipt-executed")
-  let partial = task_execution_snapshot(
+  let partial = @core.task_execution_snapshot(
     "task-execution-partial", "message-walk", "/moonbook/task-messages/message-walk.json",
     "/runs/receipts/receipt-executed.json", "/.moonsuite/products/moonrobo/bridge-dispatches/dispatch-request-execute-intent-1-20.json",
     "/moonbook/memory/memory.json", executed, dispatch, 21L,
   )
-  let partial_proof = task_execution_proof(partial)
+  let partial_proof = @core.task_execution_proof(partial)
   assert_eq(partial_proof.status, "bridge-accepted")
   assert_true(!partial_proof.verified)
-  let verified = task_execution_snapshot(
+  let verified = @core.task_execution_snapshot(
     "task-execution-verified",
     "message-walk",
     "/moonbook/task-messages/message-walk.json",
@@ -103,14 +103,14 @@ test "Safety gate requires dry run then approval for high control" {
     telemetry_frame_id="frame-execution-22",
     telemetry_captured_at_ms=22L,
   )
-  let verified_proof = task_execution_proof(verified)
+  let verified_proof = @core.task_execution_proof(verified)
   assert_eq(verified_proof.status, "runtime-healthy")
   assert_true(!verified_proof.verified)
   assert_eq(verified.command_capability, "control.high.walk")
   assert_eq(verified.command_outcome_status, "motion-feedback-observed")
   assert_true(!verified.command_outcome_verified)
   let feedback_frame = {
-    ..empty_telemetry_frame(
+    ..@core.empty_telemetry_frame(
       "frame-execution-22",
       profile.id,
       profile.bridge.id,
@@ -122,7 +122,7 @@ test "Safety gate requires dry run then approval for high control" {
       linear_acceleration: [0.0, 0.0, 9.8],
     }),
   }
-  let observed_outcome = command_outcome_evidence(
+  let observed_outcome = @core.command_outcome_evidence(
     verified,
     Some(feedback_frame),
   )
@@ -139,7 +139,7 @@ test "Safety gate requires dry run then approval for high control" {
       "command_duration_ms": "1000",
     },
   }
-  let incomplete_echo = command_outcome_evidence(
+  let incomplete_echo = @core.command_outcome_evidence(
     verified,
     Some(checked_frame),
     intent=Some(intent),
@@ -159,14 +159,14 @@ test "Safety gate requires dry run then approval for high control" {
       "command_duration_ms": "1000",
     },
   }
-  let outcome = command_outcome_evidence(
+  let outcome = @core.command_outcome_evidence(
     verified,
     Some(checked_frame),
     intent=Some(intent),
   )
   assert_eq(outcome.status, "motion-feedback-checked")
   assert_true(outcome.verified)
-  let checked = task_execution_snapshot(
+  let checked = @core.task_execution_snapshot(
     "task-execution-checked",
     "message-walk",
     "/moonbook/task-messages/message-walk.json",
@@ -184,10 +184,10 @@ test "Safety gate requires dry run then approval for high control" {
     checked_command_outcome_status=outcome.status,
     checked_command_outcome_verified=outcome.verified,
   )
-  let checked_proof = task_execution_proof(checked)
+  let checked_proof = @core.task_execution_proof(checked)
   assert_eq(checked_proof.status, "verified")
   assert_true(checked_proof.verified)
-  let stale = task_execution_snapshot(
+  let stale = @core.task_execution_snapshot(
     "task-execution-stale",
     "message-walk",
     "/moonbook/task-messages/message-walk.json",
@@ -203,7 +203,7 @@ test "Safety gate requires dry run then approval for high control" {
     telemetry_frame_id="frame-before-execution",
     telemetry_captured_at_ms=19L,
   )
-  let stale_proof = task_execution_proof(stale)
+  let stale_proof = @core.task_execution_proof(stale)
   assert_eq(stale.physical_feedback_status, "stale")
   assert_eq(stale.command_outcome_status, "unconfirmed")
   let stale_frame = {
@@ -211,7 +211,7 @@ test "Safety gate requires dry run then approval for high control" {
     frame_id: "frame-before-execution",
     captured_at_ms: 19L,
   }
-  let stale_outcome = command_outcome_evidence(stale, Some(stale_frame))
+  let stale_outcome = @core.command_outcome_evidence(stale, Some(stale_frame))
   assert_eq(stale_outcome.status, "feedback-stale")
   assert_true(!stale_outcome.verified)
   assert_eq(stale_proof.status, "runtime-healthy")

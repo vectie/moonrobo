@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfImportRequest {
   source_path : String
   import_id : String
   activate : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfImportResult {
   imported : Bool
   activated : Bool
@@ -23,7 +25,7 @@ pub(all) struct UrdfImportResult {
   robot_name : String
   profile_path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn path_basename(path : String) -> String {

@@ -10,8 +10,8 @@ pub suberror RngError {
 
 // Types and methods
 pub type Generator
-pub fn Generator::indices(Self, Int, Int) -> Array[Int] raise RngError
-pub fn Generator::normal(Self, Int) -> Array[Double] raise RngError
+pub fn Generator::indices(Self, Int32, Int32) -> Array[Int32] raise RngError
+pub fn Generator::normal(Self, Int32) -> Array[Double] raise RngError
 pub fn Generator::open(String, Int64) -> Self raise RngError
 pub fn Generator::restore(Self, Bytes) -> Unit raise RngError
 pub fn Generator::state(Self) -> Bytes raise RngError

@@ -361,7 +361,7 @@ fn import_experiment(
   let summary_blob = need(
     @blob.put_local_bytes(
       root,
-      @utf8.encode(summary.to_json().stringify(indent=2)),
+      @utf8.encode(Json(summary).stringify(indent=2)),
       kind="learning-summary",
       content_type="application/json",
     ),

@@ -1,14 +1,16 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct CorrelationSample {
   source_sample_index : Int32
   timestamp_ms : Int64
   left : Double
   right : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Positive lag pairs left[i] with right[i + lag]. An undefined coefficient
 /// means one overlapping channel is constant, never zero correlation.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CorrelationLag {
   lag_samples : Int32
   lag_ms : Int64
@@ -17,12 +19,13 @@ pub(all) struct CorrelationLag {
   right_start_sample : Int32
   coefficient : Double?
   status : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetryCorrelation {
   format : String
-  method : String
+  analysis_method : String
   lag_convention : String
   left_channel : String
   right_channel : String
@@ -34,7 +37,7 @@ pub(all) struct TelemetryCorrelation {
   source_sample_count : Int32
   samples : Array[CorrelationSample]
   lags : Array[CorrelationLag]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn correlation_coefficient(
@@ -197,7 +200,7 @@ pub fn correlation_csv(
   }
   Ok({
     format: "moonrobo.telemetry-correlation.v1",
-    method: "overlap-wise-pearson",
+    analysis_method: "overlap-wise-pearson",
     lag_convention: "positive-lag-pairs-left-i-with-later-right-i-plus-lag",
     left_channel,
     right_channel,

@@ -47,7 +47,7 @@ pub async fn export_learned(
     collection,
     @balance_native.parameters_from_json(field(teacher, "parameters")),
   )
-  guard points.sources.to_json() ==
+  guard Json(points.sources) ==
     @artifacts.load_json(study + "/training-sources.json") else {
     fail("exported training manifest differs from the actual fit")
   }
@@ -149,7 +149,7 @@ pub async fn export_learned(
       targets.push(points.targets[offset:offset + count].to_owned())
       offset += count
     }
-    let dataset = replace(dataset, { "episodes": episodes.to_json() })
+    let dataset = replace(dataset, { "episodes": Json(episodes) })
     if chunks.is_empty() {
       representative_sha = @artifacts.save_json(
         common + "/dataset.json.gz",
@@ -160,7 +160,7 @@ pub async fn export_learned(
       "source_parent_seed": field(record, "seed"),
       "source_mode": field(record, "mode"),
       "dataset": dataset,
-      "teacher_action_targets": targets.to_json(),
+      "teacher_action_targets": Json(targets),
       "target_dtype": "float64 native labels; exact saved-head equality required before materialization",
       "role": "train-only",
     })
@@ -175,24 +175,26 @@ pub async fn export_learned(
     chunks,
   )
   let metadata : Json = {
-    "training_episodes": points.sources.length().to_json(),
-    "training_points": points.targets.length().to_json(),
-    "training_chunks": chunks.length().to_json(),
-    "training_sha256": training_sha.to_json(),
-    "representative_sha256": representative_sha.to_json(),
+    "training_episodes": Json(points.sources.length()),
+    "training_points": Json(points.targets.length()),
+    "training_chunks": Json(chunks.length()),
+    "training_sha256": Json(training_sha),
+    "representative_sha256": Json(representative_sha),
     "exact_refit_matches_all_six_heads": true,
-    "fit_report_sha256": fit_sha.to_json(),
-    "long_report_sha256": long_sha.to_json(),
-    "provider_sha256": digest(provider_source).to_json(),
-    "provider_source": provider_source.to_json(),
+    "fit_report_sha256": Json(fit_sha),
+    "long_report_sha256": Json(long_sha),
+    "provider_sha256": Json(digest(provider_source)),
+    "provider_source": Json(provider_source),
     "provider_snapshot": "provider-sources/learned_balance_export.mbt",
     "source_language": "moonbit",
-    "teacher_provider_source": teacher_provider_source.to_json(),
-    "teacher_provider_sha256": teacher_source_sha.to_json(),
-    "native_teacher_wrapper_sha256": digest(
-      "src/learning_balance/physics/teacher.mbt",
-    ).to_json(),
-    "native_teacher_kernel_sha256": digest("src/learning_balance/teacher.mbt").to_json(),
+    "teacher_provider_source": Json(teacher_provider_source),
+    "teacher_provider_sha256": Json(teacher_source_sha),
+    "native_teacher_wrapper_sha256": Json(
+      digest("src/learning_balance/physics/teacher.mbt"),
+    ),
+    "native_teacher_kernel_sha256": Json(
+      digest("src/learning_balance/teacher.mbt"),
+    ),
     "relabel_numeric_backend": "native-f64; legacy Float32 and OLS differences fail exact reproduction",
   }
   for
@@ -216,7 +218,7 @@ pub async fn export_learned(
             {
               "baseline": baseline,
               "candidate": candidate,
-              "scope": (scope + "-development").to_json(),
+              "scope": Json(scope + "-development"),
               "physical_execution_allowed": false,
             },
           ),
@@ -227,30 +229,31 @@ pub async fn export_learned(
           number(field(candidate, "summary"), "mean_joint_rmse_rad") <=
           number(config, "max_mean_joint_rmse_rad")
         runs.push({
-          "seed": seed.to_json(),
+          "seed": Json(seed),
           "selected_update": 1,
-          "checkpoint": name.to_json(),
-          "latest_checkpoint": name.to_json(),
+          "checkpoint": Json(name),
+          "latest_checkpoint": Json(name),
           "baseline": field(baseline, "summary"),
           "candidate": field(candidate, "summary"),
-          "qualifies": qualifies.to_json(),
-          "checkpoint_sha256": digest(checkpoint).to_json(),
+          "qualifies": Json(qualifies),
+          "checkpoint_sha256": Json(digest(checkpoint)),
         })
       }
       let duration = if short { 10 } else { 30 }
       let policy : Json = {
         "format": "moonrobo.g1-learned-balance-fit.v1",
-        "runs": runs.to_json(),
-        "experiment": replace(experiment, { "duration_s": duration.to_json() }),
-        "mode": mode.to_json(),
-        "window": (if mode == "h10" { Some(10) } else { None }).to_json(),
+        "runs": Json(runs),
+        "experiment": replace(experiment, { "duration_s": Json(duration) }),
+        "mode": Json(mode),
+        "window": Json(if mode == "h10" { Some(10) } else { None }),
         "seed_semantics": "frozen parent training seed; one shared deterministic fitted ankle head per arm",
         "head_fit_count": 1,
         "selected_update_semantics": "one closed-form fit; no optimizer/checkpoint selection",
         "source_training": metadata,
         "checkpoint_format": "moonrobo.g1-learned-balance-actor.v1",
-        "qualification_scope": (scope +
-        "-development: zero falls and mean joint RMSE <= 0.15 rad").to_json(),
+        "qualification_scope": Json(
+          scope + "-development: zero falls and mean joint RMSE <= 0.15 rad",
+        ),
         "collection_role": "representative first train chunk; complete train data and separate labels in balance-training.jsonl.gz",
         "evaluation_role": "complete recorded evaluation, including independent train-family audit for ten-second study",
         "evaluation_log_sha256": field(report, "evaluation_log_sha256"),

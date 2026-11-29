@@ -1,6 +1,7 @@
 ///|
 /// Explicit crane-supported commissioning settings, separate from actor
 /// qualification and the default one-degree hold profile.
+#derive(FromJson, ToJson)
 pub(all) struct SupportedElbowSettings {
   format : String
   power_qualified : Bool
@@ -12,7 +13,7 @@ pub(all) struct SupportedElbowSettings {
   stationary_tolerance_deg : Double
   following_tolerance_deg : Double
   feedback : PositionHoldSettings
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend SupportedElbowSettings with @json.FromJson::{from_json}

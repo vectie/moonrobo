@@ -1,5 +1,6 @@
 ///|
 /// Derived exclusively from actual live owned Buffer/View metadata.
+#derive(FromJson, ToJson, Debug)
 pub(all) struct Binding {
   name : String
   allocation : String
@@ -8,7 +9,7 @@ pub(all) struct Binding {
   byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
 fn element_bytes(dtype : String) -> Int64 raise {
@@ -91,7 +92,7 @@ pub fn validate_bindings(
   guard bindings.length() == params.length() else {
     raise Unsupported::Invalid("exactly 69 native contact bindings required")
   }
-  let indexed : Map[String, Binding] = {}
+  let indexed : Map[String, Binding] = Map([])
   for binding in bindings {
     guard !indexed.contains(binding.name) else {
       raise Unsupported::Invalid("duplicate native contact binding")

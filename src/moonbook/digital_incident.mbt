@@ -53,7 +53,7 @@ pub fn digital_incident_export(
     "events": events,
   }
   let trace_text = trace.stringify(indent=2)
-  let review_text = review.to_json().stringify(indent=2)
+  let review_text = Json(review).stringify(indent=2)
   let evidence = [
     digital_incident_evidence(
       result_id,

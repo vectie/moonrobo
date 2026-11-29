@@ -51,15 +51,15 @@ pub async fn copy_checkpoint(
   }
   let report : Json = {
     "format": "moonrobo.checkpoint-copy.v1",
-    "source": actual.to_json(),
-    "source_sha256": @artifacts.sha256(bytes).to_json(),
-    "destination": destination.to_json(),
-    "destination_sha256": output_sha.to_json(),
-    "model_kind": kind.to_json(),
-    "converted_from_torch": converted.to_json(),
-    "byte_identical": (!converted).to_json(),
+    "source": Json(actual),
+    "source_sha256": Json(@artifacts.sha256(bytes)),
+    "destination": Json(destination),
+    "destination_sha256": Json(output_sha),
+    "model_kind": Json(kind),
+    "converted_from_torch": Json(converted),
+    "byte_identical": Json(!converted),
     "optimizer_state_restored": false,
-    "legacy_companion": (if converted { Some(legacy_copy) } else { None }).to_json(),
+    "legacy_companion": Json(if converted { Some(legacy_copy) } else { None }),
   }
   ignore(@artifacts.save_json(destination + ".source.json", report))
   report

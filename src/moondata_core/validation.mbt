@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ValidationFinding {
   rule_id : String
   severity : String
@@ -6,9 +7,10 @@ pub(all) struct ValidationFinding {
   artifact_id : String
   message : String
   recommendation : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ValidationReport {
   validation_report_id : String
   root : String
@@ -19,7 +21,7 @@ pub(all) struct ValidationReport {
   blocker_count : Int32
   warning_count : Int32
   findings : Array[ValidationFinding]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn validation_finding(

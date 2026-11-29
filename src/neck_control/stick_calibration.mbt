@@ -1,4 +1,6 @@
 ///|
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
 #derive(Debug, ToJson, FromJson)
 priv struct StickCalibration {
   controller : String

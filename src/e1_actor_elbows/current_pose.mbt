@@ -1,12 +1,13 @@
 ///|
 /// Explicit commissioning of an unchanged raw pose, not an encoder-zero
 /// calibration or permission to move a leg. Default powered admission is strict.
+#derive(FromJson, ToJson)
 pub(all) struct CurrentPoseProfile {
   format : String
   scope : String
   expected_knee_raw_rad : Double
   evidence_sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend CurrentPoseProfile with @json.FromJson::{from_json}

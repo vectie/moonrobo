@@ -1,5 +1,6 @@
 ///|
 /// Independent row-major dense tiles, not a complete mixed MuJoCo solver.
+#derive(FromJson, ToJson)
 pub(all) struct Request {
   operation : String
   dtype : String
@@ -8,9 +9,10 @@ pub(all) struct Request {
   batch_size : Int32
   block_dim : Int32
   architecture : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -18,24 +20,26 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct LaunchPolicy {
   block_dim : Int32
   forward_smem : Int32
   backward_smem : Int32
   grid_stride : Bool
   coord_mult : Int32
-} derive(ToJson)
+}
 
 ///|
 pub(all) struct Lowered {
@@ -51,6 +55,7 @@ pub(all) struct Lowered {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Binding {
   name : String
   dtype : String
@@ -59,22 +64,24 @@ pub(all) struct Binding {
   offset_bytes : UInt64
   capacity_bytes : UInt64
   owner : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CompileConfig {
   request : Request
   warp_library : String
   warp_native : String
   cuda_include_dirs : Array[String]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror TileError {
   Invalid(String)
   Native(String)
-} derive(Debug)
+}
 
 ///|
 pub extend Request with @json.FromJson::{from_json}

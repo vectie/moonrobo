@@ -1,24 +1,27 @@
 ///|
 /// An actual host rigid-body reference calculation, never a device transaction.
+#derive(Debug)
 pub suberror SetConstantsError {
   Invalid(String)
   Unsupported(String)
-} derive(Debug)
+}
 
 ///|
 /// Explicit MuJoCo coordinates: hinge/slide have one qpos/DOF; free uses
 /// world translation plus wxyz qpos and world-linear/body-local angular qvel.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct Joint {
   kind : String
   qpos_adr : Int32
   dof_adr : Int32
   anchor : @geometry.Vec3
   axis : @geometry.Vec3
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Pose is the authored parent-to-body transform. Inertia is expressed in
 /// the body frame around com; it is not the inertia around the body origin.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct Body {
   parent : Int32
   pose : @geometry.Transform3
@@ -26,18 +29,20 @@ pub(all) struct Body {
   com : @geometry.Vec3
   inertia : @geometry.Basis3
   joint : Joint?
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Armature is authored physical armature, with no kinematic locking term.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct RigidModel {
   bodies : Array[Body]
   armature : Array[Double]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Tendon armature, flex, mocap and locked-kinematic bodies affect the core
 /// calculation and are refused. Other feature constants are explicitly omitted.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct FeatureCounts {
   tendons : Int32
   flex : Int32
@@ -47,26 +52,29 @@ pub(all) struct FeatureCounts {
   cameras : Int32
   lights : Int32
   actuators : Int32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Models are shared (one) or one per world, permitting actual randomized
 /// body mass/COM/inertia. qpos0 is also the hinge/slide reference coordinate.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CommandRequest {
   models : Array[RigidModel]
   qpos0 : Array[Array[Double]]
   current_qpos : Array[Array[Double]]
   features : FeatureCounts
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct BodyInverseWeight {
   translation : Double
   rotation : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Actual computed rigid-body reference outputs. Arrays are owned results.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct WorldConstants {
   body_pose : Array[@geometry.Transform3]
   body_com : Array[@geometry.Vec3]
@@ -79,17 +87,17 @@ pub(all) struct WorldConstants {
   dof_invweight0 : Array[Double]
   body_invweight0 : Array[BodyInverseWeight]
   mean_inertia : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
-struct ModelLayout {
+priv struct ModelLayout {
   nq : Int32
   nv : Int32
   physical_inertia : Array[@geometry.Basis3]
 }
 
 ///|
-struct Kinematics {
+priv struct Kinematics {
   pose : Array[@geometry.Transform3]
   com : Array[@geometry.Vec3]
   world_inertia : Array[@geometry.Basis3]

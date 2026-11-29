@@ -1,6 +1,7 @@
 ///|
 /// A read-only discovery summary. Only a verified draft is selectable; a partial
 /// build can still be inspected and forked without repairing its old evidence.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CatalogueEntry {
   design_id : String
   revision : String
@@ -10,16 +11,17 @@ pub(all) struct CatalogueEntry {
   recorded_at : String
   selectable : Bool
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesignCatalogue {
   contract_id : String
   entries : Array[CatalogueEntry]
   limit : Int32
   truncated : Bool
   physical_execution_allowed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn unavailable_entry(

@@ -43,7 +43,7 @@ fn jsonl_unique_object_keys(text : StringView) -> Result[Unit, String] {
         return Err("invalid JSON object key")
       }
       if scope.contains(key) {
-        return Err("duplicate object key " + key.to_json().stringify())
+        return Err("duplicate object key " + Json(key).stringify())
       }
       scope[key] = true
     } else if c == '{' {

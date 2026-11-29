@@ -3,27 +3,30 @@ package "vectie/moonrobo/src/design_builder"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/core",
 }
 
 // Values
 pub fn build_robobook(String, String, String, String, source_artifact_ref~ : String) -> Result[DesignBuildResult, DesignBuildIssue]
 
-pub fn profile_from_design(Json) -> Result[@core.RobotProfile, DesignBuildIssue]
+pub fn profile_from_design(@json.Json) -> Result[@core.RobotProfile, DesignBuildIssue]
 
 pub fn system_urdf(String, Array[String]) -> String
 
-pub fn validate_robobook(String, String) -> Result[Json, DesignBuildIssue]
+pub fn validate_robobook(String, String) -> Result[@json.Json, DesignBuildIssue]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DesignBuildIssue {
   code : String
   field : String
   message : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DesignBuildResult {
   design_id : String
   revision : String
@@ -31,7 +34,7 @@ pub(all) struct DesignBuildResult {
   profile : @core.RobotProfile
   generated_paths : Array[String]
   receipt_path : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 

@@ -96,7 +96,7 @@ pub fn evaluate_policy(
     reset_frame(start)
     let mut history : Array[Array[Double]] = []
     let rewards = []
-    let squared : Map[String, Double] = {}
+    let squared : Map[String, Double] = Map([])
     let mut terminated = false
     let mut termination_frame : Int32? = None
     for step in 0..<expected {

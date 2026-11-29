@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonBookMemoryResponse {
   persisted : Bool
   memory_path : String
   pack : @moonbook.MoonBookMemoryPack
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moonbook_memory_path() -> String {
@@ -126,7 +127,7 @@ fn latest_live_exercise_memory_card(
 pub fn moonbook_memory_response(root : String) -> HostApiResponse {
   match moonbook_memory_pack(root, 0L) {
     Ok(pack) =>
-      json_response(200, { persisted: false, memory_path: "", pack, }.to_json())
+      json_response(200, Json({ persisted: false, memory_path: "", pack, }))
     Err(response) => response
   }
 }
@@ -165,7 +166,7 @@ fn persist_moonbook_memory_with_extra_cards(
 ///|
 pub fn moonbook_remember_response(root : String) -> HostApiResponse {
   match persist_moonbook_memory(root, 0L) {
-    Ok(response) => json_response(200, response.to_json())
+    Ok(response) => json_response(200, Json(response))
     Err(response) => response
   }
 }

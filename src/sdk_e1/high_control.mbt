@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1HighControlCommand {
   intent_id : String
   capability : String
@@ -8,7 +9,7 @@ pub(all) struct SdkE1HighControlCommand {
   horizontal : Double
   duration_ms : Int32
   data : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn parse_double_parameter(
@@ -153,7 +154,7 @@ pub fn high_control_command_json(
   command : SdkE1HighControlCommand,
   indent~ : Int32 = 2,
 ) -> String {
-  command.to_json().stringify(indent~)
+  Json(command).stringify(indent~)
 }
 
 ///|
@@ -182,7 +183,7 @@ pub fn command_feedback_frame(
     Ok(frame) => frame
     Err(issue) => return Err(issue)
   }
-  let operator_input : Map[String, String] = {}
+  let operator_input : Map[String, String] = Map([])
   for key, value in frame.operator_input {
     operator_input[key] = value
   }

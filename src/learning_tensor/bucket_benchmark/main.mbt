@@ -2,10 +2,11 @@
 extern "c" fn monotonic_ns() -> Int64 = "mr_bucket_benchmark_monotonic_ns"
 
 ///|
+#derive(ToJson, FromJson)
 struct Ticket {
   session : String
   id : Array[Int32]
-} derive(ToJson, FromJson)
+}
 
 ///|
 struct Progress {

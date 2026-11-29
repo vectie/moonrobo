@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson)
 pub struct IsoMesh {
   vertices : Array[Double]
   indices : Array[Int32]
-} derive(ToJson)
+}
 
 ///|
 /// Actual source MC cases/edge interpolation/0.02..0.98 clamp and reversed

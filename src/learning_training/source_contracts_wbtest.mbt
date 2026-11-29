@@ -398,8 +398,8 @@ async test "refit selected latest checkpoints preserve incoming units and input 
     true,
   )
   let selected = model.checkpoint({
-    "selected_update": result.selected_update.to_json(),
-    "training_batch_sha256": training_sha.to_json(),
+    "selected_update": Json(result.selected_update),
+    "training_batch_sha256": Json(training_sha),
   })
   let sha = @artifacts.save_checkpoint(folder + "/selected.moon.json", selected)
   restore_parameters(model.network, result.latest_parameters)
@@ -408,7 +408,7 @@ async test "refit selected latest checkpoints preserve incoming units and input 
       folder + "/latest.moon.json",
       model.checkpoint({
         "selected_update": 2,
-        "training_batch_sha256": training_sha.to_json(),
+        "training_batch_sha256": Json(training_sha),
       }),
     ),
   )
@@ -423,9 +423,9 @@ async test "refit selected latest checkpoints preserve incoming units and input 
   )
   assert_eq(
     json_field(restored.metadata, "training_batch_sha256"),
-    training_sha.to_json(),
+    Json(training_sha),
   )
-  assert_eq(json_field(latest.metadata, "selected_update"), (2).to_json())
+  assert_eq(json_field(latest.metadata, "selected_update"), Json(2))
   assert_eq(normalization_buffers(dynamics_from_checkpoint(restored)), frozen)
   assert_eq(normalization_buffers(dynamics_from_checkpoint(latest)), frozen)
   assert_eq(
@@ -441,29 +441,29 @@ async fn contract_manifest(folder : String, split : String) -> (String, String) 
     "model_ref": "toy",
     "dt_s": 0.02,
     "frame_convention": "toy",
-    "state_axes": Array::make(14, Json::null()).to_json(),
+    "state_axes": Json(Array::make(14, Json::null())),
     "action_axes": [null],
     "context_axes": [null, null],
   }
   let episode = contract_episode("one", 0, times=[0.0, 0.02, 0.04, 0.06, 0.08])
   let steps = episode.steps.map(s => {
-    "time_s": s.time_s.to_json(),
-    "state": s.state.to_json(),
-    "next_state": s.next_state.to_json(),
-    "applied_action": s.applied_action.to_json(),
-    "terminated": s.terminated.to_json(),
-    "truncated": s.truncated.to_json(),
+    "time_s": Json(s.time_s),
+    "state": Json(s.state),
+    "next_state": Json(s.next_state),
+    "applied_action": Json(s.applied_action),
+    "terminated": Json(s.terminated),
+    "truncated": Json(s.truncated),
   })
   let row : Json = {
     "id": "one",
-    "split": split.to_json(),
+    "split": Json(split),
     "context": [1, 1],
-    "steps": steps.to_json(),
+    "steps": Json(steps),
   }
   let dataset : Json = match layout {
     Object(fields) => {
       let fields = fields.copy()
-      fields["episodes"] = [row].to_json()
+      fields["episodes"] = Json([row])
       Json::object(fields)
     }
     _ => abort("layout")
@@ -486,8 +486,8 @@ async fn contract_manifest(folder : String, split : String) -> (String, String) 
     "sources": [
       {
         "kind": "student-jsonl-gzip",
-        "path": source.to_json(),
-        "sha256": @artifacts.sha256(stored).to_json(),
+        "path": Json(source),
+        "sha256": Json(@artifacts.sha256(stored)),
         "chunks": [{ "episodes": 1, "transitions": 5 }],
       },
     ],

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataFrameQuery {
   episode_id : String
   robot_id : String
   bridge_id : String
   data_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataFrameList {
   root : String
   query : MoonDataFrameQuery
@@ -21,7 +23,7 @@ pub(all) struct MoonDataFrameList {
   frames : Array[@moondata_core.FrameRef]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn frame_query(

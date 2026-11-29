@@ -11,15 +11,15 @@ pub fn bucket_csv(String, Array[String], width_ms~ : Int64, alignment~ : String,
 
 pub fn compare_csv(String, String, channels? : Array[String], start_ms? : Int64, end_ms? : Int64, max_gap_ms? : Int64) -> Result[Comparison, String]
 
-pub fn compare_event_csv(String, String, String, String, Double, baseline_episode~ : Int, candidate_episode~ : Int, before_ms~ : Int64, after_ms~ : Int64, event_min_span_ms~ : Int64, event_max_gap_ms~ : Int64, max_gap_ms~ : Int64, channels? : Array[String]) -> Result[EventComparison, String]
+pub fn compare_event_csv(String, String, String, String, Double, baseline_episode~ : Int32, candidate_episode~ : Int32, before_ms~ : Int64, after_ms~ : Int64, event_min_span_ms~ : Int64, event_max_gap_ms~ : Int64, max_gap_ms~ : Int64, channels? : Array[String]) -> Result[EventComparison, String]
 
 pub fn compare_planar_csv(String, String, PlanarRecipe, start_ms? : Int64, end_ms? : Int64, max_gap_ms? : Int64) -> Result[PlanarComparison, String]
 
-pub fn correlation_csv(String, String, String, max_lag_samples~ : Int, start_ms? : Int64, end_ms? : Int64) -> Result[TelemetryCorrelation, String]
+pub fn correlation_csv(String, String, String, max_lag_samples~ : Int32, start_ms? : Int64, end_ms? : Int64) -> Result[TelemetryCorrelation, String]
 
 pub fn energy_csv(String, String, String, current_polarity~ : String, max_gap_ms~ : Int64) -> Result[TelemetryEnergy, String]
 
-pub fn event_responses_csv(String, String, String, Double, episodes~ : Array[Int], channels~ : Array[String], unit_labels~ : Array[String], before_ms~ : Int64, after_ms~ : Int64, step_ms~ : Int64, event_min_span_ms~ : Int64, event_max_gap_ms~ : Int64, max_gap_ms~ : Int64, overlap_policy~ : String) -> Result[EventResponses, String]
+pub fn event_responses_csv(String, String, String, Double, episodes~ : Array[Int32], channels~ : Array[String], unit_labels~ : Array[String], before_ms~ : Int64, after_ms~ : Int64, step_ms~ : Int64, event_min_span_ms~ : Int64, event_max_gap_ms~ : Int64, max_gap_ms~ : Int64, overlap_policy~ : String) -> Result[EventResponses, String]
 
 pub fn exclude_csv(String, ExclusionRecipe) -> Result[TelemetryExclusion, String]
 
@@ -41,7 +41,7 @@ pub fn import_odometry_jsonl(String, OdometryRecipe) -> Result[OdometryImport, S
 
 pub fn merge_csv(String, String, primary_prefix? : String, secondary_prefix? : String, secondary_offset_ms? : Int64, tolerance_ms? : Int64) -> Result[TelemetryMerge, String]
 
-pub fn motion_csv(String, Array[String], unit_labels~ : Array[String], order~ : Int, max_gap_ms~ : Int64) -> Result[TelemetryMotion, String]
+pub fn motion_csv(String, Array[String], unit_labels~ : Array[String], order~ : Int32, max_gap_ms~ : Int64) -> Result[TelemetryMotion, String]
 
 pub fn normalize_csv(String, Array[ChannelMapping]) -> Result[TelemetryNormalization, String]
 
@@ -90,9 +90,10 @@ pub fn unwrap_csv(String, Array[PeriodicChannel], max_gap_ms~ : Int64) -> Result
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AffineFit {
   format : String
-  method : String
+  fit_method : String
   scope : String
   residual_direction : String
   recipe : AffineRecipe
@@ -102,13 +103,14 @@ pub(all) struct AffineFit {
   fit_predictor_maximum : Double
   fit_summary : AffineSummary
   holdout_summary : AffineSummary
-  excluded_sample_count : Int
+  excluded_sample_count : Int32
   source : Recording
   rows : Array[AffineRow]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn AffineFit::normalization_recipe(Self) -> Array[ChannelMapping]
 pub fn AffineFit::residual_csv(Self, String) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AffineRecipe {
   predictor : String
   response : String
@@ -119,10 +121,11 @@ pub(all) struct AffineRecipe {
   fit_end_ms : Int64
   holdout_start_ms : Int64
   holdout_end_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AffineRow {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
   partition : String
   predictor : Double
@@ -130,25 +133,28 @@ pub(all) struct AffineRow {
   predicted : Double
   residual : Double
   outside_fit_predictor_range : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AffineSummary {
-  sample_count : Int
+  sample_count : Int32
   bias : Double
   mean_absolute_error : Double
   root_mean_square_error : Double
   maximum_absolute_error : Double
-  outside_fit_predictor_range_count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  outside_fit_predictor_range_count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct BucketGap {
   first_index : Int64
   last_index : Int64
   empty_bucket_count : UInt64
   selected_start_ms : Int64
   selected_end_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct BucketStatistics {
   channel : String
   first : Double
@@ -156,8 +162,9 @@ pub(all) struct BucketStatistics {
   minimum : Double
   maximum : Double
   sample_weighted_mean : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ChannelMapping {
   source : String
   target : String
@@ -165,16 +172,18 @@ pub(all) struct ChannelMapping {
   offset : Double
   source_unit : String
   target_unit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ChannelSummary {
   channel : String
   minimum : Double
   maximum : Double
   first : Double
   last : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ComparedSample {
   elapsed_ms : Int64
   baseline_timestamp_ms : Int64
@@ -184,8 +193,9 @@ pub(all) struct ComparedSample {
   baseline : Array[Double]
   candidate : Array[Double]
   delta : Array[Double]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Comparison {
   format : String
   timebase : String
@@ -198,38 +208,42 @@ pub(all) struct Comparison {
   end_ms : Int64
   max_gap_ms : Int64
   channels : Array[String]
-  compared_count : Int
-  interpolated_count : Int
-  unmatched_count : Int
+  compared_count : Int32
+  interpolated_count : Int32
+  unmatched_count : Int32
   summaries : Array[DifferenceSummary]
   samples : Array[ComparedSample]
   gaps : Array[ComparisonGap]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Comparison::to_csv(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ComparisonGap {
   elapsed_ms : Int64
   baseline_timestamp_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CorrelationLag {
-  lag_samples : Int
+  lag_samples : Int32
   lag_ms : Int64
-  pair_count : Int
-  left_start_sample : Int
-  right_start_sample : Int
+  pair_count : Int32
+  left_start_sample : Int32
+  right_start_sample : Int32
   coefficient : Double?
   status : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CorrelationSample {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
   left : Double
   right : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DifferenceSummary {
   channel : String
   mean_delta : Double
@@ -237,46 +251,51 @@ pub(all) struct DifferenceSummary {
   root_mean_square_delta : Double
   max_absolute_delta : Double
   max_absolute_elapsed_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EnergyGap {
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EnergyInterval {
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-  segment : Int
+  segment : Int32
   zero_crossing_fraction : Double?
   drawn_wh : Double
   recovered_wh : Double
   net_wh : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EnergyPoint {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
-  segment : Int
+  segment : Int32
   segment_start : Bool
   voltage_v : Double
   current_a : Double
   power_w : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventAnchor {
-  episode_index : Int
-  qualifying_episode_count : Int
+  episode_index : Int32
+  qualifying_episode_count : Int32
   episode : ThresholdEpisode
   source_value : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventComparison {
   format : String
   registration : String
@@ -288,32 +307,35 @@ pub(all) struct EventComparison {
   baseline_anchor : EventAnchor
   candidate_anchor : EventAnchor
   comparison : Comparison
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn EventComparison::to_csv(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventResponseOverlap {
-  first_episode_index : Int
-  second_episode_index : Int
-} derive(Eq, ToJson, @debug.Debug)
+  first_episode_index : Int32
+  second_episode_index : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventResponsePoint {
   offset_ms : Int64
   timestamp_ms : Int64?
   status : String
-  source_segment : Int?
-  left_sample_index : Int?
-  right_sample_index : Int?
+  source_segment : Int32?
+  left_sample_index : Int32?
+  right_sample_index : Int32?
   left_timestamp_ms : Int64?
   right_timestamp_ms : Int64?
   right_weight : Double?
   values : Array[Double]?
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EventResponseRecipe {
   event_channel : String
   direction : String
   threshold : Double
-  episodes : Array[Int]
+  episodes : Array[Int32]
   channels : Array[String]
   unit_labels : Array[String]
   before_ms : Int64
@@ -323,25 +345,28 @@ pub(all) struct EventResponseRecipe {
   event_max_gap_ms : Int64
   max_gap_ms : Int64
   overlap_policy : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventResponseSummary {
   offset_ms : Int64
-  supported_episode_indices : Array[Int]
-  exact_count : Int
-  interpolated_count : Int
-  missing_count : Int
+  supported_episode_indices : Array[Int32]
+  exact_count : Int32
+  interpolated_count : Int32
+  missing_count : Int32
   mean : Array[Double]?
   minimum : Array[Double]?
   maximum : Array[Double]?
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventResponseTrial {
-  episode_index : Int
+  episode_index : Int32
   anchor : ThresholdEpisode
   points : Array[EventResponsePoint]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EventResponses {
   format : String
   registration : String
@@ -358,63 +383,71 @@ pub(all) struct EventResponses {
   overlaps : Array[EventResponseOverlap]
   trials : Array[EventResponseTrial]
   summaries : Array[EventResponseSummary]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn EventResponses::clip_csv(Self, Int) -> Result[String, String]
+}
+pub fn EventResponses::clip_csv(Self, Int32) -> Result[String, String]
 pub fn EventResponses::summary_csv(Self) -> String
 pub fn EventResponses::to_csv(Self) -> String
 pub fn EventResponses::to_svg(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExclusionBoundary {
-  previous_retained_source_index : Int
-  next_retained_source_index : Int
+  previous_retained_source_index : Int32
+  next_retained_source_index : Int32
   interval_ids : Array[String]
   exceeds_max_gap : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExclusionCoverage {
   interval_id : String
-  matched_sample_count : Int
-  crossed_boundary_count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  matched_sample_count : Int32
+  crossed_boundary_count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExclusionInterval {
   id : String
   start_ms : Int64
   end_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExclusionRecipe {
   editor_label : String
   max_gap_ms : Int64
   intervals : Array[ExclusionInterval]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExclusionRow {
-  source_sample_index : Int
+  source_sample_index : Int32
   disposition : String
   interval_ids : Array[String]
-  segment : Int?
-} derive(Eq, ToJson, @debug.Debug)
+  segment : Int32?
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExclusionSegment {
-  index : Int
-  first_source_sample_index : Int
-  last_source_sample_index : Int
+  index : Int32
+  first_source_sample_index : Int32
+  last_source_sample_index : Int32
   start_ms : Int64
   end_ms : Int64
-  sample_count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  sample_count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Exploration {
   format : String
   timebase : String
-  sample_count : Int
+  sample_count : Int32
   channels : Array[String]
   summaries : Array[ChannelSummary]
   samples : Array[Sample]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FrameRecipe {
   source_x : String
   source_y : String
@@ -426,8 +459,9 @@ pub(all) struct FrameRecipe {
   yaw_degrees : Double
   translation_x : Double
   translation_y : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ImuImport {
   format : String
   timebase : String
@@ -435,86 +469,96 @@ pub(all) struct ImuImport {
   recipe : ImuRecipe
   sources : Array[ImuSource]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ImuImport::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImuRecipe {
   timestamp_policy : String
   quaternion_policy : String
   frame_id : String
   groups : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ImuSource {
-  source_line_number : Int
-  sec : Int
-  nanosec : Int
-  discarded_nanoseconds : Int
+  source_line_number : Int32
+  sec : Int32
+  nanosec : Int32
+  discarded_nanoseconds : Int32
   frame_id : String
   raw_orientation_xyzw : Array[Double]
   quaternion_norm : Double?
   covariances : Map[String, Array[Double]]
   covariance_status : Map[String, String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JointStateChannel {
   joint : String
   field : String
   target : String
   unit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct JointStateImport {
   format : String
   timebase : String
   recipe : JointStateRecipe
   sources : Array[JointStateSource]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn JointStateImport::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JointStateRecipe {
   timestamp_policy : String
   channels : Array[JointStateChannel]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct JointStateSource {
-  source_line_number : Int
-  sec : Int
-  nanosec : Int
-  discarded_nanoseconds : Int
+  source_line_number : Int32
+  sec : Int32
+  nanosec : Int32
+  discarded_nanoseconds : Int32
   frame_id : String
-  joint_indices : Array[Int]
-} derive(Eq, ToJson, @debug.Debug)
+  joint_indices : Array[Int32]
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JsonlChannel {
   path : Array[String]
   target : String
   unit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JsonlRecipe {
   timestamp_path : Array[String]
   channels : Array[JsonlChannel]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LaserBeam {
-  index : Int
+  index : Int32
   angle_rad : Double
   acquisition_offset_s : Double
-  raw_range : Json
+  raw_range : @json.Json
   status : String
   range_m : Double?
   intensity : Double?
   x_m : Double?
   y_m : Double?
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LaserBeam
+}
+pub impl @json.ToJson for LaserBeam
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LaserScan {
-  source_line_number : Int
-  sec : Int
-  nanosec : Int
+  source_line_number : Int32
+  sec : Int32
+  nanosec : Int32
   frame_id : String
   angle_min_rad : Double
   angle_max_rad : Double
@@ -523,28 +567,31 @@ pub(all) struct LaserScan {
   scan_time_s : Double
   range_min_m : Double
   range_max_m : Double
-  usable_count : Int
+  usable_count : Int32
   beams : Array[LaserBeam]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn LaserScan::to_csv(Self) -> String
 pub fn LaserScan::to_svg(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LaserScanRecording {
   format : String
   coordinates : String
   timing : String
   frame_id : String
   scans : Array[LaserScan]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MergeGap {
   timestamp_ms : Int64
   nearest_secondary_timestamp_ms : Int64
   nearest_aligned_timestamp_ms : Int64
   delta_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MergeMatch {
   timestamp_ms : Int64
   secondary_timestamp_ms : Int64
@@ -552,37 +599,42 @@ pub(all) struct MergeMatch {
   delta_ms : Int64
   exact : Bool
   secondary_reused : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MotionChannel {
   source : String
   target : String
   source_unit : String
   output_unit : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MotionGap {
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MotionStencil {
   timestamp_ms : Int64
-  segment : Int
-  source_sample_indices : Array[Int]
+  segment : Int32
+  source_sample_indices : Array[Int32]
   source_timestamps_ms : Array[Int64]
   source_values : Array[Array[Double]]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MotionUnavailable {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct NmeaRmcImport {
   format : String
   timebase : String
@@ -590,20 +642,22 @@ pub(all) struct NmeaRmcImport {
   raw_source : String
   recipe : NmeaRmcRecipe
   sources : Array[NmeaRmcSource]
-  exported_source_line_numbers : Array[Int]
-  excluded_sentence_count : Int
+  exported_source_line_numbers : Array[Int32]
+  excluded_sentence_count : Int32
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn NmeaRmcImport::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NmeaRmcRecipe {
-  year_century : Int
+  year_century : Int32
   channels : Array[String]
   row_policy : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct NmeaRmcSource {
-  source_line_number : Int
+  source_line_number : Int32
   sentence : String
   talker : String
   status : String
@@ -615,8 +669,9 @@ pub(all) struct NmeaRmcSource {
   course_true_deg : Double?
   magnetic_variation_east_deg : Double?
   exclusion_reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct NormalizedChannel {
   source : String
   target : String
@@ -625,8 +680,9 @@ pub(all) struct NormalizedChannel {
   source_unit : String?
   target_unit : String?
   explicitly_mapped : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct OdometryImport {
   format : String
   timebase : String
@@ -636,37 +692,41 @@ pub(all) struct OdometryImport {
   channel_frames : Map[String, String]
   sources : Array[OdometrySource]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn OdometryImport::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OdometryRecipe {
   timestamp_policy : String
   quaternion_policy : String
   frame_id : String
   child_frame_id : String
   groups : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct OdometrySource {
-  source_line_number : Int
-  sec : Int
-  nanosec : Int
-  discarded_nanoseconds : Int
+  source_line_number : Int32
+  sec : Int32
+  nanosec : Int32
+  discarded_nanoseconds : Int32
   frame_id : String
   child_frame_id : String
   raw_orientation_xyzw : Array[Double]
   quaternion_norm : Double
   pose_covariance : Array[Double]
   twist_covariance : Array[Double]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PeriodicChannel {
   source : String
   target : String
   period : Double
   unit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PlanarComparison {
   format : String
   scope : String
@@ -678,23 +738,26 @@ pub(all) struct PlanarComparison {
   end_ms : Int64
   max_gap_ms : Int64
   summary_weighting : String
-  compared_count : Int
-  interpolated_count : Int
-  unmatched_count : Int
+  compared_count : Int32
+  interpolated_count : Int32
+  unmatched_count : Int32
   summary : PlanarSummary?
   baseline_source : Recording
   candidate_source : Recording
   rows : Array[PlanarRow]
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanarComparison::to_csv(Self) -> String
 pub fn PlanarComparison::to_svg(Self) -> Result[String, String]
-pub impl ToJson for PlanarComparison
+pub impl @json.ToJson for PlanarComparison
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PlanarPosition {
   x : Double
   y : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
+pub fn PlanarPosition::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlanarRecipe {
   baseline_x : String
   baseline_y : String
@@ -705,125 +768,142 @@ pub(all) struct PlanarRecipe {
   baseline_units : String
   candidate_units : String
   alignment : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn PlanarRecipe::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PlanarRow {
   aligned_ms : Int64
   baseline_timestamp_ms : Int64
-  baseline_sample_index : Int
+  baseline_sample_index : Int32
   candidate_left_timestamp_ms : Int64?
   candidate_right_timestamp_ms : Int64?
-  candidate_left_sample_index : Int?
-  candidate_right_sample_index : Int?
+  candidate_left_sample_index : Int32?
+  candidate_right_sample_index : Int32?
   status : String
   baseline : PlanarPosition
   candidate : PlanarPosition?
   separation : Double?
   connected : Bool
-} derive(Eq, @debug.Debug)
-pub impl ToJson for PlanarRow
+}
+pub impl @json.ToJson for PlanarRow
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PlanarSummary {
   mean_separation : Double
   root_mean_square_separation : Double
   max_separation : Double
   max_separation_aligned_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PlotChannel {
   channel : String
   unit_label : String
   minimum : Double
   maximum : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PlotSample {
   timestamp_ms : Int64
-  source_sample_index : Int
-  segment : Int
+  source_sample_index : Int32
+  segment : Int32
   connected : Bool
   values : Array[Double]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Recording {
   channels : Array[String]
   samples : Array[Sample]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn Recording::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResampleMissing {
-  grid_index : Int
+  grid_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResamplePoint {
-  grid_index : Int
+  grid_index : Int32
   timestamp_ms : Int64
-  source_segment : Int
+  source_segment : Int32
   exact : Bool
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   right_weight : Double
   left_values : Array[Double]
   right_values : Array[Double]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResampleSourceGap {
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Sample {
   timestamp_ms : Int64
   values : Array[Double]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SmoothMissing {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SmoothPoint {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
-  source_segment : Int
+  source_segment : Int32
   window_start_ms : Int64
   window_end_ms : Int64
-  first_source_index : Int
-  last_source_index : Int
-} derive(Eq, ToJson, @debug.Debug)
+  first_source_index : Int32
+  last_source_index : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SpectrumBin {
-  index : Int
+  index : Int32
   frequency_hz : Double
   amplitude : Double
   is_nyquist : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SpectrumSample {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
   value : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryBucket {
   index : Int64
   start_ms : Int64
   end_ms : Int64
   selected_start_ms : Int64
   selected_end_ms : Int64
-  sample_count : Int
-  source_sample_indices : Array[Int]
+  sample_count : Int32
+  source_sample_indices : Array[Int32]
   source_timestamps_ms : Array[Int64]
   statistics : Array[BucketStatistics]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryBuckets {
   format : String
   timebase : String
@@ -834,45 +914,47 @@ pub(all) struct TelemetryBuckets {
   start_ms : Int64
   end_ms : Int64
   channels : Array[String]
-  source_sample_count : Int
-  selected_sample_count : Int
+  source_sample_count : Int32
+  selected_sample_count : Int32
   total_bucket_count : UInt64
   buckets : Array[TelemetryBucket]
   gaps : Array[BucketGap]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryBuckets::to_csv(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryCorrelation {
   format : String
-  method : String
+  analysis_method : String
   lag_convention : String
   left_channel : String
   right_channel : String
   requested_start_ms : Int64
   requested_end_ms : Int64
   sample_interval_ms : Int64
-  max_lag_samples : Int
-  minimum_pairs : Int
-  source_sample_count : Int
+  max_lag_samples : Int32
+  minimum_pairs : Int32
+  source_sample_count : Int32
   samples : Array[CorrelationSample]
   lags : Array[CorrelationLag]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryCorrelation::to_csv(Self) -> String
 pub fn TelemetryCorrelation::to_svg(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryEnergy {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   voltage_channel : String
   current_channel : String
   voltage_unit : String
   current_unit : String
   current_polarity : String
   max_gap_ms : Int64
-  source_sample_count : Int
-  segment_count : Int
-  supported_interval_count : Int
+  source_sample_count : Int32
+  segment_count : Int32
+  supported_interval_count : Int32
   integrated_duration_ms : Int64
   excluded_duration_ms : Int64
   drawn_wh : Double
@@ -882,9 +964,10 @@ pub(all) struct TelemetryEnergy {
   intervals : Array[EnergyInterval]
   gaps : Array[EnergyGap]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryEnergy::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryExclusion {
   format : String
   timebase : String
@@ -892,15 +975,16 @@ pub(all) struct TelemetryExclusion {
   annotation_scope : String
   recipe : ExclusionRecipe
   source : Recording
-  retained_sample_count : Int
-  excluded_sample_count : Int
+  retained_sample_count : Int32
+  excluded_sample_count : Int32
   rows : Array[ExclusionRow]
   coverage : Array[ExclusionCoverage]
   segments : Array[ExclusionSegment]
   boundaries : Array[ExclusionBoundary]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn TelemetryExclusion::to_csv(Self, segment? : Int) -> Result[String, String]
+}
+pub fn TelemetryExclusion::to_csv(Self, segment? : Int32) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryFrameTransform {
   format : String
   timebase : String
@@ -908,18 +992,20 @@ pub(all) struct TelemetryFrameTransform {
   recipe : FrameRecipe
   source : Recording
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryFrameTransform::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryJsonlImport {
   format : String
   timebase : String
   recipe : JsonlRecipe
-  source_line_numbers : Array[Int]
+  source_line_numbers : Array[Int32]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryJsonlImport::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryMerge {
   format : String
   timebase : String
@@ -927,101 +1013,107 @@ pub(all) struct TelemetryMerge {
   secondary_prefix : String
   secondary_offset_ms : Int64
   tolerance_ms : Int64
-  primary_count : Int
-  secondary_count : Int
-  merged_count : Int
-  exact_count : Int
-  nearest_count : Int
-  reused_count : Int
-  secondary_unused_count : Int
+  primary_count : Int32
+  secondary_count : Int32
+  merged_count : Int32
+  exact_count : Int32
+  nearest_count : Int32
+  reused_count : Int32
+  secondary_unused_count : Int32
   recording : Recording
   matches : Array[MergeMatch]
   unmatched : Array[MergeGap]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryMerge::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryMotion {
   format : String
   timebase : String
-  order : Int
-  method : String
+  order : Int32
+  analysis_method : String
   timestamp_assignment : String
   max_gap_ms : Int64
-  source_sample_count : Int
-  segment_count : Int
+  source_sample_count : Int32
+  segment_count : Int32
   channels : Array[MotionChannel]
   recording : Recording
   stencils : Array[MotionStencil]
   unavailable : Array[MotionUnavailable]
   gaps : Array[MotionGap]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryMotion::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryNormalization {
   format : String
   timebase : String
   formula : String
   channels : Array[NormalizedChannel]
   recording : Recording
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryNormalization::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryPlot {
   format : String
   timebase : String
   start_ms : Int64
   end_ms : Int64
   max_gap_ms : Int64
-  source_sample_count : Int
+  source_sample_count : Int32
   channels : Array[PlotChannel]
   samples : Array[PlotSample]
-  segment_count : Int
-  gap_count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  segment_count : Int32
+  gap_count : Int32
+}
 pub fn TelemetryPlot::to_svg(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryResample {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   value_units : String
   start_ms : Int64
   end_ms : Int64
   step_ms : Int64
   max_gap_ms : Int64
-  source_sample_count : Int
-  source_segment_count : Int
-  output_segment_count : Int
-  grid_count : Int
-  exact_count : Int
-  interpolated_count : Int
+  source_sample_count : Int32
+  source_segment_count : Int32
+  output_segment_count : Int32
+  grid_count : Int32
+  exact_count : Int32
+  interpolated_count : Int32
   recording : Recording
   points : Array[ResamplePoint]
   missing : Array[ResampleMissing]
   source_gaps : Array[ResampleSourceGap]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn TelemetryResample::to_csv(Self, segment? : Int) -> Result[String, String]
+}
+pub fn TelemetryResample::to_csv(Self, segment? : Int32) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetrySmooth {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   value_units : String
   half_window_ms : Int64
   max_gap_ms : Int64
-  source_segment_count : Int
-  output_segment_count : Int
+  source_segment_count : Int32
+  output_segment_count : Int32
   source : Recording
   recording : Recording
   points : Array[SmoothPoint]
   missing : Array[SmoothMissing]
   source_gaps : Array[ResampleSourceGap]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn TelemetrySmooth::to_csv(Self, segment? : Int) -> Result[String, String]
+}
+pub fn TelemetrySmooth::to_csv(Self, segment? : Int32) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetrySpectrum {
   format : String
-  method : String
+  analysis_method : String
   window : String
   normalization : String
   channel : String
@@ -1030,7 +1122,7 @@ pub(all) struct TelemetrySpectrum {
   demean : Bool
   source_mean : Double
   removed_mean : Double
-  source_sample_count : Int
+  source_sample_count : Int32
   samples : Array[SpectrumSample]
   requested_start_ms : Int64
   requested_end_ms : Int64
@@ -1039,9 +1131,10 @@ pub(all) struct TelemetrySpectrum {
   frequency_resolution_hz : Double
   nyquist_hz : Double
   bins : Array[SpectrumBin]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetrySpectrum::to_svg(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TelemetryUnwrap {
   format : String
   timebase : String
@@ -1049,25 +1142,27 @@ pub(all) struct TelemetryUnwrap {
   assumption : String
   tie_policy : String
   max_gap_ms : Int64
-  segment_count : Int
+  segment_count : Int32
   channels : Array[PeriodicChannel]
   recording : Recording
   points : Array[UnwrapPoint]
   gaps : Array[UnwrapGap]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn TelemetryUnwrap::to_csv(Self) -> Result[String, String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ThresholdEpisode {
   first_timestamp_ms : Int64
   last_timestamp_ms : Int64
-  first_sample_position : Int
-  last_sample_position : Int
+  first_sample_position : Int32
+  last_sample_position : Int32
   observed_span_ms : Int64
-  sample_count : Int
+  sample_count : Int32
   minimum : Double
   maximum : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ThresholdEvents {
   format : String
   channel : String
@@ -1075,21 +1170,23 @@ pub(all) struct ThresholdEvents {
   threshold : Double
   min_span_ms : Int64
   max_gap_ms : Int64
-  source_sample_count : Int
+  source_sample_count : Int32
   episodes : Array[ThresholdEpisode]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ThresholdEvents::to_csv(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TrackPoint {
   timestamp_ms : Int64
   x : Double
   y : Double
-  segment : Int
+  segment : Int32
   connected : Bool
   distance : Double
   speed : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Trajectory {
   format : String
   x_channel : String
@@ -1099,8 +1196,8 @@ pub(all) struct Trajectory {
   start_ms : Int64
   end_ms : Int64
   points : Array[TrackPoint]
-  segment_count : Int
-  gap_count : Int
+  segment_count : Int32
+  gap_count : Int32
   observed_duration_ms : Int64
   observed_distance : Double
   peak_interval_speed : Double
@@ -1108,28 +1205,30 @@ pub(all) struct Trajectory {
   maximum_x : Double
   minimum_y : Double
   maximum_y : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Trajectory::to_csv(Self) -> String
 pub fn Trajectory::to_svg(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct UnwrapGap {
-  left_sample_index : Int
-  right_sample_index : Int
+  left_sample_index : Int32
+  right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct UnwrapPoint {
-  source_sample_index : Int
+  source_sample_index : Int32
   timestamp_ms : Int64
-  segment : Int
+  segment : Int32
   segment_start : Bool
   source_values : Array[Double]
   step_adjustments : Array[Double]
   offsets : Array[Double]
   half_period_ties : Array[Bool]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 

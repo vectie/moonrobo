@@ -15,7 +15,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let source_root = @fs.realpath(config.mujoco_warp_root) + "/mujoco_warp/_src/"
   let native = @fs.realpath(config.warp_native)
   let nvrtc = @fs.realpath(config.nvrtc_library)
-  let sources : Map[String, Bytes] = {}
+  let sources : Map[String, Bytes] = Map([])
   let source_inventory : Array[Json] = []
   let definitions : Array[Json] = []
   for
@@ -49,7 +49,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let paths = []
   header_paths(native, "", paths)
   let headers : Array[@compiler.Header] = []
-  let bytes_by_name : Map[String, Bytes] = {}
+  let bytes_by_name : Map[String, Bytes] = Map([])
   let header_inventory : Array[Json] = []
   let mut total = 0
   for name in paths {

@@ -1,19 +1,21 @@
 ///|
+#derive(FromJson)
 priv struct SuiteCase {
   case_id : String
   folder : String
   manifest_sha256 : String
   capture : String?
   variant : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct Suite {
   format : String
   source_root : String
   oracle_library : String
   cases : Array[SuiteCase]
-} derive(FromJson)
+}
 
 ///|
 async fn required_case(id : String) -> Unit {
@@ -234,7 +236,10 @@ test "fixture tensors reject narrowing overflow fractions and false dtype labels
       array([1], [9007199254740992.0], dtype="<i8"),
       array([1], [0.1], dtype="<f4"),
     ] {
-    assert_true((try? tensor_valid("fixed", invalid)) is Err(_))
+    assert_true(
+      (Ok(tensor_valid("fixed", invalid)) catch { error => Err(error) })
+      is Err(_),
+    )
   }
 }
 
@@ -252,8 +257,13 @@ test "native oracle cannot inherit missing input tensors from the previous evalu
     "inputs.quaternion_weights": array([4], [0.13, -0.27, 0.8, -0.51]),
   }
   ignore(oracle.evaluate("quaternion", input))
-  let incomplete : Map[String, @artifacts.NumericArray] = {}
-  assert_true((try? oracle.evaluate("quaternion", incomplete)) is Err(_))
+  let incomplete : Map[String, @artifacts.NumericArray] = Map([])
+  assert_true(
+    (Ok(oracle.evaluate("quaternion", incomplete)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|

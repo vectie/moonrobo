@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionProofRecord {
   snapshot_path : String
   snapshot : @core.TaskExecutionSnapshot
@@ -8,16 +9,17 @@ pub(all) struct TaskExecutionProofRecord {
   command_outcome_status : String
   command_outcome_verified : Bool
   command_outcome_message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionProofReport {
   execution_count : Int32
   verified_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
   executions : Array[TaskExecutionProofRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn task_executions_path() -> String {
@@ -107,7 +109,7 @@ pub fn task_execution_proof_report(
 ///|
 pub fn task_executions_response(root : String) -> HostApiResponse {
   match task_execution_proof_report(root) {
-    Ok(report) => json_response(200, report.to_json())
+    Ok(report) => json_response(200, Json(report))
     Err(response) => response
   }
 }

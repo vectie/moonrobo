@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct DistributedSettings {
   rank : Int32
   world_size : Int32
@@ -6,7 +7,7 @@ struct DistributedSettings {
   session_id : String
   timeout_ms : Int32
   data_ready_timeout_seconds : Int32?
-} derive(ToJson)
+}
 
 ///|
 fn distributed_settings(
@@ -83,6 +84,7 @@ fn distributed_settings(
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct RendezvousFile {
   format : String
   session_id : String
@@ -90,7 +92,7 @@ struct RendezvousFile {
   created_unix_ms : Int64
   expires_unix_ms : Int64
   id : Array[Int32]
-} derive(ToJson, FromJson)
+}
 
 ///|
 extern "C" fn unix_milliseconds() -> Int64 = "moonrobo_native_trainer_unix_ms"

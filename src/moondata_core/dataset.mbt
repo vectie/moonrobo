@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetManifest {
   dataset_id : DatasetId
   schema_version : Int32
@@ -10,7 +11,7 @@ pub(all) struct DatasetManifest {
   created_at_ms : Int64
   lineage_id : String
   data_refs : Array[DataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dataset_manifest(
@@ -40,6 +41,7 @@ pub fn dataset_manifest(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetVersion {
   version_id : DatasetVersionId
   dataset_id : DatasetId
@@ -49,7 +51,7 @@ pub(all) struct DatasetVersion {
   quality_run_ids : Array[QualityRunId]
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dataset_version(

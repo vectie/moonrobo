@@ -14,11 +14,12 @@ import {
 // Values
 pub fn project(@runtime.LoadedRoboBook, @bridge_sidecar.BridgeSidecarStatus, @resident.ResidentRobotAgent, Array[@core.RunReceipt], Array[@core.ObservationSession], Array[@review.ProcessReview], Int64) -> MoonroboStatus
 
-pub fn status_json(MoonroboStatus, indent? : Int) -> String
+pub fn status_json(MoonroboStatus, indent? : Int32) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboStatus {
   service : String
   robobook_root : String
@@ -28,15 +29,15 @@ pub(all) struct MoonroboStatus {
   bridge_state : String
   availability : String
   safety_state : String
-  receipt_count : Int
-  observation_count : Int
-  process_review_count : Int
-  pending_review_count : Int
+  receipt_count : Int32
+  observation_count : Int32
+  process_review_count : Int32
+  pending_review_count : Int32
   latest_session_id : String
   latest_review_id : String
   latest_replay_path : String
   generated_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

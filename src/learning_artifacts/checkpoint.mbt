@@ -2,12 +2,13 @@
 /// Versioned MoonBit checkpoint, intentionally distinct from Torch pickle/.pt.
 /// Optimizer arrays, RNG state and experiment configuration belong in metadata
 /// or tensors; callers must supply all state required for a resumable run.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Checkpoint {
   format : String
   model_kind : String
   metadata : Json
   tensors : Map[String, Json]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn Checkpoint::new(model_kind : String, metadata : Json) -> Checkpoint {
@@ -28,8 +29,8 @@ pub fn Checkpoint::put(
 ) -> Unit raise {
   ignore(encode_npy(shape, values))
   self.tensors[name] = {
-    "shape": shape.to_json(),
-    "values": values.to_json(),
+    "shape": Json(shape),
+    "values": Json(values),
     "dtype": "<f8",
   }
 }
@@ -69,7 +70,7 @@ pub fn Checkpoint::validate(self : Checkpoint) -> Unit raise {
 ///|
 pub async fn save_checkpoint(path : String, checkpoint : Checkpoint) -> String {
   checkpoint.validate()
-  let bytes = @utf8.encode(checkpoint.to_json().stringify())
+  let bytes = @utf8.encode(Json(checkpoint).stringify())
   @fs.write_file(path, bytes, create_mode=CreateOrTruncate)
   sha256(bytes)
 }

@@ -6,6 +6,7 @@ pub const CONFIRM_NS : Int64 = 6000000L
 
 ///|
 /// Native E1 status validated by the fixed decoder, in SDK slot order.
+#derive(FromJson)
 pub(all) struct Packet {
   seq : Int32
   source_ns : Int64
@@ -13,7 +14,7 @@ pub(all) struct Packet {
   q : Array[Double]
   qd : Array[Double]
   error : Array[Int32]
-} derive(FromJson)
+}
 
 ///|
 pub(all) enum Verdict {

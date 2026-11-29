@@ -1,9 +1,11 @@
 ///|
+#derive(Debug)
 pub suberror WorkbenchError {
   WorkbenchError(String)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesignDraft {
   contract_id : String
   design_id : String
@@ -11,7 +13,7 @@ pub(all) struct DesignDraft {
   design_text : String
   design_digest : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn require(value : Bool, message : String) -> Unit raise WorkbenchError {
@@ -181,7 +183,7 @@ pub fn save_draft(
     design_digest: @moondata_core.text_checksum(text),
     recorded_at,
   }
-  write(path + "/draft.json", draft.to_json().stringify(indent=2) + "\n")
+  write(path + "/draft.json", Json(draft).stringify(indent=2) + "\n")
   draft
 }
 

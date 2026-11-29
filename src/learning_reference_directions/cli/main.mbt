@@ -12,7 +12,7 @@ async fn main {
       "usage: action|feedback|export-action|export-feedback --scene XML --library MUJOCO [--source STUDY --output OUTPUT] or [--study STUDY]",
     )
   }
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = 2; i < args.length(); i = i + 2 {
     if i + 1 >= args.length() {
       fail("missing option value")

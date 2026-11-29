@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReadinessCheck {
   code : String
   status : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformReadinessReport {
   report_id : String
   root : String
@@ -22,9 +24,10 @@ pub(all) struct PlatformReadinessReport {
   task_execution_count : Int32
   latest_runtime_status : String
   checks : Array[ReadinessCheck]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReadinessAction {
   action_id : String
   check_code : String
@@ -38,9 +41,10 @@ pub(all) struct ReadinessAction {
   execution_mode : String
   physical_execution_allowed : Bool
   safety_note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformReadinessPlan {
   plan_id : String
   report_id : String
@@ -50,29 +54,32 @@ pub(all) struct PlatformReadinessPlan {
   blocking_action_count : Int32
   next_action : ReadinessAction?
   actions : Array[ReadinessAction]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RuntimeCalibrationPlanRecord {
   plan_id : String
   generated_at_ms : Int64
   action_count : Int32
   blocking_action_count : Int32
   actions : Array[Json]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RuntimeCalibrationResolutionRecord {
   plan_id : String
   resolved_at_ms : Int64
   status : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RuntimeValidationSessionRecord {
   generated_at_ms : Int64
   ready_for_live_sdk : Bool
-} derive(FromJson)
+}
 
 ///|
 fn check(
@@ -774,5 +781,5 @@ pub fn report_json(
   report : PlatformReadinessReport,
   indent~ : Int32 = 2,
 ) -> String {
-  report.to_json().stringify(indent~)
+  Json(report).stringify(indent~)
 }

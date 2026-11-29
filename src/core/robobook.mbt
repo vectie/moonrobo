@@ -1,20 +1,22 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboBookRequiredPaths {
   profile : String
   model_primary : String
   safety_policy : String
   bridge_config : String
   receipts_dir : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboBookStatus {
   root : String
   required : RoboBookRequiredPaths
   missing_paths : Array[String]
   profile_report : ValidationReport
   ready : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_robobook_required_paths() -> RoboBookRequiredPaths {

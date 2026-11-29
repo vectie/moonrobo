@@ -15,12 +15,13 @@ pub fn window_starts(length : Int32, horizon : Int32) -> Array[Int32] {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct DiscountedReturns {
   prefix_return : Double
   full_return : Double
   prefix_observed_steps : Int32
   full_observed_steps : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn discounted_returns(
@@ -65,11 +66,12 @@ pub fn first_action_tape(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FeasibleDirection {
   direction : Array[Array[Double]]
   gradient_rms : Double
   interior_coordinates : Int32
-} derive(Debug)
+}
 
 ///|
 /// One-row tapes give reference_action_response.feasible_direction; full tapes

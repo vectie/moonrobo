@@ -161,7 +161,7 @@ async test "compiled MLP forward VJP and fresh parameter inputs" {
         "amp": Json(amp),
         "gate": gate,
         "rows": Json(rows),
-        "records": Json(saved.map(r => r.to_json())),
+        "records": Json(saved.map(r => Json(r))),
       } : Json).stringify(indent=2),
     create_mode=CreateNew,
   )

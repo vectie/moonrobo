@@ -49,16 +49,16 @@ pub async fn compile_specialization(c : CompileConfig) -> Json {
     kind: c.kind,
     output: c.output,
   }
-  let module : @newton_solver.NativeModule = {
+  let compiled_module : @newton_solver.NativeModule = {
     format: "moonrobo-native-solver-adapters-module-v1",
     source_name: "solver_adapters.cu",
-    request: c.request.to_json(),
+    request: Json(c.request),
     source: l.source,
     source_sha256: l.source_sha256,
     specialization_sha256: l.specialization_sha256,
-    entries: l.entries.to_json(),
-    launch_policy: l.launch_policy.to_json(),
+    entries: Json(l.entries),
+    launch_policy: Json(l.launch_policy),
     coverage: source_coverage(),
   }
-  @newton_solver.compile_generated(config, module)
+  @newton_solver.compile_generated(config, compiled_module)
 }

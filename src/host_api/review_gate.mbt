@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewResolutionRequest {
   note : String
   resolved_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewResolutionResponse {
   persisted : Bool
   review_path : String
   review : @review.ProcessReview
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn review_path(review_id : String) -> String {
@@ -56,7 +58,7 @@ pub fn review_response(root : String, path : String) -> HostApiResponse {
       )
   }
   match @runtime.read_process_review(root, review_id) {
-    Ok(review) => json_response(200, review.to_json())
+    Ok(review) => json_response(200, Json(review))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -126,8 +128,5 @@ pub fn review_resolution_response(
     Err(issue) =>
       return error_response(500, issue.code, issue.path, issue.message)
   }
-  json_response(
-    200,
-    { persisted: true, review_path, review: resolved, }.to_json(),
-  )
+  json_response(200, Json({ persisted: true, review_path, review: resolved, }))
 }

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct JointSines {
   amplitude : Array[Double]
   bias : Array[Double]
   frequency_hz : Array[Double]
   phase_rad : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Case {
   id : String
   family : String
@@ -14,9 +16,10 @@ pub(all) struct Case {
   keyframe : String
   motion : String
   friction : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Transition {
   time_s : Double
   state : Array[Double]
@@ -27,9 +30,10 @@ pub(all) struct Transition {
   reward : Double
   terminated : Bool
   truncated : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReplayFrame {
   time_s : Double
   qpos : Array[Double]
@@ -37,9 +41,10 @@ pub(all) struct ReplayFrame {
   root_height_m : Double
   upright_z : Double
   contacts : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Episode {
   id : String
   source_family : String
@@ -48,9 +53,10 @@ pub(all) struct Episode {
   steps : Array[Transition]
   case_id : String
   reference_nominal_rad : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Trial {
   episode_id : String
   case_id : String
@@ -64,7 +70,7 @@ pub(all) struct Trial {
   simulated_seconds : Double
   end_reason : String
   replay : Array[ReplayFrame]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Caller supplies reproducible draws. NumPy PCG64 seed equivalence is not assumed.

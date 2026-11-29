@@ -14,7 +14,7 @@ pub async fn schema_artifact(request : SchemaRequest, output : String) -> Json {
     fail("fresh schema output directory required")
   }
   let result = resolve_schema(request)
-  let input = @utf8.encode(request.to_json().stringify(indent=2))
+  let input = @utf8.encode(Json(request).stringify(indent=2))
   let bytes = @utf8.encode(result.stringify(indent=2))
   let receipt : Json = {
     "format": "moonrobo-schema-resolution-artifact-v1",
@@ -52,7 +52,7 @@ pub async fn equality_artifact(
     fail("fresh equality output directory required")
   }
   let prepared = prepare_equalities(request)
-  let input = @utf8.encode(request.to_json().stringify(indent=2))
+  let input = @utf8.encode(Json(request).stringify(indent=2))
   let mjcf = @utf8.encode(prepared.mjcf)
   @fs.mkdir(output, recursive=true)
   @fs.write_file(output + "/request.json", input, create_mode=CreateNew)

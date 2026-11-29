@@ -62,7 +62,7 @@ fn moonrobo_product_status(
 ///|
 pub fn moonrobo_product_status_response(root : String) -> HostApiResponse {
   match moonrobo_product_status(root) {
-    Ok(status) => json_response(200, status.to_json())
+    Ok(status) => json_response(200, Json(status))
     Err(response) => response
   }
 }

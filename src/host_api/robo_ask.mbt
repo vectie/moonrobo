@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboAskResponse {
   accepted : Bool
   task_id : String
@@ -11,7 +12,7 @@ pub(all) struct RoboAskResponse {
   loop_proof : PlatformLoopProofResponse
   live_readiness : MoonroboLiveReadinessResponse
   handoff : RoboHandoffResponse
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robo_ask_path() -> String {
@@ -202,7 +203,7 @@ pub fn robo_ask_response(root : String, body : String) -> HostApiResponse {
   }
   json_response(
     200,
-    {
+    Json({
       accepted: true,
       task_id,
       message_path: submitted.message_path,
@@ -214,6 +215,6 @@ pub fn robo_ask_response(root : String, body : String) -> HostApiResponse {
       loop_proof: live_readiness.loop_proof,
       live_readiness,
       handoff,
-    }.to_json(),
+    }),
   )
 }

@@ -65,9 +65,9 @@ test "actor refill collective branch keeps ready and unready ranks in lockstep" 
         }
       },
       // Deterministic two-rank control trace, not a real NCCL execution.
-      any_need=local => {
-        needs.push(local)
-        local || steps[0] < 4
+      any_need=local_actor => {
+        needs.push(local_actor)
+        local_actor || steps[0] < 4
       },
       after_collect=() => syncs[0] += 1,
     )

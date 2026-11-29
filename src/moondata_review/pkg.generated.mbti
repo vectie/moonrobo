@@ -16,6 +16,7 @@ pub fn stored_review_request(String, String, String, Int64, annotation_set_id? :
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredReviewRequest {
   root : String
   version_id : String
@@ -25,24 +26,25 @@ pub(all) struct StoredReviewRequest {
   labels : Array[@moondata_core.AnnotationLabel]
   created_at_ms : Int64
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredReviewResult {
   root : String
   version_id : String
   dataset_id : String
   annotation_set_id : String
   annotation_index_id : String
-  target_ref_count : Int
-  label_count : Int
-  evidence_ref_count : Int
+  target_ref_count : Int32
+  label_count : Int32
+  evidence_ref_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   annotation : @moondata_core.AnnotationSet
   annotation_index : @moondata_core.AnnotationTargetIndex
   annotation_manifest : @moondata_store.PersistedManifest
   annotation_index_manifest : @moondata_store.PersistedManifest
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

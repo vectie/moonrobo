@@ -3,10 +3,11 @@
 /// seam into the production update, not a second learner implementation.
 /// FixtureHeads selects the exact cheap heads from test_aligned_learning.py;
 /// it never claims to model physical reward or Isaac execution.
+#derive(Eq, Debug)
 pub(all) enum DifferentialHeads {
   PhysicalHeads
   FixtureHeads
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) struct FixedPolicyBatch {
@@ -40,7 +41,7 @@ fn FixedPolicyBatch::validate(
   }
   let n = c.horizon * c.policy_batch
   for permutation in self.critic_permutations {
-    let seen : Map[Int32, Bool] = {}
+    let seen : Map[Int32, Bool] = Map([])
     for x in permutation {
       guard x >= 0 && x < n && !seen.contains(x) else {
         fail("critic permutation is not bijective")

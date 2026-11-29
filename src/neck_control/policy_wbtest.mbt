@@ -1,4 +1,7 @@
 ///|
+extend Serial with Bus::{transfer}
+
+///|
 fn healthy(id : Int32, now~ : Int64 = 1000L) -> Feedback {
   {
     id,

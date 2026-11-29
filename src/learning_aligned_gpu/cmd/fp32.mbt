@@ -1,6 +1,7 @@
 ///|
 // Stable Context/override evidence only. The transient startup lock is excluded
 // from run identity, so post-allocation observations cannot change resume keys.
+#derive(Eq, Debug, ToJson, FromJson)
 struct NativeFp32Policy {
   format : String
   allow_tf32 : Bool
@@ -13,7 +14,7 @@ struct NativeFp32Policy {
   matmul_permission : @tensor.TF32Permission
   cudnn_conv_permission : @tensor.TF32Permission
   cudnn_rnn_permission : @tensor.TF32Permission
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 fn fp32_request(config : Json) -> Bool? raise {

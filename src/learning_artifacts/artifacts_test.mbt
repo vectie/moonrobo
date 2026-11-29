@@ -21,7 +21,10 @@ test "checkpoint tensor shape and exact finite values" {
   checkpoint.put("weight", [1, 2], [0.25, -0.5])
   checkpoint.validate()
   assert_eq(checkpoint.tensor("weight").values, [0.25, -0.5])
-  assert_true((try? checkpoint.put("bad", [2], [1.0])) is Err(_))
+  assert_true(
+    (Ok(checkpoint.put("bad", [2], [1.0])) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -34,7 +37,10 @@ test "NPZ members preserve shapes and reject corruption" {
   let decoded = @learning_artifacts.decode_npz(archive)
   assert_eq(decoded.get("state").unwrap().values, [0.5, -3.0])
   assert_eq(decoded.get("reward").unwrap().shape, [1])
-  assert_true((try? @learning_artifacts.decode_npz(b"PK")) is Err(_))
+  assert_true(
+    (Ok(@learning_artifacts.decode_npz(b"PK")) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -94,7 +100,12 @@ test "NPZ preserves actual numeric dtypes and rejects silent narrowing" {
 test "standard empty gzip member and invalid compressed input" {
   let empty = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00"
   assert_eq(@learning_artifacts.decompress(empty), b"")
-  assert_true((try? @learning_artifacts.decompress(b"\x1f\x8b")) is Err(_))
+  assert_true(
+    (Ok(@learning_artifacts.decompress(b"\x1f\x8b")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -106,7 +117,10 @@ test "training batch validates schema and horizon compatibility" {
   assert_eq(batch.start_time_s, [0.1])
   batch.compatible(batch)
   assert_true(
-    (try? @learning_artifacts.decode_window_batch(raw, "test")) is Err(_),
+    (Ok(@learning_artifacts.decode_window_batch(raw, "test")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_eq(
     @learning_artifacts.sha256(b"abc"),
@@ -121,7 +135,7 @@ async test "plain gzip shards preserve every batch field and detect tampering" {
     let directory = @fs.tmpdir(prefix="moonrobo-window-batch-")
     group.add_defer(() => @fs.rmdir(directory, recursive=true))
     let layout : Json = {
-      "state_axes": Array::make(14, Json::null()).to_json(),
+      "state_axes": Json(Array::make(14, Json::null())),
       "action_axes": [null],
       "observation_axes": [null, null, null],
       "goal_axes": [null],
@@ -137,10 +151,10 @@ async test "plain gzip shards preserve every batch field and detect tampering" {
       "layout": layout,
       "windows": [{ "episode_id": "one", "start_step": 0 }],
       "window_length": 2,
-      "state": Array::makei(28, i => i).to_json(),
-      "next_state": Array::makei(28, i => i + 1).to_json(),
+      "state": Json(Array::makei(28, i => i)),
+      "next_state": Json(Array::makei(28, i => i + 1)),
       "applied_action": [0.1, 0.2],
-      "observation": Array::makei(6, i => i).to_json(),
+      "observation": Json(Array::makei(6, i => i)),
       "goal": [0.3, 0.4],
       "context": [1, 1],
       "time_s": [0, 0.02],
@@ -178,8 +192,8 @@ async test "plain gzip shards preserve every batch field and detect tampering" {
       "layout": layout,
       "window_length": 2,
       "shards": [
-        { "file": "batch.json", "sha256": a.digest.to_json(), "windows": 1 },
-        { "file": "batch.json.gz", "sha256": b.digest.to_json(), "windows": 1 },
+        { "file": "batch.json", "sha256": Json(a.digest), "windows": 1 },
+        { "file": "batch.json.gz", "sha256": Json(b.digest), "windows": 1 },
       ],
     }
     let manifest_path = directory + "/manifest.json"
@@ -212,7 +226,9 @@ async test "plain gzip shards preserve every batch field and detect tampering" {
       create_mode=CreateOrTruncate,
     )
     assert_true(
-      (try? @learning_artifacts.load_window_batch(manifest_path, "train"))
+      (Ok(@learning_artifacts.load_window_batch(manifest_path, "train")) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
     let derived_fields = layout_fields.copy()
@@ -221,11 +237,16 @@ async test "plain gzip shards preserve every batch field and detect tampering" {
       ..b,
       layout: Json::object(derived_fields),
     }
-    assert_true((try? a.compatible(derived)) is Err(_))
+    assert_true(
+      (Ok(a.compatible(derived)) catch { error => Err(error) }) is Err(_),
+    )
     a.compatible(derived, require_dataset_id=false)
     derived_fields["dt_s"] = 0.01
     assert_true(
-      (try? a.compatible(derived, require_dataset_id=false)) is Err(_),
+      (Ok(a.compatible(derived, require_dataset_id=false)) catch {
+        error => Err(error)
+      })
+      is Err(_),
     )
   }
 }

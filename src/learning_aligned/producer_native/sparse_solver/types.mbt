@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Request {
   layout : @factorization.MixedLayout
   dtype : String
@@ -6,9 +7,10 @@ pub(all) struct Request {
   block_dim : Int32
   architecture : Int32
   check_done : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -16,24 +18,26 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct LaunchPolicy {
   block_dim : Int32
   forward_smem : Int32
   backward_smem : Int32
   grid_stride : Bool
   coord_mult : Int32
-} derive(ToJson)
+}
 
 ///|
 pub(all) struct Metadata {
@@ -51,6 +55,7 @@ pub(all) struct MetadataInput {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Binding {
   name : String
   dtype : String
@@ -59,7 +64,7 @@ pub(all) struct Binding {
   offset_bytes : UInt64
   capacity_bytes : UInt64
   owner : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub(all) struct Lowered {
@@ -78,6 +83,7 @@ pub(all) struct Lowered {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CompileConfig {
   request : Request
   nvrtc_library : String
@@ -85,17 +91,19 @@ pub(all) struct CompileConfig {
   mujoco_warp_root : String
   cuda_include_dirs : Array[String]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct LuLayout {
   d_rownnz : Array[Int32]
   d_rowadr : Array[Int32]
   d_diag : Array[Int32]
   d_colind : Array[Int32]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct LuRequest {
   layout : LuLayout
   dtype : String
@@ -103,7 +111,7 @@ pub(all) struct LuRequest {
   block_dim : Int32
   architecture : Int32
   check_done : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub(all) struct LuLowered {
@@ -119,6 +127,7 @@ pub(all) struct LuLowered {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct LuCompileConfig {
   request : LuRequest
   nvrtc_library : String
@@ -126,12 +135,13 @@ pub(all) struct LuCompileConfig {
   mujoco_warp_root : String
   cuda_include_dirs : Array[String]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror SolverError {
   Invalid(String)
-} derive(Debug)
+}
 
 ///|
 pub extend Request with @json.FromJson::{from_json}

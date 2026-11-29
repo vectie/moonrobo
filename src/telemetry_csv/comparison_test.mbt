@@ -120,7 +120,7 @@ test "full precision origins and stable RMS for large finite deltas" {
   assert_eq(result.samples[1].candidate_left_timestamp_ms, 9007199254741000L)
   assert_eq(result.summaries[0].root_mean_square_delta, 1.0e200)
   assert_eq(result.summaries[0].mean_delta, 0.0)
-  assert_true(result.to_json().stringify().contains("\"9223372036854775807\""))
+  assert_true(Json(result).stringify().contains("\"9223372036854775807\""))
 }
 
 ///|

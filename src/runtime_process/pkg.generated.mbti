@@ -30,11 +30,12 @@ pub fn telemetry_probe_from_frame(@core.TelemetryFrame, path? : String) -> Runti
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeHealthSnapshot {
   active : Bool
   status : String
   running : Bool
-  pid : Int
+  pid : Int32
   launch_id : String
   runtime_id : String
   bridge_base_url : String
@@ -47,12 +48,13 @@ pub(all) struct RuntimeHealthSnapshot {
   robot_id : String
   bridge_id : String
   run : RuntimeSupervisorRun?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeSupervisorRun {
   launch_id : String
   runtime_id : String
-  pid : Int
+  pid : Int32
   running : Bool
   status : String
   script_path : String
@@ -61,18 +63,20 @@ pub(all) struct RuntimeSupervisorRun {
   bridge_base_url : String
   command : Array[String]
   plan : @supervisor.SupervisorPlan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeSupervisorStopResult {
   launch_id : String
-  pid : Int
+  pid : Int32
   stopped : Bool
   running : Bool
   status : String
   run_path : String
   log_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeTelemetryProbe {
   ok : Bool
   code : String
@@ -82,7 +86,7 @@ pub(all) struct RuntimeTelemetryProbe {
   captured_at_ms : Int64
   robot_id : String
   bridge_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

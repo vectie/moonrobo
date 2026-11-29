@@ -96,6 +96,7 @@ fn task_jacobians(
 }
 
 ///|
+#derive(Eq)
 pub(all) enum ArmOrientation {
   Original
   Shoulders
@@ -103,7 +104,7 @@ pub(all) enum ArmOrientation {
   ShouldersAndElbows
   ArmsOnly
   ArmsGuarded
-} derive(Eq)
+}
 
 ///|
 /// Match the pre-existing distal-arm residual scale. Both the IK step and its

@@ -172,7 +172,7 @@ test "merge protects full Int64 precision and both offset range limits" {
     9223372036854775806L,
   )
   assert_eq(shifted.matches[1].delta_ms, -1L)
-  assert_true(shifted.to_json().stringify().contains("\"9223372036854775807\""))
+  assert_true(Json(shifted).stringify().contains("\"9223372036854775807\""))
   assert_eq(
     @telemetry_csv.parse(shifted.to_csv().unwrap()).unwrap(),
     shifted.recording,

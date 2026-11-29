@@ -8,11 +8,12 @@ pub let xi_dim : Int32 = 33
 pub let control_dt : Double = 0.02
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ObservationMode {
   Paper
   Smc
   Observable
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ObservationMode::dim(self : ObservationMode) -> Int32 {
@@ -106,6 +107,7 @@ pub fn observation_scale(mode : ObservationMode) -> Array[Double] {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct RewardConfig {
   body_pos_std : Double
   body_ori_std : Double
@@ -118,7 +120,7 @@ pub(all) struct RewardConfig {
   soft_limit_factor : Double
   term_height : Double
   term_tilt : Double
-} derive(Debug)
+}
 
 ///|
 pub fn RewardConfig::default() -> RewardConfig {
@@ -143,6 +145,7 @@ fn square_norm(a : Array[Double]) -> Double {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct RewardTerms {
   reward : Double
   track : Double
@@ -154,7 +157,7 @@ pub(all) struct RewardTerms {
   root_ori : Double
   action_rate : Double
   joint_limit : Double
-} derive(Debug)
+}
 
 ///|
 pub fn reward(

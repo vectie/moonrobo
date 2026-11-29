@@ -1,12 +1,14 @@
 ///|
 /// Ordered scalar channels. Units and frame conventions are declarations;
 /// this reader does not convert units or retarget between robot bodies.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Axis {
   name : String
   unit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Transition {
   time_s : Double
   state : Array[Double]
@@ -17,18 +19,20 @@ pub(all) struct Transition {
   reward : Double
   terminated : Bool
   truncated : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Episode {
   id : String
   source_family : String
   split : String
   context : Array[Double]
   steps : Array[Transition]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MotionDataset {
   format : String
   dataset_id : String
@@ -42,7 +46,7 @@ pub(all) struct MotionDataset {
   goal_axes : Array[Axis]
   context_axes : Array[Axis]
   episodes : Array[Episode]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn finite(value : Double) -> Bool {
@@ -102,7 +106,7 @@ pub fn MotionDataset::validate(self : MotionDataset) -> Result[Unit, String] {
     }
   }
   let ids : Array[String] = []
-  let families : Map[String, String] = {}
+  let families : Map[String, String] = Map([])
   for episode in self.episodes {
     if episode.id.trim().is_empty() ||
       ids.contains(episode.id) ||

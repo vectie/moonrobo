@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboLiveExerciseResponse {
   exercise_id : String
   exercise_path : String
@@ -12,9 +13,10 @@ pub(all) struct MoonroboLiveExerciseResponse {
   memory : MoonBookMemoryResponse
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboLiveExerciseClosureSummary {
   closed : Bool
   status : String
@@ -29,15 +31,17 @@ pub(all) struct MoonroboLiveExerciseClosureSummary {
   missing : Array[String]
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboLiveExerciseListResponse {
   exercise_count : Int32
   exercises : Array[MoonroboLiveExerciseResponse]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboLiveExerciseClosureResponse {
   exercise_count : Int32
   has_exercise : Bool
@@ -46,7 +50,7 @@ pub(all) struct MoonroboLiveExerciseClosureResponse {
   closure : MoonroboLiveExerciseClosureSummary
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moonrobo_live_exercise_closure_path() -> String {
@@ -99,7 +103,7 @@ fn list_live_exercise_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         error_response(
@@ -361,10 +365,10 @@ pub fn moonrobo_live_exercises_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    MoonroboLiveExerciseListResponse::{
+    Json(MoonroboLiveExerciseListResponse::{
       exercise_count: exercises.length(),
       exercises,
-    }.to_json(),
+    }),
   )
 }
 
@@ -399,7 +403,7 @@ pub fn moonrobo_live_exercise_closure_response(
     let closure = missing_live_exercise_closure()
     return json_response(
       200,
-      MoonroboLiveExerciseClosureResponse::{
+      Json(MoonroboLiveExerciseClosureResponse::{
         exercise_count: 0,
         has_exercise: false,
         exercise_id: "",
@@ -407,7 +411,7 @@ pub fn moonrobo_live_exercise_closure_response(
         closure,
         next_route: closure.next_route,
         message: closure.message,
-      }.to_json(),
+      }),
     )
   }
   let exercise = match read_live_exercise_file(paths[paths.length() - 1]) {
@@ -416,7 +420,7 @@ pub fn moonrobo_live_exercise_closure_response(
   }
   json_response(
     200,
-    MoonroboLiveExerciseClosureResponse::{
+    Json(MoonroboLiveExerciseClosureResponse::{
       exercise_count: paths.length(),
       has_exercise: true,
       exercise_id: exercise.exercise_id,
@@ -424,7 +428,7 @@ pub fn moonrobo_live_exercise_closure_response(
       closure: exercise.closure,
       next_route: exercise.closure.next_route,
       message: exercise.closure.message,
-    }.to_json(),
+    }),
   )
 }
 
@@ -446,10 +450,7 @@ pub fn moonrobo_live_exercise_detail_response(
   )
   match read_live_exercise_file(file_path) {
     Ok(exercise) =>
-      json_response(
-        200,
-        refreshed_live_exercise_for_read(root, exercise).to_json(),
-      )
+      json_response(200, Json(refreshed_live_exercise_for_read(root, exercise)))
     Err(response) => response
   }
 }

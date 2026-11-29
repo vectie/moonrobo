@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataPayloadQuery {
   uri_contains : String
   payload_root : String
@@ -7,9 +8,10 @@ pub(all) struct MoonDataPayloadQuery {
   artifact_kind : String
   artifact_id : String
   metadata_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataPayloadOwner {
   artifact_kind : String
   artifact_id : String
@@ -18,9 +20,10 @@ pub(all) struct MoonDataPayloadOwner {
   data_kind : String
   byte_count : Int64
   checksum : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataPayloadView {
   uri : String
   relative_path : String
@@ -32,9 +35,10 @@ pub(all) struct MoonDataPayloadView {
   owner_count : Int32
   metadata_consistent : Bool
   owners : Array[MoonDataPayloadOwner]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataPayloadList {
   root : String
   query : MoonDataPayloadQuery
@@ -51,7 +55,7 @@ pub(all) struct MoonDataPayloadList {
   payloads : Array[MoonDataPayloadView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn payload_query(

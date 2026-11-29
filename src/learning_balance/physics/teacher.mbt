@@ -39,7 +39,7 @@ pub fn NativeBalanceTeacher::measurements(
 ) -> (Array[Double], Array[Array[Double]], Array[Double]) raise {
   let root = self.runtime.root_body()
   let rotation = @balance.quaternion_matrix(self.runtime.body_world_quat(root))
-  let feet = self.foot_sites.map(fn(site) { self.runtime.site_world_pos(site) })
+  let feet = self.foot_sites.map(site => self.runtime.site_world_pos(site))
   (rotation, feet, self.runtime.subtree_com(root))
 }
 
@@ -78,14 +78,14 @@ pub fn NativeBalanceTeacher::predict(
       (feet[0][0] + feet[1][0]) / 2.0 - 0.04,
       (feet[0][0] + feet[1][0]) / 2.0 + 0.04,
     )
-    let jacobian = Array::makei(2, fn(i) {
+    let jacobian = Array::makei(2, i => {
       let point = feet[i].copy()
       point[0] = cop
       runtime.point_jacobian(point, runtime.site_body(self.foot_sites[i]))[2]
     })
     // The vertical support weight equals the subtree mass times world gravity magnitude.
     let mut mass = 0.0
-    let selected : Map[Int32, Bool] = {}
+    let selected : Map[Int32, Bool] = Map([])
     selected[runtime.root_body()] = true
     for body in runtime.root_body()..<runtime.body_count() {
       if body == runtime.root_body() ||

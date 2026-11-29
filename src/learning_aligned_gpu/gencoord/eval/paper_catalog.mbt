@@ -1,4 +1,5 @@
 ///|
+#derive(@json.FromJson)
 priv struct CatalogJob {
   paper_catalog : Bool
   plugin : String
@@ -10,7 +11,7 @@ priv struct CatalogJob {
   checkpoint : String
   physical_steps : Int32
   output : String
-} derive(@json.FromJson)
+}
 
 ///|
 async fn score_catalog(path : String) -> Unit {
@@ -72,7 +73,7 @@ async fn score_catalog(path : String) -> Unit {
     if t % 64 == 0 {
       let scored = sim.exchange(22).values()
       if t % 512 == 0 {
-        println("vector step \{t}, scored \{scored}")
+        println("vector step \{t}, scored \{Repr(scored)}")
       }
       if scored[0] == scored[1] {
         break

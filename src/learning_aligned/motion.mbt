@@ -1,12 +1,14 @@
 ///|
+#derive(Debug)
 pub(all) struct MotionClip {
   name : String
   sha256 : String
   // Source CSV columns: xyz, quaternion xyzw, 29 joints.
   rows : Array[Array[Double]]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct MotionLibrary {
   orthonormal_heading : Bool
   names : Array[String]
@@ -19,7 +21,7 @@ pub(all) struct MotionLibrary {
   clip_id : FrameStore[Int32]
   bins : Array[ResetBin]
   frame_bin : FrameStore[Int32]
-} derive(Debug)
+}
 
 ///|
 pub fn MotionLibrary::new(

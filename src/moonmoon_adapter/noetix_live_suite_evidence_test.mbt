@@ -1,6 +1,6 @@
 ///|
 test "Noetix MoonMoon live suite evidence regenerates from typed adapter" {
-  let evidence = noetix_e1_moonmoon_live_suite_evidence()
+  let evidence = @moonmoon_adapter.noetix_e1_moonmoon_live_suite_evidence()
   assert_true(evidence.ready)
   assert_eq(evidence.status, "moonmoon-noetix-live-suite-evidence-ready")
   assert_eq(evidence.regeneration_mode, "live-moonrobo-typed-adapter")

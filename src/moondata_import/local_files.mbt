@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalFileImportRequest {
   root : String
   input_dir : String
@@ -8,17 +9,19 @@ pub(all) struct LocalFileImportRequest {
   session_id : String
   imported_at_ms : Int64
   source_label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ImportedPayload {
   source_path : String
   stored_path : String
   frame_id : @moondata_core.FrameId
   data_ref : @moondata_core.DataRef
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalFileImportResult {
   root : String
   input_dir : String
@@ -34,7 +37,7 @@ pub(all) struct LocalFileImportResult {
   signals : Array[@moondata_core.SignalSeries]
   dataset : @moondata_core.DatasetManifest
   episode : @moondata_core.EpisodeManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn local_file_import_request(
@@ -197,7 +200,7 @@ fn read_input_names(
       ),
     )
   }
-  let names = @fsx.read_dir(input_dir).to_array() catch {
+  let names = @fsx.read_dir(input_dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-input-dir", input_dir, "failed to read input directory"),

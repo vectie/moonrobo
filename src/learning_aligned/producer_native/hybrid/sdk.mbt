@@ -1,5 +1,6 @@
 ///|
 /// Inputs for explicitly requested offline authoring, never for deployed replay.
+#derive(FromJson, ToJson)
 pub(all) struct ExportConfig {
   adapter : String
   warp_adapter : String
@@ -18,10 +19,12 @@ pub(all) struct ExportConfig {
   num_envs : Int32
   device_id : Int32
   self_collisions : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
-struct Scene {
+// Retain sim as the owning Python reference for manager/scene lifetimes.
+#warnings("-unused_field")
+priv struct Scene {
   py : Interpreter
   wp : PyValue
   launcher : PyValue
@@ -41,11 +44,6 @@ struct Scene {
 
 ///|
 fn integer(value : Json) -> Int32 raise {
-  @json.from_json(value)
-}
-
-///|
-fn floats(value : Json) -> Array[Double] raise {
   @json.from_json(value)
 }
 
@@ -74,7 +72,9 @@ fn Interpreter::tuple(
   self : Interpreter,
   items : Array[PyValue],
 ) -> PyValue raise {
-  self.call(self.module("builtins").attr("tuple"), args=[self.sequence(items)])
+  self.call(self.source_module("builtins").attr("tuple"), args=[
+    self.sequence(items),
+  ])
 }
 
 ///|
@@ -92,7 +92,7 @@ fn Interpreter::slice(
   value : PyValue,
   indices : Array[Int32?],
 ) -> PyValue raise {
-  let all = self.call(self.module("builtins").attr("slice"), args=[
+  let all = self.call(self.source_module("builtins").attr("slice"), args=[
     self.literal(Json::null()),
   ])
   value.item(
@@ -110,11 +110,11 @@ fn Interpreter::slice(
 ///|
 fn Interpreter::construct(
   self : Interpreter,
-  module : String,
+  source_module : String,
   name : String,
   kw : Array[(String, PyValue)],
 ) -> PyValue raise {
-  self.call(self.module(module).attr(name), kw~)
+  self.call(self.source_module(source_module).attr(name), kw~)
 }
 
 ///|
@@ -141,11 +141,11 @@ fn open_scene(
     config.device_id >= 0 else {
     fail("invalid fixed CUDA batch configuration")
   }
-  let wp = py.module("warp")
+  let wp = py.source_module("warp")
   guard wp.attr("__version__").text() == "1.17.0" else {
     fail("offline capture requires Warp 1.17.0")
   }
-  let metadata = py.module("importlib.metadata")
+  let metadata = py.source_module("importlib.metadata")
   guard py
     .call(metadata.attr("version"), args=[py.literal("mujoco-warp")])
     .text() ==
@@ -185,16 +185,19 @@ fn open_scene(
     ("device", device),
     ("physics", physics),
   ])
-  let launcher = py.call(py.module("isaaclab.app").attr("launch_simulation"), args=[
-    sim_cfg,
-    py.literal({
-      "device": Json("cuda:" + config.device_id.to_string()),
-      "visualizer": [],
-      "headless": true,
-    }),
-  ])
-  ignore(py.method(launcher, "__enter__"))
-  let robot_cls = py.module("isaaclab.assets").attr("ArticulationCfg")
+  let launcher = py.call(
+    py.source_module("isaaclab.app").attr("launch_simulation"),
+    args=[
+      sim_cfg,
+      py.literal({
+        "device": Json("cuda:" + config.device_id.to_string()),
+        "visualizer": [],
+        "headless": true,
+      }),
+    ],
+  )
+  ignore(py.method_name(launcher, "__enter__"))
+  let robot_cls = py.source_module("isaaclab.assets").attr("ArticulationCfg")
   let actuators = []
   let defaults = []
   let velocities = []
@@ -205,7 +208,7 @@ fn open_scene(
     let motor = recipe_entry(recipe, "motors", i, name)
     let initial = recipe_entry(recipe, "root_joint_defaults", i, name)
     defaults.push(
-      (name, py.literal(entry_field(initial, "position", q[i].to_json()))),
+      (name, py.literal(entry_field(initial, "position", Json(q[i])))),
     )
     velocities.push((name, py.literal(entry_field(initial, "velocity", 0.0))))
     actuators.push(
@@ -214,30 +217,30 @@ fn open_scene(
           entry_field(
             motor,
             "actuator_name",
-            name.replace(old="_joint", new="").to_json(),
+            Json(name.replace(old="_joint", new="")),
           ),
         ),
         py.construct("isaaclab.actuators", "ImplicitActuatorCfg", [
           ("joint_names_expr", py.literal(Json([Json(name)]))),
           (
             "effort_limit_sim",
-            py.literal(entry_field(motor, "effort", m.effort.to_json())),
+            py.literal(entry_field(motor, "effort", Json(m.effort))),
           ),
           (
             "velocity_limit_sim",
-            py.literal(entry_field(motor, "velocity", m.velocity.to_json())),
+            py.literal(entry_field(motor, "velocity", Json(m.velocity))),
           ),
           (
             "stiffness",
-            py.literal(entry_field(motor, "stiffness", m.stiffness().to_json())),
+            py.literal(entry_field(motor, "stiffness", Json(m.stiffness()))),
           ),
           (
             "damping",
-            py.literal(entry_field(motor, "damping", m.damping().to_json())),
+            py.literal(entry_field(motor, "damping", Json(m.damping()))),
           ),
           (
             "armature",
-            py.literal(entry_field(motor, "armature", m.armature.to_json())),
+            py.literal(entry_field(motor, "armature", Json(m.armature))),
           ),
         ]),
       ),
@@ -279,7 +282,7 @@ fn open_scene(
               recipe,
               "robot",
               "self_collisions",
-              config.self_collisions.to_json(),
+              Json(config.self_collisions),
             ),
           ),
         ),
@@ -337,8 +340,8 @@ fn open_scene(
   ])
   // `type` builds a class object directly. The upstream configclass decorator
   // supplies its real dataclass machinery; it does not parse a source string.
-  let base = py.module("isaaclab.scene").attr("InteractiveSceneCfg")
-  let klass = py.call(py.module("builtins").attr("type"), args=[
+  let base = py.source_module("isaaclab.scene").attr("InteractiveSceneCfg")
+  let klass = py.call(py.source_module("builtins").attr("type"), args=[
     py.literal("MoonBitAPICSceneCfg"),
     py.tuple([base]),
     py.dictionary([
@@ -347,14 +350,14 @@ fn open_scene(
       ("robot", robot_cfg),
     ]),
   ])
-  let klass = py.call(py.module("isaaclab.utils").attr("configclass"), args=[
+  let klass = py.call(py.source_module("isaaclab.utils").attr("configclass"), args=[
     klass,
   ])
   let scene_cfg = py.call(klass, kw=[
     (
       "num_envs",
       py.literal(
-        recipe_field(recipe, "scene", "num_envs", config.num_envs.to_json()),
+        recipe_field(recipe, "scene", "num_envs", Json(config.num_envs)),
       ),
     ),
     (
@@ -366,26 +369,27 @@ fn open_scene(
       py.literal(recipe_field(recipe, "scene", "replicate_physics", true)),
     ),
   ])
-  let sim = py.call(py.module("isaaclab.sim").attr("SimulationContext"), args=[
-    sim_cfg,
-  ])
-  let scene = py.call(py.module("isaaclab.utils").attr("instantiate"), args=[
+  let sim = py.call(
+    py.source_module("isaaclab.sim").attr("SimulationContext"),
+    args=[sim_cfg],
+  )
+  let scene = py.call(py.source_module("isaaclab.utils").attr("instantiate"), args=[
     scene_cfg,
   ])
-  ignore(py.method(sim, "reset"))
+  ignore(py.method_name(sim, "reset"))
   let robot = scene.item(py.literal("robot"))
-  guard robot.attr("joint_names").json() == names.to_json() else {
+  guard robot.attr("joint_names").json() == Json(names) else {
     fail("USD joint order differs from canonical SDK order")
   }
   let manager = sim.attr("backend_manager")
-  let model = py.method(manager, "get_model")
+  let model = py.method_name(manager, "get_model")
   let solver = manager.attr("_solver")
   guard manager.attr("_use_single_state").bool() &&
     manager.attr("_num_substeps").int() == 4 &&
     manager.attr("_decimation").int() == 1 &&
     solver.attr("update_data_interval").int() == 1 &&
     !solver.attr("use_mujoco_cpu").bool() &&
-    py.method(manager, "_is_all_graphable").bool() else {
+    py.method_name(manager, "_is_all_graphable").bool() else {
     fail(
       "SDK manager does not have the required fixed-step CUDA actuator/solver configuration",
     )
@@ -422,8 +426,8 @@ fn open_scene(
     result.inputs[name] = result.array(dtype, width)
   }
   let all_worlds = result.array("bool", 1)
-  ignore(py.method(all_worlds, "fill_", args=[py.literal(true)]))
-  let flag_type = py.module("newton").attr("ModelFlags")
+  ignore(py.method_name(all_worlds, "fill_", args=[py.literal(true)]))
+  let flag_type = py.source_module("newton").attr("ModelFlags")
   let flags = flag_type.attr("SHAPE_PROPERTIES").int() |
     flag_type.attr("BODY_INERTIAL_PROPERTIES").int()
   { ..result, targets: result.inputs["targets"], all_worlds, flags, }
@@ -431,9 +435,11 @@ fn open_scene(
 
 ///|
 fn Scene::force_queries(self : Scene, dt~ : Double = 0.0) -> Unit raise {
-  ignore(self.py.method(self.scene, "update", args=[self.py.literal(Json(dt))]))
+  ignore(
+    self.py.method_name(self.scene, "update", args=[self.py.literal(Json(dt))]),
+  )
   let data = self.robot.attr("data")
-  ignore(self.py.method(data, "_refresh_user_order_state"))
+  ignore(self.py.method_name(data, "_refresh_user_order_state"))
   for name in ["root_link_pose_w", "root_com_vel_w", "joint_pos", "joint_vel"] {
     ignore(data.attr(name).attr("warp"))
   }
@@ -445,13 +451,13 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
   match role {
     "step" => {
       ignore(
-        py.method(self.robot, "set_joint_position_target_mask", kw=[
+        py.method_name(self.robot, "set_joint_position_target_mask", kw=[
           ("target", self.targets),
           ("env_mask", self.all_worlds),
         ]),
       )
-      ignore(py.method(self.scene, "write_data_to_sim"))
-      ignore(py.method(self.manager, "_simulate_full"))
+      ignore(py.method_name(self.scene, "write_data_to_sim"))
+      ignore(py.method_name(self.manager, "_simulate_full"))
     }
     "reset" => {
       let mask = self.inputs["reset_mask"]
@@ -469,14 +475,14 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
           ),
         ] {
         ignore(
-          py.method(self.robot, name, kw=[
+          py.method_name(self.robot, name, kw=[
             (keyword, self.inputs[input]),
             ("env_mask", mask),
           ]),
         )
       }
       ignore(
-        py.method(self.robot, "set_joint_position_target_mask", kw=[
+        py.method_name(self.robot, "set_joint_position_target_mask", kw=[
           ("target", self.inputs["reset_joint_position"]),
           ("env_mask", mask),
         ]),
@@ -485,27 +491,27 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
       // flags=0 preserves the authored joint state while clearing exactly the
       // selected worlds' qacc_warmstart/qfrc_applied/xfrc_applied/ctrl/act.
       ignore(
-        py.method(
+        py.method_name(
           self.solver,
           "reset",
-          args=[py.method(self.manager, "get_state_0")],
+          args=[py.method_name(self.manager, "get_state_0")],
           kw=[
             ("world_mask", self.manager.attr("_world_reset_mask")),
             ("flags", py.literal(0)),
           ],
         ),
       )
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
     }
     "context" => {
       ignore(
-        py.method(self.solver, "notify_model_changed", args=[
+        py.method_name(self.solver, "notify_model_changed", args=[
           py.literal(Json(self.flags)),
         ]),
       )
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
     }
-    "refresh" => ignore(py.method(self.manager, "forward"))
+    "refresh" => ignore(py.method_name(self.manager, "forward"))
     _ => fail("unknown APIC graph role")
   }
   self.force_queries(dt=if role == "step" { 0.02 } else { 0.0 })
@@ -519,22 +525,18 @@ fn Scene::capture(self : Scene, role : String) -> PyValue raise {
       ("apic", self.py.literal(true)),
     ]),
   )
-  let result = try {
+  let result = {
+    errdefer (ignore(
+      self.py.call(self.wp.attr("capture_end"), kw=[("device", self.device)]),
+    ) catch {
+      _ => ()
+    })
     if self.scheduled is Some(_) {
       self.operation_scheduled(role)
     } else {
       self.operation(role)
     }
     self.py.call(self.wp.attr("capture_end"), kw=[("device", self.device)])
-  } catch {
-    error => {
-      ignore(
-        self.py.call(self.wp.attr("capture_end"), kw=[("device", self.device)]),
-      ) catch {
-        _ => ()
-      }
-      raise error
-    }
   }
   guard result.attr("_apic_capture").attr("operation_count").int() > 0 else {
     fail("captured graph contains no APIC operations")

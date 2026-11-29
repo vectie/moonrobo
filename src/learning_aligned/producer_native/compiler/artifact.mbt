@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct HeaderFile {
   include_name : String
   path : String
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// All paths are explicit. options are passed verbatim to NVRTC without a shell.
 /// kind is exactly "ptx" or "cubin"; no architecture is silently substituted.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ArtifactRequest {
   nvrtc_library : String
   source_path : String
@@ -15,7 +17,7 @@ pub(all) struct ArtifactRequest {
   options : Array[String]
   kind : String
   output : String
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Compiles a source-only module into a fresh artifact folder. This is not a
@@ -47,10 +49,10 @@ pub async fn compile_artifact(request : ArtifactRequest) -> Json {
     })
     header_bytes.push(bytes)
     header_inventory.push({
-      "include_name": header.include_name.to_json(),
-      "source_path": path.to_json(),
-      "stored_path": "header-\{index}.h".to_json(),
-      "sha256": @artifacts.sha256(bytes).to_json(),
+      "include_name": Json(header.include_name),
+      "source_path": Json(path),
+      "stored_path": Json("header-\{index}.h"),
+      "sha256": Json(@artifacts.sha256(bytes)),
     })
   }
   let compiler = Compiler::open(compiler_path)
@@ -71,28 +73,28 @@ pub async fn compile_artifact(request : ArtifactRequest) -> Json {
     "apic_capture_complete": false,
     "kernel_metadata_generated": false,
     "source": {
-      "source_path": source_path.to_json(),
-      "program_name": request.program_name.to_json(),
+      "source_path": Json(source_path),
+      "program_name": Json(request.program_name),
       "stored_path": "source.cu",
-      "sha256": @artifacts.sha256(source).to_json(),
+      "sha256": Json(@artifacts.sha256(source)),
     },
-    "headers": header_inventory.to_json(),
+    "headers": Json(header_inventory),
     "compiler": {
-      "library_path": compiler_path.to_json(),
-      "library_sha256": compiler_sha.to_json(),
-      "version": result.version.to_json(),
-      "options": request.options.to_json(),
+      "library_path": Json(compiler_path),
+      "library_sha256": Json(compiler_sha),
+      "version": Json(result.version),
+      "options": Json(request.options),
       "transitive_dependency_hashes_recorded": false,
       "external_include_bytes_recorded": false,
     },
     "image": {
-      "kind": request.kind.to_json(),
-      "stored_path": image_path.to_json(),
-      "sha256": @artifacts.sha256(result.image).to_json(),
-      "byte_length": result.image.length().to_json(),
+      "kind": Json(request.kind),
+      "stored_path": Json(image_path),
+      "sha256": Json(@artifacts.sha256(result.image)),
+      "byte_length": Json(result.image.length()),
     },
     "log_path": "compile.log",
-    "log_sha256": @artifacts.sha256(@utf8.encode(result.log)).to_json(),
+    "log_sha256": Json(@artifacts.sha256(@utf8.encode(result.log))),
   }
   // Create only after successful compilation. CreateNew prevents overwriting
   // concurrently created files. A failed write deliberately leaves partial

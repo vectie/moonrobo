@@ -14,10 +14,10 @@ test "R20 native library comparison sources fork save build preserves originals"
   guard design(revision="r2", max=0.2) is Object(fields) else {
     fail("fixture")
   }
-  fields["task_loop"] = [
+  fields["task_loop"] = Json([
     "Dig a shallow scoop", "Load the payload bed", "Haul to the delivery area", "Dump and return to safe hold",
     "Inspect the scoop",
-  ].to_json()
+  ])
   fields["mechanisms"] = [
     { "id": "excavator", "kind": "shallow-scoop" },
     { "id": "payload-bed", "kind": "tipping-bed" },

@@ -1,10 +1,10 @@
 ///|
 /// Build-time-only CPython owner. Never imported by the deployed APIC adapter.
 #external
-type Interpreter
+priv type Interpreter
 
 ///|
-type PyValue
+priv type PyValue
 
 ///|
 fn c_string(value : String) -> Bytes raise {
@@ -118,7 +118,10 @@ fn PyValue::checked(self : PyValue) -> PyValue raise {
 }
 
 ///|
-fn Interpreter::module(self : Interpreter, name : String) -> PyValue raise {
+fn Interpreter::source_module(
+  self : Interpreter,
+  name : String,
+) -> PyValue raise {
   import_py(self, c_string(name)).checked()
 }
 
@@ -227,7 +230,7 @@ fn Interpreter::call(
 }
 
 ///|
-fn Interpreter::method(
+fn Interpreter::method_name(
   self : Interpreter,
   object : PyValue,
   name : String,
@@ -244,7 +247,7 @@ fn Interpreter::sequence(
 ) -> PyValue raise {
   let result = self.literal([])
   for item in items {
-    ignore(self.method(result, "append", args=[item]))
+    ignore(self.method_name(result, "append", args=[item]))
   }
   result
 }

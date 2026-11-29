@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EngineeringImportIssue {
   code : String
   message : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EngineeringSpatialInput {
   artifact_id : String
   artifact_digest : String
@@ -20,7 +22,7 @@ pub(all) struct EngineeringSpatialInput {
   unresolved_gaps : Array[String]
   authority_envelope_id : String
   qualification_claimed : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn issue(

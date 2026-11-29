@@ -1,18 +1,20 @@
 ///|
 /// Actual teacher targets for cloning and dataset aggregation, independent of applied student actions.
+#derive(Debug)
 pub(all) struct TeacherPoint {
   observation : Array[Double]
   goal : Array[Double]
   target : Array[Double]
   time_s : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PhysicsSummary {
   falls : Int32
   survival_s : Double
   joint_rmse_rad : Double
-} derive(Debug)
+}
 
 ///|
 /// Lexicographic validation-physics ranking from policy.ranking.
@@ -68,28 +70,31 @@ pub fn Actor::clone_update(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct CloningConfig {
   updates : Int32
   batch_size : Int32
   evaluation_updates : Array[Int32]
   learning_rate : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct CloningRow {
   update : Int32
   action_loss : Double?
   validation : PhysicsSummary
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct CloningResult {
   selected_update : Int32
   best_parameters : Array[Double]
   latest_parameters : Array[Double]
   history : Array[CloningRow]
   action_rmse_rad : Double
-} derive(Debug)
+}
 
 ///|
 /// Caller supplies actual validation physics; callback is also invoked at update zero.
@@ -167,22 +172,24 @@ pub fn restore_parameters(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct AggregationConfig {
   rounds : Int32
   updates_per_round : Int32
   batch_size : Int32
   recent_points : Int32
   learning_rate : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct AggregationResult {
   selected_round : Int32
   best_parameters : Array[Double]
   latest_parameters : Array[Double]
   history : Array[CloningRow]
   collected_points : Int32
-} derive(Debug)
+}
 
 ///|
 /// Physics collector returns teacher labels for states visited by the student.

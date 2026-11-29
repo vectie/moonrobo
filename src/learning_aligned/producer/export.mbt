@@ -1,5 +1,5 @@
 ///|
-struct Region {
+priv struct Region {
   name : String
   base : PyValue
   ptr : Int64
@@ -21,17 +21,18 @@ fn region_within_consumer_member_bound(
 }
 
 ///|
+#derive(ToJson)
 struct View {
   binding : String
   offset_elements : Int32
   row_stride_elements : Int32
   component_stride_elements : Int32
   width : Int32
-} derive(ToJson)
+}
 
 ///|
 fn PyValue::list(self : PyValue, py : Interpreter) -> Array[PyValue] raise {
-  let value = py.call(py.module("builtins").attr("list"), args=[self])
+  let value = py.call(py.source_module("builtins").attr("list"), args=[self])
   Array::makei(value.length(), i => py.index(value, i))
 }
 
@@ -39,16 +40,16 @@ fn PyValue::list(self : PyValue, py : Interpreter) -> Array[PyValue] raise {
 fn Scene::host(self : Scene, value : PyValue) -> Json raise {
   let value = if value.has_attr("warp") { value.attr("warp") } else { value }
   let value = if value.is_instance(self.wp.attr("array")) {
-    self.py.method(value, "numpy")
+    self.py.method_name(value, "numpy")
   } else {
     // scene.env_origins is a Torch tensor in the pinned scene, outside capture.
-    self.py.method(self.py.method(value, "detach"), "cpu")
+    self.py.method_name(self.py.method_name(value, "detach"), "cpu")
   }
-  self.py.method(value, "tolist").json()
+  self.py.method_name(value, "tolist").json()
 }
 
 ///|
-fn Scene::base(self : Scene, value : PyValue) -> PyValue raise {
+fn Scene::base(_self : Scene, value : PyValue) -> PyValue raise {
   let mut base = value
   let seen = []
   while base.has_attr("_ref") {
@@ -71,7 +72,7 @@ fn Scene::base(self : Scene, value : PyValue) -> PyValue raise {
 ///|
 fn Scene::classify(self : Scene, dtype : PyValue) -> (String, Int32) raise {
   let scalar = self.py.call(
-    self.py.module("warp._src.types").attr("type_scalar_type"),
+    self.py.source_module("warp._src.types").attr("type_scalar_type"),
     args=[dtype],
   )
   for
@@ -174,7 +175,7 @@ fn Scene::view(
   self.add_region(value, regions)
   let base = self.base(value)
   let ptr = base.attr("ptr").int64()
-  guard regions.find_index(r => r.ptr == ptr) is Some(index) else {
+  guard regions.search_by(r => r.ptr == ptr) is Some(index) else {
     fail("component base absent from persistent numeric union")
   }
   let region = regions[index]
@@ -191,7 +192,7 @@ fn Scene::view(
     fail("invalid component dimensions/byte strides")
   }
   let element_bytes = self.py
-    .call(self.py.module("warp._src.types").attr("type_size_in_bytes"), args=[
+    .call(self.py.source_module("warp._src.types").attr("type_size_in_bytes"), args=[
       value.attr("dtype"),
     ])
     .int()
@@ -263,10 +264,10 @@ fn Scene::bindings(
   )
   guard body_names.length() > 0 &&
     body_names[0] == "pelvis" &&
-    body_names.find_index(name => name == "torso_link") is Some(torso) else {
+    body_names.search_by(name => name == "torso_link") is Some(torso) else {
     fail("USD body order lacks the original pelvis/torso articulation")
   }
-  let com = py.method(root_view, "get_attribute", args=[
+  let com = py.method_name(root_view, "get_attribute", args=[
     py.literal("body_com"),
     self.model,
   ])
@@ -277,7 +278,7 @@ fn Scene::bindings(
     )
   }
   values["root_com_local"] = py.slice(com, [None, Some(0), Some(0)])
-  let views : Map[String, View] = {}
+  let views : Map[String, View] = Map([])
   for
     (name, width) in [
       ("root_pose", 7),
@@ -304,7 +305,7 @@ fn Scene::bindings(
     self.host(py.slice(com, [None, Some(0), Some(torso)])),
   )
   let mu = py.slice(
-    py.method(root_view, "get_attribute", args=[
+    py.method_name(root_view, "get_attribute", args=[
       py.literal("shape_material_mu"),
       self.model,
     ]),
@@ -373,12 +374,12 @@ fn Scene::collect_regions(
   regions : Array[Region],
   readonly_mesh_ptr : Int64,
 ) -> Unit raise {
-  let transient : Map[Int64, Bool] = {}
-  let persistent : Map[Int64, Bool] = {}
+  let transient : Map[Int64, Bool] = Map([])
+  let persistent : Map[Int64, Bool] = Map([])
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
     let entries = self.py
-      .method(capture.attr("_regions"), "values")
+      .method_name(capture.attr("_regions"), "values")
       .list(self.py)
     let transient_ids = capture.attr("_transient_regions")
     for entry in entries {
@@ -387,7 +388,7 @@ fn Scene::collect_regions(
       if ptr == readonly_mesh_ptr {
         continue
       }
-      if self.py.method(transient_ids, "__contains__", args=[id]).bool() {
+      if self.py.method_name(transient_ids, "__contains__", args=[id]).bool() {
         transient[ptr] = true
       } else {
         persistent[ptr] = true
@@ -438,7 +439,7 @@ fn Scene::readonly_meshes(
   }
   // Outside capture: inspect each exact integer without JSON floating conversion.
   let host = self.py
-    .method(self.py.method(array, "numpy"), "tolist")
+    .method_name(self.py.method_name(array, "numpy"), "tolist")
     .list(self.py)
   guard array.attr("capacity").int64() == host.length().to_int64() * 8L else {
     fail("mesh handle allocation contains unclassified trailing bytes")
@@ -464,10 +465,13 @@ fn Scene::register_readonly_meshes(
   if mesh_base.text() == "None" {
     return
   }
-  let core = self.py.module("warp._src.context").attr("runtime").attr("core")
+  let core = self.py
+    .source_module("warp._src.context")
+    .attr("runtime")
+    .attr("core")
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
-    let result = self.py.method(capture, "track_array", args=[mesh_base])
+    let result = self.py.method_name(capture, "track_array", args=[mesh_base])
     let region_id = self.py.index(result, 0)
     ignore(
       self.py.call(core.attr("wp_apic_register_ptr_location"), args=[
@@ -479,7 +483,7 @@ fn Scene::register_readonly_meshes(
     )
     for id in ids {
       ignore(
-        self.py.method(capture.attr("collected_mesh_ids"), "add", args=[id]),
+        self.py.method_name(capture.attr("collected_mesh_ids"), "add", args=[id]),
       )
     }
   }
@@ -504,7 +508,7 @@ async fn git_revision(root : String) -> String {
       error.text(),
     )
   }
-  out.text().trim().to_string()
+  out.text().trim().to_owned()
 }
 
 ///|
@@ -588,26 +592,30 @@ pub async fn export_bundle(config : ExportConfig) -> Json {
   // The upstream USD spawner warns and continues for a missing variant set.
   // Validate requested selections before launch so artifact identity cannot
   // silently bind a different physics variant. Native-converted USD uses {}.
-  let stage = py.method(py.module("pxr.Usd").attr("Stage"), "Open", args=[
-    py.literal(Json(config.usd)),
-  ])
+  let stage = py.method_name(
+    py.source_module("pxr.Usd").attr("Stage"),
+    "Open",
+    args=[py.literal(Json(config.usd))],
+  )
   // UsdPrim/variant handles do not own their UsdStage. MoonBit can release a
   // value immediately after its last use, earlier than a Python local scope.
   defer ignore(stage.identity())
-  let prim = py.method(stage, "GetDefaultPrim")
-  guard py.method(prim, "IsValid").bool() else {
+  let prim = py.method_name(stage, "GetDefaultPrim")
+  guard py.method_name(prim, "IsValid").bool() else {
     fail("USD asset must have a valid default prim")
   }
-  let sets = py.method(prim, "GetVariantSets")
+  let sets = py.method_name(prim, "GetVariantSets")
   for name, selection in config.usd_variants {
-    guard py.method(sets, "HasVariantSet", args=[py.literal(Json(name))]).bool() else {
+    guard py
+      .method_name(sets, "HasVariantSet", args=[py.literal(Json(name))])
+      .bool() else {
       fail("USD requested variant set is absent: " + name)
     }
-    let variants = py.method(sets, "GetVariantSet", args=[
+    let variants = py.method_name(sets, "GetVariantSet", args=[
       py.literal(Json(name)),
     ])
     let available : Array[String] = @json.from_json(
-      py.method(variants, "GetVariantNames").json(),
+      py.method_name(variants, "GetVariantNames").json(),
     )
     guard available.contains(selection) else {
       fail(
@@ -623,14 +631,14 @@ pub async fn export_bundle(config : ExportConfig) -> Json {
       ("isaaclab_newton", config.isaaclab_root),
       ("newton", config.newton_root),
     ] {
-    let actual = @fs.realpath(py.module(name).attr("__file__").text())
+    let actual = @fs.realpath(py.source_module(name).attr("__file__").text())
     guard actual.has_prefix(@fs.realpath(root) + "/") else {
       fail("imported SDK is outside the verified checkout: " + name)
     }
   }
   let scene = open_scene(py, config)
   defer (ignore(
-    py.method(scene.launcher, "__exit__", args=[
+    py.method_name(scene.launcher, "__exit__", args=[
       py.literal(Json::null()),
       py.literal(Json::null()),
       py.literal(Json::null()),
@@ -666,7 +674,7 @@ pub async fn export_bundle(config : ExportConfig) -> Json {
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
     for region in regions {
-      ignore(py.method(capture, "track_array", args=[region.base]))
+      ignore(py.method_name(capture, "track_array", args=[region.base]))
     }
   }
   // Re-audit after registering unused named bases. No graph is saved until all

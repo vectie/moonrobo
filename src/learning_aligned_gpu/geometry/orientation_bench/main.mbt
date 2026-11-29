@@ -2,7 +2,7 @@
 extern "C" fn diagnostic_exit(code : Int32) -> Unit = "exit"
 
 ///|
-let diagnostic_phase : Ref[String] = Ref::new("arguments")
+let diagnostic_phase : Ref[String] = Ref("arguments")
 
 ///|
 // Independent diagnostic only: this package never changes production geometry.
@@ -206,9 +206,9 @@ fn numerical_differences(
 fn validate_profile(report : Json, device : Int32) -> Unit raise {
   guard report
     is {
-      "recorded_spans": Number(60),
-      "dropped_spans": Number(0),
-      "open_spans": Number(0),
+      "recorded_spans": Number(60, ..),
+      "dropped_spans": Number(0, ..),
+      "open_spans": Number(0, ..),
       "spans": Array(spans),
       ..
     } else {
@@ -219,7 +219,7 @@ fn validate_profile(report : Json, device : Int32) -> Unit raise {
       guard span
         is {
           "gpu_status": String("complete"),
-          "gpu_elapsed_ms": Number(ms),
+          "gpu_elapsed_ms": Number(ms, ..),
           ..
         } &&
         ms >= 0.0 &&

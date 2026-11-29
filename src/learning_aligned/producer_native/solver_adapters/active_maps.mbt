@@ -2,6 +2,7 @@
 /// Actual pinned island.py tree-order active packing, computed on the host.
 /// The resulting bytes are immutable imported inputs for one native program;
 /// this is not a dynamic GPU sleep/compaction producer inside graph replay.
+#derive(FromJson, ToJson)
 pub(all) struct ActiveMapRequest {
   nworld : Int32
   nv : Int32
@@ -11,7 +12,7 @@ pub(all) struct ActiveMapRequest {
   tree_dofnum : Array[Int32]
   tree_awake : Array[Array[Int32]]
   overflow : Array[Int32]
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn packed_ints(values : Array[Int32]) -> Bytes {
@@ -38,7 +39,7 @@ pub fn build_active_maps(r : ActiveMapRequest) -> Array[Workspace] raise {
     (r.nvmax_pad == 0 || r.nworld <= 2147483647 / 4 / r.nvmax_pad) else {
     fail("invalid active map input shape")
   }
-  let seen : Map[Int32, Unit] = {}
+  let seen : Map[Int32, Unit] = Map([])
   for t in 0..<r.tree_dofadr.length() {
     let adr = r.tree_dofadr[t]
     let num = r.tree_dofnum[t]

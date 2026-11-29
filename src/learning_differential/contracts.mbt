@@ -1,9 +1,10 @@
 ///|
+#derive(ToJson, Debug)
 pub(all) struct CaseContract {
   id : String
   original_method : String
   required : Array[String]
-} derive(ToJson, Debug)
+}
 
 ///|
 pub fn contracts() -> Array[CaseContract] {
@@ -477,7 +478,7 @@ fn validate_case_inputs(
         } else {
           0.05
         }
-        guard x.to_float() == wanted.to_float() else {
+        guard Float::from_double(x) == Float::from_double(wanted) else {
           fail("original world-model error-floor profile differs")
         }
       }
@@ -488,7 +489,7 @@ fn validate_case_inputs(
         fail("original critic permutations must be 2 x 64")
       }
       for epoch in 0..<2 {
-        let seen : Map[Int32, Bool] = {}
+        let seen : Map[Int32, Bool] = Map([])
         for x in permutation.values[epoch * 64:(epoch + 1) * 64] {
           let i = x.to_int()
           guard i >= 0 && i < 64 && !seen.contains(i) else {

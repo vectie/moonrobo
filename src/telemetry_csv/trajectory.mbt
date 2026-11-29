@@ -1,6 +1,7 @@
 ///|
 /// A recorded position and its incoming observed interval. Disconnected points
 /// have no distance/speed estimate; zero is only a placeholder when connected=false.
+#derive(Debug, Eq, ToJson)
 pub(all) struct TrackPoint {
   timestamp_ms : Int64
   x : Double
@@ -9,9 +10,10 @@ pub(all) struct TrackPoint {
   connected : Bool
   distance : Double
   speed : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Trajectory {
   format : String
   x_channel : String
@@ -30,7 +32,7 @@ pub(all) struct Trajectory {
   maximum_x : Double
   minimum_y : Double
   maximum_y : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Explore two same-unit Cartesian position channels in their existing frame.

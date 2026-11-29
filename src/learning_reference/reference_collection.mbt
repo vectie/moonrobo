@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CollectedBatch {
   points : Array[LearningPoint]
   actions : Array[Array[Double]]
@@ -9,7 +10,7 @@ pub(all) struct CollectedBatch {
   done : Array[Bool]
   returns : Array[Double]
   episode_lengths : Array[Int32]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn reward_from_geometry(
@@ -212,7 +213,7 @@ pub async fn save_collected_batch(
 ) -> String {
   let checkpoint = @artifacts.Checkpoint::new(
     "moonrobo.g1-reference-collection.moonbit.v1",
-    { "batch": batch.to_json(), "physical_execution_allowed": false },
+    { "batch": Json(batch), "physical_execution_allowed": false },
   )
   checkpoint.put("reward", [batch.reward.length()], batch.reward)
   @artifacts.save_checkpoint(path, checkpoint)

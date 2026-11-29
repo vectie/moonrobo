@@ -12,7 +12,7 @@ fn validate_terminal_contacts(
   for operation in program {
     match operation {
       Kernel(call) => {
-        let kind = modules[call.module].kind
+        let kind = modules[call.pipeline_module].kind
         let contact = kind == "moonrobo-native-primitive-contact-module-v1" ||
           kind == "moonrobo-native-convex-contact-module-v1"
         guard !started || contact else {
@@ -40,9 +40,11 @@ fn validate_terminal_contacts(
     }
   }
   if primitive is Some(a) && convex.val is Some(b) {
-    let p : @narrowphase.Request = @json.from_json(modules[a.module].request)
+    let p : @narrowphase.Request = @json.from_json(
+      modules[a.pipeline_module].request,
+    )
     let c : @convex_contacts.Request = @json.from_json(
-      modules[b.module].request,
+      modules[b.pipeline_module].request,
     )
     guard p.nworld == c.nworld &&
       p.contact_capacity == c.contact_capacity &&
@@ -52,8 +54,7 @@ fn validate_terminal_contacts(
     }
     for parameter in a.entry.parameters {
       if parameter.name == "nacon_out" || parameter.name.has_prefix("contact_") {
-        guard a.named[parameter.name].to_json() ==
-          b.named[parameter.name].to_json() else {
+        guard Json(a.named[parameter.name]) == Json(b.named[parameter.name]) else {
           fail(
             "terminal contact producers must append to identical owned stream views",
           )

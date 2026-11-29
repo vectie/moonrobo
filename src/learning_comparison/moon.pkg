@@ -1,6 +1,5 @@
 import {
   "moonbitlang/async/fs",
-  "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
   "vectie/moonrobo/src/learning_numeric" @numeric,
   "vectie/moonrobo/src/learning_training" @training,

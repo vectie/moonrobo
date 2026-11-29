@@ -41,9 +41,9 @@ pub async fn run_final_route(
   let checks : Array[Json] = []
   let mut new_records = 0
   let mut reused_records = 0
-  for method in methods {
+  for route_method in methods {
     for seed in seeds {
-      let original = @reference.select_run(previous, method, seed)
+      let original = @reference.select_run(previous, route_method, seed)
       let (actor, actor_meta) = @reference.load_reference_actor(incoming)
       let geometry = @reference.kinematics_from_spec(actor_meta.kinematics)
       let schedule = @reference.ReferenceSchedule::new(
@@ -92,17 +92,16 @@ pub async fn run_final_route(
         let (fixed_model, model_meta) = @reference.load_reference_dynamics(
           model_path,
         )
-        guard field(model_meta, "training_episode_ids") ==
-          training_ids.to_json() else {
+        guard field(model_meta, "training_episode_ids") == Json(training_ids) else {
           fail("saved model training records differ")
         }
         if cycle_number == integer(charter, "intervention_cycle") {
-          let pinned = @reference.select_run(diagnostic, method, seed)
+          let pinned = @reference.select_run(diagnostic, route_method, seed)
           verify_hash(model_path, text(pinned, "model_sha256"))
           let branch = actor.snapshot()
           let branch_optimizer = optimizer.snapshot()
           let branch_sampler = sampler.fork()
-          guard branch.to_json() == actor.to_json() &&
+          guard Json(branch) == Json(actor) &&
             branch_optimizer.to_json() == optimizer.to_json() else {
             fail("actor/optimizer fork differs")
           }
@@ -164,7 +163,7 @@ pub async fn run_final_route(
           expected_sha256=text(checkpoint, "sha256"),
         )
         // Exact gate is intentionally retained, including against imported Float32 checkpoints.
-        guard actor.to_json() == saved.to_json() else {
+        guard Json(actor) == Json(saved) else {
           fail(
             "reconstructed actor tensors differ; original Float32 replay has not been reproduced",
           )
@@ -174,14 +173,14 @@ pub async fn run_final_route(
           fail("reconstructed actor-origin draws differ")
         }
         reconstruction.push({
-          "cycle": cycle_number.to_json(),
-          "model_checkpoint": model_path.to_json(),
-          "model_sha256": digest(model_path).to_json(),
-          "training_episode_ids": ids.to_json(),
+          "cycle": Json(cycle_number),
+          "model_checkpoint": Json(model_path),
+          "model_sha256": Json(digest(model_path)),
+          "training_episode_ids": Json(ids),
           "actor_origin_draws_identical": true,
-          "actor_checkpoint": actor_file.to_json(),
-          "checkpoint_sha256": text(checkpoint, "sha256").to_json(),
-          "actor_state_sha256": @reference.state_digest(actor).to_json(),
+          "actor_checkpoint": Json(actor_file),
+          "checkpoint_sha256": Json(text(checkpoint, "sha256")),
+          "actor_state_sha256": Json(@reference.state_digest(actor)),
           "all_tensors_identical": true,
         })
         model = Some(fixed_model)
@@ -193,23 +192,22 @@ pub async fn run_final_route(
         fail("declared intervention cycle absent")
       }
       checks.push({
-        "method": method.to_json(),
-        "seed": seed.to_json(),
-        "cycles": reconstruction.to_json(),
+        "method": Json(route_method),
+        "seed": Json(seed),
+        "cycles": Json(reconstruction),
       })
       let matched : Json = {
-        "matched_start_actor_sha256": start_actor.to_json(),
-        "matched_start_optimizer_sha256": start_optimizer.to_json(),
-        "matched_start_sampler_sha256": start_sampler.to_json(),
+        "matched_start_actor_sha256": Json(start_actor),
+        "matched_start_optimizer_sha256": Json(start_optimizer),
+        "matched_start_sampler_sha256": Json(start_sampler),
         "equal_fork_forward_objective": true,
-        "fork_forward_objective": full_forward.to_json(),
-        "fork_active_steps": fork_active.to_json(),
+        "fork_forward_objective": Json(full_forward),
+        "fork_active_steps": Json(fork_active),
       }
       let full_checkpoint = merge(field(original, "checkpoint"), {
-        "checkpoint": child(
-          source,
-          text(field(original, "checkpoint"), "checkpoint"),
-        ).to_json(),
+        "checkpoint": Json(
+          child(source, text(field(original, "checkpoint"), "checkpoint")),
+        ),
       })
       let full = merge(
         original,
@@ -217,9 +215,9 @@ pub async fn run_final_route(
           "gradient_route": "full",
           "reused_final_evaluation": true,
           "reconstructed_final_actor_identical": true,
-          "reconstruction": reconstruction.to_json(),
+          "reconstruction": Json(reconstruction),
           "final_actor_fit": fit,
-          "final_sampler_sha256": sampler.digest().to_json(),
+          "final_sampler_sha256": Json(sampler.digest()),
           "checkpoint": full_checkpoint,
         }),
       )
@@ -249,7 +247,7 @@ pub async fn run_final_route(
         branch_sampler.state() == sampler.state() else {
         fail("forked actor sampler draws differ")
       }
-      let folder = output + "/" + method + "/seed-" + seed.to_string()
+      let folder = output + "/" + route_method + "/seed-" + seed.to_string()
       @fs.mkdir(folder + "/policy", recursive=true)
       let path = folder +
         "/policy/actor-stop-cycle-" +
@@ -261,12 +259,12 @@ pub async fn run_final_route(
         actor_meta.kinematics,
         0.02,
         {
-          "source_report_sha256": text(charter, "source_report_sha256").to_json(),
-          "source_method": method.to_json(),
-          "seed": seed.to_json(),
+          "source_report_sha256": Json(text(charter, "source_report_sha256")),
+          "source_method": Json(route_method),
+          "seed": Json(seed),
           "cycle": field(charter, "intervention_cycle"),
           "final_cycle_route": "stop-policy-inputs",
-          "training_episode_ids": training_ids.to_json(),
+          "training_episode_ids": Json(training_ids),
         },
         critic_status="unused by fixed no-tail objective",
       )
@@ -282,11 +280,11 @@ pub async fn run_final_route(
         "format": "moonrobo.moonbit-fixed-model-actor-update-state.v1",
         "optimizer": branch_optimizer.to_json(),
         "sampler_state": branch_sampler.state(),
-        "sampler_adapter": branch_sampler.adapter.to_json(),
-        "paired_actor_sha256": sha.to_json(),
-        "fixed_model_checkpoint": model_path.to_json(),
-        "fixed_model_sha256": digest(model_path).to_json(),
-        "source_report_sha256": text(charter, "source_report_sha256").to_json(),
+        "sampler_adapter": Json(branch_sampler.adapter),
+        "paired_actor_sha256": Json(sha),
+        "fixed_model_checkpoint": Json(model_path),
+        "fixed_model_sha256": Json(digest(model_path)),
+        "source_report_sha256": Json(text(charter, "source_report_sha256")),
         "config": merge(learning, {
           "actor_feedback_gradient": "stop-policy-inputs",
         }),
@@ -306,9 +304,9 @@ pub async fn run_final_route(
         fail("actor update-state reload differs")
       }
       let behavior : Json = {
-        "checkpoint": path.to_json(),
-        "sha256": sha.to_json(),
-        "state_sha256": @reference.state_digest(branch).to_json(),
+        "checkpoint": Json(path),
+        "sha256": Json(sha),
+        "state_sha256": Json(@reference.state_digest(branch)),
       }
       let origins = @reference.seconds_steps(field(quality, "origins_s"), 0.02)
       let group = @reference.physical_group(
@@ -326,29 +324,31 @@ pub async fn run_final_route(
         behavior,
         origins,
         Array::makei(references.length(), i => i),
-        method,
+        route_method,
       )
       records.append(group.records)
       new_records += group.records.length()
       runs.push(
         merge(matched, {
-          "method": method.to_json(),
-          "seed": seed.to_json(),
+          "method": Json(route_method),
+          "seed": Json(seed),
           "gradient_route": "stop-policy-inputs",
           "reused_final_evaluation": false,
           "summary": @reference.summarize_tracking(group.trials),
-          "trials": group.trials.to_json(),
+          "trials": Json(group.trials),
           "quality": @reference.assess_tracking_quality(group.trials, quality),
           "checkpoint": behavior,
           "final_actor_fit": stopped_fit,
-          "final_sampler_sha256": branch_sampler.digest().to_json(),
-          "paired_full_sampler_sha256": sampler.digest().to_json(),
+          "final_sampler_sha256": Json(branch_sampler.digest()),
+          "paired_full_sampler_sha256": Json(sampler.digest()),
           "origin_draws_identical": true,
           "actor_update_state": {
-            "file": update_path.to_json(),
-            "sha256": update_sha.to_json(),
-            "optimizer_sha256": @reference.optimizer_digest(branch_optimizer).to_json(),
-            "sampler_sha256": branch_sampler.digest().to_json(),
+            "file": Json(update_path),
+            "sha256": Json(update_sha),
+            "optimizer_sha256": Json(
+              @reference.optimizer_digest(branch_optimizer),
+            ),
+            "sampler_sha256": Json(branch_sampler.digest()),
             "reload_identical": true,
           },
         }),
@@ -359,20 +359,22 @@ pub async fn run_final_route(
     @artifacts.save_json(output + "/report.json", {
       "format": "moonrobo.moonbit-reference-final-route-training.v1",
       "config": config,
-      "source_study": source.to_json(),
-      "source_report_sha256": text(charter, "source_report_sha256").to_json(),
-      "diagnostic_study": diagnostic_path.to_json(),
-      "diagnostic_source_sha256": text(charter, "diagnostic_report_sha256").to_json(),
-      "references": references_path.to_json(),
+      "source_study": Json(source),
+      "source_report_sha256": Json(text(charter, "source_report_sha256")),
+      "diagnostic_study": Json(diagnostic_path),
+      "diagnostic_source_sha256": Json(
+        text(charter, "diagnostic_report_sha256"),
+      ),
+      "references": Json(references_path),
       "reference_manifest_sha256": field(previous, "reference_manifest_sha256"),
       "quality_target": quality,
       "initial": { "trials": [] },
-      "runs": runs.to_json(),
-      "reconstruction": checks.to_json(),
-      "physical_records": records.to_json(),
-      "new_physical_records": new_records.to_json(),
-      "reused_physical_records": reused_records.to_json(),
-      "provider_seconds": ((@async.now() - started).to_double() / 1000).to_json(),
+      "runs": Json(runs),
+      "reconstruction": Json(checks),
+      "physical_records": Json(records),
+      "new_physical_records": Json(new_records),
+      "reused_physical_records": Json(reused_records),
+      "provider_seconds": Json((@async.now() - started).to_double() / 1000),
       "physical_execution_allowed": false,
       "release_qualified": false,
       "scope": field(charter, "scope"),

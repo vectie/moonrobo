@@ -1,5 +1,5 @@
 ///|
-struct Recorded {
+priv struct Recorded {
   operations : UInt32
   results : Map[String, Bytes]
 }
@@ -27,7 +27,7 @@ fn record(
   defer (for buffer in owned {
     buffer.close()
   })
-  let buffers : Map[String, @dispatch.Buffer] = {}
+  let buffers : Map[String, @dispatch.Buffer] = Map([])
   for source in prepared.buffers {
     let buffer = context.allocate(source.bytes.length().to_uint64())
     owned.push(buffer)
@@ -54,7 +54,7 @@ fn record(
           buffers[array.buffer],
           array.shape,
           array.byte_strides,
-          width.to_uint(),
+          width.reinterpret_as_uint(),
           offset=array.offset_bytes,
         )
       Integer(value) => @dispatch.Argument::int32(value)
@@ -83,17 +83,13 @@ fn record(
     writer.register_binding(source.input.name, region)
   }
   writer.begin()
-  kernel.launch(
-    prepared.entry.launch_shape,
-    arguments,
-    capture_state=writer.state_pointer(),
-  ) catch {
-    error => {
-      writer.end() catch {
-        _ => ()
-      }
-      raise error
-    }
+  {
+    errdefer (writer.end() catch { _ => () })
+    kernel.launch(
+      prepared.entry.launch_shape,
+      arguments,
+      capture_state=writer.state_pointer(),
+    )
   }
   writer.end()
   let operations = writer.operation_count()
@@ -102,7 +98,7 @@ fn record(
   }
   context.synchronize()
   writer.save(output + "/kernel.wrp")
-  let results : Map[String, Bytes] = {}
+  let results : Map[String, Bytes] = Map([])
   for source in prepared.buffers {
     results[source.input.name] = buffers[source.input.name].read(
       source.bytes.length(),
@@ -137,7 +133,7 @@ pub async fn capture(config : CaptureConfig) -> Json {
   @fs.write_file(output + "/NOTICE", prepared.notice, create_mode=CreateNew)
   @fs.write_file(
     output + "/request.json",
-    config.to_json().stringify(indent=2),
+    Json(config).stringify(indent=2),
     create_mode=CreateNew,
   )
   @fs.mkdir(output + "/inputs")
@@ -148,11 +144,11 @@ pub async fn capture(config : CaptureConfig) -> Json {
     let path = "inputs/" + index.to_string() + ".bin"
     @fs.write_file(output + "/" + path, source.bytes, create_mode=CreateNew)
     inputs.push({
-      "name": source.input.name.to_json(),
-      "path": path.to_json(),
-      "scalar_type": source.input.scalar_type.to_json(),
-      "bytes": source.bytes.length().to_json(),
-      "sha256": source.input.sha256.to_json(),
+      "name": Json(source.input.name),
+      "path": Json(path),
+      "scalar_type": Json(source.input.scalar_type),
+      "bytes": Json(source.bytes.length()),
+      "sha256": Json(source.input.sha256),
     })
   }
   let plugin_identities : Array[Json] = []
@@ -163,9 +159,9 @@ pub async fn capture(config : CaptureConfig) -> Json {
       ("warp", prepared.warp_library),
     ] {
     plugin_identities.push({
-      "role": role.to_json(),
-      "path": path.to_json(),
-      "sha256": @artifacts.sha256(@fs.read_file(path).binary()).to_json(),
+      "role": Json(role),
+      "path": Json(path),
+      "sha256": Json(@artifacts.sha256(@fs.read_file(path).binary())),
     })
   }
   let recorded = record(config, prepared, output)
@@ -175,38 +171,38 @@ pub async fn capture(config : CaptureConfig) -> Json {
     let bytes = recorded.results[source.input.name]
     @fs.write_file(output + "/" + path, bytes, create_mode=CreateNew)
     observed.push({
-      "name": source.input.name.to_json(),
-      "path": path.to_json(),
-      "bytes": bytes.length().to_json(),
-      "sha256": @artifacts.sha256(bytes).to_json(),
+      "name": Json(source.input.name),
+      "path": Json(path),
+      "bytes": Json(bytes.length()),
+      "sha256": Json(@artifacts.sha256(bytes)),
     })
   }
   let graph = @fs.read_file(output + "/kernel.wrp").binary()
   let receipt : Json = {
     "format": "moonrobo-concrete-kernel-apic-capture-v1",
     "producer": "moonbit-native-concrete-kernel-capture",
-    "kernel_key": prepared.entry.key.to_json(),
-    "entry": prepared.entry.to_json(),
-    "specialization_sha256": prepared.specialization.specialization_sha256.to_json(),
-    "source_sha256": prepared.specialization.source_sha256.to_json(),
-    "compiled_manifest_sha256": config.compiled_manifest_sha256.to_json(),
-    "notice_sha256": @artifacts.sha256(prepared.notice).to_json(),
+    "kernel_key": Json(prepared.entry.key),
+    "entry": Json(prepared.entry),
+    "specialization_sha256": Json(prepared.specialization.specialization_sha256),
+    "source_sha256": Json(prepared.specialization.source_sha256),
+    "compiled_manifest_sha256": Json(config.compiled_manifest_sha256),
+    "notice_sha256": Json(@artifacts.sha256(prepared.notice)),
     "image": {
-      "path": ("kernel_modules/module." + prepared.image_kind).to_json(),
-      "sha256": prepared.image_sha256.to_json(),
+      "path": Json("kernel_modules/module." + prepared.image_kind),
+      "sha256": Json(prepared.image_sha256),
     },
     "graph": {
       "path": "kernel.wrp",
-      "sha256": @artifacts.sha256(graph).to_json(),
-      "operations": recorded.operations.to_json(),
+      "sha256": Json(@artifacts.sha256(graph)),
+      "operations": Json(recorded.operations),
     },
-    "libraries": plugin_identities.to_json(),
-    "initial_buffers": inputs.to_json(),
-    "observed_after_capture": observed.to_json(),
-    "arguments": config.arguments.to_json(),
+    "libraries": Json(plugin_identities),
+    "initial_buffers": Json(inputs),
+    "observed_after_capture": Json(observed),
+    "arguments": Json(config.arguments),
     "snapshot_timing": "actual-owned-initial-bytes-before-first-launch",
-    "cuda_device_ordinal": config.device_ordinal.to_json(),
-    "cuda_architecture": config.architecture.to_json(),
+    "cuda_device_ordinal": Json(config.device_ordinal),
+    "cuda_architecture": Json(config.architecture),
     "warp_version": "1.17.0",
     "apic_capture_recorded": true,
     "capture_executes_kernel": true,

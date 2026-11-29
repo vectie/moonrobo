@@ -1,6 +1,7 @@
 ///|
 /// Explicit user assertions. Both XY pairs must already use the same Cartesian
 /// frame and units; this workflow never discovers or transforms either.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanarRecipe {
   baseline_x : String
   baseline_y : String
@@ -11,7 +12,7 @@ pub(all) struct PlanarRecipe {
   baseline_units : String
   candidate_units : String
   alignment : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_planar_recipe(recipe : PlanarRecipe) -> Result[Unit, String] {

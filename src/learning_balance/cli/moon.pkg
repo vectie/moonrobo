@@ -1,6 +1,5 @@
 import {
   "vectie/moonrobo/src/learning_balance" @balance,
-  "moonbitlang/async",
   "moonbitlang/core/env",
 }
 

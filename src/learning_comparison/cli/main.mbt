@@ -1,7 +1,7 @@
 ///|
 async fn main {
   let args = @env.args()
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = 1; i < args.length(); i = i + 2 {
     guard i + 1 < args.length() &&
       ["--initial", "--corrected", "--validation", "--test", "--output"].contains(

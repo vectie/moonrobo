@@ -1,18 +1,20 @@
 ///|
 /// A literal ROS joint name, selected JointState field, and output labels.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JointStateChannel {
   joint : String
   field : String
   target : String
   unit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The timestamp policy explicitly chooses exact or floored milliseconds.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JointStateRecipe {
   timestamp_policy : String
   channels : Array[JointStateChannel]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_joint_state_recipe(

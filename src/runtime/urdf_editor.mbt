@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ActiveUrdfDocument {
   model_primary : String
   model_path : String
   document : @urdf_editor.UrdfDocument
   components : Array[@urdf_editor.UrdfEditorComponentRow]
   session : @urdf_editor.UrdfEditorSession
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorEditRequest {
   command : String
   joint_name : String?
@@ -37,9 +39,10 @@ pub(all) struct UrdfEditorEditRequest {
   visual_create : @urdf_editor.UrdfVisualCreatePatch?
   collision_create : @urdf_editor.UrdfCollisionCreatePatch?
   save : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorEditReceipt {
   edit_id : String
   command : String
@@ -55,29 +58,33 @@ pub(all) struct UrdfEditorEditReceipt {
   after_source_path : String
   diff_summary : String
   receipt_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorHistoryResult {
   model_primary : String
   model_path : String
   receipt_count : Int32
   receipts : Array[UrdfEditorEditReceipt]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorRestoreRequest {
   edit_id : String
   source_side : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorCompareRequest {
   edit_id : String
   compare_mode : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorCompareResult {
   model_primary : String
   model_path : String
@@ -90,9 +97,10 @@ pub(all) struct UrdfEditorCompareResult {
   before_document : @urdf_editor.UrdfDocument
   after_document : @urdf_editor.UrdfDocument
   diff : @urdf_editor.UrdfEditorSourceDiff
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorApplyResult {
   persisted : Bool
   model_primary : String
@@ -101,9 +109,10 @@ pub(all) struct UrdfEditorApplyResult {
   edit : @urdf_editor.UrdfEditResult
   session : @urdf_editor.UrdfEditorSession
   receipt : UrdfEditorEditReceipt?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorRevertResult {
   reverted : Bool
   model_primary : String
@@ -113,7 +122,7 @@ pub(all) struct UrdfEditorRevertResult {
   before_digest : String
   after_digest : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn active_urdf_model_path(
@@ -187,7 +196,7 @@ pub fn list_urdf_editor_history(
       receipts: [],
     })
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -435,7 +444,7 @@ pub fn restore_urdf_edit(
   }
   @fsx.write_string_to_file(
     robobook_path(root, "runs/model-edits/latest-restore.json"),
-    result.to_json().stringify(indent=2),
+    Json(result).stringify(indent=2),
   ) catch {
     _ =>
       return Err(
@@ -533,7 +542,7 @@ fn source_line_count(source : String) -> Int32 {
   if source == "" {
     0
   } else {
-    source.split("\n").length()
+    source.split("\n").count()
   }
 }
 
@@ -638,7 +647,7 @@ fn write_urdf_editor_receipt(
         ),
       )
   }
-  let body = receipt.to_json().stringify(indent=2)
+  let body = Json(receipt).stringify(indent=2)
   @fsx.write_string_to_file(receipt_path, body) catch {
     _ =>
       return Err(
@@ -1684,7 +1693,7 @@ pub fn revert_latest_urdf_edit(
     after_digest: source_digest(before_source),
     message: "reverted latest URDF edit \{receipt.edit_id}",
   }
-  let body = result.to_json().stringify(indent=2)
+  let body = Json(result).stringify(indent=2)
   @fsx.write_string_to_file(
     robobook_path(root, "runs/model-edits/latest-revert.json"),
     body,

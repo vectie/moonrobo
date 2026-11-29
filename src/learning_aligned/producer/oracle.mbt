@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 struct OracleOperation {
   id : String
   kind : String
@@ -7,18 +8,19 @@ struct OracleOperation {
   targets : Array[Array[Double]]
   context : Array[Array[Double]]
   ground_mu : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct OracleTape {
   format : String
   num_envs : Int32
   selected_worlds : Array[Int32]?
   operations : Array[OracleOperation]
-} derive(FromJson)
+}
 
 ///|
-struct OracleViews {
+priv struct OracleViews {
   root_com : PyValue
   torso_com : PyValue
   shape_friction : PyValue
@@ -39,16 +41,16 @@ fn Scene::oracle_views(self : Scene) -> OracleViews raise {
   let names : Array[String] = @json.from_json(root.attr("link_names").json())
   guard names.length() > 0 &&
     names[0] == "pelvis" &&
-    names.find_index(n => n == "torso_link") is Some(torso) else {
+    names.search_by(n => n == "torso_link") is Some(torso) else {
     fail("SDK oracle requires the original pelvis and torso body bindings")
   }
-  let com = py.method(root, "get_attribute", args=[
+  let com = py.method_name(root, "get_attribute", args=[
     py.literal("body_com"),
     self.model,
   ])
   let torso_com = py.slice(com, [None, Some(0), Some(torso)])
   let shape_friction = py.slice(
-    py.method(root, "get_attribute", args=[
+    py.method_name(root, "get_attribute", args=[
       py.literal("shape_material_mu"),
       self.model,
     ]),
@@ -88,7 +90,7 @@ fn Scene::oracle_assign(
     ("dtype", destination.attr("dtype")),
     ("device", destination.attr("device")),
   ])
-  ignore(self.py.method(destination, "assign", args=[source]))
+  ignore(self.py.method_name(destination, "assign", args=[source]))
 }
 
 ///|
@@ -102,7 +104,7 @@ fn oracle_state71(
 ) -> Array[Double] {
   let quat = [pose[6], pose[3], pose[4], pose[5]]
   let offset = @aligned.mat_vec(@aligned.quat_to_mat(quat), com)
-  let w = velocity[3:6].to_array()
+  let w = velocity[3:6].to_owned()
   let cross = @aligned.cross(w, offset)
   let state = Array::make(71, 0.0)
   for i in 0..<3 {
@@ -135,7 +137,7 @@ fn Scene::oracle_selected_rows(
   }
   let (_, scalar_bytes) = self.classify(value.attr("dtype"))
   let dtype_bytes = self.py
-    .call(self.py.module("warp._src.types").attr("type_size_in_bytes"), args=[
+    .call(self.py.source_module("warp._src.types").attr("type_size_in_bytes"), args=[
       value.attr("dtype"),
     ])
     .int()
@@ -153,7 +155,7 @@ fn Scene::oracle_selected_rows(
   // vector array is unsupported. A genuine [world:world+1] view copies only
   // that row to host, including when the underlying world stride is larger.
   selected.map(world => {
-    let slice = self.py.call(self.py.module("builtins").attr("slice"), args=[
+    let slice = self.py.call(self.py.source_module("builtins").attr("slice"), args=[
       self.py.literal(Json(world)),
       self.py.literal(Json(world + 1)),
     ])
@@ -202,10 +204,10 @@ fn Scene::oracle_readback(
       }
       let mu = self.model.attr("shape_material_mu")
       views.ground_indices.map(i => {
-        let slice = self.py.call(self.py.module("builtins").attr("slice"), args=[
-          self.py.literal(Json(i)),
-          self.py.literal(Json(i + 1)),
-        ])
+        let slice = self.py.call(
+          self.py.source_module("builtins").attr("slice"),
+          args=[self.py.literal(Json(i)), self.py.literal(Json(i + 1))],
+        )
         let values = floats(self.host(mu.item(slice)))
         guard values.length() == 1 && oracle_finite(values[0]) else {
           fail("SDK oracle static friction readback is invalid")
@@ -260,9 +262,9 @@ fn Scene::oracle_reset(
   for k, id in op.ids {
     let state = op.states71[k]
     mask[id] = true
-    let quat = state[3:7].to_array()
+    let quat = state[3:7].to_owned()
     let offset = @aligned.mat_vec(@aligned.quat_to_mat(quat), com[id])
-    let w = state[10:13].to_array()
+    let w = state[10:13].to_owned()
     let cross = @aligned.cross(w, offset)
     for j in 0..<3 {
       pose[id][j] = state[j] + views.origins[id][j]
@@ -293,33 +295,33 @@ fn Scene::oracle_reset(
       ("write_joint_velocity_to_sim_mask", "velocity", "reset_joint_velocity"),
     ] {
     ignore(
-      py.method(self.robot, name, kw=[
+      py.method_name(self.robot, name, kw=[
         (keyword, self.inputs[input]),
         ("env_mask", self.inputs["reset_mask"]),
       ]),
     )
   }
   ignore(
-    py.method(self.robot, "set_joint_position_target_mask", kw=[
+    py.method_name(self.robot, "set_joint_position_target_mask", kw=[
       ("target", self.inputs["reset_joint_position"]),
       ("env_mask", self.inputs["reset_mask"]),
     ]),
   )
   ignore(
-    py.method(
+    py.method_name(
       self.solver,
       "reset",
-      args=[py.method(self.manager, "get_state_0")],
+      args=[py.method_name(self.manager, "get_state_0")],
       kw=[
         ("world_mask", self.manager.attr("_world_reset_mask")),
         ("flags", py.literal(0)),
       ],
     ),
   )
-  ignore(py.method(self.manager, "forward"))
+  ignore(py.method_name(self.manager, "forward"))
   self.force_queries()
   // NativeBatch.reset performs its normal post-reset refresh too.
-  ignore(py.method(self.manager, "forward"))
+  ignore(py.method_name(self.manager, "forward"))
   self.force_queries()
 }
 
@@ -336,7 +338,7 @@ fn Scene::oracle_operation(
     "step" => {
       self.oracle_assign(self.inputs["targets"], Json(op.targets))
       ignore(
-        py.method(self.robot, "set_joint_position_target_mask", kw=[
+        py.method_name(self.robot, "set_joint_position_target_mask", kw=[
           ("target", self.inputs["targets"]),
           ("env_mask", self.all_worlds),
         ]),
@@ -344,10 +346,12 @@ fn Scene::oracle_operation(
       // Independent oracle: original scene writer and SimulationContext step,
       // never write_scene_commands, write_root_reset or a saved graph.
       match writer_records {
-        None => ignore(py.method(self.scene, "write_data_to_sim"))
+        None => ignore(py.method_name(self.scene, "write_data_to_sim"))
         Some(records) => self.diagnostic_writer(views, op.id, records)
       }
-      ignore(py.method(self.sim, "step", kw=[("render", py.literal(false))]))
+      ignore(
+        py.method_name(self.sim, "step", kw=[("render", py.literal(false))]),
+      )
       self.force_queries(dt=0.02)
     }
     "context" => {
@@ -368,18 +372,18 @@ fn Scene::oracle_operation(
       }
       self.oracle_assign(ground_array, Json(ground))
       ignore(
-        py.method(self.solver, "notify_model_changed", args=[
+        py.method_name(self.solver, "notify_model_changed", args=[
           py.literal(Json(self.flags)),
         ]),
       )
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
       self.force_queries()
       // Match the public native context API's following refresh boundary.
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
       self.force_queries()
     }
     "refresh" => {
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
       self.force_queries()
     }
     _ => fail("unsupported SDK oracle operation")
@@ -497,7 +501,7 @@ pub async fn trace_sdk(
       ("isaaclab_newton", config.isaaclab_root),
       ("newton", config.newton_root),
     ] {
-    guard @fs.realpath(py.module(name).attr("__file__").text()).has_prefix(
+    guard @fs.realpath(py.source_module(name).attr("__file__").text()).has_prefix(
       @fs.realpath(root) + "/",
     ) else {
       fail("SDK oracle imports must resolve inside the verified checkout")
@@ -505,7 +509,7 @@ pub async fn trace_sdk(
   }
   let scene = open_scene(py, config)
   defer (ignore(
-    py.method(scene.launcher, "__exit__", args=[
+    py.method_name(scene.launcher, "__exit__", args=[
       py.literal(Json::null()),
       py.literal(Json::null()),
       py.literal(Json::null()),

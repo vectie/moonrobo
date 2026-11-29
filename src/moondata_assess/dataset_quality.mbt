@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetQualityRequest {
   root : String
   dataset_id : @moondata_core.DatasetId
@@ -6,9 +7,10 @@ pub(all) struct DatasetQualityRequest {
   expected_robot_id : String
   expected_bridge_id : String
   generated_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DatasetQualityResult {
   root : String
   dataset_id : @moondata_core.DatasetId
@@ -18,7 +20,7 @@ pub(all) struct DatasetQualityResult {
   catalog_path : String
   catalog_entry_count : Int32
   quality : @moondata_core.QualityRun
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dataset_quality_request(

@@ -60,7 +60,6 @@ test "actor norm snapshot preserves inputs and gradients and expires at update b
       try value.sum().backward() catch {
         @tensor.TensorError::Native(message) =>
           assert_true(message.contains("does not require grad"))
-        error => raise error
       } noraise {
         _ => fail("snapshot running statistics unexpectedly require gradients")
       }

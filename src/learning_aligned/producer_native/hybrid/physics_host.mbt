@@ -4,7 +4,7 @@
 
 ///|
 fn Interpreter::truth(self : Interpreter, value : PyValue) -> Bool raise {
-  self.call(self.module("builtins").attr("bool"), args=[value]).bool()
+  self.call(self.source_module("builtins").attr("bool"), args=[value]).bool()
 }
 
 ///|
@@ -15,7 +15,7 @@ fn Interpreter::exit_physics_scope(
   scope : PyValue,
 ) -> Unit raise {
   let none = self.literal(Json::null())
-  let result = self.method(scope, "__exit__", args=[none, none, none])
+  let result = self.method_name(scope, "__exit__", args=[none, none, none])
   guard !self.truth(result) else {
     fail("physics scope unexpectedly suppresses errors")
   }
@@ -44,7 +44,9 @@ async fn physics_sources(
     )
   }
   for (module_name, expected) in identities {
-    let path = @fs.realpath(py.module(module_name).attr("__file__").text())
+    let path = @fs.realpath(
+      py.source_module(module_name).attr("__file__").text(),
+    )
     guard path.has_suffix(".py") &&
       @artifacts.sha256(@fs.read_file(path).binary()) == expected else {
       fail(
@@ -53,12 +55,12 @@ async fn physics_sources(
       )
     }
     files.push({
-      "module": module_name.to_json(),
-      "path": path.to_json(),
-      "sha256": expected.to_json(),
+      "module": Json(module_name),
+      "path": Json(path),
+      "sha256": Json(expected),
     })
   }
-  files.to_json()
+  Json(files)
 }
 
 ///|
@@ -69,7 +71,7 @@ fn Scene::check_physics_host(
 ) -> Unit raise {
   self.check_schedule_owners(runtime)
   let solver = self.solver
-  let types = self.py.module("mujoco_warp._src.types")
+  let types = self.py.source_module("mujoco_warp._src.types")
   let option = solver.attr("mjw_model").attr("opt")
   guard !solver.attr("use_mujoco_cpu").bool() &&
     solver.attr("update_data_interval").int() == 1 &&
@@ -99,7 +101,7 @@ fn Scene::mujoco_forward_host(
 ) -> Unit raise {
   self.check_physics_host(runtime)
   let py = self.py
-  let forward_module = py.module("mujoco_warp._src.forward")
+  let forward_module = py.source_module("mujoco_warp._src.forward")
   let m = self.solver.attr("mjw_model")
   let d = self.solver.attr("mjw_data")
   let args = [m, d]
@@ -110,12 +112,12 @@ fn Scene::mujoco_forward_host(
     ]),
   )
   self.zero_native(runtime, d.attr("sensordata"))
-  ignore(py.method(forward_module.attr("sensor"), "sensor_pos", args~))
+  ignore(py.method_name(forward_module.attr("sensor"), "sensor_pos", args~))
   ignore(py.call(forward_module.attr("_energy_pos"), args~))
   ignore(py.call(forward_module.attr("fwd_velocity"), args~))
-  ignore(py.method(forward_module.attr("sensor"), "sensor_vel", args~))
+  ignore(py.method_name(forward_module.attr("sensor"), "sensor_vel", args~))
   ignore(py.call(forward_module.attr("_energy_vel"), args~))
-  let disable = py.module("mujoco_warp._src.types").attr("DisableBit")
+  let disable = py.source_module("mujoco_warp._src.types").attr("DisableBit")
   let option = m.attr("opt")
   if (option.attr("disableflags").int() & disable.attr("ACTUATION").int()) == 0 {
     let callback = m.attr("callback").attr("control")
@@ -131,18 +133,18 @@ fn Scene::mujoco_forward_host(
     ]),
   )
   // This remains the real sparse/dense/conditional solve, not a fixed repeat.
-  ignore(py.method(forward_module.attr("solver"), "solve", args~))
+  ignore(py.method_name(forward_module.attr("solver"), "solve", args~))
   if option.attr("run_rne_postconstraint").bool() ||
     (
       (option.attr("disableflags").int() & disable.attr("SENSOR").int()) == 0 &&
       m.attr("sensor_rne_postconstraint").bool()
     ) {
     ignore(
-      py.method(forward_module.attr("smooth"), "rne_postconstraint", args~),
+      py.method_name(forward_module.attr("smooth"), "rne_postconstraint", args~),
     )
   }
   ignore(
-    py.method(forward_module.attr("sensor"), "sensor_acc", args~, kw=[
+    py.method_name(forward_module.attr("sensor"), "sensor_acc", args~, kw=[
       ("skip_rne_postconstraint", py.literal(true)),
     ]),
   )
@@ -163,7 +165,7 @@ fn Scene::solver_step_host(
   let state = self.manager.attr("backend").attr("state_0")
   let control = self.manager.attr("backend").attr("control")
   let none = py.literal(Json::null())
-  ignore(py.method(solver, "validate_observables", args=[none, none]))
+  ignore(py.method_name(solver, "validate_observables", args=[none, none]))
   let step = solver.attr("_step").uint64()
   guard step < 2147483647UL else {
     fail("offline physics step counter exceeds supported exact range")
@@ -172,14 +174,18 @@ fn Scene::solver_step_host(
     let device_scope = py.call(self.wp.attr("ScopedDevice"), args=[
       self.model.attr("device"),
     ])
-    ignore(py.method(device_scope, "__enter__"))
+    ignore(py.method_name(device_scope, "__enter__"))
     defer py.exit_physics_scope(device_scope)
-    let execution_scope = py.method(solver, "_scoped_mujoco_warp_execution")
-    ignore(py.method(execution_scope, "__enter__"))
+    let execution_scope = py.method_name(
+      solver, "_scoped_mujoco_warp_execution",
+    )
+    ignore(py.method_name(execution_scope, "__enter__"))
     defer py.exit_physics_scope(execution_scope)
-    ignore(py.method(solver, "_enable_rne_postconstraint", args=[state, none]))
     ignore(
-      py.method(solver, "_apply_mjc_control", args=[
+      py.method_name(solver, "_enable_rne_postconstraint", args=[state, none]),
+    )
+    ignore(
+      py.method_name(solver, "_apply_mjc_control", args=[
         self.model,
         state,
         control,
@@ -187,29 +193,29 @@ fn Scene::solver_step_host(
       ]),
     )
     ignore(
-      py.method(solver, "_update_mjc_data", args=[
+      py.method_name(solver, "_update_mjc_data", args=[
         solver.attr("mjw_data"),
         self.model,
         state,
       ]),
     )
     ignore(
-      py.method(
+      py.method_name(
         solver.attr("mjw_model").attr("opt").attr("timestep"),
         "fill_",
-        args=[py.literal(dt.to_json())],
+        args=[py.literal(Json(dt))],
       ),
     )
     self.mujoco_forward_host(runtime)
     self.check_physics_host(runtime)
     ignore(
-      py.method(py.module("mujoco_warp._src.forward"), "implicit", args=[
+      py.method_name(py.source_module("mujoco_warp._src.forward"), "implicit", args=[
         solver.attr("mjw_model"),
         solver.attr("mjw_data"),
       ]),
     )
     ignore(
-      py.method(
+      py.method_name(
         solver,
         "_update_newton_state",
         args=[self.model, state, solver.attr("mjw_data")],
@@ -220,7 +226,7 @@ fn Scene::solver_step_host(
   guard solver.attr("_step").uint64() == step else {
     fail("solver step counter changed during physics host execution")
   }
-  solver.set_attr("_step", py.literal((step.to_int() + 1).to_json()))
+  solver.set_attr("_step", py.literal(Json(step.to_int() + 1)))
 }
 
 ///|
@@ -233,7 +239,7 @@ fn Scene::notify_model_host(
   self.check_physics_host(runtime)
   let py = self.py
   let solver = self.solver
-  let flag = py.module("newton").attr("ModelFlags")
+  let flag = py.source_module("newton").attr("ModelFlags")
   guard self.flags ==
     (
       flag.attr("SHAPE_PROPERTIES").int() |
@@ -243,49 +249,49 @@ fn Scene::notify_model_host(
       "physics host notification requires exactly shape plus inertial properties",
     )
   }
-  let execution_scope = py.method(solver, "_scoped_mujoco_warp_execution")
-  ignore(py.method(execution_scope, "__enter__"))
+  let execution_scope = py.method_name(solver, "_scoped_mujoco_warp_execution")
+  ignore(py.method_name(execution_scope, "__enter__"))
   defer py.exit_physics_scope(execution_scope)
-  ignore(py.method(solver, "_validate_cone_shape_scales"))
-  ignore(py.method(solver, "_update_model_inertial_properties"))
-  ignore(py.method(solver, "_invalidate_contact_fast_path"))
+  ignore(py.method_name(solver, "_validate_cone_shape_scales"))
+  ignore(py.method_name(solver, "_update_model_inertial_properties"))
+  ignore(py.method_name(solver, "_invalidate_contact_fast_path"))
   for
     name in [
       "_update_geom_properties", "_update_site_properties", "_update_pair_properties",
     ] {
-    ignore(py.method(solver, name))
+    ignore(py.method_name(solver, name))
   }
-  ignore(py.method(solver, "_invalidate_contact_fast_path"))
+  ignore(py.method_name(solver, "_invalidate_contact_fast_path"))
   {
     let device_scope = py.call(self.wp.attr("ScopedDevice"), args=[
       self.model.attr("device"),
     ])
-    ignore(py.method(device_scope, "__enter__"))
+    ignore(py.method_name(device_scope, "__enter__"))
     defer py.exit_physics_scope(device_scope)
     if runtime.constants_host {
       self.set_const_fixed_host(runtime)
       self.physical_constants_host(runtime)
     } else {
       ignore(
-        py.method(solver.attr("_mujoco_warp"), "set_const_fixed", args=[
+        py.method_name(solver.attr("_mujoco_warp"), "set_const_fixed", args=[
           solver.attr("mjw_model"),
           solver.attr("mjw_data"),
         ]),
       )
-      ignore(py.method(solver, "_set_const_0_with_physical_meaninertia"))
+      ignore(py.method_name(solver, "_set_const_0_with_physical_meaninertia"))
     }
     for name in ["_update_solref_from_invweight0", "_update_tendon_limit_gains"] {
-      ignore(py.method(solver, name))
+      ignore(py.method_name(solver, name))
     }
     ignore(
-      py.method(solver, "_notify_connect_constraints_changed", args=[
+      py.method_name(solver, "_notify_connect_constraints_changed", args=[
         py.literal(false),
         py.literal(false),
       ]),
     )
   }
-  ignore(py.method(solver, "_sync_worldbody_geom_xposes"))
-  ignore(py.method(solver, "_sync_site_xposes"))
+  ignore(py.method_name(solver, "_sync_worldbody_geom_xposes"))
+  ignore(py.method_name(solver, "_sync_site_xposes"))
   // Sleeping is rejected by check_physics_host; no wake operation is dropped.
   self.check_physics_host(runtime)
 }

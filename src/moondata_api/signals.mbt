@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataSignalQuery {
   dataset_id : String
   episode_id : String
   field_path_contains : String
   storage_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataSignalList {
   root : String
   query : MoonDataSignalQuery
@@ -18,7 +20,7 @@ pub(all) struct MoonDataSignalList {
   signals : Array[@moondata_core.SignalSeries]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn signal_query(

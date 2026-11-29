@@ -12,19 +12,22 @@ pub fn parse(String) -> Result[MotionDataset, String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Axis {
   name : String
   unit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Episode {
   id : String
   source_family : String
   split : String
   context : Array[Double]
   steps : Array[Transition]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MotionDataset {
   format : String
   dataset_id : String
@@ -38,15 +41,16 @@ pub(all) struct MotionDataset {
   goal_axes : Array[Axis]
   context_axes : Array[Axis]
   episodes : Array[Episode]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn MotionDataset::validate(Self) -> Result[Unit, String]
-pub fn MotionDataset::windows(Self, split~ : String, length~ : Int, stride? : Int) -> Result[TrainingBatch, String]
+pub fn MotionDataset::windows(Self, split~ : String, length~ : Int32, stride? : Int32) -> Result[TrainingBatch, String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TrainingBatch {
   format : String
   layout : MotionDataset
   split : String
-  window_length : Int
+  window_length : Int32
   windows : Array[WindowRef]
   time_s : Array[Double]
   state : Array[Double]
@@ -58,8 +62,9 @@ pub(all) struct TrainingBatch {
   reward : Array[Double]
   terminated : Array[Bool]
   truncated : Array[Bool]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Transition {
   time_s : Double
   state : Array[Double]
@@ -70,12 +75,13 @@ pub(all) struct Transition {
   reward : Double
   terminated : Bool
   truncated : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WindowRef {
   episode_id : String
-  start_step : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  start_step : Int32
+}
 
 // Type aliases
 

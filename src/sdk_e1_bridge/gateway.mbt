@@ -1,35 +1,40 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SdkE1TelemetrySourceKind {
   GeneratedSnapshot
   SnapshotFile
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1TelemetrySource {
   kind : SdkE1TelemetrySourceKind
   snapshot_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1BridgeConfig {
   robobook_root : String
   read_only : Bool
   telemetry_source : SdkE1TelemetrySource
   command_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1BridgeHttpResponse {
   status : Int32
   content_type : String
   body : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1BridgeIssue {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn config(
@@ -66,7 +71,7 @@ fn issue_response(
   code : String,
   message : String,
 ) -> SdkE1BridgeHttpResponse {
-  json_response(status, { code, message, }.to_json())
+  json_response(status, Json({ code, message, }))
 }
 
 ///|
@@ -74,7 +79,7 @@ fn response_json(
   status : Int32,
   response : @bridge_protocol.BridgeResponse,
 ) -> SdkE1BridgeHttpResponse {
-  json_response(status, response.to_json())
+  json_response(status, Json(response))
 }
 
 ///|
@@ -168,17 +173,19 @@ fn contract_response(
 ) -> SdkE1BridgeHttpResponse {
   json_response(
     200,
-    @bridge_protocol.bridge_contract(profile, config.read_only, operations=[
-      Contract,
-      Health,
-      Metadata,
-      Capabilities,
-      LatestTelemetry,
-      StartObserve,
-      StopSession,
-      ExecuteIntent,
-      EmergencyStop,
-    ]).to_json(),
+    Json(
+      @bridge_protocol.bridge_contract(profile, config.read_only, operations=[
+        Contract,
+        Health,
+        Metadata,
+        Capabilities,
+        LatestTelemetry,
+        StartObserve,
+        StopSession,
+        ExecuteIntent,
+        EmergencyStop,
+      ]),
+    ),
   )
 }
 

@@ -1,9 +1,9 @@
 ///|
 fn limit(value : Json) -> Double? raise {
   match value {
-    Number(v) => {
+    Number(v, ..) => {
       finite([v])
-      Some(v * @math.pi / 180.0)
+      Some(v * @math.PI / 180.0)
     }
     String("+infinity") | String("-infinity") => None
     _ => fail("unsupported USD angular limit encoding")
@@ -38,8 +38,8 @@ pub fn prepare(
     fail("recipe initial root pose missing")
   }
   let recipe_root = frame(@json.from_json(p), @json.from_json(q))
-  let actuator_by_path : Map[String, @scene.Actuator] = {}
-  let names : Map[String, Unit] = {}
+  let actuator_by_path : Map[String, @scene.Actuator] = Map([])
+  let names : Map[String, Unit] = Map([])
   guard plan.actuators.length() == plan.canonical_joint_names.length() else {
     fail("canonical motor map length differs")
   }
@@ -111,7 +111,7 @@ pub fn prepare(
     let base_joint = world * nj
     let root_pose = checked_transform(placement.transform).compose(recipe_root)
     ignore(checked_transform(root_pose))
-    let poses : Map[String, @geo.Transform3] = {}
+    let poses : Map[String, @geo.Transform3] = Map([])
     let root_body = source.bodies[topology.root]
     poses[root_body.path] = root_pose
     articulation_start.push(base_joint)
@@ -143,9 +143,9 @@ pub fn prepare(
       joint_limit_lower.push(None)
       joint_limit_upper.push(None)
     }
-    let motor_joints : Map[String, Int32] = {}
-    let motor_coords : Map[String, Int32] = {}
-    let motor_dofs : Map[String, Int32] = {}
+    let motor_joints : Map[String, Int32] = Map([])
+    let motor_coords : Map[String, Int32] = Map([])
+    let motor_dofs : Map[String, Int32] = Map([])
     for order, source_index in topology.joints {
       let joint = source.joints[source_index]
       let parent_path = joint.body0[0]

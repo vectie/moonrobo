@@ -44,13 +44,15 @@ fn run(args : Array[String]) -> Unit raise {
     (
       {
         "format": "moonrobo.nmea-rmc-file.v1",
-        "input_file": args[1].to_json(),
-        "source_sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)).to_json(),
-        "recipe_file": args[2].to_json(),
-        "recipe_sha256": @crypto.bytes_to_hex_string(
-          @crypto.sha256(recipe_bytes),
-        ).to_json(),
-        "import": report.to_json(),
+        "input_file": Json(args[1]),
+        "source_sha256": Json(
+          @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+        ),
+        "recipe_file": Json(args[2]),
+        "recipe_sha256": Json(
+          @crypto.bytes_to_hex_string(@crypto.sha256(recipe_bytes)),
+        ),
+        "import": Json(report),
       } : Json).stringify(indent=2)
   }
   println(output.trim_end())
@@ -61,7 +63,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       eprintln(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

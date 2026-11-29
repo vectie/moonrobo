@@ -58,6 +58,7 @@ pub fn vendor_motion(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct MotionEntry {
   id : String
   file : String
@@ -65,15 +66,16 @@ pub(all) struct MotionEntry {
   source_sha256 : String
   split : String
   fps : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct Dataset {
   format : String
   robot : Profile
   scene_sha256 : String
   entries : Array[MotionEntry]
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub async fn load_motion(

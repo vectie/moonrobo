@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct TrainingCounters {
   mut physical_transitions : Int64
   mut imagined_transitions : Int64
@@ -6,7 +7,7 @@ pub(all) struct TrainingCounters {
   mut model_updates : Int64
   mut critic_updates : Int64
   mut model_fit_transition_slots : Int64
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn TrainingCounters::new() -> TrainingCounters {
@@ -52,7 +53,7 @@ pub fn IterationMetrics::to_json(self : IterationMetrics) -> Json {
       "wm_updates": self.world.wm_updates,
     },
     "policy": policy,
-    "actor_readiness": self.actor_readiness.to_json(),
+    "actor_readiness": Json(self.actor_readiness),
     "actor_readiness_scope": "rank-local; extra steps lower effective update/data ratio",
   }
 }

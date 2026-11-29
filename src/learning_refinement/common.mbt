@@ -229,7 +229,7 @@ fn rollout(
   capture_steps : Array[Int32],
 ) -> (@native_physics.Episode, @native_physics.Trial, Json) raise {
   let case : @native_physics.Case = @json.from_json(case_json)
-  let rng = @numeric.Rng::new(reset.to_uint())
+  let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
   let (offset, schedule) = goal_samplers(runtime, case_json, rng)
   runtime.reset(case.keyframe, case.friction)
   let initial = runtime.state()
@@ -278,7 +278,7 @@ fn rollout(
   match raw {
     Object(fields) => {
       if offset is Some(v) {
-        fields["reference_offset_rad"] = v.to_json()
+        fields["reference_offset_rad"] = Json(v)
       }
       if schedule is Some(v) {
         fields["reference_schedule"] = v.to_json()
@@ -290,7 +290,7 @@ fn rollout(
 }
 
 ///|
-struct Evaluation {
+priv struct Evaluation {
   summary : @training.PhysicsSummary
   trials : Array[Json]
 }
@@ -346,12 +346,12 @@ fn evaluate(
 ///|
 fn summary_json(s : @training.PhysicsSummary, trials? : Int32) -> Json {
   let fields : Map[String, Json] = {
-    "falls": s.falls.to_json(),
-    "mean_survival_s": s.survival_s.to_json(),
-    "mean_joint_rmse_rad": s.joint_rmse_rad.to_json(),
+    "falls": Json(s.falls),
+    "mean_survival_s": Json(s.survival_s),
+    "mean_joint_rmse_rad": Json(s.joint_rmse_rad),
   }
   if trials is Some(count) {
-    fields["trials"] = count.to_json()
+    fields["trials"] = Json(count)
   }
   Json::object(fields)
 }

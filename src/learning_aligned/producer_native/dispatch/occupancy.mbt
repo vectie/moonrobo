@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson)
 pub(all) struct SuggestedBlockSize {
   block_size : Int32
   min_grid_size : Int32
-} derive(ToJson)
+}
 
 ///|
 pub extend SuggestedBlockSize with ToJson::{to_json}

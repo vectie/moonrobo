@@ -39,6 +39,7 @@ fn test_fixture() -> TestFixture raise {
     0.02,
     () => rng.normal(),
     trace=(i, _, _) => {
+      // The non-throwing rollout observer must fail the fixture immediately.
       frames.push(try! @bphysics.capture_frame(runtime, i.to_double() * 0.02))
     },
   )
@@ -61,14 +62,16 @@ fn test_fixture() -> TestFixture raise {
   let target : Targets = {
     positions: Array::makei(8, i => {
       frames[i + 1].body_position.map(row => {
-        row.map(v => v.to_float().to_double())
+        row.map(v => Float::from_double(v).to_double())
       })
     }),
     quaternions: Array::makei(8, i => {
-      Array::makei(4, j => frames[i + 1].state[3 + j].to_float().to_double())
+      Array::makei(4, j => {
+        Float::from_double(frames[i + 1].state[3 + j]).to_double()
+      })
     }),
     joints: Array::makei(8, i => {
-      Array::makei(29, j => goals[i + 1][j].to_float().to_double())
+      Array::makei(29, j => Float::from_double(goals[i + 1][j]).to_double())
     }),
   }
   let clip : @ref.ReferenceClip = {

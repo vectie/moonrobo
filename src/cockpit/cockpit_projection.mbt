@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitRobotSummary {
   root : String
   robot_id : @core.RobotId
@@ -11,18 +12,20 @@ pub(all) struct CockpitRobotSummary {
   joints : Int32
   sensors : Int32
   capabilities : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitBridgeSummary {
   bridge_id : @core.BridgeId
   status : String
   mode : String
   telemetry_age_ms : Int32?
   telemetry_stale : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitSidecarSummary {
   sidecar_id : String
   state : String
@@ -32,9 +35,10 @@ pub(all) struct CockpitSidecarSummary {
   execute_path : String
   ready_for_execution : Bool
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitTelemetrySummary {
   frame_id : String
   captured_at_ms : Int64
@@ -43,9 +47,10 @@ pub(all) struct CockpitTelemetrySummary {
   imu_available : Bool
   operator_input_fields : Int32
   errors : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitViewportJoint {
   name : String
   index : Int32
@@ -64,9 +69,10 @@ pub(all) struct CockpitViewportJoint {
   velocity : Double
   torque : Double
   error : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitViewportVisual {
   index : Int32
   link_name : String
@@ -79,9 +85,10 @@ pub(all) struct CockpitViewportVisual {
   origin : @urdf.UrdfOrigin
   resolved_mesh_path : String
   asset_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitViewportCollision {
   index : Int32
   link_name : String
@@ -94,9 +101,10 @@ pub(all) struct CockpitViewportCollision {
   origin : @urdf.UrdfOrigin
   resolved_mesh_path : String
   asset_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitViewportInertial {
   index : Int32
   link_name : String
@@ -108,9 +116,10 @@ pub(all) struct CockpitViewportInertial {
   iyy : Double?
   iyz : Double?
   izz : Double?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitModelViewport {
   source_path : String
   resolved_path : String
@@ -143,9 +152,10 @@ pub(all) struct CockpitModelViewport {
   inertials : Array[CockpitViewportInertial]
   visual_instances : Array[@urdf_viewport.ViewportVisualInstance]
   joints : Array[CockpitViewportJoint]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitSafetySummary {
   intent_id : @core.IntentId
   capability : @core.CapabilityId
@@ -153,18 +163,20 @@ pub(all) struct CockpitSafetySummary {
   reason : String
   next_action : String
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitReceiptSummary {
   receipt_id : @core.ReceiptId
   status : String
   capability : @core.CapabilityId
   started_at_ms : Int64
   bridge_error : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitSnapshot {
   robot : CockpitRobotSummary
   product_status : @product_status.MoonroboProductStatus
@@ -176,7 +188,7 @@ pub(all) struct CockpitSnapshot {
   receipt_count : Int32
   latest_receipt : CockpitReceiptSummary?
   read_only : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn initial_product_status(
@@ -1049,5 +1061,5 @@ pub fn snapshot(
 
 ///|
 pub fn snapshot_json(snapshot : CockpitSnapshot, indent~ : Int32 = 2) -> String {
-  snapshot.to_json().stringify(indent~)
+  Json(snapshot).stringify(indent~)
 }

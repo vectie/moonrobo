@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredExportRequest {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -8,9 +9,10 @@ pub(all) struct StoredExportRequest {
   output_uri : String
   created_at_ms : Int64
   report : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredExportResult {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -26,9 +28,10 @@ pub(all) struct StoredExportResult {
   catalog_path : String
   catalog_entry_count : Int32
   manifest : @moondata_core.ExportManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ExportFrameRecord {
   version_id : @moondata_core.DatasetVersionId
   dataset_id : @moondata_core.DatasetId
@@ -37,7 +40,7 @@ priv struct ExportFrameRecord {
   sequence_index : Int32
   captured_at_ms : Int64
   payload_ref : @moondata_core.DataRef?
-} derive(ToJson)
+}
 
 ///|
 pub fn stored_export_request(
@@ -295,7 +298,7 @@ fn export_records(
 fn jsonl_body(records : Array[ExportFrameRecord]) -> String {
   let buffer = StringBuilder()
   for record in records {
-    buffer.write_string(record.to_json().stringify())
+    buffer.write_string(Json(record).stringify())
     buffer.write_char('\n')
   }
   buffer.to_string()

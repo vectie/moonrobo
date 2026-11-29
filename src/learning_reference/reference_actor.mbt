@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum Activation {
   Linear
   Silu
   Tanh
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// PyTorch Linear weight order is [output][input].
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Dense {
   weight : Array[Array[Double]]
   bias : Array[Double]
   activation : Activation
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn Dense::forward(self : Dense, input : Array[Double]) -> Array[Double] {
@@ -101,6 +103,7 @@ pub fn feedback_inputs(
 
 ///|
 /// One sample; batched callers map forward over samples.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReferenceActor {
   nu : Int32
   history_length : Int32
@@ -117,7 +120,7 @@ pub(all) struct ReferenceActor {
   goal_encoder : Array[Dense]
   observation_encoder : Array[Dense]
   decoder : Array[Dense]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn ReferenceActor::latent_mean(

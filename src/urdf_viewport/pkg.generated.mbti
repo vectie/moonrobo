@@ -29,28 +29,31 @@ pub fn visual_instances(@urdf.UrdfModel?, @core.TelemetryFrame) -> Array[Viewpor
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfViewportSimulation {
   root_link : String
-  simulated_links : Int
+  simulated_links : Int32
   links : Array[ViewportLinkPose]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ViewportLinkPose {
   name : String
-  index : Int
+  index : Int32
   parent_link : String
   parent_joint : String
-  depth : Int
+  depth : Int32
   x : Double
   y : Double
   z : Double
   world_basis : @geometry.Basis3
   transform : String
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ViewportVisualInstance {
-  index : Int
+  index : Int32
   link_name : String
   geometry_kind : String
   x : Double
@@ -58,7 +61,7 @@ pub(all) struct ViewportVisualInstance {
   z : Double
   world_basis : @geometry.Basis3
   link_status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 pub using @geometry {type Basis3 as ViewportBasis}

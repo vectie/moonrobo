@@ -5,13 +5,17 @@ test "channel substitutions change only declared groups and preserve sources" {
     "left_hip_pitch_joint", "left_ankle_pitch_joint", "right_ankle_pitch_joint",
     "left_ankle_roll_joint", "right_ankle_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint",
   ]
-  let groups = joint_groups(names)
+  let groups = @learning_balance.joint_groups(names)
   assert_eq(groups["ankle"], [1, 2, 3, 4])
   assert_eq(groups["ankle_waist"], [1, 2, 3, 4, 5])
   assert_eq(groups["lower"], [0, 1, 2, 3, 4])
   let student = Array::makei(7, fn(i) { i.to_double() })
   let teacher = Array::makei(7, fn(i) { i.to_double() + 10.0 })
-  let action = blend_actions(student, teacher, groups["ankle_waist"])
+  let action = @learning_balance.blend_actions(
+    student,
+    teacher,
+    groups["ankle_waist"],
+  )
   for i in groups["ankle_waist"] {
     assert_eq(action[i], teacher[i])
   }
@@ -26,11 +30,28 @@ test "N frames include precisely N minus one finite differences" {
   let errors = Array::makei(35, fn(i) {
     [0.0001 * i.to_double() * i.to_double(), 0.0, 0.0]
   })
-  let transforms = Array::makei(errors.length(), fn(_) { identity() })
-  let full = causal_velocity(errors, transforms, 0.02, None)
-  let long = causal_velocity(errors, transforms, 0.02, Some(50))
-  let short = causal_velocity(errors, transforms, 0.02, Some(10))
-  let zero = causal_velocity(errors, transforms, 0.02, Some(1))
+  let transforms = Array::makei(errors.length(), fn(_) {
+    @learning_balance.identity()
+  })
+  let full = @learning_balance.causal_velocity(errors, transforms, 0.02, None)
+  let long = @learning_balance.causal_velocity(
+    errors,
+    transforms,
+    0.02,
+    Some(50),
+  )
+  let short = @learning_balance.causal_velocity(
+    errors,
+    transforms,
+    0.02,
+    Some(10),
+  )
+  let zero = @learning_balance.causal_velocity(
+    errors,
+    transforms,
+    0.02,
+    Some(1),
+  )
   for i in 0..<errors.length() {
     assert_true((long[i][0] - full[i][0]).abs() < 1.0e-14)
     let mut expected = 0.0

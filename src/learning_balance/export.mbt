@@ -44,10 +44,10 @@ pub fn summarize_recorded_trials(trials : Array[Json]) -> Json raise {
       trials.length().to_double()
   }
   {
-    "trials": trials.length().to_json(),
-    "falls": falls.to_json(),
-    "mean_survival_s": survival.to_json(),
-    "mean_joint_rmse_rad": rmse.to_json(),
+    "trials": Json(trials.length()),
+    "falls": Json(falls),
+    "mean_survival_s": Json(survival),
+    "mean_joint_rmse_rad": Json(rmse),
   }
 }
 
@@ -65,9 +65,9 @@ pub fn read_evaluations(
   }
   let bytes = if compressed { @artifacts.decompress(raw) } else { raw }
   let rows = @utf8.decode(bytes)
-  let result : Map[(Int32, String), Json] = {}
+  let result : Map[(Int32, String), Json] = Map([])
   for line in rows.split("\n") {
-    if line.trim_space().is_empty() {
+    if line.trim().is_empty() {
       continue
     }
     let row = @json.parse(line)
@@ -116,12 +116,14 @@ pub fn read_evaluations(
     guard !result.contains(key) else { fail("duplicate evaluation seed/mode") }
     result[key] = {
       "summary": summarize_recorded_trials(trials),
-      "trials": trials.to_json(),
-      "replay_source": (if short {
-        "geometry/contact reconstruction from recorded next_state; no policy rerun"
-      } else {
-        "captured during the physical rollout"
-      }).to_json(),
+      "trials": Json(trials),
+      "replay_source": Json(
+        if short {
+          "geometry/contact reconstruction from recorded next_state; no policy rerun"
+        } else {
+          "captured during the physical rollout"
+        },
+      ),
     }
   }
   result
@@ -143,15 +145,15 @@ pub async fn run_export_evaluations(
   let evaluations : Array[Json] = []
   for (seed, mode), value in values {
     evaluations.push({
-      "seed": seed.to_json(),
-      "mode": mode.to_json(),
+      "seed": Json(seed),
+      "mode": Json(mode),
       "evaluation": value,
     })
   }
   let report : Json = {
     "format": "moonrobo.moonbit-balance-recorded-export.v1",
-    "evaluations": evaluations.to_json(),
-    "source_sha256": expected_sha256.to_json(),
+    "evaluations": Json(evaluations),
+    "source_sha256": Json(expected_sha256),
     "physical_execution_allowed": false,
     "release_qualified": false,
   }
@@ -178,7 +180,7 @@ pub async fn run_export_training_npz(
     @json.parse(@utf8.decode(bytes)),
   )
   data.validate()
-  let arrays : Map[String, @artifacts.NumericArray] = {}
+  let arrays : Map[String, @artifacts.NumericArray] = Map([])
   for
     (name, rows) in [
       ("observations", data.observations),

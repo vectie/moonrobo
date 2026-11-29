@@ -1,17 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReviewSeverity {
   Info
   Attention
   Critical
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReviewDisposition {
   Accepted
   NeedsHumanReview
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProcessReview {
   review_id : String
   task_id : String
@@ -26,7 +29,7 @@ pub(all) struct ProcessReview {
   created_at_ms : Int64
   resolved_at_ms : Int64?
   resolution_note : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn replay_artifact_paths(replay : @replay.ReplayTimeline) -> Array[String] {
@@ -155,5 +158,5 @@ pub fn resolve_review(
 
 ///|
 pub fn review_json(review : ProcessReview, indent~ : Int32 = 2) -> String {
-  review.to_json().stringify(indent~)
+  Json(review).stringify(indent~)
 }

@@ -58,7 +58,7 @@ test "device convergence rejects unsupported warning and unbounded dimensions" {
       { ..request(), nv: 0, },
       { ..request(), kernels: ["placeholder-loop"], },
     ] {
-    assert_true(rejects(fn() { ignore(lower(bad)) }))
+    assert_true(rejects(() => ignore(lower(bad))))
   }
 }
 
@@ -74,9 +74,9 @@ test "device convergence bindings enforce exact world vectors and distinct writa
     }
   })
   assert_true(
-    rejects(fn() { validate_bindings(request(), "cg-beta-finalize", wrong) }),
+    rejects(() => validate_bindings(request(), "cg-beta-finalize", wrong)),
   )
-  let alias = views.map(v => {
+  let device_alias = views.map(v => {
     if v.name == "ctx_beta" {
       { ..v, allocation: "ctx_grad_dot", }
     } else {
@@ -84,7 +84,7 @@ test "device convergence bindings enforce exact world vectors and distinct writa
     }
   })
   assert_true(
-    rejects(fn() { validate_bindings(request(), "cg-beta-finalize", alias) }),
+    rejects(() => validate_bindings(request(), "cg-beta-finalize", device_alias)),
   )
 }
 
@@ -98,9 +98,7 @@ test "device convergence full span is checked before launch" {
       v
     }
   })
-  assert_true(
-    rejects(fn() { validate_bindings(request(), "newton-done", short) }),
-  )
+  assert_true(rejects(() => validate_bindings(request(), "newton-done", short)))
 }
 
 ///|
@@ -113,9 +111,7 @@ test "device convergence model option batches reject guessed extent" {
       v
     }
   })
-  assert_true(
-    rejects(fn() { validate_bindings(request(), "newton-done", bad) }),
-  )
+  assert_true(rejects(() => validate_bindings(request(), "newton-done", bad)))
 }
 
 ///|

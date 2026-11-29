@@ -22,10 +22,16 @@ test "native inference attestation accepts documented optional schemas only" {
     Json(digest),
   )
   assert_true(
-    (try? optional_attestation({ "shared_state_digest": [] })) is Err(_),
+    (Ok(optional_attestation({ "shared_state_digest": [] })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? optional_attestation({ "shared_state_digest": true })) is Err(_),
+    (Ok(optional_attestation({ "shared_state_digest": true })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -59,11 +65,15 @@ test "linear native evaluation report preserves full catalog subset and replica 
     subset.report_json(catalog, {}, simulated_replica_count=2),
   )
   assert_true(
-    (try? verify_identity_field(
-      { "scene_sha256": "original" },
-      "scene_sha256",
-      "changed",
-    ))
+    (Ok(
+      verify_identity_field(
+        { "scene_sha256": "original" },
+        "scene_sha256",
+        "changed",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

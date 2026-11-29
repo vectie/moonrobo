@@ -47,10 +47,11 @@ pub fn encode_goal(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FullBodyReference {
   goals : Array[Array[Double]]
   dt : Double
-} derive(Debug)
+}
 
 ///|
 pub fn FullBodyReference::new(
@@ -100,6 +101,7 @@ pub fn FullBodyReference::preview(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TrackingTrial {
   case_id : String
   origin : Int32
@@ -107,7 +109,7 @@ pub(all) struct TrackingTrial {
   simulated_seconds : Double
   requested_seconds : Double
   metrics : Map[String, Double]
-} derive(Debug)
+}
 
 ///|
 pub fn assess_tracking_quality(
@@ -115,7 +117,7 @@ pub fn assess_tracking_quality(
   expected : Array[(String, Int32)],
   limits : Map[String, Double],
 ) -> (Bool, Array[Array[String]]) {
-  let seen : Map[(String, Int32), Bool] = {}
+  let seen : Map[(String, Int32), Bool] = Map([])
   let failures : Array[Array[String]] = []
   let mut complete = trials.length() == expected.length()
   for t in trials {

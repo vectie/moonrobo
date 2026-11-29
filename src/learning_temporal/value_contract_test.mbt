@@ -2,7 +2,7 @@
 /// Port of test_temporal_value.py: finite task cap, XY invariance, causal history/future encoding, paired reload and actual predicted-history tail gradients.
 async test "value enforces task cap fall mask translation invariance and paired reload" {
   let actor = contract_actor(3, 2)
-  let value = make_value(
+  let value = @learning_temporal.make_value(
     contract_model(),
     actor,
     8,
@@ -53,11 +53,11 @@ async test "value enforces task cap fall mask translation invariance and paired 
   defer (@fs.rmdir(folder, recursive=true) catch { _ => () })
   let path = folder + "/temporal-value-pair-contract.moon.json"
   ignore(
-    save_temporal(path, actor, {
-      "temporal_value_checkpoint": value.checkpoint(Json::null()).to_json(),
+    @learning_temporal.save_temporal(path, actor, {
+      "temporal_value_checkpoint": Json(value.checkpoint(Json::null())),
     }),
   )
-  let restored = load_value(path)
+  let restored = @learning_temporal.load_value(path)
   assert_eq(restored.predict(state, history, goals, [1.0, 1.0], 1.0), result)
 }
 
@@ -65,13 +65,20 @@ async test "value enforces task cap fall mask translation invariance and paired 
 test "finite tail consumes predicted H10 history future phase and original remaining time" {
   let actor = contract_actor(3, 2)
   let model = contract_model()
-  let critic = make_value(model, actor, 8, 0.9, 10.0, @numeric.Rng::new(3U))
+  let critic = @learning_temporal.make_value(
+    model,
+    actor,
+    8,
+    0.9,
+    10.0,
+    @numeric.Rng::new(3U),
+  )
   model.network.parameters[model.network.parameters.length() - 14 + 7] = 0.01
   critic.net.parameters[critic.net.parameters.length() - 1] = 10.0
   let state = contract_state()
   let history = Array::makei(10, fn(_) { contract_observation(state, [0.0]) })
   let goals = Array::makei(14, fn(i) { [i.to_double() * 0.01] })
-  let point : ValuePoint = {
+  let point : @learning_temporal.ValuePoint = {
     state,
     history,
     goals,
@@ -83,7 +90,7 @@ test "finite tail consumes predicted H10 history future phase and original remai
   let actor_parameters = tape.vector(actor.parameters())
   let model_parameters = model.network.bind(tape)
   let value_parameters = critic.net.bind(tape)
-  let off = finite_imagination(
+  let off = @learning_temporal.finite_imagination(
     model,
     actor,
     critic,
@@ -98,7 +105,7 @@ test "finite tail consumes predicted H10 history future phase and original remai
     (Array[@numeric.Value], Array[Array[@numeric.Value]], Int32),
   ] = []
   let graph_goals = goals.map(fn(row) { tape.vector(row) })
-  let on = temporal_imagination(
+  let on = @learning_temporal.temporal_imagination(
     tape,
     tape.vector(state),
     history.map(fn(row) { tape.vector(row) }),
@@ -151,7 +158,7 @@ test "finite tail consumes predicted H10 history future phase and original remai
     (on.total.value - off.value - 0.9 * 0.9 * 0.9 * survive * expected_tail).abs() <
     1.0e-12,
   )
-  let finite_on = finite_imagination(
+  let finite_on = @learning_temporal.finite_imagination(
     model,
     actor,
     critic,
@@ -168,7 +175,7 @@ test "finite tail consumes predicted H10 history future phase and original remai
   let frozen_model = model.network.parameters.copy()
   let frozen_critic = critic.net.parameters.copy()
   ignore(
-    imagination_update(
+    @learning_temporal.imagination_update(
       model,
       actor,
       critic,

@@ -1,5 +1,6 @@
 ///|
 /// One imagined time step is staged at a time; generation blocks stay <=256.
+#derive(Debug, ToJson)
 pub(all) struct NoiseStagingUsage {
   logical_values : Int64
   host_array_payload_bytes : Int64
@@ -7,7 +8,7 @@ pub(all) struct NoiseStagingUsage {
   extra_reserve_bytes : Int64
   upload_calls_per_step : Int32
   device_concat_calls_per_step : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// The cap covers additional storage, leaving every original envelope intact.

@@ -146,8 +146,8 @@ pub async fn run_learned_long(
           let trial = trial.to_json()
           match trial {
             Object(fields) => {
-              fields["episode_id"] = id.to_json()
-              fields["scope"] = "thirty-second-development".to_json()
+              fields["episode_id"] = Json(id)
+              fields["scope"] = Json("thirty-second-development")
             }
             _ => ()
           }
@@ -160,14 +160,14 @@ pub async fn run_learned_long(
         fail("long evaluation changed frozen parent weights")
       }
       log.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
         "dataset": runtime.dataset(
           episodes,
           text(experiment, "source_revision"),
           dt=number(experiment, "control_dt_s"),
         ),
-        "trials": trials.to_json(),
+        "trials": Json(trials),
       })
       let concise = trials.map(trial => {
         match trial {
@@ -180,17 +180,17 @@ pub async fn run_learned_long(
         }
       })
       rows.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
-        "checkpoint": checkpoint.to_json(),
-        "checkpoint_sha256": @artifacts.sha256(
-          @fs.read_file(checkpoint).binary(),
-        ).to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
+        "checkpoint": Json(checkpoint),
+        "checkpoint_sha256": Json(
+          @artifacts.sha256(@fs.read_file(checkpoint).binary()),
+        ),
         "summary": @balance.summarize_recorded_trials(trials),
-        "trials": concise.to_json(),
-        "episodes": episodes.length().to_json(),
-        "transitions": transitions.to_json(),
-        "exact_original_prefix_points": prefix_points.to_json(),
+        "trials": Json(concise),
+        "episodes": Json(episodes.length()),
+        "transitions": Json(transitions),
+        "exact_original_prefix_points": Json(prefix_points),
       })
     }
   }
@@ -203,7 +203,7 @@ pub async fn run_learned_long(
       }
     }
     pooled.push({
-      "mode": mode.to_json(),
+      "mode": Json(mode),
       "summary": @balance.summarize_recorded_trials(trials),
     })
   }
@@ -215,11 +215,11 @@ pub async fn run_learned_long(
     @artifacts.save_json(output + "/report.json", {
       "format": "moonrobo.moonbit-learned-balance-long.v1",
       "config": config,
-      "fit_report_sha256": fit_sha.to_json(),
-      "evaluation_log_sha256": log_sha.to_json(),
-      "evaluation": rows.to_json(),
-      "pooled": pooled.to_json(),
-      "wall_seconds": ((@async.now() - start_time).to_double() / 1000).to_json(),
+      "fit_report_sha256": Json(fit_sha),
+      "evaluation_log_sha256": Json(log_sha),
+      "evaluation": Json(rows),
+      "pooled": Json(pooled),
+      "wall_seconds": Json((@async.now() - start_time).to_double() / 1000),
       "release_qualified": false,
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",

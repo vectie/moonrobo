@@ -112,9 +112,9 @@ test "critic CUDA graph replays alternating inputs and Adam with stable gradient
   let initial_optimizer = og.audit_metadata()
   let initial_weight = wg.values()
   let initial_bias = bg.values()
-  let graph_prediction : Ref[@learning_tensor.Tensor?] = Ref::new(None)
-  let capture_calls = Ref::new(0)
-  let overlap_rejected = Ref::new(false)
+  let graph_prediction : Ref[@learning_tensor.Tensor?] = Ref::Ref(None)
+  let capture_calls = Ref::Ref(0)
+  let overlap_rejected = Ref::Ref(false)
   let graph = backend.capture_critic_graph([wg, bg], inputs[0], targets[0], x => {
     capture_calls.val += 1
     if capture_calls.val == 4 {
@@ -245,7 +245,7 @@ test "critic CUDA graph replays alternating inputs and Adam with stable gradient
   }
   // A pure host callback error can be cleaned up only when native capture_end
   // succeeds. Native begin/end failure poisons the process (separate test).
-  let calls = Ref::new(0)
+  let calls = Ref::Ref(0)
   try
     backend.capture_critic_graph([wg, bg], inputs[0], targets[0], x => {
       calls.val += 1
@@ -308,8 +308,8 @@ test "critic CUDA graph failed capture end poisons process and refuses reuse" {
   // synchronize a capturing stream. A CPU tensor copy is not equivalent: ATen
   // rejects unpinned host memory before CUDA sees an invalidating operation.
   ignore(backend.cuda_memory_stats(0, synchronize=true))
-  let calls = Ref::new(0)
-  let first_error = Ref::new("")
+  let calls = Ref::Ref(0)
+  let first_error = Ref::Ref("")
   try
     backend.capture_critic_graph([weight], input, target, x => {
       calls.val += 1

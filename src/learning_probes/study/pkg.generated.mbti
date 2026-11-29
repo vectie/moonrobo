@@ -19,11 +19,6 @@ pub async fn run_temporal_probe(Map[String, String]) -> Unit
 // Errors
 
 // Types and methods
-type Collection
-
-type Snapshot
-
-type TemporalOrigin
 
 // Type aliases
 

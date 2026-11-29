@@ -1,12 +1,14 @@
 ///|
+#derive(ToJson)
 priv struct Trip {
   reason : String
   slot : Int32
   sequence : Int32
   elapsed_ms : Double
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct Trial {
   candidates : Int32
   trip : Trip?
@@ -18,7 +20,7 @@ priv struct Trial {
   max_leg_target_change_rad : Double
   elbow_peak_offset_deg : Double
   elbow_final_offset_deg : Double
-} derive(ToJson)
+}
 
 ///|
 fn replay(

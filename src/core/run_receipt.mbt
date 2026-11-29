@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum RunStatus {
   Denied
   WaitingForApproval
@@ -6,9 +7,10 @@ pub(all) enum RunStatus {
   ReadyForExecution
   Executed
   Failed
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RunReceipt {
   receipt_id : ReceiptId
   robot_id : RobotId
@@ -21,7 +23,7 @@ pub(all) struct RunReceipt {
   telemetry_frame_count : Int32
   artifact_paths : Array[String]
   bridge_error : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn receipt_status_for_verdict(verdict : SafetyVerdict) -> RunStatus {

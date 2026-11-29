@@ -133,11 +133,12 @@ pub fn quaternion_matrix(q : Array[Double]) -> Array[Array[Double]] {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct RewardResult {
   reward : Double
   fallen : Bool
   error : Array[Double]
-} derive(Debug)
+}
 
 ///|
 /// FK inputs are local body origins/rotations evaluated for state[7:36].
@@ -222,11 +223,12 @@ pub fn reference_reward(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ReferenceCommand {
   current : Array[Double]
   future : Array[Array[Double]]
   valid : Array[Bool]
-} derive(Debug)
+}
 
 ///|
 pub fn reference_command(

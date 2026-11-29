@@ -2,6 +2,7 @@
 /// Optional execution paths; absent configuration retains the reference path.
 /// Arithmetic/rotation modes are checkpointed: the SMC rotation clamp changes
 /// boundary gradients and must never silently replace a legacy training run.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExecutionOptimizations {
   reuse_geometry : Bool
   // Reuse detached reference FK for the differentiable actor tail only.
@@ -53,7 +54,7 @@ pub(all) struct ExecutionOptimizations {
   split_actor_return : Bool
   // Experimental: the 4096=8x512 full-update numeric gate rejected this route.
   batch_actor_encoder : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ExecutionOptimizations::default() -> ExecutionOptimizations {

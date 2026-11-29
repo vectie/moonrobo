@@ -60,7 +60,7 @@ fn run(args : Array[String]) -> Unit raise {
   if csv {
     println(result.to_csv().trim_end())
   } else {
-    println(result.to_json().stringify(indent=2))
+    println(Json(result).stringify(indent=2))
   }
 }
 
@@ -69,7 +69,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

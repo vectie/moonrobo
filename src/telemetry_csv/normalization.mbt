@@ -1,6 +1,7 @@
 ///|
 /// An explicit affine transformation. Unit strings are user labels, never
 /// interpreted or checked for physical equivalence. All fields are required.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ChannelMapping {
   source : String
   target : String
@@ -8,9 +9,10 @@ pub(all) struct ChannelMapping {
   offset : Double
   source_unit : String
   target_unit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct NormalizedChannel {
   source : String
   target : String
@@ -19,16 +21,17 @@ pub(all) struct NormalizedChannel {
   source_unit : String?
   target_unit : String?
   explicitly_mapped : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryNormalization {
   format : String
   timebase : String
   formula : String
   channels : Array[NormalizedChannel]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Parse a strict JSON array of mappings; reject missing/unknown fields.

@@ -10,11 +10,12 @@ pub fn scaled_actor(
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct AdamDirection {
   delta : Array[Double]
   objective_before : Double
   gradient_norm : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 /// A fresh Adam optimizer's first ascent update, beta=(.9,.999), epsilon=1e-8.
@@ -63,13 +64,14 @@ pub fn predicted_changes(
 
 ///|
 /// Common scale metrics for compare_dynamics; scale is always the initial model's.
+#derive(Debug, ToJson)
 pub(all) struct CommonMetrics {
   windows : Int32
   normalized_state_mse : Double
   persistence_mse : Double
   after_two_seconds_windows : Int32
   after_two_seconds_normalized_state_mse : Double?
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn common_metrics(

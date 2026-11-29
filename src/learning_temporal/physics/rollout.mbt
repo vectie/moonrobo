@@ -110,6 +110,7 @@ pub fn evaluate(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Origin {
   integration : Array[Double]
   state : Array[Double]
@@ -117,16 +118,17 @@ pub(all) struct Origin {
   goals : Array[Array[Double]]
   context : Array[Double]
   remaining_steps : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct PhysicalReturn {
   soft_return : Double
   steps : Int32
   failed : Bool
   states : Array[Array[Double]]
   actions : Array[Array[Double]]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Restores complete integration state once, then evolves only with MuJoCo. The caller supplies the exact declared future goal schedule and episode-local causal history.

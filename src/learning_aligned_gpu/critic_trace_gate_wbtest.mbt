@@ -81,7 +81,7 @@ async test "opt-in actual production critic trace against frozen CUDA actor-1" {
     policy_batch: 4,
     wm_batches: 1,
   }
-  guard old_fields["config"] == config.to_json() else {
+  guard old_fields["config"] == Json(config) else {
     fail("trace config differs from frozen gate")
   }
   let chunk = if mode == "full" { 0 } else { 2 }
@@ -98,7 +98,7 @@ async test "opt-in actual production critic trace against frozen CUDA actor-1" {
   let identity = gate_input_identity(backend, world, policy)
   let initial = learner.shared_state_digest()
   guard old_fields["input_identity"] == identity &&
-    old_fields["initial_shared_state"] == initial.to_json() else {
+    old_fields["initial_shared_state"] == Json(initial) else {
     fail("trace input or initial learner identity differs")
   }
   trace_test_prepare(learner, world, policy)
@@ -111,18 +111,18 @@ async test "opt-in actual production critic trace against frozen CUDA actor-1" {
     trace=Some(trace),
   )
   let trace_report = trace_write_records(output, trace)
-  let final = trace_final_digest(learner, metric)
-  let differences = trace_compare_frozen(final, old_snapshot)
-  gate_json(output + "/actor-1-final-summary.json", final.to_json())
+  let final_state = trace_final_digest(learner, metric)
+  let differences = trace_compare_frozen(final_state, old_snapshot)
+  gate_json(output + "/actor-1-final-summary.json", Json(final_state))
   gate_json(output + "/run.json", {
     "format": "moonrobo.actual-critic-trace-run.v1",
     "completed": true,
     "mode": Json(mode),
     "profile": "paper-cuda",
-    "config": config.to_json(),
-    "execution": learner.batch_execution().to_json(),
+    "config": Json(config),
+    "execution": Json(learner.batch_execution()),
     "input_identity": identity,
-    "initial_shared_state": initial.to_json(),
+    "initial_shared_state": Json(initial),
     "plugin_sha256": Json(plugin_sha),
     "binary_sha256": Json(gate_file_sha("/proc/self/exe")),
     "baseline_run_sha256": Json(run_sha),

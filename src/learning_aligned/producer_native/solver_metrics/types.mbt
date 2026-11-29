@@ -1,6 +1,7 @@
 ///|
 /// Explicit capacities of real effective-metric arrays. No metric coefficient
 /// or flex/contact descriptor is synthesized from a count.
+#derive(FromJson, ToJson)
 pub(all) struct Request {
   nworld : Int32
   nv : Int32
@@ -23,7 +24,7 @@ pub(all) struct Request {
   check_skip : Bool
   architecture : Int32
   kernels : Array[String]
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend Request with @json.FromJson::{from_json}
@@ -32,6 +33,7 @@ pub extend Request with @json.FromJson::{from_json}
 pub extend Request with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -39,30 +41,32 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(ToJson)
+}
 
 ///|
 pub extend Parameter with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson)
+}
 
 ///|
 pub extend Entry with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct LaunchPolicy {
   block_dim : Int32
   forward_smem : Int32
   backward_smem : Int32
   grid_stride : Bool
   coord_mult : Int32
-} derive(ToJson)
+}
 
 ///|
 pub extend LaunchPolicy with ToJson::{to_json}
@@ -78,6 +82,7 @@ pub(all) struct Lowered {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Binding {
   name : String
   owner : String
@@ -86,7 +91,7 @@ pub(all) struct Binding {
   byte_strides : Array[Int32]
   offset_bytes : UInt64
   capacity_bytes : UInt64
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend Binding with @json.FromJson::{from_json}
@@ -95,6 +100,7 @@ pub extend Binding with @json.FromJson::{from_json}
 pub extend Binding with ToJson::{to_json}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CompileConfig {
   request : Request
   nvrtc_library : String
@@ -102,7 +108,7 @@ pub(all) struct CompileConfig {
   mujoco_warp_root : String
   cuda_include_dirs : Array[String]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend CompileConfig with @json.FromJson::{from_json}

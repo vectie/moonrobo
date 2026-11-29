@@ -1,6 +1,7 @@
 ///|
 /// Explicit same-row channel roles and disjoint inclusive recorded windows.
 /// Units are labels only; this recipe cannot authorize or calibrate hardware.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AffineRecipe {
   predictor : String
   response : String
@@ -11,7 +12,7 @@ pub(all) struct AffineRecipe {
   fit_end_ms : Int64
   holdout_start_ms : Int64
   holdout_end_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Unknown/duplicate fields fail. Millisecond fields use exact Int64 strings.

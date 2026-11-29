@@ -54,7 +54,7 @@ pub async fn export_lunakine(
   let parameters = @buffer.Buffer()
   for i in 0..<native.parameter_count() {
     let values = native.parameter_values(i)
-    parameters.write_bytes(@portable.encode_parameters(values[:])[:])
+    parameters.write_bytesview(@portable.encode_parameters(values[:])[:])
   }
   let blob = parameters.to_bytes()
   // The independent contract check also proves total blob size and FP32 values.

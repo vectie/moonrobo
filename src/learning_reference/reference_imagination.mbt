@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct LearningPoint {
   state : Array[Double]
   history : Array[Array[Double]]
@@ -8,13 +9,14 @@ pub(all) struct LearningPoint {
   clip : Int32
   step : Int32
   origin : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FeedbackGradient {
   Full
   StopPolicyInputs
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReferenceValue::parameters(self : ReferenceValue) -> Array[Double] {

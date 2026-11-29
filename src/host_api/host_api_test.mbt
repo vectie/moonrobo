@@ -153,7 +153,7 @@ test "host api projects Robo session after one user turn" {
     root,
     "POST",
     @host_api.robo_turn_path(),
-    @host_api.RoboTurnRequest::{
+    Json(@host_api.RoboTurnRequest::{
       task_message: @task.task_message_request(
         "session-turn",
         "",
@@ -163,9 +163,7 @@ test "host api projects Robo session after one user turn" {
       ),
       now_ms: 4110L,
       remember: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(turn.status, 200)
   let response = @host_api.route(root, "GET", @host_api.robo_session_path())
@@ -321,7 +319,7 @@ test "host api turn leaves MoonClaw-ready work for MoonClaw" {
     root,
     "POST",
     @host_api.robo_turn_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(response.status, 200)
   let turn : @host_api.RoboTurnResponse = @json.from_json(
@@ -385,7 +383,7 @@ test "host api loop persists current session without a separate task message" {
     root,
     "POST",
     @host_api.robo_loop_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(response.status, 200)
   let loop_run : @host_api.RoboLoopResponse = @json.from_json(
@@ -440,7 +438,7 @@ test "host api loop accepts a user task and leaves MoonClaw work pending" {
     root,
     "POST",
     @host_api.robo_loop_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(response.status, 200)
   let loop_run : @host_api.RoboLoopResponse = @json.from_json(
@@ -544,7 +542,7 @@ test "host api prove-loop audits evidence without running routine policy" {
     root,
     "POST",
     @host_api.platform_prove_loop_path(),
-    @host_api.PlatformProveLoopRequest::{
+    Json(@host_api.PlatformProveLoopRequest::{
       task_message: @task.task_message_request(
         "prove-loop-partial",
         "",
@@ -554,9 +552,7 @@ test "host api prove-loop audits evidence without running routine policy" {
       ),
       max_steps: 8,
       bootstrap: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   let proof : @host_api.PlatformProveLoopResponse = @json.from_json(
@@ -607,7 +603,7 @@ test "host api proof-session repeats prove-loop and stops on blocker" {
     root,
     "POST",
     @host_api.platform_proof_session_path(),
-    @host_api.PlatformProofSessionRequest::{
+    Json(@host_api.PlatformProofSessionRequest::{
       session_id: "proof-session-blocked",
       task_message: @task.task_message_request(
         "proof-session-blocked",
@@ -620,9 +616,7 @@ test "host api proof-session repeats prove-loop and stops on blocker" {
       max_steps: 8,
       bootstrap: true,
       stop_when_ready: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   let session : @host_api.PlatformProofSessionResponse = @json.from_json(
@@ -703,7 +697,7 @@ test "host api proof-session blocks until external loop evidence exists" {
     root,
     "POST",
     @host_api.platform_proof_session_path(),
-    @host_api.PlatformProofSessionRequest::{
+    Json(@host_api.PlatformProofSessionRequest::{
       session_id: "proof-session-complete",
       task_message: @task.task_message_request(
         "proof-session-complete",
@@ -716,9 +710,7 @@ test "host api proof-session blocks until external loop evidence exists" {
       max_steps: 8,
       bootstrap: true,
       stop_when_ready: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   let session : @host_api.PlatformProofSessionResponse = @json.from_json(
@@ -887,7 +879,7 @@ test "host api rejects runtime proof without matching identity or active supervi
     root,
     "POST",
     @host_api.platform_runtime_proof_path(),
-    wrong_robot_request.to_json().stringify(),
+    Json(wrong_robot_request).stringify(),
   )
   assert_eq(wrong_robot.status, 409)
   assert_true(wrong_robot.body.contains("runtime-proof-robot-mismatch"))
@@ -900,7 +892,7 @@ test "host api rejects runtime proof without matching identity or active supervi
     root,
     "POST",
     @host_api.platform_runtime_proof_path(),
-    wrong_bridge_request.to_json().stringify(),
+    Json(wrong_bridge_request).stringify(),
   )
   assert_eq(wrong_bridge.status, 409)
   assert_true(wrong_bridge.body.contains("runtime-proof-bridge-mismatch"))
@@ -913,7 +905,7 @@ test "host api rejects runtime proof without matching identity or active supervi
     root,
     "POST",
     @host_api.platform_runtime_proof_path(),
-    matching_request.to_json().stringify(),
+    Json(matching_request).stringify(),
   )
   assert_eq(matching.status, 409)
   assert_true(matching.body.contains("runtime-proof-no-runtime-health"))
@@ -936,7 +928,7 @@ test "host api rejects runtime proof without matching identity or active supervi
     root,
     "POST",
     @host_api.platform_runtime_proof_path(),
-    matching_request.to_json().stringify(),
+    Json(matching_request).stringify(),
   )
   assert_eq(accepted.status, 200)
   assert_true(accepted.body.contains("\"persisted\": true"))
@@ -990,7 +982,7 @@ test "host api registers bounded tool provider" {
     root,
     "POST",
     @host_api.tool_register_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"registered_at_ms\": \"99\""))
@@ -1998,14 +1990,14 @@ fn write_healthy_runtime(
     @runtime.write_bridge_contract(
       root,
       "bridge-contract-\{recorded_at_ms}",
-      @bridge_protocol.bridge_contract(profile, false, operations=[
-        Contract,
-        LatestTelemetry,
-        ExecuteIntent,
-        EmergencyStop,
-      ])
-      .to_json()
-      .stringify(indent=2),
+      Json(
+        @bridge_protocol.bridge_contract(profile, false, operations=[
+          Contract,
+          LatestTelemetry,
+          ExecuteIntent,
+          EmergencyStop,
+        ]),
+      ).stringify(indent=2),
     ),
   )
 }
@@ -2176,16 +2168,14 @@ test "host api gateway command persists MoonClaw-authored task ingress" {
     command_root,
     "POST",
     @host_api.moonrobo_gateway_command_path(),
-    @host_api.MoonroboGatewayCommandRequest::{
+    Json(@host_api.MoonroboGatewayCommandRequest::{
       command_id: "gateway-command-now",
       robot_id: "",
       requested_by: @core.moontown_requester("moonclaw"),
       goal: "walk forward",
       now_ms: 3180L,
       remember: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(command.status, 200)
   assert_true(command.body.contains("\"gateway\""))
@@ -2232,7 +2222,7 @@ test "host api gateway command persists MoonClaw-authored task ingress" {
     prove_root,
     "POST",
     @host_api.platform_prove_loop_path(),
-    @host_api.PlatformProveLoopRequest::{
+    Json(@host_api.PlatformProveLoopRequest::{
       task_message: @task.task_message_request(
         "prove-loop-complete",
         "",
@@ -2242,9 +2232,7 @@ test "host api gateway command persists MoonClaw-authored task ingress" {
       ),
       max_steps: 8,
       bootstrap: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(prove.status, 200)
   let prove_decoded : @host_api.PlatformProveLoopResponse = @json.from_json(
@@ -2511,7 +2499,7 @@ test "host api binds execution feedback and refreshes proof" {
     root,
     "POST",
     @host_api.task_execution_feedback_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"verified\": true"))
@@ -2641,7 +2629,7 @@ test "host api prove-loop leaves execution feedback operator-owned" {
     root,
     "POST",
     @host_api.platform_prove_loop_path(),
-    @host_api.PlatformProveLoopRequest::{
+    Json(@host_api.PlatformProveLoopRequest::{
       task_message: @task.task_message_request(
         "prove-loop-feedback-binding",
         "",
@@ -2651,9 +2639,7 @@ test "host api prove-loop leaves execution feedback operator-owned" {
       ),
       max_steps: 6,
       bootstrap: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"feedback_binding_required\": true"))
@@ -2772,7 +2758,7 @@ test "host api proof-session keeps feedback binding explicit" {
     root,
     "POST",
     @host_api.platform_proof_session_path(),
-    @host_api.PlatformProofSessionRequest::{
+    Json(@host_api.PlatformProofSessionRequest::{
       session_id: "proof-session-feedback-binding",
       task_message: @task.task_message_request(
         "proof-session-feedback-binding",
@@ -2785,9 +2771,7 @@ test "host api proof-session keeps feedback binding explicit" {
       max_steps: 6,
       bootstrap: true,
       stop_when_ready: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   let session : @host_api.PlatformProofSessionResponse = @json.from_json(
@@ -3080,7 +3064,7 @@ test "host api runtime validation remains direct MoonRobo gateway work" {
     root,
     "POST",
     @host_api.runtime_validation_session_path(),
-    @runtime.default_runtime_validation_session_request().to_json().stringify(),
+    Json(@runtime.default_runtime_validation_session_request()).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(
@@ -3201,7 +3185,7 @@ test "host api exposes replay annotation work after review resolution" {
     root,
     "POST",
     @host_api.review_resolve_path("review-\{session_id}"),
-    resolution.to_json().stringify(),
+    Json(resolution).stringify(),
   )
   let queue = @host_api.route(
     root,
@@ -3251,7 +3235,7 @@ test "host api resolves review queue and reopens MoonClaw observation" {
     root,
     "POST",
     @host_api.review_resolve_path("review-moonclaw-resolution"),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   assert_eq(resolved.status, 200)
   assert_true(resolved.body.contains("\"disposition\": \"Accepted\""))
@@ -3451,7 +3435,7 @@ test "host API imports URDF folder and activates profile" {
     root,
     "POST",
     @host_api.robobook_import_urdf_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   inspect(response.status, content="200")
   assert_true(response.body.contains("\"robot_name\": \"host_import_bot\""))
@@ -3561,7 +3545,7 @@ test "host API previews URDF editor edits without writing source" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-limit",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -3595,9 +3579,7 @@ test "host API previews URDF editor edits without writing source" {
       visual_create: None,
       collision_create: None,
       save: false,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": false"))
@@ -3628,7 +3610,7 @@ test "host API lists saved URDF editor history" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-visual-origin",
       joint_name: None,
       link_name: Some("base_link"),
@@ -3657,9 +3639,7 @@ test "host API lists saved URDF editor history" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(save.status, 200)
   let history = @host_api.route(
@@ -3687,7 +3667,7 @@ test "host API restores a saved URDF editor receipt snapshot" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-visual-origin",
       joint_name: None,
       link_name: Some("base_link"),
@@ -3716,9 +3696,7 @@ test "host API restores a saved URDF editor receipt snapshot" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(save.status, 200)
   let saved : @runtime.UrdfEditorApplyResult = @json.from_json(
@@ -3736,12 +3714,10 @@ test "host API restores a saved URDF editor receipt snapshot" {
     root,
     "POST",
     @host_api.robobook_urdf_restore_path(),
-    @runtime.UrdfEditorRestoreRequest::{
+    Json(@runtime.UrdfEditorRestoreRequest::{
       edit_id: receipt.edit_id,
       source_side: "before",
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(restored.status, 200)
   assert_true(restored.body.contains("\"reverted\": true"))
@@ -3771,7 +3747,7 @@ test "host API compares saved URDF editor receipt snapshots" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-limit",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -3805,9 +3781,7 @@ test "host API compares saved URDF editor receipt snapshots" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(save.status, 200)
   let saved : @runtime.UrdfEditorApplyResult = @json.from_json(
@@ -3821,12 +3795,10 @@ test "host API compares saved URDF editor receipt snapshots" {
     root,
     "POST",
     @host_api.robobook_urdf_compare_path(),
-    @runtime.UrdfEditorCompareRequest::{
+    Json(@runtime.UrdfEditorCompareRequest::{
       edit_id: receipt.edit_id,
       compare_mode: None,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(compare.status, 200)
   assert_true(compare.body.contains("\"compare_mode\": \"receipt\""))
@@ -3845,12 +3817,10 @@ test "host API compares saved URDF editor receipt snapshots" {
     root,
     "POST",
     @host_api.robobook_urdf_compare_path(),
-    @runtime.UrdfEditorCompareRequest::{
+    Json(@runtime.UrdfEditorCompareRequest::{
       edit_id: receipt.edit_id,
       compare_mode: Some("current-before"),
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(current_compare.status, 200)
   assert_true(
@@ -3877,7 +3847,7 @@ test "host API saves URDF editor edits and writes receipt" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-visual-origin",
       joint_name: None,
       link_name: Some("base_link"),
@@ -3906,9 +3876,7 @@ test "host API saves URDF editor edits and writes receipt" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -3941,7 +3909,7 @@ test "host API saves URDF collision origin edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-collision-origin",
       joint_name: None,
       link_name: Some("base_link"),
@@ -3970,9 +3938,7 @@ test "host API saves URDF collision origin edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -3997,7 +3963,7 @@ test "host API saves URDF joint axis edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-axis",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -4026,9 +3992,7 @@ test "host API saves URDF joint axis edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4049,7 +4013,7 @@ test "host API saves URDF editor joint dynamics edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-dynamics",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -4078,9 +4042,7 @@ test "host API saves URDF editor joint dynamics edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4101,7 +4063,7 @@ test "host API saves URDF editor joint mimic edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-mimic",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -4134,9 +4096,7 @@ test "host API saves URDF editor joint mimic edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4161,7 +4121,7 @@ test "host API saves URDF editor joint calibration edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-calibration",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -4190,9 +4150,7 @@ test "host API saves URDF editor joint calibration edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4217,7 +4175,7 @@ test "host API saves URDF editor joint safety controller edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-safety-controller",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -4251,9 +4209,7 @@ test "host API saves URDF editor joint safety controller edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4280,7 +4236,7 @@ test "host API saves URDF inertial edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-inertial",
       joint_name: None,
       link_name: Some("base_link"),
@@ -4318,9 +4274,7 @@ test "host API saves URDF inertial edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4348,7 +4302,7 @@ test "host API saves URDF material edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-material",
       joint_name: None,
       link_name: None,
@@ -4380,9 +4334,7 @@ test "host API saves URDF material edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4418,7 +4370,7 @@ test "host API saves URDF extension raw edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-extension-raw",
       joint_name: None,
       link_name: None,
@@ -4453,9 +4405,7 @@ test "host API saves URDF extension raw edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4490,7 +4440,7 @@ test "host API saves URDF extension attribute edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-extension-attribute",
       joint_name: None,
       link_name: None,
@@ -4519,9 +4469,7 @@ test "host API saves URDF extension attribute edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(
@@ -4564,7 +4512,7 @@ test "host API saves URDF transmission edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-transmission",
       joint_name: None,
       link_name: None,
@@ -4598,9 +4546,7 @@ test "host API saves URDF transmission edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"command\": \"update-transmission\""))
@@ -4638,7 +4584,7 @@ test "host API saves URDF gazebo plugin edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-gazebo-plugin",
       joint_name: None,
       link_name: None,
@@ -4671,9 +4617,7 @@ test "host API saves URDF gazebo plugin edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"command\": \"update-gazebo-plugin\""))
@@ -4695,7 +4639,7 @@ test "host API saves URDF visual geometry edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-visual-geometry",
       joint_name: None,
       link_name: Some("base_link"),
@@ -4731,9 +4675,7 @@ test "host API saves URDF visual geometry edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4758,7 +4700,7 @@ test "host API saves URDF link rename edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "rename-link",
       joint_name: None,
       link_name: Some("base_link"),
@@ -4787,9 +4729,7 @@ test "host API saves URDF link rename edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4820,7 +4760,7 @@ test "host API saves URDF add-link edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "add-link",
       joint_name: None,
       link_name: None,
@@ -4849,9 +4789,7 @@ test "host API saves URDF add-link edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4886,7 +4824,7 @@ test "host API saves URDF add-joint edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "add-joint",
       joint_name: None,
       link_name: None,
@@ -4923,9 +4861,7 @@ test "host API saves URDF add-joint edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -4961,7 +4897,7 @@ test "host API saves URDF add-visual edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "add-visual",
       joint_name: None,
       link_name: None,
@@ -5001,9 +4937,7 @@ test "host API saves URDF add-visual edits" {
       }),
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -5038,7 +4972,7 @@ test "host API saves URDF add-collision edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "add-collision",
       joint_name: None,
       link_name: None,
@@ -5078,9 +5012,7 @@ test "host API saves URDF add-collision edits" {
         },
       }),
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"persisted\": true"))
@@ -5117,7 +5049,7 @@ test "host API saves URDF remove visual and collision edits" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "remove-visual",
       joint_name: None,
       link_name: Some("base_link"),
@@ -5146,16 +5078,14 @@ test "host API saves URDF remove visual and collision edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(remove_visual.status, 200)
   let remove_collision = @host_api.route_with_body(
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "remove-collision",
       joint_name: None,
       link_name: Some("base_link"),
@@ -5184,9 +5114,7 @@ test "host API saves URDF remove visual and collision edits" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(remove_collision.status, 200)
   let saved = @fsx.read_file_to_string(root + "/model/robot.urdf") catch {
@@ -5222,7 +5150,7 @@ test "host API saves current URDF editor session without reapplying command" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "save-session",
       joint_name: None,
       link_name: None,
@@ -5251,9 +5179,7 @@ test "host API saves current URDF editor session without reapplying command" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 200)
   assert_true(response.body.contains("\"command\": \"save-session\""))
@@ -5297,7 +5223,7 @@ test "host API blocks saving URDF editor session with errors" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "save-session",
       joint_name: None,
       link_name: None,
@@ -5326,9 +5252,7 @@ test "host API blocks saving URDF editor session with errors" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(response.status, 400)
   assert_true(response.body.contains("urdf-editor-blocking-diagnostics"))
@@ -5352,7 +5276,7 @@ test "host API reverts latest saved URDF editor edit" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-origin",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -5381,9 +5305,7 @@ test "host API reverts latest saved URDF editor edit" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(save.status, 200)
   let changed = @fsx.read_file_to_string(root + "/model/robot.urdf") catch {
@@ -5415,7 +5337,7 @@ test "host API rejects URDF editor revert when active source changed" {
     root,
     "POST",
     @host_api.robobook_urdf_edit_path(),
-    @runtime.UrdfEditorEditRequest::{
+    Json(@runtime.UrdfEditorEditRequest::{
       command: "update-joint-origin",
       joint_name: Some("tool_joint"),
       link_name: None,
@@ -5444,9 +5366,7 @@ test "host API rejects URDF editor revert when active source changed" {
       visual_create: None,
       collision_create: None,
       save: true,
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(save.status, 200)
   @fsx.write_string_to_file(
@@ -5484,7 +5404,7 @@ fn walk_submission_json_with_evidence(
     developer_gate: false,
     telemetry_age_ms: 10,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5500,7 +5420,7 @@ fn observation_start_json(session_id : String, receipt_id : String) -> String {
     requester: { kind: "operator", id: "host-api-test", },
     now_ms: 2000L,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5512,7 +5432,7 @@ fn observation_stop_json(receipt_id : String) -> String {
     telemetry_frame_count: 5,
     latest_frame_id: "sdk-e1-sidecar-2500",
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5523,7 +5443,7 @@ fn observation_frame_json(frame_id : String, captured_at_ms : Int64) -> String {
     ),
     mode: "high",
   }
-  frame.to_json().stringify()
+  Json(frame).stringify()
 }
 
 ///|
@@ -5535,7 +5455,7 @@ fn observe_task_json(task_id : String) -> String {
     "scheduled telemetry observation",
     3000L,
   )
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5547,7 +5467,7 @@ fn task_message_json(message_id : String, message : String) -> String {
     message,
     3000L,
   )
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5561,7 +5481,7 @@ fn observe_run_json(task_id : String, frame_count : Int32) -> String {
     frame_count,
     frame_interval_ms: 5L,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -5575,7 +5495,7 @@ fn replay_annotation_json(annotation_id : String, frame_id : String) -> String {
     requester: @core.operator_requester("host-api-test"),
     created_at_ms: 5002L,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|

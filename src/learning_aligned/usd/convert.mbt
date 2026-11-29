@@ -33,12 +33,12 @@ pub async fn convert_usd(
   guard error == "" else { fail("native USD conversion failed: " + error) }
   let receipt : Json = {
     "format": "moonrobo.aligned-native-usd-conversion.v1",
-    "source_mjcf": source.to_json(),
-    "source_sha256": source_digest.to_json(),
-    "output_usda": output.to_json(),
-    "output_sha256": @artifacts.sha256(@fs.read_file(output).binary()).to_json(),
-    "converter_library_sha256": converter_digest.to_json(),
-    "self_collisions": self_collisions.to_json(),
+    "source_mjcf": Json(source),
+    "source_sha256": Json(source_digest),
+    "output_usda": Json(output),
+    "output_sha256": Json(@artifacts.sha256(@fs.read_file(output).binary())),
+    "converter_library_sha256": Json(converter_digest),
+    "self_collisions": Json(self_collisions),
     "representation": "standard UsdGeom/UsdPhysics, compiled MuJoCo geometry/inertias",
     "python_used": false,
     "simulation_executed": false,

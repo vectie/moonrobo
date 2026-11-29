@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeHealth {
   bridge_id : BridgeId
   status : String
@@ -6,16 +7,17 @@ pub(all) struct BridgeHealth {
   robot_id : RobotId
   last_telemetry_age_ms : Int32?
   capabilities_hash : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeMetadata {
   bridge_id : BridgeId
   kind : BridgeKind
   label : String
   protocol_version : Int32
   read_only : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn bridge_ok(

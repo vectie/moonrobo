@@ -112,9 +112,9 @@ test "Torch Linear LayerNorm and normalizer weights map exactly without resume" 
   target.import_torch_weights(weight_test_state(source))
   let imported = target.snapshot()
   assert_eq(imported.parameters, source.snapshot().parameters)
-  assert_eq(imported.norms.to_json(), source.snapshot().norms.to_json())
+  assert_eq(Json(imported.norms), Json(source.snapshot().norms))
   assert_eq(imported.rng, before.rng)
-  assert_eq(imported.optimizers.to_json(), before.optimizers.to_json())
+  assert_eq(Json(imported.optimizers), Json(before.optimizers))
   let history = Array::makei(target.config.hist, _ => {
     Array::make(target.mode.dim(), 0.1)
   })
@@ -129,26 +129,26 @@ test "Torch Linear LayerNorm and normalizer weights map exactly without resume" 
 test "Torch aligned import rejects extra keys wrong shape and nonfinite atomically" {
   let target = contract_learner()
   let state = weight_test_state(target)
-  let before = target.snapshot().to_json()
+  let before = Json(target.snapshot())
   guard state.field("wm") is TorchDict(wm) else { fail("fixture dict") }
   wm["unexpected.weight"] = weight_test_tensor([1], [0.0])
   assert_true(
     (Ok(target.import_torch_weights(state)) catch { e => Err(e) }) is Err(_),
   )
-  assert_eq(target.snapshot().to_json(), before)
+  assert_eq(Json(target.snapshot()), before)
   ignore(wm.remove("unexpected.weight"))
   let original = wm["net.0.weight"]
   wm["net.0.weight"] = weight_test_tensor([1], [0.0])
   assert_true(
     (Ok(target.import_torch_weights(state)) catch { e => Err(e) }) is Err(_),
   )
-  assert_eq(target.snapshot().to_json(), before)
+  assert_eq(Json(target.snapshot()), before)
   wm["net.0.weight"] = original
   wm["in_norm.count"] = weight_test_tensor([], [0.0 / 0.0])
   assert_true(
     (Ok(target.import_torch_weights(state)) catch { e => Err(e) }) is Err(_),
   )
-  assert_eq(target.snapshot().to_json(), before)
+  assert_eq(Json(target.snapshot()), before)
 }
 
 ///|
@@ -214,5 +214,5 @@ test "original training report fields omit policy before world-only warmup" {
     ] {
     assert_true(fields.contains(key))
   }
-  assert_eq(fields["result_scope"], "method-integration smoke".to_json())
+  assert_eq(fields["result_scope"], Json("method-integration smoke"))
 }

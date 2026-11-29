@@ -1,12 +1,13 @@
 ///|
 /// Gather CSR for a symmetric lower-triangular inertia storage. `madr` always
 /// addresses original packed M values; off-diagonal values are never duplicated.
+#derive(Debug, ToJson)
 pub(all) struct MassGatherLayout {
   rowadr : Array[Int32]
   col : Array[Int32]
   madr : Array[Int32]
   source_nnz : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Port of `io.py`'s M_mulm_rowadr/M_mulm_col/M_mulm_madr construction.
@@ -36,7 +37,7 @@ pub fn mass_gather_layout(
         "mass CSR rows must cover contiguous packed values",
       )
     }
-    let columns : Map[Int32, Unit] = {}
+    let columns : Map[Int32, Unit] = Map([])
     for k in 0..<rownnz[row] {
       let address = cursor + k
       let col = colind[address]

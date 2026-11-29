@@ -39,7 +39,7 @@ fn learning_fixture(root : String, qualifies : Bool) -> String raise {
           "mean_survival_s": 1.48,
           "mean_joint_rmse_rad": 0.115,
         },
-        "qualifies": qualifies.to_json(),
+        "qualifies": Json(qualifies),
         "checkpoint": "actor.pt",
         "latest_checkpoint": "latest.pt",
       },
@@ -665,7 +665,7 @@ test "experiment registration preserves binary evidence and immutable identities
   assert_eq(second.candidates[0].checkpoint_ref.uri, checkpoint.uri)
   assert_eq(@moondata_learning.list(data_root).unwrap().length(), 2)
   let validation = @validate.validate_root(data_root, generated_at_ms=40L).unwrap()
-  assert_eq(validation.status, "passed", msg=validation.to_json().stringify())
+  assert_eq(validation.status, "passed", msg=Json(validation).stringify())
   @fsx.write_bytes_to_file(run + "/policy/actor.pt", b"changed")
   assert_true(
     @moondata_learning.import_run(data_root, run, "round-one", 50L) is Err(_),

@@ -38,16 +38,27 @@ test "pose rate fit recovers ankle law and waist coupling and beats reduced repr
       0.25 * obs[2 * nu + 3]
     let y = Array::makei(4, fn(j) {
       let residual = (if j % 2 == 0 { p } else { r }) - 0.02 * obs[nu + j]
-      clip(goal[j] + clip(residual, -0.45, 0.45), -0.8, 0.8)
+      @learning_balance.clip(
+        goal[j] + @learning_balance.clip(residual, -0.45, 0.45),
+        -0.8,
+        0.8,
+      )
     })
-    let waist = -0.25 * clip(p, -0.45, 0.45) - 0.02 * obs[nu + 4]
-    y.push(clip(goal[4] + clip(waist, -0.45, 0.45), -0.8, 0.8))
+    let waist = -0.25 * @learning_balance.clip(p, -0.45, 0.45) -
+      0.02 * obs[nu + 4]
+    y.push(
+      @learning_balance.clip(
+        goal[4] + @learning_balance.clip(waist, -0.45, 0.45),
+        -0.8,
+        0.8,
+      ),
+    )
     observations.push(obs)
     features.push(feature)
     goals.push(goal)
     targets.push(y)
   }
-  let head = SustainedBalanceHead::new(
+  let head = @learning_balance.SustainedBalanceHead::new(
     names,
     Array::make(nu, -0.8),
     Array::make(nu, 0.8),
@@ -67,7 +78,7 @@ test "pose rate fit recovers ankle law and waist coupling and beats reduced repr
   for j, expected in [-0.25, -0.02, 0.0] {
     assert_true((waist.raw_coefficients[j] - expected).abs() < 2.0e-6)
   }
-  let reduced = SustainedBalanceHead::new(
+  let reduced = @learning_balance.SustainedBalanceHead::new(
     names,
     Array::make(nu, -0.8),
     Array::make(nu, 0.8),

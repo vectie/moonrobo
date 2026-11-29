@@ -23,15 +23,17 @@ async fn main {
     }
     [_, "run", folder, source_root, sha, library, output] =>
       println(
-        @differential.run_fixture(folder, source_root, sha, library, output)
-        .to_json()
-        .stringify(indent=2),
+        Json(
+          @differential.run_fixture(folder, source_root, sha, library, output),
+        ).stringify(indent=2),
       )
     [_, "verify-capture", folder, source_root, sha, capture, output] =>
       println(
-        @differential.verify_capture(folder, source_root, sha, capture, output)
-        .to_json()
-        .stringify(indent=2),
+        Json(
+          @differential.verify_capture(
+            folder, source_root, sha, capture, output,
+          ),
+        ).stringify(indent=2),
       )
     _ =>
       fail(

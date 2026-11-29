@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 struct SavedGeneration {
   format : String
   identity : Json
@@ -6,16 +7,17 @@ struct SavedGeneration {
   runtime : @runner.RuntimeSnapshot
   environment : Json
   shared_state_digest : @gpu.SharedStateDigest?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct GenerationReceipt {
   format : String
   generation : String
   iteration : Int32
   files : Map[String, String]
   shared_state_digest : @gpu.SharedStateDigest?
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn normalized_checkpoint_attestation(value : Json) -> Json raise {

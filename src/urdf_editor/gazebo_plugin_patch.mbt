@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 struct UrdfPluginTarget {
   open_tag : XmlTag
   close_span : UrdfSourceSpan?
   source_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
 fn extension_open_tag(extension : UrdfExtensionNode) -> XmlTag {

@@ -7,46 +7,41 @@ import {
 }
 
 // Values
-pub async fn capture(CaptureConfig) -> Json
+pub async fn capture(CaptureConfig) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ArrayInput {
   buffer : String
-  shape : Array[Int]
-  byte_strides : Array[Int]
+  shape : Array[Int32]
+  byte_strides : Array[Int32]
   offset_bytes : UInt64
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BufferInput {
   name : String
   path : String
   sha256 : String
   scalar_type : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CaptureConfig {
   dispatch_plugin : String
   writer_plugin : String
   warp_library : String
-  device_ordinal : Int
-  architecture : Int
+  device_ordinal : Int32
+  architecture : Int32
   compiled_directory : String
   compiled_manifest_sha256 : String
   kernel_key : String
   buffers : Array[BufferInput]
-  arguments : Map[String, Json]
+  arguments : Map[String, @json.Json]
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-
-type LoadedBuffer
-
-type Prepared
-
-type Recorded
-
-type TypedArgument
+}
 
 // Type aliases
 

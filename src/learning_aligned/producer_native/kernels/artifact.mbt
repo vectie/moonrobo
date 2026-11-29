@@ -44,7 +44,7 @@ fn definition(source : String, name : String) -> String raise {
   while end > start && lines[end - 1].trim().is_empty() {
     end -= 1
   }
-  lines[start:end].to_array().join("\n") + "\n"
+  lines[start:end].to_owned().join("\n") + "\n"
 }
 
 ///|
@@ -96,7 +96,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let isaaclab = @fs.realpath(config.isaaclab_root)
   let native = @fs.realpath(config.warp_native)
   let nvrtc = @fs.realpath(config.nvrtc_library)
-  let source_files : Map[String, Bytes] = {}
+  let source_files : Map[String, Bytes] = Map([])
   let functions : Array[Json] = []
   for e in lowered.entries {
     if !source_files.contains(e.upstream_file) {
@@ -111,17 +111,17 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     let bytes = source_files[e.upstream_file]
     let body = definition(@utf8.decode(bytes), e.upstream_function)
     functions.push({
-      "key": e.key.to_json(),
-      "upstream_file": e.upstream_file.to_json(),
-      "upstream_function": e.upstream_function.to_json(),
-      "upstream_file_sha256": e.upstream_file_sha256.to_json(),
-      "decorated_definition_sha256": @artifacts.sha256(@utf8.encode(body)).to_json(),
+      "key": Json(e.key),
+      "upstream_file": Json(e.upstream_file),
+      "upstream_function": Json(e.upstream_function),
+      "upstream_file_sha256": Json(e.upstream_file_sha256),
+      "decorated_definition_sha256": Json(@artifacts.sha256(@utf8.encode(body))),
     })
   }
   let header_paths : Array[String] = []
   headers_in(native, "", header_paths)
   let headers : Array[@compiler.Header] = []
-  let header_bytes : Map[String, Bytes] = {}
+  let header_bytes : Map[String, Bytes] = Map([])
   let header_inventory : Array[Json] = []
   let mut total = 0
   for name in header_paths {
@@ -133,9 +133,9 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     headers.push({ include_name: name, source: @utf8.decode(bytes), })
     header_bytes[name] = bytes
     header_inventory.push({
-      "include_name": name.to_json(),
-      "stored_path": ("headers/" + name).to_json(),
-      "sha256": @artifacts.sha256(bytes).to_json(),
+      "include_name": Json(name),
+      "stored_path": Json("headers/" + name),
+      "sha256": Json(@artifacts.sha256(bytes)),
     })
   }
   for
@@ -172,33 +172,33 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let manifest : Json = {
     "format": "moonrobo-g1-concrete-kernel-module-v1",
     "producer": "moonbit-typed-g1-lowerer",
-    "request": config.specialization.to_json(),
-    "specialization_sha256": lowered.specialization_sha256.to_json(),
+    "request": Json(config.specialization),
+    "specialization_sha256": Json(lowered.specialization_sha256),
     "source_path": "kernels.cu",
-    "source_sha256": lowered.source_sha256.to_json(),
-    "entries": lowered.entries.to_json(),
-    "upstream_definitions": functions.to_json(),
-    "isaaclab_revision": isaaclab_revision().to_json(),
+    "source_sha256": Json(lowered.source_sha256),
+    "entries": Json(lowered.entries),
+    "upstream_definitions": Json(functions),
+    "isaaclab_revision": Json(isaaclab_revision()),
     "warp_version": "1.17.0",
-    "headers": header_inventory.to_json(),
+    "headers": Json(header_inventory),
     "all_supplied_warp_header_bytes_snapshotted": true,
     "external_include_bytes_attested": false,
     "all_headers_attested_against_upstream": false,
     "abi_headers_attested_against_upstream": ["builtin.h", "array.h"],
     "compiler": {
-      "library_path": nvrtc.to_json(),
-      "library_sha256": compiler_sha.to_json(),
-      "version": compiled.version.to_json(),
-      "options": options.to_json(),
+      "library_path": Json(nvrtc),
+      "library_sha256": Json(compiler_sha),
+      "version": Json(compiled.version),
+      "options": Json(options),
       "transitive_native_dependencies_attested": false,
     },
     "image": {
-      "kind": config.kind.to_json(),
-      "path": image_path.to_json(),
-      "sha256": @artifacts.sha256(compiled.image).to_json(),
+      "kind": Json(config.kind),
+      "path": Json(image_path),
+      "sha256": Json(@artifacts.sha256(compiled.image)),
     },
     "log_path": "compile.log",
-    "log_sha256": @artifacts.sha256(@utf8.encode(compiled.log)).to_json(),
+    "log_sha256": Json(@artifacts.sha256(@utf8.encode(compiled.log))),
     "launch_abi": "warp-1.17-64bit-launch-bounds-array-by-value",
     "launch_coord_mult": 1,
     "launch_policy": {

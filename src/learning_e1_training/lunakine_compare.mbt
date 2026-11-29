@@ -54,9 +54,9 @@ pub async fn compare_lunakine(
     }
     let mut error = 0.0
     for i in 0..<actual.length() {
-      error = @math.maximum(error, (actual[i] - expected[i]).abs())
+      error = @cmp.maximum(error, (actual[i] - expected[i]).abs())
     }
-    max_error = @math.maximum(max_error, error)
+    max_error = @cmp.maximum(max_error, error)
     cases.push({
       "sample": Json(sample),
       "history": Json(history),

@@ -8,13 +8,14 @@ import {
 }
 
 // Values
-pub fn annotation_json(ReplayAnnotation, indent? : Int) -> String
+pub fn annotation_json(ReplayAnnotation, indent? : Int32) -> String
 
 pub fn replay_annotation(String, String, String, String, String, String, @core.Requester, Int64) -> ReplayAnnotation
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplayAnnotation {
   annotation_id : String
   session_id : String
@@ -24,7 +25,7 @@ pub(all) struct ReplayAnnotation {
   severity : String
   created_by : @core.Requester
   created_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

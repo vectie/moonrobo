@@ -26,9 +26,7 @@ test "JSONL preserves exact timestamps recipe order and physical source lines" {
     @telemetry_csv.parse(imported.to_csv().unwrap()).unwrap(),
     imported.recording,
   )
-  assert_true(
-    imported.to_json().stringify().contains("\"9223372036854775807\""),
-  )
+  assert_true(Json(imported).stringify().contains("\"9223372036854775807\""))
 }
 
 ///|

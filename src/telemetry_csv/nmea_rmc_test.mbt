@@ -57,7 +57,7 @@ test "RMC fractional UTC and hemisphere signs retain exact strings" {
   ).unwrap()
   assert_eq(result.recording.samples[0].timestamp_ms, 946684800125L)
   assert_eq(result.recording.samples[0].values, [-90.0, -180.0, 22.4, 84.4])
-  assert_true(result.to_json().stringify().contains("\"946684800125\""))
+  assert_true(Json(result).stringify().contains("\"946684800125\""))
 }
 
 ///|
@@ -280,8 +280,11 @@ test "RMC exported ordering rejects duplicates and backward time without sorting
       is Err(_),
     )
   }
-  let void = rmc_checked(rmc_body(time="000000", status="V"))
-  let result = @telemetry_csv.import_nmea_rmc(first + "\n" + void, rmc_recipe()).unwrap()
+  let void_record = rmc_checked(rmc_body(time="000000", status="V"))
+  let result = @telemetry_csv.import_nmea_rmc(
+    first + "\n" + void_record,
+    rmc_recipe(),
+  ).unwrap()
   assert_eq(result.sources.length(), 2)
   assert_eq(result.recording.samples.length(), 1)
 }
@@ -310,7 +313,7 @@ test "RMC excluded rows leave temporal gaps in existing plot continuation" {
 test "RMC recipe validation includes direct constructors and strict JSON" {
   let recipe = rmc_recipe()
   assert_eq(
-    @telemetry_csv.parse_nmea_rmc_recipe(recipe.to_json().stringify()).unwrap(),
+    @telemetry_csv.parse_nmea_rmc_recipe(Json(recipe).stringify()).unwrap(),
     recipe,
   )
   for

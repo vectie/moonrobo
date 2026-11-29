@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalBlobResult {
   root : String
   path : String
@@ -7,7 +8,7 @@ pub(all) struct LocalBlobResult {
   byte_count : Int64
   existed : Bool
   data_ref : @moondata_core.DataRef
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn blob_issue(

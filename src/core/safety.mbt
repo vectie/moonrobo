@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SafetyDecision {
   Allow
   Deny
   ApprovalRequired
   DryRunRequired
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SafetyReason {
   Safe
   RobotMismatch
@@ -19,9 +21,10 @@ pub(all) enum SafetyReason {
   DeveloperGateRequired
   InvalidParameter
   MotionLimitExceeded
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SafetyVerdict {
   intent_id : IntentId
   robot_id : RobotId
@@ -29,16 +32,17 @@ pub(all) struct SafetyVerdict {
   decision : SafetyDecision
   reason : SafetyReason
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SafetyContext {
   profile : RobotProfile
   bridge_health : BridgeHealth
   approval_id : String?
   dry_run_receipt_id : ReceiptId?
   developer_gate : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn verdict(

@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GraphRole {
   Step
   Reset
   Context
   Refresh
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GraphRole::name(self : GraphRole) -> String {
@@ -17,30 +18,33 @@ pub fn GraphRole::name(self : GraphRole) -> String {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct CapturedRegion {
   allocation : Allocation
   transient : Bool
-} derive(Debug)
+}
 
 ///|
 /// The recorder supplies the regions/modules actually referenced by a graph.
 /// This declaration alone never certifies that a kernel was captured/executed.
+#derive(Debug)
 pub(all) struct GraphCapture {
   role : GraphRole
   regions : Array[CapturedRegion]
   module_keys : Array[String]
-} derive(Debug)
+}
 
 ///|
 /// The one approved pointer-bearing allocation remains outside D2D numerical
 /// synchronization. Its actual handles must be covered by official relocation.
+#derive(Debug)
 pub(all) struct MeshHandles {
   allocation : Allocation
   owned : Bool
   contiguous : Bool
   handles : Array[UInt64]
   registered_mesh_ids : Array[UInt64]
-} derive(Debug)
+}
 
 ///|
 pub fn MeshHandles::validate(self : MeshHandles) -> Unit raise ContractError {

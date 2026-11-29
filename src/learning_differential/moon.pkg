@@ -6,7 +6,6 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/math",
   "moonbitlang/core/string",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 
@@ -15,10 +14,14 @@ options(
 )
 
 import {
-  "moonbitlang/core/env",
 } for "test"
 
 import {
   "vectie/moonrobo/src/learning_aligned/gpu_protocol" @protocol,
   "vectie/moonrobo/src/learning_aligned/gpu_native",
+} for "wbtest"
+
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/async",
 } for "wbtest"

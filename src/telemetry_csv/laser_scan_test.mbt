@@ -21,7 +21,7 @@ test "LaserScan projects cardinal returns and preserves exact stamps and source 
   assert_eq(s.sec, 10)
   assert_eq(s.nanosec, 123456789)
   assert_eq(s.usable_count, 3)
-  assert_true(s.beams[0].to_json().stringify().contains("\"range_m\":2"))
+  assert_true(Json(s.beams[0]).stringify().contains("\"range_m\":2"))
   assert_true(s.beams[0].x_m.unwrap().abs() < 1.0e-14)
   assert_eq(s.beams[0].y_m, Some(-2.0))
   assert_eq(s.beams[1].x_m, Some(3.0))
@@ -52,7 +52,7 @@ test "LaserScan retains invalid ranges and includes both inclusive bounds" {
     assert_eq(s.beams[i].y_m, None)
   }
   assert_eq(s.beams[2].range_m, Some(0.09))
-  assert_eq(s.beams[5].raw_range, "NaN".to_json())
+  assert_eq(s.beams[5].raw_range, Json("NaN"))
   assert_true(s.to_csv().contains("\"\"\"NaN\"\"\",nan"))
   assert_eq(s.to_csv().split("\n").count(), 11)
 }
@@ -78,8 +78,8 @@ test "LaserScan all unusable remains an empty scatter without invented points" {
       "laser",
     ).unwrap().scans[0]
   assert_eq(s.usable_count, 0)
-  assert_true(s.beams[0].to_json().stringify().contains("\"x_m\":null"))
-  assert_true(s.beams[0].to_json().stringify().contains("\"intensity\":null"))
+  assert_true(Json(s.beams[0]).stringify().contains("\"x_m\":null"))
+  assert_true(Json(s.beams[0]).stringify().contains("\"intensity\":null"))
   assert_true(s.to_svg().contains("No usable returns"))
   assert_true(!s.to_svg().contains("<circle"))
   assert_true(s.to_csv().contains("missing,,,"))
@@ -182,7 +182,7 @@ test "LaserScan escaping protects frame CSV and SVG while preserving labels" {
   let frame = "laser,<<front>>&&\"\""
   let text = scan_fixture("[1,2,3]").replace(
     old="\"laser\"",
-    new=frame.to_json().stringify(),
+    new=Json(frame).stringify(),
   )
   let s = @telemetry_csv.import_laser_scan_jsonl(text, frame).unwrap().scans[0]
   assert_true(

@@ -3,25 +3,27 @@ package "vectie/moonrobo/src/learning_calibration/verification"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub async fn verify(String, String, String, String, String) -> Json
+pub async fn verify(String, String, String, String, String) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct VerificationRow {
-  seed : Int
-  records : Int
-  episodes : Int
-  transitions : Int
-  falls : Int
-  time_limits : Int
+  seed : Int32
+  records : Int32
+  episodes : Int32
+  transitions : Int32
+  falls : Int32
+  time_limits : Int32
   maximum_applied_action_error : Double
   saturated_behavior_latent_fraction : Double
   mean_tanh_action_sensitivity : Double
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

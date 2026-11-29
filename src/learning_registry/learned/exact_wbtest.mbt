@@ -16,7 +16,10 @@ test "registry exact-refit gate rejects even tiny parameter changes" {
   let actual = fixture_head()
   assert_exact_head(expected, actual)
   actual.weight[0][0] = 1.0e-15
-  assert_true((try? assert_exact_head(expected, actual)) is Err(_))
+  assert_true(
+    (Ok(assert_exact_head(expected, actual)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -24,10 +27,16 @@ test "registry exact-refit gate checks normalization and bounds as well as coeff
   let expected = fixture_head()
   let changed = fixture_head()
   changed.scale[0][0] = 1.000000000000001
-  assert_true((try? assert_exact_head(expected, changed)) is Err(_))
+  assert_true(
+    (Ok(assert_exact_head(expected, changed)) catch { error => Err(error) })
+    is Err(_),
+  )
   let changed = fixture_head()
   changed.lower[0] = -0.9
-  assert_true((try? assert_exact_head(expected, changed)) is Err(_))
+  assert_true(
+    (Ok(assert_exact_head(expected, changed)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -53,11 +62,15 @@ test "native teacher provenance takes its actual source without rewriting legacy
     "snapshots/teacher.mbt",
   )
   assert_true(
-    (try? teacher_source(
-      { "source_language": "moonbit" },
-      { "teacher_provider_source": "old.py" },
-      "",
-    ))
+    (Ok(
+      teacher_source(
+        { "source_language": "moonbit" },
+        { "teacher_provider_source": "old.py" },
+        "",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

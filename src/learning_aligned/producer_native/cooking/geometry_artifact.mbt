@@ -1,124 +1,140 @@
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct GeometryRequest {
   operation : String
   parameters : Json
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct MeshMassInput {
   mesh : MeshRequest
   density : Double
   is_solid : Bool
   thickness : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PrimitiveInput {
   kind : String
   scale : Array[Double]
   density : Double
   is_solid : Bool
   thickness : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct CorrectionInput {
   mass : Double
   inertia : Array[Double]
   balance : Bool
   bound_mass : Double?
   bound_inertia : Double?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ScaleInput {
   mesh : MeshRequest
   scale : Array[Double]
   preserve_winding : Bool?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TopologyInput {
   mesh : MeshRequest
   lower_angle : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct HullInput {
   request : HullRequest
   adapter : String
   qhull_library : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SdfInput {
   mesh : MeshRequest
   options : SdfOptions
   adapter : String
   warp_library : String
   cache_directory : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PrimitiveSdfInput {
   kind : String
   scale : Array[Double]
   options : SdfOptions
   cache_directory : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct EdgeInput {
   mesh : MeshRequest
   options : CollisionEdgeOptions
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyInput {
   mesh : MeshRequest
   options : LegacySdfOptions
   adapter : String
   warp_library : String
   texture_options : SdfOptions?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PrimitiveLegacyInput {
   kind : String
   scale : Array[Double]
   options : LegacySdfOptions
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SampleInput {
   cache_directory : String
   key : String
   positions : Array[Double]
   shape_margin : Double
   gradient : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IsoInput {
   cache_directory : String
   key : String
   isovalue : Double
   max_triangles : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct MassScaleInput {
   value : MassProperties
   scale : Array[Double]
   density : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct MassTransformInput {
   value : MassProperties
   rotation : Array[Double]
   translation : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 pub fn decode_geometry_request(value : Json) -> GeometryRequest raise {
@@ -213,25 +229,27 @@ pub async fn geometry_artifact(
     "mesh-mass" => {
       strict_parameters(p, ["mesh", "density", "is_solid", "thickness"])
       let r : MeshMassInput = @json.from_json(p)
-      mesh_mass(prepare_mesh(r.mesh), r.density, r.is_solid, r.thickness).to_json()
+      Json(mesh_mass(prepare_mesh(r.mesh), r.density, r.is_solid, r.thickness))
     }
     "primitive-mass" => {
       strict_parameters(p, ["kind", "scale", "density", "is_solid", "thickness"])
       let r : PrimitiveInput = @json.from_json(p)
-      primitive_mass(r.kind, r.scale, r.density, r.is_solid, r.thickness).to_json()
+      Json(primitive_mass(r.kind, r.scale, r.density, r.is_solid, r.thickness))
     }
     "correct-inertia" => {
       strict_parameters(p, [
         "mass", "inertia", "balance", "bound_mass", "bound_inertia",
       ])
       let r : CorrectionInput = @json.from_json(p)
-      correct_inertia(
-        r.mass,
-        r.inertia,
-        r.balance,
-        r.bound_mass,
-        r.bound_inertia,
-      ).to_json()
+      Json(
+        correct_inertia(
+          r.mass,
+          r.inertia,
+          r.balance,
+          r.bound_mass,
+          r.bound_inertia,
+        ),
+      )
     }
     "scale" => {
       strict_parameters(p, ["mesh", "scale", "preserve_winding"])
@@ -252,12 +270,12 @@ pub async fn geometry_artifact(
     "scale-mass" => {
       strict_parameters(p, ["value", "scale", "density"])
       let r : MassScaleInput = @json.from_json(p)
-      scale_mass(r.value, r.scale, r.density).to_json()
+      Json(scale_mass(r.value, r.scale, r.density))
     }
     "transform-mass" => {
       strict_parameters(p, ["value", "rotation", "translation"])
       let r : MassTransformInput = @json.from_json(p)
-      transform_mass(r.value, r.rotation, r.translation).to_json()
+      Json(transform_mass(r.value, r.rotation, r.translation))
     }
     "collision-edges" => {
       strict_parameters(p, ["mesh", "options"])
@@ -266,10 +284,7 @@ pub async fn geometry_artifact(
       if edges is Some(values) {
         files.push(("collision-edges.bin", ints(values)))
       }
-      {
-        "edges": edges.to_json(),
-        "lazy_full_edges_fallback": Json(edges is None),
-      }
+      { "edges": Json(edges), "lazy_full_edges_fallback": Json(edges is None) }
     }
     "heightfield" => {
       strict_parameters(p, [
@@ -280,14 +295,14 @@ pub async fn geometry_artifact(
     "topology" => {
       strict_parameters(p, ["mesh", "lower_angle"])
       let r : TopologyInput = @json.from_json(p)
-      mesh_topology(prepare_mesh(r.mesh), r.lower_angle).to_json()
+      Json(mesh_topology(prepare_mesh(r.mesh), r.lower_angle))
     }
     "convex-support" => {
       strict_parameters(p, ["mesh"])
       guard p is { "mesh": mesh, .. } else {
         fail("convex-support requires mesh")
       }
-      convex_support(prepare_mesh(@json.from_json(mesh))).to_json()
+      Json(convex_support(prepare_mesh(@json.from_json(mesh))))
     }
     "convex-hull" => {
       strict_parameters(p, ["request", "adapter", "qhull_library"])
@@ -436,7 +451,7 @@ pub async fn geometry_artifact(
         ]
         values.push(
           if r.gradient {
-            sdf.sample_gradient(position, shape_margin=r.shape_margin).to_json()
+            Json(sdf.sample_gradient(position, shape_margin=r.shape_margin))
           } else {
             Json(sdf.sample(position, shape_margin=r.shape_margin))
           },
@@ -466,7 +481,7 @@ pub async fn geometry_artifact(
     }
     _ => fail("unsupported geometry operation")
   }
-  let input = @utf8.encode(request.to_json().stringify(indent=2))
+  let input = @utf8.encode(Json(request).stringify(indent=2))
   let bytes = @utf8.encode(result.stringify(indent=2))
   let identities = files.map(file => {
     "path": Json(file.0),

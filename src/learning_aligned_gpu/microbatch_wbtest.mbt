@@ -340,8 +340,8 @@ test "world microbatches preserve full-window masked loss gradients and Adam ste
     )
   }
   assert_eq(
-    full.checkpoint_metadata().normalizers.to_json(),
-    split.checkpoint_metadata().normalizers.to_json(),
+    Json(full.checkpoint_metadata().normalizers),
+    Json(split.checkpoint_metadata().normalizers),
   )
 }
 

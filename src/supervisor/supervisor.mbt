@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SupervisorProcessState {
   MissingCommand
   MissingRuntimeDependency
@@ -6,33 +7,37 @@ pub(all) enum SupervisorProcessState {
   WaitingForDependency
   WaitingForSnapshot
   ReadyForHealthProbe
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SupervisorStepAction {
   ValidateManifest
   StartProcess
   WaitForArtifact
   ProbeHealth
   StopProcess
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SupervisorStepState {
   Ready
   Pending
   Blocked
   Complete
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SupervisorIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SupervisorProcessStatus {
   process_id : String
   role : @bridge_sidecar.RuntimeProcessRole
@@ -48,9 +53,10 @@ pub(all) struct SupervisorProcessStatus {
   health_url : String
   depends_on : Array[String]
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SupervisorStep {
   index : Int32
   action : SupervisorStepAction
@@ -59,9 +65,10 @@ pub(all) struct SupervisorStep {
   target : String
   command : Array[String]
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SupervisorPlan {
   runtime_id : String
   robot_id : String
@@ -74,7 +81,7 @@ pub(all) struct SupervisorPlan {
   processes : Array[SupervisorProcessStatus]
   steps : Array[SupervisorStep]
   issues : Array[SupervisorIssue]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, path : String, message : String) -> SupervisorIssue {
@@ -125,9 +132,9 @@ pub fn resolve_executable(
     let root = if directory == "" {
       cwd
     } else if directory.has_prefix("/") {
-      directory.to_string()
+      directory.to_owned()
     } else {
-      cwd + "/" + directory.to_string()
+      cwd + "/" + directory.to_owned()
     }
     let path = root + "/" + command
     if executable_file(path) {
@@ -644,7 +651,7 @@ pub fn plan(
 
 ///|
 pub fn plan_json(plan : SupervisorPlan, indent~ : Int32 = 2) -> String {
-  plan.to_json().stringify(indent~)
+  Json(plan).stringify(indent~)
 }
 
 ///|

@@ -11,13 +11,13 @@ fn collect_newton_initialization(
   for op in program {
     match op {
       Kernel(call) =>
-        if modules[call.module].kind ==
+        if modules[call.pipeline_module].kind ==
           "moonrobo-native-newton-solver-module-v1" {
           let request : @newton_solver.Request = @json.from_json(
-            modules[call.module].request,
+            modules[call.pipeline_module].request,
           )
           if call.entry.key == "initialize-controls" {
-            guard depth == 0 && !initialized.contains(call.module) else {
+            guard depth == 0 && !initialized.contains(call.pipeline_module) else {
               fail(
                 "one unconditional control reset must begin each Newton module",
               )
@@ -43,14 +43,14 @@ fn collect_newton_initialization(
               }
               controls[owner] = call
             }
-            initialized[call.module] = call
+            initialized[call.pipeline_module] = call
           } else if call.entry.key == "initialize-state" ||
             call.entry.key == "unconstrained" {
             guard depth == 0 &&
               (if call.entry.key == "unconstrained" {
-                !initialized.contains(call.module)
+                !initialized.contains(call.pipeline_module)
               } else {
-                initialized.get(call.module) is Some(reset) &&
+                initialized.get(call.pipeline_module) is Some(reset) &&
                 reset.entry.key == "initialize-controls"
               }) else {
               fail(
@@ -58,14 +58,14 @@ fn collect_newton_initialization(
               )
             }
             if call.entry.key == "initialize-state" {
-              let reset = initialized[call.module]
+              let reset = initialized[call.pipeline_module]
               for name in ["ctx_done", "nsolving", "ctx_search_dot", "status"] {
-                guard reset.named[name].to_json() == call.named[name].to_json() else {
+                guard Json(reset.named[name]) == Json(call.named[name]) else {
                   fail("Newton state and control initialization owners differ")
                 }
               }
             }
-            initialized[call.module] = call
+            initialized[call.pipeline_module] = call
             if call.entry.key == "initialize-state" {
               for world in 0..<request.nworld {
                 guard !scalar_bool(call.named["ctx_done"], buffers, world) else {
@@ -97,12 +97,15 @@ fn collect_newton_initialization(
                   fail("Newton line-search flags must initially be zero")
                 }
               }
-              line_flags[flags.buffer] = { module: call.module, view: flags, }
+              line_flags[flags.buffer] = {
+                pipeline_module: call.pipeline_module,
+                view: flags,
+              }
             }
           } else {
-            guard initialized.get(call.module) is Some(first) &&
+            guard initialized.get(call.pipeline_module) is Some(first) &&
               first.entry.key == "initialize-state" &&
-              first.named.to_json() == call.named.to_json() else {
+              Json(first.named) == Json(call.named) else {
               fail(
                 "Newton stages must follow initialization and use identical owned state views",
               )
@@ -157,14 +160,14 @@ fn protect_newton_line_flags(
           if parameter.kind == "array" && parameter.access != "input" {
             let view = call.named[parameter.name]
             if flags.get(view.buffer) is Some(state) {
-              guard state.module == call.module &&
+              guard state.pipeline_module == call.pipeline_module &&
                 parameter.name == "ls_overflow" &&
-                modules[call.module].kind ==
+                modules[call.pipeline_module].kind ==
                 "moonrobo-native-newton-solver-module-v1" &&
                 ["initialize-state", "line-search", "line-search-incremental"].contains(
                   call.entry.key,
                 ) &&
-                state.view.to_json() == view.to_json() else {
+                Json(state.view) == Json(view) else {
                 fail(
                   "another operation overwrites Newton line-search overflow flags",
                 )
@@ -211,8 +214,8 @@ fn validate_newton_transitions(
     let request : @newton_solver.Request = @json.from_json(modules[id].request)
     let matched : Ref[Call?] = Ref(None)
     for tail in convergence {
-      if tail.named["ctx_done"].to_json() == first.named["ctx_done"].to_json() &&
-        tail.named["nsolving"].to_json() == first.named["nsolving"].to_json() {
+      if Json(tail.named["ctx_done"]) == Json(first.named["ctx_done"]) &&
+        Json(tail.named["nsolving"]) == Json(first.named["nsolving"]) {
         guard matched.val is None else {
           fail(
             "one Newton state cannot drive independent convergence producers",
@@ -239,7 +242,7 @@ fn validate_newton_transitions(
       )
     }
     let transition : @device_convergence.Request = @json.from_json(
-      modules[tail.module].request,
+      modules[tail.pipeline_module].request,
     )
     guard transition.nworld == request.nworld &&
       transition.nv == request.nv &&
@@ -247,9 +250,8 @@ fn validate_newton_transitions(
       fail("Newton body and convergence dimensions/iteration limit differ")
     }
     guard controls.get(tail.named["ctx_done"].buffer) is Some(reset) &&
-      reset.named["solver_niter"].to_json() ==
-      tail.named["solver_niter"].to_json() &&
-      reset.named["nsolving"].to_json() == tail.named["nsolving"].to_json() else {
+      Json(reset.named["solver_niter"]) == Json(tail.named["solver_niter"]) &&
+      Json(reset.named["nsolving"]) == Json(tail.named["nsolving"]) else {
       fail(
         "Newton control reset and convergence must own identical iteration/count states",
       )
@@ -269,7 +271,7 @@ fn validate_newton_transitions(
     for name in names {
       guard tail.named.get(name) is Some(view) &&
         first.named.get(name) is Some(body_view) &&
-        view.to_json() == body_view.to_json() else {
+        Json(view) == Json(body_view) else {
         fail(
           "Newton body and convergence transition use different state owners",
         )

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfPluginParameterSchema {
   name : String
   label : String
@@ -6,9 +7,10 @@ pub(all) struct UrdfPluginParameterSchema {
   default_value : String
   required : Bool
   description : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfPluginSchema {
   schema_id : String
   label : String
@@ -16,15 +18,16 @@ pub(all) struct UrdfPluginSchema {
   plugin_filename : String
   summary : String
   parameters : Array[UrdfPluginParameterSchema]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfPluginSchemaIssue {
   code : String
   severity : UrdfEditorSeverity
   parameter_name : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn plugin_parameter_schema(

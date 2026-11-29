@@ -36,7 +36,7 @@ fn beta(vectors : CgVectors, nv : Int32) -> Double raise ConvergenceError {
       denominator + vectors.previous_grad[i] * vectors.previous_mgrad[i],
     )
   }
-  checked(@math.maximum(0.0, numerator / @math.maximum(1.0e-15, denominator)))
+  checked(@cmp.maximum(0.0, numerator / @cmp.maximum(1.0e-15, denominator)))
 }
 
 ///|
@@ -62,7 +62,7 @@ pub fn convergence(
     raise Invalid("nsolving must equal the actual unfinished world count")
   }
   let mut nsolving = request.nsolving
-  let worlds = request.worlds.map(fn(world) {
+  let worlds = request.worlds.map(world => {
     guard world.solver_niter >= 0 &&
       world.solver_niter <= request.iterations &&
       world.overflow >= 0 &&

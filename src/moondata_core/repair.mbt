@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RepairAction {
   action_id : String
   operation_kind : String
@@ -10,9 +11,10 @@ pub(all) struct RepairAction {
   rule_id : String
   reason : String
   recommendation : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RepairRun {
   repair_run_id : RepairRunId
   root : String
@@ -32,9 +34,10 @@ pub(all) struct RepairRun {
   actions : Array[RepairAction]
   refs : Array[MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RepairReceipt {
   repair_receipt_id : RepairReceiptId
   repair_run_id : RepairRunId
@@ -47,7 +50,7 @@ pub(all) struct RepairReceipt {
   validation_report_id : String
   evidence_refs : Array[MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn repair_action(

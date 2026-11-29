@@ -19,24 +19,26 @@ pub fn write_repair_run(String, generated_at_ms? : Int64) -> Result[StoredRepair
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredRepairReceiptResult {
   root : String
   repair_receipt_id : String
   repair_receipt_path : String
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   repair_receipt : @moondata_core.RepairReceipt
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredRepairRunResult {
   root : String
   repair_run_id : String
   repair_run_path : String
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   repair_run : @moondata_core.RepairRun
   validation_result : @moondata_validate.StoredValidationResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

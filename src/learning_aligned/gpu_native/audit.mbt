@@ -112,6 +112,7 @@ extern "c" fn audit_values_native(
 ) -> Bool = "mr_mbt_apic_audit_values"
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct AuditReadback {
   state71 : Array[Array[Double]]
   root_pose : Array[Array[Double]]
@@ -122,7 +123,7 @@ pub(all) struct AuditReadback {
   shape_friction : Array[Array[Double]]
   torso_com : Array[Array[Double]]
   ground_friction : Array[Double]
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn NativeBatch::refresh(self : NativeBatch) -> Unit raise {

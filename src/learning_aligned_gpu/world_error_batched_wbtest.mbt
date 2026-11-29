@@ -50,8 +50,8 @@ test "batched world errors preserve masked losses gradients and two Adam updates
       )
     }
     assert_eq(
-      original.checkpoint_metadata().normalizers.to_json(),
-      batched.checkpoint_metadata().normalizers.to_json(),
+      Json(original.checkpoint_metadata().normalizers),
+      Json(batched.checkpoint_metadata().normalizers),
     )
   }
 }

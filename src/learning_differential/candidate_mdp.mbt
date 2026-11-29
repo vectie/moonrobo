@@ -71,7 +71,7 @@ pub fn candidate_mdp(
   operation : String,
   input : Map[String, @artifacts.NumericArray],
 ) -> Map[String, @artifacts.NumericArray] raise {
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   if operation == "quaternion" {
     let vectors = rows(input, "inputs.vectors", 3)
     let weights = get(input, "inputs.quaternion_weights").values

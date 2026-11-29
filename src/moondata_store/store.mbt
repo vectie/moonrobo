@@ -1,23 +1,26 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataStoreIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataStoreInit {
   root : String
   created_dir_count : Int32
   directories : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PersistedManifest {
   artifact_kind : String
   artifact_id : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, path : String, message : String) -> MoonDataStoreIssue {
@@ -389,7 +392,7 @@ pub fn write_signal_series(
     signal_path(root, series.series_id),
     "signal-series",
     series.series_id,
-    series.to_json(),
+    Json(series),
   )
 }
 
@@ -402,7 +405,7 @@ pub fn write_robot_model(
     robot_model_path(root, model.model_id),
     "robot-model",
     model.model_id,
-    model.to_json(),
+    Json(model),
   )
 }
 
@@ -428,7 +431,7 @@ pub fn write_lineage_manifest(
     lineage_path(root, lineage.lineage_id),
     "lineage",
     lineage.lineage_id,
-    lineage.to_json(),
+    Json(lineage),
   )
 }
 
@@ -519,7 +522,7 @@ pub fn write_validation_report(
     validation_report_path(root, report.validation_report_id),
     "validation-report",
     report.validation_report_id,
-    report.to_json(),
+    Json(report),
   )
 }
 
@@ -532,7 +535,7 @@ pub fn write_handoff_dossier(
     handoff_dossier_path(root, dossier.handoff_dossier_id),
     "handoff-dossier",
     dossier.handoff_dossier_id,
-    dossier.to_json(),
+    Json(dossier),
   )
 }
 
@@ -545,7 +548,7 @@ pub fn write_repair_run(
     repair_run_path(root, run.repair_run_id),
     "repair-run",
     run.repair_run_id,
-    run.to_json(),
+    Json(run),
   )
 }
 
@@ -558,7 +561,7 @@ pub fn write_repair_receipt(
     repair_receipt_path(root, receipt.repair_receipt_id),
     "repair-receipt",
     receipt.repair_receipt_id,
-    receipt.to_json(),
+    Json(receipt),
   )
 }
 

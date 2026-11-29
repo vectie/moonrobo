@@ -8,15 +8,15 @@ package "vectie/moonrobo/src/learning_aligned/storage"
 // Types and methods
 pub type AdviceFile
 pub fn AdviceFile::close(Self) -> Unit
-pub fn AdviceFile::dontneed(Self) -> Int raise
+pub fn AdviceFile::dontneed(Self) -> Int32 raise
 pub fn AdviceFile::error(Self) -> String raise
 pub fn AdviceFile::open(String) -> Self raise
-pub fn AdviceFile::read_at(Self, Int64, Int) -> Bytes raise
+pub fn AdviceFile::read_at(Self, Int64, Int32) -> Bytes raise
 pub fn AdviceFile::size(Self) -> Int64
 
 pub type Reader
 pub fn Reader::new() -> Self
-pub fn Reader::read(Self, String, Int, Int) -> Array[Double] raise
+pub fn Reader::read(Self, String, Int32, Int32) -> Array[Double] raise
 
 pub type Writer
 pub fn Writer::finish(Self) -> Unit raise

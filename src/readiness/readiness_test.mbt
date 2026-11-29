@@ -163,14 +163,14 @@ fn persist_ready_evidence(root : String, profile : @core.RobotProfile) -> Unit {
     @runtime.write_bridge_contract(
       root,
       "bridge-contract-readiness-test",
-      @bridge_protocol.bridge_contract(profile, false, operations=[
-        Contract,
-        LatestTelemetry,
-        ExecuteIntent,
-        EmergencyStop,
-      ])
-      .to_json()
-      .stringify(indent=2),
+      Json(
+        @bridge_protocol.bridge_contract(profile, false, operations=[
+          Contract,
+          LatestTelemetry,
+          ExecuteIntent,
+          EmergencyStop,
+        ]),
+      ).stringify(indent=2),
     ),
   )
   ignore(
@@ -362,7 +362,7 @@ test "readiness report blocks incomplete first milestone evidence" {
         action_id: "repair-robobook-required-files",
         physical_execution_allowed: false,
         ..
-      }
+      },
     ),
   )
   assert_true(
@@ -398,7 +398,7 @@ test "readiness report starts runtime before bridge contract validation" {
         action_id: "start-supervised-runtime",
         route: "/api/runtime/supervisor/start",
         ..
-      }
+      },
     ),
   )
   assert_true(
@@ -454,7 +454,7 @@ test "readiness report blocks unresolved runtime calibration" {
         action_id: "resolve-runtime-calibration-blockers",
         route: "/api/moonclaw/runtime-calibration/latest",
         ..
-      }
+      },
     ),
   )
 }
@@ -468,14 +468,14 @@ test "readiness report blocks read only bridge contract evidence" {
     @runtime.write_bridge_contract(
       root,
       "bridge-contract-readiness-read-only",
-      @bridge_protocol.bridge_contract(profile, true, operations=[
-        Contract,
-        LatestTelemetry,
-        ExecuteIntent,
-        EmergencyStop,
-      ])
-      .to_json()
-      .stringify(indent=2),
+      Json(
+        @bridge_protocol.bridge_contract(profile, true, operations=[
+          Contract,
+          LatestTelemetry,
+          ExecuteIntent,
+          EmergencyStop,
+        ]),
+      ).stringify(indent=2),
     ),
   )
   let book = @runtime.load_robobook(root).unwrap()
@@ -524,7 +524,7 @@ test "readiness report requires validation after calibration resolution" {
         action_id: "rerun-runtime-validation-session",
         route: "/api/runtime/validation/session",
         ..
-      }
+      },
     ),
   )
   write_ready_runtime_validation_session(root, 1200L)

@@ -8,9 +8,9 @@ fn cg_metric_views(
     guard op is Kernel(call) else {
       fail("effective CG preconditioner must use genuine helper launches")
     }
-    if call.module == module_name {
+    if call.pipeline_module == module_name {
       for name, view in call.named {
-        let value = view.to_json()
+        let value = Json(view)
         if views.get(name) is Some(previous) {
           guard previous == value else {
             fail("effective CG helper changed a live owned view: " + name)
@@ -39,12 +39,13 @@ fn cg_operator_plan(
     guard op is Kernel(call) else {
       fail("unrecognized CG preconditioner command")
     }
-    match modules[call.module].kind {
+    match modules[call.pipeline_module].kind {
       "moonrobo-native-solver-metrics-module-v1" => {
-        guard metric_name.val.is_empty() || metric_name.val == call.module else {
+        guard metric_name.val.is_empty() ||
+          metric_name.val == call.pipeline_module else {
           fail("one canonical metric specialization per CG operator")
         }
-        metric_name.val = call.module
+        metric_name.val = call.pipeline_module
         if call.entry.key == "build-blocks" {
           folded.val = true
         }
@@ -57,10 +58,10 @@ fn cg_operator_plan(
       }
       "moonrobo-native-mixed-sparse-solver-module-v1" => {
         guard call.entry.key == "mixed-solve" &&
-          (mixed_name.val.is_empty() || mixed_name.val == call.module) else {
+          (mixed_name.val.is_empty() || mixed_name.val == call.pipeline_module) else {
           fail("CG backbone must be the genuine mixed solve")
         }
-        mixed_name.val = call.module
+        mixed_name.val = call.pipeline_module
       }
       _ =>
         fail(
@@ -75,7 +76,7 @@ fn cg_operator_plan(
     modules[metric_name.val].request,
   )
   let core : @newton_solver.Request = @json.from_json(
-    modules[first.module].request,
+    modules[first.pipeline_module].request,
   )
   guard request.nworld == core.nworld &&
     request.nv == core.nv &&
@@ -116,7 +117,7 @@ fn cg_operator_plan(
         if actual.buffer == core_view.buffer {
           let role = match p.name {
             "rhs" =>
-              if call.module == mixed_name.val {
+              if call.pipeline_module == mixed_name.val {
                 "ctx_Mgrad"
               } else {
                 "ctx_grad"
@@ -135,8 +136,7 @@ fn cg_operator_plan(
             "M" => "M_csr"
             _ => ""
           }
-          guard !role.is_empty() &&
-            core_views.get(role) == Some(actual.to_json()) else {
+          guard !role.is_empty() && core_views.get(role) == Some(Json(actual)) else {
             fail(
               "CG operator factor/scratch/model view aliases unrelated core state",
             )
@@ -195,10 +195,10 @@ fn reject_unplanned_cg(
   for op in ops {
     match op {
       Kernel(call) =>
-        if modules[call.module].kind ==
+        if modules[call.pipeline_module].kind ==
           "moonrobo-native-newton-solver-module-v1" {
           let request : @newton_solver.Request = @json.from_json(
-            modules[call.module].request,
+            modules[call.pipeline_module].request,
           )
           guard request.solver != "cg" || call.entry.key == "unconstrained" else {
             fail("CG stages require their complete canonical native schedule")
@@ -226,10 +226,11 @@ fn validate_cg_preconditioners(
   let covered = Array::make(program.length(), false)
   for index, op in program {
     if op is Kernel(init) &&
-      modules[init.module].kind == "moonrobo-native-newton-solver-module-v1" &&
+      modules[init.pipeline_module].kind ==
+      "moonrobo-native-newton-solver-module-v1" &&
       init.entry.key == "cg-search-init" {
       let request : @newton_solver.Request = @json.from_json(
-        modules[init.module].request,
+        modules[init.pipeline_module].request,
       )
       guard request.solver == "cg" && index >= 4 else {
         fail("canonical CG initialization is incomplete")
@@ -238,7 +239,7 @@ fn validate_cg_preconditioners(
       for back in 0..<index {
         let pos = index - 1 - back
         if program[pos] is Kernel(reset) &&
-          reset.module == init.module &&
+          reset.pipeline_module == init.pipeline_module &&
           reset.entry.key == "initialize-controls" {
           start.val = pos
           break
@@ -249,10 +250,10 @@ fn validate_cg_preconditioners(
         begin + 3 < index &&
         program[begin] is Kernel(first) &&
         program[begin + 1] is Kernel(state) &&
-        state.module == init.module &&
+        state.pipeline_module == init.pipeline_module &&
         state.entry.key == "initialize-state" &&
         program[begin + 2] is Kernel(gradient) &&
-        gradient.module == init.module &&
+        gradient.pipeline_module == init.pipeline_module &&
         gradient.entry.key == "constraint-gradient-hessian" else {
         fail("CG requires exact controls/state/gradient initialization")
       }
@@ -262,41 +263,42 @@ fn validate_cg_preconditioners(
       }
       let core_views : Map[String, Json] = Map([])
       for name, view in state.named {
-        core_views[name] = view.to_json()
+        core_views[name] = Json(view)
       }
       for name, view in first.named {
-        guard !core_views.contains(name) || core_views[name] == view.to_json() else {
+        guard !core_views.contains(name) || core_views[name] == Json(view) else {
           fail("CG controls changed live state")
         }
-        core_views[name] = view.to_json()
+        core_views[name] = Json(view)
       }
       let convergence_module = if request.iterations > 0 {
         guard program[index + 1] is While(_, body) &&
           !body.is_empty() &&
           body[body.length() - 1] is Kernel(tail) &&
-          modules[tail.module].kind == "moonrobo-device-convergence-module-v1" else {
+          modules[tail.pipeline_module].kind ==
+          "moonrobo-device-convergence-module-v1" else {
           fail("CG requires genuine beta/search convergence WHILE")
         }
         for name, view in tail.named {
-          guard !core_views.contains(name) || core_views[name] == view.to_json() else {
+          guard !core_views.contains(name) || core_views[name] == Json(view) else {
             fail("CG convergence changed actual state")
           }
-          core_views[name] = view.to_json()
+          core_views[name] = Json(view)
         }
-        tail.module
+        tail.pipeline_module
       } else {
         ""
       }
       let config : @newton_solver.PlanRequest = @json.from_json({
         "request": Json(request),
-        "module": Json(init.module),
+        "module": Json(init.pipeline_module),
         "convergence_module": Json(convergence_module),
         "views": Json(core_views),
       })
       let body = program[begin + 3:index].to_owned()
       let expected = if body.length() == 1 &&
         body[0] is Kernel(factor) &&
-        factor.module == init.module &&
+        factor.pipeline_module == init.pipeline_module &&
         factor.entry.key == "factor-direction" {
         @newton_solver.plan(config)
       } else {

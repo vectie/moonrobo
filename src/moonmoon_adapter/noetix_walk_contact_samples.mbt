@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixVec3Sample {
   x : Double
   y : Double
   z : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixFootprintSample {
   footprint_id : String
   center : MoonmoonNoetixVec3Sample
   half_length_m : Double
   half_width_m : Double
   active : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixContactProbeSample {
   probe_id : String
   position : MoonmoonNoetixVec3Sample
@@ -24,9 +27,10 @@ pub(all) struct MoonmoonNoetixContactProbeSample {
   in_contact : Bool
   local_grade : Double
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixContactPatchSample {
   patch_id : String
   center : MoonmoonNoetixVec3Sample
@@ -40,17 +44,19 @@ pub(all) struct MoonmoonNoetixContactPatchSample {
   average_surface_normal : MoonmoonNoetixVec3Sample
   samples : Array[MoonmoonNoetixContactProbeSample]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixContactEvidenceSample {
   contact_id : String
   footprint : MoonmoonNoetixFootprintSample
   patch : MoonmoonNoetixContactPatchSample
   applied_force_n : MoonmoonNoetixVec3Sample
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixContactFrameSample {
   frame_index : Int32
   time_s : Double
@@ -65,7 +71,7 @@ pub(all) struct MoonmoonNoetixContactFrameSample {
   active_footprint_count : Int32
   contacts : Array[MoonmoonNoetixContactEvidenceSample]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct NoetixRenderTerrainSample {

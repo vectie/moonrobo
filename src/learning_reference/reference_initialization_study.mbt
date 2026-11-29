@@ -159,20 +159,20 @@ pub async fn run_initialization_study(
     let fit_seconds = (@async.now() - fit_started).to_double() / 1000.0
     let file = "policy/actor-seed-\{seed}.json"
     let actor_provenance = json_fields(provenance)
-    actor_provenance["seed"] = seed.to_json()
-    actor_provenance["updates"] = updates.to_json()
+    actor_provenance["seed"] = Json(seed)
+    actor_provenance["updates"] = Json(updates)
     let hash = save_reference_actor(
       output + "/" + file,
       actor,
       kinematics,
       dt,
-      actor_provenance.to_json(),
+      Json(actor_provenance),
     )
     let (restored, _) = load_reference_actor(
       output + "/" + file,
       expected_sha256=hash,
     )
-    guard restored.to_json() == actor.to_json() else {
+    guard Json(restored) == Json(actor) else {
       fail("reference actor checkpoint changed on reload")
     }
     fits.push({
@@ -198,9 +198,10 @@ pub async fn run_initialization_study(
         dt,
       ),
     )
-    evaluated["evaluation_seconds"] = ((@async.now() - eval_started).to_double() /
-    1000.0).to_json()
-    evaluations.push(evaluated.to_json())
+    evaluated["evaluation_seconds"] = Json(
+      (@async.now() - eval_started).to_double() / 1000.0,
+    )
+    evaluations.push(Json(evaluated))
   }
   let (zero, _) = load_reference_actor(
     output + "/policy/actor-zero-output.json",
@@ -211,23 +212,28 @@ pub async fn run_initialization_study(
       runtime, references, zero, geometry, quality, output, "zero-output", dt,
     ),
   )
-  baseline["evaluation_seconds"] = ((@async.now() - eval_started).to_double() /
-  1000.0).to_json()
+  baseline["evaluation_seconds"] = Json(
+    (@async.now() - eval_started).to_double() / 1000.0,
+  )
   let report = json_fields(provenance)
-  report["format"] = "moonrobo.g1-reference-initialization.v1".to_json()
-  report["checkpoint_format"] = "moonrobo.g1-reference-actor.moonbit.v1".to_json()
+  report["format"] = Json("moonrobo.g1-reference-initialization.v1")
+  report["checkpoint_format"] = Json("moonrobo.g1-reference-actor.moonbit.v1")
   report["config"] = config
   report["quality_target"] = quality
-  report["maximum_target_residual_rad"] = maximum_target_residual.to_json()
-  report["provider_sha256"] = source_digest(provider_source).to_json()
-  report["fits"] = fits.to_json()
-  report["evaluations"] = evaluations.to_json()
-  report["baseline"] = baseline.to_json()
-  report["provider_seconds"] = ((@async.now() - started).to_double() / 1000.0).to_json()
-  report["rng_semantics"] = "native xorshift32/Box-Muller; Torch seed equivalence is not claimed".to_json()
-  report["release_qualified"] = false.to_json()
-  report["physical_execution_allowed"] = false.to_json()
-  let result = report.to_json()
+  report["maximum_target_residual_rad"] = Json(maximum_target_residual)
+  report["provider_sha256"] = Json(source_digest(provider_source))
+  report["fits"] = Json(fits)
+  report["evaluations"] = Json(evaluations)
+  report["baseline"] = Json(baseline)
+  report["provider_seconds"] = Json(
+    (@async.now() - started).to_double() / 1000.0,
+  )
+  report["rng_semantics"] = Json(
+    "native xorshift32/Box-Muller; Torch seed equivalence is not claimed",
+  )
+  report["release_qualified"] = Json(false)
+  report["physical_execution_allowed"] = Json(false)
+  let result = Json(report)
   ignore(@artifacts.save_json(output + "/report.json", result))
   result
 }

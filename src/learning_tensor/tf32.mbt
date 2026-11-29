@@ -1,21 +1,24 @@
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum Fp32Precision {
   BackendDefault
   IEEE
   TF32
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 /// Permission is not proof that a particular kernel used TF32 tensor cores.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum TF32Permission {
   ContextDisallows
   RuntimeOverrideBlocks
   LibraryMayUse
   OverrideUnconfirmed
   BackendUnavailable
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct CudaFp32Settings {
   matmul_precision : Fp32Precision
   cudnn_conv_precision : Fp32Precision
@@ -27,7 +30,7 @@ pub(all) struct CudaFp32Settings {
   matmul_permission : TF32Permission
   cudnn_conv_permission : TF32Permission
   cudnn_rnn_permission : TF32Permission
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 #borrow(backend)

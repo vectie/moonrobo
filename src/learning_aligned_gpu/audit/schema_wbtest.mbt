@@ -11,9 +11,10 @@ fn digest_fixture() -> @gpu.SharedStateDigest {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct DerivedOptionalDigest {
   shared_state_digest : @gpu.SharedStateDigest?
-} derive(ToJson, FromJson)
+}
 
 ///|
 test "audit accepts legacy and both attested v1 field encodings" {
@@ -136,7 +137,7 @@ async test "stream-v2 audit uses bounded exact sidecar byte verification" {
   defer @fs.rmdir(directory, recursive=true)
   let bytes : Array[Byte] = [b'1', b'2', b'3']
   let blob = @stream.write_u8(directory, "catalog.json", [3], (offset, count) => {
-    bytes[offset.to_int():offset.to_int() + count].to_array()
+    bytes[offset.to_int():offset.to_int() + count].to_owned()
   })
   let files : Map[String, String] = {
     "world.pt": "world",

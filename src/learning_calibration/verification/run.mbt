@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct VerificationRow {
   seed : Int32
   records : Int32
@@ -9,7 +10,7 @@ pub(all) struct VerificationRow {
   maximum_applied_action_error : Double
   saturated_behavior_latent_fraction : Double
   mean_tanh_action_sensitivity : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 fn validate_episode(
@@ -399,7 +400,7 @@ pub async fn verify(
   guard !rows.is_empty() else { fail("PPO verification report has no runs") }
   let verified : Json = {
     "format": "moonrobo.g1-temporal-ppo-numerical-verification.v1",
-    "rows": rows.to_json(),
+    "rows": Json(rows),
     "scope": "Every saved training episode: actual latent-to-setpoint transform, causal previous action, full objective reward, finite MC target and discounted soft-survival visitation. Scalar targets recomputed in physical units; no learned transition inference.",
     "physical_execution_allowed": false,
   }

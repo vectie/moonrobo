@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct Difference {
   path : String
   reason : String
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Compare exported numeric arrays using |candidate-reference| <= atol+rtol*|reference|.
@@ -99,7 +100,7 @@ fn compare_json_at(
       }
     }
     (Object(expected), Object(actual)) => {
-      if expected.size() != actual.size() {
+      if expected.length() != actual.length() {
         differences.push({ path, reason: "object field count differs", })
       }
       let keys = expected.keys().collect()

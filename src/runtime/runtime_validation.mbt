@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationSessionRequest {
   sample_count : Int32
   physical_execution_allowed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationSessionEvidence {
   session_id : String
   generated_at_ms : Int64
@@ -24,14 +26,15 @@ pub(all) struct RuntimeValidationSessionEvidence {
   telemetry_path : String
   status : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeValidationSessionResult {
   persisted : Bool
   session_path : String
   session : RuntimeValidationSessionEvidence
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_runtime_validation_session_request(
@@ -171,7 +174,7 @@ pub fn write_runtime_validation_session_from_latest_health(
     write_runtime_validation_session(
       root,
       session.session_id,
-      session.to_json().stringify(indent=2),
+      Json(session).stringify(indent=2),
     ) {
     Ok(path) => path
     Err(error) => return Err(error)

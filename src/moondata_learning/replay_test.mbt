@@ -35,7 +35,7 @@ fn replay_registry_fixture(root : String) -> (String, Json, String) raise {
   }
   let summary_ref = @blob.put_local_bytes(
       store,
-      @utf8.encode(summary.to_json().stringify()),
+      @utf8.encode(Json(summary).stringify()),
       kind="learning-summary",
     ).unwrap().data_ref
   let refs = [summary_ref]

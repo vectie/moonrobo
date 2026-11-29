@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct EnvironmentSnapshotV2 {
   format : String
   config : EnvironmentConfig
@@ -10,7 +11,7 @@ pub(all) struct EnvironmentSnapshotV2 {
   initialized : @checkpoint_stream.BlobDescriptor
   sampler : @aligned.SamplerCheckpointV2
   rng : UInt32
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn EnvironmentSnapshotV2::blobs(
@@ -141,7 +142,7 @@ pub async fn Environment::restore_v2(
   let n = self.runtimes.length()
   let width = saved.integration_width
   guard saved.format == "moonrobo.aligned.mujoco-stream.v2" &&
-    saved.config.to_json() == self.config.to_json() &&
+    Json(saved.config) == Json(self.config) &&
     saved.num_envs == n &&
     saved.rng != 0U &&
     width > 0 &&

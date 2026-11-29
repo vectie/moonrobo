@@ -13,7 +13,7 @@ fn refit_metrics_json(metrics : DynamicsMetrics) -> Json {
   match result {
     Object(fields) =>
       match fields.get("after_two_seconds") {
-        Some(Object(late)) => late["beats_persistence"] = beats.to_json()
+        Some(Object(late)) => late["beats_persistence"] = Json(beats)
         _ => ()
       }
     _ => ()
@@ -67,8 +67,8 @@ pub async fn load_actual_actions(manifest_path : String) -> ActualActions {
   let raw = @fs.read_file(manifest_path).binary()
   let manifest = @json.parse(@utf8.decode(raw))
   guard json_field(manifest, "format") ==
-    "moonrobo.g1-actual-action-streams.v1".to_json() &&
-    json_field(manifest, "split") == "train".to_json() else {
+    Json("moonrobo.g1-actual-action-streams.v1") &&
+    json_field(manifest, "split") == Json("train") else {
     fail("expected canonical-validated training streams")
   }
   let layout = json_field(manifest, "layout")
@@ -83,7 +83,7 @@ pub async fn load_actual_actions(manifest_path : String) -> ActualActions {
   for source in json_array(json_field(manifest, "sources")) {
     let path : String = @json.from_json(json_field(source, "path"))
     let stored = @fs.read_file(path).binary()
-    guard @artifacts.sha256(stored).to_json() == json_field(source, "sha256") else {
+    guard Json(@artifacts.sha256(stored)) == json_field(source, "sha256") else {
       fail("actual-action source digest differs from native validation")
     }
     let datasets = []
@@ -93,7 +93,7 @@ pub async fn load_actual_actions(manifest_path : String) -> ActualActions {
     } else if kind == "student-jsonl-gzip" {
       let text = @utf8.decode(@artifacts.decompress(stored))
       for line in text.split("\n") {
-        if line.trim_space() == "" {
+        if line.trim() == "" {
           continue
         }
         datasets.push(json_field(@json.parse(line.to_owned()), "dataset"))
@@ -151,9 +151,9 @@ pub async fn load_actual_actions(manifest_path : String) -> ActualActions {
       )
     }
     sources.push({
-      "path": path.to_json(),
+      "path": Json(path),
       "sha256": json_field(source, "sha256"),
-      "chunks": datasets.length().to_json(),
+      "chunks": Json(datasets.length()),
     })
   }
   guard episode_count == json_int(json_field(manifest, "episodes")) &&
@@ -188,8 +188,8 @@ pub async fn run_refit(
   let base_path : String = @json.from_json(json_field(base, "path"))
   let original_batch = @artifacts.load_window_batch(base_path, "train")
   let initial = load_learning_checkpoint(initial_path, "residual-dynamics")
-  guard original_batch.digest.to_json() == json_field(base, "sha256") &&
-    original_batch.digest.to_json() ==
+  guard Json(original_batch.digest) == json_field(base, "sha256") &&
+    Json(original_batch.digest) ==
     json_field(initial.metadata, "training_batch_sha256") &&
     original_batch.layout == json_field(initial.metadata, "layout") else {
     fail("base replay differs from initial world-model training")
@@ -229,20 +229,22 @@ pub async fn run_refit(
     }
     let input_spec : Json = {
       "format": "moonrobo.moonbit-dynamics-refit-input.v1",
-      "arm": arm.to_json(),
-      "base_batch_sha256": original_batch.digest.to_json(),
+      "arm": Json(arm),
+      "base_batch_sha256": Json(original_batch.digest),
       "parent_dynamics_training_batch_sha256": json_field(
         initial.metadata,
         "training_batch_sha256",
       ),
-      "added_streams_manifest_sha256": (if mixed {
-        Some(added.digest)
-      } else {
-        None
-      }).to_json(),
-      "initial_dynamics_sha256": @artifacts.sha256(
-        @fs.read_file(initial_path).binary(),
-      ).to_json(),
+      "added_streams_manifest_sha256": Json(
+        if mixed {
+          Some(added.digest)
+        } else {
+          None
+        },
+      ),
+      "initial_dynamics_sha256": Json(
+        @artifacts.sha256(@fs.read_file(initial_path).binary()),
+      ),
       "config": config,
     }
     let training_sha = @artifacts.save_json(
@@ -265,19 +267,19 @@ pub async fn run_refit(
         test_data,
         fit_config,
         @numeric.Rng::new(
-          (json_int(json_field(config, "sampling_seed")) + seed).to_uint(),
+          (json_int(json_field(config, "sampling_seed")) + seed).reinterpret_as_uint(),
         ),
         mixed,
       )
       let training_seconds = (@async.now() - start_time).to_double() / 1000
       let metadata : Json = {
         "config": config,
-        "seed": seed.to_json(),
-        "selected_update": result.selected_update.to_json(),
-        "refit_arm": arm.to_json(),
-        "training_batch_sha256": training_sha.to_json(),
-        "parent_training_batch_sha256": original_batch.digest.to_json(),
-        "added_streams_manifest_sha256": added.digest.to_json(),
+        "seed": Json(seed),
+        "selected_update": Json(result.selected_update),
+        "refit_arm": Json(arm),
+        "training_batch_sha256": Json(training_sha),
+        "parent_training_batch_sha256": Json(original_batch.digest),
+        "added_streams_manifest_sha256": Json(added.digest),
         "layout": original_batch.layout,
         "normalization_source": "unchanged incoming sustained training normalization",
       }
@@ -291,7 +293,7 @@ pub async fn run_refit(
       let latest_metadata = match metadata {
         Object(fields) => {
           let fields = fields.copy()
-          fields["selected_update"] = fit_config.updates.to_json()
+          fields["selected_update"] = Json(fit_config.updates)
           Json::object(fields)
         }
         _ => metadata
@@ -329,12 +331,14 @@ pub async fn run_refit(
         )
       }
       let gradient_probe : Json = {
-        "passed": probe.passed.to_json(),
-        "horizon": validation[0].action.length().to_json(),
-        "action_gradient_norm": probe.action_gradient_norm.to_json(),
-        "state_gradient_norm": probe.state_gradient_norm.to_json(),
-        "analytic_directional": probe.analytic_directional.to_json(),
-        "finite_difference_directional": probe.finite_difference_directional.to_json(),
+        "passed": Json(probe.passed),
+        "horizon": Json(validation[0].action.length()),
+        "action_gradient_norm": Json(probe.action_gradient_norm),
+        "state_gradient_norm": Json(probe.state_gradient_norm),
+        "analytic_directional": Json(probe.analytic_directional),
+        "finite_difference_directional": Json(
+          probe.finite_difference_directional,
+        ),
         "frozen_parameter_gradients": true,
       }
       let metrics : Json = {
@@ -344,23 +348,23 @@ pub async fn run_refit(
         "test": refit_metrics_json(test_metrics),
       }
       let history = result.history.map(row => {
-        "update": row.update.to_json(),
-        "loss": row.training_loss.to_json(),
+        "update": Json(row.update),
+        "loss": Json(row.training_loss),
         "validation": refit_metrics_json(row.validation),
-        "selection_score": row.selection_score.to_json(),
+        "selection_score": Json(row.selection_score),
       })
       runs.push({
-        "seed": seed.to_json(),
-        "selected_update": result.selected_update.to_json(),
-        "training_seconds": training_seconds.to_json(),
-        "checkpoint": name.to_json(),
-        "latest_checkpoint": latest.to_json(),
+        "seed": Json(seed),
+        "selected_update": Json(result.selected_update),
+        "training_seconds": Json(training_seconds),
+        "checkpoint": Json(name),
+        "latest_checkpoint": Json(latest),
         "normalization_unchanged": true,
         "reload_matches": true,
-        "history": history.to_json(),
+        "history": Json(history),
         "metrics": metrics,
         "gradient_probe": gradient_probe,
-        "training_input_sha256": training_sha.to_json(),
+        "training_input_sha256": Json(training_sha),
         "validation": refit_metrics_json(result.validation),
         "test": refit_metrics_json(test_metrics),
       })
@@ -368,28 +372,28 @@ pub async fn run_refit(
     let late_windows = added.windows.filter(w => w.start_time_s >= 2).length()
     let report : Json = {
       "format": "moonrobo.moonbit-dynamics-refit.v1",
-      "arm": arm.to_json(),
+      "arm": Json(arm),
       "config": config,
-      "runs": runs.to_json(),
-      "horizon": original_batch.horizon.to_json(),
+      "runs": Json(runs),
+      "horizon": Json(original_batch.horizon),
       "normalization_source": "unchanged incoming sustained training normalization",
       "selection_source": "canonical validation only, including update zero",
       "added_dataset": {
-        "episodes": added.episodes.to_json(),
-        "transitions": added.transitions.to_json(),
-        "windows": added.windows.length().to_json(),
-        "late_windows": late_windows.to_json(),
-        "manifest_sha256": added.digest.to_json(),
-        "sources": added.sources.to_json(),
+        "episodes": Json(added.episodes),
+        "transitions": Json(added.transitions),
+        "windows": Json(added.windows.length()),
+        "late_windows": Json(late_windows),
+        "manifest_sha256": Json(added.digest),
+        "sources": Json(added.sources),
       },
       "canonical_inputs": {
-        "validation": validation_batch.digest.to_json(),
-        "test": test_batch.digest.to_json(),
+        "validation": Json(validation_batch.digest),
+        "test": Json(test_batch.digest),
       },
       "initial_dynamics_sha256": json_field(
         input_spec, "initial_dynamics_sha256",
       ),
-      "base_batch_sha256": original_batch.digest.to_json(),
+      "base_batch_sha256": Json(original_batch.digest),
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",
     }

@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn ccd_grid_size(Int, Bool, Int, Int) -> Int raise
+pub fn ccd_grid_size(Int32, Bool, Int32, Int32) -> Int32 raise
 
-pub async fn compile_specialization(CompileConfig) -> Json
+pub async fn compile_specialization(CompileConfig) -> @json.Json
 
 pub fn lower(Request) -> Lowered raise
 
@@ -17,24 +17,27 @@ pub fn plan_host_schedule(HostScheduleRequest) -> HostSchedule raise
 
 pub fn validate_bindings(Request, Array[Binding]) -> Unit raise
 
-pub fn validate_results(Request, Int, Int, Array[Int]) -> Unit raise
+pub fn validate_results(Request, Int32, Int32, Array[Int32]) -> Unit raise
 
 // Errors
+#derive(@debug.Debug)
 pub suberror Unsupported {
   Invalid(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Binding {
   name : String
   allocation : String
   dtype : String
-  shape : Array[Int]
-  byte_strides : Array[Int]
+  shape : Array[Int32]
+  byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -43,113 +46,123 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Entry {
   forward : String
-  launch_shape : Array[Int]
+  launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GeomPair {
-  geom1 : Int
-  geom2 : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  geom1 : Int32
+  geom2 : Int32
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct HostSchedule {
   source_callable : String
-  ncollision : Int
-  epa_iterations : Int
-  npolygonmax : Int
-  nmeshdegmax : Int
+  ncollision : Int32
+  epa_iterations : Int32
+  npolygonmax : Int32
+  nmeshdegmax : Int32
   scratch : Array[ScratchAllocation]
   launches : Array[PlannedPairLaunch]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HostScheduleRequest {
   collision_table : Array[GeomPair]
-  geom_pair_type_count : Array[Int]
-  naconmax : Int
-  naccdmax : Int
-  ccd_iterations : Int
-  model_npolygonmax : Int
-  model_nmeshdegmax : Int
+  geom_pair_type_count : Array[Int32]
+  naconmax : Int32
+  naccdmax : Int32
+  ccd_iterations : Int32
+  model_npolygonmax : Int32
+  model_nmeshdegmax : Int32
   use_multiccd : Bool
-  warn_overflow : Int
+  warn_overflow : Int32
   is_cpu : Bool
-  convex_block_dim : Int
+  convex_block_dim : Int32
   occupancy : Array[Occupancy]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Lowered {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : Request
   entry : Entry
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Occupancy {
-  geom1 : Int
-  geom2 : Int
-  block_size : Int
-  min_grid_size : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  geom1 : Int32
+  geom2 : Int32
+  block_size : Int32
+  min_grid_size : Int32
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
   kind : String
   dtype : String
-  rank : Int
+  rank : Int32
   access : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct PlannedPairLaunch {
-  geom1 : Int
-  geom2 : Int
-  geomgeomid : Int
-  pair_count : Int
+  geom1 : Int32
+  geom2 : Int32
+  geomgeomid : Int32
+  pair_count : Int32
   kernel_builder : String
-  dimension : Int
-  block_dim : Int
-  gjk_iterations : Int
-  epa_iterations : Int
+  dimension : Int32
+  block_dim : Int32
+  gjk_iterations : Int32
+  epa_iterations : Int32
   use_multiccd : Bool
-  warn_overflow : Int
-} derive(ToJson, @debug.Debug)
+  warn_overflow : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Request {
-  nworld : Int
-  ngeom : Int
-  candidate_capacity : Int
-  contact_capacity : Int
-  vertex_capacity : Int
-  graph_capacity : Int
-  hfield_capacity : Int
-  hfield_data_capacity : Int
-  polygon_capacity : Int
-  polygon_vertex_capacity : Int
-  polygon_map_capacity : Int
-  efc_slots : Int
-  gjk_iterations : Int
-  epa_iterations : Int
-  epa_vertices : Int
-  epa_faces : Int
-  epa_horizon : Int
-  max_polygon_vertices : Int
+  nworld : Int32
+  ngeom : Int32
+  candidate_capacity : Int32
+  contact_capacity : Int32
+  vertex_capacity : Int32
+  graph_capacity : Int32
+  hfield_capacity : Int32
+  hfield_data_capacity : Int32
+  polygon_capacity : Int32
+  polygon_vertex_capacity : Int32
+  polygon_map_capacity : Int32
+  efc_slots : Int32
+  gjk_iterations : Int32
+  epa_iterations : Int32
+  epa_vertices : Int32
+  epa_faces : Int32
+  epa_horizon : Int32
+  max_polygon_vertices : Int32
   tolerance : Double
   use_multiccd : Bool
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct ScratchAllocation {
   name : String
   dtype : String
-  shape : Array[Int]
+  shape : Array[Int32]
   bytes : Int64
   zero_initialize : Bool
   phase : String
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

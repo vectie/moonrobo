@@ -106,8 +106,8 @@ fn rollout(
   let case : @native_physics.Case = @json.from_json(case_json)
   // Reset/command draws belong to this declared physical episode, independent
   // of policy survival or training/optimizer RNG consumption in other episodes.
-  let reset_rng = @numeric.Rng::new(seed.to_uint())
-  let offset_rng = @numeric.Rng::new(seed.to_uint() ^ 1729U)
+  let reset_rng = @numeric.Rng::new(seed.reinterpret_as_uint())
+  let offset_rng = @numeric.Rng::new(seed.reinterpret_as_uint() ^ 1729U)
   let offset = if case.motion == "pose_offset" {
     let limits = field(case_json, "goal_offset_rad")
     Some(
@@ -128,7 +128,7 @@ fn rollout(
   let schedule = joint_sines(
     runtime,
     case_json,
-    @numeric.Rng::new(seed.to_uint() ^ 2718U),
+    @numeric.Rng::new(seed.reinterpret_as_uint() ^ 2718U),
   )
   runtime.rollout(
     case,
@@ -201,9 +201,9 @@ pub fn evaluate(
 ///|
 fn summary_json(summary : @training.PhysicsSummary) -> Json {
   {
-    "falls": summary.falls.to_json(),
-    "mean_survival_s": summary.survival_s.to_json(),
-    "mean_joint_rmse_rad": summary.joint_rmse_rad.to_json(),
+    "falls": Json(summary.falls),
+    "mean_survival_s": Json(summary.survival_s),
+    "mean_joint_rmse_rad": Json(summary.joint_rmse_rad),
   }
 }
 
@@ -211,7 +211,7 @@ fn summary_json(summary : @training.PhysicsSummary) -> Json {
 fn counted_summary(summary : @training.PhysicsSummary, trials : Int32) -> Json {
   let result = summary_json(summary)
   if result is Object(fields) {
-    fields["trials"] = trials.to_json()
+    fields["trials"] = Json(trials)
   }
   result
 }
@@ -223,7 +223,7 @@ fn physics_group(
 ) -> Json {
   {
     "summary": counted_summary(summary, trials.length()),
-    "trials": trials.to_json(),
+    "trials": Json(trials),
   }
 }
 
@@ -232,7 +232,7 @@ fn metadata_update(metadata : Json, update : Int32) -> Json {
   match metadata {
     Object(fields) => {
       let fields = fields.copy()
-      fields["selected_update"] = update.to_json()
+      fields["selected_update"] = Json(update)
       Json::object(fields)
     }
     _ => metadata
@@ -252,7 +252,7 @@ async fn actor_path(directory : String, seed : Int32) -> String {
 ///|
 /// Canonical native parameter digest; its encoding differs from Torch's named Float32 byte stream.
 fn policy_parameter_digest(parameters : Array[Double]) -> String {
-  @artifacts.sha256(@utf8.encode(parameters.to_json().stringify()))
+  @artifacts.sha256(@utf8.encode(Json(parameters).stringify()))
 }
 
 ///|
@@ -263,17 +263,17 @@ fn policy_model_metrics(metrics : @training.DynamicsMetrics) -> Json {
     _ => None
   }
   {
-    "windows": metrics.windows.to_json(),
-    "normalized_state_mse": metrics.mse.to_json(),
-    "persistence_mse": metrics.persistence_mse.to_json(),
-    "beats_persistence": (metrics.mse < metrics.persistence_mse).to_json(),
-    "per_step_normalized_state_mse": metrics.per_step_mse.to_json(),
-    "per_step_persistence_mse": metrics.persistence_per_step_mse.to_json(),
+    "windows": Json(metrics.windows),
+    "normalized_state_mse": Json(metrics.mse),
+    "persistence_mse": Json(metrics.persistence_mse),
+    "beats_persistence": Json(metrics.mse < metrics.persistence_mse),
+    "per_step_normalized_state_mse": Json(metrics.per_step_mse),
+    "per_step_persistence_mse": Json(metrics.persistence_per_step_mse),
     "after_two_seconds": {
-      "windows": metrics.late_windows.to_json(),
-      "normalized_state_mse": metrics.late_mse.to_json(),
-      "persistence_mse": metrics.late_persistence_mse.to_json(),
-      "beats_persistence": late_beats.to_json(),
+      "windows": Json(metrics.late_windows),
+      "normalized_state_mse": Json(metrics.late_mse),
+      "persistence_mse": Json(metrics.late_persistence_mse),
+      "beats_persistence": Json(late_beats),
     },
   }
 }
@@ -290,11 +290,11 @@ fn policy_model_metadata(
     fail("world-model metadata must be object")
   }
   let fields = fields.copy()
-  fields["seed"] = seed.to_json()
-  fields["selected_update"] = update.to_json()
-  fields["online_model_round"] = round.to_json()
-  fields["online_physics_sha256"] = physics_sha.to_json()
-  fields["normalization_source"] = "initial-training-windows-frozen".to_json()
+  fields["seed"] = Json(seed)
+  fields["selected_update"] = Json(update)
+  fields["online_model_round"] = Json(round)
+  fields["online_physics_sha256"] = Json(physics_sha)
+  fields["normalization_source"] = Json("initial-training-windows-frozen")
   Json::object(fields)
 }
 
@@ -384,10 +384,10 @@ fn calibrate_physical_critic(
         fail("online round changed frozen normalization")
       }
       {
-        "round": result.round.to_json(),
-        "optimizer_steps": result.optimizer_steps.to_json(),
-        "recent_windows": result.recent_windows.to_json(),
-        "training_loss": result.training_loss.to_json(),
+        "round": Json(result.round),
+        "optimizer_steps": Json(result.optimizer_steps),
+        "recent_windows": Json(result.recent_windows),
+        "training_loss": Json(result.training_loss),
         "normalization_unchanged": true,
       }
     }
@@ -410,39 +410,37 @@ fn calibrate_physical_critic(
     loss = critic.update(optimizer, mini)
   }
   let calibration : Json = {
-    "actor_update": actor_update.to_json(),
-    "reset_seed": reset_seed.to_json(),
-    "actor_state_sha256": actor_digest.to_json(),
+    "actor_update": Json(actor_update),
+    "reset_seed": Json(reset_seed),
+    "actor_state_sha256": Json(actor_digest),
     "actor_state_digest_encoding": "MoonBit canonical float64 parameter JSON",
-    "episodes": collected.length().to_json(),
-    "transitions": points.length().to_json(),
-    "falls": collected
-    .filter(e => e.steps[e.steps.length() - 1].terminated)
-    .length()
-    .to_json(),
-    "time_limits": collected
-    .filter(e => e.steps[e.steps.length() - 1].truncated)
-    .length()
-    .to_json(),
-    "collection_seconds": collection_seconds.to_json(),
-    "total_seconds": ((@async.now() - started).to_double() / 1000).to_json(),
-    "training_mae_before": before.to_json(),
-    "training_mae_after": mae().to_json(),
-    "optimizer_steps": integer(config, "critic_physics_fit_steps").to_json(),
+    "episodes": Json(collected.length()),
+    "transitions": Json(points.length()),
+    "falls": Json(
+      collected.filter(e => e.steps[e.steps.length() - 1].terminated).length(),
+    ),
+    "time_limits": Json(
+      collected.filter(e => e.steps[e.steps.length() - 1].truncated).length(),
+    ),
+    "collection_seconds": Json(collection_seconds),
+    "total_seconds": Json((@async.now() - started).to_double() / 1000),
+    "training_mae_before": Json(before),
+    "training_mae_after": Json(mae()),
+    "optimizer_steps": Json(integer(config, "critic_physics_fit_steps")),
     "model_update": model_update,
   }
   physics_rows.push({
     "format": "moonrobo.g1-critic-physics-batch.v1",
-    "actor_update": actor_update.to_json(),
-    "actor_state_sha256": actor_digest.to_json(),
-    "reset_seed": reset_seed.to_json(),
+    "actor_update": Json(actor_update),
+    "actor_state_sha256": Json(actor_digest),
+    "reset_seed": Json(reset_seed),
     "dataset": runtime.dataset(
       physical_episodes,
       text(collection, "source_revision"),
       dt=number(collection, "control_dt_s"),
     ),
-    "soft_return_targets": points.map(p => p.target).to_json(),
-    "tail_bootstrap_values": tails.to_json(),
+    "soft_return_targets": Json(points.map(p => p.target)),
+    "tail_bootstrap_values": Json(tails),
     "calibration": calibration,
   })
   loss
@@ -472,7 +470,7 @@ pub async fn run_policy(
   guard field(model_checkpoint.metadata, "layout") ==
     model_training_batch.layout &&
     field(model_checkpoint.metadata, "training_batch_sha256") ==
-    model_training_batch.digest.to_json() else {
+    Json(model_training_batch.digest) else {
     fail("policy dynamics layout differs from input batch")
   }
   let batch = match policy_replay_path {
@@ -508,7 +506,7 @@ pub async fn run_policy(
   guard obs_width >= nu else {
     fail("policy observation omits previous controls")
   }
-  for i in 0..<@math.minimum(batch.count, 64) {
+  for i in 0..<@cmp.minimum(batch.count, 64) {
     let actual = observations[i * batch.horizon]
     let tape = @numeric.Tape::new()
     let previous = Array::makei(nu, j => actual[actual.length() - nu + j])
@@ -571,7 +569,7 @@ pub async fn run_policy(
   } else {
     experiment
   }
-  let model_batches : Map[String, @artifacts.WindowBatch] = {}
+  let model_batches : Map[String, @artifacts.WindowBatch] = Map([])
   let dynamics_directory = if online_updates > 0 {
     for
       (split, key) in [
@@ -604,7 +602,7 @@ pub async fn run_policy(
   )
   let runs : Array[Json] = []
   for seed in seeds {
-    let rng = @numeric.Rng::new(seed.to_uint())
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
     let dynamics = @training.dynamics_from_checkpoint(model_checkpoint)
     let prior = match warm_start_directory {
       Some(directory) =>
@@ -677,10 +675,10 @@ pub async fn run_policy(
           )
         {
           "mode": "weights-only-warm-start",
-          "checkpoint": path.to_json(),
-          "sha256": @artifacts.sha256(@fs.read_file(path).binary()).to_json(),
+          "checkpoint": Json(path),
+          "sha256": Json(@artifacts.sha256(@fs.read_file(path).binary())),
           "prior_selected_update": field(checkpoint.metadata, "selected_update"),
-          "critic_encoding_changed": encoding_changed.to_json(),
+          "critic_encoding_changed": Json(encoding_changed),
         }
       }
       None => { "mode": "zero-residual" }
@@ -705,7 +703,7 @@ pub async fn run_policy(
           integer(config, "batch_size"),
           online_updates,
           number(config, "online_model_learning_rate"),
-          (integer(config, "online_sampling_seed") + seed).to_uint(),
+          (integer(config, "online_sampling_seed") + seed).reinterpret_as_uint(),
         ),
       )
     } else {
@@ -829,7 +827,7 @@ pub async fn run_policy(
       let additional_evaluation = match config {
         Object(fields) =>
           match fields.get("evaluation_updates") {
-            Some(Array(values)) => values.contains(update.to_json())
+            Some(Array(values)) => values.contains(Json(update))
             _ => false
           }
         _ => false
@@ -852,15 +850,17 @@ pub async fn run_policy(
           field(physics_rows[physics_rows.length() - 1], "calibration")
         }
         history.push({
-          "update": update.to_json(),
-          "actor_loss": actor_result.loss.to_json(),
-          "imagined_return": actor_result.objective.to_json(),
-          "actor_gradient_norm": actor_result.gradient_norm.to_json(),
-          "critic_loss": (if critic_source == "imagined-gae" {
-            Some(critic_loss)
-          } else {
-            None
-          }).to_json(),
+          "update": Json(update),
+          "actor_loss": Json(actor_result.loss),
+          "imagined_return": Json(actor_result.objective),
+          "actor_gradient_norm": Json(actor_result.gradient_norm),
+          "critic_loss": Json(
+            if critic_source == "imagined-gae" {
+              Some(critic_loss)
+            } else {
+              None
+            },
+          ),
           "physics_calibration": calibration,
           "validation": summary_json(current),
         })
@@ -903,11 +903,9 @@ pub async fn run_policy(
       let file = "critic-physics-seed-" + seed.to_string() + ".jsonl.gz"
       let sha = @artifacts.save_jsonl(output + "/" + file, physics_rows)
       {
-        "file": file.to_json(),
-        "sha256": sha.to_json(),
-        "batches": physics_rows
-        .map(row => try! field(row, "calibration"))
-        .to_json(),
+        "file": Json(file),
+        "sha256": Json(sha),
+        "batches": Json(physics_rows.map(row => try! field(row, "calibration"))),
       }
     }
     let actor_changed = actor.network.parameters != initial_actor_parameters
@@ -972,23 +970,25 @@ pub async fn run_policy(
         }
         @training.restore_parameters(dynamics.network, latest_model_parameters)
         {
-          "seed": seed.to_json(),
-          "checkpoint": selected_name.to_json(),
-          "latest_checkpoint": latest_name.to_json(),
-          "directory": dynamics_directory.to_json(),
-          "selected_sha256": selected_sha.to_json(),
-          "latest_sha256": latest_sha.to_json(),
-          "selected_model_round": best_model_round.to_json(),
-          "completed_model_rounds": updater.rounds.to_json(),
-          "model_optimizer_steps": updater.optimizer_steps.to_json(),
+          "seed": Json(seed),
+          "checkpoint": Json(selected_name),
+          "latest_checkpoint": Json(latest_name),
+          "directory": Json(dynamics_directory),
+          "selected_sha256": Json(selected_sha),
+          "latest_sha256": Json(latest_sha),
+          "selected_model_round": Json(best_model_round),
+          "completed_model_rounds": Json(updater.rounds),
+          "model_optimizer_steps": Json(updater.optimizer_steps),
           "metrics": metrics,
           "gradient_probe": {
-            "passed": probe.passed.to_json(),
-            "horizon": validation_windows[0].action.length().to_json(),
-            "action_gradient_norm": probe.action_gradient_norm.to_json(),
-            "state_gradient_norm": probe.state_gradient_norm.to_json(),
-            "analytic_directional": probe.analytic_directional.to_json(),
-            "finite_difference_directional": probe.finite_difference_directional.to_json(),
+            "passed": Json(probe.passed),
+            "horizon": Json(validation_windows[0].action.length()),
+            "action_gradient_norm": Json(probe.action_gradient_norm),
+            "state_gradient_norm": Json(probe.state_gradient_norm),
+            "analytic_directional": Json(probe.analytic_directional),
+            "finite_difference_directional": Json(
+              probe.finite_difference_directional,
+            ),
             "frozen_parameter_gradients": true,
           },
           "reload_matches": true,
@@ -1000,13 +1000,13 @@ pub async fn run_policy(
     let metadata : Json = {
       "config": config,
       "body": {
-        "q_indices": body.q_indices.to_json(),
-        "v_state_indices": body.v_state_indices.to_json(),
-        "nq": nq.to_json(),
+        "q_indices": Json(body.q_indices),
+        "v_state_indices": Json(body.v_state_indices),
+        "nq": Json(nq),
       },
-      "seed": seed.to_json(),
-      "selected_update": selected_update.to_json(),
-      "training_batch_sha256": batch.digest.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected_update),
+      "training_batch_sha256": Json(batch.digest),
       "model_ref": field(batch.layout, "model_ref"),
       "numeric_backend": "pure-moonbit-float64-reverse-ad",
       "checkpoint_selection": "validation-physics-only",
@@ -1051,7 +1051,7 @@ pub async fn run_policy(
         expected_sha256=sha,
       ),
     )
-    for i in 0..<@math.minimum(batch.count, 8) {
+    for i in 0..<@cmp.minimum(batch.count, 8) {
       guard restored.predict(
           observations[i * batch.horizon],
           goals[i * batch.horizon],
@@ -1094,7 +1094,7 @@ pub async fn run_policy(
     let physics_report : Json = {
       "baseline": physics_group(baseline, baseline_trials),
       "candidate": physics_group(candidate, trials),
-      "trials": trials.to_json(),
+      "trials": Json(trials),
     }
     @fs.write_file(
       output + "/physics-seed-" + seed.to_string() + ".json",
@@ -1102,50 +1102,54 @@ pub async fn run_policy(
       create_mode=CreateOrTruncate,
     )
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": selected_update.to_json(),
-      "training_seconds": training_seconds.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected_update),
+      "training_seconds": Json(training_seconds),
       "initialization": initialization,
-      "actor_changed": actor_changed.to_json(),
-      "dynamics_unchanged": (online is None).to_json(),
-      "critic_unchanged": (if critic_source == "frozen" {
-        Some(true)
-      } else {
-        None
-      }).to_json(),
+      "actor_changed": Json(actor_changed),
+      "dynamics_unchanged": Json(online is None),
+      "critic_unchanged": Json(
+        if critic_source == "frozen" {
+          Some(true)
+        } else {
+          None
+        },
+      ),
       "world_model_frozen_within_actor_updates": true,
       "online_dynamics": online_evidence,
-      "critic_training_source": critic_source.to_json(),
+      "critic_training_source": Json(critic_source),
       "critic_physics": physics_payload,
-      "checkpoint": name.to_json(),
-      "checkpoint_sha256": sha.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
-      "history": history.to_json(),
+      "checkpoint": Json(name),
+      "checkpoint_sha256": Json(sha),
+      "latest_checkpoint": Json(latest_name),
+      "history": Json(history),
       "candidate": counted_summary(candidate, trials.length()),
       "baseline": counted_summary(baseline, baseline_trials.length()),
       "reload_matches": true,
-      "qualifies": @training.qualifies(
-        candidate,
-        optional_number(config, "max_mean_joint_rmse_rad", 1.0 / 0.0),
-      ).to_json(),
+      "qualifies": Json(
+        @training.qualifies(
+          candidate,
+          optional_number(config, "max_mean_joint_rmse_rad", 1.0 / 0.0),
+        ),
+      ),
     })
   }
   if online_updates > 0 {
-    let inputs : Map[String, Json] = {}
+    let inputs : Map[String, Json] = Map([])
     for split, batch in model_batches {
-      inputs[split] = batch.digest.to_json()
+      inputs[split] = Json(batch.digest)
     }
     let all_passed = runs.all(run => {
       try! (field(
         field(field(run, "online_dynamics"), "gradient_probe"),
         "passed",
       ) ==
-      true.to_json() &&
+      Json(true) &&
       field(
         field(field(field(run, "online_dynamics"), "metrics"), "test"),
         "beats_persistence",
       ) ==
-      true.to_json())
+      Json(true))
     })
     let fit_report = if dynamics_directory == output {
       "online-dynamics-report.json"
@@ -1157,12 +1161,12 @@ pub async fn run_policy(
         "format": "moonrobo.moonbit-online-dynamics-fit.v1",
         "evidence_class": "learned-model-prediction",
         "config": config,
-        "initial_dynamics_sha256": input_dynamics_sha.to_json(),
+        "initial_dynamics_sha256": Json(input_dynamics_sha),
         "normalization_source": "initial-training-windows-frozen",
         "selection_source": "paired-policy-validation",
         "inputs": Json::object(inputs),
-        "runs": runs.map(run => try! field(run, "online_dynamics")).to_json(),
-        "all_passed": all_passed.to_json(),
+        "runs": Json(runs.map(run => try! field(run, "online_dynamics"))),
+        "all_passed": Json(all_passed),
       }),
     )
   }
@@ -1170,24 +1174,28 @@ pub async fn run_policy(
     "format": "moonrobo.moonbit-policy-fit.v1",
     "config": config,
     "experiment": experiment,
-    "runs": runs.to_json(),
+    "runs": Json(runs),
     "evidence_class": "physics-simulation",
     "checkpoint_selection": "validation-physics-only",
-    "dynamics_sha256": input_dynamics_sha.to_json(),
+    "dynamics_sha256": Json(input_dynamics_sha),
     "dynamics_training_batch_sha256": field(
       model_checkpoint.metadata,
       "training_batch_sha256",
     ),
-    "policy_replay_sha256": batch.digest.to_json(),
-    "provider_sha256": @artifacts.sha256(
-      @fs.read_file("src/learning_training/physics/runner.mbt").binary(),
-    ).to_json(),
-    "preserved_python_provider_sha256": @artifacts.sha256(
-      @fs.read_file("providers/motion_learning/policy.py").binary(),
-    ).to_json(),
-    "any_qualified": runs
-    .any(run => try! (field(run, "qualifies") == true.to_json()))
-    .to_json(),
+    "policy_replay_sha256": Json(batch.digest),
+    "provider_sha256": Json(
+      @artifacts.sha256(
+        @fs.read_file("src/learning_training/physics/runner.mbt").binary(),
+      ),
+    ),
+    "preserved_python_provider_sha256": Json(
+      @artifacts.sha256(
+        @fs.read_file("providers/motion_learning/policy.py").binary(),
+      ),
+    ),
+    "any_qualified": Json(
+      runs.any(run => try! (field(run, "qualifies") == Json(true))),
+    ),
     "physical_execution_allowed": false,
     "parity_status": "awaiting-python-comparison",
   }

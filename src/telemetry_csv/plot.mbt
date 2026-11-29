@@ -1,20 +1,22 @@
 ///|
 /// One observed row. Positions refer to the complete parsed input, not the window.
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlotSample {
   timestamp_ms : Int64
   source_sample_index : Int32
   segment : Int32
   connected : Bool
   values : Array[Double]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlotChannel {
   channel : String
   unit_label : String
   minimum : Double
   maximum : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn plot_label_valid(text : String) -> Bool {
@@ -30,6 +32,7 @@ fn plot_label_valid(text : String) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryPlot {
   format : String
   timebase : String
@@ -41,7 +44,7 @@ pub(all) struct TelemetryPlot {
   samples : Array[PlotSample]
   segment_count : Int32
   gap_count : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Select named channels in caller order for a stacked recorded-time plot.

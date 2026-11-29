@@ -150,7 +150,7 @@ fn search_world(
   request : LineSearchRequest,
   world : RayWorld,
 ) -> LineSearchWorld raise ConvergenceError {
-  let effective = @math.minimum(request.njmax, world.rows.length())
+  let effective = @cmp.minimum(request.njmax, world.rows.length())
   validate_world(world, request.nv, effective)
   if world.done {
     return {
@@ -184,12 +184,12 @@ fn search_world(
   }
   let p0 = add(point(gauss.x, gauss.y, 2.0 * gauss.z), rows0)
   let q1_abs = checked(
-    (2.0 * @math.maximum(rows0.x, 0.0) * @math.maximum(rows0.z, 0.0)).sqrt() +
+    (2.0 * @cmp.maximum(rows0.x, 0.0) * @cmp.maximum(rows0.z, 0.0)).sqrt() +
     gauss.y.abs(),
   )
   let noise_eps = 8.0 * 1.1920929e-07
   let gtol = checked(
-    @math.maximum(
+    @cmp.maximum(
       world.tolerance *
       world.ls_tolerance *
       world.search_dot.sqrt() *
@@ -197,9 +197,9 @@ fn search_world(
       1.0e-6,
     ),
   )
-  let acceptance = @math.maximum(gtol, noise_eps * q1_abs)
+  let acceptance = @cmp.maximum(gtol, noise_eps * q1_abs)
   let noise_floor = if request.incremental {
-    checked(noise_eps * @math.maximum(1.0, safe_div(q1_abs, p0.z)))
+    checked(noise_eps * @cmp.maximum(1.0, safe_div(q1_abs, p0.z)))
   } else {
     0.0
   }
@@ -294,7 +294,7 @@ fn search_world(
   let ma = Array::makei(request.nv, i => {
     checked(world.ma[i] + alpha * world.mv[i])
   })
-  let rows = world.rows.mapi(fn(i, row) {
+  let rows = world.rows.mapi((i, row) => {
     if i < effective {
       { ..row, jaref: checked(row.jaref + alpha * row.jv), }
     } else {

@@ -217,7 +217,7 @@ test "event registration retains signed Int64 extremes without shifted timestamp
     ).unwrap().comparison
   assert_eq(reverse.gaps[0].elapsed_ms, 9223372036854775807L)
   assert_eq(reverse.samples[0].delta, [-1.0])
-  assert_true(r.to_json().stringify().contains("\"-9223372036854775807\""))
+  assert_true(Json(r).stringify().contains("\"-9223372036854775807\""))
 }
 
 ///|

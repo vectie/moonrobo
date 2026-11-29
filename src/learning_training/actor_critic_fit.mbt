@@ -1,17 +1,19 @@
 ///|
+#derive(Debug)
 pub(all) struct ActorStart {
   state : Array[Double]
   previous : Array[Double]
   goal : Array[Double]
   context : Array[Double]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct ActorUpdate {
   loss : Double
   objective : Double
   gradient_norm : Double
-} derive(Debug)
+}
 
 ///|
 /// Full pathwise actor gradient through frozen world-model and critic parameter values.
@@ -55,12 +57,13 @@ pub fn imagined_actor_update(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ValuePoint {
   state : Array[Double]
   goal : Array[Double]
   context : Array[Double]
   target : Double
-} derive(Debug)
+}
 
 ///|
 pub fn Critic::update(

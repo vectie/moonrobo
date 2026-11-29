@@ -1,6 +1,9 @@
 ///|
 /// Shared deterministic fixtures for the per-source temporal test translations. Random streams are native MoonBit; planted laws and contract assertions are independent of Torch seed equivalence.
-fn contract_actor(history : Int32, future : Int32) -> TemporalPolicy {
+fn contract_actor(
+  history : Int32,
+  future : Int32,
+) -> @learning_temporal.TemporalPolicy {
   let base = @training.Actor::new(
     { mean: Array::make(9, 0.0), scale: Array::make(9, 1.0), },
     { mean: [0.0], scale: [1.0], },
@@ -11,7 +14,13 @@ fn contract_actor(history : Int32, future : Int32) -> TemporalPolicy {
     8,
     @numeric.Rng::new(4U),
   )
-  TemporalPolicy::new(base, history, future, 8, @numeric.Rng::new(7U))
+  @learning_temporal.TemporalPolicy::new(
+    base,
+    history,
+    future,
+    8,
+    @numeric.Rng::new(7U),
+  )
 }
 
 ///|

@@ -16,6 +16,7 @@ pub fn normalize_request(String, String, String, Int64, transform_run_id? : Stri
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NormalizeRequest {
   root : String
   raw_dataset_id : String
@@ -24,20 +25,21 @@ pub(all) struct NormalizeRequest {
   lineage_id : String
   normalized_at_ms : Int64
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NormalizeResult {
   root : String
   raw_dataset_id : String
   canonical_dataset_id : String
-  episode_count : Int
-  frame_count : Int
+  episode_count : Int32
+  frame_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   dataset : @moondata_core.DatasetManifest
   transform : @moondata_core.TransformRun
   lineage : @moondata_core.LineageManifest
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

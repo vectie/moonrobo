@@ -18,10 +18,11 @@ enum EnvironmentCheckpointSource {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct StreamEnvironment {
   backend : String
   metadata : Json
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn StreamEnvironment::blobs(

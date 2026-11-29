@@ -4,6 +4,7 @@
 // https://github.com/pytorch/pytorch/blob/main/torch/_utils.py
 
 ///|
+#derive(Debug)
 pub(all) enum TorchValue {
   TorchNone
   TorchBool(Bool)
@@ -13,7 +14,7 @@ pub(all) enum TorchValue {
   TorchList(Array[TorchValue])
   TorchDict(Map[String, TorchValue])
   TorchTensor(NumericArray)
-} derive(Debug)
+}
 
 ///|
 pub fn TorchValue::field(self : TorchValue, name : String) -> TorchValue raise {
@@ -40,7 +41,7 @@ fn torch_json(
   depth : Int32,
   budget? : Ref[Int32],
 ) -> Json raise {
-  let budget = budget.unwrap_or(Ref::new(1000000))
+  let budget = budget.unwrap_or(Ref(1000000))
   budget.val -= 1
   guard budget.val >= 0 else {
     fail("Torch JSON expansion exceeds resource limit")
@@ -48,22 +49,21 @@ fn torch_json(
   guard depth <= 256 else { fail("Torch JSON nesting exceeds 256") }
   match value {
     TorchNone => Json::null()
-    TorchBool(v) => v.to_json()
+    TorchBool(v) => Json(v)
     TorchInt(v) => {
       guard v >= -9007199254740992L && v <= 9007199254740992L else {
         fail("Torch integer is not exact in JSON numeric representation")
       }
-      v.to_double().to_json()
+      Json(v.to_double())
     }
     TorchFloat(v) => {
       guard !v.is_nan() && !v.is_inf() else {
         fail("nonfinite Torch scalar cannot be encoded as JSON")
       }
-      v.to_json()
+      Json(v)
     }
-    TorchString(v) => v.to_json()
-    TorchList(items) =>
-      items.map(v => torch_json(v, depth + 1, budget~)).to_json()
+    TorchString(v) => Json(v)
+    TorchList(items) => Json(items.map(v => torch_json(v, depth + 1, budget~)))
     TorchDict(fields) => {
       let out : Map[String, Json] = Map([])
       for key, v in fields {
@@ -78,9 +78,9 @@ fn torch_json(
         )
       }
       {
-        "shape": tensor.shape.to_json(),
-        "dtype": tensor.dtype.to_json(),
-        "values": tensor.values.to_json(),
+        "shape": Json(tensor.shape),
+        "dtype": Json(tensor.dtype),
+        "values": Json(tensor.values),
       }
     }
   }
@@ -263,8 +263,8 @@ fn torch_set(
 }
 
 ///|
-fn torch_global(module : String, name : String) -> TorchPickleItem raise {
-  let symbol = module + "." + name
+fn torch_global(module_name : String, name : String) -> TorchPickleItem raise {
+  let symbol = module_name + "." + name
   guard [
     "collections.OrderedDict", "torch._utils._rebuild_tensor", "torch._utils._rebuild_tensor_v2",
     "torch._utils._rebuild_parameter", "torch.FloatStorage", "torch.DoubleStorage",
@@ -663,7 +663,7 @@ fn torch_output(
   depth : Int32,
   budget? : Ref[Int32],
 ) -> TorchValue raise {
-  let budget = budget.unwrap_or(Ref::new(1000000))
+  let budget = budget.unwrap_or(Ref(1000000))
   budget.val -= 1
   guard budget.val >= 0 else {
     fail("Torch checkpoint expansion exceeds resource limit")
@@ -852,20 +852,20 @@ fn TorchPickleReader::decode(self : TorchPickleReader) -> TorchValue raise {
         self.memo[self.memo.length()] = self.top()
       }
       99 => {
-        let module = self.line()
+        let module_name = self.line()
         let name = self.line()
-        self.stack.push(torch_global(module, name))
+        self.stack.push(torch_global(module_name, name))
       }
       147 => {
         guard self.protocol == 4 else {
           fail("STACK_GLOBAL requires pickle protocol 4")
         }
         let name = self.pop()
-        let module = self.pop()
-        guard name is PString(name) && module is PString(module) else {
+        let module_name = self.pop()
+        guard name is PString(name) && module_name is PString(module_name) else {
           fail("STACK_GLOBAL requires module/name strings")
         }
-        self.stack.push(torch_global(module, name))
+        self.stack.push(torch_global(module_name, name))
       }
       81 => self.stack.push(self.persistent(self.pop()))
       82 => {

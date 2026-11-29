@@ -79,7 +79,7 @@ test "learning route projects registered evidence from the selected workspace" {
   }
   let blob = @moondata_blob.put_local_bytes(
     data_root,
-    @utf8.encode(summary.to_json().stringify()),
+    @utf8.encode(Json(summary).stringify()),
     kind="learning-summary",
   ).unwrap()
   let source = @moondata_core.data_source(

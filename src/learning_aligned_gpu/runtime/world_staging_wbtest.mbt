@@ -1,4 +1,6 @@
 ///|
+// Preserve errors as assertion data together with the staged allocation state.
+#warnings("-result_error_return")
 fn[A] staging_test_result(run : () -> A raise) -> Result[A, Error] {
   Ok(run()) catch {
     error => Err(error)
@@ -324,7 +326,7 @@ test "world staging runner preserves updates optimizer state metrics and resume"
         observed_metrics.push(m.to_json())
       })
       states.push(learner.shared_state_digest().sha256)
-      snapshots.push(runner.snapshot().to_json())
+      snapshots.push(Json(runner.snapshot()))
       metrics.push(observed_metrics)
       actions.push(observed_actions)
     }

@@ -248,7 +248,7 @@ async fn main {
         required(args, "--output"),
         iterations=@string.parse_int(required(args, "--iterations")),
         device=@string.parse_int(option(args, "--device").unwrap_or("-1")),
-        resume=option(args, "--resume"),
+        resume_state=option(args, "--resume"),
         initialize_from?=option(args, "--initialize-from"),
         diagnostic=option(args, "--diagnostic").unwrap_or("false") == "true",
         evaluate_every=@string.parse_int(

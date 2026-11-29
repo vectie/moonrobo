@@ -6,13 +6,13 @@ fn compile_call(
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Call raise {
-  guard modules.get(launch.module) is Some(module) &&
-    module.entries.get(launch.entry) is Some(entry) &&
+  guard modules.get(launch.pipeline_module) is Some(pipeline_module) &&
+    pipeline_module.entries.get(launch.entry) is Some(entry) &&
     launch.arguments.length() == entry.parameters.length() else {
     fail("unknown GPU module/entry or argument cardinality differs")
   }
   let arguments : Array[Argument] = []
-  let named : Map[String, View] = {}
+  let named : Map[String, View] = Map([])
   let intervals : Array[(String, UInt64, UInt64, Bool, String)] = []
   for param in entry.parameters {
     guard launch.arguments.get(param.name) is Some(value) else {
@@ -29,21 +29,21 @@ fn compile_call(
         writable(view)
       }
       for (owner, start, end, other_writes, other_name) in intervals {
-        let inplace_sparse = module.kind ==
+        let inplace_sparse = pipeline_module.kind ==
           "moonrobo-native-mixed-sparse-solver-module-v1" &&
           (
             (param.name == "solution" && other_name == "rhs") ||
             (param.name == "rhs" && other_name == "solution")
           ) &&
-          view.to_json() == named[other_name].to_json()
-        let inplace_metric = module.kind ==
+          Json(view) == Json(named[other_name])
+        let inplace_metric = pipeline_module.kind ==
           "moonrobo-native-solver-metrics-module-v1" &&
           ["copy-backbone-rhs", "block-solve", "efm0-solve"].contains(entry.key) &&
           (
             (param.name == "res" && other_name == "rhs") ||
             (param.name == "rhs" && other_name == "res")
           ) &&
-          view.to_json() == named[other_name].to_json()
+          Json(view) == Json(named[other_name])
         guard owner != view.buffer ||
           hi == lo ||
           end == start ||
@@ -82,8 +82,8 @@ fn compile_call(
       )
     }
   }
-  let call = { module: module.id, entry, arguments, named, }
-  validate_call(call, module, buffers, immutable)
+  let call = { pipeline_module: pipeline_module.id, entry, arguments, named, }
+  validate_call(call, pipeline_module, buffers, immutable)
   call
 }
 
@@ -118,7 +118,7 @@ fn compile_program(
             buffers,
             immutable,
           )
-          if modules[call.module].kind ==
+          if modules[call.pipeline_module].kind ==
             "moonrobo-native-primitive-contact-module-v1" {
             guard depth == 0 && narrowphase.val is None else {
               fail(
@@ -135,7 +135,7 @@ fn compile_program(
               )
             }
           }
-          if modules[call.module].kind ==
+          if modules[call.pipeline_module].kind ==
             "moonrobo-device-convergence-module-v1" {
             guard convergence_tail &&
               depth == 1 &&
@@ -145,14 +145,15 @@ fn compile_program(
               )
             }
           }
-          if modules[call.module].kind == "moonrobo-native-convex-gjk-module-v1" {
+          if modules[call.pipeline_module].kind ==
+            "moonrobo-native-convex-gjk-module-v1" {
             guard depth == 0 && index == commands.length() - 1 else {
               fail(
                 "convex distance stage must be a final top-level launch before host result gate",
               )
             }
           }
-          if modules[call.module].kind ==
+          if modules[call.pipeline_module].kind ==
             "moonrobo-native-convex-contact-module-v1" {
             guard depth == 0 else {
               fail(
@@ -160,7 +161,7 @@ fn compile_program(
               )
             }
           }
-          if modules[call.module].kind ==
+          if modules[call.pipeline_module].kind ==
             "moonrobo-native-newton-solver-module-v1" &&
             [
               "initialize-controls", "initialize-state", "cg-search-init", "unconstrained",
@@ -169,14 +170,15 @@ fn compile_program(
               fail("solver initialization must be unconditional and top-level")
             }
           }
-          if modules[call.module].kind == "moonrobo-mathdx-tile-module-v1" {
+          if modules[call.pipeline_module].kind ==
+            "moonrobo-mathdx-tile-module-v1" {
             guard depth == 0 else {
               fail(
                 "MathDx tiles currently require a top-level launch; loop status persistence is not implemented",
               )
             }
           }
-          if modules[call.module].kind ==
+          if modules[call.pipeline_module].kind ==
             "moonrobo-native-solver-adapters-module-v1" &&
             call.entry.key == "incremental-initialize" {
             guard depth == 0 else {
@@ -281,8 +283,8 @@ fn compile_program(
           if real_convergence {
             let launch : Launch = @json.from_json(last.parameters)
             guard depth == 0 &&
-              modules.get(launch.module) is Some(module) &&
-              module.kind == "moonrobo-device-convergence-module-v1" else {
+              modules.get(launch.pipeline_module) is Some(pipeline_module) &&
+              pipeline_module.kind == "moonrobo-device-convergence-module-v1" else {
               fail(
                 "multi-iteration WHILE requires a real supported device convergence producer",
               )
@@ -313,7 +315,7 @@ fn compile_program(
           )
           if real_convergence {
             guard body[body.length() - 1] is Kernel(call) &&
-              call.named["nsolving"].to_json() == repeat.condition.to_json() else {
+              Json(call.named["nsolving"]) == Json(repeat.condition) else {
               fail(
                 "device convergence must update the exact WHILE predicate view",
               )
@@ -371,7 +373,7 @@ async fn prepare(
   config : Config,
   initial_buffers : Array[HostBuffer],
 ) -> Prepared {
-  ignore(decode_config(config.to_json()))
+  ignore(decode_config(Json(config)))
   guard config.device_ordinal >= 0 &&
     config.architecture > 0 &&
     !config.output.is_empty() &&
@@ -383,18 +385,18 @@ async fn prepare(
       "explicit device/architecture, fresh output and valid eager/capture mode required",
     )
   }
-  let modules : Map[String, Module] = {}
-  let images : Map[String, Unit] = {}
+  let modules : Map[String, Module] = Map([])
+  let images : Map[String, Unit] = Map([])
   for input in config.modules {
     guard !modules.contains(input.id) else {
       fail("duplicate compiled module ID")
     }
-    let module = read_module(input, config.architecture)
-    guard !images.contains(module.image_sha256) else {
+    let pipeline_module = read_module(input, config.architecture)
+    guard !images.contains(pipeline_module.image_sha256) else {
       fail("same native image must use one module identity")
     }
-    modules[input.id] = module
-    images[module.image_sha256] = ()
+    modules[input.id] = pipeline_module
+    images[pipeline_module.image_sha256] = ()
   }
   guard !modules.is_empty() else {
     fail("at least one genuine compiled module required")
@@ -409,7 +411,7 @@ async fn prepare(
   guard !buffers.is_empty() else {
     fail("GPU pipeline requires explicit owned initial bytes")
   }
-  let immutable : Map[String, Unit] = {}
+  let immutable : Map[String, Unit] = Map([])
   let narrowphase = Ref(None)
   let program = compile_program(
     config.program,
@@ -431,15 +433,15 @@ async fn prepare(
     modules,
     narrowphase.val,
   )
-  let counters : Map[String, String] = {}
+  let counters : Map[String, String] = Map([])
   protect_counters(program, counters, true)
   protect_counters(program, counters, false)
-  let controls : Map[String, String] = {}
+  let controls : Map[String, String] = Map([])
   let convergence : Array[Call] = []
   protect_convergence(program, modules, controls, convergence, true)
-  let initialized : Map[String, Call] = {}
-  let control_initializers : Map[String, Call] = {}
-  let line_flags : Map[String, StickyStatus] = {}
+  let initialized : Map[String, Call] = Map([])
+  let control_initializers : Map[String, Call] = Map([])
+  let line_flags : Map[String, StickyStatus] = Map([])
   collect_newton_initialization(
     program, modules, buffers, initialized, control_initializers, line_flags, 0,
   )
@@ -459,12 +461,12 @@ async fn prepare(
     initializers~,
     control_initializers~,
   )
-  let stage_controls : Map[String, String] = {}
+  let stage_controls : Map[String, String] = Map([])
   let tiles : Array[Call] = []
   let convex = Ref(None)
   protect_stages(program, modules, stage_controls, tiles, convex, true)
   protect_stages(program, modules, stage_controls, [], Ref(None), false)
-  let solver_controls : Map[String, StickyStatus] = {}
+  let solver_controls : Map[String, StickyStatus] = Map([])
   protect_solver_status(program, modules, buffers, solver_controls, true)
   protect_solver_status(program, modules, buffers, solver_controls, false)
   {

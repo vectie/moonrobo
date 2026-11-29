@@ -31,7 +31,7 @@ test "SMC world arithmetic checkpoint fields preserve explicit and legacy modes"
     smc_xi_normalization: Some(true),
     smc_actor_return: Some(true),
   }
-  let restored : @gpu.CheckpointMetadata = @json.from_json(saved.to_json())
+  let restored : @gpu.CheckpointMetadata = @json.from_json(Json(saved))
   assert_eq(restored.world_linear_mode, Some(@gpu.NativeLinear))
   assert_eq(restored.world_layer_norm_mode, Some(@gpu.Native))
   assert_eq(restored.policy_linear_mode, Some(@gpu.NativeLinear))

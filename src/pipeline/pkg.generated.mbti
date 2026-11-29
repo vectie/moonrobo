@@ -35,24 +35,27 @@ pub fn stop_observation(String, String, ObservationStopRequest) -> Result[Observ
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationFrameSubmission {
   persisted : Bool
   observation_path : String
   telemetry_path : String
   session : @core.ObservationSession
   frame : @core.TelemetryFrame
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationRunRequest {
   task_id : String
   robot_id : String
   requester : @core.Requester
   goal : String
   now_ms : Int64
-  frame_count : Int
+  frame_count : Int32
   frame_interval_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationRunResult {
   persisted : Bool
   plan : @task.ObservationTaskPlan
@@ -62,23 +65,26 @@ pub(all) struct ObservationRunResult {
   replay : @replay.ReplayTimeline
   review : @review.ProcessReview
   review_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationStartRequest {
   session_id : String
   receipt_id : String
   requester : @core.Requester
   now_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationStopRequest {
   receipt_id : String
   requester : @core.Requester
   now_ms : Int64
-  telemetry_frame_count : Int
+  telemetry_frame_count : Int32
   latest_frame_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationSubmission {
   persisted : Bool
   receipt_path : String
@@ -88,28 +94,31 @@ pub(all) struct ObservationSubmission {
   receipt : @core.RunReceipt
   bridge_response : @bridge_protocol.BridgeResponse
   result : PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PipelineIssue {
-  http_status : Int
+  http_status : Int32
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum PipelineNextAction {
   Execute
   CollectDryRun
   RequestApproval
   Stop
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PipelineResult {
   intent : @core.CommandIntent
   verdict : @core.SafetyVerdict
   receipt : @core.RunReceipt
   next_action : PipelineNextAction
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

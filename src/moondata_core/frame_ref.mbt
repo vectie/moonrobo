@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FrameRef {
   frame_id : FrameId
   episode_id : EpisodeId
@@ -9,7 +10,7 @@ pub(all) struct FrameRef {
   payload_ref : DataRef?
   signal_refs : Array[DataRef]
   media_refs : Array[DataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn frame_ref(

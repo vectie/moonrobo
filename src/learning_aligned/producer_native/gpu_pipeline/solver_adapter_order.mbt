@@ -1,6 +1,7 @@
 ///|
 fn incremental_adapter_call(call : Call, modules : Map[String, Module]) -> Bool {
-  modules[call.module].kind == "moonrobo-native-solver-adapters-module-v1" &&
+  modules[call.pipeline_module].kind ==
+  "moonrobo-native-solver-adapters-module-v1" &&
   (
     call.entry.key.has_prefix("incremental-") ||
     call.entry.key == "recover-qfrc"
@@ -16,26 +17,26 @@ fn incremental_command(op : Op) -> Json raise {
           "incremental canonical schedule requires actual array-only entries",
         )
       }
-      let arguments : Map[String, Json] = {}
+      let arguments : Map[String, Json] = Map([])
       for name, view in call.named {
-        arguments[name] = view.to_json()
+        arguments[name] = Json(view)
       }
       {
         "operation": "launch",
         "parameters": {
-          "module": Json(call.module),
+          "module": Json(call.pipeline_module),
           "entry": Json(call.entry.key),
           "arguments": Json(arguments),
         },
       }
     }
-    CopyBytes(copy) => { "operation": "copy", "parameters": copy.to_json() }
-    ZeroBytes(zero) => { "operation": "zero", "parameters": zero.to_json() }
+    CopyBytes(copy) => { "operation": "copy", "parameters": Json(copy) }
+    ZeroBytes(zero) => { "operation": "zero", "parameters": Json(zero) }
     If(predicate, yes, no) =>
       {
         "operation": "if",
         "parameters": {
-          "condition": predicate.to_json(),
+          "condition": Json(predicate),
           "on_true": Json(yes.map(incremental_command)),
           "on_false": Json(no.map(incremental_command)),
         },
@@ -44,7 +45,7 @@ fn incremental_command(op : Op) -> Json raise {
       {
         "operation": "while",
         "parameters": {
-          "condition": predicate.to_json(),
+          "condition": Json(predicate),
           "body": Json(body.map(incremental_command)),
         },
       }
@@ -60,9 +61,9 @@ fn incremental_views(
   for op in ops {
     match op {
       Kernel(call) =>
-        if call.module == module_name {
+        if call.pipeline_module == module_name {
           for name, view in call.named {
-            let actual = view.to_json()
+            let actual = Json(view)
             if views.get(name) is Some(previous) {
               guard previous == actual else {
                 fail(
@@ -94,7 +95,7 @@ fn reject_unplanned_incremental(
     match op {
       Kernel(call) => {
         guard !incremental_adapter_call(call, modules) &&
-          !(modules[call.module].kind ==
+          !(modules[call.pipeline_module].kind ==
           "moonrobo-native-newton-solver-module-v1" &&
           call.entry.key == "line-search-incremental") else {
           fail(
@@ -178,25 +179,27 @@ fn validate_solver_adapter_order(
   program : Array[Op],
   modules : Map[String, Module],
 ) -> Unit raise {
-  let segments : Map[Int32, (Int32, Map[String, Unit])] = {}
+  let segments : Map[Int32, (Int32, Map[String, Unit])] = Map([])
   let covered = Array::make(program.length(), false)
   for index, op in program {
     if op is Kernel(init) &&
-      modules[init.module].kind == "moonrobo-native-solver-adapters-module-v1" &&
+      modules[init.pipeline_module].kind ==
+      "moonrobo-native-solver-adapters-module-v1" &&
       init.entry.key == "incremental-initialize" {
       guard index >= 4 &&
         program[index - 4] is Kernel(first) &&
-        modules[first.module].kind == "moonrobo-native-newton-solver-module-v1" &&
+        modules[first.pipeline_module].kind ==
+        "moonrobo-native-newton-solver-module-v1" &&
         first.entry.key == "initialize-controls" else {
         fail(
           "incremental initialization must follow genuine core controls/state/H/factor initialization",
         )
       }
       let request : @newton_solver.Request = @json.from_json(
-        modules[first.module].request,
+        modules[first.pipeline_module].request,
       )
       let adapter : @solver_adapters.Request = @json.from_json(
-        modules[init.module].request,
+        modules[init.pipeline_module].request,
       )
       // The compact planner constructs the exact M/J/vectors consumed by the
       // core, then scatters recovered state and refreshes full-coordinate Ma.
@@ -220,24 +223,24 @@ fn validate_solver_adapter_order(
         covered[i] = true
       }
       guard program[index - 3] is Kernel(state) &&
-        state.module == first.module &&
+        state.pipeline_module == first.pipeline_module &&
         state.entry.key == "initialize-state" else {
         fail("incremental solve has no genuine initial native state")
       }
-      let core_views : Map[String, Json] = {}
+      let core_views : Map[String, Json] = Map([])
       for name, view in state.named {
-        core_views[name] = view.to_json()
+        core_views[name] = Json(view)
       }
       for name, view in first.named {
         if core_views.get(name) is Some(previous) {
-          guard previous == view.to_json() else {
+          guard previous == Json(view) else {
             fail("incremental control/state owners differ")
           }
         } else {
-          core_views[name] = view.to_json()
+          core_views[name] = Json(view)
         }
       }
-      let views : Map[String, Json] = {}
+      let views : Map[String, Json] = Map([])
       for
         (a, b) in [
           ("status", "status"),
@@ -277,7 +280,7 @@ fn validate_solver_adapter_order(
         views["J"] = j
       }
       let segment = program[start:end].to_owned()
-      incremental_views(segment, init.module, views)
+      incremental_views(segment, init.pipeline_module, views)
       if adapter.compact {
         // Full M is read both by the input gather and the final full-space Ma
         // refresh. Per-kernel alias checks alone cannot stop an intermediate
@@ -286,7 +289,7 @@ fn validate_solver_adapter_order(
           fail("compact incremental schedule omitted the actual full mass")
         }
         let full_mass = strict_view(value)
-        let retained_mass : Map[String, Unit] = {}
+        let retained_mass : Map[String, Unit] = Map([])
         retained_mass[full_mass.buffer] = ()
         protect_completed_incremental(segment, retained_mass)
       }
@@ -294,7 +297,8 @@ fn validate_solver_adapter_order(
         guard program[index + 1] is While(_, body) &&
           !body.is_empty() &&
           body[body.length() - 1] is Kernel(tail) &&
-          modules[tail.module].kind == "moonrobo-device-convergence-module-v1" else {
+          modules[tail.pipeline_module].kind ==
+          "moonrobo-device-convergence-module-v1" else {
           fail(
             "incremental iteration requires its genuine native convergence WHILE",
           )
@@ -302,24 +306,24 @@ fn validate_solver_adapter_order(
         // The core planner uses the same convergence views as its actual body.
         for name, view in tail.named {
           if core_views.get(name) is Some(previous) {
-            guard previous == view.to_json() else {
+            guard previous == Json(view) else {
               fail("incremental convergence changed an actual state view")
             }
           } else {
-            core_views[name] = view.to_json()
+            core_views[name] = Json(view)
           }
         }
-        tail.module
+        tail.pipeline_module
       } else {
         ""
       }
       let expected = @solver_adapters.incremental_plan({
         request: adapter,
-        module_name: init.module,
+        module_name: init.pipeline_module,
         views,
         solver: {
           request,
-          module: first.module,
+          solver_module: first.pipeline_module,
           convergence_module,
           views: core_views,
         },
@@ -330,12 +334,12 @@ fn validate_solver_adapter_order(
           "incremental native sequence/state differs from the actual source-derived planner",
         )
       }
-      let outputs : Map[String, Unit] = {}
+      let outputs : Map[String, Unit] = Map([])
       incremental_outputs(segment, outputs)
       segments[start] = (end, outputs)
     }
   }
-  let frozen : Map[String, Unit] = {}
+  let frozen : Map[String, Unit] = Map([])
   let mut index = 0
   while index < program.length() {
     if segments.get(index) is Some((end, outputs)) {

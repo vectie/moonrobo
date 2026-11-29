@@ -228,7 +228,8 @@ pub async fn load_initialization_feedback(path : String) -> Json {
   }
   let coefficients = Array::makei(4, i => {
     Array::makei(5, j => {
-      (weight.values[i * 6 + j].to_float() / scale.values[i * 5 + j].to_float()).to_double()
+      (Float::from_double(weight.values[i * 6 + j]) /
+      Float::from_double(scale.values[i * 5 + j])).to_double()
     })
   })
   let names = json_array(json_field(kinematics, "joint_names")).map(name => {

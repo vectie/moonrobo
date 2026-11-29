@@ -226,7 +226,7 @@ test "response timing stays exact above binary64 range and at Int64 boundary" {
   let r = responses(text~, episodes=[0]).unwrap()
   assert_eq(r.trials[0].points[2].timestamp_ms, Some(9223372036854775807L))
   assert_eq(r.trials[0].points[3].status, "outside-timestamp-domain")
-  assert_true(r.to_json().stringify().contains("\"9223372036854775707\""))
+  assert_true(Json(r).stringify().contains("\"9223372036854775707\""))
   assert_eq(r.summaries[2].mean, Some([4.0, 22.0]))
 }
 
@@ -257,7 +257,7 @@ test "response recipe roundtrip rejects duplicate unknown and incorrectly typed 
     max_gap_ms: 200L,
     overlap_policy: "reject",
   }
-  let json = recipe.to_json().stringify()
+  let json = Json(recipe).stringify()
   assert_eq(@telemetry_csv.parse_event_response_recipe(json), Ok(recipe))
   assert_true(
     @telemetry_csv.parse_event_response_recipe(

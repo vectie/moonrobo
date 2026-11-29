@@ -1,5 +1,6 @@
 ///|
 /// Explicit resolved Newton material attributes, not USD schema defaults.
+#derive(FromJson, ToJson)
 pub(all) struct ShapeMaterial {
   ke : Double
   kd : Double
@@ -10,11 +11,12 @@ pub(all) struct ShapeMaterial {
   mu_torsional : Double
   mu_rolling : Double
   kh : Double
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// body/world are global prepared-model indices; -1 body is static, -1 world
 /// is global. Transform is body-local for attached shapes and world for static.
+#derive(FromJson, ToJson)
 pub(all) struct ResolvedShape {
   kind : String
   body : Int32
@@ -28,16 +30,18 @@ pub(all) struct ResolvedShape {
   gap : Double
   collision_radius : Double
   is_solid : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct ShapePair {
   a : Int32
   b : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// A Newton Contacts stream capacity, not per-world MuJoCo/MJWarp contacts.
+#derive(FromJson, ToJson)
 pub(all) struct ContactCapacity {
   rigid_max : Int32
   soft_max : Int32
@@ -46,15 +50,16 @@ pub(all) struct ContactCapacity {
   contact_matching : Bool
   contact_report : Bool
   surface_velocity : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Callers supply already resolved Newton shape data/filter exclusions. This
 /// request does not infer USD resolver priorities or grow collision geometry.
+#derive(FromJson)
 pub(all) struct CollisionRequest {
   base : CommandRequest
   shapes : Array[ResolvedShape]
   filters : Array[ShapePair]
   candidate_limit : Int32
   contacts : ContactCapacity
-} derive(FromJson)
+}

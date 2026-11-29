@@ -1,9 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformRuntimeProofRequest {
   telemetry : @core.TelemetryFrame
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformRuntimeProofResponse {
   persisted : Bool
   status : String
@@ -14,7 +16,7 @@ pub(all) struct PlatformRuntimeProofResponse {
   previous_record : @runtime_health.RuntimeHealthRecord
   readiness : @readiness.PlatformReadinessReport
   readiness_plan : @readiness.PlatformReadinessPlan
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn platform_runtime_proof_path() -> String {
@@ -178,7 +180,7 @@ pub fn platform_runtime_proof_response(
   let readiness = @readiness.report(root, book)
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       status: record.status,
       runtime_ready: record.status == "healthy",
@@ -188,6 +190,6 @@ pub fn platform_runtime_proof_response(
       previous_record,
       readiness,
       readiness_plan: @readiness.plan(readiness),
-    }.to_json(),
+    }),
   )
 }

@@ -1,6 +1,7 @@
 ///|
 /// Actual native metadata, tied to the validated numerical union. Addresses
 /// remain UInt64 and never make a floating-point JSON round trip.
+#derive(Debug)
 pub(all) struct NativeOperand {
   name : String
   view : @contracts.BufferView
@@ -9,19 +10,20 @@ pub(all) struct NativeOperand {
   address : UInt64
   owner_address : UInt64
   owner_bytes : Int64
-} derive(Debug)
+}
 
 ///|
 /// This is an explicit implementation inventory, not an assertion that a
 /// library was loaded or a kernel executed. The lowering layer must construct
 /// it from real native exports or compiled modules, after hashing their bytes.
+#derive(Debug)
 pub(all) struct NativeImplementation {
   operation_key : String
   module_key : String
   entrypoint : String
   source : @contracts.BundleFile
   operands : Array[String]
-} derive(Debug)
+}
 
 ///|
 pub fn validate_operands(

@@ -21,7 +21,7 @@ pub fn compare_sources(String, String) -> UrdfEditorSourceDiff
 
 pub fn component_tree(UrdfDocument) -> Array[UrdfEditorComponentRow]
 
-pub fn find_collision(UrdfDocument, String, Int) -> UrdfCollisionNode?
+pub fn find_collision(UrdfDocument, String, Int32) -> UrdfCollisionNode?
 
 pub fn find_extension(UrdfDocument, String) -> UrdfExtensionNode?
 
@@ -33,7 +33,7 @@ pub fn find_link(UrdfDocument, String) -> UrdfLinkNode?
 
 pub fn find_material(UrdfDocument, String) -> UrdfMaterialNode?
 
-pub fn find_visual(UrdfDocument, String, Int) -> UrdfVisualNode?
+pub fn find_visual(UrdfDocument, String, Int32) -> UrdfVisualNode?
 
 pub fn gazebo_plugin_schema(String) -> UrdfPluginSchema?
 
@@ -45,9 +45,9 @@ pub fn push_session_edit(UrdfEditorSession, UrdfEditResult, selected_node_id? : 
 
 pub fn redo_session(UrdfEditorSession) -> UrdfEditorSession?
 
-pub fn remove_collision(String, String, Int) -> Result[UrdfEditResult, UrdfEditError]
+pub fn remove_collision(String, String, Int32) -> Result[UrdfEditResult, UrdfEditError]
 
-pub fn remove_visual(String, String, Int) -> Result[UrdfEditResult, UrdfEditError]
+pub fn remove_visual(String, String, Int32) -> Result[UrdfEditResult, UrdfEditError]
 
 pub fn rename_joint(String, String, String) -> Result[UrdfEditResult, UrdfEditError]
 
@@ -65,9 +65,9 @@ pub fn suggested_gazebo_plugin_schema(String, String) -> UrdfPluginSchema?
 
 pub fn undo_session(UrdfEditorSession) -> UrdfEditorSession?
 
-pub fn update_collision_geometry(String, String, Int, UrdfGeometryPatch) -> Result[UrdfEditResult, UrdfEditError]
+pub fn update_collision_geometry(String, String, Int32, UrdfGeometryPatch) -> Result[UrdfEditResult, UrdfEditError]
 
-pub fn update_collision_origin(String, String, Int, UrdfOriginPatch) -> Result[UrdfEditResult, UrdfEditError]
+pub fn update_collision_origin(String, String, Int32, UrdfOriginPatch) -> Result[UrdfEditResult, UrdfEditError]
 
 pub fn update_extension_attribute(String, String, UrdfExtensionAttributePatch) -> Result[UrdfEditResult, UrdfEditError]
 
@@ -95,11 +95,11 @@ pub fn update_material(String, String, UrdfMaterialPatch) -> Result[UrdfEditResu
 
 pub fn update_transmission(String, String, UrdfTransmissionPatch) -> Result[UrdfEditResult, UrdfEditError]
 
-pub fn update_visual_geometry(String, String, Int, UrdfGeometryPatch) -> Result[UrdfEditResult, UrdfEditError]
+pub fn update_visual_geometry(String, String, Int32, UrdfGeometryPatch) -> Result[UrdfEditResult, UrdfEditError]
 
-pub fn update_visual_origin(String, String, Int, UrdfOriginPatch) -> Result[UrdfEditResult, UrdfEditError]
+pub fn update_visual_origin(String, String, Int32, UrdfOriginPatch) -> Result[UrdfEditResult, UrdfEditError]
 
-pub fn urdf_collision_node_id(String, Int) -> String
+pub fn urdf_collision_node_id(String, Int32) -> String
 
 pub fn urdf_inertial_node_id(String) -> String
 
@@ -109,71 +109,85 @@ pub fn urdf_link_node_id(String) -> String
 
 pub fn urdf_robot_node_id() -> String
 
-pub fn urdf_visual_node_id(String, Int) -> String
+pub fn urdf_visual_node_id(String, Int32) -> String
 
 pub fn validate_gazebo_plugin_parameters(String, Array[UrdfPluginParameterPatch]) -> Array[UrdfPluginSchemaIssue]
 
 pub fn validate_gazebo_plugin_schema(UrdfPluginSchema, Array[UrdfPluginParameterPatch]) -> Array[UrdfPluginSchemaIssue]
 
-pub fn viewport_collision_target(String, Int, String, String) -> UrdfEditorViewportTarget
+pub fn viewport_collision_target(String, Int32, String, String) -> UrdfEditorViewportTarget
 
 pub fn viewport_joint_target(String, String, String, String, String) -> UrdfEditorViewportTarget
 
-pub fn viewport_link_target(String, Int, String) -> UrdfEditorViewportTarget
+pub fn viewport_link_target(String, Int32, String) -> UrdfEditorViewportTarget
 
-pub fn viewport_visual_target(String, Int, String, String) -> UrdfEditorViewportTarget
+pub fn viewport_visual_target(String, Int32, String, String) -> UrdfEditorViewportTarget
 
 // Errors
 
 // Types and methods
-type GeometrySourceTarget derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type GeometrySourceTarget
 
-type MutableCollisionState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableCollisionState
 
-type MutableExtensionState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableExtensionState
 
-type MutableInertialState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableInertialState
 
-type MutableJointState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableJointState
 
-type MutableMaterialState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableMaterialState
 
-type MutableVisualState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MutableVisualState
 
-type SourceReplacement derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourceReplacement
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfAxisNode {
   node_id : String
   xyz : String
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfAxisPatch {
   xyz : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfCalibrationNode {
   node_id : String
   rising : Double?
   falling : Double?
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfCalibrationPatch {
   rising : Double?
   falling : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfCollisionCreatePatch {
   link_name : String
   origin : UrdfOriginPatch?
   geometry : UrdfGeometryPatch
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfCollisionNode {
   node_id : String
   link_name : String
-  index : Int
+  index : Int32
   geometry_kind : String
   mesh_filename : String
   mesh_scale : String
@@ -184,8 +198,9 @@ pub(all) struct UrdfCollisionNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfDocument {
   source : String
   robot_name : String
@@ -197,27 +212,31 @@ pub(all) struct UrdfDocument {
   materials : Array[UrdfMaterialNode]
   extensions : Array[UrdfExtensionNode]
   issues : Array[UrdfEditorIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfDynamicsNode {
   node_id : String
   damping : Double?
   friction : Double?
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfDynamicsPatch {
   damping : Double?
   friction : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditError {
   code : String
   target : String
   message : String
   issues : Array[UrdfEditorIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditResult {
   changed : Bool
   command : String
@@ -225,43 +244,48 @@ pub(all) struct UrdfEditResult {
   source : String
   message : String
   issues : Array[UrdfEditorIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorComponentRow {
   node_id : String
   kind : String
   parent_id : String
   label : String
   detail : String
-  command_count : Int
-  issue_count : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  command_count : Int32
+  issue_count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorField {
   name : String
   value : String
   editable : Bool
   command : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorHistoryEntry {
   lane : String
-  index : Int
+  index : Int32
   current : Bool
   selected_node_id : String
-  byte_count : Int
-  line_count : Int
+  byte_count : Int32
+  line_count : Int32
   changed_from_baseline : Bool
   diff_summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorIssue {
   code : String
   severity : UrdfEditorSeverity
   node_id : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorSelectionDetail {
   node_id : String
   kind : String
@@ -270,8 +294,9 @@ pub(all) struct UrdfEditorSelectionDetail {
   fields : Array[UrdfEditorField]
   commands : Array[String]
   issues : Array[UrdfEditorIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorSession {
   baseline_source : String
   source : String
@@ -282,58 +307,65 @@ pub(all) struct UrdfEditorSession {
   dirty : Bool
   diff : UrdfEditorSourceDiff
   history : Array[UrdfEditorHistoryEntry]
-  past_count : Int
-  future_count : Int
+  past_count : Int32
+  future_count : Int32
   can_undo : Bool
   can_redo : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorSessionSnapshot {
   source : String
   selected_node_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum UrdfEditorSeverity {
   Info
   Warning
   Error
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorSourceDiff {
   changed : Bool
   summary : String
-  before_bytes : Int
-  after_bytes : Int
-  before_lines : Int
-  after_lines : Int
-  first_changed_byte : Int
-  first_changed_line : Int
+  before_bytes : Int32
+  after_bytes : Int32
+  before_lines : Int32
+  after_lines : Int32
+  first_changed_byte : Int32
+  first_changed_line : Int32
   hunks : Array[UrdfEditorSourceDiffHunk]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorSourceDiffHunk {
-  before_start_line : Int
-  after_start_line : Int
+  before_start_line : Int32
+  after_start_line : Int32
   before_text : String
   after_text : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorViewportTarget {
   node_id : String
   selection_type : String
   sub_type : String
   link_name : String
   joint_name : String
-  object_index : Int
+  object_index : Int32
   label : String
   detail : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfExtensionAttributePatch {
   name : String
   value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfExtensionNode {
   node_id : String
   kind : String
@@ -344,18 +376,21 @@ pub(all) struct UrdfExtensionNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfExtensionPatch {
   raw_source : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfGazeboPluginPatch {
   plugin_name : String?
   plugin_filename : String?
   parameters : Array[UrdfPluginParameterPatch]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfGeometryPatch {
   kind : String
   mesh_filename : String?
@@ -363,8 +398,9 @@ pub(all) struct UrdfGeometryPatch {
   size : String?
   radius : Double?
   length : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfInertialNode {
   node_id : String
   link_name : String
@@ -379,8 +415,9 @@ pub(all) struct UrdfInertialNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfInertialPatch {
   origin : UrdfOriginPatch?
   mass : Double?
@@ -390,8 +427,9 @@ pub(all) struct UrdfInertialPatch {
   iyy : Double?
   iyz : Double?
   izz : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfJointCreatePatch {
   name : String
   joint_type : String
@@ -400,8 +438,9 @@ pub(all) struct UrdfJointCreatePatch {
   origin : UrdfOriginPatch?
   axis : UrdfAxisPatch?
   limit : UrdfLimitPatch?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfJointNode {
   node_id : String
   name : String
@@ -419,8 +458,9 @@ pub(all) struct UrdfJointNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfLimitNode {
   node_id : String
   lower : Double?
@@ -428,33 +468,37 @@ pub(all) struct UrdfLimitNode {
   effort : Double?
   velocity : Double?
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfLimitPatch {
   lower : Double?
   upper : Double?
   effort : Double?
   velocity : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfLinkCreatePatch {
   name : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfLinkNode {
   node_id : String
   name : String
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfMaterialNode {
   node_id : String
   scope : String
   name : String
   link_name : String
-  visual_index : Int?
+  visual_index : Int32?
   color_rgba : String
   texture_filename : String
   color_source_span : UrdfSourceSpan?
@@ -462,44 +506,51 @@ pub(all) struct UrdfMaterialNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfMaterialPatch {
   color_rgba : String?
   texture_filename : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfMimicNode {
   node_id : String
   target_joint : String
   multiplier : Double?
   offset : Double?
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfMimicPatch {
   target_joint : String
   multiplier : Double?
   offset : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfOriginNode {
   node_id : String
   xyz : String
   rpy : String
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfOriginPatch {
   xyz : String
   rpy : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfPluginParameterPatch {
   name : String
   value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfPluginParameterSchema {
   name : String
   label : String
@@ -507,8 +558,9 @@ pub(all) struct UrdfPluginParameterSchema {
   default_value : String
   required : Bool
   description : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfPluginSchema {
   schema_id : String
   label : String
@@ -516,17 +568,20 @@ pub(all) struct UrdfPluginSchema {
   plugin_filename : String
   summary : String
   parameters : Array[UrdfPluginParameterSchema]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfPluginSchemaIssue {
   code : String
   severity : UrdfEditorSeverity
   parameter_name : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type UrdfPluginTarget derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UrdfPluginTarget
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfSafetyControllerNode {
   node_id : String
   soft_lower_limit : Double?
@@ -534,39 +589,45 @@ pub(all) struct UrdfSafetyControllerNode {
   k_position : Double?
   k_velocity : Double?
   source_span : UrdfSourceSpan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfSafetyControllerPatch {
   soft_lower_limit : Double?
   soft_upper_limit : Double?
   k_position : Double?
   k_velocity : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfSourceSpan {
-  start : Int
-  end : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  start : Int32
+  end : Int32
+}
 
-type UrdfTextElementTarget derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UrdfTextElementTarget
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfTransmissionPatch {
   transmission_type : String?
   joint_name : String?
   actuator_name : String?
   mechanical_reduction : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfVisualCreatePatch {
   link_name : String
   origin : UrdfOriginPatch?
   geometry : UrdfGeometryPatch
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfVisualNode {
   node_id : String
   link_name : String
-  index : Int
+  index : Int32
   geometry_kind : String
   mesh_filename : String
   mesh_scale : String
@@ -577,9 +638,10 @@ pub(all) struct UrdfVisualNode {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   close_tag_span : UrdfSourceSpan?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type XmlTag derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type XmlTag
 
 // Type aliases
 

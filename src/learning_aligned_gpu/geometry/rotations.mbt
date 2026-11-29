@@ -167,6 +167,7 @@ pub fn mat_to_quat(
 ///|
 /// The SMC projection has a different derivative near a vertical forward axis.
 /// Keep the legacy fallback available for existing training checkpoints.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum HeadingMode {
   GenCoordYaw
   StableFallback
@@ -174,7 +175,7 @@ pub(all) enum HeadingMode {
   // Piecewise SO(3) chart: longer horizontal body axis, forward on ties.
   // Explicitly nonsmooth at chart seams; unlike SmcProjected never contracts XY.
   OrthonormalAtlas
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn yaw_mat(
@@ -397,12 +398,13 @@ pub fn so3_log(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum RotationErrorMode {
   GenCoordTraceAcos
   QuaternionLog
   TraceAcos
   GeodesicSquared
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn angle_square(

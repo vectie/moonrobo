@@ -285,11 +285,12 @@ fn ad_state_error(
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct WorldFitMetrics {
   loss : Double
   last_error : Double
   updates : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn WorldModel::fit(

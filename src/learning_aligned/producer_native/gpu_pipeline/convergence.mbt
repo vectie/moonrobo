@@ -28,7 +28,7 @@ fn scalar_f32(
     (bytes[offset + 1].to_uint() << 8) |
     (bytes[offset + 2].to_uint() << 16) |
     (bytes[offset + 3].to_uint() << 24)
-  Float::reinterpret_from_int(bits.to_int())
+  Float::reinterpret_from_int(bits.reinterpret_as_int())
 }
 
 ///|
@@ -48,11 +48,13 @@ fn scalar_bool(
 ///|
 fn validate_convergence(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let request : @device_convergence.Request = @json.from_json(module.request)
+  let request : @device_convergence.Request = @json.from_json(
+    pipeline_module.request,
+  )
   let bindings = call.entry.parameters.map(fn(p) {
     let v = call.named[p.name]
     @device_convergence.Binding::{
@@ -61,7 +63,7 @@ fn validate_convergence(
       dtype: v.dtype,
       shape: v.shape,
       byte_strides: v.byte_strides,
-      byte_offset: v.offset_bytes.to_int64(),
+      byte_offset: v.offset_bytes.reinterpret_as_int64(),
       buffer_bytes: buffers[v.buffer].bytes.length().to_int64(),
     }
   })
@@ -131,7 +133,7 @@ fn validate_convergence(
 fn protect_convergence(
   program : Array[Op],
   modules : Map[String, Module],
-  protected : Map[String, String],
+  protected_status : Map[String, String],
   calls : Array[Call],
   collect : Bool,
   initializers~ : Map[String, Call] = {},
@@ -140,39 +142,41 @@ fn protect_convergence(
   for op in program {
     match op {
       Kernel(call) => {
-        let key = call.module + "::" + call.entry.key
+        let key = call.pipeline_module + "::" + call.entry.key
         if collect &&
-          modules[call.module].kind == "moonrobo-device-convergence-module-v1" {
+          modules[call.pipeline_module].kind ==
+          "moonrobo-device-convergence-module-v1" {
           calls.push(call)
           for name in ["ctx_done", "solver_niter", "overflow", "nsolving"] {
             let owner = call.named[name].buffer
-            guard !protected.contains(owner) else {
+            guard !protected_status.contains(owner) else {
               fail(
                 "device convergence states require distinct owners and one static producer",
               )
             }
-            protected[owner] = key
+            protected_status[owner] = key
           }
         } else if !collect {
           for param in call.entry.parameters {
             if param.kind == "array" && param.access != "input" {
-              if protected.get(call.named[param.name].buffer) is Some(producer) {
+              if protected_status.get(call.named[param.name].buffer)
+                is Some(producer) {
                 let initial = initializers.get(call.named[param.name].buffer)
                 let cg_initialization = initial is Some(allowed) &&
-                  allowed.module == call.module &&
+                  allowed.pipeline_module == call.pipeline_module &&
                   allowed.entry.key == call.entry.key &&
                   ["ctx_done", "nsolving"].contains(param.name) &&
-                  allowed.named[param.name].to_json() ==
-                  call.named[param.name].to_json()
+                  Json(allowed.named[param.name]) ==
+                  Json(call.named[param.name])
                 let reset = control_initializers.get(
                   call.named[param.name].buffer,
                 )
                 let canonical_reset = reset is Some(allowed) &&
-                  allowed.module == call.module &&
+                  allowed.pipeline_module == call.pipeline_module &&
                   call.entry.key == "initialize-controls" &&
                   ["ctx_done", "solver_niter", "nsolving"].contains(param.name) &&
-                  allowed.named[param.name].to_json() ==
-                  call.named[param.name].to_json()
+                  Json(allowed.named[param.name]) ==
+                  Json(call.named[param.name])
                 guard producer == key || cg_initialization || canonical_reset else {
                   fail(
                     "another kernel writes a device convergence control owner",
@@ -185,13 +189,13 @@ fn protect_convergence(
       }
       CopyBytes(copy) =>
         if !collect {
-          guard !protected.contains(copy.destination) else {
+          guard !protected_status.contains(copy.destination) else {
             fail("copy would invalidate device convergence state/count proof")
           }
         }
       ZeroBytes(zero) =>
         if !collect {
-          guard !protected.contains(zero.buffer) else {
+          guard !protected_status.contains(zero.buffer) else {
             fail("zero would invalidate device convergence state/count proof")
           }
         }
@@ -199,7 +203,7 @@ fn protect_convergence(
         protect_convergence(
           yes,
           modules,
-          protected,
+          protected_status,
           calls,
           collect,
           initializers~,
@@ -208,7 +212,7 @@ fn protect_convergence(
         protect_convergence(
           no,
           modules,
-          protected,
+          protected_status,
           calls,
           collect,
           initializers~,
@@ -219,7 +223,7 @@ fn protect_convergence(
         protect_convergence(
           body,
           modules,
-          protected,
+          protected_status,
           calls,
           collect,
           initializers~,
@@ -239,13 +243,14 @@ fn validate_cg_initializers(
   buffers : Map[String, HostBuffer],
   convergence : Array[Call],
 ) -> Map[String, Call] raise {
-  let result : Map[String, Call] = {}
+  let result : Map[String, Call] = Map([])
   for index, operation in program {
     if operation is Kernel(call) &&
-      modules[call.module].kind == "moonrobo-native-newton-solver-module-v1" &&
+      modules[call.pipeline_module].kind ==
+      "moonrobo-native-newton-solver-module-v1" &&
       call.entry.key == "cg-search-init" {
       let request : @newton_solver.Request = @json.from_json(
-        modules[call.module].request,
+        modules[call.pipeline_module].request,
       )
       guard request.solver == "cg" else {
         fail("CG initialization requires the actual CG specialization")
@@ -264,8 +269,8 @@ fn validate_cg_initializers(
       }
       let matching : Ref[Call?] = Ref(None)
       for tail in convergence {
-        if tail.named["ctx_done"].to_json() == call.named["ctx_done"].to_json() &&
-          tail.named["nsolving"].to_json() == call.named["nsolving"].to_json() {
+        if Json(tail.named["ctx_done"]) == Json(call.named["ctx_done"]) &&
+          Json(tail.named["nsolving"]) == Json(call.named["nsolving"]) {
           guard matching.val is None else {
             fail("CG initialization cannot seed independent control loops")
           }
@@ -280,7 +285,7 @@ fn validate_cg_initializers(
           )
         }
         let transition : @device_convergence.Request = @json.from_json(
-          modules[tail.module].request,
+          modules[tail.pipeline_module].request,
         )
         guard transition.nworld == request.nworld &&
           transition.nv == request.nv &&
@@ -294,7 +299,7 @@ fn validate_cg_initializers(
           ] {
           guard tail.named.get(name) is Some(tail_view) &&
             call.named.get(name) is Some(init_view) &&
-            tail_view.to_json() == init_view.to_json() else {
+            Json(tail_view) == Json(init_view) else {
             fail(
               "CG initialization and convergence do not use identical state views",
             )
@@ -303,9 +308,9 @@ fn validate_cg_initializers(
         let later_loop = Ref(false)
         for loop_index, op in program {
           if op is While(predicate, body) &&
-            predicate.to_json() == call.named["nsolving"].to_json() &&
+            Json(predicate) == Json(call.named["nsolving"]) &&
             body[body.length() - 1] is Kernel(last) &&
-            last.module == tail.module &&
+            last.pipeline_module == tail.pipeline_module &&
             last.entry.key == tail.entry.key {
             guard loop_index > index else {
               fail(
@@ -346,7 +351,7 @@ fn validate_convergence_results(
 ) -> Unit raise {
   for call in calls {
     let request : @device_convergence.Request = @json.from_json(
-      modules[call.module].request,
+      modules[call.pipeline_module].request,
     )
     guard scalar_i32(call.named["nsolving"], buffers, [0]) == 0 else {
       fail("executed device convergence loop did not finish")

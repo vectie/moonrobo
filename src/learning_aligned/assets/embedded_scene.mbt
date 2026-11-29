@@ -26,7 +26,7 @@ pub async fn prepare_embedded_scene(
   robot.child("compiler").attributes["fusestatic"] = "false"
   robot.child("option").attributes["timestep"] = "0.005"
   robot.child("option").attributes["integrator"] = "implicitfast"
-  let hashes : Map[String, String] = {}
+  let hashes : Map[String, String] = Map([])
   for mesh in robot.child("asset").children {
     if mesh.name == "mesh" {
       guard mesh.attributes.get("file") is Some(file) &&

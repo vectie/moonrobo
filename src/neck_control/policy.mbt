@@ -64,6 +64,8 @@ priv enum Write {
 }
 
 ///|
+// The device-free whitebox protocol fixtures inspect each transition.
+#warnings("-unused_value")
 #derive(Debug, Eq)
 priv enum Phase {
   Observed

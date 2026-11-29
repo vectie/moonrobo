@@ -35,6 +35,7 @@ pub fn physical_gae(
 
 ///|
 /// Latents precede tanh/clipping; likelihoods never use applied setpoints.
+#derive(Debug)
 pub(all) struct PPOSample {
   observation : Array[Double]
   goal : Array[Double]
@@ -44,24 +45,26 @@ pub(all) struct PPOSample {
   old_log_prob : Double
   advantage : Double
   target : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PPOConfig {
   epochs : Int32
   minibatch_size : Int32
   raw_action_std : Double
   target_kl : Double
   clip_ratio : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct PPOLosses {
   policy_loss : Double
   value_loss : Double
   maximum_minibatch_kl : Double
   policy_early_stopped : Bool
-} derive(Debug)
+}
 
 ///|
 pub fn gaussian_log_prob(
@@ -119,7 +122,7 @@ pub fn ppo_optimize(
     for start = 0
         start < indices.length()
         start = start + config.minibatch_size {
-      let stop = @math.minimum(start + config.minibatch_size, indices.length())
+      let stop = @cmp.minimum(start + config.minibatch_size, indices.length())
       let tape = @numeric.Tape::new()
       let bound = actor.network.bind(tape)
       let terms = []
@@ -152,7 +155,7 @@ pub fn ppo_optimize(
           ),
         )
       }
-      maximum_kl = @math.maximum(maximum_kl, kl)
+      maximum_kl = @cmp.maximum(maximum_kl, kl)
       if kl > config.target_kl {
         stopped = true
         break
@@ -179,7 +182,7 @@ pub fn ppo_optimize(
       let bound = critic.network.bind(tape)
       let terms = []
       for
-        j in start..<@math.minimum(
+        j in start..<@cmp.minimum(
           start + config.minibatch_size,
           indices.length(),
         ) {

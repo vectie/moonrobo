@@ -1,5 +1,5 @@
 ///|
-fn fixture_geometry() -> Kinematics {
+fn fixture_geometry() -> @learning_balance.Kinematics {
   {
     nu: 1,
     bodies: [
@@ -54,10 +54,10 @@ test "online finite and full observers equal offline prefixes and reset cleanly"
   })
   for window in [Some(10), None] {
     let observer = match window {
-      Some(n) => BalanceHistory::new(geometry, 0.02, window=n)
-      None => BalanceHistory::full_memory(geometry, 0.02)
+      Some(n) => @learning_balance.BalanceHistory::new(geometry, 0.02, window=n)
+      None => @learning_balance.BalanceHistory::full_memory(geometry, 0.02)
     }
-    let offline = sequence_features(
+    let offline = @learning_balance.sequence_features(
       geometry,
       observations,
       0.02,
@@ -73,7 +73,7 @@ test "online finite and full observers equal offline prefixes and reset cleanly"
         )
       }
     }
-    let prefix = sequence_features(
+    let prefix = @learning_balance.sequence_features(
       geometry,
       observations[:8].to_owned(),
       0.02,
@@ -87,7 +87,7 @@ test "online finite and full observers equal offline prefixes and reset cleanly"
         )
       }
     }
-    let fresh = BalanceHistory::full_memory(geometry, 0.02)
+    let fresh = @learning_balance.BalanceHistory::full_memory(geometry, 0.02)
     let first = fresh.observe(observations[20])
     assert_eq([first[3], first[4], first[5]], [0.0, 0.0, 0.0])
   }
@@ -99,14 +99,14 @@ test "gravity correction aligns adjacent frames without gyro" {
     let a = i.to_double() * 0.014
     [@math.sin(a), 0.0, -@math.cos(a)]
   })
-  let transports = observation_transports(
+  let transports = @learning_balance.observation_transports(
     gravity,
     Array::makei(30, fn(_) { [0.0, 0.0, 0.0] }),
     0.02,
     GravityGyro,
   )
   for i in 1..<30 {
-    let predicted = matvec(transports[i], gravity[i - 1])
+    let predicted = @learning_balance.matvec(transports[i], gravity[i - 1])
     for j in 0..<3 {
       assert_true((predicted[j] - gravity[i][j]).abs() <= 1.0e-14)
     }

@@ -1,11 +1,13 @@
 ///|
+#derive(FromJson)
 priv struct ObservationProfile {
   id : String
   joints : Array[String]
   default_q : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ObservationContract {
   profile : ObservationProfile
   internal_actions : Int32
@@ -14,7 +16,7 @@ priv struct ObservationContract {
   internal_observation_width : Int32
   joint_velocity_feature_scale : Double
   body_gyro_feature_scale : Double
-} derive(FromJson)
+}
 
 ///|
 /// Prepared raw SMC feature encoder. Read saved feature scales once, before

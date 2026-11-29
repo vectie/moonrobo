@@ -28,9 +28,15 @@ test "FP32 config is an explicit Boolean and absence never calls CUDA" {
   assert_eq(fp32_request({}), None)
   assert_eq(fp32_request({ "allow_tf32": true }), Some(true))
   assert_eq(fp32_request({ "allow_tf32": false }), Some(false))
-  for value in [Json::null(), Json("true"), Json(1), Json([])] {
-    assert_true((try? fp32_request({ "allow_tf32": value })) is Err(_))
-    assert_true((try? settings({ "allow_tf32": value }, [])) is Err(_))
+  for value in [Json::null(), Json("true"), Json(1), Json::array([])] {
+    assert_true(
+      (Ok(fp32_request({ "allow_tf32": value })) catch { error => Err(error) })
+      is Err(_),
+    )
+    assert_true(
+      (Ok(settings({ "allow_tf32": value }, [])) catch { error => Err(error) })
+      is Err(_),
+    )
   }
   let calls = [0]
   let result = apply_fp32_request(
@@ -62,19 +68,27 @@ test "FP32 capability CPU and locked startup failures precede execution" {
   }
   for enabled in [false, true] {
     assert_true(
-      (try? apply_fp32_request(Some(enabled), -1, () => true, configure))
+      (Ok(apply_fp32_request(Some(enabled), -1, () => true, configure)) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
     assert_true(
-      (try? apply_fp32_request(Some(enabled), 0, () => false, configure))
+      (Ok(apply_fp32_request(Some(enabled), 0, () => false, configure)) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   assert_eq(calls[0], 0)
   assert_true(
-    (try? apply_fp32_request(Some(true), 0, () => true, enabled => {
-      fp32_fixture(enabled, locked=true)
-    }))
+    (Ok(
+      apply_fp32_request(Some(true), 0, () => true, enabled => {
+        fp32_fixture(enabled, locked=true)
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let applied = apply_fp32_request(Some(true), 0, () => true, configure)
@@ -104,7 +118,12 @@ test "FP32 stable identity excludes startup lock but binds request override and 
     distributed_launch_identity(original, s),
   )
   let disabled = fp32_policy_from_settings(false, fp32_fixture(false))
-  assert_true((try? verify_fp32_source(Some(policy), Some(disabled))) is Err(_))
+  assert_true(
+    (Ok(verify_fp32_source(Some(policy), Some(disabled))) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let zero_override = fp32_policy_from_settings(false, {
     ..fp32_fixture(false),
     nvidia_tf32_override: "0",
@@ -113,7 +132,10 @@ test "FP32 stable identity excludes startup lock but binds request override and 
     cudnn_rnn_permission: @tensor.RuntimeOverrideBlocks,
   })
   assert_true(
-    (try? verify_fp32_source(Some(disabled), Some(zero_override))) is Err(_),
+    (Ok(verify_fp32_source(Some(disabled), Some(zero_override))) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   verify_fp32_source(Some(policy), Some(policy))
   assert_eq(Json(settings({}, []).learner), Json(s.learner))
@@ -134,7 +156,9 @@ test "FP32 source refuses historical guesses and inconsistent override readback"
     { "config": { "allow_tf32": true }, "cuda_fp32_policy": Json::null() },
   ]
   for identity in invalid {
-    assert_true((try? source_fp32_policy(identity)) is Err(_))
+    assert_true(
+      (Ok(source_fp32_policy(identity)) catch { error => Err(error) }) is Err(_),
+    )
   }
   for
     actual in [
@@ -148,13 +172,22 @@ test "FP32 source refuses historical guesses and inconsistent override readback"
       { ..fp32_fixture(true), nvidia_tf32_override: "1", },
       { ..fp32_fixture(true), cudnn_available: false, },
     ] {
-    assert_true((try? fp32_policy_from_settings(true, actual)) is Err(_))
+    assert_true(
+      (Ok(fp32_policy_from_settings(true, actual)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   assert_true(
-    (try? fp32_policy_from_settings(false, {
-      ..fp32_fixture(false),
-      torch_allow_tf32_cublas_override: "1",
-    }))
+    (Ok(
+      fp32_policy_from_settings(false, {
+        ..fp32_fixture(false),
+        torch_allow_tf32_cublas_override: "1",
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

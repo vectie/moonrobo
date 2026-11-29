@@ -29,7 +29,7 @@ fn torch_tensor_payload(tensor : @artifacts.NumericArray) -> Bytes raise {
   let bytes : Array[Byte] = []
   for value in tensor.values {
     let (bits, count) = match tensor.dtype {
-      "<f4" => (value.to_float().reinterpret_as_int().to_int64(), 4)
+      "<f4" => (Float::from_double(value).reinterpret_as_int().to_int64(), 4)
       "<f8" => (value.reinterpret_as_int64(), 8)
       "<i8" => (value.to_int64(), 8)
       "<i4" => (value.to_int().to_int64(), 4)
@@ -66,12 +66,12 @@ pub async fn checkpoint_state_digest(path : String, kind : String) -> String {
     }
     "value" => {
       let value = load_reference_value(path)
-      @artifacts.sha256(@utf8.encode(value.to_json().stringify()))
+      @artifacts.sha256(@utf8.encode(Json(value).stringify()))
     }
     "model" => {
       let (model, _) = load_reference_dynamics(path)
       @artifacts.sha256(
-        @utf8.encode(model.checkpoint(Json::null()).to_json().stringify()),
+        @utf8.encode(Json(model.checkpoint(Json::null())).stringify()),
       )
     }
     _ => fail("unknown checkpoint digest kind")
@@ -122,7 +122,7 @@ async fn verify_learning_protocols(
       }
       for i in 1..<models.length() {
         guard model_equal(models[0], models[i]) &&
-          values[0].to_json() == values[i].to_json() else {
+          Json(values[0]) == Json(values[i]) else {
           fail("common first model/value tensors differ between arms")
         }
       }
@@ -190,8 +190,8 @@ async fn verify_learning_protocols(
         )
         ignore(verify_reconstructed_cycle(actor, model, value, old, study))
         let row : Map[String, Json] = {
-          "seed": seed.to_json(),
-          "cycle": (i + 1).to_json(),
+          "seed": Json(seed),
+          "cycle": Json(i + 1),
         }
         for
           (kind, file) in [
@@ -203,9 +203,9 @@ async fn verify_learning_protocols(
           guard hash == json_text(json_field(claimed, kind + "_state_sha256")) else {
             fail("reconstruction digest differs")
           }
-          row[kind + "_state_sha256"] = hash.to_json()
+          row[kind + "_state_sha256"] = Json(hash)
         }
-        checks.push(row.to_json())
+        checks.push(Json(row))
       }
     }
     ignore(
@@ -402,7 +402,7 @@ async fn verify_learning_protocols(
           let mean = if native_rng {
             total.to_double() / ages.length().to_double()
           } else {
-            (total.to_float() / ages.length().to_float()).to_double()
+            (Float::from_int(total) / Float::from_int(ages.length())).to_double()
           }
           guard json_integer(json_field(sample, "minimum_age_steps")) ==
             ages.fold(init=ages[0], (a, b) => a.min(b)) &&
@@ -418,7 +418,7 @@ async fn verify_learning_protocols(
         let mean = if native_rng {
           sum.to_double() / all_ages.length().to_double()
         } else {
-          (sum.to_float() / all_ages.length().to_float()).to_double()
+          (Float::from_int(sum) / Float::from_int(all_ages.length())).to_double()
         }
         checks.push({
           "method": method_name,

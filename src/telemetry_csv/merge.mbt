@@ -1,6 +1,7 @@
 ///|
 /// Provenance for one complete merged row. Values are observed samples, not
 /// interpolated values. delta_ms is aligned secondary time minus primary time.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MergeMatch {
   timestamp_ms : Int64
   secondary_timestamp_ms : Int64
@@ -8,18 +9,20 @@ pub(all) struct MergeMatch {
   delta_ms : Int64
   exact : Bool
   secondary_reused : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct MergeGap {
   timestamp_ms : Int64
   nearest_secondary_timestamp_ms : Int64
   nearest_aligned_timestamp_ms : Int64
   delta_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryMerge {
   format : String
   timebase : String
@@ -37,7 +40,7 @@ pub(all) struct TelemetryMerge {
   recording : Recording
   matches : Array[MergeMatch]
   unmatched : Array[MergeGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn merge_prefix_valid(prefix : String) -> Bool {

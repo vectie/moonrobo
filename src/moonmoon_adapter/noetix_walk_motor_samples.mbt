@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixMotorTargetStep {
   joint_id : String
   parent_link : String
@@ -22,9 +23,10 @@ pub(all) struct MoonmoonNoetixMotorTargetStep {
   velocity_within_limits : Bool
   torque_saturated : Bool
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixMotorFrameSample {
   frame_index : Int32
   time_s : Double
@@ -42,7 +44,7 @@ pub(all) struct MoonmoonNoetixMotorFrameSample {
   total_absolute_work_j : Double
   steps : Array[MoonmoonNoetixMotorTargetStep]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct MoonmoonNoetixMotorSpec {

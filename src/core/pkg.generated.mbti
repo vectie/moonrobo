@@ -13,7 +13,7 @@ pub fn bridge_dispatch_evidence(String, String, String, String, String, String, 
 
 pub fn bridge_down(String, String, String) -> BridgeHealth
 
-pub fn bridge_ok(String, String, mode? : String, last_telemetry_age_ms? : Int) -> BridgeHealth
+pub fn bridge_ok(String, String, mode? : String, last_telemetry_age_ms? : Int32) -> BridgeHealth
 
 pub fn capability(String, CommandClass, String, enabled? : Bool, requires_approval? : Bool, requires_dry_run? : Bool) -> CapabilitySpec
 
@@ -29,13 +29,13 @@ pub fn empty_telemetry_frame(String, String, String, Int64) -> TelemetryFrame
 
 pub fn evaluate_intent(SafetyContext, CommandIntent) -> SafetyVerdict
 
-pub fn executed_receipt(String, RunReceipt, Int64, telemetry_frame_count? : Int, artifact_paths? : Array[String], bridge_error? : String) -> RunReceipt
+pub fn executed_receipt(String, RunReceipt, Int64, telemetry_frame_count? : Int32, artifact_paths? : Array[String], bridge_error? : String) -> RunReceipt
 
-pub fn failed_receipt(String, RunReceipt, Int64, String, telemetry_frame_count? : Int, artifact_paths? : Array[String]) -> RunReceipt
+pub fn failed_receipt(String, RunReceipt, Int64, String, telemetry_frame_count? : Int32, artifact_paths? : Array[String]) -> RunReceipt
 
 pub fn inspect_robobook(String, RobotProfile, Array[String]) -> RoboBookStatus
 
-pub fn joint(String, Int, min_position? : Double, max_position? : Double) -> JointSpec
+pub fn joint(String, Int32, min_position? : Double, max_position? : Double) -> JointSpec
 
 pub fn moontown_requester(String) -> Requester
 
@@ -45,7 +45,7 @@ pub fn noetix_e1_joint_names() -> Array[String]
 
 pub fn noetix_e1_profile(String, String) -> RobotProfile
 
-pub fn observation_session(String, RobotProfile, Requester, String, Int64, telemetry_frame_count? : Int, latest_frame_id? : String, artifact_paths? : Array[String]) -> ObservationSession
+pub fn observation_session(String, RobotProfile, Requester, String, Int64, telemetry_frame_count? : Int32, latest_frame_id? : String, artifact_paths? : Array[String]) -> ObservationSession
 
 pub fn observed_telemetry_frame(ObservationSession, String, String) -> ObservationSession
 
@@ -59,7 +59,7 @@ pub fn receipt_status_for_verdict(SafetyVerdict) -> RunStatus
 
 pub fn sensor(String, String, String) -> SensorSpec
 
-pub fn stopped_observation_session(ObservationSession, Int64, Int, latest_frame_id? : String, artifact_paths? : Array[String]) -> ObservationSession
+pub fn stopped_observation_session(ObservationSession, Int64, Int32, latest_frame_id? : String, artifact_paths? : Array[String]) -> ObservationSession
 
 pub fn task_execution_proof(TaskExecutionSnapshot) -> TaskExecutionProof
 
@@ -70,6 +70,7 @@ pub fn validate_robot_profile(RobotProfile) -> ValidationReport
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ApprovalRecord {
   approval_id : String
   dry_run_receipt_id : String
@@ -77,8 +78,9 @@ pub(all) struct ApprovalRecord {
   approved_by : Requester
   note : String
   created_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeDispatchEvidence {
   dispatch_id : String
   request_id : String
@@ -93,39 +95,44 @@ pub(all) struct BridgeDispatchEvidence {
   message : String
   created_at_ms : Int64
   runtime_log_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeHealth {
   bridge_id : String
   status : String
   mode : String
   robot_id : String
-  last_telemetry_age_ms : Int?
+  last_telemetry_age_ms : Int32?
   capabilities_hash : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum BridgeKind {
   Mock
   Sim
   SdkE1
   Ros2
   UnknownBridge(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeMetadata {
   bridge_id : String
   kind : BridgeKind
   label : String
-  protocol_version : Int
+  protocol_version : Int32
   read_only : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeRef {
   id : String
   kind : BridgeKind
   config_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilitySpec {
   id : String
   command_class : CommandClass
@@ -133,29 +140,33 @@ pub(all) struct CapabilitySpec {
   enabled : Bool
   requires_approval : Bool
   requires_dry_run : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum CommandClass {
   Observe
   Simulate
   HighControl
   LowControl
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandIntent {
   intent_id : String
   robot_id : String
   capability : String
   parameters : Map[String, String]
   requested_by : Requester
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandOutcomeEvidence {
   status : String
   verified : Bool
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DryRunEvidence {
   dry_run_receipt_id : String
   source_receipt_id : String
@@ -165,30 +176,34 @@ pub(all) struct DryRunEvidence {
   summary : String
   created_at_ms : Int64
   artifact_paths : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImuTelemetry {
   orientation : Array[Double]
   angular_velocity : Array[Double]
   linear_acceleration : Array[Double]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JointSpec {
   name : String
-  index : Int
+  index : Int32
   min_position : Double?
   max_position : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JointTelemetry {
   name : String
-  index : Int
+  index : Int32
   position : Double
   velocity : Double
   torque : Double
   error : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationSession {
   session_id : String
   robot_id : String
@@ -197,74 +212,83 @@ pub(all) struct ObservationSession {
   status : ObservationStatus
   started_at_ms : Int64
   stopped_at_ms : Int64?
-  telemetry_frame_count : Int
+  telemetry_frame_count : Int32
   latest_frame_id : String?
   receipt_id : String
   artifact_paths : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ObservationStatus {
   Active
   Stopped
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Requester {
   kind : String
   id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboBookRequiredPaths {
   profile : String
   model_primary : String
   safety_policy : String
   bridge_config : String
   receipts_dir : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboBookStatus {
   root : String
   required : RoboBookRequiredPaths
   missing_paths : Array[String]
   profile_report : ValidationReport
   ready : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RobotKind {
   Humanoid
   Quadruped
   Arm
   MobileBase
   Unknown(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotLimits {
-  telemetry_freshness_ms : Int
-  heartbeat_ms : Int
+  telemetry_freshness_ms : Int32
+  heartbeat_ms : Int32
   default_mode : String
   high_control_max_x_abs : Double
   high_control_max_yaw_abs : Double
-  high_control_max_duration_ms : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  high_control_max_duration_ms : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotModelRef {
   primary : String
   alternates : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotProfile {
   id : String
   label : String
   kind : RobotKind
   platform : String
-  profile_version : Int
+  profile_version : Int32
   model : RobotModelRef
   bridge : BridgeRef
   joints : Array[JointSpec]
   sensors : Array[SensorSpec]
   capabilities : Array[CapabilitySpec]
   limits : RobotLimits
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RunReceipt {
   receipt_id : String
   robot_id : String
@@ -274,11 +298,12 @@ pub(all) struct RunReceipt {
   status : RunStatus
   started_at_ms : Int64
   ended_at_ms : Int64?
-  telemetry_frame_count : Int
+  telemetry_frame_count : Int32
   artifact_paths : Array[String]
   bridge_error : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RunStatus {
   Denied
   WaitingForApproval
@@ -286,23 +311,26 @@ pub(all) enum RunStatus {
   ReadyForExecution
   Executed
   Failed
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SafetyContext {
   profile : RobotProfile
   bridge_health : BridgeHealth
   approval_id : String?
   dry_run_receipt_id : String?
   developer_gate : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SafetyDecision {
   Allow
   Deny
   ApprovalRequired
   DryRunRequired
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SafetyReason {
   Safe
   RobotMismatch
@@ -315,8 +343,9 @@ pub(all) enum SafetyReason {
   DeveloperGateRequired
   InvalidParameter
   MotionLimitExceeded
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SafetyVerdict {
   intent_id : String
   robot_id : String
@@ -324,20 +353,23 @@ pub(all) struct SafetyVerdict {
   decision : SafetyDecision
   reason : SafetyReason
   detail : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SensorSpec {
   id : String
   kind : String
   label : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionProof {
   status : String
   verified : Bool
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionSnapshot {
   snapshot_id : String
   task_id : String
@@ -362,8 +394,9 @@ pub(all) struct TaskExecutionSnapshot {
   command_outcome_status : String
   command_outcome_verified : Bool
   captured_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TelemetryFrame {
   frame_id : String
   robot_id : String
@@ -374,18 +407,20 @@ pub(all) struct TelemetryFrame {
   imu : ImuTelemetry?
   operator_input : Map[String, String]
   errors : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ValidationIssue {
   path : String
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ValidationReport {
   valid : Bool
   issues : Array[ValidationIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 pub type BridgeId = String

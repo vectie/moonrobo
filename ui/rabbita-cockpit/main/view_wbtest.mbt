@@ -413,11 +413,11 @@ test "rendered loop proof exposes auto feedback binding" {
     latest_platform_loop_proof: Some(proof),
     platform_loop_proof_status: "Loop proof complete; 6 / 6 checks; 100%",
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     _dispatch,
     model,
   ) => render_loop_proof(model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Auto Feedback"), content="true")
   inspect(html.contains("Feedback Status"), content="true")
   inspect(html.contains("Physical feedback verified."), content="true")
@@ -2623,7 +2623,7 @@ test "next action parser extracts queue and action" {
   let queue : @platform_queue.RobotPlatformQueue = @json.from_json(json) catch {
     _ => fail("failed to decode platform queue fixture")
   }
-  let parsed = parse_platform_queue_payload(queue.to_json()).unwrap()
+  let parsed = parse_platform_queue_payload(Json(queue)).unwrap()
   inspect(parsed.item_count, content="1")
   inspect(parsed.items[0].kind, content="start-runtime")
 }
@@ -3052,14 +3052,14 @@ test "URDF editor plugin schema renders typed parameter controls" {
     ApplyUrdfEditorPluginSchema("gazebo_ros_diff_drive"),
     model,
   )
-  let page = @rabbita.simple_cell(
+  let page = test_pure_component(
     model=applied,
     update=(_ : Msg, model) => model,
     view=(dispatch, model) => {
       render_urdf_editor_plugin_parameters(dispatch, model)
     },
   )
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Command Topic"), content="true")
   inspect(html.contains("commandTopic"), content="true")
   inspect(html.contains("Wheel Separation"), content="true")
@@ -3081,14 +3081,14 @@ test "URDF editor plugin schema renders addable missing parameters" {
       { name: "commandTopic", value: "drive_cmd", },
     ],
   }
-  let page = @rabbita.simple_cell(
+  let page = test_pure_component(
     model=partial,
     update=(_ : Msg, model) => model,
     view=(dispatch, model) => {
       render_urdf_editor_plugin_parameters(dispatch, model)
     },
   )
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Wheel Separation"), content="true")
   inspect(html.contains("plugin-parameter-row missing"), content="true")
   inspect(html.contains(">Add<"), content="true")
@@ -3127,9 +3127,9 @@ test "URDF editor document parser accepts active document response" {
   let parsed = parse_urdf_editor_document_payload({
     "model_primary": "model/imports/e1_asm/robot.urdf",
     "model_path": "/tmp/robobook/model/imports/e1_asm/robot.urdf",
-    "document": document.to_json(),
-    "components": @urdf_editor.component_tree(document).to_json(),
-    "session": @urdf_editor.start_session(source).to_json(),
+    "document": Json(document),
+    "components": Json(@urdf_editor.component_tree(document)),
+    "session": Json(@urdf_editor.start_session(source)),
   }).unwrap()
   inspect(parsed.document.robot_name, content="e1")
   inspect(parsed.document.links.length(), content="1")
@@ -3600,12 +3600,12 @@ test "rendered URDF editor session exposes multi-hunk source review" {
     @urdf_editor.start_session(before),
     edit,
   )
-  let page = @rabbita.simple_cell(
+  let page = test_pure_component(
     model=session,
     update=(_ : Msg, model) => model,
     view=(_emit, model) => render_urdf_editor_session(model),
   )
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Hunk 1"), content="true")
   inspect(html.contains("Hunk 2"), content="true")
   inspect(html.contains("0.1 0 0"), content="true")
@@ -3657,12 +3657,12 @@ test "rendered URDF editor blocks invalid session save" {
   inspect(urdf_editor_session_dirty(model), content="true")
   inspect(urdf_editor_session_blocking_count(model) > 0, content="true")
   inspect(urdf_editor_session_save_blocked(model), content="true")
-  let page = @rabbita.simple_cell(
+  let page = test_pure_component(
     model~,
     update=(_ : Msg, model) => model,
     view=render_urdf_editor,
   )
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Save Blocked"), content="true")
   inspect(html.contains("Save Gate"), content="true")
   inspect(html.contains("blocked"), content="true")
@@ -3685,12 +3685,12 @@ test "rendered URDF editor inspector exposes command actions" {
     document,
     "link:base_link",
   )
-  let link_page = @rabbita.simple_cell(
+  let link_page = test_pure_component(
     model=link_model,
     update=(_ : Msg, model) => model,
     view=(emit, model) => render_urdf_editor_inspector(emit, model, document),
   )
-  let link_html = @rabbita.render_to_string(link_page)
+  let link_html = render_test_dom(link_page)
   inspect(link_html.contains("urdf-editor-command-actions"), content="true")
   inspect(link_html.contains("rename-link"), content="true")
   inspect(link_html.contains("add-visual"), content="true")
@@ -3702,12 +3702,12 @@ test "rendered URDF editor inspector exposes command actions" {
   let visual_model = select_urdf_editor_node(
     link_model, document, "visual:base_link:0",
   )
-  let visual_page = @rabbita.simple_cell(
+  let visual_page = test_pure_component(
     model=visual_model,
     update=(_ : Msg, model) => model,
     view=(emit, model) => render_urdf_editor_inspector(emit, model, document),
   )
-  let visual_html = @rabbita.render_to_string(visual_page)
+  let visual_html = render_test_dom(visual_page)
   inspect(visual_html.contains("update-visual-origin"), content="true")
   inspect(visual_html.contains("update-visual-geometry"), content="true")
   inspect(visual_html.contains("remove-visual"), content="true")
@@ -3741,11 +3741,11 @@ test "rendered URDF editor saved history exposes receipt rows" {
       receipts: [receipt],
     }),
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => render_urdf_editor_saved_history(emit, model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Saved Edit History"), content="true")
   inspect(html.contains("update-visual-origin"), content="true")
   inspect(html.contains("base_link:0"), content="true")
@@ -3803,11 +3803,11 @@ test "rendered URDF editor compare detail exposes source hunks" {
       diff: @urdf_editor.compare_sources(before, after),
     }),
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     _emit,
     model,
   ) => render_urdf_editor_compare_detail(model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Receipt Diff Detail"), content="true")
   inspect(html.contains("update-joint-limit"), content="true")
   inspect(html.contains("tool_joint"), content="true")
@@ -4120,7 +4120,7 @@ test "task conversation and history preserve persisted records" {
     }),
     task_conversation_status: "Loaded 1 Robo conversation turn(s)",
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => {
@@ -4129,7 +4129,7 @@ test "task conversation and history preserve persisted records" {
       render_task_history(msg => emit(msg), model),
     ])
   })
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("message-render-ledger"), content="true")
   inspect(html.contains("You"), content="true")
   inspect(html.contains("Robo"), content="true")
@@ -4176,11 +4176,11 @@ test "rendered platform queue includes task-message execution status" {
       runtime_required: "true",
     }),
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => render_platform_queue(msg => emit(msg), model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Stage"), content="true")
   inspect(html.contains("runtime-required"), content="true")
   inspect(html.contains("Runtime Required"), content="true")
@@ -4190,12 +4190,12 @@ test "rendered platform queue includes task-message execution status" {
 ///|
 #warnings("-alert_unstable")
 test "rendered cockpit exposes focused operator navigation" {
-  let page = @rabbita.simple_cell(
+  let page = test_pure_component(
     model=init_model(),
     update=(_ : Msg, model) => model,
     view=(emit, model) => render_app(msg => emit(msg), model),
   )
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("MoonRobo"), content="true")
   inspect(html.contains("Operate"), content="true")
   inspect(html.contains("Robot"), content="true")
@@ -4233,11 +4233,11 @@ test "connection never presents an absent telemetry frame as fresh" {
       bridge: { ..initial.snapshot.bridge, telemetry_stale: false, },
     },
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => render_bridge(msg => emit(msg), model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   assert_true(html.contains("Telemetry unavailable"))
   assert_false(html.contains("freshness ok"))
   assert_false(html.contains(">0 ms<"))
@@ -4284,11 +4284,11 @@ test "editing a walk command invalidates earlier effect authority" {
 #warnings("-alert_unstable")
 test "cockpit task view focuses conversation and offers workflow tabs" {
   let model = { ..init_model(), active_view: "tasks", }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => render_app(msg => emit(msg), model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   inspect(html.contains("Ask Robo"), content="true")
   inspect(html.contains("section-review"), content="true")
   inspect(html.contains("section-history"), content="true")
@@ -4305,11 +4305,11 @@ test "task rejection remains visible outside technical details" {
     active_view: "tasks",
     task_message_status: "Task message rejected: unsupported-message",
   }
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     emit,
     model,
   ) => render_app(msg => emit(msg), model))
-  let html = @rabbita.render_to_string(page)
+  let html = render_test_dom(page)
   assert_true(html.contains("role=\"alert\""))
   assert_true(html.contains("Request could not be completed."))
 }
@@ -4328,12 +4328,12 @@ test "learning workflow uses inline experiment result and replay sections" {
       SelectCockpitSection(section),
       data,
     )
-    let page = @rabbita.simple_cell(
+    let page = test_pure_component(
       model=selected,
       update=(_ : Msg, model) => model,
       view=(emit, model) => render_app(msg => emit(msg), model),
     )
-    let html = @rabbita.render_to_string(page)
+    let html = render_test_dom(page)
     assert_true(html.contains("data-learning-section=\"\{section}\""))
     assert_true(html.contains("learning-workspace-slot"))
     assert_true(!html.contains("learning-experiments-dialog"))

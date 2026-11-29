@@ -220,7 +220,7 @@ fn sparse_body(request : Request, key : String) -> String raise {
 pub fn lower(request : Request) -> Lowered raise {
   validate(request)
   let entries : Array[Entry] = []
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   for key in request.kernels {
     guard !seen.contains(key) else {
       raise Unsupported::Invalid("duplicate physics kernel key")
@@ -255,9 +255,9 @@ pub fn lower(request : Request) -> Lowered raise {
   let source_sha256 = @artifacts.sha256(@utf8.encode(source))
   let identity : Json = {
     "format": "moonrobo-mjw-concrete-physics-v1",
-    "request": request.to_json(),
-    "entries": entries.to_json(),
-    "source_sha256": source_sha256.to_json(),
+    "request": Json(request),
+    "entries": Json(entries),
+    "source_sha256": Json(source_sha256),
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
   }

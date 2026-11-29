@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboHandoffResponse {
   handoff_id : String
   robot_id : @core.RobotId
@@ -24,7 +25,7 @@ pub(all) struct RoboHandoffResponse {
   latest_gateway_command_path : String
   latest_execution_path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robo_handoff_path() -> String {
@@ -175,14 +176,14 @@ pub fn robo_handoff_response(root : String) -> HostApiResponse {
   let readiness_report = @readiness.report(root, book)
   let readiness = @readiness.plan(readiness_report)
   if proof.ready && readiness.ready {
-    return json_response(200, ready_handoff(proof, readiness).to_json())
+    return json_response(200, Json(ready_handoff(proof, readiness)))
   }
   let queue = match project_robot_platform_queue(root, 0L) {
     Ok(queue) => queue
     Err(response) => return response
   }
   if queue.item_count == 0 {
-    return json_response(200, empty_handoff_action(proof, readiness).to_json())
+    return json_response(200, Json(empty_handoff_action(proof, readiness)))
   }
-  json_response(200, work_handoff(proof, readiness, queue).to_json())
+  json_response(200, Json(work_handoff(proof, readiness, queue)))
 }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDataRefQuery {
   artifact_kind : String
   artifact_id : String
@@ -9,9 +10,10 @@ pub(all) struct MoonDataDataRefQuery {
   content_type : String
   checksum : String
   local_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDataRefView {
   artifact_kind : String
   artifact_id : String
@@ -21,9 +23,10 @@ pub(all) struct MoonDataDataRefView {
   relative_path : String
   local_path : String
   payload_root : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDataRefList {
   root : String
   query : MoonDataDataRefQuery
@@ -38,7 +41,7 @@ pub(all) struct MoonDataDataRefList {
   data_refs : Array[MoonDataDataRefView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn data_ref_query(

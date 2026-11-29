@@ -10,15 +10,20 @@ import {
 // Errors
 
 // Types and methods
-type Config derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Config
 
-type Corpus derive(@json.FromJson)
+#derive(@json.FromJson)
+type Corpus
 
-type Layout derive(@json.FromJson)
+#derive(@json.FromJson)
+type Layout
 
-type MemorySample derive(@json.FromJson)
+#derive(@json.FromJson)
+type MemorySample
 
-type ProbeCheckpoint derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProbeCheckpoint
 
 // Type aliases
 

@@ -6,7 +6,6 @@ import {
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "moonbitlang/core/json",
   "moonbitlang/async/fs",
-  "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/crypto",
   "vectie/moonrobo/src/learning_aligned/storage" @motion_storage,
@@ -14,4 +13,8 @@ import {
 
 import {
   "moonbitlang/core/env",
+  "moonbitlang/async",
+} for "wbtest"
+
+import {
 } for "wbtest"

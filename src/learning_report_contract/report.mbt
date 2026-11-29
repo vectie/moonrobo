@@ -9,7 +9,7 @@ pub async fn capture(
   if !@fs.exists(directory) {
     @fs.mkdir(directory, recursive=true)
   }
-  let sources : Map[String, Json] = {}
+  let sources : Map[String, Json] = Map([])
   for (key, source) in definitions {
     guard source.has_suffix(".mbt") || source.has_suffix(".py") else {
       fail("report source must have its actual source extension")
@@ -27,17 +27,19 @@ pub async fn capture(
       (if native { ".mbt" } else { ".py" })
     @fs.write_file(output + "/" + snapshot, raw, create_mode=CreateOrTruncate)
     sources[key] = {
-      "source": source.to_json(),
-      "snapshot": snapshot.to_json(),
-      "sha256": @artifacts.sha256(raw).to_json(),
-      "role": (if native {
-        "native-implementation"
-      } else {
-        "passive-parameter-source"
-      }).to_json(),
+      "source": Json(source),
+      "snapshot": Json(snapshot),
+      "sha256": Json(@artifacts.sha256(raw)),
+      "role": Json(
+        if native {
+          "native-implementation"
+        } else {
+          "passive-parameter-source"
+        },
+      ),
     }
   }
-  sources.to_json()
+  Json(sources)
 }
 
 ///|
@@ -55,7 +57,7 @@ pub async fn attach(report : Json, sources : Json) -> Json {
     guard @artifacts.sha256(@fs.read_file(source).binary()) == expected else {
       fail("native implementation changed during study: " + source)
     }
-    fields[key] = expected.to_json()
+    fields[key] = Json(expected)
   }
   fields["native_source_files"] = sources
   fields["source_language"] = "moonbit"
@@ -75,7 +77,7 @@ pub fn pooled(trials : Array[Json], labels : Json) -> Json raise {
     result[key] = value
   }
   result["summary"] = Json::object(summary)
-  let grouped : Map[String, Array[Json]] = {}
+  let grouped : Map[String, Array[Json]] = Map([])
   for trial in trials {
     guard trial is Object(fields) && fields.get("case_id") is Some(String(id)) else {
       fail("trial case identity missing")
@@ -92,9 +94,9 @@ pub fn pooled(trials : Array[Json], labels : Json) -> Json raise {
     guard @balance.summarize_recorded_trials(grouped[id]) is Object(fields) else {
       fail("case summary object required")
     }
-    fields["case_id"] = id.to_json()
+    fields["case_id"] = Json(id)
     cases.push(Json::object(fields))
   }
-  result["cases"] = cases.to_json()
+  result["cases"] = Json(cases)
   Json::object(result)
 }

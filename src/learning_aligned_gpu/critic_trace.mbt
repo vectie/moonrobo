@@ -1,7 +1,9 @@
 ///|
 // Package-private, single-use recorder. No tensor or native optimizer handles
 // survive a capture: only bounded CPU copies and small metadata are retained.
-struct CriticTraceValue {
+// source_dtype is compared by the white-box trace provenance checks.
+#warnings("-unused_field")
+priv struct CriticTraceValue {
   name : String
   source_dtype : String
   shape : Array[Int32]
@@ -9,6 +11,7 @@ struct CriticTraceValue {
 }
 
 ///|
+#derive(Eq, Debug)
 enum CriticTracePhase {
   New
   Bound
@@ -18,10 +21,12 @@ enum CriticTracePhase {
   ForwardCaptured
   BeforeCaptured
   Complete
-} derive(Eq, Debug)
+}
 
 ///|
-struct CriticTrace {
+// Trace capture is injected by white-box qualification, never ordinary training.
+#warnings("-struct_never_constructed-unused_field")
+priv struct CriticTrace {
   rows : Int32
   records : Array[CriticTraceValue]
   adam_metadata : Array[Json]
@@ -30,23 +35,6 @@ struct CriticTrace {
   mut phase : CriticTracePhase
   mut norm_count : Double
   mut norm_epsilon : Double
-}
-
-///|
-fn CriticTrace::new(rows : Int32) -> CriticTrace raise {
-  guard rows > 0 && rows <= 256 else {
-    fail("critic trace row bound is 1..256")
-  }
-  {
-    rows,
-    records: [],
-    adam_metadata: [],
-    used_values: 0,
-    completed_steps: 0,
-    phase: New,
-    norm_count: 0.0,
-    norm_epsilon: 0.0,
-  }
 }
 
 ///|
@@ -286,15 +274,4 @@ fn CriticTrace::after_step(self : CriticTrace, learner : Learner) -> Unit raise 
   self.optimizer_state(learner, false)
   self.completed_steps += 1
   self.phase = if self.completed_steps == 20 { Complete } else { Ready }
-}
-
-///|
-fn CriticTrace::finish(self : CriticTrace) -> Unit raise {
-  guard self.phase == Complete &&
-    self.completed_steps == 20 &&
-    self.records.length() == 251 &&
-    self.adam_metadata.length() == 40 &&
-    self.used_values <= 1048576 else {
-    fail("critic trace incomplete or exceeds fixed bounds")
-  }
 }

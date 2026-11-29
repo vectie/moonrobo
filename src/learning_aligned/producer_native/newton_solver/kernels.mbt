@@ -103,7 +103,7 @@ fn cg_init_body() -> String {
 pub fn lower(r : Request) -> Lowered raise {
   validate(r)
   let entries : Array[Entry] = []
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   let policy : LaunchPolicy = {
     block_dim: 256,
     forward_smem: 0,
@@ -173,10 +173,10 @@ pub fn lower(r : Request) -> Lowered raise {
   let sha = @artifacts.sha256(@utf8.encode(source))
   let identity : Json = {
     "format": "moonrobo-newton-solver-specialization-v1",
-    "request": r.to_json(),
-    "entries": entries.to_json(),
+    "request": Json(r),
+    "entries": Json(entries),
     "source_sha256": Json(sha),
-    "launch_policy": policy.to_json(),
+    "launch_policy": Json(policy),
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
   }

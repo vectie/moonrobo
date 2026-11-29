@@ -1,14 +1,16 @@
 ///|
 /// Array-based translation of dynamics.py; time-major windows preserve BPTT.
+#derive(Debug)
 pub(all) struct Window {
   state : Array[Array[Double]]
   action : Array[Array[Double]]
   target : Array[Array[Double]]
   context : Array[Double]
   start_time_s : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct Dynamics {
   state_stats : @numeric.Normalization
   action_stats : @numeric.Normalization
@@ -16,7 +18,7 @@ pub struct Dynamics {
   network : @numeric.MLP
   translation_invariant : Bool
   root_integration_dt : Double?
-} derive(Debug)
+}
 
 ///|
 pub fn Dynamics::new(
@@ -189,6 +191,7 @@ pub fn Dynamics::update(
 }
 
 ///|
+#derive(Debug)
 pub struct DynamicsMetrics {
   windows : Int32
   mse : Double
@@ -198,7 +201,7 @@ pub struct DynamicsMetrics {
   late_windows : Int32
   late_mse : Double?
   late_persistence_mse : Double?
-} derive(Debug)
+}
 
 ///|
 pub fn Dynamics::evaluate(

@@ -1,4 +1,9 @@
 ///|
+async fn constrain_cgroup(available : Int64, root : String, v2 : Bool) -> Int64 {
+  @linuxmem.constrain_cgroup(available, root, v2)
+}
+
+///|
 async test "APIC runtime gate retains 24 GiB reserve and requires over 16 GiB admission" {
   let config = bounded_json(
     "examples/learning/g1-native-tensor-apic-runtime-gate.json", 1048576L,
@@ -208,7 +213,7 @@ test "paper CLI memory mode distinguishes fresh save from resume at admission bo
     sampler_bins=8842,
     motion_manifest_bytes=38601L,
   ).phase_plan.unwrap()
-  let resume = estimate_memory(
+  let resumed_plan = estimate_memory(
     s,
     1099511627776L,
     Some(1099511627776L),
@@ -217,12 +222,12 @@ test "paper CLI memory mode distinguishes fresh save from resume at admission bo
     motion_manifest_bytes=38601L,
   ).phase_plan.unwrap()
   assert_true(!fresh.restore_phases_included)
-  assert_true(resume.restore_phases_included)
+  assert_true(resumed_plan.restore_phases_included)
   assert_eq(fresh.phases.length(), 5)
-  assert_eq(resume.phases.length(), 7)
+  assert_eq(resumed_plan.phases.length(), 7)
   assert_eq(fresh.required_remaining_bytes, 85808773748L)
-  assert_eq(resume.required_remaining_bytes, 87677263705L)
-  for (include_restore, plan) in [(false, fresh), (true, resume)] {
+  assert_eq(resumed_plan.required_remaining_bytes, 87677263705L)
+  for (include_restore, plan) in [(false, fresh), (true, resumed_plan)] {
     let needed = plan.required_remaining_bytes
     ignore(
       estimate_memory(

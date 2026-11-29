@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JointTelemetry {
   name : String
   index : Int32
@@ -6,16 +7,18 @@ pub(all) struct JointTelemetry {
   velocity : Double
   torque : Double
   error : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ImuTelemetry {
   orientation : Array[Double]
   angular_velocity : Array[Double]
   linear_acceleration : Array[Double]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TelemetryFrame {
   frame_id : String
   robot_id : RobotId
@@ -26,7 +29,7 @@ pub(all) struct TelemetryFrame {
   imu : ImuTelemetry?
   operator_input : Map[String, String]
   errors : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn empty_telemetry_frame(

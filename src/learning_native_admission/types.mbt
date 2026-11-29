@@ -35,11 +35,12 @@ pub(all) struct Inputs {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub struct Phase {
   name : String
   components : Map[String, Int64]
   envelope_bytes : Int64
-} derive(Debug, ToJson)
+}
 
 ///|
 pub extend Phase with @debug.Debug::{to_repr}
@@ -51,6 +52,7 @@ pub extend Phase with ToJson::{to_json}
 /// Conservative estimate, not an observed or certified RSS/device peak. In
 /// particular, allocator workspaces and SDK working memory are opaque. The
 /// caller must retain its cgroup/no-swap watchdog and actual-memory admission.
+#derive(Debug, ToJson)
 pub struct Plan {
   format : String
   capacity_profile : String
@@ -69,7 +71,7 @@ pub struct Plan {
   checkpoint_generation_bytes : Int64
   minimum_output_free_bytes : Int64
   assumptions : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub extend Plan with @debug.Debug::{to_repr}
@@ -78,6 +80,7 @@ pub extend Plan with @debug.Debug::{to_repr}
 pub extend Plan with ToJson::{to_json}
 
 ///|
+#derive(Debug, ToJson)
 pub struct Decision {
   format : String
   accepted : Bool
@@ -90,7 +93,7 @@ pub struct Decision {
   peak_bytes : Int64
   required_remaining_bytes : Int64
   baseline_65_percent_required_remaining_bytes : Int64
-} derive(Debug, ToJson)
+}
 
 ///|
 pub extend Decision with @debug.Debug::{to_repr}

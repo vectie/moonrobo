@@ -12,3 +12,7 @@ import {
   "vectie/moonrobo/src/learning_numeric" @numeric,
   "vectie/moonrobo/src/learning_training" @training,
 } for "test"
+
+import {
+  "moonbitlang/core/cmp",
+}

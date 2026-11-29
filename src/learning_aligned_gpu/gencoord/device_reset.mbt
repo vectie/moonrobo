@@ -66,7 +66,7 @@ pub fn DeviceReset::record(
   // These keys have the same ordering as torch.unique(sorted=True).
   let keys = Array::make(n * 20, 0L)
   let after = Array::make(n * 20, 0.0)
-  let groups : Map[Int64, Int32] = {}
+  let groups : Map[Int64, Int32] = Map([])
   for e in 0..<n {
     let mut episode = 0
     for i in 0..<20 {
@@ -83,7 +83,7 @@ pub fn DeviceReset::record(
   }
   let unique = groups.keys().collect()
   unique.sort()
-  let inverse : Map[Int64, Int32] = {}
+  let inverse : Map[Int64, Int32] = Map([])
   for i, key in unique {
     inverse[key] = i
   }

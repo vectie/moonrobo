@@ -15,7 +15,7 @@ pub fn bridge_contract_from_body(String, path? : String) -> Result[@bridge_proto
 
 pub fn bridge_response_from_body(String, path? : String) -> Result[@bridge_protocol.BridgeResponse, BridgeClientIssue]
 
-pub fn config(host? : String, port? : Int, contract_path? : String, telemetry_path? : String, execute_path? : String) -> BridgeClientConfig
+pub fn config(host? : String, port? : Int32, contract_path? : String, telemetry_path? : String, execute_path? : String) -> BridgeClientConfig
 
 pub fn execute_response_from_body(String, path? : String) -> Result[@bridge_protocol.BridgeResponse, BridgeClientIssue]
 
@@ -35,26 +35,28 @@ pub async fn post_execute_intent(BridgeClientConfig, @bridge_protocol.BridgeRequ
 
 pub async fn post_execute_intent_async(BridgeClientConfig, @bridge_protocol.BridgeRequest) -> Result[@bridge_protocol.BridgeResponse, BridgeClientIssue]
 
-pub fn sampled_telemetry_frame(@core.TelemetryFrame, String, Int) -> @core.TelemetryFrame
+pub fn sampled_telemetry_frame(@core.TelemetryFrame, String, Int32) -> @core.TelemetryFrame
 
 pub fn telemetry_frame_from_body(String, path? : String) -> Result[@core.TelemetryFrame, BridgeClientIssue]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeClientConfig {
   host : String
-  port : Int
+  port : Int32
   contract_path : String
   telemetry_path : String
   execute_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeClientIssue {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

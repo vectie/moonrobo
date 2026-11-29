@@ -1,16 +1,18 @@
 ///|
+#derive(Debug)
 pub(all) enum Activation {
   Elu
   Silu
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Network {
   dimensions : Array[Int32]
   parameters : Array[Double]
   activation : Activation
   layer_norm : Bool
-} derive(Debug)
+}
 
 ///|
 pub fn Network::new(

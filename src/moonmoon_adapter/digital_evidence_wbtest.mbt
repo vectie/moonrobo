@@ -3,10 +3,10 @@ test "R37 native projection makes absent unsupported and nonfinite metrics unava
   for
     value in [
       Json::null(),
-      "12".to_json(),
-      true.to_json(),
-      (1.0 / 0.0).to_json(),
-      (0.0 / 0.0).to_json(),
+      Json("12"),
+      Json(true),
+      Json(1.0 / 0.0),
+      Json(0.0 / 0.0),
     ] {
     assert_true(
       digital_metric({ "distance_m": value }, "distance_m", "Distance", "m")

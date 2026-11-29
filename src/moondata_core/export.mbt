@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportManifest {
   export_manifest_id : ExportManifestId
   input_version_id : DatasetVersionId
@@ -10,7 +11,7 @@ pub(all) struct ExportManifest {
   created_at_ms : Int64
   status : String
   report : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn export_manifest(

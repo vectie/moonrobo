@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RegistryIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ToolCapability {
   capability_id : String
   label : String
@@ -15,9 +17,10 @@ pub(all) struct ToolCapability {
   execution_mode : String
   physical_execution_allowed : Bool
   safety_note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ToolProvider {
   provider_id : String
   label : String
@@ -27,9 +30,10 @@ pub(all) struct ToolProvider {
   memory_required : Bool
   capabilities : Array[ToolCapability]
   registered_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ToolRegistry {
   registry_id : String
   robot_id : @core.RobotId
@@ -37,7 +41,7 @@ pub(all) struct ToolRegistry {
   provider_count : Int32
   capability_count : Int32
   providers : Array[ToolProvider]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, path : String, message : String) -> RegistryIssue {

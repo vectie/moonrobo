@@ -64,10 +64,10 @@ pub async fn run_gradient_route(
   let baseline_trials : Array[Json] = []
   let mut new_records = 0
   let mut reused_records = 0
-  for method in methods {
+  for route_method in methods {
     for seed in seeds {
-      let original = @reference.select_run(previous, method, seed)
-      let old = @reference.select_run(baselines, method, seed)
+      let original = @reference.select_run(previous, route_method, seed)
+      let old = @reference.select_run(baselines, route_method, seed)
       let actor_path = child(baseline_path, text(old, "before_checkpoint"))
       let model_path = child(baseline_path, text(old, "model_checkpoint"))
       verify_hash(actor_path, text(old, "before_sha256"))
@@ -76,7 +76,7 @@ pub async fn run_gradient_route(
       let geometry = @reference.kinematics_from_spec(metadata.kinematics)
       let (model, _) = @reference.load_reference_dynamics(model_path)
       let frozen_model = model.network.parameters.copy()
-      let base_state = actor.to_json()
+      let base_state = Json(actor)
       let base = actor.parameters()
       let schedule = @reference.ReferenceSchedule::new(
         references.map(r => try! r.clip()),
@@ -176,7 +176,7 @@ pub async fn run_gradient_route(
         actor.set_parameters(base)
         let direction_path = output +
           "/directions/" +
-          method +
+          route_method +
           "-seed-" +
           seed.to_string() +
           "-" +
@@ -188,8 +188,8 @@ pub async fn run_gradient_route(
           direction,
           text(old, "before_sha256"),
           {
-            "gradient_route": route_string.to_json(),
-            "gradient_norm": gradient_norm.to_json(),
+            "gradient_route": Json(route_string),
+            "gradient_norm": Json(gradient_norm),
           },
         )
         let initial_means = raw_means(actor, calibration, schedule)
@@ -231,11 +231,11 @@ pub async fn run_gradient_route(
               false,
             )
             let behavior : Json = {
-              "checkpoint": actor_path.to_json(),
-              "sha256": text(old, "before_sha256").to_json(),
-              "direction_file": direction_path.to_json(),
-              "direction_sha256": direction_sha.to_json(),
-              "coefficient": coefficient.to_json(),
+              "checkpoint": Json(actor_path),
+              "sha256": Json(text(old, "before_sha256")),
+              "direction_file": Json(direction_path),
+              "direction_sha256": Json(direction_sha),
+              "coefficient": Json(coefficient),
             }
             let role = "gradient-" +
               route_string +
@@ -243,7 +243,11 @@ pub async fn run_gradient_route(
               amplitude.to_string() +
               "-sign-" +
               sign.to_string()
-            let folder = output + "/" + method + "/seed-" + seed.to_string()
+            let folder = output +
+              "/" +
+              route_method +
+              "/seed-" +
+              seed.to_string()
             let group = @reference.physical_group(
               runtime,
               references,
@@ -259,7 +263,7 @@ pub async fn run_gradient_route(
               behavior,
               [0],
               clip_ids,
-              method,
+              route_method,
             )
             records.append(group.records)
             all_trials.append(group.trials)
@@ -278,49 +282,54 @@ pub async fn run_gradient_route(
                 number(baseline_returns[i], "full_return")
             }
             outcomes.push({
-              "target_logit_rms": amplitude.to_json(),
-              "achieved_logit_rms": achieved.to_json(),
-              "sign": sign.to_json(),
-              "coefficient": coefficient.to_json(),
-              "calibration_iterations": iterations.to_json(),
-              "predicted_after": predicted_after.to_json(),
-              "predicted_change": (predicted_after - full_forward).to_json(),
-              "trials": group.trials.to_json(),
-              "returns": returns.to_json(),
-              "mean_prefix_change": (prefix_change /
-              returns.length().to_double()).to_json(),
-              "mean_full_change": (full_change / returns.length().to_double()).to_json(),
+              "target_logit_rms": Json(amplitude),
+              "achieved_logit_rms": Json(achieved),
+              "sign": Json(sign),
+              "coefficient": Json(coefficient),
+              "calibration_iterations": Json(iterations),
+              "predicted_after": Json(predicted_after),
+              "predicted_change": Json(predicted_after - full_forward),
+              "trials": Json(group.trials),
+              "returns": Json(returns),
+              "mean_prefix_change": Json(
+                prefix_change / returns.length().to_double(),
+              ),
+              "mean_full_change": Json(
+                full_change / returns.length().to_double(),
+              ),
             })
           }
         }
         actor.set_parameters(base)
         rows.push({
-          "method": method.to_json(),
-          "seed": seed.to_json(),
-          "gradient_route": route_string.to_json(),
-          "base_actor": actor_path.to_json(),
-          "base_actor_sha256": text(old, "before_sha256").to_json(),
-          "model_checkpoint": model_path.to_json(),
-          "model_sha256": text(old, "model_sha256").to_json(),
-          "training_episode_ids": training_ids.to_json(),
-          "gradient_origin_indices": origin_ids.to_json(),
-          "calibration_origin_indices": calibration_ids.to_json(),
+          "method": Json(route_method),
+          "seed": Json(seed),
+          "gradient_route": Json(route_string),
+          "base_actor": Json(actor_path),
+          "base_actor_sha256": Json(text(old, "before_sha256")),
+          "model_checkpoint": Json(model_path),
+          "model_sha256": Json(text(old, "model_sha256")),
+          "training_episode_ids": Json(training_ids),
+          "gradient_origin_indices": Json(origin_ids),
+          "calibration_origin_indices": Json(calibration_ids),
           "equal_forward_objective": true,
-          "forward_objective": full_forward.to_json(),
-          "active_imagined_steps": full_active.to_json(),
-          "gradient_norm": gradient_norm.to_json(),
-          "route_gradient_cosine": cosine.to_json(),
-          "full_gradient_projection": dot(full_gradient, direction).to_json(),
-          "surrogate_gradient_projection": dot(stopped_gradient, direction).to_json(),
-          "direction_file": direction_path.to_json(),
-          "direction_sha256": direction_sha.to_json(),
-          "outcomes": outcomes.to_json(),
-          "trials": all_trials.to_json(),
-          "baseline_returns": baseline_returns.to_json(),
+          "forward_objective": Json(full_forward),
+          "active_imagined_steps": Json(full_active),
+          "gradient_norm": Json(gradient_norm),
+          "route_gradient_cosine": Json(cosine),
+          "full_gradient_projection": Json(dot(full_gradient, direction)),
+          "surrogate_gradient_projection": Json(
+            dot(stopped_gradient, direction),
+          ),
+          "direction_file": Json(direction_path),
+          "direction_sha256": Json(direction_sha),
+          "outcomes": Json(outcomes),
+          "trials": Json(all_trials),
+          "baseline_returns": Json(baseline_returns),
         })
       }
       guard model.network.parameters == frozen_model &&
-        actor.to_json() == base_state else {
+        Json(actor) == base_state else {
         fail("gradient probe did not restore frozen base")
       }
     }
@@ -329,23 +338,25 @@ pub async fn run_gradient_route(
     @artifacts.save_json(output + "/report.json", {
       "format": "moonrobo.moonbit-reference-gradient-route.v1",
       "config": config,
-      "source_study": source.to_json(),
-      "source_report_sha256": text(charter, "source_report_sha256").to_json(),
-      "diagnostic_study": diagnostic_path.to_json(),
-      "diagnostic_source_sha256": text(charter, "diagnostic_report_sha256").to_json(),
-      "baseline_study": baseline_path.to_json(),
-      "baseline_report_sha256": text(charter, "baseline_report_sha256").to_json(),
-      "references": references_path.to_json(),
+      "source_study": Json(source),
+      "source_report_sha256": Json(text(charter, "source_report_sha256")),
+      "diagnostic_study": Json(diagnostic_path),
+      "diagnostic_source_sha256": Json(
+        text(charter, "diagnostic_report_sha256"),
+      ),
+      "baseline_study": Json(baseline_path),
+      "baseline_report_sha256": Json(text(charter, "baseline_report_sha256")),
+      "references": Json(references_path),
       "reference_manifest_sha256": field(previous, "reference_manifest_sha256"),
       "initial": {
         "role": "same-seed-cycle-5-starting-policies",
-        "trials": baseline_trials.to_json(),
+        "trials": Json(baseline_trials),
       },
-      "runs": rows.to_json(),
-      "physical_records": records.to_json(),
-      "new_physical_records": new_records.to_json(),
-      "reused_physical_records": reused_records.to_json(),
-      "provider_seconds": ((@async.now() - started).to_double() / 1000).to_json(),
+      "runs": Json(rows),
+      "physical_records": Json(records),
+      "new_physical_records": Json(new_records),
+      "reused_physical_records": Json(reused_records),
+      "provider_seconds": Json((@async.now() - started).to_double() / 1000),
       "physical_execution_allowed": false,
       "release_qualified": false,
       "scope": field(charter, "budget_and_selection"),

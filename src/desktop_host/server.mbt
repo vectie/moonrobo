@@ -5,6 +5,7 @@ pub struct Server {
 }
 
 ///|
+#derive(ToJson)
 priv struct DesktopTaskMessageSidecarResponse {
   persisted : Bool
   task_id : String
@@ -20,18 +21,20 @@ priv struct DesktopTaskMessageSidecarResponse {
   bridge_dispatch : @core.BridgeDispatchEvidence
   execution_snapshot : @core.TaskExecutionSnapshot
   result : @pipeline.PipelineResult
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopRuntimeHealthResponse {
   persisted : Bool
   runtime_health_path : String
   latest_runtime_health_path : String
   record : @runtime_health.RuntimeHealthRecord
   snapshot : @runtime_process.RuntimeHealthSnapshot
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopRuntimeSupervisorStartResponse {
   active : Bool
   persisted : Bool
@@ -40,9 +43,10 @@ priv struct DesktopRuntimeSupervisorStartResponse {
   run : @runtime_process.RuntimeSupervisorRun
   snapshot : @runtime_process.RuntimeHealthSnapshot
   record : @runtime_health.RuntimeHealthRecord
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopRuntimeLogResponse {
   active : Bool
   running : Bool
@@ -54,9 +58,10 @@ priv struct DesktopRuntimeLogResponse {
   max_lines : Int32
   max_chars : Int32
   tail : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopRuntimeValidationResponse {
   persisted : Bool
   report_path : String
@@ -64,9 +69,10 @@ priv struct DesktopRuntimeValidationResponse {
   calibration_path : String
   latest_calibration_path : String
   report : @runtime_validation.RuntimeValidationReport
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopRuntimeValidationSessionResponse {
   persisted : Bool
   sample_count : Int32
@@ -76,21 +82,24 @@ priv struct DesktopRuntimeValidationSessionResponse {
   latest_calibration_path : String
   session : @runtime_validation.RuntimeValidationSession
   calibration : @runtime_validation.RuntimeCalibrationPlan
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct DesktopEmergencyStopRequest {
   request_id : String?
   now_ms : Int64?
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopEmergencyStopEvent {
   request_id : String
   now_ms : Int64
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct DesktopEmergencyStopResponse {
   persisted : Bool
   event : DesktopEmergencyStopEvent
@@ -101,7 +110,7 @@ priv struct DesktopEmergencyStopResponse {
   bridge_request : @bridge_protocol.BridgeRequest
   bridge_response : @bridge_protocol.BridgeResponse
   bridge_dispatch : @core.BridgeDispatchEvidence
-} derive(ToJson)
+}
 
 ///|
 pub fn Server::port(self : Server) -> Int32 {
@@ -117,7 +126,7 @@ pub fn Server::close(self : Server) -> Unit {
 pub async fn Server::new(host : String, port : Int32) -> Server {
   install_native_signal_guards()
   let host = if host == "localhost" { "127.0.0.1" } else { host }
-  let server = @http.Server::new(@socket.Addr::parse("\{host}:\{port}"))
+  let server = @http.Server(@socket.Addr::parse("\{host}:\{port}"))
   { server, port, }
 }
 
@@ -338,12 +347,14 @@ fn desktop_bridge_sidecar_response(
     Ok(book) => {
       let spec = desktop_bridge_sidecar_spec(config, book.profile)
       desktop_json_response(200, {
-        "spec": spec.to_json(),
-        "status": @bridge_sidecar.status_for_spec(
-          spec,
-          desktop_command_available(spec.command),
-        ).to_json(),
-        "runtime": desktop_physical_runtime_spec(config, book.profile).to_json(),
+        "spec": Json(spec),
+        "status": Json(
+          @bridge_sidecar.status_for_spec(
+            spec,
+            desktop_command_available(spec.command),
+          ),
+        ),
+        "runtime": Json(desktop_physical_runtime_spec(config, book.profile)),
       })
     }
     Err(issue) => desktop_runtime_error_response(issue)
@@ -358,7 +369,9 @@ fn desktop_runtime_supervisor_response(
     Ok(book) =>
       desktop_json_response(
         200,
-        @supervisor.plan(desktop_physical_runtime_spec(config, book.profile)).to_json(),
+        Json(
+          @supervisor.plan(desktop_physical_runtime_spec(config, book.profile)),
+        ),
       )
     Err(issue) => desktop_runtime_error_response(issue)
   }
@@ -390,7 +403,7 @@ fn desktop_runtime_supervisor_launch_response(
         desktop_physical_runtime_spec(config, book.profile),
       )
       match @runtime_launcher.prepare_launch(config.robobook_root, plan) {
-        Ok(result) => desktop_json_response(200, result.to_json())
+        Ok(result) => desktop_json_response(200, Json(result))
         Err(issue) =>
           desktop_json_response(issue.http_status, {
             "code": issue.code,
@@ -425,7 +438,7 @@ fn desktop_runtime_supervisor_run_response(
         "status": run.status,
         "pid": run.pid,
         "running": run.running,
-        "run": run.to_json(),
+        "run": Json(run),
       })
     Ok(None) =>
       desktop_json_response(200, {
@@ -488,7 +501,7 @@ async fn desktop_runtime_health_response(
       }
       desktop_json_response(
         200,
-        DesktopRuntimeHealthResponse::{
+        Json(DesktopRuntimeHealthResponse::{
           persisted: true,
           runtime_health_path: path,
           latest_runtime_health_path: @runtime.latest_runtime_health_path(
@@ -496,7 +509,7 @@ async fn desktop_runtime_health_response(
           ),
           record,
           snapshot,
-        }.to_json(),
+        }),
       )
     }
     Err(issue) => desktop_runtime_process_error_response(issue)
@@ -547,7 +560,7 @@ async fn desktop_platform_runtime_proof_response(
   let request : @host_api.PlatformRuntimeProofRequest = { telemetry: frame, }
   @host_api.platform_runtime_proof_response(
     config.robobook_root,
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
 }
 
@@ -590,7 +603,7 @@ fn desktop_runtime_log_response(
     Ok(None) =>
       desktop_json_response(
         200,
-        DesktopRuntimeLogResponse::{
+        Json(DesktopRuntimeLogResponse::{
           active: false,
           running: false,
           status: "not-running",
@@ -601,13 +614,13 @@ fn desktop_runtime_log_response(
           max_lines,
           max_chars,
           tail: "",
-        }.to_json(),
+        }),
       )
     Ok(Some(run)) => {
       if run.log_path == "" || !@fsx.path_exists(run.log_path) {
         return desktop_json_response(
           200,
-          DesktopRuntimeLogResponse::{
+          Json(DesktopRuntimeLogResponse::{
             active: true,
             running: run.running,
             status: run.status,
@@ -618,7 +631,7 @@ fn desktop_runtime_log_response(
             max_lines,
             max_chars,
             tail: "",
-          }.to_json(),
+          }),
         )
       }
       let text = @fsx.read_file_to_string(run.log_path) catch {
@@ -634,7 +647,7 @@ fn desktop_runtime_log_response(
       )
       desktop_json_response(
         200,
-        DesktopRuntimeLogResponse::{
+        Json(DesktopRuntimeLogResponse::{
           active: true,
           running: run.running,
           status: run.status,
@@ -645,7 +658,7 @@ fn desktop_runtime_log_response(
           max_lines,
           max_chars,
           tail,
-        }.to_json(),
+        }),
       )
     }
     Err(issue) => desktop_runtime_process_error_response(issue)
@@ -709,7 +722,7 @@ async fn desktop_runtime_validation_response(
       }
       desktop_json_response(
         200,
-        DesktopRuntimeValidationResponse::{
+        Json(DesktopRuntimeValidationResponse::{
           persisted: true,
           report_path: path,
           latest_report_path: @runtime.latest_runtime_validation_path(
@@ -720,7 +733,7 @@ async fn desktop_runtime_validation_response(
             config.robobook_root,
           ),
           report,
-        }.to_json(),
+        }),
       )
     }
     Err(issue) => desktop_runtime_error_response(issue)
@@ -827,7 +840,7 @@ async fn desktop_runtime_validation_session_response(
     @runtime.write_runtime_validation_session(
       config.robobook_root,
       session.session_id,
-      session.to_json().stringify(indent=2),
+      Json(session).stringify(indent=2),
     ) {
     Ok(path) => path
     Err(issue) =>
@@ -846,7 +859,7 @@ async fn desktop_runtime_validation_session_response(
     @runtime.write_runtime_calibration_plan(
       config.robobook_root,
       calibration.plan_id,
-      calibration.to_json().stringify(indent=2),
+      Json(calibration).stringify(indent=2),
     ) {
     Ok(path) => path
     Err(issue) =>
@@ -858,7 +871,7 @@ async fn desktop_runtime_validation_session_response(
   }
   desktop_json_response(
     200,
-    DesktopRuntimeValidationSessionResponse::{
+    Json(DesktopRuntimeValidationSessionResponse::{
       persisted: true,
       sample_count: count,
       session_path,
@@ -871,7 +884,7 @@ async fn desktop_runtime_validation_session_response(
       ),
       session,
       calibration,
-    }.to_json(),
+    }),
   )
 }
 
@@ -899,7 +912,7 @@ fn desktop_runtime_supervisor_start_response(
           }
           desktop_json_response(
             200,
-            DesktopRuntimeSupervisorStartResponse::{
+            Json(DesktopRuntimeSupervisorStartResponse::{
               active: true,
               persisted: true,
               runtime_health_path,
@@ -909,7 +922,7 @@ fn desktop_runtime_supervisor_start_response(
               run,
               snapshot,
               record,
-            }.to_json(),
+            }),
           )
         }
         Err(issue) => desktop_runtime_process_error_response(issue)
@@ -924,7 +937,7 @@ fn desktop_runtime_supervisor_stop_response(
   config : DesktopHostConfig,
 ) -> @host_api.HostApiResponse {
   match @runtime_process.stop_active_run(config.robobook_root) {
-    Ok(result) => desktop_json_response(200, result.to_json())
+    Ok(result) => desktop_json_response(200, Json(result))
     Err(issue) => desktop_runtime_process_error_response(issue)
   }
 }
@@ -1116,7 +1129,7 @@ async fn desktop_runtime_emergency_stop_response(
   let runtime_health = desktop_persist_runtime_health(config)
   desktop_json_response(
     200,
-    DesktopEmergencyStopResponse::{
+    Json(DesktopEmergencyStopResponse::{
       persisted: true,
       event,
       receipt_path,
@@ -1126,7 +1139,7 @@ async fn desktop_runtime_emergency_stop_response(
       bridge_request: request,
       bridge_response,
       bridge_dispatch: dispatch,
-    }.to_json(),
+    }),
   )
 }
 
@@ -1170,7 +1183,7 @@ async fn desktop_bridge_contract_evidence(
         @runtime.write_bridge_contract(
           config.robobook_root,
           contract_id,
-          contract.to_json().stringify(indent=2),
+          Json(contract).stringify(indent=2),
         ) {
         Ok(path) => (Some(contract), path)
         Err(_) => (Some(contract), "")
@@ -1239,7 +1252,7 @@ fn desktop_persist_runtime_validation(
   @runtime.write_runtime_validation_report(
     config.robobook_root,
     report.report_id,
-    report.to_json().stringify(indent=2),
+    Json(report).stringify(indent=2),
   )
 }
 
@@ -1262,7 +1275,7 @@ fn desktop_persist_runtime_calibration(
   @runtime.write_runtime_calibration_plan(
     config.robobook_root,
     calibration.plan_id,
-    calibration.to_json().stringify(indent=2),
+    Json(calibration).stringify(indent=2),
   )
 }
 
@@ -1281,7 +1294,7 @@ fn desktop_runtime_validation_block_response(
         "code": "runtime-validation-blocked",
         "path": report_path,
         "message": "runtime validation is \{report.status}; live SDK readiness is required before task-message sidecar execution",
-        "report": report.to_json(),
+        "report": Json(report),
         "calibration_path": calibration_path,
         "latest_calibration_path": latest_calibration_path,
       }),
@@ -1383,7 +1396,7 @@ async fn task_message_execute_sidecar_response(
       return {
         status: 500,
         content_type: "application/json",
-        body: issue.to_json().stringify(indent=2),
+        body: Json(issue).stringify(indent=2),
       }
   }
   let runtime_health = match desktop_runtime_health_snapshot(config) {
@@ -1473,7 +1486,7 @@ async fn task_message_execute_sidecar_response(
   {
     status: 200,
     content_type: "application/json",
-    body: DesktopTaskMessageSidecarResponse::{
+    body: Json(DesktopTaskMessageSidecarResponse::{
       persisted: true,
       task_id,
       message_path: execution.message_path,
@@ -1488,9 +1501,7 @@ async fn task_message_execute_sidecar_response(
       bridge_dispatch: execution.bridge_dispatch,
       execution_snapshot,
       result: execution.result,
-    }
-    .to_json()
-    .stringify(indent=2),
+    }).stringify(indent=2),
   }
 }
 

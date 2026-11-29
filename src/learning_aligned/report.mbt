@@ -2,26 +2,26 @@
 /// Original training-report metric names, independent of the checkpoint format.
 pub fn IterationMetrics::report_json(self : IterationMetrics) -> Json {
   let fields : Map[String, Json] = {
-    "iteration": self.iteration.to_json(),
-    "learning_rate": self.learning_rate.to_json(),
-    "actor_readiness": self.actor_readiness.to_json(),
+    "iteration": Json(self.iteration),
+    "learning_rate": Json(self.learning_rate),
+    "actor_readiness": Json(self.actor_readiness),
     "actor_readiness_scope": "extra steps lower effective update/data ratio",
     "world_model": {
-      "wm_loss": self.world.loss.to_json(),
-      "wm_err8": self.world.last_error.to_json(),
-      "wm_updates": self.world.updates.to_json(),
+      "wm_loss": Json(self.world.loss),
+      "wm_err8": Json(self.world.last_error),
+      "wm_updates": Json(self.world.updates),
     },
   }
   if self.policy is Some(p) {
     fields["policy"] = {
-      "pi_loss": p.policy_loss.to_json(),
-      "v_loss": p.critic_loss.to_json(),
-      "pi_gradnorm": p.gradient_norm.to_json(),
-      "imag_rew": p.imagined_reward.to_json(),
-      "imag_survival": p.imagined_survival.to_json(),
+      "pi_loss": Json(p.policy_loss),
+      "v_loss": Json(p.critic_loss),
+      "pi_gradnorm": Json(p.gradient_norm),
+      "imag_rew": Json(p.imagined_reward),
+      "imag_survival": Json(p.imagined_survival),
       "actor_updates": 1,
-      "critic_updates": p.critic_updates.to_json(),
-      "imagined_steps": p.imagined_steps.to_json(),
+      "critic_updates": Json(p.critic_updates),
+      "imagined_steps": Json(p.imagined_steps),
       "critic_tail": true,
     }
   }
@@ -37,9 +37,9 @@ pub async fn source_provenance(
   let python : Map[String, Json] = Map([])
   for name in @fs.readdir(python_root, sort=true) {
     if name.has_suffix(".py") {
-      python[name] = @artifacts.sha256(
-        @fs.read_file(python_root + "/" + name).binary(),
-      ).to_json()
+      python[name] = Json(
+        @artifacts.sha256(@fs.read_file(python_root + "/" + name).binary()),
+      )
     }
   }
   let native : Map[String, Json] = Map([])
@@ -57,9 +57,9 @@ pub async fn source_provenance(
         name.has_suffix(".h") ||
         name == "moon.pkg" ||
         name == "CMakeLists.txt" {
-        native[subdir + name] = @artifacts.sha256(
-          @fs.read_file(dir + name).binary(),
-        ).to_json()
+        native[subdir + name] = Json(
+          @artifacts.sha256(@fs.read_file(dir + name).binary()),
+        )
       }
     }
   }
@@ -95,29 +95,33 @@ pub fn Learner::training_report(
     "profile": profile,
     "identity": identity,
     "config": config,
-    "resume_kind": resume_kind.to_json(),
-    "iteration": iteration.to_json(),
-    "counters": counters.to_json(),
-    "wall_seconds_this_invocation": wall_seconds.to_json(),
-    "updates": updates.to_json(),
-    "result_scope": (if profile == "cpu-smoke".to_json() ||
-      profile == "smc-protocol-cpu-check".to_json() {
-      "method-integration smoke"
-    } else {
-      "training"
-    }).to_json(),
+    "resume_kind": Json(resume_kind),
+    "iteration": Json(iteration),
+    "counters": Json(counters),
+    "wall_seconds_this_invocation": Json(wall_seconds),
+    "updates": Json(updates),
+    "result_scope": Json(
+      if profile == Json("cpu-smoke") ||
+        profile == Json("smc-protocol-cpu-check") {
+        "method-integration smoke"
+      } else {
+        "training"
+      },
+    ),
     "hardware_execution": false,
-    "checkpoint_sha256": checkpoint_sha256.to_json(),
+    "checkpoint_sha256": Json(checkpoint_sha256),
     "physics_settings": physics_settings,
     "source_files": python_sources,
     "moonbit_source_files": native_sources,
     "parameters": {
-      "wm": self.wm.net.parameters.length().to_json(),
-      "pi": (self.policy.encoder.parameters.length() +
-      self.policy.decoder.parameters.length()).to_json(),
-      "critic": self.critic.net.parameters.length().to_json(),
+      "wm": Json(self.wm.net.parameters.length()),
+      "pi": Json(
+        self.policy.encoder.parameters.length() +
+        self.policy.decoder.parameters.length(),
+      ),
+      "critic": Json(self.critic.net.parameters.length()),
     },
-    "motion_frames": self.motion.states.length().to_json(),
+    "motion_frames": Json(self.motion.states.length()),
     "dependencies": dependencies,
     "initialization": initialization.unwrap_or(Json::null()),
     "numerical_parity": "MoonBit float64; RNG and reduction order differ from Torch; differential execution deferred",

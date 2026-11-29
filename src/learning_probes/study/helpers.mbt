@@ -46,7 +46,7 @@ fn optional(v : Json, key : String, fallback : Json) -> Json {
 
 ///|
 fn boolean(v : Json, key : String, fallback : Bool) -> Bool raise {
-  @json.from_json(optional(v, key, fallback.to_json()))
+  @json.from_json(optional(v, key, Json(fallback)))
 }
 
 ///|
@@ -116,7 +116,7 @@ fn max_error(
 }
 
 ///|
-struct Snapshot {
+priv struct Snapshot {
   case_id : String
   seed : Int32
   step : Int32
@@ -128,7 +128,7 @@ struct Snapshot {
 }
 
 ///|
-struct Collection {
+priv struct Collection {
   episode : @physics.Episode
   trial : @physics.Trial
   snapshots : Array[Snapshot]
@@ -144,14 +144,14 @@ fn collect(
   actor : @training.Actor?,
 ) -> Collection raise {
   let case : @physics.Case = @json.from_json(case_json)
-  let rng = @numeric.Rng::new(seed.to_uint() + 1U)
+  let rng = @numeric.Rng::new(seed.reinterpret_as_uint() + 1U)
   let names = runtime.joint_names()
   let mut offset : Array[Double]? = None
   let mut schedule : @physics.JointSines? = None
   if case.motion == "pose_offset" || case.motion == "random_joint_sines" {
     let limits = field(case_json, "goal_offset_rad")
     let stream = @numeric.Rng::new(
-      seed.to_uint() +
+      seed.reinterpret_as_uint() +
       (if case.motion == "pose_offset" { 1729U } else { 2718U }),
     )
     let amplitude = @physics.pose_offset(
@@ -354,7 +354,7 @@ async fn checkpoint_path(directory : String, stem : String) -> String {
 
 ///|
 fn torch_metadata(payload : @artifacts.TorchValue) -> Json {
-  let metadata : Map[String, Json] = {}
+  let metadata : Map[String, Json] = Map([])
   for
     key in [
       "config", "body", "training_batch_sha256", "layout", "selected_update", "online_model_round",
@@ -366,28 +366,11 @@ fn torch_metadata(payload : @artifacts.TorchValue) -> Json {
       value => metadata[key] = value
     }
   }
-  metadata.to_json()
+  Json(metadata)
 }
 
 ///|
 async fn load_dynamics(path : String) -> (@training.Dynamics, Json) {
   let cp = @training.load_learning_checkpoint(path, "residual-dynamics")
   (@training.dynamics_from_checkpoint(cp), cp.metadata)
-}
-
-///|
-async fn load_policy(
-  path : String,
-) -> (@training.Actor, @training.Critic, Json) {
-  let cp = @training.load_learning_checkpoint(path, "g1-actor")
-  let actor = @training.actor_from_checkpoint(cp)
-  (
-    actor,
-    @training.critic_from_actor_checkpoint(
-      cp,
-      actor.goal_stats.mean.length(),
-      2,
-    ),
-    cp.metadata,
-  )
 }

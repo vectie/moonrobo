@@ -201,7 +201,7 @@ test "structural diagnostics preserve same-plan H32 actor critic state and label
       assert_eq(diagnostic_test_field(entry, "id"), Json(i + 1))
       assert_eq(diagnostic_test_field(entry, "ended"), Json(true))
       assert_eq(diagnostic_test_field(entry, "cancelled"), Json(false))
-      guard diagnostic_test_field(entry, "parent") is Number(parent) else {
+      guard diagnostic_test_field(entry, "parent") is Number(parent, ..) else {
         fail("invalid diagnostic parent")
       }
       assert_true(parent >= 0.0 && parent < (i + 1).to_double())

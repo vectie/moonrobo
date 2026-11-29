@@ -45,7 +45,7 @@ test "plot exact large times and one millisecond differences survive drawing" {
   assert_true(svg.contains("cx=\"615\" cy=\"205\""))
   assert_true(svg.contains("cx=\"1040\" cy=\"140\""))
   assert_true(svg.contains("timestamp_ms=9223372036854775806"))
-  assert_true(plot.to_json().stringify().contains("\"9223372036854775807\""))
+  assert_true(Json(plot).stringify().contains("\"9223372036854775807\""))
 }
 
 ///|

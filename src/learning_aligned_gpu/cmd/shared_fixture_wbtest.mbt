@@ -1,17 +1,19 @@
 ///|
 // Isolated, opt-in cross-language measurement. It never changes train defaults.
+#derive(ToJson, FromJson)
 struct SharedTensor {
   name : String
   blob : @stream.BlobDescriptor
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct SharedFixture {
   schema : String
   metadata : @gpu.CheckpointMetadata
   records : Array[SharedTensor]
   source_checkpoint : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
 extern "C" fn shared_clock_ms() -> Double = "moonrobo_shared_monotonic_ms"
@@ -498,8 +500,7 @@ async fn shared_export_trained(
   let backend = learner.backend
   learner.load_optimizers(source)
   // wm_batches controls the outer driver only; architecture/Adam are unchanged.
-  guard { ..saved.learner.config, wm_batches: 1, }.to_json() ==
-    learner.config.to_json() else {
+  guard Json({ ..saved.learner.config, wm_batches: 1, }) == Json(learner.config) else {
     fail("trained fixture network/protocol mismatch")
   }
   learner.restore_metadata({ ..saved.learner, config: learner.config, })

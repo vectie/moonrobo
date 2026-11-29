@@ -1,12 +1,17 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/cmd/moondata"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
 
 // Errors
 
 // Types and methods
-type MoonDataValidatedCliResult derive(ToJson)
+#derive(@json.ToJson)
+type MoonDataValidatedCliResult
 
 // Type aliases
 

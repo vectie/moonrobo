@@ -1,6 +1,6 @@
 ///|
 fn round32(x : Double) -> Double {
-  x.to_float().to_double()
+  Float::from_double(x).to_double()
 }
 
 ///|

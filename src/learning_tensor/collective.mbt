@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReduceOp {
   Sum
   Max
   Min
-} derive(Eq, Debug)
+}
 
 ///|
 fn ReduceOp::native(self : ReduceOp) -> Int32 {

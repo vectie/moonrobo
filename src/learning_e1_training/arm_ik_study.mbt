@@ -1,6 +1,7 @@
 ///|
 /// A stance sample is one source-labelled foot at a control frame. Slip is the
 /// in-plane motion of the same material point between two near-contact frames.
+#derive(ToJson)
 priv struct FootStudy {
   mut samples : Int32
   mut touching : Int32
@@ -10,7 +11,7 @@ priv struct FootStudy {
   mut squared_depth : Double
   mut slip_samples : Int32
   mut slip_distance_m : Double
-} derive(ToJson)
+}
 
 ///|
 fn FootStudy::new() -> FootStudy {
@@ -146,20 +147,20 @@ pub async fn arm_ik_study(
   let runs : Array[Json] = []
   for mode in modes {
     let dir = cases + "/" + mode
-    let final = read_study_json(dir + "/final.json")
-    let ref = read_study_json(dir + "/references.json")
+    let final_state = read_study_json(dir + "/final.json")
+    let reference = read_study_json(dir + "/references.json")
     assert_eq(
-      (json_field(final, "references_sha256") : String),
+      (json_field(final_state, "references_sha256") : String),
       hash_file(dir + "/references.json"),
     )
-    assert_eq((json_field(ref, "arm_orientation") : String), mode)
+    assert_eq((json_field(reference, "arm_orientation") : String), mode)
     for
       key in [
         "g1_scene_sha256", "target_scene_sha256", "panel_sha256", "source_fps", "time_scale",
         "control_hz",
       ] {
       assert_eq(
-        (json_field(ref, key) : Json),
+        (json_field(reference, key) : Json),
         (json_field(frozen_refs, key) : Json),
       )
     }
@@ -169,19 +170,19 @@ pub async fn arm_ik_study(
         "tensor_library_sha256", "mujoco_library_sha256",
       ] {
       assert_eq(
-        (json_field(final, key) : Json),
+        (json_field(final_state, key) : Json),
         (json_field(frozen, key) : Json),
       )
     }
-    let r : Array[Json] = json_field(final, "per_clip")
-    let v : Array[Json] = json_field(ref, "clips")
+    let r : Array[Json] = json_field(final_state, "per_clip")
+    let v : Array[Json] = json_field(reference, "clips")
     assert_eq(r.length(), 40)
     assert_eq(v.length(), 40)
     if mode == "original" {
       assert_eq(r, frozen_rows)
       assert_eq(v, (json_field(frozen_refs, "clips") : Array[Json]))
     }
-    let gen : String = json_field(ref, "generator_sha256")
+    let gen : String = json_field(reference, "generator_sha256")
     if mode == "arms-only" {
       let bridge_ref = read_study_json(cases + "/bridge/references.json")
       let bridge = read_study_json(cases + "/bridge/final.json")

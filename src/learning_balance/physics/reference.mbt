@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReferenceFrame {
   state : Array[Double]
   integration : Array[Double]
@@ -7,7 +8,7 @@ pub(all) struct ReferenceFrame {
   body_quaternion : Array[Array[Double]]
   contacts : Int32
   time : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn capture_frame(
@@ -15,11 +16,11 @@ pub fn capture_frame(
   time : Double,
 ) -> ReferenceFrame raise {
   let ids = Array::makei(runtime.body_count() - 1, fn(i) { i + 1 })
-  let quaternions = ids.map(fn(body) { runtime.body_world_quat(body) })
+  let quaternions = ids.map(body => runtime.body_world_quat(body))
   {
     state: runtime.state(),
     integration: runtime.integration(),
-    body_position: ids.map(fn(body) { runtime.body_world_pos(body) }),
+    body_position: ids.map(body => runtime.body_world_pos(body)),
     body_rotation: quaternions.map(fn(q) { @balance.quaternion_matrix(q) }),
     body_quaternion: quaternions,
     contacts: runtime.contacts(),
@@ -28,6 +29,7 @@ pub fn capture_frame(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct NativeReference {
   frames : Array[ReferenceFrame]
   controls : Array[Array[Double]]
@@ -37,7 +39,7 @@ pub(all) struct NativeReference {
   v_indices : Array[Int32]
   nq : Int32
   root_index : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn NativeReference::new(
@@ -109,7 +111,7 @@ pub fn replay_reference(
   guard start >= 0 &&
     start < steps &&
     ["source-setpoint", "joint-position", "policy"].contains(mode) &&
-    (mode == "policy") == policy.is_some() else {
+    (mode == "policy") == (policy is Some(_)) else {
     fail("invalid reference replay mode, start or callback")
   }
   runtime.reset_data()
@@ -257,18 +259,18 @@ pub fn replay_reference(
     }),
   }
   let fields : Map[String, Json] = {
-    "episode_id": ident.to_json(),
-    "case_id": case.id.to_json(),
-    "controller": mode.to_json(),
-    "reference_start_step": start.to_json(),
-    "steps": transitions.length().to_json(),
-    "failed": failed.to_json(),
-    "simulated_seconds": (transitions.length().to_double() * dt).to_json(),
-    "requested_seconds": ((steps - start).to_double() * dt).to_json(),
-    "max_state_component_error": maximum_state_error.to_json(),
+    "episode_id": Json(ident),
+    "case_id": Json(case.id),
+    "controller": Json(mode),
+    "reference_start_step": Json(start),
+    "steps": Json(transitions.length()),
+    "failed": Json(failed),
+    "simulated_seconds": Json(transitions.length().to_double() * dt),
+    "requested_seconds": Json((steps - start).to_double() * dt),
+    "max_state_component_error": Json(maximum_state_error),
   }
   for name, value in metric_sums {
-    fields[name] = (value / transitions.length().to_double()).sqrt().to_json()
+    fields[name] = Json((value / transitions.length().to_double()).sqrt())
   }
   (episode, Json::object(fields))
 }

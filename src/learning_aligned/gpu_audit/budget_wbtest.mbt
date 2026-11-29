@@ -54,8 +54,8 @@ test "audit shared region rejects fractional invalid and out-of-bound byte count
     Json(""),
     Json::null(),
     Json(true),
-    Json([]),
-    Json({}),
+    Json::array([]),
+    Json::empty_object(),
   ]
   for value in bad {
     assert_true(
@@ -126,7 +126,7 @@ async test "actual frozen N256 metadata decodes before CUDA and preserves region
     fail("frozen N256 shared regions missing")
   }
   assert_eq(regions.length(), 333)
-  assert_true(regions[0] is { "bytes": Number(36864.0), .. })
+  assert_true(regions[0] is { "bytes": Number(36864.0, ..), .. })
   assert_eq(
     audit_shared_region_bytes(regions, audit_capacity(@capacity.Paper4096)),
     54331573L,

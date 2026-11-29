@@ -155,7 +155,7 @@ async test "parent data manifest identity verifies source SHA and rejects tamper
     }
     @fs.write_file(
       dir + "/manifest.json",
-      @utf8.encode(manifest.to_json().stringify()),
+      @utf8.encode(Json(manifest).stringify()),
       create_mode=CreateOrTruncate,
     )
     let loaded = load_motion_manifest(
@@ -341,7 +341,7 @@ async test "parent acquired catalog verifies all forty original sources and 2647
   }
   assert_eq(
     fields["source_revision"],
-    "ce1572906efe6157840e8474d5a0d7aa87481e74".to_json(),
+    Json("ce1572906efe6157840e8474d5a0d7aa87481e74"),
   )
   guard fields["splits"] is Object(splits) && fields["clips"] is Array(clips) else {
     fail("catalog fields")

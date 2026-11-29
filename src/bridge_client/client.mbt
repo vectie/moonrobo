@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeClientConfig {
   host : String
   port : Int32
   contract_path : String
   telemetry_path : String
   execute_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeClientIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn config(
@@ -77,7 +79,7 @@ pub fn sampled_telemetry_frame(
   sample_id : String,
   index : Int32,
 ) -> @core.TelemetryFrame {
-  let operator_input : Map[String, String] = {}
+  let operator_input : Map[String, String] = Map([])
   for key, value in frame.operator_input {
     operator_input[key] = value
   }
@@ -99,7 +101,9 @@ async fn request_text(
 ) -> Result[String, BridgeClientIssue] {
   let host = if config.host == "localhost" { "127.0.0.1" } else { config.host }
   let url = "http://\{host}:\{config.port}\{path}"
-  let headers = { "Content-Type": "application/json; charset=utf-8" }
+  let headers : Map[@http.CaseInsensitiveString, String] = {
+    "Content-Type": "application/json; charset=utf-8",
+  }
   let (response, response_body) = match method_ {
     Get | Head =>
       @http.get(url, headers~) catch {
@@ -108,7 +112,7 @@ async fn request_text(
             issue(
               "bridge-request-failed",
               path,
-              "failed to request bridge sidecar: \{error}",
+              "failed to request bridge sidecar: \{Repr(error)}",
             ),
           )
       }
@@ -119,7 +123,7 @@ async fn request_text(
             issue(
               "bridge-request-failed",
               path,
-              "failed to request bridge sidecar: \{error}",
+              "failed to request bridge sidecar: \{Repr(error)}",
             ),
           )
       }
@@ -130,7 +134,7 @@ async fn request_text(
             issue(
               "bridge-request-failed",
               path,
-              "failed to request bridge sidecar: \{error}",
+              "failed to request bridge sidecar: \{Repr(error)}",
             ),
           )
       }
@@ -139,7 +143,7 @@ async fn request_text(
         issue(
           "bridge-method-unsupported",
           path,
-          "bridge client does not support HTTP method \{method_}",
+          "bridge client does not support HTTP method \{Repr(method_)}",
         ),
       )
   }

@@ -13,7 +13,7 @@ pub fn command_feedback_frame(@core.RobotProfile, SdkE1Snapshot, @core.CommandIn
 
 pub fn default_joint_states(@core.RobotProfile) -> Array[SdkE1MotorState]
 
-pub fn default_snapshot(String, Int64, telemetry_age_ms? : Int) -> SdkE1Snapshot
+pub fn default_snapshot(String, Int64, telemetry_age_ms? : Int32) -> SdkE1Snapshot
 
 pub fn emergency_stop_command(String) -> SdkE1HighControlCommand
 
@@ -25,17 +25,17 @@ pub fn high_control_command(@core.CommandIntent) -> Result[SdkE1HighControlComma
 
 pub fn high_control_command_artifact(SdkE1HighControlCommand) -> String
 
-pub fn high_control_command_json(SdkE1HighControlCommand, indent? : Int) -> String
+pub fn high_control_command_json(SdkE1HighControlCommand, indent? : Int32) -> String
 
 pub fn high_control_command_summary(SdkE1HighControlCommand) -> String
 
-pub fn mode_text(Int) -> String
+pub fn mode_text(Int32) -> String
 
 pub fn parse_snapshot(String) -> Result[SdkE1Snapshot, SdkE1AdapterIssue]
 
 pub fn read_only_capabilities() -> Array[String]
 
-pub fn snapshot_json(SdkE1Snapshot, indent? : Int) -> String
+pub fn snapshot_json(SdkE1Snapshot, indent? : Int32) -> String
 
 pub fn telemetry_frame(@core.RobotProfile, SdkE1Snapshot) -> Result[@core.TelemetryFrame, SdkE1AdapterIssue]
 
@@ -46,52 +46,58 @@ pub fn validate_snapshot(@core.RobotProfile, SdkE1Snapshot) -> Result[Unit, SdkE
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1AdapterIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1HighControlCommand {
   intent_id : String
   capability : String
   action : String
-  action_code : Int
+  action_code : Int32
   vertical : Double
   horizontal : Double
-  duration_ms : Int
-  data : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  duration_ms : Int32
+  data : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1ImuData {
   orientation : Array[Double]
   angular_velocity : Array[Double]
   linear_acceleration : Array[Double]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1JoyData {
   axes : Array[Double]
-  buttons : Array[Int]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  buttons : Array[Int32]
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1MotorState {
-  motor_id : Int
+  motor_id : Int32
   position : Double
   velocity : Double
   torque : Double
-  error : Int
-  temperature : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  error : Int32
+  temperature : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1Snapshot {
   frame_id : String
   captured_at_ms : Int64
-  mode : Int
-  telemetry_age_ms : Int
+  mode : Int32
+  telemetry_age_ms : Int32
   joints : Array[SdkE1MotorState]
   imu : SdkE1ImuData?
   joy : SdkE1JoyData?
   errors : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

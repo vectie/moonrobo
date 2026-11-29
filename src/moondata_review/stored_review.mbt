@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredReviewRequest {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -8,9 +9,10 @@ pub(all) struct StoredReviewRequest {
   labels : Array[@moondata_core.AnnotationLabel]
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredReviewResult {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -26,7 +28,7 @@ pub(all) struct StoredReviewResult {
   annotation_index : @moondata_core.AnnotationTargetIndex
   annotation_manifest : @moondata_store.PersistedManifest
   annotation_index_manifest : @moondata_store.PersistedManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn stored_review_request(

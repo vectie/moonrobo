@@ -1,10 +1,9 @@
 ///|
+#derive(FromJson)
 struct LunaKineRobot {
-  format : String
   identity : Identity
   source_spec : @inference.ActorSpec
-  physical_action_count : Int32
-} derive(FromJson)
+}
 
 ///|
 async fn portable_metadata(

@@ -57,15 +57,15 @@ fn prepare_root(root : String) -> Unit raise {
 
 ///|
 fn task_message_json(message_id : String) -> String {
-  @task.task_message_request(
-    message_id,
-    "",
-    @core.operator_requester("bridge-execution-test"),
-    "walk forward",
-    3000L,
-  )
-  .to_json()
-  .stringify()
+  Json(
+    @task.task_message_request(
+      message_id,
+      "",
+      @core.operator_requester("bridge-execution-test"),
+      "walk forward",
+      3000L,
+    ),
+  ).stringify()
 }
 
 ///|
@@ -198,7 +198,7 @@ async fn try_bind_live_sdk_bridge_server(
   host : String,
   port : Int32,
 ) -> @http.Server? {
-  let server = @http.Server::new(@socket.Addr::parse("\{host}:\{port}")) catch {
+  let server = @http.Server(@socket.Addr::parse("\{host}:\{port}")) catch {
     _ => return None
   }
   Some(server)

@@ -9,7 +9,7 @@ test "actual sampled PPO means actions histories likelihoods and truncation reco
     actor.temporal.adapter.parameters[i] = 0.1 * (2.0 * rng.uniform() - 1.0)
   }
   let value = native_value(runtime, actor)
-  let (batch, episode, _) = collect_ppo(
+  let (batch, episode, _) = @physics.collect_ppo(
     runtime,
     actor,
     value,

@@ -20,6 +20,10 @@
   },
   "devDependencies": {
     "vite": "^7.0.0",
-    "wabt": "1.0.39"
+    "wabt": "1.0.39",
+    "jsdom": "30.0.0"
+  },
+  "imports": {
+    "#test-dom": "./test-dom-harness.mjs"
   }
 }

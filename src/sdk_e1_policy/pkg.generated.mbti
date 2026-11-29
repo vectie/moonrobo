@@ -12,35 +12,38 @@ import {
 // Errors
 
 // Types and methods
+#derive(@json.FromJson)
 pub(all) struct Axis {
   actor_joint : String
   sdk_joint : String
-  motor_id : Int
+  motor_id : Int32
   direction : Double
   zero : Double
   kp : Double
   kd : Double
-} derive(@json.FromJson)
-pub fn Axis::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn Axis::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
+#derive(@json.FromJson)
 pub(all) struct Calibration {
   format : String
   profile_id : String
   axes : Array[Axis]
   fixed : Array[FixedMotor]
-} derive(@json.FromJson)
-pub fn Calibration::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn Calibration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
+#derive(@json.FromJson)
 pub(all) struct FixedMotor {
   sdk_joint : String
-  motor_id : Int
+  motor_id : Int32
   position : Double
   velocity : Double
   torque : Double
   kp : Double
   kd : Double
-} derive(@json.FromJson)
-pub fn FixedMotor::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn FixedMotor::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
 pub struct Imu {
   // private fields
@@ -48,6 +51,7 @@ pub struct Imu {
 pub fn Imu::decode(Self, ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> ImuFeatures raise
 pub fn Imu::new(ImuCalibration) -> Self raise
 
+#derive(@json.FromJson)
 pub(all) struct ImuCalibration {
   quaternion_order : String
   orientation_direction : String
@@ -55,8 +59,8 @@ pub(all) struct ImuCalibration {
   gyro_to_radians : Double
   sensor_to_body : Array[Double]
   world_to_actor_world : Array[Double]
-} derive(@json.FromJson)
-pub fn ImuCalibration::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn ImuCalibration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
 pub struct ImuFeatures {
   // private fields
@@ -72,8 +76,8 @@ pub struct Mapping {
 pub fn Mapping::actions_for_commands(Self, ArrayView[@sdk_e1_low.MotorCommand]) -> Array[Double] raise
 pub fn Mapping::commands(Self, ArrayView[Double]) -> Array[@sdk_e1_low.MotorCommand] raise
 pub fn Mapping::joint_state(Self, @sdk_e1_low.Sample) -> (Array[Double], Array[Double]) raise
-pub fn Mapping::joint_values(Self, ArrayView[Int], ArrayView[Double], ArrayView[Double], ArrayView[Int]) -> (Array[Double], Array[Double]) raise
-pub fn Mapping::new(@e1_actor.Bundle, Calibration, resolve~ : (String) -> Int raise) -> Self raise
+pub fn Mapping::joint_values(Self, ArrayView[Int32], ArrayView[Double], ArrayView[Double], ArrayView[Int32]) -> (Array[Double], Array[Double]) raise
+pub fn Mapping::new(@e1_actor.Bundle, Calibration, resolve~ : (String) -> Int32 raise) -> Self raise
 pub fn Mapping::profile_id(Self) -> String
 
 pub struct Observer {

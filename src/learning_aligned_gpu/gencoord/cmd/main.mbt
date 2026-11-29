@@ -1,4 +1,5 @@
 ///|
+#derive(@json.FromJson, ToJson)
 struct Config {
   plugin : String
   device : String
@@ -14,9 +15,10 @@ struct Config {
   actor_microbatch : Int32
   replay_capacity : Int32
   memory_probe : String?
-} derive(@json.FromJson, ToJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Layout {
   geometry : @aligned.Kinematics
   context_dim : Int32
@@ -27,15 +29,16 @@ struct Layout {
   height : Double
   tilt : Double
   joint_names : Array[String]
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Corpus {
   frames : Int32
   clips : Int32
   manifest_sha256 : String
   source_host_bytes : Int64?
-} derive(@json.FromJson)
+}
 
 ///|
 async fn inspect_motion(source : String) -> Corpus {
@@ -109,19 +112,21 @@ async fn admit(b : @tensor.Backend, peak : Int64, phase : String) -> Unit {
 }
 
 ///|
+#derive(@json.FromJson)
 struct MemorySample {
   physical_steps : Int32
   learner_updates : Int32
   manifest_sha256 : String
   cuda : @tensor.CudaMemoryStats
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct ProbeCheckpoint {
   format : String
   physical_steps : Int32
   updates : Int32
-} derive(@json.FromJson)
+}
 
 ///|
 fn decode_config(raw : Json) -> Config raise {
@@ -226,12 +231,12 @@ async fn run() -> Unit {
   let sim_peak = corpus.frames.to_int64() * 300L +
     cfg.environments.to_int64() * 5242880L +
     5L * gib
-  guard extra_host <= @int64.max_value - sim_peak else {
+  guard extra_host <= @int64.MAX_VALUE - sim_peak else {
     fail("motion source exceeds the addressable memory range")
   }
   admit(b, sim_peak + extra_host, "before-mjlab")
   @fs.create_dir(cfg.output)
-  @fs.write_string_to_file(cfg.output + "/run.json", cfg.to_json().stringify())
+  @fs.write_string_to_file(cfg.output + "/run.json", Json(cfg).stringify())
   let sim = b.open_mjlab(path)
   let layout : Layout = @json.from_json(
     @json.parse(@fs.read_file_to_string(cfg.layout)),
@@ -374,7 +379,7 @@ async fn run() -> Unit {
         "physical_step_reward": Json(mean_reward),
         "manifest_sha256": Json(corpus.manifest_sha256),
         "cuda": if b.has_cuda_memory_telemetry() {
-          b.cuda_memory_stats(0).to_json()
+          Json(b.cuda_memory_stats(0))
         } else {
           Json::object({ "cuda_free_bytes": Json(b.cuda_free_bytes(0)) })
         },

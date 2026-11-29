@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct NormSnapshot {
   mean : Array[Double]
   variance : Array[Double]
   count : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn RunningNorm::save(self : RunningNorm) -> NormSnapshot {
@@ -17,13 +18,14 @@ fn RunningNorm::load(self : RunningNorm, saved : NormSnapshot) -> Unit raise {
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct LearnerSnapshot {
   config : LearnerConfig
   parameters : Array[Array[Double]]
   norms : Array[NormSnapshot]
   optimizers : Array[@numeric.Adam]
   rng : UInt32
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn Learner::snapshot(self : Learner) -> LearnerSnapshot {
@@ -56,7 +58,7 @@ pub fn Learner::restore(
   self : Learner,
   snapshot : LearnerSnapshot,
 ) -> Unit raise {
-  guard snapshot.config.to_json() == self.config.to_json() &&
+  guard Json(snapshot.config) == Json(self.config) &&
     snapshot.parameters.length() == 4 &&
     snapshot.norms.length() == 5 &&
     snapshot.optimizers.length() == 3 else {
@@ -96,6 +98,7 @@ pub fn Learner::restore(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct TrainingCheckpoint {
   identity : Json
   learner : LearnerSnapshot
@@ -105,17 +108,14 @@ pub(all) struct TrainingCheckpoint {
   iteration : Int32
   counters : TrainingCounters
   step_accumulator : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub async fn save_training_checkpoint(
   path : String,
   saved : TrainingCheckpoint,
 ) -> String {
-  let checkpoint = @artifacts.Checkpoint::new(
-    "aligned-supermimic",
-    saved.to_json(),
-  )
+  let checkpoint = @artifacts.Checkpoint::new("aligned-supermimic", Json(saved))
   @artifacts.save_checkpoint(path, checkpoint)
 }
 

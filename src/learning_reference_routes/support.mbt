@@ -29,7 +29,7 @@ fn merge(a : Json, b : Json) -> Json raise {
   for key, value in @reference.json_fields(b) {
     result[key] = value
   }
-  result.to_json()
+  Json(result)
 }
 
 ///|
@@ -57,7 +57,7 @@ fn optional_adapter(config : Json) -> String? raise {
 
 ///|
 /// Optional actual ATen CPU draws; portable draws never claim original Torch seed equivalence.
-struct Sampler {
+priv struct Sampler {
   native : @numeric.Rng
   torch : @torch_rng.Generator?
   adapter : String?
@@ -66,7 +66,7 @@ struct Sampler {
 ///|
 fn Sampler::new(seed : Int32, adapter : String?) -> Sampler raise {
   {
-    native: @numeric.Rng::new(seed.to_uint()),
+    native: @numeric.Rng::new(seed.reinterpret_as_uint()),
     torch: match adapter {
       Some(path) => Some(@torch_rng.Generator::open(path, seed.to_int64()))
       None => None
@@ -94,14 +94,11 @@ fn Sampler::state(self : Sampler) -> Json raise {
       let state = g.state()
       {
         "backend": "aten-cpu",
-        "state": state.to_array().map(b => b.to_int()).to_json(),
+        "state": Json(state.to_array().map(b => b.to_int())),
       }
     }
     None =>
-      {
-        "backend": "moonbit-xorshift32",
-        "state": self.native.state().to_json(),
-      }
+      { "backend": "moonbit-xorshift32", "state": Json(self.native.state()) }
   }
 }
 
@@ -212,14 +209,6 @@ fn objective(
 }
 
 ///|
-fn route_name(route : @reference.FeedbackGradient) -> String {
-  match route {
-    Full => "full"
-    StopPolicyInputs => "stop-policy-inputs"
-  }
-}
-
-///|
 fn route(value : String) -> @reference.FeedbackGradient raise {
   match value {
     "full" => @reference.Full
@@ -238,7 +227,7 @@ fn actor_origin_ids(
     @reference.config_default(
       config,
       "actor_origin_sampling",
-      "reset-starts".to_json(),
+      Json("reset-starts"),
     ),
   )
   let candidates = @reference.actor_origin_candidates(
@@ -304,14 +293,13 @@ fn optimize_actor(
       }
     }
     samples.push({
-      "replay_indices": ids.to_json(),
-      "minimum_age_steps": min_age.to_json(),
-      "maximum_age_steps": max_age.to_json(),
-      "mean_age_steps": (age_sum.to_double() / ages.length().to_double())
-      .to_float()
-      .to_double()
-      .to_json(),
-      "nonreset_samples": nonreset.to_json(),
+      "replay_indices": Json(ids),
+      "minimum_age_steps": Json(min_age),
+      "maximum_age_steps": Json(max_age),
+      "mean_age_steps": Json(
+        Float::from_double(age_sum.to_double() / ages.length().to_double()).to_double(),
+      ),
+      "nonreset_samples": Json(nonreset),
     })
     let (value, active, gradient) = objective(
       model, actor, points, geometry, schedule, config, feedback, true,
@@ -370,9 +358,9 @@ fn optimize_actor(
         }
       }
       scales.push({
-        "proposed_logit_rms": proposed.to_json(),
-        "applied_logit_rms": applied.to_json(),
-        "parameter_step_scale": scale.to_json(),
+        "proposed_logit_rms": Json(proposed),
+        "applied_logit_rms": Json(applied),
+        "parameter_step_scale": Json(scale),
       })
     }
     last_objective = value
@@ -383,18 +371,18 @@ fn optimize_actor(
   }
   {
     "actor_steps": field(config, "maximum_actor_steps_per_cycle"),
-    "active_imagined_steps": total_active.to_json(),
-    "last_objective": last_objective.to_json(),
-    "last_gradient_norm": last_norm.to_json(),
+    "active_imagined_steps": Json(total_active),
+    "last_objective": Json(last_objective),
+    "last_gradient_norm": Json(last_norm),
     "frozen_model_unchanged": true,
     "critic_tail_used": false,
     "origin_sampling": @reference.config_default(
       config,
       "actor_origin_sampling",
-      "reset-starts".to_json(),
+      Json("reset-starts"),
     ),
-    "actor_origin_samples": samples.to_json(),
-    "logit_step_calibration": scales.to_json(),
+    "actor_origin_samples": Json(samples),
+    "logit_step_calibration": Json(scales),
   }
 }
 
@@ -429,8 +417,8 @@ async fn save_direction(
   let checkpoint = @artifacts.Checkpoint::new(
     "moonrobo.g1-reference-parameter-direction.moonbit.v1",
     merge(metadata, {
-      "base_actor_sha256": base_sha.to_json(),
-      "parameter_names": actor.parameter_names().to_json(),
+      "base_actor_sha256": Json(base_sha),
+      "parameter_names": Json(actor.parameter_names()),
     }),
   )
   checkpoint.put("direction", [direction.length()], direction)
@@ -459,9 +447,9 @@ fn physical_returns(
       discount *= gamma
     }
     results.push({
-      "clip_index": clips[i].to_json(),
-      "prefix_return": prefix_return.to_json(),
-      "full_return": full_return.to_json(),
+      "clip_index": Json(clips[i]),
+      "prefix_return": Json(prefix_return),
+      "full_return": Json(full_return),
     })
     first += length
   }

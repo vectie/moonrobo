@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CaptureSession {
   capture_id : CaptureId
   source_id : SourceId
@@ -9,7 +10,7 @@ pub(all) struct CaptureSession {
   stopped_at_ms : Int64?
   receipt_ids : Array[String]
   data_refs : Array[DataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn capture_session(

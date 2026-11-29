@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixAuthoredMotionSample {
   phase : Double
   root_cycle_forward_m : Double
@@ -13,7 +14,7 @@ pub(all) struct MoonmoonNoetixAuthoredMotionSample {
   right_foot_y_m : Double
   right_foot_z_m : Double
   right_foot_roll_pitch_rad : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct NoetixRootLocalPoint {

@@ -107,8 +107,8 @@ test "actual critic trace preserves full and split CPU updates and actual permut
     trace.finish()
     assert_eq(gate_input_identity(backend, world, policy), before)
     assert_eq(
-      plain.shared_state_digest().to_json(),
-      observed.shared_state_digest().to_json(),
+      Json(plain.shared_state_digest()),
+      Json(observed.shared_state_digest()),
     )
     trace_test_bits(
       [a.policy_loss, a.critic_loss, a.imagined_reward, a.imagined_survival],
@@ -123,8 +123,8 @@ test "actual critic trace preserves full and split CPU updates and actual permut
       ] {
       for i in 0..<pair.0.length() {
         assert_eq(
-          tensor_state_digest(pair.0[i].gradient()).to_json(),
-          tensor_state_digest(pair.1[i].gradient()).to_json(),
+          Json(tensor_state_digest(pair.0[i].gradient())),
+          Json(tensor_state_digest(pair.1[i].gradient())),
         )
       }
     }

@@ -45,8 +45,8 @@ pub async fn run(args : Array[String]) -> Unit {
     )
   }
   let mode = args[1]
-  let flags : Map[String, Bool] = {}
-  let options : Map[String, String] = {}
+  let flags : Map[String, Bool] = Map([])
+  let options : Map[String, String] = Map([])
   let mut i = 2
   while i < args.length() {
     let key = args[i]
@@ -106,7 +106,7 @@ pub async fn run(args : Array[String]) -> Unit {
         .map(text => @string.parse_int64(text))
       let mut sequence = 0
       for ;; {
-        let captured = explicit.unwrap_or(@env.now().to_int64())
+        let captured = explicit.unwrap_or(@env.now().reinterpret_as_int64())
         let frame = @bridge.frame_id_for(
           base,
           sequence,

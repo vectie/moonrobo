@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DesignBuildIssue {
   code : String
   field : String
   message : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DesignBuildResult {
   design_id : String
   revision : String
@@ -13,7 +15,7 @@ pub(all) struct DesignBuildResult {
   profile : @core.RobotProfile
   generated_paths : Array[String]
   receipt_path : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn issue(code : String, field : String, message : String) -> DesignBuildIssue {
@@ -525,7 +527,7 @@ pub fn build_robobook(
     "finished_at": recorded_at,
   }
   let writes : Array[(String, String)] = [
-    ("robot.json", profile.to_json().stringify(indent=2) + "\n"),
+    ("robot.json", Json(profile).stringify(indent=2) + "\n"),
     (
       "model/robot.urdf",
       system_urdf(profile.id, profile.joints.map(joint => joint.name)),

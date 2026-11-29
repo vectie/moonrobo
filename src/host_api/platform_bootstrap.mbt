@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformBootstrapStep {
   step_id : String
   status : String
@@ -6,9 +7,10 @@ pub(all) struct PlatformBootstrapStep {
   artifact_path : String
   message : String
   physical_execution_allowed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformBootstrapResponse {
   persisted : Bool
   status : String
@@ -17,7 +19,7 @@ pub(all) struct PlatformBootstrapResponse {
   after : @readiness.PlatformReadinessReport
   after_plan : @readiness.PlatformReadinessPlan
   steps : Array[PlatformBootstrapStep]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn platform_bootstrap_path() -> String {
@@ -160,7 +162,7 @@ pub fn platform_bootstrap_response(
   let (after, after_plan) = readiness_pair(root, book)
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       status: after.status,
       before,
@@ -168,6 +170,6 @@ pub fn platform_bootstrap_response(
       after,
       after_plan,
       steps,
-    }.to_json(),
+    }),
   )
 }

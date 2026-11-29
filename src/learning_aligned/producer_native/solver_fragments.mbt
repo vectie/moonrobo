@@ -1,36 +1,41 @@
 ///|
 /// All commands remain explicit offline operations. Static checks never call
 /// a preparation algorithm, upload a buffer, compile CUDA or create an artifact.
+#derive(FromJson)
 pub(all) struct FinalizeRequest {
   request : @finalizer.CommandRequest
   output : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct FactorizationRequest {
   request : @factorization.CommandRequest
   output : String
-} derive(FromJson)
+}
 
 ///|
 /// Independent resolved shape/contact storage; original rigid request stays
 /// unchanged. This is never a declaration of complete Newton construction.
+#derive(FromJson)
 pub(all) struct CollisionFinalizeRequest {
   request : @finalizer.CollisionRequest
   output : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct ConvergenceRequest {
   request : @convergence.CommandRequest
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct SetConstantsRequest {
   request : @set_constants.CommandRequest
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub async fn prepare_finalize(request : FinalizeRequest) -> Json {
@@ -54,7 +59,7 @@ pub async fn prepare_factorization(request : FactorizationRequest) -> Json {
     request.output,
     "moonrobo-sparse-factorization-fragment.v1",
     {
-      "operation": request.request.operation.to_json(),
+      "operation": Json(request.request.operation),
       "parameters": request.request.parameters,
     },
     result,
@@ -70,7 +75,7 @@ pub async fn prepare_convergence(request : ConvergenceRequest) -> Json {
   write_fragment(
     request.output,
     "moonrobo-linesearch-convergence-fragment.v1",
-    request.request.to_json(),
+    Json(request.request),
     result,
   )
 }
@@ -84,7 +89,7 @@ pub async fn prepare_set_constants(request : SetConstantsRequest) -> Json {
   write_fragment(
     request.output,
     "moonrobo-reference-rigid-constants-fragment.v1",
-    request.request.to_json(),
+    Json(request.request),
     result,
   )
 }

@@ -8,68 +8,70 @@ import {
 }
 
 // Values
-pub fn prepare_set_constants(CommandRequest) -> Json raise
+pub fn prepare_set_constants(CommandRequest) -> @json.Json raise
 
 pub fn rigid_reference(RigidModel, Array[Double]) -> WorldConstants raise
 
 // Errors
+#derive(@debug.Debug)
 pub suberror SetConstantsError {
   Invalid(String)
   Unsupported(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Body {
-  parent : Int
+  parent : Int32
   pose : @geometry.Transform3
   mass : Double
   com : @geometry.Vec3
   inertia : @geometry.Basis3
   joint : Joint?
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BodyInverseWeight {
   translation : Double
   rotation : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandRequest {
   models : Array[RigidModel]
   qpos0 : Array[Array[Double]]
   current_qpos : Array[Array[Double]]
   features : FeatureCounts
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FeatureCounts {
-  tendons : Int
-  flex : Int
-  mocap_bodies : Int
-  kinematic_bodies : Int
-  equalities : Int
-  cameras : Int
-  lights : Int
-  actuators : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  tendons : Int32
+  flex : Int32
+  mocap_bodies : Int32
+  kinematic_bodies : Int32
+  equalities : Int32
+  cameras : Int32
+  lights : Int32
+  actuators : Int32
+}
 
-type Jacobian
-
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Joint {
   kind : String
-  qpos_adr : Int
-  dof_adr : Int
+  qpos_adr : Int32
+  dof_adr : Int32
   anchor : @geometry.Vec3
   axis : @geometry.Vec3
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
-type Kinematics
-
-type ModelLayout
-
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RigidModel {
   bodies : Array[Body]
   armature : Array[Double]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorldConstants {
   body_pose : Array[@geometry.Transform3]
   body_com : Array[@geometry.Vec3]
@@ -82,7 +84,7 @@ pub(all) struct WorldConstants {
   dof_invweight0 : Array[Double]
   body_invweight0 : Array[BodyInverseWeight]
   mean_inertia : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

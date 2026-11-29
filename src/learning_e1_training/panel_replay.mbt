@@ -82,7 +82,7 @@ async fn PanelReplay::save(
   let meta : Json = {
     "format": "moonrobo.physical-poses.f32le.v1",
     "control_hz": 50,
-    "joints": self.joints.to_json(),
+    "joints": Json(self.joints),
     "clips": Json(manifest),
   }
   @fs.write_file(
@@ -104,19 +104,19 @@ fn PanelReplay::capture_workflow(
 ) -> Unit raise {
   guard self.workflow is Some(buffers) else { return }
   let s = inspect()
-  let ref = motion.states[tr.frame + 1]
+  let reference_frame = motion.states[tr.frame + 1]
   let cfg = @aligned.RewardConfig::default()
   let t = @aligned.reward(
     kin,
     s,
-    ref,
+    reference_frame,
     motion.bodies[tr.frame + 1],
     tr.a,
     tr.a_prev,
     cfg~,
   )
-  let z = (s.p[2] - ref.p[2]).abs()
-  let tilt = (s.rotation[8] - ref.rotation[8]).abs()
+  let z = (s.p[2] - reference_frame.p[2]).abs()
+  let tilt = (s.rotation[8] - reference_frame.rotation[8]).abs()
   assert_eq(t.reward, tr.r)
   assert_eq(z > cfg.term_height || tilt > cfg.term_tilt, tr.terminated)
   let clip = motion.clip_id[tr.frame]

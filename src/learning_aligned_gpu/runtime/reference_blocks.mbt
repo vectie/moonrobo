@@ -2,16 +2,13 @@
 const ReferenceBlockSamples : Int32 = 256
 
 ///|
-struct ReferenceBlock {
+priv struct ReferenceBlock {
   states : Map[Int32, @aligned.State]
   read : (Int32) -> @aligned.State
 }
 
 ///|
-fn ReferenceBlock::at(
-  self : ReferenceBlock,
-  frame : Int32,
-) -> @aligned.State raise {
+fn ReferenceBlock::at(self : ReferenceBlock, frame : Int32) -> @aligned.State {
   match self.states.get(frame) {
     Some(state) => state
     None => (self.read)(frame)
@@ -24,7 +21,7 @@ fn ReferenceBlock::goal(
   motion : @aligned.MotionLibrary,
   frame : Int32,
   count : Int32,
-) -> Array[Double] raise {
+) -> Array[Double] {
   let current = self.at(frame)
   let futures = motion.future_frames(frame, count).map(f => self.at(f))
   @aligned.goal_from_states(current, futures, atlas=motion.orthonormal_heading)
@@ -48,7 +45,7 @@ fn reference_block_frames(
   guard maximum > 0 else {
     fail("positive reference working-set limit required")
   }
-  let indices : Map[Int32, Bool] = {}
+  let indices : Map[Int32, Bool] = Map([])
   let overflow = [false]
   fn add(frame : Int32) -> Unit raise {
     guard frame >= 0 && frame < motion.states.length() else {
@@ -115,7 +112,7 @@ fn read_reference_block(
   frames : Array[Int32]?,
   read : (Int32) -> @aligned.State,
 ) -> ReferenceBlock {
-  let states : Map[Int32, @aligned.State] = {}
+  let states : Map[Int32, @aligned.State] = Map([])
   if frames is Some(frames) {
     for frame in frames {
       states[frame] = read(frame)
@@ -152,7 +149,7 @@ fn finish_tensor_blocks(
 }
 
 ///|
-struct PolicyInputTensors {
+priv struct PolicyInputTensors {
   state : @tensor.Tensor
   previous : @tensor.Tensor
   xi : @tensor.Tensor

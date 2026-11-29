@@ -1,9 +1,10 @@
 ///|
 pub fn clip(value : Double, lower : Double, upper : Double) -> Double {
-  @math.minimum(@math.maximum(value, lower), upper)
+  @cmp.minimum(@cmp.maximum(value, lower), upper)
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct LearnedAnkleHead {
   nu : Int32
   indices : Array[Int32]
@@ -14,7 +15,7 @@ pub(all) struct LearnedAnkleHead {
   mean : Array[Array[Double]]
   scale : Array[Array[Double]]
   weight : Array[Array[Double]]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn LearnedAnkleHead::new(
@@ -138,12 +139,13 @@ pub fn least_squares(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct FitReport {
   uncensored_points : Int32
   rank : Int32
   rmse : Double
   raw_coefficients : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn LearnedAnkleHead::fit(
@@ -170,7 +172,7 @@ pub fn LearnedAnkleHead::fit(
         variance += d * d / n.to_double()
       }
       self.mean[j][k] = mean
-      self.scale[j][k] = @math.maximum(variance.sqrt(), 1.0e-6)
+      self.scale[j][k] = @cmp.maximum(variance.sqrt(), 1.0e-6)
     }
   }
   let reports : Array[FitReport] = []
@@ -217,6 +219,7 @@ pub fn LearnedAnkleHead::fit(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct SustainedBalanceHead {
   ankle : LearnedAnkleHead
   waist_index : Int32
@@ -228,7 +231,7 @@ pub(all) struct SustainedBalanceHead {
   waist_mean : Array[Double]
   waist_scale : Array[Double]
   waist_weight : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn SustainedBalanceHead::new(
@@ -353,7 +356,7 @@ pub fn SustainedBalanceHead::fit(
       variance += d * d / x.length().to_double()
     }
     self.waist_mean[k] = mean
-    self.waist_scale[k] = @math.maximum(variance.sqrt(), 1.0e-6)
+    self.waist_scale[k] = @cmp.maximum(variance.sqrt(), 1.0e-6)
   }
   let matrix : Array[Array[Double]] = []
   let target : Array[Double] = []
@@ -399,10 +402,11 @@ pub fn SustainedBalanceHead::fit(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) enum FeedbackHead {
   Learned(LearnedAnkleHead)
   Sustained(SustainedBalanceHead)
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub struct LearnedBalanceRunner {

@@ -2,6 +2,7 @@
 /// Actual derivative.eff_prec inputs: qH factors belong to mixed_module;
 /// rhs/res, model block factors and sticky failure belong to views. `res` is
 /// normally the Newton planner's ctx_Mgrad view. No inverse is synthesized.
+#derive(FromJson)
 pub(all) struct PreconditionerPlan {
   request : Request
   module_name : String
@@ -12,7 +13,7 @@ pub(all) struct PreconditionerPlan {
   efm0_active : Bool
   folded_blocks : Bool
   fold_contact : Bool
-} derive(FromJson)
+}
 
 ///|
 pub extend PreconditionerPlan with @json.FromJson::{from_json}
@@ -59,13 +60,14 @@ fn view_owner(value : Json) -> String raise {
 }
 
 ///|
+#derive(FromJson)
 priv struct PlannedView {
   buffer : String
   dtype : String
   shape : Array[Int32]
   byte_strides : Array[Int32]
   offset_bytes : UInt64
-} derive(FromJson)
+}
 
 ///|
 /// Actual eff_actuation qH lifecycle AFTER real coefficients are available:

@@ -1,6 +1,5 @@
 import {
   "vectie/moonrobo/src/learning_checkpoint_stream" @checkpoint_stream,
-  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_aligned_gpu" @gpu,
   "vectie/moonrobo/src/learning_aligned_gpu/geometry",
   "vectie/moonrobo/src/learning_aligned" @aligned,
@@ -15,4 +14,8 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/async",
   "moonbitlang/async/fs",
+} for "wbtest"
+
+import {
+  "moonbitlang/core/json",
 } for "wbtest"

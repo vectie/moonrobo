@@ -70,12 +70,12 @@ fn contract_fixture(
   }
   let (offset, schedule) = @balance_native.sample_reference(
     runtime,
-    case_fields.to_json(),
-    seed.to_int(),
+    Json(case_fields),
+    seed.reinterpret_as_int(),
   )
   let (episode, _) = runtime.rollout(
     case,
-    seed.to_int(),
+    seed.reinterpret_as_int(),
     "position",
     seconds,
     0.02,
@@ -127,7 +127,7 @@ fn contract_fixture(
       "sha256": "fixture",
       "split": "train",
       "case": case.to_json(),
-      "source_reset_seed": seed.to_int(),
+      "source_reset_seed": seed.reinterpret_as_int(),
     },
     layout: {
       "nq": reference.nq,

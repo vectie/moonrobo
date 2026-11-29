@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EpisodeManifest {
   episode_id : EpisodeId
   dataset_id : DatasetId
@@ -14,7 +15,7 @@ pub(all) struct EpisodeManifest {
   receipt_ids : Array[String]
   frame_ids : Array[FrameId]
   data_refs : Array[DataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn episode_manifest(

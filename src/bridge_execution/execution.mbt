@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeExecutionIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SidecarTaskMessageExecution {
   task_id : String
   message_path : String
@@ -19,9 +21,10 @@ pub(all) struct SidecarTaskMessageExecution {
   bridge_dispatch : @core.BridgeDispatchEvidence
   execution_snapshot : @core.TaskExecutionSnapshot
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewedMessageSidecarRun {
   message_id : String
   task_id : String
@@ -29,16 +32,17 @@ pub(all) struct ReviewedMessageSidecarRun {
   dry_run_status : Int32
   approval_status : Int32
   execution : SidecarTaskMessageExecution
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewedMessagePreparation {
   message_id : String
   task_id : String
   evaluate_status : Int32
   dry_run_status : Int32
   approval_status : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct PersistedBridgeFeedback {
@@ -438,7 +442,7 @@ fn feedback_frame_for_execution(
   request : @bridge_protocol.BridgeRequest,
   receipt_id : @core.ReceiptId,
 ) -> @core.TelemetryFrame {
-  let operator_input : Map[String, String] = {}
+  let operator_input : Map[String, String] = Map([])
   for key, value in frame.operator_input {
     operator_input[key] = value
   }
@@ -553,7 +557,7 @@ pub fn prepare_reviewed_message(
     root,
     "POST",
     @host_api.moontown_task_message_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   match ensure_response_ok(submit, @host_api.moontown_task_message_path()) {
     Ok(_) => ()

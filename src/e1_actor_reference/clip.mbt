@@ -1,10 +1,12 @@
 ///|
+#derive(FromJson)
 priv struct StoredFrame {
   goals : Array[Double]
   body_to_world : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct Record {
   format : String
   profile_id : String
@@ -13,7 +15,7 @@ priv struct Record {
   control_dt_ms : Int32
   goal_layout : String
   frames : Array[StoredFrame]
-} derive(FromJson)
+}
 
 ///|
 /// Prepared raw goals and reference attitude in the actor's calibrated world.

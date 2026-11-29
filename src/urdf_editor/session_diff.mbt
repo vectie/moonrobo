@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorSourceDiffHunk {
   before_start_line : Int32
   after_start_line : Int32
   before_text : String
   after_text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorSourceDiff {
   changed : Bool
   summary : String
@@ -17,9 +19,10 @@ pub(all) struct UrdfEditorSourceDiff {
   first_changed_byte : Int32
   first_changed_line : Int32
   hunks : Array[UrdfEditorSourceDiffHunk]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorHistoryEntry {
   lane : String
   index : Int32
@@ -29,7 +32,7 @@ pub(all) struct UrdfEditorHistoryEntry {
   line_count : Int32
   changed_from_baseline : Bool
   diff_summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn source_lines(source : String) -> Array[String] {

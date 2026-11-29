@@ -17,7 +17,7 @@ pub fn log_path(String, String) -> String
 
 pub fn prepare_launch(String, @supervisor.SupervisorPlan, launch_id? : String) -> Result[RuntimeLaunchResult, @pipeline.PipelineIssue]
 
-pub fn receipt_json(RuntimeLaunchReceipt, indent? : Int) -> String
+pub fn receipt_json(RuntimeLaunchReceipt, indent? : Int32) -> String
 
 pub fn receipt_path(String, String) -> String
 
@@ -26,6 +26,7 @@ pub fn script_path(String, String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeLaunchReceipt {
   launch_id : String
   runtime_id : String
@@ -38,10 +39,11 @@ pub(all) struct RuntimeLaunchReceipt {
   receipt_path : String
   command : Array[String]
   bridge_base_url : String
-  issue_count : Int
+  issue_count : Int32
   plan : @supervisor.SupervisorPlan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeLaunchResult {
   persisted : Bool
   launch_id : String
@@ -49,7 +51,7 @@ pub(all) struct RuntimeLaunchResult {
   receipt_path : String
   command : Array[String]
   receipt : RuntimeLaunchReceipt
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

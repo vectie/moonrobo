@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ActorSpec {
   format : String
   observation_mode : String
@@ -10,7 +11,7 @@ pub(all) struct ActorSpec {
   policy_linear_mode : @gpu.LinearMode?
   obs_norm : @aligned.NormSnapshot
   goal_norm : @aligned.NormSnapshot
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn ActorSpec::from_checkpoint(

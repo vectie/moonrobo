@@ -13,32 +13,35 @@ pub const DT_MS : Int32 = 20
 const RAD : Double = 0.017453292519943295
 
 ///|
+#derive(FromJson)
 pub(all) struct Clip {
   joint : String
   step_ms : Int32
   offset_degrees : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 pub extend Clip with @json.FromJson::{from_json}
 
 ///|
+#derive(FromJson)
 pub(all) struct Motor {
   id : Int32
   position : Double
   velocity : Double
   error : Int32
-} derive(FromJson)
+}
 
 ///|
 pub extend Motor with @json.FromJson::{from_json}
 
 ///|
+#derive(FromJson)
 pub(all) struct Sample {
   source_ns : Int64
   receipt_ms : Int64
   motors : Array[Motor]
-} derive(FromJson)
+}
 
 ///|
 pub extend Sample with @json.FromJson::{from_json}

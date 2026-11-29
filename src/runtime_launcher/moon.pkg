@@ -2,7 +2,6 @@ import {
   "vectie/moonrobo/src/pipeline",
   "vectie/moonrobo/src/runtime",
   "vectie/moonrobo/src/supervisor",
-  "moonbitlang/core/json",
   "moonbitlang/x/fs" @fsx,
 }
 

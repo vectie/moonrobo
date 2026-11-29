@@ -68,7 +68,7 @@ pub async fn run(arguments : Array[String]) -> Unit {
   } else {
     ("", 1)
   }
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = start; i < arguments.length(); i = i + 2 {
     guard arguments[i].has_prefix("--") &&
       i + 1 < arguments.length() &&

@@ -3,7 +3,6 @@ import {
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_tensor" @tensor,
   "vectie/moonrobo/src/learning_numeric" @numeric,
-  "moonbitlang/core/json",
 }
 
 import {
@@ -19,3 +18,7 @@ options(
     "actor_wbtest.mbt": [ "native" ],
   },
 )
+
+import {
+  "moonbitlang/core/json",
+} for "wbtest"

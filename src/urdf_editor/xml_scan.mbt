@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 struct XmlTag {
   raw : String
   name : String
   span : UrdfSourceSpan
   self_closing : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 fn span(start : Int32, end : Int32) -> UrdfSourceSpan {

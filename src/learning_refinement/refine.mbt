@@ -90,7 +90,7 @@ pub async fn run_refinement(
       number(config, "actor_learning_rate"),
     )
     let rng = @numeric.Rng::new(
-      (integer(config, "sampling_seed") + seed).to_uint(),
+      (integer(config, "sampling_seed") + seed).reinterpret_as_uint(),
     )
     let initial = evaluate(
       runtime, actor, experiment, validation_seeds, "validation",
@@ -114,10 +114,10 @@ pub async fn run_refinement(
           runtime, actor, experiment, validation_seeds, "validation",
         )
         history.push({
-          "update": update.to_json(),
+          "update": Json(update),
           "validation": summary_json(current.summary),
-          "imagined_return": objective.to_json(),
-          "gradient_norm": norm.to_json(),
+          "imagined_return": Json(objective),
+          "gradient_norm": Json(norm),
         })
         if @training.ranks_above(current.summary, best) {
           best = current.summary
@@ -131,10 +131,10 @@ pub async fn run_refinement(
       fail("temporal refinement changed frozen dynamics")
     }
     let evidence : Json = {
-      "checkpoint": incoming.to_json(),
-      "sha256": @artifacts.sha256(@fs.read_file(incoming).binary()).to_json(),
-      "dynamics_sha256": dynamics_sha.to_json(),
-      "replay_dataset_sha256": data_sha.to_json(),
+      "checkpoint": Json(incoming),
+      "sha256": Json(@artifacts.sha256(@fs.read_file(incoming).binary())),
+      "dynamics_sha256": Json(dynamics_sha),
+      "replay_dataset_sha256": Json(data_sha),
     }
     let latest_name = "latest-actor-seed-" + seed.to_string() + ".moon.json"
     ignore(
@@ -155,7 +155,7 @@ pub async fn run_refinement(
       actor,
       inherit_temporal_metadata(parent_metadata, {
         "config": config,
-        "selected_update": selected.to_json(),
+        "selected_update": Json(selected),
         "initialization": evidence,
       }),
     )
@@ -192,26 +192,26 @@ pub async fn run_refinement(
               baseline.summary,
               trials=baseline.trials.length(),
             ),
-            "trials": baseline.trials.to_json(),
+            "trials": Json(baseline.trials),
           },
           "candidate": {
             "summary": summary_json(
               candidate.summary,
               trials=candidate.trials.length(),
             ),
-            "trials": candidate.trials.to_json(),
+            "trials": Json(candidate.trials),
           },
         },
       ),
     )
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": selected.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
-      "checkpoint_sha256": sha.to_json(),
-      "history": history.to_json(),
-      "training_seconds": training_seconds.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest_name),
+      "checkpoint_sha256": Json(sha),
+      "history": Json(history),
+      "training_seconds": Json(training_seconds),
       "initialization": evidence,
       "dynamics_unchanged": true,
       "reload_matches": true,
@@ -223,10 +223,12 @@ pub async fn run_refinement(
         candidate.summary,
         trials=candidate.trials.length(),
       ),
-      "qualifies": @training.qualifies(
-        candidate.summary,
-        number(config, "max_mean_joint_rmse_rad"),
-      ).to_json(),
+      "qualifies": Json(
+        @training.qualifies(
+          candidate.summary,
+          number(config, "max_mean_joint_rmse_rad"),
+        ),
+      ),
     })
   }
   ignore(
@@ -235,13 +237,13 @@ pub async fn run_refinement(
       "training_kind": "temporal-finite-horizon-model-refinement",
       "config": config,
       "experiment": experiment,
-      "runs": runs.to_json(),
-      "dynamics_sha256": dynamics_sha.to_json(),
+      "runs": Json(runs),
+      "dynamics_sha256": Json(dynamics_sha),
       "dynamics_training_batch_sha256": field(
         checkpoint.metadata,
         "training_batch_sha256",
       ),
-      "replay_dataset_sha256": data_sha.to_json(),
+      "replay_dataset_sha256": Json(data_sha),
       "checkpoint_selection": "validation-physics-only",
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",

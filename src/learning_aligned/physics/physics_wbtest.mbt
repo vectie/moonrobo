@@ -139,12 +139,16 @@ async test "source episode context resamples selected environment only and resto
   let saved = env.snapshot()
   ignore(env.step(Array::makei(2, _ => Array::make(29, 0.0))))
   assert_true(env.restore(saved))
-  assert_eq(env.snapshot().to_json(), saved.to_json())
+  assert_eq(Json(env.snapshot()), Json(saved))
   assert_true(
-    (try? env.restore({
-      ..saved,
-      config: { ..saved.config, context_resampling: "environment", },
-    }))
+    (Ok(
+      env.restore({
+        ..saved,
+        config: { ..saved.config, context_resampling: "environment", },
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -160,17 +164,17 @@ async test "source CPU scale and SMC profile semantics remain explicitly separat
     @utf8.decode(@fs.read_file("examples/learning/g1-smc-scale.json").binary()),
   )
   guard paper is Object(p) && smc is Object(s) else { fail("profile objects") }
-  assert_eq(p["observation_mode"], "paper".to_json())
-  assert_eq(p["wm_only_iters"], (0).to_json())
-  assert_eq(s["observation_mode"], "smc".to_json())
-  assert_eq(s["wm_only_iters"], (500).to_json())
-  assert_eq(s["context_resampling"], "environment".to_json())
-  assert_eq(s["self_collisions"], false.to_json())
-  assert_eq(s["amp"], "bf16".to_json())
+  assert_eq(p["observation_mode"], Json("paper"))
+  assert_eq(p["wm_only_iters"], Json(0))
+  assert_eq(s["observation_mode"], Json("smc"))
+  assert_eq(s["wm_only_iters"], Json(500))
+  assert_eq(s["context_resampling"], Json("environment"))
+  assert_eq(s["self_collisions"], Json(false))
+  assert_eq(s["amp"], Json("bf16"))
   for fields in [p, s] {
-    assert_eq(fields["physics_dt"], 0.005.to_json())
-    assert_eq(fields["wm_hidden"], [2048, 2048, 2048].to_json())
-    assert_eq(fields["horizon"], (32).to_json())
+    assert_eq(fields["physics_dt"], Json(0.005))
+    assert_eq(fields["wm_hidden"], Json([2048, 2048, 2048]))
+    assert_eq(fields["horizon"], Json(32))
   }
 }
 
@@ -224,7 +228,7 @@ async test "source REAL split training matches uninterrupted learner replay hist
     a => split_env.step(a),
     _ => (),
   )
-  let saved = split.checkpoint({}, split_env.snapshot().to_json())
+  let saved = split.checkpoint({}, Json(split_env.snapshot()))
   let restored_env = physics_test_env(library, scene, motion, count=1)
   let restored = @aligned.TrainingRunner::new(
     @aligned.Learner::new(restored_env.kin, motion, config~, seed=7U),
@@ -242,8 +246,8 @@ async test "source REAL split training matches uninterrupted learner replay hist
     _ => (),
   )
   assert_eq(
-    full.checkpoint({}, env.snapshot().to_json()).to_json(),
-    restored.checkpoint({}, restored_env.snapshot().to_json()).to_json(),
+    Json(full.checkpoint({}, Json(env.snapshot()))),
+    Json(restored.checkpoint({}, Json(restored_env.snapshot()))),
   )
   assert_eq(full.counters.actor_updates, 2)
   guard rows[0] is Object(first) && rows[1] is Object(second) else {

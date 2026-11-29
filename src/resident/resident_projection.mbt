@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResidentObservationSummary {
   session_id : String
   status : String
@@ -7,17 +8,19 @@ pub(all) struct ResidentObservationSummary {
   latest_artifact_path : String?
   started_at_ms : Int64
   stopped_at_ms : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResidentReceiptSummary {
   receipt_id : @core.ReceiptId
   status : String
   capability : @core.CapabilityId
   started_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResidentExecutionSummary {
   snapshot_id : String
   task_id : String
@@ -36,9 +39,10 @@ pub(all) struct ResidentExecutionSummary {
   command_outcome_status : String
   command_outcome_verified : Bool
   captured_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResidentProofSessionSummary {
   session_id : String
   status : String
@@ -55,9 +59,10 @@ pub(all) struct ResidentProofSessionSummary {
   latest_feedback_status : Int32
   latest_feedback_message : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResidentRobotAgent {
   resident_id : String
   robot_id : @core.RobotId
@@ -79,7 +84,7 @@ pub(all) struct ResidentRobotAgent {
   review_count : Int32
   command_path : String
   town_route : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn run_status_text(status : @core.RunStatus) -> String {
@@ -430,5 +435,5 @@ pub fn project(
 
 ///|
 pub fn resident_json(agent : ResidentRobotAgent, indent~ : Int32 = 2) -> String {
-  agent.to_json().stringify(indent~)
+  Json(agent).stringify(indent~)
 }

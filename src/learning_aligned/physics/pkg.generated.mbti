@@ -23,31 +23,32 @@ pub fn state(@learning_physics.Runtime, @learning_aligned.JointLayout) -> @learn
 pub struct Environment {
   runtimes : Array[@learning_physics.Runtime]
   layout : @learning_aligned.JointLayout
-  actuator_order : Array[Int]
+  actuator_order : Array[Int32]
   kin : @learning_aligned.Kinematics
   motion : @learning_aligned.MotionLibrary
   config : EnvironmentConfig
   sampler : @learning_aligned.ReturnBinSampler
   rng : @moonnum.Rng
-  frames : Array[Int]
-  episode_steps : Array[Int]
-  start_bins : Array[Int]
+  frames : Array[Int32]
+  episode_steps : Array[Int32]
+  start_bins : Array[Int32]
   previous : Array[Array[Double]]
   xi : Array[Array[Double]]
   initialized : Array[Bool]
   returns : Array[Double]
   discounted : Array[Double]
-  substeps : Int
+  substeps : Int32
 }
 pub fn Environment::inspect(Self) -> Array[@learning_aligned.CollectorFrame]
-pub fn Environment::new(Array[@learning_physics.Runtime], @learning_aligned.MotionLibrary, config? : EnvironmentConfig, seed? : UInt) -> Self raise
-pub fn Environment::reset(Self, ids? : Array[Int], frames? : Array[Int]) -> Unit raise
+pub fn Environment::new(Array[@learning_physics.Runtime], @learning_aligned.MotionLibrary, config? : EnvironmentConfig, seed? : UInt32) -> Self raise
+pub fn Environment::reset(Self, ids? : Array[Int32], frames? : Array[Int32]) -> Unit raise
 pub fn Environment::restore(Self, EnvironmentSnapshot) -> Bool raise
 pub async fn Environment::restore_v2(Self, String, EnvironmentSnapshotV2) -> Bool
 pub fn Environment::snapshot(Self) -> EnvironmentSnapshot
 pub fn Environment::step(Self, Array[Array[Double]], default_q? : Array[Double], scales? : Array[Double]) -> Array[@learning_aligned.Transition] raise
 pub async fn Environment::write_snapshot_v2(Self, String) -> EnvironmentSnapshotV2
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EnvironmentConfig {
   gamma : Double
   eval_mode : Bool
@@ -55,18 +56,19 @@ pub(all) struct EnvironmentConfig {
   self_collisions : Bool
   randomization : Bool
   reset_noise : Bool
-  max_episode_steps : Int
+  max_episode_steps : Int32
   physics_dt : Double
   context_resampling : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn EnvironmentConfig::default() -> Self
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct EnvironmentSnapshot {
   config : EnvironmentConfig
   physics : Array[Array[Double]]
-  frames : Array[Int]
-  episode_steps : Array[Int]
-  start_bins : Array[Int]
+  frames : Array[Int32]
+  episode_steps : Array[Int32]
+  start_bins : Array[Int32]
   previous : Array[Array[Double]]
   xi : Array[Array[Double]]
   initialized : Array[Bool]
@@ -74,22 +76,23 @@ pub(all) struct EnvironmentSnapshot {
   discounted : Array[Double]
   bin_returns : Array[Double]
   bin_average : Array[Double]
-  bin_completed : Array[Int]
-  rng : UInt
-} derive(ToJson, @json.FromJson)
+  bin_completed : Array[Int32]
+  rng : UInt32
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct EnvironmentSnapshotV2 {
   format : String
   config : EnvironmentConfig
-  num_envs : Int
-  integration_width : Int
+  num_envs : Int32
+  integration_width : Int32
   physics : @learning_checkpoint_stream.BlobDescriptor
   values : @learning_checkpoint_stream.BlobDescriptor
   indices : @learning_checkpoint_stream.BlobDescriptor
   initialized : @learning_checkpoint_stream.BlobDescriptor
   sampler : @learning_aligned.SamplerCheckpointV2
-  rng : UInt
-} derive(ToJson, @json.FromJson)
+  rng : UInt32
+}
 pub fn EnvironmentSnapshotV2::blobs(Self) -> Array[@learning_checkpoint_stream.BlobDescriptor]
 
 // Type aliases

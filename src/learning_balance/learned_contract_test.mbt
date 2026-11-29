@@ -5,7 +5,7 @@ test "uncensored OLS recovers planted law without treating saturated labels as r
     "left_ankle_pitch_joint", "left_ankle_roll_joint", "right_ankle_pitch_joint",
     "right_ankle_roll_joint",
   ]
-  let head = LearnedAnkleHead::new(
+  let head = @learning_balance.LearnedAnkleHead::new(
     names,
     Array::make(4, -0.4),
     Array::make(4, 0.4),
@@ -29,7 +29,11 @@ test "uncensored OLS recovers planted law without treating saturated labels as r
         x[i][j][0] * planted[j][0] +
         x[i][j][1] * planted[j][1] +
         x[i][j][2] * planted[j][2]
-      clip(goals[i][j] + clip(y, -0.3, 0.3), -0.4, 0.4)
+      @learning_balance.clip(
+        goals[i][j] + @learning_balance.clip(y, -0.3, 0.3),
+        -0.4,
+        0.4,
+      )
     })
   })
   let reports = head.fit(x, goals, targets)
@@ -45,7 +49,11 @@ test "uncensored OLS recovers planted law without treating saturated labels as r
     let residual = head.residual(x[i])
     for j in 0..<4 {
       assert_true(
-        (clip(goals[i][j] + clip(residual[j], -0.3, 0.3), -0.4, 0.4) -
+        (@learning_balance.clip(
+          goals[i][j] + @learning_balance.clip(residual[j], -0.3, 0.3),
+          -0.4,
+          0.4,
+        ) -
         targets[i][j]).abs() <
         2.0e-7,
       )

@@ -1,8 +1,9 @@
 ///|
+#derive(FromJson)
 struct Inputs {
   history : Array[Array[Double]]
   goals : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 async fn main {

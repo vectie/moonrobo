@@ -12,7 +12,7 @@ async fn write_bundle_fixture(root : String, payload : Bytes) -> String {
   let path = root + "/manifest.json"
   @fs.write_file(
     path,
-    @utf8.encode(manifest.to_json().stringify()),
+    @utf8.encode(Json(manifest).stringify()),
     create_mode=CreateNew,
   )
   path
@@ -172,7 +172,7 @@ test "resource limits reject count, total, individual and graph aliases before p
 test "four graph summary counts the shared union once and keeps scratch unknown" {
   let manifest = contract_manifest()
   manifest.validate("source-model", true)
-  let sizes : Map[String, Int64] = {}
+  let sizes : Map[String, Int64] = Map([])
   for file in manifest.files {
     sizes[file.path] = 1024L
   }
@@ -198,11 +198,11 @@ test "four graph summary counts the shared union once and keeps scratch unknown"
     } else {
     fail("resource summary lacks explicit bounds/unknowns")
   }
-  assert_eq(union, expected.to_json())
-  assert_eq(lower, expected.to_json())
-  assert_eq(disk, 4096L.to_json())
-  assert_eq(shape, [2, 29].to_json())
-  assert_eq(last, (2L * 29L * 4L).to_json())
+  assert_eq(union, Json(expected))
+  assert_eq(lower, Json(expected))
+  assert_eq(disk, Json(4096L))
+  assert_eq(shape, Json([2, 29]))
+  assert_eq(last, Json(2L * 29L * 4L))
 }
 
 ///|

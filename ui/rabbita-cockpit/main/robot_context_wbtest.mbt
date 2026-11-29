@@ -1,10 +1,10 @@
 ///|
 fn robot_context_test_html(model : AppModel) -> String {
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     dispatch,
     model,
   ) => render_cockpit_shell(dispatch, model))
-  @rabbita.render_to_string(page)
+  render_test_dom(page)
 }
 
 ///|

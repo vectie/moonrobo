@@ -81,8 +81,8 @@ test "selected actor window includes preparation and cancels preparation failure
     guard report
       is {
         "structural_only": True,
-        "cuda_events_created": Number(0),
-        "open_ranges": Number(0),
+        "cuda_events_created": Number(0, ..),
+        "open_ranges": Number(0, ..),
         "ranges": Array(ranges),
         ..
       } else {
@@ -95,8 +95,8 @@ test "selected actor window includes preparation and cancels preparation failure
       if entry
         is {
           "label": String("diag.actor.prepare"),
-          "id": Number(id),
-          "parent": Number(parent),
+          "id": Number(id, ..),
+          "parent": Number(parent, ..),
           "cancelled": cancelled,
           ..
         } {

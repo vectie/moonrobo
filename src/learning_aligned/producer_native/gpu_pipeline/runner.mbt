@@ -1,5 +1,5 @@
 ///|
-struct Recorded {
+priv struct Recorded {
   operations : UInt32
   results : Map[String, Bytes]
   executed : Bool
@@ -25,7 +25,7 @@ fn execute_ops(
                 buffers[view.buffer],
                 view.shape,
                 view.byte_strides,
-                width.to_uint(),
+                width.reinterpret_as_uint(),
                 offset=view.offset_bytes,
               )
             Int32(value) => @dispatch.Argument::int32(value)
@@ -34,11 +34,11 @@ fn execute_ops(
             Float64(value) => @dispatch.Argument::float64(value)
           }
         })
-        kernels[call.module + "::" + call.entry.key].launch(
+        kernels[call.pipeline_module + "::" + call.entry.key].launch(
           call.entry.shape,
           arguments,
           capture_state=state,
-          grid_stride=modules[call.module].policy.grid_stride,
+          grid_stride=modules[call.pipeline_module].policy.grid_stride,
         )
       }
       CopyBytes(copy) =>
@@ -63,10 +63,10 @@ fn execute_ops(
         context.capture_if(
           predicate,
           capture_state=state,
-          on_true=fn() {
+          on_true=() => {
             execute_ops(yes, context, buffers, kernels, state, modules)
           },
-          on_false=fn() {
+          on_false=() => {
             execute_ops(no, context, buffers, kernels, state, modules)
           },
         )
@@ -79,7 +79,7 @@ fn execute_ops(
         )
         context.capture_while(
           predicate,
-          fn() { execute_ops(body, context, buffers, kernels, state, modules) },
+          () => execute_ops(body, context, buffers, kernels, state, modules),
           capture_state=state,
         )
       }
@@ -108,7 +108,7 @@ fn record(
   defer (for buffer in owned {
     buffer.close()
   })
-  let buffers : Map[String, @dispatch.Buffer] = {}
+  let buffers : Map[String, @dispatch.Buffer] = Map([])
   for name, source in prepared.buffers {
     let buffer = context.allocate(source.bytes.length().to_uint64())
     owned.push(buffer)
@@ -119,19 +119,19 @@ fn record(
   defer (for kernel in owned_kernels {
     kernel.close()
   })
-  let kernels : Map[String, @dispatch.Kernel] = {}
-  for id, module in prepared.modules {
-    for key, entry in module.entries {
+  let kernels : Map[String, @dispatch.Kernel] = Map([])
+  for id, pipeline_module in prepared.modules {
+    for key, entry in pipeline_module.entries {
       let kernel = context.load_kernel(
-        output + "/pipeline_modules/" + id + "." + module.image_kind,
+        output + "/pipeline_modules/" + id + "." + pipeline_module.image_kind,
         "moonrobo_gpu_" + id,
-        module.image_sha256,
+        pipeline_module.image_sha256,
         id + "::" + key,
         entry.forward,
         kernel_dim=entry.shape.length(),
-        block_dim=module.policy.block_dim,
-        forward_smem=module.policy.forward_smem,
-        backward_smem=module.policy.backward_smem,
+        block_dim=pipeline_module.policy.block_dim,
+        forward_smem=pipeline_module.policy.forward_smem,
+        backward_smem=pipeline_module.policy.backward_smem,
       )
       owned_kernels.push(kernel)
       kernels[id + "::" + key] = kernel
@@ -160,11 +160,13 @@ fn record(
   }
   writer.begin()
   let state = writer.state_pointer()
-  try {
+  // End recording on any failed capture, including cancellation.
+  {
+    errdefer (writer.end() catch { _ => () })
     if config.mode == "capture" {
       graph.val = Some(
         context.capture_graph(
-          fn() {
+          () => {
             execute_ops(
               prepared.program,
               context,
@@ -187,15 +189,6 @@ fn record(
         prepared.modules,
       )
     }
-  } catch {
-    error => {
-      // Native capture failure discards the graph and poisons its context.
-      // No eager retry or successful receipt follows this failure.
-      writer.end() catch {
-        _ => ()
-      }
-      raise error
-    }
   }
   writer.end()
   let operations = writer.operation_count()
@@ -206,8 +199,8 @@ fn record(
     value.launch()
   }
   context.synchronize()
-  let results : Map[String, Bytes] = {}
-  let observed : Map[String, HostBuffer] = {}
+  let results : Map[String, Bytes] = Map([])
+  let observed : Map[String, HostBuffer] = Map([])
   for name, source in prepared.buffers {
     let bytes = buffers[name].read(source.bytes.length())
     results[name] = bytes
@@ -226,7 +219,7 @@ fn record(
   }
   if executed && prepared.narrowphase is Some(call) {
     let r : @narrowphase.Request = @json.from_json(
-      prepared.modules[call.module].request,
+      prepared.modules[call.pipeline_module].request,
     )
     let rejected = call.named["rejected_out"]
     let count = scalar_i32(call.named["nacon_out"], observed, [0])
@@ -260,24 +253,32 @@ pub async fn execute(
     ] {
     @fs.mkdir(output + "/" + directory)
   }
-  let request = @utf8.encode(config.to_json().stringify(indent=2))
+  let request = @utf8.encode(Json(config).stringify(indent=2))
   @fs.write_file(output + "/request.json", request, create_mode=CreateNew)
   let modules : Array[Json] = []
   let module_names = prepared.modules.keys().collect()
   module_names.sort()
   for id in module_names {
-    let module = prepared.modules[id]
+    let pipeline_module = prepared.modules[id]
     let source = "sources/" + id + ".cu"
-    let image = "pipeline_modules/" + id + "." + module.image_kind
+    let image = "pipeline_modules/" + id + "." + pipeline_module.image_kind
     let manifest = "compiled/" + id + ".json"
-    @fs.write_file(output + "/" + source, module.source, create_mode=CreateNew)
-    @fs.write_file(output + "/" + image, module.image, create_mode=CreateNew)
     @fs.write_file(
-      output + "/" + manifest,
-      module.manifest,
+      output + "/" + source,
+      pipeline_module.source,
       create_mode=CreateNew,
     )
-    let notice : Json = match module.notice {
+    @fs.write_file(
+      output + "/" + image,
+      pipeline_module.image,
+      create_mode=CreateNew,
+    )
+    @fs.write_file(
+      output + "/" + manifest,
+      pipeline_module.manifest,
+      create_mode=CreateNew,
+    )
+    let notice : Json = match pipeline_module.notice {
       Some(bytes) => {
         let path = "sources/" + id + ".NOTICE"
         @fs.write_file(output + "/" + path, bytes, create_mode=CreateNew)
@@ -287,15 +288,21 @@ pub async fn execute(
     }
     modules.push({
       "id": Json(id),
-      "format": Json(module.kind),
+      "format": Json(pipeline_module.kind),
       "compiled_manifest": {
         "path": Json(manifest),
-        "sha256": Json(module.manifest_sha256),
+        "sha256": Json(pipeline_module.manifest_sha256),
       },
-      "source": { "path": Json(source), "sha256": Json(module.source_sha256) },
-      "image": { "path": Json(image), "sha256": Json(module.image_sha256) },
-      "specialization_sha256": Json(module.specialization_sha256),
-      "launch_policy": module.policy.to_json(),
+      "source": {
+        "path": Json(source),
+        "sha256": Json(pipeline_module.source_sha256),
+      },
+      "image": {
+        "path": Json(image),
+        "sha256": Json(pipeline_module.image_sha256),
+      },
+      "specialization_sha256": Json(pipeline_module.specialization_sha256),
+      "launch_policy": Json(pipeline_module.policy),
       "notice": notice,
     })
   }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayArtifact {
   replay_artifact_id : ReplayArtifactId
   dataset_id : DatasetId
@@ -8,7 +9,7 @@ pub(all) struct ReplayArtifact {
   viewer_profile : String
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn replay_artifact(

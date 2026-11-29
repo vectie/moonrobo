@@ -4,7 +4,6 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
-  "moonbitlang/async",
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "vectie/moonrobo/src/learning_aligned/producer_native/model",

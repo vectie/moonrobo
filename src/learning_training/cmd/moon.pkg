@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "vectie/moonrobo/src/learning_training" @training,
 }

@@ -19,7 +19,7 @@ fn solid_primitive(
   let x = s[0]
   let y = s[1]
   let z = s[2]
-  let pi = @math.pi
+  let pi = @math.PI
   match kind {
     "plane" | "heightfield" | "gaussian" => diagonal(0, 0, 0, 0, 0, 0)
     "sphere" => {

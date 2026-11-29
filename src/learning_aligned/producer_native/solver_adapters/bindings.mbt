@@ -11,7 +11,7 @@ pub fn validate_bindings(
   guard bindings.length() == ps.length() else {
     fail("adapter binding cardinality differs from genuine entry")
   }
-  let table : Map[String, Binding] = {}
+  let table : Map[String, Binding] = Map([])
   for b in bindings {
     guard !table.contains(b.name) else { fail("duplicate adapter binding") }
     table[b.name] = b

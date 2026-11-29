@@ -1,6 +1,6 @@
 ///|
 test "Noetix MoonMoon locomotion contract is ready and source-backed" {
-  let contract = noetix_e1_moonmoon_locomotion_contract()
+  let contract = @moonmoon_adapter.noetix_e1_moonmoon_locomotion_contract()
   assert_true(contract.ready)
   assert_eq(contract.status, "moonmoon-noetix-locomotion-contract-ready")
   assert_eq(contract.robot_id, "noetix-e1-lab-01")
@@ -43,7 +43,7 @@ test "Noetix MoonMoon locomotion contract is ready and source-backed" {
 
 ///|
 test "Noetix MoonMoon locomotion source refs name profile URDF and mesh" {
-  let refs = noetix_e1_moonmoon_source_refs()
+  let refs = @moonmoon_adapter.noetix_e1_moonmoon_source_refs()
   assert_eq(refs.length(), 6)
   assert_true(
     refs.any(fn(source) {

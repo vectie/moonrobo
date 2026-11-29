@@ -1,8 +1,12 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/src/learning_calibration"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
-pub async fn calibrate_noise(String, String, String, String, String, String) -> Json
+pub async fn calibrate_noise(String, String, String, String, String, String) -> @json.Json
 
 // Errors
 

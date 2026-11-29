@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct FeedbackParameters {
   angle_gain : Double
   rate_gain : Double
@@ -11,7 +12,7 @@ pub(all) struct FeedbackParameters {
   waist_share : Double
   waist_dynamic_only : Bool
   support_gain : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn observation_ankle_feedback(

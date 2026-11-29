@@ -1,8 +1,12 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/src/learning_aligned/usd"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
-pub async fn convert_usd(String, String, String, self_collisions? : Bool) -> Json
+pub async fn convert_usd(String, String, String, self_collisions? : Bool) -> @json.Json
 
 // Errors
 

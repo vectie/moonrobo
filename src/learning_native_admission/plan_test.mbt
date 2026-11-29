@@ -398,7 +398,7 @@ test "documented phase examples remain stable" {
 test "fresh training omits only restore phases and preserves save budgets" {
   let input = { ..fixture(), restore_saved_rows: 0, }
   let historical = @learning_native_admission.plan_paper_stream(input)
-  let resume = @learning_native_admission.plan_paper_stream(
+  let resume_plan = @learning_native_admission.plan_paper_stream(
     input,
     include_restore=true,
   )
@@ -406,13 +406,13 @@ test "fresh training omits only restore phases and preserves save budgets" {
     input,
     include_restore=false,
   )
-  assert_eq(Json(historical), Json(resume))
-  assert_true(resume.restore_phases_included)
+  assert_eq(Json(historical), Json(resume_plan))
+  assert_true(resume_plan.restore_phases_included)
   assert_true(!fresh.restore_phases_included)
-  assert_eq(resume.phases.length(), 7)
+  assert_eq(resume_plan.phases.length(), 7)
   assert_eq(fresh.phases.length(), 5)
   for i in 0..<fresh.phases.length() {
-    assert_eq(Json(fresh.phases[i]), Json(resume.phases[i]))
+    assert_eq(Json(fresh.phases[i]), Json(resume_plan.phases[i]))
     assert_eq(
       fresh.phases[i].components["physics_scene_working_floor"],
       24L * 1073741824L,
@@ -420,19 +420,27 @@ test "fresh training omits only restore phases and preserves save budgets" {
   }
   assert_eq(fresh.phases[3].name, "save_optimizer_archives")
   assert_eq(fresh.phases[4].name, "save_stream_sidecars_and_publish")
-  assert_eq(fresh.minimum_output_free_bytes, resume.minimum_output_free_bytes)
+  assert_eq(
+    fresh.minimum_output_free_bytes,
+    resume_plan.minimum_output_free_bytes,
+  )
   assert_eq(
     fresh.checkpoint_generation_bytes,
-    resume.checkpoint_generation_bytes,
+    resume_plan.checkpoint_generation_bytes,
   )
   assert_eq(
     fresh.counts["host_checkpoint_stream_publication_headroom"],
-    resume.counts["host_checkpoint_stream_publication_headroom"],
+    resume_plan.counts["host_checkpoint_stream_publication_headroom"],
   )
   // Empty replay is still a resume: optimizer archives are separate state.
-  assert_eq(resume.phases[5].name, "restore_optimizer_archives")
-  assert_true(resume.phases[5].components["libtorch_archive_6x_plus_1g"] > 0L)
-  assert_eq(resume.phases[6].name, "restore_staged_runtime_and_environment")
+  assert_eq(resume_plan.phases[5].name, "restore_optimizer_archives")
+  assert_true(
+    resume_plan.phases[5].components["libtorch_archive_6x_plus_1g"] > 0L,
+  )
+  assert_eq(
+    resume_plan.phases[6].name,
+    "restore_staged_runtime_and_environment",
+  )
 }
 
 ///|
@@ -472,10 +480,10 @@ test "N256 measured metadata retains fresh save peak and exact admission boundar
     apic_payload_bytes: 258682953L,
     apic_shared_union_bytes: 54331573L,
   }
-  let resume = @learning_native_admission.plan_paper_stream(input)
-  assert_eq(resume.peak_phase, "restore_optimizer_archives")
-  assert_eq(resume.peak_bytes, 56990221408L)
-  assert_eq(resume.required_remaining_bytes, 87677263705L)
+  let resume_plan = @learning_native_admission.plan_paper_stream(input)
+  assert_eq(resume_plan.peak_phase, "restore_optimizer_archives")
+  assert_eq(resume_plan.peak_bytes, 56990221408L)
+  assert_eq(resume_plan.required_remaining_bytes, 87677263705L)
   let fresh_input = { ..input, restore_saved_rows: 0, }
   let fresh = @learning_native_admission.plan_paper_stream(
     fresh_input,
@@ -485,7 +493,7 @@ test "N256 measured metadata retains fresh save peak and exact admission boundar
   assert_eq(fresh.peak_bytes, 55775702936L)
   assert_eq(fresh.phases[2].envelope_bytes, 43852366040L)
   assert_eq(fresh.required_remaining_bytes, 85808773748L)
-  for plan in [fresh, resume] {
+  for plan in [fresh, resume_plan] {
     let needed = plan.required_remaining_bytes
     assert_true(
       @learning_native_admission.assess(plan, needed, needed).accepted,

@@ -145,7 +145,7 @@ test "exclusion gap threshold is inclusive and exact Int64 times never round" {
     r.to_csv(segment=1).unwrap(),
     "timestamp_ms,x\n9223372036854775798,3\n9223372036854775807,4\n",
   )
-  assert_true(r.to_json().stringify().contains("\"9223372036854775807\""))
+  assert_true(Json(r).stringify().contains("\"9223372036854775807\""))
   let whole = @telemetry_csv.exclude_csv(
     "timestamp_ms,x\n0,1\n9223372036854775807,2\n",
     { ..base, max_gap_ms: 9223372036854775807L, intervals: [], },
@@ -155,7 +155,7 @@ test "exclusion gap threshold is inclusive and exact Int64 times never round" {
 
 ///|
 test "exclusion recipe rejects malformed duplicate escaped unknown and numeric times" {
-  let valid = exclusion_recipe().to_json().stringify()
+  let valid = Json(exclusion_recipe()).stringify()
   assert_eq(
     @telemetry_csv.parse_exclusion_recipe(valid).unwrap(),
     exclusion_recipe(),

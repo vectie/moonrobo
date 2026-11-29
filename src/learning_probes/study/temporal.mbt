@@ -1,5 +1,5 @@
 ///|
-struct TemporalOrigin {
+priv struct TemporalOrigin {
   physical : @tphysics.Origin
   history : Array[Array[Double]]
   raw : Json
@@ -65,7 +65,7 @@ fn temporal_origin(
     },
     history: full_history,
     raw,
-    reference: @json.from_json(optional(raw, "reference", [].to_json())),
+    reference: @json.from_json(optional(raw, "reference", Json::array([]))),
   }
 }
 
@@ -227,7 +227,7 @@ fn temporal_physical(
   let previous = Array::makei(nu, i => {
     previous_frame[previous_frame.length() - nu + i]
   })
-  let local = @probes.score(
+  let local_rotation = @probes.score(
     states,
     actions,
     previous,
@@ -238,7 +238,7 @@ fn temporal_physical(
   )
   (
     {
-      "local_return": local,
+      "local_return": local_rotation,
       "full_return": outcome.soft_return,
       "steps": outcome.steps,
       "failed": outcome.failed,

@@ -84,7 +84,7 @@ test "causal observer has finite past gradients and zero future dependence" {
     }
   }
   assert_true(maximum > 0.0)
-  let offline = sequence_features(
+  let offline = @learning_balance.sequence_features(
       geometry,
       observations,
       0.02,

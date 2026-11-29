@@ -1,9 +1,10 @@
 ///|
 /// Owns the legacy parent and temporal adapter together, so updates propagate through both networks as in TemporalActor.parameters().
+#derive(Debug)
 pub(all) struct TemporalPolicy {
   base : @training.Actor
   temporal : TemporalActor
-} derive(Debug)
+}
 
 ///|
 pub fn TemporalPolicy::new(
@@ -116,12 +117,13 @@ pub fn TemporalPolicy::predict(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct TemporalPoint {
   history : Array[Array[Double]]
   goal : Array[Double]
   future : Array[Array[Double]]
   target : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn TemporalPolicy::clone_update(
@@ -161,6 +163,7 @@ pub fn TemporalPolicy::clone_update(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ValuePoint {
   state : Array[Double]
   history : Array[Array[Double]]
@@ -168,7 +171,7 @@ pub(all) struct ValuePoint {
   context : Array[Double]
   remaining : Double
   target : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn TemporalValue::fit_update(
@@ -261,22 +264,24 @@ pub fn make_value(
 
 ///|
 /// Callback collection keeps simulator resets, teacher labels and validation physics outside the numerical optimizer. Selection only uses held-out validation summaries.
+#derive(Debug)
 pub(all) struct AggregationConfig {
   rounds : Int32
   updates_per_round : Int32
   batch_size : Int32
   recent_points : Int32
   learning_rate : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct TemporalFitResult {
   selected_round : Int32
   best_parameters : Array[Double]
   latest_parameters : Array[Double]
   validation : Array[@training.PhysicsSummary]
   collected_points : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn fit_temporal(

@@ -168,7 +168,7 @@ test "paper publication requires explicitly admitted stream phase headroom" {
 
 ///|
 test "paper publication requires explicit positive disk budget while initial stays unchanged" {
-  let empty : Map[String, Int64] = {}
+  let empty : Map[String, Int64] = Map([])
   assert_eq(checkpoint_output_headroom(@capacity.Initial, empty), None)
   checkpoint_rejects(() => {
     ignore(checkpoint_output_headroom(@capacity.Paper4096, empty))

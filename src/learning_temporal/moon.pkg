@@ -5,6 +5,13 @@ import {
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
+
+import {
+  "moonbitlang/core/cmp",
+}
+
+import {
+  "moonbitlang/async",
+} for "test"

@@ -1,15 +1,17 @@
 ///|
 /// Pure validated model metadata shared by CPU factors and GPU lowering.
 /// These records contain copies; constructing a plan never factors a matrix.
+#derive(ToJson)
 pub(all) struct LayoutBlock {
   start : Int32
   size : Int32
   kind : String
   factor_adr : Int32
   elemid : Array[Int32]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct LayoutPlan {
   nv : Int32
   nC : Int32
@@ -21,7 +23,7 @@ pub(all) struct LayoutPlan {
   row_nnz : Array[Int32]
   row_adr : Array[Int32]
   factor_adr : Array[Int32]
-} derive(ToJson)
+}
 
 ///|
 pub fn describe_mixed_layout(

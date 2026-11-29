@@ -16,11 +16,12 @@ pub fn calibration_resolution(RuntimeCalibrationPlan, RuntimeCalibrationAction, 
 
 pub fn validation_report(@supervisor.SupervisorPlan, Int64, health? : @runtime_process.RuntimeHealthSnapshot?, bridge_contract? : @bridge_protocol.BridgeContract?, bridge_contract_path? : String, log_path? : String, log_exists? : Bool, report_id? : String) -> RuntimeValidationReport
 
-pub fn validation_session(Array[RuntimeValidationReport], Int64, required_sample_count? : Int, session_id? : String) -> RuntimeValidationSession
+pub fn validation_session(Array[RuntimeValidationReport], Int64, required_sample_count? : Int32, session_id? : String) -> RuntimeValidationSession
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationAction {
   action_id : String
   blocker_code : String
@@ -29,8 +30,9 @@ pub(all) struct RuntimeCalibrationAction {
   evidence_path : String
   summary : String
   next_step : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationPlan {
   plan_id : String
   generated_at_ms : Int64
@@ -39,11 +41,12 @@ pub(all) struct RuntimeCalibrationPlan {
   robot_id : String
   bridge_id : String
   status : String
-  action_count : Int
-  blocking_action_count : Int
+  action_count : Int32
+  blocking_action_count : Int32
   actions : Array[RuntimeCalibrationAction]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationResolution {
   resolution_id : String
   plan_id : String
@@ -56,27 +59,30 @@ pub(all) struct RuntimeCalibrationResolution {
   evidence_path : String
   next_validation_route : String
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeMappingProof {
   robot_id : String
   bridge_id : String
-  sample_count : Int
-  matching_sample_count : Int
-  mismatch_sample_count : Int
+  sample_count : Int32
+  matching_sample_count : Int32
+  mismatch_sample_count : Int32
   stable : Bool
   status : String
   first_mismatch_report_id : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationCheck {
   code : String
   status : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationReport {
   report_id : String
   generated_at_ms : Int64
@@ -87,13 +93,14 @@ pub(all) struct RuntimeValidationReport {
   observed_bridge_id : String
   status : String
   ready_for_live_sdk : Bool
-  check_count : Int
-  pass_count : Int
-  warn_count : Int
-  fail_count : Int
+  check_count : Int32
+  pass_count : Int32
+  warn_count : Int32
+  fail_count : Int32
   checks : Array[RuntimeValidationCheck]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationSession {
   session_id : String
   generated_at_ms : Int64
@@ -102,15 +109,15 @@ pub(all) struct RuntimeValidationSession {
   bridge_id : String
   status : String
   ready_for_live_sdk : Bool
-  required_sample_count : Int
-  sample_count : Int
-  ready_sample_count : Int
-  blocked_sample_count : Int
+  required_sample_count : Int32
+  sample_count : Int32
+  ready_sample_count : Int32
+  blocked_sample_count : Int32
   first_blocker_code : String
   mapping_proof : RuntimeMappingProof
   report_ids : Array[String]
   reports : Array[RuntimeValidationReport]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

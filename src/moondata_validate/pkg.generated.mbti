@@ -18,17 +18,18 @@ pub fn validate_root(String, generated_at_ms? : Int64) -> Result[@moondata_core.
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredValidationResult {
   root : String
   validation_report_id : String
   report_path : String
   catalog_path : String
   status : String
-  finding_count : Int
-  blocker_count : Int
-  warning_count : Int
+  finding_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
   report : @moondata_core.ValidationReport
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

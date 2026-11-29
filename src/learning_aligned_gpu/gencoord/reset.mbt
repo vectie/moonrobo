@@ -62,9 +62,9 @@ pub fn GenReset::record(
   }
   let n = self.value.length()
   let mean = self.value.fold(init=0.0, (a, v) => a + v) / n.to_double()
-  let bins : Map[Int32, (Double, Int32)] = {}
+  let bins : Map[Int32, (Double, Int32)] = Map([])
   for e in 0..<self.envs {
-    let visits : Map[Int32, (Double, Int32)] = {}
+    let visits : Map[Int32, (Double, Int32)] = Map([])
     let flush = () => {
       for k, (sum, count) in visits {
         let (old, items) = bins.get(k).unwrap_or((0.0, 0))

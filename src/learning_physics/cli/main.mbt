@@ -8,7 +8,7 @@ fn field(j : Json, key : String) -> Json raise {
 
 ///|
 fn number(j : Json) -> Double raise {
-  guard j is Number(n) else { fail("expected number") }
+  guard j is Number(n, ..) else { fail("expected number") }
   n
 }
 
@@ -45,7 +45,7 @@ fn generator(seed : Int32, stream : Int32) -> @random.Rand {
 ///|
 async fn main {
   let args = @env.args()
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = 1; i < args.length(); i = i + 2 {
     if i + 1 >= args.length() {
       fail("missing option value")
@@ -153,7 +153,7 @@ async fn main {
         let row = episode.to_json()
         if row is Object(m) {
           if offset is Some(offset) {
-            m["reference_offset_rad"] = offset.to_json()
+            m["reference_offset_rad"] = Json(offset)
           }
           if schedule is Some(schedule) {
             m["reference_schedule"] = schedule.to_json()
@@ -163,7 +163,7 @@ async fn main {
         episodes.push(episode)
         let trial_row = trial.to_json()
         if trial_row is Object(m) {
-          m["wall_seconds"] = wall.to_json()
+          m["wall_seconds"] = Json(wall)
         }
         trials.push(trial_row)
       }
@@ -173,7 +173,7 @@ async fn main {
   for controller in controllers {
     let selected = trials.filter(t => {
       match t {
-        Object(m) => m.get("controller") == Some(controller.to_json())
+        Object(m) => m.get("controller") == Some(Json(controller))
         _ => false
       }
     })
@@ -208,7 +208,7 @@ async fn main {
     episode_json=episode_rows,
   )
   if dataset is Object(m) {
-    m["dt_s"] = dt.to_json()
+    m["dt_s"] = Json(dt)
   }
   let report : Json = {
     "format": "moonrobo.physics-evaluation.v1",
@@ -225,7 +225,7 @@ async fn main {
     "provider_language": "MoonBit/native MuJoCo",
   }
   if report is Object(m) {
-    m["mujoco_version"] = runtime.version().to_json()
+    m["mujoco_version"] = Json(runtime.version())
   }
   if !@fs.exists(output) {
     @fs.mkdir(output, recursive=true)

@@ -1,27 +1,30 @@
 ///|
+#derive(ToJson, FromJson)
 struct CriticTraceDigest {
   name : String
   source_dtype : String
   shape : Array[Int32]
   count : Int64
   sha256 : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct CriticTraceFinal {
   records : Array[CriticTraceDigest]
   optimizer_metadata : Array[AdamAuditMetadata]
   normalizer_counts : Array[Double]
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct CriticTraceFrozen {
   format : String
   phase : String
   records : Array[GateRecord]
   optimizer_metadata : Array[AdamAuditMetadata]
   normalizer_counts : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 async fn trace_read_json(path : String) -> (Json, String) {
@@ -162,13 +165,13 @@ fn trace_compare_frozen(
     fail("invalid frozen actor-1 snapshot")
   }
   let differences = []
-  if current.optimizer_metadata.to_json() != old.optimizer_metadata.to_json() {
+  if Json(current.optimizer_metadata) != Json(old.optimizer_metadata) {
     differences.push("optimizer-metadata")
   }
-  if current.normalizer_counts.to_json() != old.normalizer_counts.to_json() {
+  if Json(current.normalizer_counts) != Json(old.normalizer_counts) {
     differences.push("normalizer-counts")
   }
-  let entries : Map[String, GateRecord] = {}
+  let entries : Map[String, GateRecord] = Map([])
   for record in old.records {
     guard !entries.contains(record.name) && record.blob.dtype == "f64le" else {
       fail("duplicate/invalid frozen record")

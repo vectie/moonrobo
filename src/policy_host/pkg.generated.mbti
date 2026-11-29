@@ -15,7 +15,7 @@ import {
 pub struct Host {
   // private fields
 }
-pub fn Host::new(@policy_skills.Supervisor, clock~ : () -> Int64, prepare~ : (@policy_skills.Supervisor, () -> Int64) -> @policy_runner.Runner raise, period_ms? : Int) -> Self raise
+pub fn Host::new(@policy_skills.Supervisor, clock~ : () -> Int64, prepare~ : (@policy_skills.Supervisor, () -> Int64) -> @policy_runner.Runner raise, period_ms? : Int32) -> Self raise
 pub async fn Host::serve(Self, @http.Server) -> Unit
 
 // Type aliases

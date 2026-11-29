@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDatasetQuery {
   kind : String
   status : String
@@ -6,9 +7,10 @@ pub(all) struct MoonDataDatasetQuery {
   capture_id : String
   episode_id : String
   data_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataDatasetList {
   root : String
   query : MoonDataDatasetQuery
@@ -24,7 +26,7 @@ pub(all) struct MoonDataDatasetList {
   datasets : Array[@moondata_core.DatasetManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn dataset_query(

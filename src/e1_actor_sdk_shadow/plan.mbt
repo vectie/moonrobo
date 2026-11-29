@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 priv struct Configuration {
   format : String
   catalog_id : String
@@ -7,7 +8,7 @@ priv struct Configuration {
   imu_calibration : @policy.ImuCalibration
   references : Array[String]
   maximum_sensor_age_ms : Int64
-} derive(FromJson)
+}
 
 ///|
 /// Read-only SDK shadow preparation. The selected actor remains borrowed until

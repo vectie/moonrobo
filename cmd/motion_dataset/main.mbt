@@ -15,7 +15,7 @@ fn run(args : Array[String]) -> Unit raise {
     Ok(value) => value
     Err(message) => fail(message)
   }
-  println(batch.to_json().stringify(indent=2))
+  println(Json(batch).stringify(indent=2))
 }
 
 ///|
@@ -23,7 +23,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(error.to_string())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

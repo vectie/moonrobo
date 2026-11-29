@@ -18,7 +18,7 @@ pub fn robobook_import_urdf_response(
       )
   }
   match @runtime.import_urdf_model(root, request) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }

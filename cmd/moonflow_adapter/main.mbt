@@ -32,7 +32,7 @@ fn command_index(args : Array[String]) -> Int32 {
       | "invoke"
       | "reconcile"
       | "reconcile-report"
-      | "help"
+      | "help",
     ) => 0
     _ => 1
   }
@@ -42,7 +42,7 @@ fn command_index(args : Array[String]) -> Int32 {
 fn print_issue(issue : @adapter_runtime.AdapterRuntimeIssue) -> Unit {
   let payload : Json = {
     "contract_id": "moonrobo.adapter-cli-error.v1",
-    "error": issue.to_json(),
+    "error": Json(issue),
   }
   println(payload.stringify(indent=2))
 }
@@ -110,47 +110,47 @@ fn main {
       match (arg(args, index + 1), arg(args, index + 2)) {
         (Some(workspace), Some(robobook)) =>
           println(
-            @adapter_runtime.readiness(workspace, robobook)
-            .to_json()
-            .stringify(indent=2),
+            Json(@adapter_runtime.readiness(workspace, robobook)).stringify(
+              indent=2,
+            ),
           )
         _ => {
           println(usage())
-          @sys.exit(2)
+          @env.exit(2)
         }
       }
     "invoke" | "reconcile" | "reconcile-report" =>
       match require_execution_args(args, index) {
         Err(error) => {
           print_issue(error)
-          @sys.exit(2)
+          @env.exit(2)
         }
         Ok((workspace, robobook, request_path)) =>
           match load_request(request_path) {
             Err(error) => {
               print_issue(error)
-              @sys.exit(2)
+              @env.exit(2)
             }
             Ok(request) =>
               if command == "invoke" {
                 match @adapter_runtime.invoke(workspace, robobook, request) {
-                  Ok(result) => println(result.to_json().stringify(indent=2))
+                  Ok(result) => println(Json(result).stringify(indent=2))
                   Err(error) => {
                     print_issue(error)
-                    @sys.exit(3)
+                    @env.exit(3)
                   }
                 }
               } else {
                 match @adapter_runtime.reconcile(workspace, robobook, request) {
                   Ok(report) =>
                     if command == "reconcile" {
-                      println(report.result.to_json().stringify(indent=2))
+                      println(Json(report.result).stringify(indent=2))
                     } else {
-                      println(report.to_json().stringify(indent=2))
+                      println(Json(report).stringify(indent=2))
                     }
                   Err(error) => {
                     print_issue(error)
-                    @sys.exit(3)
+                    @env.exit(3)
                   }
                 }
               }
@@ -169,15 +169,15 @@ fn main {
             @adapter_runtime.health_attestation(
               workspace, robobook, checked_at, valid_until,
             ) {
-            Ok(health) => println(health.to_json().stringify(indent=2))
+            Ok(health) => println(Json(health).stringify(indent=2))
             Err(error) => {
               print_issue(error)
-              @sys.exit(3)
+              @env.exit(3)
             }
           }
         _ => {
           println(usage())
-          @sys.exit(2)
+          @env.exit(2)
         }
       }
     "source-bundle" =>
@@ -203,7 +203,7 @@ fn main {
                 path: pack_path,
                 message: "failed to read MoonRobo pack manifest",
               })
-              @sys.exit(2)
+              @env.exit(2)
               ""
             }
           }
@@ -214,7 +214,7 @@ fn main {
                 path: pack_path,
                 message: "failed to parse MoonRobo pack manifest",
               })
-              @sys.exit(2)
+              @env.exit(2)
               {}
             }
           }
@@ -225,13 +225,13 @@ fn main {
             Ok(bundle) => println(bundle.stringify(indent=2))
             Err(error) => {
               print_issue(error)
-              @sys.exit(3)
+              @env.exit(3)
             }
           }
         }
         _ => {
           println(usage())
-          @sys.exit(2)
+          @env.exit(2)
         }
       }
     _ => println(usage())

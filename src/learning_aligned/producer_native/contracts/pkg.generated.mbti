@@ -18,18 +18,20 @@ pub fn validate_inventory(Array[BundleFile], Array[ModuleIdentity], Array[Source
 pub fn validate_regions(Array[Allocation], Array[GraphCapture], mesh? : MeshHandles) -> NumericUnion raise ContractError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ContractError {
   Invalid(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct Allocation {
   owner_id : String
   address : UInt64
   bytes : Int64
   scalar_type : ScalarType
   capture_origin : String?
-} derive(Eq, @debug.Debug)
+}
 
 pub struct ArtifactInventory {
   files : Array[BundleFile]
@@ -37,83 +39,95 @@ pub struct ArtifactInventory {
   sources : Array[SourceIdentity]
   graphs : Array[(GraphRole, String)]
 }
-pub fn ArtifactInventory::files_json(Self) -> Json
-pub fn ArtifactInventory::graphs_json(Self) -> Json
-pub fn ArtifactInventory::modules_json(Self) -> Json
-pub fn ArtifactInventory::sources_json(Self) -> Json
+pub fn ArtifactInventory::files_json(Self) -> @json.Json
+pub fn ArtifactInventory::graphs_json(Self) -> @json.Json
+pub fn ArtifactInventory::modules_json(Self) -> @json.Json
+pub fn ArtifactInventory::sources_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BufferView {
   binding : String
-  offset_elements : Int
-  row_stride_elements : Int
-  component_stride_elements : Int
-  width : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn BufferView::index(Self, NumericUnion, Int, Int, Int) -> Int raise ContractError
-pub fn BufferView::validate(Self, NumericUnion, Int) -> Unit raise ContractError
+  offset_elements : Int32
+  row_stride_elements : Int32
+  component_stride_elements : Int32
+  width : Int32
+}
+pub fn BufferView::index(Self, NumericUnion, Int32, Int32, Int32) -> Int32 raise ContractError
+pub fn BufferView::validate(Self, NumericUnion, Int32) -> Unit raise ContractError
 
+#derive(@debug.Debug)
 pub(all) struct BundleFile {
   path : String
   expected_sha256 : String
   observed_sha256 : String
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct CapturedRegion {
   allocation : Allocation
   transient : Bool
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ComWrites {
   binding : String
-  indices : Array[Array[Int]]
+  indices : Array[Array[Int32]]
   base : Array[Array[Double]]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ContextWrites {
   shape_friction : IndexRows
   ground_friction : IndexList
   torso_com : ComWrites
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn ContextWrites::validate(Self, NumericUnion, Int) -> Unit raise ContractError
+}
+pub fn ContextWrites::validate(Self, NumericUnion, Int32) -> Unit raise ContractError
 
+#derive(@debug.Debug)
 pub(all) struct GraphCapture {
   role : GraphRole
   regions : Array[CapturedRegion]
   module_keys : Array[String]
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GraphRole {
   Step
   Reset
   Context
   Refresh
-} derive(Eq, @debug.Debug)
+}
 pub fn GraphRole::name(Self) -> String
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct IndexList {
   binding : String
-  indices : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  indices : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct IndexRows {
   binding : String
-  indices : Array[Array[Int]]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  indices : Array[Array[Int32]]
+}
 
+#derive(@debug.Debug)
 pub(all) struct MeshHandles {
   allocation : Allocation
   owned : Bool
   contiguous : Bool
   handles : Array[UInt64]
   registered_mesh_ids : Array[UInt64]
-} derive(@debug.Debug)
+}
 pub fn MeshHandles::validate(Self) -> Unit raise ContractError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModuleBackend {
   PTX
   Cubin
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ModuleIdentity {
   key : String
   backend : ModuleBackend
@@ -122,21 +136,22 @@ pub(all) struct ModuleIdentity {
   binary_path : String
   binary_sha256 : String
   compiler_options : Array[String]
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub struct NumericRegion {
   name : String
   owner_id : String
   address : UInt64
-  bytes : Int
+  bytes : Int32
   scalar_type : ScalarType
-  scalar_bytes : Int
-} derive(@debug.Debug)
+  scalar_bytes : Int32
+}
 pub fn NumericRegion::address(Self) -> UInt64
-pub fn NumericRegion::bytes(Self) -> Int
+pub fn NumericRegion::bytes(Self) -> Int32
 pub fn NumericRegion::name(Self) -> String
 pub fn NumericRegion::owner_id(Self) -> String
-pub fn NumericRegion::scalar_bytes(Self) -> Int
+pub fn NumericRegion::scalar_bytes(Self) -> Int32
 pub fn NumericRegion::scalar_type(Self) -> ScalarType
 
 pub struct NumericUnion {
@@ -144,19 +159,21 @@ pub struct NumericUnion {
 }
 pub fn NumericUnion::build(Array[Allocation], Array[GraphCapture], mesh? : MeshHandles) -> Self raise ContractError
 pub fn NumericUnion::regions(Self) -> Array[NumericRegion]
-pub fn NumericUnion::to_json(Self) -> Json
-pub fn NumericUnion::validate_components(Self, Map[String, BufferView], Int) -> Unit raise ContractError
-pub fn NumericUnion::view(Self, RawView, Int, Int) -> BufferView raise ContractError
+pub fn NumericUnion::to_json(Self) -> @json.Json
+pub fn NumericUnion::validate_components(Self, Map[String, BufferView], Int32) -> Unit raise ContractError
+pub fn NumericUnion::view(Self, RawView, Int32, Int32) -> BufferView raise ContractError
 
+#derive(@debug.Debug)
 pub(all) struct RawView {
   address : UInt64
-  shape : Array[Int]
+  shape : Array[Int32]
   byte_strides : Array[Int64]
-  element_bytes : Int
+  element_bytes : Int32
   scalar_type : ScalarType
   affine : Bool
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ScalarType {
   F32
   F64
@@ -166,9 +183,10 @@ pub(all) enum ScalarType {
   U8
   U64
   Opaque(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn ScalarType::name(Self) -> String
 
+#derive(@debug.Debug)
 pub(all) struct SourceIdentity {
   name : String
   expected_revision : String
@@ -178,7 +196,7 @@ pub(all) struct SourceIdentity {
   expected_sha256 : String
   observed_sha256 : String
   tracked_clean : Bool
-} derive(@debug.Debug)
+}
 pub fn SourceIdentity::validate(Self) -> Unit raise ContractError
 
 // Type aliases

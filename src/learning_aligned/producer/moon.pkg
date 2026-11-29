@@ -5,7 +5,6 @@ import {
   "moonbitlang/x/crypto",
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
-  "moonbitlang/async",
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "vectie/moonrobo/src/learning_native_capacity" @capacity,
@@ -25,3 +24,7 @@ options(
     "capacity_wbtest.mbt": [ "native" ],
   },
 )
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

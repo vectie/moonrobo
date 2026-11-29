@@ -1,10 +1,7 @@
 import {
   "moonbitlang/core/json",
-  "moonbitlang/core/float",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/async/fs",
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
-  "vectie/moonrobo/src/learning_aligned/producer_native/compiler",
   "vectie/moonrobo/src/learning_aligned/producer_native/newton_solver",
   "vectie/moonrobo/src/learning_aligned/producer_native/solver_metrics",
 }

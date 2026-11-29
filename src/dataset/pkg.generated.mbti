@@ -13,51 +13,54 @@ import {
 // Values
 pub fn episode(@core.ObservationSession, @replay.ReplayTimeline, @review.ProcessReview?, annotations? : Array[@annotation.ReplayAnnotation]) -> DatasetEpisode
 
-pub fn episode_json(DatasetEpisode, indent? : Int) -> String
+pub fn episode_json(DatasetEpisode, indent? : Int32) -> String
 
-pub fn quality_report(DatasetEpisode, min_frame_count? : Int) -> DatasetQualityReport
+pub fn quality_report(DatasetEpisode, min_frame_count? : Int32) -> DatasetQualityReport
 
-pub fn quality_report_json(DatasetQualityReport, indent? : Int) -> String
+pub fn quality_report_json(DatasetQualityReport, indent? : Int32) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetEpisode {
   episode_id : String
-  format_version : Int
+  format_version : Int32
   robot_id : String
   bridge_id : String
   session_id : String
   status : String
   started_at_ms : Int64
   stopped_at_ms : Int64?
-  frame_count : Int
+  frame_count : Int32
   receipt_id : String
   review_id : String
   review_disposition : String
   replay_path : String
   artifact_paths : Array[String]
-  annotation_count : Int
+  annotation_count : Int32
   annotation_ids : Array[String]
   frames : Array[@replay.ReplayFrameSummary]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetQualityIssue {
   code : String
   severity : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetQualityReport {
   episode_id : String
   passed : Bool
-  issue_count : Int
-  blocker_count : Int
-  warning_count : Int
-  frame_count : Int
-  artifact_count : Int
+  issue_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
+  frame_count : Int32
+  artifact_count : Int32
   issues : Array[DatasetQualityIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

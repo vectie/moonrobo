@@ -18,8 +18,8 @@ fn refit_compare(
       false,
     ).0
   let update = temporal_direction(model, actor, None, points, config, false)
-  let outcomes : Map[String, Array[Json]] = {}
-  let predicted : Map[String, Array[Double]] = {}
+  let outcomes : Map[String, Array[Json]] = Map([])
+  let predicted : Map[String, Array[Double]] = Map([])
   let records : Array[Json] = []
   for scale in nums(config, "multipliers") {
     let next = temporal_candidate(actor, update.delta, scale)
@@ -127,7 +127,7 @@ fn refit_compare(
             }
           }
         }
-        m["centered_" + key] = average(physical_slopes).to_json()
+        m["centered_" + key] = Json(average(physical_slopes))
         m["sign_" + key] = { "denominator": denominator, "agree": agree }
       }
     }
@@ -160,17 +160,17 @@ pub async fn run_dynamic_refit(options : Map[String, String]) -> Unit {
   let initial_path = option(options, "--initial")
   let (initial, _) = load_dynamics(initial_path)
   let initial_sha = digest(initial_path)
-  let prior : Map[String, Json] = {}
-  let prior_digests : Map[String, String] = {}
-  for method in ["frame", "preview"] {
-    let path = probe + "/" + method + "/report.json"
+  let prior : Map[String, Json] = Map([])
+  let prior_digests : Map[String, String] = Map([])
+  for method_name in ["frame", "preview"] {
+    let path = probe + "/" + method_name + "/report.json"
     let report = read(path)
     if str(report, "dynamics_sha256") != initial_sha ||
       num(report, "maximum_restore_error") > 0.00000001 {
       fail("dynamic refit origins do not match original physics probe")
     }
-    prior[method] = report
-    prior_digests[method] = digest(path)
+    prior[method_name] = report
+    prior_digests[method_name] = digest(path)
   }
   let results : Array[Json] = []
   let rows : Array[Json] = []
@@ -202,12 +202,12 @@ pub async fn run_dynamic_refit(options : Map[String, String]) -> Unit {
         }
       }
       let frozen = model.network.parameters.copy()
-      for method in ["frame", "preview"] {
-        let old = prior[method]
+      for method_name in ["frame", "preview"] {
+        let old = prior[method_name]
         for group in arr(old, "origins") {
           let seed = int(group, "seed")
           let actor_path = checkpoint_path(
-            option(options, "--policies") + "/" + method + "/policy",
+            option(options, "--policies") + "/" + method_name + "/policy",
             "actor-seed-\{seed}",
           )
           guard arr(old, "bindings").filter(r => int(r, "seed") == seed).get(0)
@@ -224,7 +224,7 @@ pub async fn run_dynamic_refit(options : Map[String, String]) -> Unit {
           latest_predictions.push({
             "arm": arm,
             "fit_seed": fit_seed,
-            "method": method,
+            "method": method_name,
             "policy_seed": seed,
             "update": field(latest_metadata, "selected_update"),
             "checkpoint_sha256": digest(latest_path),
@@ -248,7 +248,7 @@ pub async fn run_dynamic_refit(options : Map[String, String]) -> Unit {
           let key : Json = {
             "arm": arm,
             "fit_seed": fit_seed,
-            "method": method,
+            "method": method_name,
             "policy_seed": seed,
             "selected_model_update": field(metadata, "selected_update"),
             "checkpoint_sha256": digest(path),
@@ -265,7 +265,7 @@ pub async fn run_dynamic_refit(options : Map[String, String]) -> Unit {
           ignore(
             @artifacts.save_checkpoint(
               output +
-              "/direction-\{arm}-\{fit_seed}-\{method}-\{seed}.moon.json",
+              "/direction-\{arm}-\{fit_seed}-\{method_name}-\{seed}.moon.json",
               checkpoint,
             ),
           )

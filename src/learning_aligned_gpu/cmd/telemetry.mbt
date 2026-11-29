@@ -207,6 +207,8 @@ fn CudaTrainingTelemetry::error(
 }
 
 ///|
+// Synchronous error inspection persists the actual failure; this is not cleanup.
+#warnings("-fragile_catch_all")
 fn CudaTrainingTelemetry::sample(
   self : CudaTrainingTelemetry,
   phase : String,
@@ -252,7 +254,7 @@ fn CudaTrainingTelemetry::sample(
       } else {
         "diagnostic window reset"
       },
-      "allocator": stats.to_json(),
+      "allocator": Json(stats),
       "host": host,
     }
     guard @utf8.encode(row.stringify()).length() <= 16384 else {
@@ -286,6 +288,8 @@ fn CudaTrainingTelemetry::sample(
 }
 
 ///|
+// Preserve the reset failure as telemetry before propagating that same error.
+#warnings("-fragile_catch_all")
 fn CudaTrainingTelemetry::start(self : CudaTrainingTelemetry) -> Unit raise {
   guard self.resets == 0 && self.total_samples == 0L else {
     fail("telemetry window already started")

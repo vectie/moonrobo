@@ -11,45 +11,52 @@ pub fn convergence(ConvergenceRequest) -> ConvergenceResult raise ConvergenceErr
 
 pub fn linesearch(LineSearchRequest) -> Array[LineSearchWorld] raise ConvergenceError
 
-pub fn prepare(CommandRequest) -> Json raise
+pub fn prepare(CommandRequest) -> @json.Json raise
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ConvergenceError {
   Invalid(String)
   Unsupported(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CgVectors {
   grad : Array[Double]
   mgrad : Array[Double]
   previous_grad : Array[Double]
   previous_mgrad : Array[Double]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandRequest {
   operation : String
-  parameters : Json
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  parameters : @json.Json
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConvergenceRequest {
   mode : String
-  nv : Int
-  iterations : Int
-  nsolving : Int
+  nv : Int32
+  iterations : Int32
+  nsolving : Int32
   worlds : Array[ConvergenceWorld]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct ConvergenceResult {
   worlds : Array[ConvergenceWorld]
-  nsolving : Int
+  nsolving : Int32
   continue_condition : Bool
-} derive(ToJson, @debug.Debug)
+}
+pub fn ConvergenceResult::to_json(Self) -> @json.Json
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConvergenceWorld {
   done : Bool
-  solver_niter : Int
-  overflow : Int
+  solver_niter : Int32
+  overflow : Int32
   alpha : Double
   improvement : Double
   grad_dot : Double
@@ -58,37 +65,41 @@ pub(all) struct ConvergenceWorld {
   meaninertia : Double
   beta : Double
   cg : CgVectors?
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LineSearchRequest {
-  nv : Int
-  njmax : Int
-  ls_iterations : Int
+  nv : Int32
+  njmax : Int32
+  ls_iterations : Int32
   incremental : Bool
   worlds : Array[RayWorld]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct LineSearchWorld {
   state : RayWorld
-  iterations_used : Int
+  iterations_used : Int32
   converged : Bool
   skipped_done : Bool
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RayRow {
   jaref : Double
   jv : Double
   diagonal : Double
   frictionloss : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RayWorld {
   done : Bool
   tolerance : Double
   ls_tolerance : Double
   meaninertia : Double
-  ne : Int
-  nf : Int
+  ne : Int32
+  nf : Int32
   rows : Array[RayRow]
   qacc : Array[Double]
   ma : Array[Double]
@@ -99,8 +110,8 @@ pub(all) struct RayWorld {
   alpha : Double
   improvement : Double
   ls_exhausted : Bool
-  overflow : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  overflow : Int32
+}
 
 // Type aliases
 

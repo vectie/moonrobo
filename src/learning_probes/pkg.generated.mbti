@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn adam_direction(Array[Double], (Array[Double]) -> (Double, Array[Double]), Double, Int) -> AdamDirection raise ProbeError
+pub fn adam_direction(Array[Double], (Array[Double]) -> (Double, Array[Double]), Double, Int32) -> AdamDirection raise ProbeError
 
 pub fn common_metrics(Array[Array[Array[Double]]], Array[Array[Array[Double]]], Array[Array[Double]], Array[Double], Array[Double]) -> CommonMetrics raise ProbeError
 
@@ -18,25 +18,25 @@ pub fn gravity(Array[Double]) -> Array[Double] raise ProbeError
 
 pub fn normalized_mse(Array[Double], Array[Double], Array[Double]) -> Double raise ProbeError
 
-pub fn physical_direction(@learning_physics.Runtime, Array[Double], Array[Array[Double]], Array[Array[Double]], Double, Int, (Array[Array[Double]], Array[Array[Double]]) -> Double) -> Double raise
+pub fn physical_direction(@learning_physics.Runtime, Array[Double], Array[Array[Double]], Array[Array[Double]], Double, Int32, (Array[Array[Double]], Array[Array[Double]]) -> Double) -> Double raise
 
-pub fn physical_rollout(@learning_physics.Runtime, Array[Double], Array[Array[Double]], Int, xy_shift? : (Double, Double)) -> Array[Array[Double]] raise
+pub fn physical_rollout(@learning_physics.Runtime, Array[Double], Array[Array[Double]], Int32, xy_shift? : (Double, Double)) -> Array[Array[Double]] raise
 
-pub fn physical_window(@learning_physics.Runtime, Origin, (Array[Double], Array[Double]) -> Array[Double], (Array[Double], Array[Double], Array[Double]) -> Double, Int, Double, Double, Double, Double, Double, bootstrap? : Bool) -> (PhysicalOutcome, Array[Array[Double]], Array[Array[Double]]) raise
+pub fn physical_window(@learning_physics.Runtime, Origin, (Array[Double], Array[Double]) -> Array[Double], (Array[Double], Array[Double], Array[Double]) -> Double, Int32, Double, Double, Double, Double, Double, bootstrap? : Bool) -> (PhysicalOutcome, Array[Array[Double]], Array[Array[Double]]) raise
 
 pub fn predicted_changes(Array[Double], Array[Double], (Array[Double], Bool) -> Double) -> (Double, Double)
 
 pub fn recorded_returns(Array[Double], Array[Double], Array[Bool], Double) -> (Array[Double], Array[Double]) raise ProbeError
 
-pub fn[T] sampled_batches(Array[T], Array[T], Array[Int], Array[Int], Array[Int], Array[Int]) -> (Array[T], Array[T], Array[T]) raise ProbeError
+pub fn[T] sampled_batches(Array[T], Array[T], Array[Int32], Array[Int32], Array[Int32], Array[Int32]) -> (Array[T], Array[T], Array[T]) raise ProbeError
 
 pub fn scaled_actor(Array[Double], Array[Double], Double) -> Array[Double] raise ProbeError
 
-pub fn score(Array[Array[Double]], Array[Array[Double]], Array[Double], Array[Array[Double]], Array[Int], Double, Double) -> Double raise ProbeError
+pub fn score(Array[Array[Double]], Array[Array[Double]], Array[Double], Array[Array[Double]], Array[Int32], Double, Double) -> Double raise ProbeError
 
-pub fn step_reward(Array[Double], Array[Double], Array[Double], Array[Double], Array[Int], Double) -> (Double, Double) raise ProbeError
+pub fn step_reward(Array[Double], Array[Double], Array[Double], Array[Double], Array[Int32], Double) -> (Double, Double) raise ProbeError
 
-pub fn summarize(Array[Record], Int, String, Int) -> Array[ModelSummary] raise ProbeError
+pub fn summarize(Array[Record], Int32, String, Int32) -> Array[ModelSummary] raise ProbeError
 
 pub fn verify_teacher_step(Array[Double], Array[Double], Array[Double], tolerance? : Double) -> (Double, Bool) raise ProbeError
 
@@ -46,46 +46,52 @@ pub suberror ProbeError {
 }
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct AdamDirection {
   delta : Array[Double]
   objective_before : Double
   gradient_norm : Double
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Ascent {
   plus_return_change : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct CommonMetrics {
-  windows : Int
+  windows : Int32
   normalized_state_mse : Double
   persistence_mse : Double
-  after_two_seconds_windows : Int
+  after_two_seconds_windows : Int32
   after_two_seconds_normalized_state_mse : Double?
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Direction {
   initial_derivative : Double
   corrected_derivative : Double
   physics_derivatives : Array[Double]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ModelResult {
   model : String
   normalized_mse : Double
   predicted_return : Double
   ascent_physics : Array[Ascent]
   translation_checks : Array[Translation]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct ModelSummary {
-  horizon : Int
+  horizon : Int32
   model : String
   time_group : String
-  snapshots : Int
-  directions : Int
-  ascent_snapshots : Int
-  translation_checks : Int
+  snapshots : Int32
+  directions : Int32
+  ascent_snapshots : Int32
+  translation_checks : Int32
   maximum_physical_equivariance_error : Double?
   mean_normalized_model_equivariance_mse : Double?
   mean_normalized_mse : Double?
@@ -96,35 +102,39 @@ pub(all) struct ModelSummary {
   mean_ascent_return_change_by_epsilon : Array[Double?]
   fd_sign_agreement_between_scales : Double?
   physical_fd_scale_disagreement : Double?
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Origin {
   integration : Array[Double]
   previous : Array[Double]
   goal : Array[Double]
   context : Array[Double]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PhysicalOutcome {
   reward_return : Double
   bootstrapped_return : Double
   critic_tail : Double
   failed : Bool
-  steps : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  steps : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Record {
-  horizon : Int
+  horizon : Int32
   start_time_s : Double
   physical_return : Double
   models : Array[ModelResult]
   directions : Array[Direction]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Translation {
   physical_equivariance_error : Double
   normalized_model_equivariance_mse : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

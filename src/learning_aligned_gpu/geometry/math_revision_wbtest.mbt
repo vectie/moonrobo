@@ -80,10 +80,7 @@ test "math revision heading full pitch roll and analytic geodesic derivatives" {
     assert_true((general.values()[0] - principal * principal).abs() < 1.0e-10)
     assert_true((other.gradient().values()[0] - expected).abs() < 1.0e-8)
   }
-  assert_eq(
-    (OrthonormalAtlas : HeadingMode).to_json(),
-    Json("OrthonormalAtlas"),
-  )
+  assert_eq(Json((OrthonormalAtlas : HeadingMode)), Json("OrthonormalAtlas"))
 }
 
 ///|

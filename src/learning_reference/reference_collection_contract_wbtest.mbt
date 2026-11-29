@@ -57,7 +57,7 @@ async test "original learning actual action collection archive roundtrip and mid
   let path = contract_path("collection")
   let sha = save_collected_batch(path, batch)
   let restored = restore_collected_batch(path, sha)
-  assert_eq(restored.to_json(), batch.to_json())
+  assert_eq(Json(restored), Json(batch))
   let npz = path + ".npz"
   let npz_sha = @artifacts.save_npz(npz, collected_npz(batch))
   let original = restore_python_collection(
@@ -70,7 +70,7 @@ async test "original learning actual action collection archive roundtrip and mid
     f.schedule,
     0.99,
   )
-  assert_eq(original.to_json(), batch.to_json())
+  assert_eq(Json(original), Json(batch))
   let middle = restored.points[3]
   assert_eq(middle.origin, 0)
   assert_eq(middle.step, 3)
@@ -186,7 +186,7 @@ async test "original learning reconstructed cycle checks actor model and value t
     cycle,
     folder,
   )
-  assert_eq(json_field(verified, "all_tensors_identical"), true.to_json())
+  assert_eq(json_field(verified, "all_tensors_identical"), Json(true))
   model.network.parameters[model.network.parameters.length() - 1] += 0.001
   let rejected = try {
     ignore(verify_reconstructed_cycle(f.actor, model, value, cycle, folder))

@@ -39,9 +39,9 @@ fn run(args : Array[String]) -> Unit raise {
     println(
       (
         {
-          "input_file": args[1].to_json(),
-          "recipe_file": args[2].to_json(),
-          "import": result.to_json(),
+          "input_file": Json(args[1]),
+          "recipe_file": Json(args[2]),
+          "import": Json(result),
         } : Json).stringify(indent=2),
     )
   }
@@ -52,7 +52,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

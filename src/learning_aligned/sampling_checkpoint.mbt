@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct SamplerCheckpointV2 {
   format : String
   gamma : Double
@@ -7,7 +8,7 @@ pub(all) struct SamplerCheckpointV2 {
   returns : @checkpoint_stream.BlobDescriptor
   average : @checkpoint_stream.BlobDescriptor
   completed : @checkpoint_stream.BlobDescriptor
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn SamplerCheckpointV2::blobs(

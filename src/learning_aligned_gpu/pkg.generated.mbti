@@ -15,28 +15,31 @@ pub fn checkpoint_state_digest(@learning_tensor.Backend, String, CheckpointMetad
 
 pub fn lambda_returns(@learning_tensor.Backend, @learning_tensor.Tensor, @learning_tensor.Tensor, @learning_tensor.Tensor, gamma? : Double, lam? : Double, smc_order? : Bool) -> @learning_tensor.Tensor raise
 
-pub fn rank_seed(UInt, @learning_tensor.Collective?) -> UInt raise
+pub fn rank_seed(UInt32, @learning_tensor.Collective?) -> UInt32 raise
 
 pub fn tensor_state_digest(@learning_tensor.Tensor) -> TensorStateDigest raise
 
 // Errors
 
 // Types and methods
-type ActorChunk
+#derive(@json.FromJson, @json.ToJson)
+type AdamAuditGroup
 
-type AdamAuditGroup derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type AdamAuditMetadata
 
-type AdamAuditMetadata derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type AdamAuditState
 
-type AdamAuditState derive(ToJson, @json.FromJson)
-
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BatchExecutionPlan {
-  world_microbatch : Int
-  actor_microbatch : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  world_microbatch : Int32
+  actor_microbatch : Int32
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct CheckpointMetadata {
-  schema : Int
+  schema : Int32
   config : @learning_aligned.LearnerConfig
   observation_mode : String
   precision : String
@@ -52,15 +55,16 @@ pub(all) struct CheckpointMetadata {
   smc_xi_normalization : Bool?
   smc_actor_return : Bool?
   normalizers : Array[@learning_aligned.NormSnapshot]
-} derive(ToJson, @json.FromJson)
+}
 
 pub(all) struct Critic {
   net : Network
   norm : RunningNorm
 }
 pub fn Critic::forward(Self, @learning_tensor.Tensor, frozen_net? : Network) -> @learning_tensor.Tensor raise
-pub fn Critic::new(@learning_tensor.Backend, Int, @moonnum.Rng, cuda_device? : Int, hidden? : Array[Int], linear_mode? : LinearMode, mlp_precision? : MlpPrecision) -> Self raise
+pub fn Critic::new(@learning_tensor.Backend, Int32, @moonnum.Rng, cuda_device? : Int32, hidden? : Array[Int32], linear_mode? : LinearMode, mlp_precision? : MlpPrecision) -> Self raise
 
+#derive(@json.ToJson)
 pub struct CriticGraphDiagnostics {
   mut captures : Int64
   mut replays : Int64
@@ -68,14 +72,12 @@ pub struct CriticGraphDiagnostics {
   mut peak_gradient_bytes : Int64
   mut peak_private_pool_reserved_bytes : Int64
   mut peak_private_pool_allocated_bytes : Int64
-} derive(ToJson)
+}
 
-type CriticTrace
+#derive(Eq, @debug.Debug)
+type CriticTracePhase
 
-type CriticTracePhase derive(Eq, @debug.Debug)
-
-type CriticTraceValue
-
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExecutionOptimizations {
   reuse_geometry : Bool
   tail_reference_fk_cache : Bool
@@ -87,7 +89,7 @@ pub(all) struct ExecutionOptimizations {
   rotation_error_mode : @geometry.RotationErrorMode
   heading_mode : @geometry.HeadingMode
   critic_cuda_graph : Bool
-  gradient_bucket_bytes : Int
+  gradient_bucket_bytes : Int32
   mlp_precision : MlpPrecision
   adam_checked_norm : Bool
   defer_scalar_metrics : Bool
@@ -120,7 +122,7 @@ pub(all) struct ExecutionOptimizations {
   split_so3_coefficients : Bool
   split_actor_return : Bool
   batch_actor_encoder : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ExecutionOptimizations::default() -> Self
 
 pub(all) struct Layer {
@@ -130,19 +132,20 @@ pub(all) struct Layer {
   norm_bias : @learning_tensor.Tensor?
 }
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum LayerNormMode {
   Expanded
   Native
   Submitted
   FusedTail
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct Learner {
   backend : @learning_tensor.Backend
   context : @geometry.Context
   config : @learning_aligned.LearnerConfig
   mode : @learning_aligned.ObservationMode
-  cuda_device : Int
+  cuda_device : Int32
   collective : @learning_tensor.Collective?
   world : WorldModel
   policy : Policy
@@ -168,10 +171,10 @@ pub fn Learner::attest_shared_state(Self) -> SharedStateDigest raise
 pub fn Learner::average_metrics(Self, Array[Double]) -> Array[Double] raise
 pub fn Learner::batch_execution(Self) -> BatchExecutionPlan
 pub fn Learner::checkpoint_metadata(Self) -> CheckpointMetadata raise
-pub fn Learner::critic_graph_diagnostics(Self) -> Json
+pub fn Learner::critic_graph_diagnostics(Self) -> @json.Json
 pub fn Learner::fit_world_batch(Self, WorldBatch) -> WorldMetrics raise
 pub fn Learner::load_optimizers(Self, String) -> Unit raise
-pub fn Learner::new(@learning_tensor.Backend, @geometry.Context, config? : @learning_aligned.LearnerConfig, mode? : @learning_aligned.ObservationMode, cuda_device? : Int, seed? : UInt, collective? : @learning_tensor.Collective?, world_microbatch? : Int, actor_microbatch? : Int, optimizations? : ExecutionOptimizations) -> Self raise
+pub fn Learner::new(@learning_tensor.Backend, @geometry.Context, config? : @learning_aligned.LearnerConfig, mode? : @learning_aligned.ObservationMode, cuda_device? : Int32, seed? : UInt32, collective? : @learning_tensor.Collective?, world_microbatch? : Int32, actor_microbatch? : Int32, optimizations? : ExecutionOptimizations) -> Self raise
 pub fn Learner::observe(Self, @learning_tensor.Tensor, @learning_tensor.Tensor, @learning_tensor.Tensor, @learning_tensor.Tensor) -> Unit raise
 pub fn[A] Learner::prepare_collective(Self, String, () -> A raise) -> A raise
 pub fn Learner::restore_metadata(Self, CheckpointMetadata) -> Unit raise
@@ -182,15 +185,17 @@ pub fn Learner::synchronize_initial_state(Self) -> Unit raise
 pub fn Learner::synchronize_sampler(Self, @learning_aligned.ReturnBinSampler) -> Unit raise
 pub fn Learner::update_policy(Self, PolicyBatch, train_critic? : Bool) -> PolicyMetrics raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum LinearMode {
   MatmulBias
   NativeLinear
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum MlpPrecision {
   Fp32
   Bf16
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct Network {
   layers : Array[Layer]
@@ -201,19 +206,20 @@ pub(all) struct Network {
 }
 pub fn Network::forward(Self, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Network::frozen(Self) -> Self raise
-pub fn Network::new(@learning_tensor.Backend, Array[Int], @moonnum.Rng, cuda_device? : Int, activation? : @learning_aligned.Activation, layer_norm? : Bool, layer_norm_mode? : LayerNormMode, mlp_precision? : MlpPrecision, linear_mode? : LinearMode, zero_last? : Bool, final_scale? : Double) -> Self raise
+pub fn Network::new(@learning_tensor.Backend, Array[Int32], @moonnum.Rng, cuda_device? : Int32, activation? : @learning_aligned.Activation, layer_norm? : Bool, layer_norm_mode? : LayerNormMode, mlp_precision? : MlpPrecision, linear_mode? : LinearMode, zero_last? : Bool, final_scale? : Double) -> Self raise
 pub fn Network::parameters(Self) -> Array[@learning_tensor.Tensor]
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct OptimizerStateDigest {
   name : String
   sha256 : String
   parameters_sha256 : String
   moments_sha256 : String
   metadata_sha256 : String
-  metadata : Json
+  metadata : @json.Json
   parameter_elements : Int64
   moment_elements : Int64
-} derive(ToJson, @json.FromJson)
+}
 
 pub(all) struct Policy {
   backend : @learning_tensor.Backend
@@ -221,12 +227,12 @@ pub(all) struct Policy {
   decoder : Network
   obs_norm : RunningNorm
   goal_norm : RunningNorm
-  hist : Int
-  obs_dim : Int
+  hist : Int32
+  obs_dim : Int32
   action_mask : @learning_tensor.Tensor?
 }
 pub fn Policy::forward(Self, @learning_tensor.Tensor, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
-pub fn Policy::new(@learning_tensor.Backend, Int, Int, @moonnum.Rng, cuda_device? : Int, hist? : Int, hidden? : Array[Int], linear_mode? : LinearMode, mlp_precision? : MlpPrecision, active_joints? : Int) -> Self raise
+pub fn Policy::new(@learning_tensor.Backend, Int32, Int32, @moonnum.Rng, cuda_device? : Int32, hist? : Int32, hidden? : Array[Int32], linear_mode? : LinearMode, mlp_precision? : MlpPrecision, active_joints? : Int32) -> Self raise
 pub fn Policy::parameters(Self) -> Array[@learning_tensor.Tensor]
 pub fn Policy::project_actions(Self, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Policy::update_normalizers(Self, @learning_tensor.Tensor, @learning_tensor.Tensor, collective? : @learning_tensor.Collective?) -> Unit raise
@@ -249,40 +255,42 @@ pub(all) struct PolicyMetrics {
   critic_loss_last : Double
   imagined_reward : Double
   imagined_survival : Double
-  imagined_steps : Int
-  critic_updates : Int
+  imagined_steps : Int32
+  critic_updates : Int32
 }
 
 pub(all) struct RunningNorm {
   mut mean : @learning_tensor.Tensor
   mut variance : @learning_tensor.Tensor
   mut count : Double
-  dim : Int
+  dim : Int32
   eps : Double
   max_count : Double
   mut compiled_bf16_input : @learning_tensor.CompiledBlock?
   mut smc_statistics : Bool
 }
 pub fn RunningNorm::apply(Self, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
-pub fn RunningNorm::new(@learning_tensor.Backend, Int, cuda_device? : Int, eps? : Double, max_count? : Double) -> Self raise
+pub fn RunningNorm::new(@learning_tensor.Backend, Int32, cuda_device? : Int32, eps? : Double, max_count? : Double) -> Self raise
 pub fn RunningNorm::std(Self) -> @learning_tensor.Tensor raise
 pub fn RunningNorm::update(Self, @learning_tensor.Tensor, collective? : @learning_tensor.Collective?) -> Unit raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct SharedStateDigest {
   format : String
   sha256 : String
   learner_config_sha256 : String
   normalizers_sha256 : String
   optimizers : Array[OptimizerStateDigest]
-  host_chunk_values : Int
-} derive(ToJson, @json.FromJson)
+  host_chunk_values : Int32
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct TensorStateDigest {
   sha256 : String
   dtype : String
-  shape : Array[Int]
+  shape : Array[Int32]
   elements : Int64
-} derive(ToJson, @json.FromJson)
+}
 
 pub(all) struct WorldBatch {
   s : @learning_tensor.Tensor
@@ -295,7 +303,7 @@ pub(all) struct WorldBatch {
 pub(all) struct WorldMetrics {
   wm_loss : Double
   wm_error_last : Double
-  wm_updates : Int
+  wm_updates : Int32
 }
 
 pub(all) struct WorldModel {
@@ -306,7 +314,7 @@ pub(all) struct WorldModel {
   mut compiled_fitting_window : (@learning_tensor.CompiledBlock, @learning_tensor.CompiledBlock)?
 }
 pub fn WorldModel::delta(Self, @learning_tensor.Tensor, frozen_net? : Network) -> @learning_tensor.Tensor raise
-pub fn WorldModel::new(@learning_tensor.Backend, @moonnum.Rng, cuda_device? : Int, hidden? : Array[Int], layer_norm_mode? : LayerNormMode, linear_mode? : LinearMode, mlp_precision? : MlpPrecision) -> Self raise
+pub fn WorldModel::new(@learning_tensor.Backend, @moonnum.Rng, cuda_device? : Int32, hidden? : Array[Int32], layer_norm_mode? : LayerNormMode, linear_mode? : LinearMode, mlp_precision? : MlpPrecision) -> Self raise
 
 // Type aliases
 

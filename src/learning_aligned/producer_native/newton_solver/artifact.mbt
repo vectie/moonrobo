@@ -65,12 +65,12 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     {
       format: "moonrobo-native-newton-solver-module-v1",
       source_name: "solver.cu",
-      request: config.request.to_json(),
+      request: Json(config.request),
       source: lowered.source,
       source_sha256: lowered.source_sha256,
       specialization_sha256: lowered.specialization_sha256,
-      entries: lowered.entries.to_json(),
-      launch_policy: lowered.launch_policy.to_json(),
+      entries: Json(lowered.entries),
+      launch_policy: Json(lowered.launch_policy),
       coverage: source_coverage(),
     },
   )
@@ -147,7 +147,7 @@ pub async fn compile_generated(
     options.push("--device-as-default-execution-space")
   }
   let upstream = @fs.realpath(config.mujoco_warp_root) + "/mujoco_warp/_src/"
-  let source_bytes : Map[String, Bytes] = {}
+  let source_bytes : Map[String, Bytes] = Map([])
   let evidence : Array[Json] = []
   for (name, sha) in primary_sources() {
     let bytes = @fs.read_file(upstream + name).binary()
@@ -165,7 +165,7 @@ pub async fn compile_generated(
   let paths : Array[String] = []
   headers(native, "", paths)
   let supplied : Array[@compiler.Header] = []
-  let header_bytes : Map[String, Bytes] = {}
+  let header_bytes : Map[String, Bytes] = Map([])
   let inventory : Array[Json] = []
   let mut total = 0
   for name in paths {
@@ -226,7 +226,7 @@ pub async fn compile_generated(
     "compiler": {
       "path": Json(nvrtc),
       "sha256": Json(compiler_sha),
-      "version": result.version.to_json(),
+      "version": Json(result.version),
       "options": Json(options),
       "transitive_native_dependencies_attested": false,
     },

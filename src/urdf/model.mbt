@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfLimit {
   lower : Double?
   upper : Double?
   effort : Double?
   velocity : Double?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfOrigin {
   xyz : String
   rpy : String
@@ -16,9 +18,10 @@ pub(all) struct UrdfOrigin {
   roll : Double
   pitch : Double
   yaw : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfJoint {
   name : String
   joint_type : String
@@ -27,9 +30,10 @@ pub(all) struct UrdfJoint {
   origin : UrdfOrigin
   axis : String
   limit : UrdfLimit?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfVisual {
   link_name : String
   geometry_kind : String
@@ -39,9 +43,10 @@ pub(all) struct UrdfVisual {
   radius : Double?
   length : Double?
   origin : UrdfOrigin
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfCollision {
   link_name : String
   geometry_kind : String
@@ -51,9 +56,10 @@ pub(all) struct UrdfCollision {
   radius : Double?
   length : Double?
   origin : UrdfOrigin
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfInertial {
   link_name : String
   origin : UrdfOrigin
@@ -64,9 +70,10 @@ pub(all) struct UrdfInertial {
   iyy : Double?
   iyz : Double?
   izz : Double?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfModel {
   robot_name : String
   link_count : Int32
@@ -80,7 +87,7 @@ pub(all) struct UrdfModel {
   collisions : Array[UrdfCollision]
   inertials : Array[UrdfInertial]
   issues : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn attr(tag : String, name : String) -> String? {

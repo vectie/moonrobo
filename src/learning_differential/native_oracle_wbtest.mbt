@@ -60,10 +60,14 @@ async fn native_contract(id : String) -> Unit {
     "isaac.episode_context" => protocol_episode_context()
     "isaac.missing" =>
       assert_true(
-        (try? @gpu_native.load(
-          "/nonexistent/native-test-adapter", "/nonexistent/native-test-bundle",
-          "missing-asset",
-        ))
+        (Ok(
+          @gpu_native.load(
+            "/nonexistent/native-test-adapter", "/nonexistent/native-test-bundle",
+            "missing-asset",
+          ),
+        ) catch {
+          error => Err(error)
+        })
         is Err(_),
       )
     "learning.architecture" =>
@@ -227,25 +231,40 @@ test "native comparison rejects changed moments keys shapes and dtype" {
       array([2], [0.0, 0.0], dtype="<f4"),
     ] {
     assert_true(
-      (try? native_compare(
-        "mutation",
-        { "optimizer_after.wm.parameter.exp_avg": wrong },
-        expected,
-      ))
+      (Ok(
+        native_compare(
+          "mutation",
+          { "optimizer_after.wm.parameter.exp_avg": wrong },
+          expected,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
-  assert_true((try? native_compare("missing", {}, expected)) is Err(_))
+  assert_true(
+    (Ok(native_compare("missing", {}, expected)) catch { error => Err(error) })
+    is Err(_),
+  )
   let extra = expected.copy()
   extra["unexpected"] = scalar(0.0)
-  assert_true((try? native_compare("extra", extra, expected)) is Err(_))
+  assert_true(
+    (Ok(native_compare("extra", extra, expected)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
 test "failed native64 calls cannot change preserved oracle semantics" {
   let oracle = native_oracle()
   let before = oracle.evaluate("rotation_fixes", {})
-  assert_true((try? oracle.evaluate("native64.mdp_heads", {})) is Err(_))
+  assert_true(
+    (Ok(oracle.evaluate("native64.mdp_heads", {})) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   native_compare(
     "preserved rotation profile",
     oracle.evaluate("rotation_fixes", {}),
@@ -265,7 +284,10 @@ test "failed native64 calls cannot change preserved oracle semantics" {
     dtype="<f4",
   )
   assert_true(
-    (try? oracle.evaluate("native64.learning.world_update", bad)) is Err(_),
+    (Ok(oracle.evaluate("native64.learning.world_update", bad)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   native_compare(
     "preserved learning profile",

@@ -56,8 +56,8 @@ pub async fn run_tail_directions(
     let reused = merge(old, {
       "tail_mode": "with-tail",
       "new_model_updates": 0,
-      "checkpoint": child(model_source, text(old, "checkpoint")).to_json(),
-      "direction_file": child(model_source, text(old, "direction_file")).to_json(),
+      "checkpoint": Json(child(model_source, text(old, "checkpoint"))),
+      "direction_file": Json(child(model_source, text(old, "direction_file"))),
       "physics_reused": true,
     })
     rows.push(reused)
@@ -69,7 +69,7 @@ pub async fn run_tail_directions(
     let frozen_model = model.network.parameters.copy()
     let training_records = array(old, "training_records")
     guard field(model_meta, "training_episode_ids") ==
-      training_records.map(r => try! field(r, "episode_id")).to_json() else {
+      Json(training_records.map(r => try! field(r, "episode_id"))) else {
       fail("model training data differ from common collection")
     }
     actor.set_parameters(base)
@@ -128,8 +128,8 @@ pub async fn run_tail_directions(
       direction,
       base_hash,
       {
-        "gradient_norm": gradient_norm.to_json(),
-        "calibration_response": response.to_json(),
+        "gradient_norm": Json(gradient_norm),
+        "calibration_response": Json(response),
       },
     )
     let (predicted_before, _, _) = objective(
@@ -164,11 +164,11 @@ pub async fn run_tail_directions(
           false,
         )
         let behavior : Json = {
-          "checkpoint": incoming.to_json(),
-          "sha256": base_hash.to_json(),
-          "direction_file": direction_file.to_json(),
-          "direction_sha256": direction_sha.to_json(),
-          "coefficient": amount.to_json(),
+          "checkpoint": Json(incoming),
+          "sha256": Json(base_hash),
+          "direction_file": Json(direction_file),
+          "direction_sha256": Json(direction_sha),
+          "coefficient": Json(amount),
         }
         let role = variant +
           "-prefix-only-amp-" +
@@ -210,17 +210,19 @@ pub async fn run_tail_directions(
             number(baseline_returns[i], "full_return")
         }
         outcomes.push({
-          "logit_rms_target": amplitude.to_json(),
-          "sign": sign.to_json(),
-          "coefficient": amount.to_json(),
-          "achieved_logit_rms": achieved.to_json(),
-          "predicted_return_before": predicted_before.to_json(),
-          "predicted_return_after": predicted_after.to_json(),
-          "predicted_change": (predicted_after - predicted_before).to_json(),
-          "trials": group.trials.to_json(),
-          "returns": returns.to_json(),
-          "prefix_change_mean": (prefix_change / returns.length().to_double()).to_json(),
-          "full_change_mean": (full_change / returns.length().to_double()).to_json(),
+          "logit_rms_target": Json(amplitude),
+          "sign": Json(sign),
+          "coefficient": Json(amount),
+          "achieved_logit_rms": Json(achieved),
+          "predicted_return_before": Json(predicted_before),
+          "predicted_return_after": Json(predicted_after),
+          "predicted_change": Json(predicted_after - predicted_before),
+          "trials": Json(group.trials),
+          "returns": Json(returns),
+          "prefix_change_mean": Json(
+            prefix_change / returns.length().to_double(),
+          ),
+          "full_change_mean": Json(full_change / returns.length().to_double()),
         })
       }
     }
@@ -232,11 +234,11 @@ pub async fn run_tail_directions(
       merge(reused, {
         "tail_mode": "prefix-only",
         "physics_reused": false,
-        "direction_file": direction_file.to_json(),
-        "direction_sha256": direction_sha.to_json(),
-        "gradient_norm": gradient_norm.to_json(),
-        "calibration_response": response.to_json(),
-        "outcomes": outcomes.to_json(),
+        "direction_file": Json(direction_file),
+        "direction_sha256": Json(direction_sha),
+        "gradient_norm": Json(gradient_norm),
+        "calibration_response": Json(response),
+        "outcomes": Json(outcomes),
         "critic_used": false,
         "frozen_model_unchanged": true,
       }),
@@ -246,17 +248,17 @@ pub async fn run_tail_directions(
     @artifacts.save_json(output + "/report.json", {
       "format": "moonrobo.moonbit-reference-tail-directions.v1",
       "config": config,
-      "source_study": source.to_json(),
-      "model_source_study": model_source.to_json(),
-      "references": references_path.to_json(),
+      "source_study": Json(source),
+      "model_source_study": Json(model_source),
+      "references": Json(references_path),
       "reference_manifest_sha256": field(previous, "reference_manifest_sha256"),
       "baseline_trials": field(previous, "baseline_trials"),
-      "baseline_returns": baseline_returns.to_json(),
-      "runs": rows.to_json(),
-      "physical_records": records.to_json(),
-      "reused_physical_records": reused_count.to_json(),
-      "new_physical_records": (records.length() - reused_count).to_json(),
-      "provider_seconds": ((@async.now() - started).to_double() / 1000).to_json(),
+      "baseline_returns": Json(baseline_returns),
+      "runs": Json(rows),
+      "physical_records": Json(records),
+      "reused_physical_records": Json(reused_count),
+      "new_physical_records": Json(records.length() - reused_count),
+      "provider_seconds": Json((@async.now() - started).to_double() / 1000),
       "physical_execution_allowed": false,
       "release_qualified": false,
       "scope": "paired local physical gradient diagnostics from frozen models; no training, selection or qualification",

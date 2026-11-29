@@ -1,5 +1,6 @@
 ///|
 /// A grid sample's exact source bracket, in selected channel order.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResamplePoint {
   grid_index : Int32
   timestamp_ms : Int64
@@ -12,30 +13,33 @@ pub(all) struct ResamplePoint {
   right_weight : Double
   left_values : Array[Double]
   right_values : Array[Double]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResampleMissing {
   grid_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Every excessive source interval, even when the grid has no point inside it.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResampleSourceGap {
   left_sample_index : Int32
   right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetryResample {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   value_units : String
   start_ms : Int64
   end_ms : Int64
@@ -51,7 +55,7 @@ pub(all) struct TelemetryResample {
   points : Array[ResamplePoint]
   missing : Array[ResampleMissing]
   source_gaps : Array[ResampleSourceGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Evaluate explicitly selected channels at start_ms + k * step_ms <= end_ms.
@@ -201,7 +205,7 @@ pub fn resample_csv(
   Ok({
     format: "moonrobo.telemetry-resample.v1",
     timebase: "milliseconds-as-recorded",
-    method: "piecewise-linear-with-bounded-source-intervals",
+    analysis_method: "piecewise-linear-with-bounded-source-intervals",
     value_units: "as-recorded-no-unit-conversion",
     start_ms,
     end_ms,

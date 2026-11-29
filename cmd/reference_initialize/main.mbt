@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 struct Config {
   references : String
   kinematics : Json
@@ -18,7 +19,7 @@ struct Config {
   learning_rate : Double
   output_checkpoint : String
   output_report : String
-} derive(FromJson)
+}
 
 ///|
 async fn main {

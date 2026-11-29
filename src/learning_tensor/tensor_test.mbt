@@ -1,14 +1,16 @@
 ///|
+#derive(FromJson)
 struct AuditedState {
   present : Bool
   step : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AuditedStates {
   parameter_count : Int32
   states : Array[AuditedState]
-} derive(FromJson)
+}
 
 ///|
 test "gradient bucket capability is additive for new and legacy plugins" {

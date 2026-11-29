@@ -8,7 +8,7 @@ pub fn AffineFit::residual_csv(
   if partition != "fit" && partition != "holdout" {
     return Err("partition must be fit or holdout")
   }
-  let output = StringBuilder::new()
+  let output = StringBuilder::StringBuilder()
   output.write_string("timestamp_ms,predictor,observed,predicted,residual\n")
   for row in self.rows {
     if row.partition == partition {

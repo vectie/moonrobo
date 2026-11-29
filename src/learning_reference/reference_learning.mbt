@@ -132,22 +132,25 @@ pub fn actor_origin_candidates(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ModelWindow {
   state : Array[Array[Double]]
   action : Array[Array[Double]]
   target : Array[Array[Double]]
   context : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct LearningEpisode {
   state : Array[Array[Double]]
   action : Array[Array[Double]]
   next_state : Array[Array[Double]]
   context : Array[Double]
-} derive(Debug)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub struct ReferenceModelReplay {
   capacity : Int32
   horizon : Int32
@@ -157,7 +160,7 @@ pub struct ReferenceModelReplay {
   mut initial : Array[ModelWindow]
   mut recent : Array[ModelWindow]
   mut anchor_windows : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn ReferenceModelReplay::new(

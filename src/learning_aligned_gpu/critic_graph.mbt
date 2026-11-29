@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 pub struct CriticGraphDiagnostics {
   mut captures : Int64
   mut replays : Int64
@@ -6,7 +7,7 @@ pub struct CriticGraphDiagnostics {
   mut peak_gradient_bytes : Int64
   mut peak_private_pool_reserved_bytes : Int64
   mut peak_private_pool_allocated_bytes : Int64
-} derive(ToJson)
+}
 
 ///|
 fn CriticGraphDiagnostics::new() -> CriticGraphDiagnostics {
@@ -23,7 +24,7 @@ fn CriticGraphDiagnostics::new() -> CriticGraphDiagnostics {
 ///|
 /// Runtime-only graph route evidence. Graphs themselves never enter checkpoints.
 pub fn Learner::critic_graph_diagnostics(self : Learner) -> Json {
-  self.graph_diagnostics.to_json()
+  Json(self.graph_diagnostics)
 }
 
 ///|

@@ -329,10 +329,11 @@ fn successful_edit(
 }
 
 ///|
+#derive(Debug, Eq)
 struct SourceReplacement {
   span : UrdfSourceSpan
   text : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn apply_replacements(
@@ -1560,11 +1561,12 @@ pub fn update_collision_origin(
 }
 
 ///|
+#derive(Debug, Eq)
 struct GeometrySourceTarget {
   open_span : UrdfSourceSpan
   close_span : UrdfSourceSpan?
   primitive_span : UrdfSourceSpan?
-} derive(Debug, Eq)
+}
 
 ///|
 fn is_geometry_primitive_tag(tag : XmlTag) -> Bool {
@@ -2237,11 +2239,12 @@ pub fn update_extension_attribute(
 }
 
 ///|
+#derive(Debug, Eq)
 struct UrdfTextElementTarget {
   open_tag : XmlTag
   close_span : UrdfSourceSpan?
   value_span : UrdfSourceSpan?
-} derive(Debug, Eq)
+}
 
 ///|
 fn find_text_element_target(

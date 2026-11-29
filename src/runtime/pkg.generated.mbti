@@ -21,23 +21,23 @@ pub fn append_digital_trial_event(String, @moonmoon_adapter.DigitalTrialEvent) -
 
 pub fn apply_active_urdf_edit(String, UrdfEditorEditRequest) -> Result[UrdfEditorApplyResult, RuntimeIssue]
 
-pub fn approval_record_json(@core.ApprovalRecord, indent? : Int) -> String
+pub fn approval_record_json(@core.ApprovalRecord, indent? : Int32) -> String
 
 pub fn approval_record_path(String, String) -> String
 
 pub fn bridge_contract_path(String, String) -> String
 
-pub fn bridge_dispatch_evidence_json(@core.BridgeDispatchEvidence, indent? : Int) -> String
+pub fn bridge_dispatch_evidence_json(@core.BridgeDispatchEvidence, indent? : Int32) -> String
 
 pub fn bridge_dispatch_evidence_path(String, String) -> String
 
 pub fn compare_urdf_edit_receipt(String, UrdfEditorCompareRequest) -> Result[UrdfEditorCompareResult, RuntimeIssue]
 
-pub fn default_runtime_validation_session_request(sample_count? : Int, physical_execution_allowed? : Bool) -> RuntimeValidationSessionRequest
+pub fn default_runtime_validation_session_request(sample_count? : Int32, physical_execution_allowed? : Bool) -> RuntimeValidationSessionRequest
 
-pub fn digital_trial_catalogue(String) -> Json
+pub fn digital_trial_catalogue(String) -> @json.Json
 
-pub fn dry_run_evidence_json(@core.DryRunEvidence, indent? : Int) -> String
+pub fn dry_run_evidence_json(@core.DryRunEvidence, indent? : Int32) -> String
 
 pub fn dry_run_evidence_path(String, String) -> String
 
@@ -139,11 +139,11 @@ pub fn moonrobo_runtime_supervisor_dir(String) -> String
 
 pub fn moonrobo_runtime_validation_dir(String) -> String
 
-pub fn observation_session_json(@core.ObservationSession, indent? : Int) -> String
+pub fn observation_session_json(@core.ObservationSession, indent? : Int32) -> String
 
 pub fn observation_session_path(String, String) -> String
 
-pub fn process_review_json(@review.ProcessReview, indent? : Int) -> String
+pub fn process_review_json(@review.ProcessReview, indent? : Int32) -> String
 
 pub fn process_review_path(String, String) -> String
 
@@ -199,13 +199,13 @@ pub fn read_tool_registry(String) -> Result[@tool_registry.ToolRegistry, Runtime
 
 pub fn read_urdf_model(LoadedRoboBook) -> @urdf.UrdfModel?
 
-pub fn receipt_json(@core.RunReceipt, indent? : Int) -> String
+pub fn receipt_json(@core.RunReceipt, indent? : Int32) -> String
 
 pub fn receipt_path(String, String) -> String
 
 pub fn register_tool_provider(String, String, @tool_registry.ToolProvider, Int64) -> Result[@tool_registry.ToolRegistry, RuntimeIssue]
 
-pub fn replay_annotation_json(@annotation.ReplayAnnotation, indent? : Int) -> String
+pub fn replay_annotation_json(@annotation.ReplayAnnotation, indent? : Int32) -> String
 
 pub fn replay_annotation_path(String, String, String) -> String
 
@@ -219,7 +219,7 @@ pub fn runtime_calibration_plan_path(String, String) -> String
 
 pub fn runtime_calibration_resolution_path(String, String) -> String
 
-pub fn runtime_health_json(@runtime_health.RuntimeHealthRecord, indent? : Int) -> String
+pub fn runtime_health_json(@runtime_health.RuntimeHealthRecord, indent? : Int32) -> String
 
 pub fn runtime_health_path(String, String) -> String
 
@@ -227,17 +227,17 @@ pub fn runtime_validation_report_path(String, String) -> String
 
 pub fn runtime_validation_session_path(String, String) -> String
 
-pub fn task_execution_snapshot_json(@core.TaskExecutionSnapshot, indent? : Int) -> String
+pub fn task_execution_snapshot_json(@core.TaskExecutionSnapshot, indent? : Int32) -> String
 
 pub fn task_execution_snapshot_path(String, String) -> String
 
-pub fn telemetry_frame_json(@core.TelemetryFrame, indent? : Int) -> String
+pub fn telemetry_frame_json(@core.TelemetryFrame, indent? : Int32) -> String
 
 pub fn telemetry_frame_path(String, String, String) -> String
 
 pub fn telemetry_session_dir(String, String) -> String
 
-pub fn tool_registry_json(@tool_registry.ToolRegistry, indent? : Int) -> String
+pub fn tool_registry_json(@tool_registry.ToolRegistry, indent? : Int32) -> String
 
 pub fn tool_registry_path(String) -> String
 
@@ -284,22 +284,25 @@ pub fn write_tool_registry(String, @tool_registry.ToolRegistry) -> Result[String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ActiveUrdfDocument {
   model_primary : String
   model_path : String
   document : @urdf_editor.UrdfDocument
   components : Array[@urdf_editor.UrdfEditorComponentRow]
   session : @urdf_editor.UrdfEditorSession
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DigitalTrialRecord {
   contract_id : String
-  revision : Int
+  revision : Int32
   import_request : @moonmoon_adapter.DigitalTrialImport
   binding : @moonmoon_adapter.DigitalTrialBinding
   events : Array[@moonmoon_adapter.DigitalTrialEvent]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DigitalTrialView {
   record : DigitalTrialRecord
   state : String
@@ -313,24 +316,27 @@ pub(all) struct DigitalTrialView {
   blockers : Array[String]
   unknowns : Array[String]
   retention_state : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LoadedRoboBook {
   root : String
   profile : @core.RobotProfile
   status : @core.RoboBookStatus
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeIssue {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationSessionEvidence {
   session_id : String
   generated_at_ms : Int64
-  sample_count : Int
+  sample_count : Int32
   physical_execution_allowed : Bool
   ready_for_live_sdk : Bool
   runtime_id : String
@@ -338,27 +344,30 @@ pub(all) struct RuntimeValidationSessionEvidence {
   bridge_id : String
   mapping_stable : Bool
   mapping_status : String
-  mapping_sample_count : Int
-  mapping_matching_sample_count : Int
-  mapping_mismatch_sample_count : Int
+  mapping_sample_count : Int32
+  mapping_matching_sample_count : Int32
+  mapping_mismatch_sample_count : Int32
   mapping_message : String
   health_path : String
   telemetry_path : String
   status : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationSessionRequest {
-  sample_count : Int
+  sample_count : Int32
   physical_execution_allowed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeValidationSessionResult {
   persisted : Bool
   session_path : String
   session : RuntimeValidationSessionEvidence
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorApplyResult {
   persisted : Bool
   model_primary : String
@@ -367,13 +376,15 @@ pub(all) struct UrdfEditorApplyResult {
   edit : @urdf_editor.UrdfEditResult
   session : @urdf_editor.UrdfEditorSession
   receipt : UrdfEditorEditReceipt?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorCompareRequest {
   edit_id : String
   compare_mode : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorCompareResult {
   model_primary : String
   model_path : String
@@ -386,8 +397,9 @@ pub(all) struct UrdfEditorCompareResult {
   before_document : @urdf_editor.UrdfDocument
   after_document : @urdf_editor.UrdfDocument
   diff : @urdf_editor.UrdfEditorSourceDiff
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorEditReceipt {
   edit_id : String
   command : String
@@ -396,15 +408,16 @@ pub(all) struct UrdfEditorEditReceipt {
   model_path : String
   changed : Bool
   status : String
-  issue_count : Int
+  issue_count : Int32
   before_digest : String
   after_digest : String
   before_source_path : String
   after_source_path : String
   diff_summary : String
   receipt_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorEditRequest {
   command : String
   joint_name : String?
@@ -413,8 +426,8 @@ pub(all) struct UrdfEditorEditRequest {
   selected_node_id : String?
   session : @urdf_editor.UrdfEditorSession?
   material_node_id : String?
-  visual_index : Int?
-  collision_index : Int?
+  visual_index : Int32?
+  collision_index : Int32?
   origin : @urdf_editor.UrdfOriginPatch?
   axis : @urdf_editor.UrdfAxisPatch?
   limit : @urdf_editor.UrdfLimitPatch?
@@ -434,20 +447,23 @@ pub(all) struct UrdfEditorEditRequest {
   visual_create : @urdf_editor.UrdfVisualCreatePatch?
   collision_create : @urdf_editor.UrdfCollisionCreatePatch?
   save : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorHistoryResult {
   model_primary : String
   model_path : String
-  receipt_count : Int
+  receipt_count : Int32
   receipts : Array[UrdfEditorEditReceipt]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorRestoreRequest {
   edit_id : String
   source_side : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfEditorRevertResult {
   reverted : Bool
   model_primary : String
@@ -457,14 +473,16 @@ pub(all) struct UrdfEditorRevertResult {
   before_digest : String
   after_digest : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfImportRequest {
   source_path : String
   import_id : String
   activate : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfImportResult {
   imported : Bool
   activated : Bool
@@ -474,15 +492,15 @@ pub(all) struct UrdfImportResult {
   urdf_source_path : String
   urdf_path : String
   model_primary : String
-  mesh_count : Int
-  copied_file_count : Int
-  joint_count : Int
-  link_count : Int
-  visual_count : Int
+  mesh_count : Int32
+  copied_file_count : Int32
+  joint_count : Int32
+  link_count : Int32
+  visual_count : Int32
   robot_name : String
   profile_path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

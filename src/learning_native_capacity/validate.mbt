@@ -17,6 +17,7 @@ fn checked_mul(a : Int64, b : Int64) -> Int64 raise {
 ///|
 /// Exact logical replay payload; excludes slab headers, live allocation growth,
 /// transient batches, checkpoint restoration copies and allocator overhead/RSS.
+#derive(Eq, Debug, ToJson)
 pub struct ReplayCapacity {
   records : Int64
   values : Int64
@@ -24,7 +25,7 @@ pub struct ReplayCapacity {
   indices_bytes : Int64
   flags_bytes : Int64
   payload_bytes : Int64
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub extend ReplayCapacity with Eq::{equal, not_equal}

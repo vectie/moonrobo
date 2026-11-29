@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboLoopRequest {
   loop_id : String
   turn : RoboTurnRequest?
   now_ms : Int64
   remember : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboLoopResponse {
   loop_id : String
   loop_path : String
@@ -17,15 +19,17 @@ pub(all) struct RoboLoopResponse {
   session : RoboSessionResponse
   handoff : RoboHandoffResponse
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboLoopListResponse {
   loop_count : Int32
   loops : Array[RoboLoopResponse]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboLoopSummaryResponse {
   loop_id : String
   loop_path : String
@@ -35,7 +39,7 @@ pub(all) struct RoboLoopSummaryResponse {
   final_kind : String
   final_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robo_loop_path() -> String {
@@ -243,7 +247,7 @@ fn write_robo_loop_response(
     Err(response) => return Err(response)
   }
   let path = dir + "/\{response.loop_id}.json"
-  @fsx.write_string_to_file(path, response.to_json().stringify(indent=2)) catch {
+  @fsx.write_string_to_file(path, Json(response).stringify(indent=2)) catch {
     _ =>
       return Err(
         error_response(
@@ -301,7 +305,7 @@ fn run_robo_loop_turn(
   match request.turn {
     Some(turn) => {
       let canonical = robo_loop_turn_request(request, turn)
-      let response = robo_turn_response(root, canonical.to_json().stringify())
+      let response = robo_turn_response(root, Json(canonical).stringify())
       if response.status < 200 || response.status >= 300 {
         return Err(response)
       }
@@ -358,7 +362,7 @@ pub fn robo_loops_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    RoboLoopListResponse::{ loop_count: loops.length(), loops, }.to_json(),
+    Json(RoboLoopListResponse::{ loop_count: loops.length(), loops, }),
   )
 }
 
@@ -380,7 +384,7 @@ pub fn robo_loop_detail_response(
       return error_response(404, issue.code, issue.path, issue.message)
   }
   match decode_robo_loop_file(path, text) {
-    Ok(item) => json_response(200, item.to_json())
+    Ok(item) => json_response(200, Json(item))
     Err(response) => response
   }
 }
@@ -425,5 +429,5 @@ pub fn robo_loop_response(root : String, body : String) -> HostApiResponse {
     Ok(path) => path
     Err(response) => return response
   }
-  json_response(200, { ..response, loop_path: path, }.to_json())
+  json_response(200, Json({ ..response, loop_path: path, }))
 }

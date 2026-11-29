@@ -1,4 +1,6 @@
 ///|
+// Rejected configurations are assertion data, independent of test exceptions.
+#warnings("-result_error_return")
 fn[A] staging_test_result(run : () -> A raise) -> Result[A, Error] {
   Ok(run()) catch {
     error => Err(error)

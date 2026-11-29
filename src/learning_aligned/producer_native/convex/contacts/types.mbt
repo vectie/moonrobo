@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson, ToJson, Debug)
 pub(all) struct Request {
   nworld : Int32
   ngeom : Int32
@@ -20,9 +21,10 @@ pub(all) struct Request {
   max_polygon_vertices : Int32
   tolerance : Double
   use_multiccd : Bool
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -30,25 +32,28 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(ToJson, Debug)
+}
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct Entry {
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson, Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Lowered {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : Request
   entry : Entry
-} derive(Debug)
+}
 
 ///|
+#derive(FromJson, ToJson, Debug)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -57,12 +62,13 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
+#derive(Debug)
 pub suberror Unsupported {
   Invalid(String)
-} derive(Debug)
+}
 
 ///|
 fn parameter(

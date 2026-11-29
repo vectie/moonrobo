@@ -2,12 +2,14 @@
 let default_session_history_limit = 50
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorSessionSnapshot {
   source : String
   selected_node_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorSession {
   baseline_source : String
   source : String
@@ -22,7 +24,7 @@ pub(all) struct UrdfEditorSession {
   future_count : Int32
   can_undo : Bool
   can_redo : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn session_snapshot(session : UrdfEditorSession) -> UrdfEditorSessionSnapshot {

@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeIssue {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LoadedRoboBook {
   root : String
   profile : @core.RobotProfile
   status : @core.RoboBookStatus
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, path : String, message : String) -> RuntimeIssue {
@@ -460,7 +462,7 @@ pub fn write_robot_profile(
     Ok(_) => ()
   }
   let path = robobook_path(root, "robot.json")
-  @fsx.write_string_to_file(path, profile.to_json().stringify(indent=2)) catch {
+  @fsx.write_string_to_file(path, Json(profile).stringify(indent=2)) catch {
     _ =>
       return Err(
         issue("write-profile", path, "failed to write RoboBook profile"),
@@ -471,7 +473,7 @@ pub fn write_robot_profile(
 
 ///|
 pub fn receipt_json(receipt : @core.RunReceipt, indent~ : Int32 = 2) -> String {
-  receipt.to_json().stringify(indent~)
+  Json(receipt).stringify(indent~)
 }
 
 ///|
@@ -645,7 +647,7 @@ pub fn dry_run_evidence_json(
   evidence : @core.DryRunEvidence,
   indent~ : Int32 = 2,
 ) -> String {
-  evidence.to_json().stringify(indent~)
+  Json(evidence).stringify(indent~)
 }
 
 ///|
@@ -653,7 +655,7 @@ pub fn approval_record_json(
   approval : @core.ApprovalRecord,
   indent~ : Int32 = 2,
 ) -> String {
-  approval.to_json().stringify(indent~)
+  Json(approval).stringify(indent~)
 }
 
 ///|
@@ -661,7 +663,7 @@ pub fn bridge_dispatch_evidence_json(
   dispatch : @core.BridgeDispatchEvidence,
   indent~ : Int32 = 2,
 ) -> String {
-  dispatch.to_json().stringify(indent~)
+  Json(dispatch).stringify(indent~)
 }
 
 ///|
@@ -669,7 +671,7 @@ pub fn task_execution_snapshot_json(
   snapshot : @core.TaskExecutionSnapshot,
   indent~ : Int32 = 2,
 ) -> String {
-  snapshot.to_json().stringify(indent~)
+  Json(snapshot).stringify(indent~)
 }
 
 ///|
@@ -677,7 +679,7 @@ pub fn replay_annotation_json(
   annotation : @annotation.ReplayAnnotation,
   indent~ : Int32 = 2,
 ) -> String {
-  annotation.to_json().stringify(indent~)
+  Json(annotation).stringify(indent~)
 }
 
 ///|
@@ -685,7 +687,7 @@ pub fn observation_session_json(
   session : @core.ObservationSession,
   indent~ : Int32 = 2,
 ) -> String {
-  session.to_json().stringify(indent~)
+  Json(session).stringify(indent~)
 }
 
 ///|
@@ -693,7 +695,7 @@ pub fn telemetry_frame_json(
   frame : @core.TelemetryFrame,
   indent~ : Int32 = 2,
 ) -> String {
-  frame.to_json().stringify(indent~)
+  Json(frame).stringify(indent~)
 }
 
 ///|
@@ -701,7 +703,7 @@ pub fn process_review_json(
   review : @review.ProcessReview,
   indent~ : Int32 = 2,
 ) -> String {
-  review.to_json().stringify(indent~)
+  Json(review).stringify(indent~)
 }
 
 ///|
@@ -1109,7 +1111,7 @@ pub fn tool_registry_json(
   registry : @tool_registry.ToolRegistry,
   indent~ : Int32 = 2,
 ) -> String {
-  registry.to_json().stringify(indent~)
+  Json(registry).stringify(indent~)
 }
 
 ///|
@@ -1248,7 +1250,7 @@ pub fn list_moonbook_memory_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1299,7 +1301,7 @@ pub fn list_moonbook_task_message_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1344,7 +1346,7 @@ pub fn list_robo_turn_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-robo-turns", dir, "failed to read Robo turn directory"),
@@ -1387,7 +1389,7 @@ pub fn list_robo_loop_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-robo-loops", dir, "failed to read Robo loop directory"),
@@ -1411,7 +1413,7 @@ pub fn list_moonrobo_gateway_command_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1483,7 +1485,7 @@ pub fn list_runtime_health_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1655,7 +1657,7 @@ pub fn list_task_execution_snapshot_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1801,7 +1803,7 @@ pub fn list_telemetry_frame_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1828,7 +1830,7 @@ pub fn list_replay_annotation_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -1892,7 +1894,7 @@ pub fn list_process_review_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-reviews", dir, "failed to read RoboBook review directory"),
@@ -1949,7 +1951,7 @@ pub fn list_observation_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -2007,7 +2009,7 @@ pub fn list_observation_sessions(
 ///|
 pub fn list_receipt_paths(root : String) -> Result[Array[String], RuntimeIssue] {
   let dir = receipts_dir(root)
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-receipts", dir, "failed to read RoboBook receipt directory"),

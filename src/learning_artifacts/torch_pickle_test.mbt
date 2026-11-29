@@ -99,9 +99,13 @@ fn torch_test_string(out : Array[Byte], value : String) -> Unit {
 }
 
 ///|
-fn torch_test_global(out : Array[Byte], module : String, name : String) -> Unit {
+fn torch_test_global(
+  out : Array[Byte],
+  fixture_module : String,
+  name : String,
+) -> Unit {
   out.push(99)
-  torch_test_add(out, @utf8.encode(module + "\n" + name + "\n"))
+  torch_test_add(out, @utf8.encode(fixture_module + "\n" + name + "\n"))
 }
 
 ///|
@@ -282,7 +286,7 @@ test "Torch nonfinite bounds remain raw and cannot silently enter JSON" {
   )
   assert_true(value.tensor().values[0].is_inf())
   assert_true(value.tensor().values[1].is_inf())
-  assert_true((try? value.plain_json()) is Err(_))
+  assert_true((Ok(value.plain_json()) catch { error => Err(error) }) is Err(_))
 }
 
 ///|
@@ -294,19 +298,28 @@ test "Torch dangerous globals, unsupported opcodes and malformed framing are rej
       b"\x80\x02N.trailing",
     ] {
     assert_true(
-      (try? @learning_artifacts.decode_torch_checkpoint(
-        torch_test_archive(pickle),
-      ))
+      (Ok(
+        @learning_artifacts.decode_torch_checkpoint(torch_test_archive(pickle)),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(b"\x80\x02N.")) is Err(_),
+    (Ok(@learning_artifacts.decode_torch_checkpoint(b"\x80\x02N.")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(b"\x80\x02N.", byteorder="big"),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(b"\x80\x02N.", byteorder="big"),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -325,9 +338,13 @@ test "Torch missing storage, bounds, negative strides and precision loss are rej
       torch_test_tensor("DoubleStorage", 1, offset, shape, stride),
     )
     assert_true(
-      (try? @learning_artifacts.decode_torch_checkpoint(
-        torch_test_archive(pickle, data~),
-      ))
+      (Ok(
+        @learning_artifacts.decode_torch_checkpoint(
+          torch_test_archive(pickle, data~),
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -335,9 +352,9 @@ test "Torch missing storage, bounds, negative strides and precision loss are rej
     torch_test_tensor("DoubleStorage", 1, 0, [1], [1]),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(pickle),
-    ))
+    (Ok(@learning_artifacts.decode_torch_checkpoint(torch_test_archive(pickle))) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let integer : Array[Byte] = []
@@ -346,9 +363,13 @@ test "Torch missing storage, bounds, negative strides and precision loss are rej
     torch_test_tensor("LongStorage", 1, 0, [1], [1]),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(pickle, data=Bytes::from_array(integer)),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(pickle, data=Bytes::from_array(integer)),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -359,21 +380,33 @@ test "Torch integer versus string dictionary key collisions and memo cycles are 
   torch_test_string(body, "1")
   torch_test_add(body, b"K\x03u")
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(torch_test_wrapped(Bytes::from_array(body))),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(torch_test_wrapped(Bytes::from_array(body))),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(b"\x80\x02]q\x00h\x00a."),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(b"\x80\x02]q\x00h\x00a."),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(b"\x80\x02}q\x00}b."),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(b"\x80\x02}q\x00}b."),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -401,9 +434,13 @@ test "Torch Int Long Byte Bool storages and legacy tensor rebuild are numeric on
     torch_test_tensor("BoolStorage", 1, 0, [1], [1]),
   )
   assert_true(
-    (try? @learning_artifacts.decode_torch_checkpoint(
-      torch_test_archive(pickle, data=b"\x02"),
-    ))
+    (Ok(
+      @learning_artifacts.decode_torch_checkpoint(
+        torch_test_archive(pickle, data=b"\x02"),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -435,7 +472,7 @@ test "Torch Int64 scalars preserve raw precision but reject lossy JSON" {
     torch_test_archive(torch_test_wrapped(Bytes::from_array(body))),
   )
   assert_true(value is @learning_artifacts.TorchInt(9007199254740993L))
-  assert_true((try? value.plain_json()) is Err(_))
+  assert_true((Ok(value.plain_json()) catch { error => Err(error) }) is Err(_))
 }
 
 ///|
@@ -464,10 +501,10 @@ fn numpy_test_array(
   shape~ : Array[Int32] = [2],
   fortran~ : Bool = false,
   protocol~ : Int32 = 2,
-  module~ : String = "numpy.core.multiarray",
+  fixture_module~ : String = "numpy.core.multiarray",
 ) -> Bytes {
   let out : Array[Byte] = []
-  torch_test_global(out, module, "_reconstruct")
+  torch_test_global(out, fixture_module, "_reconstruct")
   out.push(40)
   torch_test_global(out, "numpy", "ndarray")
   torch_test_tuple(out, [0])
@@ -505,8 +542,8 @@ fn numpy_test_array(
 test "Torch ZIP numeric NumPy ndarray BUILD supports protocol2 latin1 and protocol3 bytes" {
   let data = torch_test_float_bytes([1.5, -2.25])
   for protocol in [2, 3, 4] {
-    for module in ["numpy.core.multiarray", "numpy._core.multiarray"] {
-      let pickle = numpy_test_array(data, protocol~, module~)
+    for fixture_module in ["numpy.core.multiarray", "numpy._core.multiarray"] {
+      let pickle = numpy_test_array(data, protocol~, fixture_module~)
       let tensor = @learning_artifacts.decode_torch_checkpoint(
         torch_test_archive(pickle),
       ).tensor()
@@ -528,9 +565,11 @@ test "Torch ZIP NumPy primitive arrays reject unsupported object endian order sh
       numpy_test_array(b"", shape=[16777217]),
     ] {
     assert_true(
-      (try? @learning_artifacts.decode_torch_checkpoint(
-        torch_test_archive(pickle),
-      ))
+      (Ok(
+        @learning_artifacts.decode_torch_checkpoint(torch_test_archive(pickle)),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }

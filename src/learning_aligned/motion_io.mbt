@@ -1,20 +1,22 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CatalogClip {
   id : String
   path : String
   sha256 : String
   layout : String
   fps : Double?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MotionCatalog {
   format : String
   quaternion_order : String
   source_fps : Double
   clips : Array[CatalogClip]
   splits : Map[String, Array[String]]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub(all) struct LoadedMotion {
@@ -85,7 +87,7 @@ pub async fn load_motion_files(
       fail("bounded motion storage requires cache_dir")
     }
     let names = files.map(path_stem)
-    let seen : Map[String, Bool] = {}
+    let seen : Map[String, Bool] = Map([])
     let hashes : Array[String] = []
     for i, file in files {
       guard !seen.contains(names[i]) else {
@@ -140,9 +142,9 @@ pub async fn load_motion_directory(
   )
   let identity : Json = {
     "format": "moonrobo.aligned-directory-catalog.v1",
-    "names": motion.names.to_json(),
-    "source_sha256": motion.source_sha256.to_json(),
-    "source_fps": source_fps.to_json(),
+    "names": Json(motion.names),
+    "source_sha256": Json(motion.source_sha256),
+    "source_fps": Json(source_fps),
   }
   {
     motion,
@@ -208,7 +210,7 @@ pub async fn load_motion_manifest(
   let clips : Array[MotionClip] = []
   let files : Array[String] = []
   let hashes : Array[String] = []
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   for id in selected {
     guard !seen.contains(id) else { fail("duplicate split clip identifiers") }
     seen[id] = true

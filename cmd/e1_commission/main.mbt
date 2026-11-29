@@ -509,7 +509,9 @@ async fn main {
     stage == "supported-elbow" else {
     fail("supported elbow profile is stage-specific")
   }
-  errdefer emit_event({ "kind": "stop", "reason": Json(reason) })
+  errdefer @async.protect_from_cancel(() => {
+    emit_event({ "kind": "stop", "reason": Json(reason) })
+  })
   let result = try {
     if stage == "supported-elbow" {
       supported_elbow(report_file, shadow)

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ViewportLinkPose {
   name : String
   index : Int32
@@ -11,16 +12,18 @@ pub(all) struct ViewportLinkPose {
   world_basis : ViewportBasis
   transform : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfViewportSimulation {
   root_link : String
   simulated_links : Int32
   links : Array[ViewportLinkPose]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ViewportVisualInstance {
   index : Int32
   link_name : String
@@ -30,7 +33,7 @@ pub(all) struct ViewportVisualInstance {
   z : Double
   world_basis : ViewportBasis
   link_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub type ViewportBasis = @geometry.Basis3

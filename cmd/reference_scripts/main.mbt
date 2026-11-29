@@ -25,7 +25,7 @@ async fn main {
   let root = args[1]
   let parts = args[2].split("/").to_array()
   let entry = parts[parts.length() - 1].to_owned()
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   let flags : Array[String] = []
   for i = 3; i < args.length(); {
     if args[i] == "--export" {

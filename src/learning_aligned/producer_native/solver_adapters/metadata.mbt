@@ -116,7 +116,7 @@ pub fn validate_metadata(
       guard start >= 0 && end >= start && end <= r.gather_nnz else {
         fail("mass gather row interval invalid")
       }
-      let seen : Map[Int32, Unit] = {}
+      let seen : Map[Int32, Unit] = Map([])
       for k in start..<end {
         let col = ai(data["M_mulm_col"], k)
         let adr = ai(data["M_mulm_madr"], k)
@@ -160,7 +160,7 @@ pub fn validate_metadata(
             nnz <= r.jacobian_capacity - adr else {
             fail("actual Jacobian row interval invalid")
           }
-          let seen : Map[Int32, Unit] = {}
+          let seen : Map[Int32, Unit] = Map([])
           for k in adr..<(adr + nnz) {
             let col = ai(data["J_colind"], w * r.jacobian_capacity + k)
             guard col >= 0 && col < r.nv && !seen.contains(col) else {

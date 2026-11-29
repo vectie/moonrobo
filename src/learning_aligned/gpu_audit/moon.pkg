@@ -3,7 +3,6 @@ import {
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_aligned/gpu_native" @gpu,
   "moonbitlang/async/fs",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
@@ -34,3 +33,7 @@ options(
     "runtime_inspection_wbtest.mbt": [ "native" ],
   },
 )
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson)
 pub(all) struct SdfSample {
   distance : Double
   gradient : Array[Double]
-} derive(ToJson)
+}
 
 ///|
 fn clampd(x : Double, lower : Double, upper : Double) -> Double {
@@ -81,7 +82,7 @@ fn read_texel(
     ) *
     (if paired { 2 } else { 1 })
   let value = if format == "float32" {
-    Float::reinterpret_from_int(word(bytes, i * 4).to_int())
+    Float::reinterpret_from_int(word(bytes, i * 4).reinterpret_as_int())
   } else if format == "uint16" {
     Float::from_uint(bytes[i * 2].to_uint() | (bytes[i * 2 + 1].to_uint() << 8)) /
     65535.0F
@@ -144,7 +145,7 @@ fn SparseSdf::cell(
   }
   if is_fine {
     for k in 0..<3 {
-      origin[k] = ((slot >> (10 * k)) & 1023U).to_int() * 9 +
+      origin[k] = ((slot >> (10 * k)) & 1023U).reinterpret_as_int() * 9 +
         fine[k] -
         base[k] * 8
     }
@@ -238,7 +239,9 @@ pub fn SparseSdf::sample_voxel(
   )
   if slot < 0xfffffffeU {
     let location = Array::makei(3, k => {
-      ((slot >> (10 * k)) & 1023U).to_int() * 9 + index[k] - base[k] * 8
+      ((slot >> (10 * k)) & 1023U).reinterpret_as_int() * 9 +
+      index[k] -
+      base[k] * 8
     })
     let value = read_texel(
       self.subgrid,

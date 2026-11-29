@@ -1,29 +1,33 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PipelineIssue {
   http_status : Int32
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationStartRequest {
   session_id : String
   receipt_id : String
   requester : @core.Requester
   now_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationStopRequest {
   receipt_id : String
   requester : @core.Requester
   now_ms : Int64
   telemetry_frame_count : Int32
   latest_frame_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationSubmission {
   persisted : Bool
   receipt_path : String
@@ -33,18 +37,20 @@ pub(all) struct ObservationSubmission {
   receipt : @core.RunReceipt
   bridge_response : @bridge_protocol.BridgeResponse
   result : PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationFrameSubmission {
   persisted : Bool
   observation_path : String
   telemetry_path : String
   session : @core.ObservationSession
   frame : @core.TelemetryFrame
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationRunRequest {
   task_id : String
   robot_id : @core.RobotId
@@ -53,9 +59,10 @@ pub(all) struct ObservationRunRequest {
   now_ms : Int64
   frame_count : Int32
   frame_interval_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationRunResult {
   persisted : Bool
   plan : @task.ObservationTaskPlan
@@ -65,7 +72,7 @@ pub(all) struct ObservationRunResult {
   replay : @replay.ReplayTimeline
   review : @review.ProcessReview
   review_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(

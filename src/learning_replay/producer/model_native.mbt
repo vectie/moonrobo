@@ -1,5 +1,5 @@
 ///|
-type NativeModel
+priv type NativeModel
 
 ///|
 #borrow(library, scene)

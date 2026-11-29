@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ObservationStatus {
   Active
   Stopped
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ObservationSession {
   session_id : String
   robot_id : RobotId
@@ -17,7 +19,7 @@ pub(all) struct ObservationSession {
   latest_frame_id : String?
   receipt_id : ReceiptId
   artifact_paths : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn observation_session(

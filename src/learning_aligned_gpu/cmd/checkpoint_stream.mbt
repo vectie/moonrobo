@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 enum CheckpointFormat {
   LegacyV1
   StreamV2
-} derive(Eq)
+}
 
 ///|
 /// Capacity is part of the saved training identity, never inferred from sizes.
@@ -95,6 +96,7 @@ fn checkpoint_format(args : Array[String]) -> CheckpointFormat raise {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct StreamGeneration {
   format : String
   identity : Json
@@ -102,7 +104,7 @@ struct StreamGeneration {
   runtime : @runner.RuntimeSnapshotV2
   environment : StreamEnvironment
   shared_state_digest : @gpu.SharedStateDigest?
-} derive(ToJson, FromJson)
+}
 
 ///|
 enum LoadedGeneration {

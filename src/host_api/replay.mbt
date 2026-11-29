@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplaySubmissionResponse {
   session_path : String
   frame_paths : Array[String]
   timeline : @replay.ReplayTimeline
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn replay_path(session_id : String) -> String {
@@ -50,10 +51,10 @@ pub fn replay_response(root : String, path : String) -> HostApiResponse {
   }
   json_response(
     200,
-    {
+    Json({
       session_path: @runtime.observation_session_path(root, session_id),
       frame_paths,
       timeline: @replay.timeline(session, frame_paths, frames),
-    }.to_json(),
+    }),
   )
 }

@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonAdapterSourceRef {
   source_id : String
   source_family : String
   local_path : String
   role : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixLocomotionContract {
   contract_id : String
   target_payload_type : String
@@ -26,7 +28,7 @@ pub(all) struct MoonmoonNoetixLocomotionContract {
   blockers : Array[String]
   ready : Bool
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn source_ref(

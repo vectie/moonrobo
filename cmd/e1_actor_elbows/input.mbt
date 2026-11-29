@@ -1,11 +1,12 @@
 ///|
+#derive(FromJson)
 priv struct Status {
   packet : @ankle.Packet
   motor_ids : Array[Int32]
   orientation : Array[Double]
   angular_velocity : Array[Double]
   reported_tau : Array[Double]?
-} derive(FromJson)
+}
 
 ///|
 async fn read_status() -> Status {

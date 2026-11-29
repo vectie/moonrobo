@@ -268,9 +268,9 @@ fn build_learner(
     orthonormal_heading: false,
   }
   let learner = @aligned.Learner::new(kin, motion, config~, seed=1U)
-  let groups : Map[String, @artifacts.TorchValue] = {}
+  let groups : Map[String, @artifacts.TorchValue] = Map([])
   for model in ["wm", "pi", "critic"] {
-    let state : Map[String, @artifacts.TorchValue] = {}
+    let state : Map[String, @artifacts.TorchValue] = Map([])
     let prefix = "weights." + model + "."
     for name, tensor in input {
       if name.has_prefix(prefix) {
@@ -459,7 +459,7 @@ pub fn candidate_learning(
   input : Map[String, @artifacts.NumericArray],
 ) -> Map[String, @artifacts.NumericArray] raise {
   let learner = build_learner(input)
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   if operation == "network" {
     let states = rows(input, "inputs.state", 71)
     let actions = rows(input, "inputs.action", 29)

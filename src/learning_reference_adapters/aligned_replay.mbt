@@ -1,11 +1,12 @@
 ///|
 /// Data-only import of occupied chronological rows from the retained original
 /// aligned checkpoint. No learner, optimizer, RNG or physical state is resumed.
+#derive(Debug)
 pub(all) struct PassiveReplay {
   rows : Array[Array[@aligned.Transition]]
   identity : Json
   config : Json
-} derive(Debug)
+}
 
 ///|
 fn integer(
@@ -188,7 +189,7 @@ pub async fn export_torch_replay(
     motions.length() == loaded.motion.names.length() else {
     fail("original motion inventory mismatch")
   }
-  let names : Map[String, String] = {}
+  let names : Map[String, String] = Map([])
   for entry in motions {
     guard entry is { "name": String(name), "sha256": String(digest), .. } &&
       !names.contains(name) else {

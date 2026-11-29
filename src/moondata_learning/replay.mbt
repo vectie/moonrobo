@@ -1,20 +1,22 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct ReplayAttachment {
   format : String
   experiment_id : String
   experiment_summary : @data.DataRef
   replay : @data.DataRef
   assets : Array[@data.DataRef]
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// A verified, bounded asset payload. No caller-supplied filesystem path is
 /// exposed by the replay HTTP route.
+#derive(Debug)
 pub(all) struct ReplayAsset {
   bytes : Bytes
   content_type : String
   checksum : String
-} derive(Debug)
+}
 
 ///|
 fn replay_source_id(id : String) -> String {
@@ -404,7 +406,7 @@ fn attach_replay_impl(
   let envelope = need(
       @blob.put_local_bytes(
         root,
-        @utf8.encode(attachment.to_json().stringify(indent=2)),
+        @utf8.encode(Json(attachment).stringify(indent=2)),
         kind="learning-replay-attachment",
         content_type="application/json",
       ),

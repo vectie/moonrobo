@@ -118,7 +118,10 @@ fn PyValue::checked(self : PyValue) -> PyValue raise {
 }
 
 ///|
-pub fn Interpreter::module(self : Interpreter, name : String) -> PyValue raise {
+pub fn Interpreter::source_module(
+  self : Interpreter,
+  name : String,
+) -> PyValue raise {
   import_py(self, c_string(name)).checked()
 }
 
@@ -229,7 +232,7 @@ pub fn Interpreter::call(
 }
 
 ///|
-pub fn Interpreter::method(
+pub fn Interpreter::method_name(
   self : Interpreter,
   object : PyValue,
   name : String,
@@ -248,7 +251,7 @@ pub fn Interpreter::sequence(
 ) -> PyValue raise {
   let result = self.literal([])
   for item in items {
-    ignore(self.method(result, "append", args=[item]))
+    ignore(self.method_name(result, "append", args=[item]))
   }
   result
 }

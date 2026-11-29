@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredReplayRequest {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -6,9 +7,10 @@ pub(all) struct StoredReplayRequest {
   viewer_profile : String
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredReplayResult {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -25,18 +27,20 @@ pub(all) struct StoredReplayResult {
   manifest : @moondata_core.ReplayArtifact
   replay_manifest : @moondata_store.PersistedManifest
   replay_payload_ref : @moondata_core.DataRef
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ReplayPayloadFrame {
   episode_id : @moondata_core.EpisodeId
   frame_id : @moondata_core.FrameId
   sequence_index : Int32
   captured_at_ms : Int64
   payload_ref : @moondata_core.DataRef?
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ReplayPayload {
   replay_artifact_id : @moondata_core.ReplayArtifactId
   dataset_id : @moondata_core.DatasetId
@@ -44,7 +48,7 @@ priv struct ReplayPayload {
   episode_ids : Array[@moondata_core.EpisodeId]
   frame_count : Int32
   frames : Array[ReplayPayloadFrame]
-} derive(ToJson)
+}
 
 ///|
 pub fn stored_replay_request(
@@ -350,7 +354,7 @@ fn write_replay_payload(
     Ok(_) => ()
     Err(error) => return Err(error)
   }
-  let body = payload.to_json().stringify(indent=2)
+  let body = Json(payload).stringify(indent=2)
   let path = replay_payload_path(request.root, request.replay_artifact_id)
   @fsx.write_string_to_file(path, body) catch {
     _ =>

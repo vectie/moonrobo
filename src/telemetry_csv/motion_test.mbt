@@ -19,7 +19,7 @@ test "motion interval rates preserve channel order units and source stencil" {
   assert_eq(result.stencils[1].source_values, [[9.0, 0.5], [6.0, 2.0]])
   assert_eq(result.unavailable.length(), 1)
   assert_eq(result.unavailable[0].reason, "recording-boundary")
-  assert_eq(result.method, "two-point-interval-average")
+  assert_eq(result.analysis_method, "two-point-interval-average")
   assert_eq(result.timestamp_assignment, "right-source-sample")
 }
 

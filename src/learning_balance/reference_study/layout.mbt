@@ -3,7 +3,7 @@ fn goal_axes(joints : Array[String], bodies : Array[String]) -> Array[Json] {
   let out : Array[Json] = []
   fn add(prefix : String, names : Array[String], unit : String) {
     for name in names {
-      out.push({ "name": (prefix + name).to_json(), "unit": unit.to_json() })
+      out.push({ "name": Json(prefix + name), "unit": Json(unit) })
     }
   }
   add("reference.joint_position.", joints, "rad")
@@ -33,17 +33,17 @@ fn layout(runtime : @sim.Runtime, dt : Double) -> Json raise {
     bodies.push(runtime.body_name(i))
   }
   {
-    "nq": nq.to_json(),
-    "nv": nv.to_json(),
-    "na": na.to_json(),
-    "nu": nu.to_json(),
-    "joint_names": runtime.joint_names().to_json(),
-    "body_names": bodies.to_json(),
-    "q_indices": runtime.q_indices().to_json(),
-    "v_indices": runtime.v_indices().to_json(),
-    "root_body_index": (runtime.root_body() - 1).to_json(),
-    "dt_s": dt.to_json(),
-    "goal_axes": goal_axes(runtime.joint_names(), bodies).to_json(),
+    "nq": Json(nq),
+    "nv": Json(nv),
+    "na": Json(na),
+    "nu": Json(nu),
+    "joint_names": Json(runtime.joint_names()),
+    "body_names": Json(bodies),
+    "q_indices": Json(runtime.q_indices()),
+    "v_indices": Json(runtime.v_indices()),
+    "root_body_index": Json(runtime.root_body() - 1),
+    "dt_s": Json(dt),
+    "goal_axes": Json(goal_axes(runtime.joint_names(), bodies)),
     "state_convention": "MuJoCo qpos then qvel then act; free-root quaternion wxyz; world Z up; root angular qvel local",
     "integration_convention": "mjSTATE_INTEGRATION, including solver warm start and user inputs; pinned MuJoCo only",
     "body_velocity_convention": "mj_objectVelocity(mjOBJ_BODY, flg_local=0), angular xyz then linear xyz",

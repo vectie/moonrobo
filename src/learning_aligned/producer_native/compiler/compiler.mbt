@@ -3,48 +3,54 @@
 pub type Compiler
 
 ///|
-type Compilation
+priv type Compilation
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ImageKind {
   Ptx
   Cubin
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Version {
   major : Int32
   minor : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Header {
   include_name : String
   source : String
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct CompileRequest {
   source : String
   program_name : String
   headers : Array[Header]
   options : Array[String]
   kind : ImageKind
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct CompiledModule {
   image : Bytes
   log : String
   version : Version
   kind : ImageKind
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub suberror CompileError {
   Invalid(String)
   Failed(message~ : String, log~ : String)
-} derive(Debug)
+}
 
 ///|
 fn text(value : String) -> Bytes raise {
@@ -124,7 +130,7 @@ pub fn Compiler::compile(
       "nonempty CUDA source and program_name required",
     )
   }
-  let names : Map[String, Unit] = {}
+  let names : Map[String, Unit] = Map([])
   for header in request.headers {
     guard !header.include_name.is_empty() &&
       !names.contains(header.include_name) else {

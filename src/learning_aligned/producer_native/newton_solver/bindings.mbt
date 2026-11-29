@@ -10,7 +10,7 @@ pub fn validate_bindings(
   guard bindings.length() == ps.length() else {
     fail("Newton binding cardinality differs from real signature")
   }
-  let indexed : Map[String, Binding] = {}
+  let indexed : Map[String, Binding] = Map([])
   for v in bindings {
     guard !indexed.contains(v.name) else { fail("duplicate Newton binding") }
     indexed[v.name] = v

@@ -289,9 +289,9 @@ fn ready_gateway_for(
 fn context_for(
   resident : @resident.ResidentRobotAgent,
   reviews : Array[@review.ProcessReview],
-) -> RobotRoutineContextPack {
+) -> @routine_context.RobotRoutineContextPack {
   let readiness = ready_report(resident)
-  routine_context(
+  @routine_context.routine_context(
     resident,
     reviews,
     memory_for(resident),
@@ -305,7 +305,7 @@ fn context_for(
 }
 
 ///|
-fn task_intent() -> RobotRoutineTaskIntent {
+fn task_intent() -> @routine_context.RobotRoutineTaskIntent {
   {
     has_task: true,
     task_id: "task-routine-context",
@@ -324,9 +324,9 @@ fn task_intent() -> RobotRoutineTaskIntent {
 ///|
 fn readiness_context_for(
   resident : @resident.ResidentRobotAgent,
-) -> RobotRoutineContextPack {
+) -> @routine_context.RobotRoutineContextPack {
   let readiness = readiness_blocked_report(resident)
-  routine_context(
+  @routine_context.routine_context(
     resident,
     [],
     memory_for(resident),
@@ -364,7 +364,7 @@ test "robot routine context exposes unverified execution evidence" {
 test "robot routine context exposes durable task intent" {
   let resident = resident_with(None, 0)
   let readiness = ready_report(resident)
-  let context = routine_context(
+  let context = @routine_context.routine_context(
     resident,
     [],
     memory_for(resident),
@@ -398,7 +398,7 @@ test "robot routine context exposes runtime readiness blockers" {
 test "robot routine context exposes gateway command readiness" {
   let resident = resident_with(None, 0)
   let readiness = ready_report(resident)
-  let context = routine_context(
+  let context = @routine_context.routine_context(
     resident,
     [],
     memory_for(resident),

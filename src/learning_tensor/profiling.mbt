@@ -1,8 +1,8 @@
 ///|
-type NativeProfile
+priv type NativeProfile
 
 ///|
-let active_profile : Ref[NativeProfile?] = Ref::new(None)
+let active_profile : Ref[NativeProfile?] = Ref::Ref(None)
 
 ///|
 #borrow(backend)

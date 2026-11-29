@@ -72,7 +72,7 @@ pub fn discover_recorder_chunks(
   if !@fsx.path_exists(output_dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(output_dir).to_array() catch {
+  let names = @fsx.read_dir(output_dir).to_owned() catch {
     _ =>
       return Err(
         recorder_issue(

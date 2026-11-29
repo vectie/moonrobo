@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalPhysicalMapping {
   mapping_id : String
   robobook_root : String
@@ -17,7 +18,7 @@ pub(all) struct DigitalPhysicalMapping {
   latest_feedback_status : String
   latest_command_outcome_status : String
   verified_execution_count : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn mapping_reachable(

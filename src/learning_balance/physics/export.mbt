@@ -10,7 +10,7 @@ pub fn replay_from_recorded_states(
   }
   let (nq, _, _, _) = runtime.dimensions()
   runtime.set_friction(episode.context[0])
-  episode.steps.map(fn(step) {
+  episode.steps.map(step => {
     runtime.set_state(step.next_state)
     {
       time_s: step.time_s + dt,
@@ -51,7 +51,7 @@ pub async fn export_evaluations(
   guard @artifacts.sha256(raw) == expected_sha256 else {
     fail("recorded source archive SHA256 differs")
   }
-  let replays : Map[String, Json] = {}
+  let replays : Map[String, Json] = Map([])
   if short {
     let runtime = @native_physics.Runtime::open(library, scene)
     let bytes = if source.has_suffix(".gz") {
@@ -60,13 +60,15 @@ pub async fn export_evaluations(
       raw
     }
     for line in @utf8.decode(bytes).split("\n") {
-      if line.trim_space().is_empty() {
+      if line.trim().is_empty() {
         continue
       }
       let row = @json.parse(line)
       for raw_episode in array(field(field(row, "dataset"), "episodes")) {
         let episode : @native_physics.Episode = @json.from_json(raw_episode)
-        replays[episode.id] = replay_from_recorded_states(runtime, episode, dt).to_json()
+        replays[episode.id] = Json(
+          replay_from_recorded_states(runtime, episode, dt),
+        )
       }
     }
   }
@@ -79,16 +81,12 @@ pub async fn export_evaluations(
   )
   let rows : Array[Json] = []
   for (seed, mode), result in evaluations {
-    rows.push({
-      "seed": seed.to_json(),
-      "mode": mode.to_json(),
-      "evaluation": result,
-    })
+    rows.push({ "seed": Json(seed), "mode": Json(mode), "evaluation": result })
   }
   let report : Json = {
     "format": "moonrobo.moonbit-balance-evaluation-export.v1",
-    "evaluations": rows.to_json(),
-    "source_sha256": expected_sha256.to_json(),
+    "evaluations": Json(rows),
+    "source_sha256": Json(expected_sha256),
     "physical_execution_allowed": false,
     "policy_rerun": false,
   }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DataRef {
   ref_id : DataRefId
   kind : String
@@ -6,7 +7,7 @@ pub(all) struct DataRef {
   content_type : String
   byte_count : Int64
   checksum : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn data_ref(
@@ -21,12 +22,13 @@ pub fn data_ref(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRef {
   artifact_kind : String
   artifact_id : String
   manifest_path : String
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moondata_ref(

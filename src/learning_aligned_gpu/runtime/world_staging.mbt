@@ -1,6 +1,7 @@
 ///|
 /// Additional bound for the optional five-field logical-batch staging path.
 /// The decoded replay compatibility objects remain limited to 256 windows.
+#derive(Debug, ToJson)
 pub(all) struct WorldStagingUsage {
   logical_values : Int64
   host_array_payload_bytes : Int64
@@ -8,7 +9,7 @@ pub(all) struct WorldStagingUsage {
   decode_block_windows : Int32
   upload_calls : Int32
   device_concat_calls : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Validate before allocating staging arrays or consuming replay RNG draws.
@@ -47,7 +48,7 @@ pub fn world_staging_usage(
 }
 
 ///|
-struct WorldStaging {
+priv struct WorldStaging {
   batch : Int32
   width : Int32
   s : Array[Double]

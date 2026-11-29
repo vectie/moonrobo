@@ -196,5 +196,5 @@ test "spectrum SVG shows every bin units normalization and escaped labels" {
   assert_true(svg.contains("bin spacing=1 Hz"))
   assert_true(svg.contains("Interior bins doubled"))
   assert_true(svg.contains("Not RMS or PSD"))
-  assert_true(result.to_json().stringify().contains("rectangular"))
+  assert_true(Json(result).stringify().contains("rectangular"))
 }

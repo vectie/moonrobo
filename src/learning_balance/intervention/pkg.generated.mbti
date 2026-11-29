@@ -2,6 +2,7 @@
 package "vectie/moonrobo/src/learning_balance/intervention"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_balance",
   "vectie/moonrobo/src/learning_balance/physics",
   "vectie/moonrobo/src/learning_balance/policy",
@@ -10,28 +11,26 @@ import {
 }
 
 // Values
-pub async fn prior_learned(String, String) -> Map[(Int, String, Int), Array[Json]]
+pub async fn prior_learned(String, String) -> Map[(Int32, String, Int32), Array[@json.Json]]
 
-pub fn probe_long(@learning_physics.Runtime, @policy.BalancePolicy?, Json, Int, String, Json, @learning_balance.FeedbackParameters, Double) -> (@learning_physics.Episode, @learning_physics.Trial, Json) raise
+pub fn probe_long(@learning_physics.Runtime, @policy.BalancePolicy?, @json.Json, Int32, String, @json.Json, @learning_balance.FeedbackParameters, Double) -> (@learning_physics.Episode, @learning_physics.Trial, @json.Json) raise
 
-pub fn probe_trial(@learning_physics.Runtime, @learning_temporal.TemporalPolicy, Json, Int, String, Json, @learning_balance.FeedbackParameters, Double) -> (@learning_physics.Episode, @learning_physics.Trial, Json) raise
+pub fn probe_trial(@learning_physics.Runtime, @learning_temporal.TemporalPolicy, @json.Json, Int32, String, @json.Json, @learning_balance.FeedbackParameters, Double) -> (@learning_physics.Episode, @learning_physics.Trial, @json.Json) raise
 
-pub async fn run(String, String, String, String, String, String, String, String, String) -> Json
+pub async fn run(String, String, String, String, String, String, String, String, String) -> @json.Json
 
-pub async fn run_long(String, String, String, String, String, String, String) -> Json
+pub async fn run_long(String, String, String, String, String, String, String) -> @json.Json
 
 // Errors
 
 // Types and methods
-type Segment
-
 pub struct WindowTeacher {
   teacher : @physics.NativeBalanceTeacher
-  frames : Int
+  frames : Int32
   dt : Double
   errors : Array[Array[Double]]
 }
-pub fn WindowTeacher::new(@learning_physics.Runtime, @learning_balance.FeedbackParameters, Int, Double) -> Self raise
+pub fn WindowTeacher::new(@learning_physics.Runtime, @learning_balance.FeedbackParameters, Int32, Double) -> Self raise
 pub fn WindowTeacher::predict(Self, Array[Double], Array[Double]) -> Array[Double] raise
 pub fn WindowTeacher::velocity(Self) -> Array[Double]
 

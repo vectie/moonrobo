@@ -64,7 +64,7 @@ pub fn trials_for(
           )
         None => None
       }
-      let rng = @numeric.Rng::new(seed.to_uint())
+      let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
       let (offset, schedule) = @balance_native.sample_reference(
         runtime, spec, seed,
       )
@@ -74,7 +74,7 @@ pub fn trials_for(
       let (episode, trial) = runtime.rollout(
         case,
         seed,
-        if teacher.is_some() {
+        if teacher is Some(_) {
           "policy"
         } else {
           "position"
@@ -116,7 +116,7 @@ fn grid_candidates(fixed : Json, grid : Json) -> Array[Json] raise {
       for value in values {
         guard @numeric.finite(value) else { fail("nonfinite grid value") }
         let row = candidate.copy()
-        row[name] = value.to_json()
+        row[name] = Json(value)
         next.push(row)
       }
     }
@@ -192,7 +192,7 @@ pub async fn run(
     let monitor = @balance_native.NativeBalanceTeacher::new(
       runtime, parameters, dt,
     )
-    let rng = @numeric.Rng::new(reset_seed.to_uint())
+    let rng = @numeric.Rng::new(reset_seed.reinterpret_as_uint())
     let measurements : Array[Json] = []
     let (nq, _, _, nu) = runtime.dimensions()
     let names = runtime.joint_names()
@@ -204,7 +204,7 @@ pub async fn run(
         }
       }
     }
-    let policy = if teacher_path.is_some() {
+    let policy = if teacher_path is Some(_) {
       Some(fn(obs, goal) { try! monitor.predict(obs, goal) })
     } else {
       None
@@ -219,18 +219,22 @@ pub async fn run(
       let state = runtime.state()
       let q_indices = runtime.q_indices()
       measurements.push({
-        "time_s": (step.to_double() * dt).to_json(),
-        "height_m": runtime.root_height().to_json(),
-        "upright_z": rotation[8].to_json(),
-        "com_minus_support_m": error.to_json(),
-        "root_angular_velocity": [state[nq + 3], state[nq + 4], state[nq + 5]].to_json(),
-        "support_m": support.to_json(),
-        "joint_error_rad": Array::makei(nu, fn(i) {
-          state[q_indices[i]] - goal[i]
-        }).to_json(),
-        "ankle_residual_rad": ankle.map(fn(i) { action[i] - goal[i] }).to_json(),
-        "applied_torque_nm": runtime.actuator_force().to_json(),
-        "contacts": runtime.contacts().to_json(),
+        "time_s": Json(step.to_double() * dt),
+        "height_m": Json(runtime.root_height()),
+        "upright_z": Json(rotation[8]),
+        "com_minus_support_m": Json(error),
+        "root_angular_velocity": Json([
+          state[nq + 3],
+          state[nq + 4],
+          state[nq + 5],
+        ]),
+        "support_m": Json(support),
+        "joint_error_rad": Json(
+          Array::makei(nu, fn(i) { state[q_indices[i]] - goal[i] }),
+        ),
+        "ankle_residual_rad": Json(ankle.map(fn(i) { action[i] - goal[i] })),
+        "applied_torque_nm": Json(runtime.actuator_force()),
+        "contacts": Json(runtime.contacts()),
       })
     }
     let (offset, schedule) = @balance_native.sample_reference(
@@ -241,7 +245,7 @@ pub async fn run(
     let (_, trial) = runtime.rollout(
       selected_case,
       reset_seed,
-      if policy.is_some() {
+      if policy is Some(_) {
         "policy"
       } else {
         "position"
@@ -258,8 +262,8 @@ pub async fn run(
     )
     let report : Json = {
       "trial": trial.to_json(),
-      "measurements": measurements.to_json(),
-      "joint_names": names.to_json(),
+      "measurements": Json(measurements),
+      "joint_names": Json(names),
       "physical_execution_allowed": false,
       "source_language": "moonbit",
     }
@@ -314,9 +318,9 @@ pub async fn run(
       "parameters": candidates[selected],
       "development": field(rows[selected], "summary"),
       "baseline": baseline,
-      "candidates": rows.to_json(),
-      "provider_sha256": provider_sha.to_json(),
-      "provider_source": provider_source.to_json(),
+      "candidates": Json(rows),
+      "provider_sha256": Json(provider_sha),
+      "provider_source": Json(provider_source),
       "experiment": experiment,
       "physical_execution_allowed": false,
       "source_language": "moonbit",
@@ -332,7 +336,7 @@ pub async fn run(
     )
   }
   let teacher = @artifacts.load_json(teacher_path)
-  guard field(teacher, "provider_sha256") == provider_sha.to_json() else {
+  guard field(teacher, "provider_sha256") == Json(provider_sha) else {
     fail("teacher provider source changed")
   }
   let seeds_key = if command == "evaluate" {
@@ -358,11 +362,11 @@ pub async fn run(
   let report : Json = {
     "format": "moonrobo.g1-balance-teacher-evaluation.v1",
     "kind": "handcrafted-simulator-feedback",
-    "teacher_sha256": digest.to_json(),
+    "teacher_sha256": Json(digest),
     "experiment": experiment,
     "summary": summary,
-    "trials": trials.to_json(),
-    "seeds": seeds.to_json(),
+    "trials": Json(trials),
+    "seeds": Json(seeds),
     "physical_execution_allowed": false,
     "source_language": "moonbit",
   }
@@ -391,7 +395,7 @@ pub async fn run_long(
   let experiment = @artifacts.load_json(study + "/experiment.json")
   let config = @artifacts.load_json(config_path)
   let provider_sha = @artifacts.sha256(@fs.read_file(provider_source).binary())
-  guard field(original, "provider_sha256") == provider_sha.to_json() else {
+  guard field(original, "provider_sha256") == Json(provider_sha) else {
     fail("selected teacher provider source changed")
   }
   let train = cases(collection, false)
@@ -427,7 +431,7 @@ pub async fn run_long(
   ignore(
     @artifacts.save_json(output + "/charter.json", {
       "config": config,
-      "fit_study": study.to_json(),
+      "fit_study": Json(study),
     }),
   )
   let candidates = grid_candidates(
@@ -453,11 +457,11 @@ pub async fn run_long(
       transitions += trial.steps
     }
     rows.push({
-      "index": i.to_json(),
+      "index": Json(i),
       "parameters": p,
       "summary": summary,
-      "trials": trials.to_json(),
-      "actual_transitions": transitions.to_json(),
+      "trials": Json(trials),
+      "actual_transitions": Json(transitions),
     })
     let current = rank(summary)
     if selected < 0 || current > best_rank {
@@ -467,8 +471,8 @@ pub async fn run_long(
     ignore(
       @artifacts.save_json(output + "/parameter-search.json", {
         "config": config,
-        "candidates": rows.to_json(),
-        "selected_index": selected.to_json(),
+        "candidates": Json(rows),
+        "selected_index": Json(selected),
         "selection_uses": "training cases and training_reset_seeds only",
       }),
     )
@@ -482,14 +486,14 @@ pub async fn run_long(
     "format": "moonrobo.g1-balance-teacher.v1",
     "kind": "handcrafted-simulator-feedback",
     "parameters": selected_parameters,
-    "provider_sha256": provider_sha.to_json(),
-    "provider_source": provider_source.to_json(),
-    "source_teacher_sha256": @artifacts.sha256(
-      @fs.read_file(study + "/teacher.json").binary(),
-    ).to_json(),
-    "parameter_search_sha256": search_sha.to_json(),
+    "provider_sha256": Json(provider_sha),
+    "provider_source": Json(provider_source),
+    "source_teacher_sha256": Json(
+      @artifacts.sha256(@fs.read_file(study + "/teacher.json").binary()),
+    ),
+    "parameter_search_sha256": Json(search_sha),
     "selection": "thirty-second training-family grid only",
-    "selected_index": selected.to_json(),
+    "selected_index": Json(selected),
     "physical_execution_allowed": false,
     "source_language": "moonbit",
   }
@@ -532,20 +536,20 @@ pub async fn run_long(
       let trials = trials.mapi(fn(i, t) { { ..t, episode_id: episodes[i].id, } })
       let transitions = trials.fold(init=0, fn(total, t) { total + t.steps })
       logs.push({
-        "role": role.to_json(),
-        "scope": scope.to_json(),
-        "reset_seeds": seeds.to_json(),
+        "role": Json(role),
+        "scope": Json(scope),
+        "reset_seeds": Json(seeds),
         "dataset": runtime.dataset(episodes, "moonbit-long-teacher", dt~),
-        "trials": trials.to_json(),
+        "trials": Json(trials),
       })
       evaluations.push({
-        "role": role.to_json(),
-        "scope": scope.to_json(),
-        "reset_seeds": seeds.to_json(),
+        "role": Json(role),
+        "scope": Json(scope),
+        "reset_seeds": Json(seeds),
         "summary": summary,
-        "trials": trials.to_json(),
-        "episodes": episodes.length().to_json(),
-        "transitions": transitions.to_json(),
+        "trials": Json(trials),
+        "episodes": Json(episodes.length()),
+        "transitions": Json(transitions),
       })
     }
   }
@@ -553,16 +557,16 @@ pub async fn run_long(
     for scope in ["canonical-development", "training-family-audit"] {
       let trials : Array[Json] = []
       for row in evaluations {
-        if field(row, "role") == role.to_json() &&
-          field(row, "scope") == scope.to_json() {
+        if field(row, "role") == Json(role) &&
+          field(row, "scope") == Json(scope) {
           let items : Array[Json] = @json.from_json(field(row, "trials"))
           trials.append(items)
         }
       }
       pooled.push(
         @report_contract.pooled(trials, {
-          "role": role.to_json(),
-          "scope": scope.to_json(),
+          "role": Json(role),
+          "scope": Json(scope),
         }),
       )
     }
@@ -574,28 +578,30 @@ pub async fn run_long(
   let report : Json = {
     "format": "moonrobo.g1-balance-teacher-long-fit.v1",
     "config": config,
-    "selected_index": selected.to_json(),
+    "selected_index": Json(selected),
     "selected_parameters": selected_parameters,
-    "parameter_search_sha256": search_sha.to_json(),
-    "evaluation_log_sha256": log_sha.to_json(),
-    "evaluations": evaluations.to_json(),
-    "evaluation": evaluations.to_json(),
-    "pooled": pooled.to_json(),
-    "source_teacher_sha256": @artifacts.sha256(
-      @fs.read_file(study + "/teacher.json").binary(),
-    ).to_json(),
-    "teacher_sha256": @artifacts.sha256(
-      @fs.read_file(output + "/teacher.json").binary(),
-    ).to_json(),
-    "search_trials": rows
-    .fold(init=0, fn(total, row) {
-      let trials : Array[Json] = @json.from_json(field(row, "trials"))
-      total + trials.length()
-    })
-    .to_json(),
-    "search_transitions": rows
-    .fold(init=0.0, fn(total, row) { total + number(row, "actual_transitions") })
-    .to_json(),
+    "parameter_search_sha256": Json(search_sha),
+    "evaluation_log_sha256": Json(log_sha),
+    "evaluations": Json(evaluations),
+    "evaluation": Json(evaluations),
+    "pooled": Json(pooled),
+    "source_teacher_sha256": Json(
+      @artifacts.sha256(@fs.read_file(study + "/teacher.json").binary()),
+    ),
+    "teacher_sha256": Json(
+      @artifacts.sha256(@fs.read_file(output + "/teacher.json").binary()),
+    ),
+    "search_trials": Json(
+      rows.fold(init=0, (total, row) => {
+        let trials : Array[Json] = @json.from_json(field(row, "trials"))
+        total + trials.length()
+      }),
+    ),
+    "search_transitions": Json(
+      rows.fold(init=0.0, (total, row) => {
+        total + number(row, "actual_transitions")
+      }),
+    ),
     "learned_policy_qualified": false,
     "physical_execution_allowed": false,
     "release_qualified": false,

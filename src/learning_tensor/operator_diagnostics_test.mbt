@@ -43,13 +43,16 @@ test "observer controls preserve selected phase and boundary with no ranges" {
     assert_eq(result, 6.5)
     @learning_tensor.operator_diagnostic_iteration_end(token)
     let report = @json.parse(@learning_tensor.operator_diagnostics_report())
-    assert_true(report is { "completed": True, "open_ranges": Number(0), .. })
+    assert_true(
+      report is { "completed": True, "open_ranges": Number(0, ..), .. },
+    )
     if observer == "off" {
       assert_true(
-        report is { "observer": String("off"), "range_count": Number(0), .. },
+        report
+        is { "observer": String("off"), "range_count": Number(0, ..), .. },
       )
     } else {
-      assert_true(report is { "range_count": Number(1), .. })
+      assert_true(report is { "range_count": Number(1, ..), .. })
     }
     @learning_tensor.clear_operator_diagnostics()
   }
@@ -105,7 +108,7 @@ test "CPU structural diagnostics select once, preserve math and close errors" {
   // A later errdefer must not pop the already closed inner scope or its parent.
   @learning_tensor.operator_range_cancel(2L)
   try
-    @learning_tensor.operator_span("diag.expected_error", () => {
+    @learning_tensor.operator_span("diag.expected_error", fn() -> Unit raise {
       fail("original diagnostic fixture error")
     })
   catch {
@@ -126,18 +129,17 @@ test "CPU structural diagnostics select once, preserve math and close errors" {
     is {
       "structural_only": True,
       "automatic_aten_autograd_nvtx": False,
-      "cuda_events_created": Number(0),
+      "cuda_events_created": Number(0, ..),
       "capture_verified": False,
       "completed": True,
-      "open_ranges": Number(0),
-      "range_count": Number(3),
+      "open_ranges": Number(0, ..),
+      "range_count": Number(3, ..),
       ..
     },
   )
   try @learning_tensor.operator_diagnostic_iteration_begin(41) catch {
     @learning_tensor.TensorError::Native(message) =>
       assert_true(message.contains("single-use"))
-    _ => fail("unexpected tensor error")
   } noraise {
     _ => fail("capture must not repeat")
   }
@@ -161,7 +163,6 @@ test "CPU structural capacity overflow cancels without inventing complete trace"
   try @learning_tensor.operator_range_begin("over-bound") catch {
     @learning_tensor.TensorError::Native(message) =>
       assert_true(message.contains("bound exceeded"))
-    _ => fail("unexpected tensor error")
   } noraise {
     _ => fail("range bound must reject")
   }
@@ -169,6 +170,11 @@ test "CPU structural capacity overflow cancels without inventing complete trace"
   @learning_tensor.operator_diagnostic_iteration_cancel(capture)
   assert_true(
     @json.parse(@learning_tensor.operator_diagnostics_report())
-    is { "completed": False, "cancelled": True, "open_ranges": Number(0), .. },
+    is {
+      "completed": False,
+      "cancelled": True,
+      "open_ranges": Number(0, ..),
+      ..
+    },
   )
 }

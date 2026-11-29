@@ -46,15 +46,15 @@ pub fn parse_request(String) -> Result[BridgeRequest, BridgeProtocolIssue]
 
 pub fn parse_response(String) -> Result[BridgeResponse, BridgeProtocolIssue]
 
-pub fn protocol_version() -> Int
+pub fn protocol_version() -> Int32
 
 pub fn receipt_response(BridgeRequest, @core.RunReceipt) -> BridgeResponse
 
 pub fn rejected_response(BridgeRequest, String) -> BridgeResponse
 
-pub fn request_json(BridgeRequest, indent? : Int) -> String
+pub fn request_json(BridgeRequest, indent? : Int32) -> String
 
-pub fn response_json(BridgeResponse, indent? : Int) -> String
+pub fn response_json(BridgeResponse, indent? : Int32) -> String
 
 pub fn route_for_operation(BridgeOperation) -> BridgeRoute
 
@@ -75,15 +75,17 @@ pub fn validate_request(@core.RobotProfile, BridgeRequest) -> Result[Unit, Bridg
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeContract {
-  protocol_version : Int
+  protocol_version : Int32
   bridge_id : String
   robot_id : String
   kind : @core.BridgeKind
   read_only : Bool
   routes : Array[BridgeOperationContract]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum BridgeOperation {
   Contract
   Health
@@ -95,8 +97,9 @@ pub(all) enum BridgeOperation {
   DryRunIntent
   ExecuteIntent
   EmergencyStop
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeOperationContract {
   operation : BridgeOperation
   route : BridgeRoute
@@ -105,13 +108,15 @@ pub(all) struct BridgeOperationContract {
   requires_session : Bool
   can_move_hardware : Bool
   enabled : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeProtocolIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeRequest {
   request_id : String
   bridge_id : String
@@ -121,8 +126,9 @@ pub(all) struct BridgeRequest {
   session_id : String?
   intent : @core.CommandIntent?
   parameters : Map[String, String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeResponse {
   request_id : String
   bridge_id : String
@@ -137,18 +143,20 @@ pub(all) struct BridgeResponse {
   receipt : @core.RunReceipt?
   session_id : String?
   errors : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum BridgeResponseStatus {
   Accepted
   Rejected
   Error
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BridgeRoute {
   http_method : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

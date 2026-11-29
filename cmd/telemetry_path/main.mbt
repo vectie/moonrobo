@@ -73,7 +73,7 @@ fn run(args : Array[String]) -> Unit raise {
   match format {
     "--svg" => println(result.to_svg().trim_end())
     "--csv" => println(result.to_csv().trim_end())
-    _ => println(result.to_json().stringify(indent=2))
+    _ => println(Json(result).stringify(indent=2))
   }
 }
 
@@ -82,7 +82,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

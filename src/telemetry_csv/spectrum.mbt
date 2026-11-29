@@ -1,24 +1,27 @@
 ///|
 /// One original observation, retaining its zero-based position in the source.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SpectrumSample {
   source_sample_index : Int32
   timestamp_ms : Int64
   value : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A one-sided peak-amplitude bin, not power, PSD, RMS, or a diagnosis.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SpectrumBin {
   index : Int32
   frequency_hz : Double
   amplitude : Double
   is_nyquist : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetrySpectrum {
   format : String
-  method : String
+  analysis_method : String
   window : String
   normalization : String
   channel : String
@@ -36,7 +39,7 @@ pub(all) struct TelemetrySpectrum {
   frequency_resolution_hz : Double
   nyquist_hz : Double
   bins : Array[SpectrumBin]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Inspect one numeric recorded channel with a bounded direct DFT. The complete
@@ -181,7 +184,7 @@ pub fn spectrum_csv(
   }
   Ok({
     format: "moonrobo.telemetry-spectrum.v1",
-    method: "direct-DFT-one-sided-peak-amplitude",
+    analysis_method: "direct-DFT-one-sided-peak-amplitude",
     window: "rectangular",
     normalization: "abs(DFT)/N; double interior bins; DC and even-N Nyquist undoubled",
     channel,

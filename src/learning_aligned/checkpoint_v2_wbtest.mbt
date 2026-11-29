@@ -33,23 +33,23 @@ async test "stream-v2 replay crosses chunks without changing ring order or bits"
     assert_true(saved.values.byte_length > 65536L)
     let target = ReplayBuffer::new(40, 2)
     target.add([stream_transition(999), stream_transition(999)])
-    let prior = target.snapshot().to_json()
+    let prior = Json(target.snapshot())
     let count = [0]
     let staged = target.prepare_checkpoint_v2(root, saved, tr => {
       assert_true(tr.frame >= 5 && tr.frame < 145)
       count[0] += 1
     })
     assert_eq(count[0], 80)
-    assert_eq(target.snapshot().to_json(), prior)
+    assert_eq(Json(target.snapshot()), prior)
     target.commit_checkpoint_v2(staged)
-    assert_eq(target.snapshot().to_json(), replay.snapshot().to_json())
+    assert_eq(Json(target.snapshot()), Json(replay.snapshot()))
     for row in target.snapshot() {
       for tr in row {
         assert_eq(tr.s[1].reinterpret_as_int64(), (-0.0).reinterpret_as_int64())
       }
     }
     // Later-row business validation failure must leave the previous live ring.
-    let stable = target.snapshot().to_json()
+    let stable = Json(target.snapshot())
     try
       target.prepare_checkpoint_v2(root, saved, tr => {
         guard tr.frame < 140 else { fail("synthetic late business rejection") }
@@ -59,7 +59,7 @@ async test "stream-v2 replay crosses chunks without changing ring order or bits"
     } noraise {
       _ => fail("late validation did not reject")
     }
-    assert_eq(target.snapshot().to_json(), stable)
+    assert_eq(Json(target.snapshot()), stable)
   }
 }
 

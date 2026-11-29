@@ -1,6 +1,7 @@
 ///|
 /// One physical JSONL line's original ROS stamp and selected array positions.
 /// Joint indices are in recipe order; frame_id is retained, not interpreted.
+#derive(Debug, Eq, ToJson)
 pub(all) struct JointStateSource {
   source_line_number : Int32
   sec : Int32
@@ -8,21 +9,22 @@ pub(all) struct JointStateSource {
   discarded_nanoseconds : Int32
   frame_id : String
   joint_indices : Array[Int32]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Offline import only; this result grants no robot or device authority.
+#derive(Debug, Eq, ToJson)
 pub(all) struct JointStateImport {
   format : String
   timebase : String
   recipe : JointStateRecipe
   sources : Array[JointStateSource]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn joint_state_integer(value : Json, maximum : Int32) -> Result[Int32, String] {
-  guard value is Number(number) &&
+  guard value is Number(number, ..) &&
     !number.is_nan() &&
     !number.is_inf() &&
     number >= 0.0 &&
@@ -79,11 +81,11 @@ fn joint_state_row(
       return Err("joint names must be nonblank strings")
     }
     if names.contains(name) {
-      return Err("duplicate joint name " + name.to_json().stringify())
+      return Err("duplicate joint name " + Json(name).stringify())
     }
     names.push(name)
   }
-  let arrays : Map[String, Array[Double]] = {}
+  let arrays : Map[String, Array[Double]] = Map([])
   for field in ["position", "velocity", "effort"] {
     guard fields.get(field) is Some(Array(raw_values)) else {
       return Err(field + " must be an array (empty when unavailable)")
@@ -93,7 +95,7 @@ fn joint_state_row(
     }
     let values : Array[Double] = []
     for raw in raw_values {
-      guard raw is Number(value) && !value.is_nan() && !value.is_inf() else {
+      guard raw is Number(value, ..) && !value.is_nan() && !value.is_inf() else {
         return Err(field + " requires finite JSON numbers")
       }
       values.push(value)
@@ -111,9 +113,7 @@ fn joint_state_row(
       }
     }
     if index < 0 {
-      return Err(
-        "missing selected joint " + channel.joint.to_json().stringify(),
-      )
+      return Err("missing selected joint " + Json(channel.joint).stringify())
     }
     let array = arrays[channel.field]
     if array.is_empty() {

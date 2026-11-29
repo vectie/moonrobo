@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ReplayCheckpointV2 {
   format : String
   capacity : Int32
@@ -7,7 +8,7 @@ pub(all) struct ReplayCheckpointV2 {
   values : @checkpoint_stream.BlobDescriptor
   indices : @checkpoint_stream.BlobDescriptor
   flags : @checkpoint_stream.BlobDescriptor
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn ReplayCheckpointV2::blobs(

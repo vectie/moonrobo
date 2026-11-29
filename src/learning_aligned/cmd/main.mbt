@@ -62,21 +62,21 @@ fn physics_settings(
   env : ExecutionEnvironment,
 ) -> Json {
   {
-    "backend": env.backend.to_json(),
+    "backend": Json(env.backend),
     "native_artifact": env.native_identity,
     "friction": 1.0,
     "randomization": config.randomization && !config.eval_mode,
     "observation_noise": false,
     "self_collisions": config.self_collisions,
     "reset_noise": config.reset_noise && !config.eval_mode,
-    "scene": scene.to_json(),
-    "physics_substep_seconds": config.physics_dt.to_json(),
-    "physics_substeps": @math.round(0.02 / config.physics_dt).to_int().to_json(),
+    "scene": Json(scene),
+    "physics_substep_seconds": Json(config.physics_dt),
+    "physics_substeps": Json(@math.round(0.02 / config.physics_dt).to_int()),
     "control_seconds": 0.02,
-    "context_resampling": config.context_resampling.to_json(),
-    "simulated_replica_count": env.replicas.to_json(),
+    "context_resampling": Json(config.context_resampling),
+    "simulated_replica_count": Json(env.replicas),
     "measured_replica_count": 1,
-    "episode_time_limit_disabled": config.eval_mode.to_json(),
+    "episode_time_limit_disabled": Json(config.eval_mode),
   }
 }
 
@@ -109,7 +109,7 @@ fn evaluate_native(
   )
   if report is Object(fields) {
     fields["identity"] = identity
-    fields["checkpoint_sha256"] = checkpoint_sha256.to_json()
+    fields["checkpoint_sha256"] = Json(checkpoint_sha256)
     fields["initialization"] = initialization
   }
   report
@@ -237,19 +237,21 @@ async fn main {
   if command == "verify" {
     let report : Json = {
       "format": "moonrobo.aligned-motion-verification.v1",
-      "manifest_sha256": loaded.manifest_sha256.to_json(),
-      "model_sha256": scene_sha256.to_json(),
-      "clip_count": loaded.motion.names.length().to_json(),
-      "resampled_frames": loaded.motion.states.length().to_json(),
-      "reset_bins": loaded.motion.bins.length().to_json(),
+      "manifest_sha256": Json(loaded.manifest_sha256),
+      "model_sha256": Json(scene_sha256),
+      "clip_count": Json(loaded.motion.names.length()),
+      "resampled_frames": Json(loaded.motion.states.length()),
+      "reset_bins": Json(loaded.motion.bins.length()),
       "control_dt": 0.02,
       "all_clip_hashes_verified": true,
-      "reference_storage": reference_storage.to_json(),
-      "reference_backend": (if reference_storage == "mmap" {
-        "native-f64le-fixed-window-shards"
-      } else {
-        "native-f64-eager"
-      }).to_json(),
+      "reference_storage": Json(reference_storage),
+      "reference_backend": Json(
+        if reference_storage == "mmap" {
+          "native-f64le-fixed-window-shards"
+        } else {
+          "native-f64-eager"
+        },
+      ),
       "hardware_execution": false,
     }
     @fs.write_file(
@@ -268,49 +270,59 @@ async fn main {
     seed~,
   )
   let identity : Json = {
-    "backend": (if backend == "mujoco" {
-      "mujoco-cpu-native"
-    } else {
-      "isaac-newton-warp-apic-native"
-    }).to_json(),
+    "backend": Json(
+      if backend == "mujoco" {
+        "mujoco-cpu-native"
+      } else {
+        "isaac-newton-warp-apic-native"
+      },
+    ),
     "physics_artifact_manifest_sha256": if backend == "isaac" {
-      @artifacts.sha256(
-        @fs.read_file(required(args, "--physics-artifact")).binary(),
-      ).to_json()
+      Json(
+        @artifacts.sha256(
+          @fs.read_file(required(args, "--physics-artifact")).binary(),
+        ),
+      )
     } else {
       Json::null()
     },
     "physics_adapter_library_sha256": if backend == "isaac" {
-      @artifacts.sha256(
-        @fs.read_file(required(args, "--physics-library")).binary(),
-      ).to_json()
+      Json(
+        @artifacts.sha256(
+          @fs.read_file(required(args, "--physics-library")).binary(),
+        ),
+      )
     } else {
       Json::null()
     },
     "device": "cpu",
     "numeric_backend": "moonbit-scalar-f64",
-    "reference_storage": reference_storage.to_json(),
-    "reference_backend": (if reference_storage == "mmap" {
-      "native-f64le-fixed-window-shards"
-    } else {
-      "native-f64-eager"
-    }).to_json(),
-    "scene": scene.to_json(),
-    "scene_sha256": scene_sha256.to_json(),
-    "manifest_sha256": loaded.manifest_sha256.to_json(),
-    "motions": Array::makei(loaded.motion.names.length(), i => {
-      "name": loaded.motion.names[i].to_json(),
-      "sha256": loaded.motion.source_sha256[i].to_json(),
-    }).to_json(),
-    "split": loaded.split.to_json(),
-    "observation_mode": setting(config, "observation_mode", "paper").to_json(),
-    "physics_substep_seconds": setting(config, "physics_dt", 0.005).to_json(),
-    "context_resampling": setting(config, "context_resampling", "episode").to_json(),
-    "self_collisions": setting(config, "self_collisions", true).to_json(),
+    "reference_storage": Json(reference_storage),
+    "reference_backend": Json(
+      if reference_storage == "mmap" {
+        "native-f64le-fixed-window-shards"
+      } else {
+        "native-f64-eager"
+      },
+    ),
+    "scene": Json(scene),
+    "scene_sha256": Json(scene_sha256),
+    "manifest_sha256": Json(loaded.manifest_sha256),
+    "motions": Json(
+      Array::makei(loaded.motion.names.length(), i => {
+        "name": Json(loaded.motion.names[i]),
+        "sha256": Json(loaded.motion.source_sha256[i]),
+      }),
+    ),
+    "split": Json(loaded.split),
+    "observation_mode": Json(setting(config, "observation_mode", "paper")),
+    "physics_substep_seconds": Json(setting(config, "physics_dt", 0.005)),
+    "context_resampling": Json(setting(config, "context_resampling", "episode")),
+    "self_collisions": Json(setting(config, "self_collisions", true)),
     "config": config,
   }
-  let resume = option(args, "--resume")
-  if resume is Some(path) {
+  let resume_path = option(args, "--resume")
+  if resume_path is Some(path) {
     guard !path.has_suffix(".pt") && !path.has_suffix(".pth") else {
       fail(
         "Torch checkpoints support --weights only; Torch RNG/optimizer/physics state is not a MoonBit resume",
@@ -318,7 +330,7 @@ async fn main {
     }
   }
   let weights = option(args, "--weights")
-  guard resume is None || weights is None else {
+  guard resume_path is None || weights is None else {
     fail(
       "--weights is a fresh weights-only import and cannot be combined with --resume",
     )
@@ -332,11 +344,11 @@ async fn main {
       )
     None => Json::null()
   }
-  if command == "train" && resume is None && @fs.exists(output) {
+  if command == "train" && resume_path is None && @fs.exists(output) {
     fail("existing run: pass --resume to preserve and continue replay")
   }
   if command == "export" {
-    guard resume is Some(path) else {
+    guard resume_path is Some(path) else {
       fail("export requires --resume MoonBit JSON checkpoint")
     }
     let saved = @aligned.load_training_checkpoint(path, identity)
@@ -389,7 +401,7 @@ async fn main {
   )
   errdefer (env.close_fn)()
   if evaluating {
-    let checkpoint_path = match resume {
+    let checkpoint_path = match resume_path {
       Some(path) => {
         let saved = @aligned.load_training_checkpoint(path, identity)
         learner.restore(saved.learner)
@@ -424,19 +436,19 @@ async fn main {
   } else {
     "fresh"
   }
-  if resume is Some(path) {
+  if resume_path is Some(path) {
     let saved = @aligned.load_training_checkpoint(path, identity)
     let exact = env.restore(saved.environment)
     runner.restore(saved, exact)
     resume_kind = if exact { "exact" } else { "warm-reset-refill" }
     initialization = {
-      "mode": resume_kind.to_json(),
-      "source_path": path.to_json(),
-      "source_sha256": @artifacts.sha256(@fs.read_file(path).binary()).to_json(),
+      "mode": Json(resume_kind),
+      "source_path": Json(path),
+      "source_sha256": Json(@artifacts.sha256(@fs.read_file(path).binary())),
       "optimizer_restored": true,
       "rng_restored": true,
-      "replay_restored": exact.to_json(),
-      "physical_state_restored": exact.to_json(),
+      "replay_restored": Json(exact),
+      "physical_state_restored": Json(exact),
     }
     current_iteration = saved.iteration
   }
@@ -474,13 +486,13 @@ async fn main {
         println(row.stringify())
       },
     )
-    let saved = runner.checkpoint(identity, env.snapshot().to_json())
+    let saved = runner.checkpoint(identity, Json(env.snapshot()))
     digest = @aligned.save_training_checkpoint(output + ".tmp", saved)
     @fs.rename(output + ".tmp", output, replace=true)
     let result : Json = {
-      "checkpoint_sha256": digest.to_json(),
-      "iteration": saved.iteration.to_json(),
-      "counters": saved.counters.to_json(),
+      "checkpoint_sha256": Json(digest),
+      "iteration": Json(saved.iteration),
+      "counters": Json(saved.counters),
       "hardware_execution": false,
     }
     println(result.stringify())
@@ -489,7 +501,7 @@ async fn main {
   if digest == "" {
     digest = @aligned.save_training_checkpoint(
       output + ".tmp",
-      runner.checkpoint(identity, env.snapshot().to_json()),
+      runner.checkpoint(identity, Json(env.snapshot())),
     )
     @fs.rename(output + ".tmp", output, replace=true)
   }
@@ -501,13 +513,15 @@ async fn main {
   )
   let dependencies : Json = {
     "torch": Json::null(),
-    "mujoco": prototype.version().to_json(),
+    "mujoco": Json(prototype.version()),
     "numeric_backend": "MoonBit scalar Float64 reverse-mode AD",
     "physics_artifact": env.native_identity,
-    "module_metadata_sha256": @artifacts.sha256(
-      @fs.read_file("moon.mod").binary(),
-    ).to_json(),
-    "mujoco_library_sha256": @artifacts.sha256(@fs.read_file(library).binary()).to_json(),
+    "module_metadata_sha256": Json(
+      @artifacts.sha256(@fs.read_file("moon.mod").binary()),
+    ),
+    "mujoco_library_sha256": Json(
+      @artifacts.sha256(@fs.read_file(library).binary()),
+    ),
   }
   let report = learner.training_report(
     identity,
@@ -579,8 +593,8 @@ async fn main {
     errdefer (eval_env.close_fn)()
     let eval_identity : Json = {
       "training_identity": identity,
-      "evaluation_manifest_sha256": eval_loaded.manifest_sha256.to_json(),
-      "evaluation_split": eval_loaded.split.to_json(),
+      "evaluation_manifest_sha256": Json(eval_loaded.manifest_sha256),
+      "evaluation_split": Json(eval_loaded.split),
       "evaluation_catalog": eval_loaded.manifest,
     }
     let evaluation = evaluate_native(
@@ -594,7 +608,7 @@ async fn main {
       @utf8.encode(evaluation.stringify(indent=2) + "\n"),
       create_mode=CreateOrTruncate,
     )
-    let receipt : Json = { "evaluation_file": evaluation_path.to_json() }
+    let receipt : Json = { "evaluation_file": Json(evaluation_path) }
     println(receipt.stringify())
     (eval_env.close_fn)()
   }

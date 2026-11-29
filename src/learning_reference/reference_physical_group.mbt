@@ -95,10 +95,10 @@ pub fn summarize_tracking(trials : Array[Json]) -> Json raise {
   }
   guard steps > 0 else { fail("no physical tracking steps") }
   let result : Map[String, Json] = {
-    "trials": trials.length().to_json(),
-    "falls": falls.to_json(),
-    "steps": steps.to_json(),
-    "mean_survival_s": (seconds / trials.length().to_double()).to_json(),
+    "trials": Json(trials.length()),
+    "falls": Json(falls),
+    "steps": Json(steps),
+    "mean_survival_s": Json(seconds / trials.length().to_double()),
   }
   for
     metric in [
@@ -109,9 +109,9 @@ pub fn summarize_tracking(trials : Array[Json]) -> Json raise {
       let x = json_number(json_field(trial, metric))
       total += x * x * json_integer(json_field(trial, "steps")).to_double()
     }
-    result[metric] = (total / steps.to_double()).sqrt().to_json()
+    result[metric] = Json((total / steps.to_double()).sqrt())
   }
-  result.to_json()
+  Json(result)
 }
 
 ///|
@@ -206,7 +206,7 @@ pub async fn evaluate_initialization(
       )
       let id = episode.id + "-" + label
       let trial_fields = json_fields(trial)
-      trial_fields["episode_id"] = id.to_json()
+      trial_fields["episode_id"] = Json(id)
       let path = "physics/" + label + "/" + id + ".npz"
       let hash = @artifacts.save_npz(
         output + "/" + path,
@@ -224,7 +224,7 @@ pub async fn evaluate_initialization(
         "context": episode.context,
         "steps": episode.steps.length(),
       })
-      trials.push(trial_fields.to_json())
+      trials.push(Json(trial_fields))
     }
   }
   {

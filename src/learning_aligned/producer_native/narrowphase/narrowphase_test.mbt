@@ -12,10 +12,12 @@ fn request(pairs : Array[String]) -> @narrowphase.Request {
 
 ///|
 test "native primitive module preserves typed contact and rejection contracts" {
-  let module = @narrowphase.lower(request(@narrowphase.supported_pairs()))
-  assert_eq(module.entry.launch_shape, [100])
-  assert_eq(module.entry.forward, "mr_mjw_native_primitive_contacts")
-  let params = module.entry.parameters
+  let compiled_module = @narrowphase.lower(
+    request(@narrowphase.supported_pairs()),
+  )
+  assert_eq(compiled_module.entry.launch_shape, [100])
+  assert_eq(compiled_module.entry.forward, "mr_mjw_native_primitive_contacts")
+  let params = compiled_module.entry.parameters
   assert_eq(params.length(), 42)
   assert_eq(params[5].name, "geom_solimp")
   assert_eq(params[5].dtype, "vec5f")

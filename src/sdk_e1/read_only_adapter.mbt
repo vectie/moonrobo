@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1MotorState {
   motor_id : Int32
   position : Double
@@ -6,22 +7,25 @@ pub(all) struct SdkE1MotorState {
   torque : Double
   error : Int32
   temperature : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1ImuData {
   orientation : Array[Double]
   angular_velocity : Array[Double]
   linear_acceleration : Array[Double]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1JoyData {
   axes : Array[Double]
   buttons : Array[Int32]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1Snapshot {
   frame_id : String
   captured_at_ms : Int64
@@ -31,13 +35,14 @@ pub(all) struct SdkE1Snapshot {
   imu : SdkE1ImuData?
   joy : SdkE1JoyData?
   errors : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SdkE1AdapterIssue {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(code : String, message : String) -> SdkE1AdapterIssue {
@@ -151,8 +156,8 @@ fn operator_input(joy : SdkE1JoyData?) -> Map[String, String] {
     Some(joy) =>
       {
         "source": "sdk-e1",
-        "axes": joy.axes.to_json().stringify(),
-        "buttons": joy.buttons.to_json().stringify(),
+        "axes": Json(joy.axes).stringify(),
+        "buttons": Json(joy.buttons).stringify(),
       }
   }
 }
@@ -246,7 +251,7 @@ pub fn health_response(
 
 ///|
 pub fn snapshot_json(snapshot : SdkE1Snapshot, indent~ : Int32 = 2) -> String {
-  snapshot.to_json().stringify(indent~)
+  Json(snapshot).stringify(indent~)
 }
 
 ///|

@@ -9,7 +9,7 @@ fn word(bytes : Bytes, i : Int32) -> UInt32 {
 ///|
 pub fn PreparedMesh::vertices(self : PreparedMesh) -> Array[Double] {
   Array::makei(self.points.length() / 4, i => {
-    Float::reinterpret_from_int(word(self.points, i * 4).to_int()).to_double()
+    Float::reinterpret_from_int(word(self.points, i * 4).reinterpret_as_int()).to_double()
   })
 }
 
@@ -42,7 +42,9 @@ fn template(
     vertices: v,
     indices: idx,
     velocities: Array::makei(mesh.velocities.length() / 4, i => {
-      Float::reinterpret_from_int(word(mesh.velocities, i * 4).to_int()).to_double()
+      Float::reinterpret_from_int(
+        word(mesh.velocities, i * 4).reinterpret_as_int(),
+      ).to_double()
     }),
     groups: Array::makei(mesh.groups.length() / 4, i => {
       word(mesh.groups, i * 4).reinterpret_as_int()
@@ -86,6 +88,7 @@ pub fn bake_scale(
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct HeightfieldRequest {
   nx : Int32
   ny : Int32
@@ -95,7 +98,7 @@ pub(all) struct HeightfieldRequest {
   center_x : Double
   center_y : Double
   ground_z : Double
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Pinned create_mesh_heightfield ij ordering, top/bottom/side winding. Input
@@ -195,7 +198,7 @@ pub fn heightfield_mesh(r : HeightfieldRequest) -> PreparedMesh raise {
 pub fn deduplicate(mesh : PreparedMesh) -> PreparedMesh raise {
   let v = mesh.vertices()
   let idx = mesh.triangles()
-  let seen : Map[(UInt32, UInt32, UInt32), Int32] = {}
+  let seen : Map[(UInt32, UInt32, UInt32), Int32] = Map([])
   let remap = []
   let unique = []
   let velocities = []
@@ -229,7 +232,7 @@ pub fn deduplicate(mesh : PreparedMesh) -> PreparedMesh raise {
       for k in 0..<3 {
         velocities.push(
           Float::reinterpret_from_int(
-            word(mesh.velocities, i * 12 + k * 4).to_int(),
+            word(mesh.velocities, i * 12 + k * 4).reinterpret_as_int(),
           ).to_double(),
         )
       }

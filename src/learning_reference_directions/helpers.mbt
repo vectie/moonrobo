@@ -48,7 +48,7 @@ fn merge(a : Json, b : Json) -> Json raise {
   for k, v in y {
     m[k] = v
   }
-  m.to_json()
+  Json(m)
 }
 
 ///|
@@ -154,7 +154,7 @@ fn exact_source(
   message : String,
 ) -> Unit raise {
   let rounded = if dtype == "<f4" || dtype == "=f4" {
-    actual.map(v => v.to_float().to_double())
+    actual.map(v => Float::from_double(v).to_double())
   } else {
     actual
   }
@@ -169,7 +169,7 @@ fn last_previous(observation : Array[Double], nu : Int32) -> Array[Double] {
 }
 
 ///|
-struct Targets {
+priv struct Targets {
   positions : Array[Array[Array[Double]]]
   quaternions : Array[Array[Double]]
   joints : Array[Array[Double]]
@@ -188,20 +188,22 @@ fn targets(
   {
     positions: Array::makei(count, i => {
       clip.positions[phase + i + 1].map(p => {
-        p.map(v => v.to_float().to_double())
+        p.map(v => Float::from_double(v).to_double())
       })
     }),
     quaternions: Array::makei(count, i => {
-      clip.quaternions[phase + i + 1].map(v => v.to_float().to_double())
+      clip.quaternions[phase + i + 1].map(v => Float::from_double(v).to_double())
     }),
     joints: Array::makei(count, i => {
-      Array::makei(29, j => clip.goals[phase + i + 1][j].to_float().to_double())
+      Array::makei(29, j => {
+        Float::from_double(clip.goals[phase + i + 1][j]).to_double()
+      })
     }),
   }
 }
 
 ///|
-struct Snapshot {
+priv struct Snapshot {
   state : Array[Double]
   integration : Array[Double]
   observation : Array[Double]
@@ -232,7 +234,7 @@ fn snapshot(arrays : Map[String, @artifacts.NumericArray]) -> Snapshot raise {
 }
 
 ///|
-struct Branch {
+priv struct Branch {
   state : Array[Array[Double]]
   observation : Array[Array[Double]]
   actions : Array[Array[Double]]
@@ -280,12 +282,12 @@ fn branch_returns(
   horizons : Array[Int32],
   gamma : Double,
 ) -> Json {
-  let result : Map[String, Json] = {}
+  let result : Map[String, Json] = Map([])
   for h in horizons {
     let value = @ref.discounted_returns(branch.rewards, gamma, h)
-    result[h.to_string()] = value.prefix_return.to_json()
+    result[h.to_string()] = Json(value.prefix_return)
   }
-  result.to_json()
+  Json(result)
 }
 
 ///|
@@ -331,7 +333,7 @@ fn model_state_digest(model : @training.Dynamics) -> String {
     model.context_stats.scale,
     model.network.dimensions.map(i => i.to_double()),
   ]
-  @artifacts.sha256(@utf8.encode(values.to_json().stringify()))
+  @artifacts.sha256(@utf8.encode(Json(values).stringify()))
 }
 
 ///|

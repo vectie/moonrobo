@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboGatewayCommandRequest {
   command_id : String
   robot_id : @core.RobotId
@@ -6,9 +7,10 @@ pub(all) struct MoonroboGatewayCommandRequest {
   goal : String
   now_ms : Int64
   remember : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboGatewayCommandRecord {
   command_id : String
   command_path : String
@@ -21,16 +23,17 @@ pub(all) struct MoonroboGatewayCommandRecord {
   downstream_status : Int32
   next_route : String
   message_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboGatewayCommandResponse {
   command : MoonroboGatewayCommandRecord
   gateway : @gateway.MoonroboGatewayStatus
   ask : RoboAskResponse?
   session : RoboSessionResponse?
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moonrobo_gateway_command_path() -> String {
@@ -130,7 +133,7 @@ fn write_gateway_command_response(
     Err(response) => return Err(response)
   }
   let path = dir + "/\{response.command.command_id}.json"
-  @fsx.write_string_to_file(path, response.to_json().stringify(indent=2)) catch {
+  @fsx.write_string_to_file(path, Json(response).stringify(indent=2)) catch {
     _ =>
       return Err(
         error_response(
@@ -255,12 +258,12 @@ pub fn moonrobo_gateway_command_response(
       message: "MoonRobo gateway rejected an empty command goal; MoonClaw routine must send a concrete robot task.",
     }
     match write_gateway_command_response(root, response) {
-      Ok(_) => return json_response(400, response.to_json())
+      Ok(_) => return json_response(400, Json(response))
       Err(error) => return error
     }
   }
   let task_message = gateway_command_task_message(request, gateway, command_id)
-  let ask_response = robo_ask_response(root, task_message.to_json().stringify())
+  let ask_response = robo_ask_response(root, Json(task_message).stringify())
   let ask = match decode_gateway_command_ask(ask_response) {
     Ok(value) => Some(value)
     Err(_) => None
@@ -309,7 +312,7 @@ pub fn moonrobo_gateway_command_response(
     },
   }
   match write_gateway_command_response(root, response) {
-    Ok(_) => json_response(ask_response.status, response.to_json())
+    Ok(_) => json_response(ask_response.status, Json(response))
     Err(error) => error
   }
 }

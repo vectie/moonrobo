@@ -1,6 +1,6 @@
 ///|
 /// Port of test_balance_teacher.py: feedback axis signs, limits, episode-local EMA and non-actuating support compensation.
-fn contract_teacher_parameters() -> FeedbackParameters {
+fn contract_teacher_parameters() -> @learning_balance.FeedbackParameters {
   {
     angle_gain: 1.0,
     rate_gain: 0.1,
@@ -43,7 +43,11 @@ test "teacher pitch roll COM signs preserve the reference goal and waist share" 
   let upper = Array::make(5, 1.0)
   let zero = Array::make(5, 0.0)
   let call = fn(rotation, com, goal, parameters) {
-    BalanceTeacher::new(contract_joint_names(), parameters, 0.02).predict(
+    @learning_balance.BalanceTeacher::new(
+      contract_joint_names(),
+      parameters,
+      0.02,
+    ).predict(
       rotation,
       com,
       feet,
@@ -73,7 +77,7 @@ test "teacher pitch roll COM signs preserve the reference goal and waist share" 
   assert_close_rows(roll, [0.0, 0.1, 0.0, 0.1, 0.0], 1.0e-14)
   let goal = [0.1, 0.1, 0.1, 0.1, 0.2]
   let action = call(
-    identity(),
+    @learning_balance.identity(),
     [0.05, 0.03, 0.8],
     goal,
     contract_teacher_parameters(),
@@ -84,7 +88,7 @@ test "teacher pitch roll COM signs preserve the reference goal and waist share" 
     1.0e-14,
   )
   assert_eq(goal, [0.1, 0.1, 0.1, 0.1, 0.2])
-  let assisted = call(identity(), [0.05, 0.03, 0.8], goal, {
+  let assisted = call(@learning_balance.identity(), [0.05, 0.03, 0.8], goal, {
     ..contract_teacher_parameters(),
     waist_share: 0.5,
   })
@@ -93,16 +97,16 @@ test "teacher pitch roll COM signs preserve the reference goal and waist share" 
 
 ///|
 test "teacher actuator residual bounds and new-episode EMA reset" {
-  let teacher = BalanceTeacher::new(
+  let teacher = @learning_balance.BalanceTeacher::new(
     contract_joint_names(),
     contract_teacher_parameters(),
     0.02,
   )
   let feet = [[0.0, -0.1, 0.0], [0.0, 0.1, 0.0]]
   let zero = Array::make(5, 0.0)
-  let call = fn(t : BalanceTeacher, com, goal) {
+  let call = fn(t : @learning_balance.BalanceTeacher, com, goal) {
     t.predict(
-      identity(),
+      @learning_balance.identity(),
       com,
       feet,
       zero,
@@ -119,7 +123,7 @@ test "teacher actuator residual bounds and new-episode EMA reset" {
   ignore(call(teacher, [0.0, 0.0, 0.8], zero))
   assert_eq(
     call(
-      BalanceTeacher::new(
+      @learning_balance.BalanceTeacher::new(
         contract_joint_names(),
         contract_teacher_parameters(),
         0.02,
@@ -141,7 +145,7 @@ test "support distribution kernel subtracts Jacobian support without mutating in
     [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.01, 0.0],
     [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -0.01],
   ]
-  let result = support_torque(
+  let result = @learning_balance.support_torque(
     [0.0, 0.0, 0.8],
     [[0.0, 0.1, 0.0], [0.0, -0.1, 0.0]],
     39.24,

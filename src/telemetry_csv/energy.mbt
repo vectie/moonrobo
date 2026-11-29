@@ -1,5 +1,6 @@
 ///|
 /// Selected original observations and their position in the recording.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EnergyPoint {
   source_sample_index : Int32
   timestamp_ms : Int64
@@ -8,10 +9,11 @@ pub(all) struct EnergyPoint {
   voltage_v : Double
   current_a : Double
   power_w : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One supported interval. Energy assumes linear power between its two samples.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EnergyInterval {
   left_sample_index : Int32
   right_sample_index : Int32
@@ -23,23 +25,25 @@ pub(all) struct EnergyInterval {
   drawn_wh : Double
   recovered_wh : Double
   net_wh : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Missing duration excluded from every accumulated energy quantity.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EnergyGap {
   left_sample_index : Int32
   right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetryEnergy {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   voltage_channel : String
   current_channel : String
   voltage_unit : String
@@ -58,7 +62,7 @@ pub(all) struct TelemetryEnergy {
   intervals : Array[EnergyInterval]
   gaps : Array[EnergyGap]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Estimate signed electrical energy from explicitly named voltage (V) and
@@ -206,7 +210,7 @@ pub fn energy_csv(
   Ok({
     format: "moonrobo.telemetry-energy.v1",
     timebase: "milliseconds-as-recorded; energy-unit=Wh",
-    method: "piecewise-linear-sample-power; zero-split-trapezoids; gaps-excluded",
+    analysis_method: "piecewise-linear-sample-power; zero-split-trapezoids; gaps-excluded",
     voltage_channel,
     current_channel,
     voltage_unit: "V",

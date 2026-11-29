@@ -21,6 +21,7 @@ pub fn stored_capture_registration_request(String, @moondata_ingest.CaptureRegis
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SealMcapRequest {
   root : String
   source_path : String
@@ -32,33 +33,36 @@ pub(all) struct SealMcapRequest {
   bridge_id : String
   session_id : String
   recorded_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SealedMcapResult {
   root : String
   source_path : String
   format : String
   blob : @moondata_blob.LocalBlobResult
   capture : StoredCaptureRegistrationResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredCaptureRegistrationRequest {
   root : String
   registration : @moondata_ingest.CaptureRegistrationRequest
   generated_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredCaptureRegistrationResult {
   root : String
   source_id : String
   capture_id : String
   dataset_id : String
   episode_id : String
-  frame_count : Int
+  frame_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   registration : @moondata_ingest.CaptureRegistration
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

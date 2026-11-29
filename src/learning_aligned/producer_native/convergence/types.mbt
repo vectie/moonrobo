@@ -1,22 +1,25 @@
 ///|
+#derive(Debug)
 pub suberror ConvergenceError {
   Invalid(String)
   Unsupported(String)
-} derive(Debug)
+}
 
 ///|
 /// Each row is an already assembled constraint ray. Equality rows precede
 /// frictionloss rows; remaining rows are unilateral/pyramidal constraints.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct RayRow {
   jaref : Double
   jv : Double
   diagonal : Double
   frictionloss : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Existing outputs are supplied explicitly so done worlds and nonincremental
 /// ls_exhausted retain their previous values exactly.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct RayWorld {
   done : Bool
   tolerance : Double
@@ -35,36 +38,40 @@ pub(all) struct RayWorld {
   improvement : Double
   ls_exhausted : Bool
   overflow : Int32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Supported cone is fixed pyramidal. Matrix/Jacobian products and ray rows
 /// must be actual supplied values; this package does not assemble them.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct LineSearchRequest {
   nv : Int32
   njmax : Int32
   ls_iterations : Int32
   incremental : Bool
   worlds : Array[RayWorld]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct LineSearchWorld {
   state : RayWorld
   iterations_used : Int32
   converged : Bool
   skipped_done : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CgVectors {
   grad : Array[Double]
   mgrad : Array[Double]
   previous_grad : Array[Double]
   previous_mgrad : Array[Double]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ConvergenceWorld {
   done : Bool
   solver_niter : Int32
@@ -77,31 +84,34 @@ pub(all) struct ConvergenceWorld {
   meaninertia : Double
   beta : Double
   cg : CgVectors?
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// nsolving must equal the count of unfinished worlds. This is the actual
 /// device-loop condition equivalent, never a manufactured fixed-repeat count.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ConvergenceRequest {
   mode : String
   nv : Int32
   iterations : Int32
   nsolving : Int32
   worlds : Array[ConvergenceWorld]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ConvergenceResult {
   worlds : Array[ConvergenceWorld]
   nsolving : Int32
   continue_condition : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CommandRequest {
   operation : String
   parameters : Json
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 fn finite(x : Double) -> Bool {

@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataCockpitArtifact {
   artifact_kind : String
   artifact_id : String
   manifest_path : String
   status : String
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataCockpitStatus {
   root : String
   catalog_path : String
@@ -30,7 +32,7 @@ pub(all) struct MoonDataCockpitStatus {
   repair_open_count : Int32
   artifacts : Array[MoonDataCockpitArtifact]
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moondata_status_path() -> String {
@@ -142,7 +144,7 @@ pub fn moondata_cockpit_status(
 ///|
 pub fn moondata_status_response(root : String) -> HostApiResponse {
   match moondata_cockpit_status(root) {
-    Ok(status) => json_response(200, status.to_json())
+    Ok(status) => json_response(200, Json(status))
     Err(error) => error_response(500, error.code, error.path, error.message)
   }
 }

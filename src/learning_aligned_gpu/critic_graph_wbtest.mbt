@@ -54,7 +54,6 @@ fn critic_graph_test_absent_gradient(parameter : @tensor.Tensor) -> Unit raise {
   try parameter.gradient() catch {
     @tensor.TensorError::Native(message) =>
       assert_eq(message, "gradient is undefined")
-    error => raise error
   } noraise {
     _ =>
       fail("actor/critic update must leave the frozen world's gradients absent")
@@ -316,7 +315,7 @@ fn critic_graph_test_learner(context : Ref[String]) -> Unit raise {
 
 ///|
 test "critic CUDA graph learner preserves same-plan GAE 20 Adam steps and four iterations" {
-  let context = Ref::new("startup / fixture preparation")
+  let context = Ref("startup / fixture preparation")
   critic_graph_test_learner(context) catch {
     @tensor.TensorError::Native(message) =>
       fail("critic graph learner \{context.val}: \{message}")

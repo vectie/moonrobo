@@ -82,10 +82,7 @@ pub async fn Service::serve(self : Service, server : @http.Server) -> Unit {
   server.run_forever() <| ((request, body, connection) => {
     let payload = if request.meth is Post {
       body.read_all().json() catch {
-        error => {
-          if @async.is_cancellation_error(error) {
-            raise error
-          }
+        _ => {
           connection.send_response(400, "Bad Request")
           connection.write_string("{\"error\":\"invalid JSON\"}")
           connection.end_response()

@@ -40,7 +40,7 @@ async fn write_layers(
         guard values.all(@numeric.finite) else {
           fail("nonfinite checkpoint value")
         }
-        let bits = values.map(v => v.to_float().reinterpret_as_uint())
+        let bits = values.map(v => Float::from_double(v).reinterpret_as_uint())
         let bytes = Bytes::makei(count * 4, i => {
           (bits[i / 4] >> (i % 4 * 8)).to_byte()
         })
@@ -151,14 +151,14 @@ async fn main {
   let actor = @inference.Actor::load_archive(b, source + "/policy.pt", spec)
   let tmp = dest + ".partial-" + @async.now().to_string()
   @fs.mkdir(tmp)
-  let cursor = Ref::new(0)
+  let cursor = Ref(0)
   let bin = @fs.open(
     tmp + "/weights.f32",
     mode=WriteOnly,
     create_mode=CreateNew,
   )
   defer bin.close()
-  let nets : Map[String, Json] = {}
+  let nets : Map[String, Json] = Map([])
   nets["encoder"] = write_layers(bin, cursor, actor.policy.encoder)
   nets["decoder"] = write_layers(bin, cursor, actor.policy.decoder)
   let world = if kind == "actor-world" {
@@ -258,6 +258,9 @@ async fn main {
     }
     fixtures.push(Json(row))
   }
+  guard identity is { "scene_sha256": scene_sha256, .. } else {
+    fail("missing scene")
+  }
   let manifest : Json = {
     "format": "moonrobo.browser-g1.v1",
     "iteration": iteration,
@@ -267,10 +270,7 @@ async fn main {
     "contract": spec.contract(),
     "normalizers": Json(meta.normalizers[:4].to_owned()),
     "networks": Json(nets),
-    "sceneSha256": match identity {
-      { "scene_sha256": sha, .. } => sha
-      _ => fail("missing scene")
-    },
+    "sceneSha256": scene_sha256,
   }
   @fs.write_file(
     tmp + "/model.json",

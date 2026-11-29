@@ -50,11 +50,7 @@ async test "bounded disk motion matches eager interpolation FK goals and termina
       splits: { "train": ["source-0", "source-1"] },
     }
     let manifest = dir + "/catalog.json"
-    @fs.write_file(
-      manifest,
-      catalog.to_json().stringify(),
-      create_mode=CreateNew,
-    )
+    @fs.write_file(manifest, Json(catalog).stringify(), create_mode=CreateNew)
     let kin = fixture_kin()
     let eager = load_motion_manifest(manifest, kin)
     assert_true(

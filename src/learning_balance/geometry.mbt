@@ -80,14 +80,16 @@ pub fn rotation_vector(v : Array[Double]) -> Array[Double] {
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Hinge {
   observation_index : Int32
   axis : Array[Double]
   anchor : Array[Double]
   reference : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Body {
   parent : Int32
   position : Array[Double]
@@ -95,20 +97,22 @@ pub(all) struct Body {
   com_position : Array[Double]
   mass : Double
   joints : Array[Hinge]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Foot {
   body : Int32
   position : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Kinematics {
   nu : Int32
   bodies : Array[Body]
   feet : Array[Foot]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn Kinematics::body_poses(
@@ -188,7 +192,7 @@ pub fn Kinematics::from_observation(
     }
   }
   let gravity = Array::makei(3, fn(j) { observation[2 * self.nu + j] })
-  let norm = @math.maximum(dot(gravity, gravity).sqrt(), 1.0e-12)
+  let norm = @cmp.maximum(dot(gravity, gravity).sqrt(), 1.0e-12)
   let unit = gravity.map(fn(x) { x / norm })
   let projected = dot(difference, unit)
   Array::makei(3, fn(j) { difference[j] - unit[j] * projected })

@@ -8,7 +8,7 @@ async fn write_mesh_artifact(
   guard !output.is_empty() && !@fs.exists(output) else {
     fail("fresh nonexistent cooking artifact directory required")
   }
-  let input = @utf8.encode(request.to_json().stringify(indent=2))
+  let input = @utf8.encode(Json(request).stringify(indent=2))
   let files : Array[Json] = []
   for
     (name, bytes, dtype, shape, components) in [

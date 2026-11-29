@@ -1,14 +1,16 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProcessIssue {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StartedProcess {
   pid : Int32
   running : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 #borrow(script_path)

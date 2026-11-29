@@ -70,7 +70,7 @@ fn run(args : Array[String]) -> Unit raise {
   if svg {
     println(plot.to_svg().trim_end())
   } else {
-    println(plot.to_json().stringify(indent=2))
+    println(Json(plot).stringify(indent=2))
   }
 }
 
@@ -79,7 +79,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

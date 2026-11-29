@@ -1,11 +1,12 @@
 ///|
 /// Explicit periodic source, output name, period and descriptive unit label.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PeriodicChannel {
   source : String
   target : String
   period : Double
   unit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_unwrap_recipe(

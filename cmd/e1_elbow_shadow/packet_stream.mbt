@@ -1,9 +1,10 @@
 ///|
 /// An inbound status packet emitted by the receive-only SDK decoder.
+#derive(FromJson)
 priv struct StatusLine {
   packet : @ankle.Packet
   motor_ids : Array[Int32]
-} derive(FromJson)
+}
 
 ///|
 priv struct Branch {

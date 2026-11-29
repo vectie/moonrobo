@@ -1,30 +1,34 @@
 ///|
 /// One disposition for every original sample; segment is absent on excluded rows.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExclusionRow {
   source_sample_index : Int32
   disposition : String
   interval_ids : Array[String]
   segment : Int32?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExclusionCoverage {
   interval_id : String
   matched_sample_count : Int32
   crossed_boundary_count : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A new retained segment can follow excluded observations, an annotated
 /// interval with no observation, a large source gap, or both interval and gap.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExclusionBoundary {
   previous_retained_source_index : Int32
   next_retained_source_index : Int32
   interval_ids : Array[String]
   exceeds_max_gap : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExclusionSegment {
   index : Int32
   first_source_sample_index : Int32
@@ -32,9 +36,10 @@ pub(all) struct ExclusionSegment {
   start_ms : Int64
   end_ms : Int64
   sample_count : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryExclusion {
   format : String
   timebase : String
@@ -48,7 +53,7 @@ pub(all) struct TelemetryExclusion {
   coverage : Array[ExclusionCoverage]
   segments : Array[ExclusionSegment]
   boundaries : Array[ExclusionBoundary]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Preview a non-destructive edit of numeric telemetry by closed time intervals.

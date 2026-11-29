@@ -10,27 +10,38 @@ import {
 // Errors
 
 // Types and methods
-type Baseline derive(@json.FromJson)
+#derive(@json.FromJson)
+type Baseline
 
-type Clip derive(@json.FromJson)
+#derive(@json.FromJson)
+type Clip
 
-type Job derive(@json.FromJson)
+#derive(@json.FromJson)
+type Job
 
-type Layout derive(@json.FromJson)
+#derive(@json.FromJson)
+type Layout
 
-type LegacyCheckpoint derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyCheckpoint
 
-type NativeCatalog derive(@json.FromJson)
+#derive(@json.FromJson)
+type NativeCatalog
 
-type Panel derive(@json.FromJson)
+#derive(@json.FromJson)
+type Panel
 
-type PlayJob derive(@json.FromJson)
+#derive(@json.FromJson)
+type PlayJob
 
-type PreviousClip derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PreviousClip
 
-type SourceClip derive(@json.FromJson)
+#derive(@json.FromJson)
+type SourceClip
 
-type SourcePanel derive(@json.FromJson)
+#derive(@json.FromJson)
+type SourcePanel
 
 // Type aliases
 

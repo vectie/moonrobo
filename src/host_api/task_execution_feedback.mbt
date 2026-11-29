@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionFeedbackRequest {
   snapshot_id : String
   telemetry : @core.TelemetryFrame
   session_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskExecutionFeedbackResponse {
   persisted : Bool
   verified : Bool
@@ -16,7 +18,7 @@ pub(all) struct TaskExecutionFeedbackResponse {
   execution : TaskExecutionProofRecord
   report : TaskExecutionProofReport
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn task_execution_feedback_path() -> String {
@@ -242,7 +244,7 @@ pub fn task_execution_feedback_response(
   }
   json_response(
     200,
-    TaskExecutionFeedbackResponse::{
+    Json(TaskExecutionFeedbackResponse::{
       persisted: true,
       verified: execution.verified,
       snapshot_path,
@@ -256,7 +258,7 @@ pub fn task_execution_feedback_response(
       } else {
         "Physical feedback bound for task execution \{updated.snapshot_id}; \{execution.command_outcome_status}."
       },
-    }.to_json(),
+    }),
   )
 }
 

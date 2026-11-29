@@ -51,10 +51,7 @@ async test "original actor causal runner checkpoint and teacher label independen
   let (restored, metadata) = load_reference_actor(path, expected_sha256=sha)
   assert_false(metadata.physical_execution_allowed)
   assert_eq(metadata.dt_s, 0.02)
-  assert_eq(
-    kinematics_from_spec(metadata.kinematics).to_json(),
-    f.geometry.to_json(),
-  )
+  assert_eq(Json(kinematics_from_spec(metadata.kinematics)), Json(f.geometry))
   for i, point in points {
     assert_eq(prediction(restored, point), expected[i])
   }

@@ -1,9 +1,10 @@
 ///|
+#derive(FromJson)
 pub(all) struct CommandRequest {
   builder_request : @builder.PrepareRequest
   scalar_type : String
   target_layout : String
-} derive(FromJson)
+}
 
 ///|
 /// Actual packed bytes for one contiguous Warp-style array. `components`

@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn absorb_edges(PreparedMesh, Double, Double, Double, Double) -> Array[Int] raise
+pub fn absorb_edges(PreparedMesh, Double, Double, Double, Double) -> Array[Int32] raise
 
 pub fn bake_scale(PreparedMesh, Array[Double], preserve_winding? : Bool) -> PreparedMesh raise
 
@@ -15,7 +15,7 @@ pub fn build_legacy_sdf(Array[Double], Array[Double], LegacySdfOptions, (Array[D
 
 pub fn build_sparse_sdf(Array[Double], Array[Double], SdfOptions, (Array[Double]) -> Array[Double] raise, voxel_size? : Array[Double]?, coarse_query? : ((Array[Double]) -> Array[Double] raise)?, populate_query? : ((Array[Double]) -> Array[Double] raise)?) -> SparseSdf raise
 
-pub fn collision_edges(PreparedMesh, CollisionEdgeOptions) -> Array[Int]? raise
+pub fn collision_edges(PreparedMesh, CollisionEdgeOptions) -> Array[Int32]? raise
 
 pub async fn convex_hull(HullRequest, String, String) -> HullMesh
 
@@ -23,21 +23,21 @@ pub fn convex_support(PreparedMesh) -> ConvexSupport raise
 
 pub fn correct_inertia(Double, Array[Double], Bool, Double?, Double?) -> InertiaCorrection raise
 
-pub fn decode_geometry_request(Json) -> GeometryRequest raise
+pub fn decode_geometry_request(@json.Json) -> GeometryRequest raise
 
 pub fn deduplicate(PreparedMesh) -> PreparedMesh raise
 
-pub async fn execute_cook(ExecuteRequest) -> Json
+pub async fn execute_cook(ExecuteRequest) -> @json.Json
 
-pub fn fully_concave_edges(PreparedMesh, Array[Int]) -> Array[Int] raise
+pub fn fully_concave_edges(PreparedMesh, Array[Int32]) -> Array[Int32] raise
 
-pub async fn geometry_artifact(GeometryRequest, String) -> Json
+pub async fn geometry_artifact(GeometryRequest, String) -> @json.Json
 
 pub fn heightfield_mesh(HeightfieldRequest) -> PreparedMesh raise
 
 pub async fn load_sdf_cache(String, String) -> SparseSdf?
 
-pub async fn mesh_artifact(MeshRequest, String) -> Json
+pub async fn mesh_artifact(MeshRequest, String) -> @json.Json
 
 pub fn mesh_mass(PreparedMesh, Double, Bool, Array[Double]) -> MassProperties raise
 
@@ -49,11 +49,11 @@ pub fn open_device_mesh(String, String, PreparedMesh, @dispatch.Context, DeviceM
 
 pub fn open_host_mesh(String, String, PreparedMesh) -> HostMesh raise
 
-pub fn open_texture(String, String, Bytes, Array[Int], Int, String) -> CookedField raise
+pub fn open_texture(String, String, Bytes, Array[Int32], Int32, String) -> CookedField raise
 
 pub fn open_tile_volume(String, String, PreparedVolume) -> CookedField? raise
 
-pub fn open_volume(String, String, Bytes, Array[Int], Array[Double], Array[Double], Double) -> CookedField raise
+pub fn open_volume(String, String, Bytes, Array[Int32], Array[Double], Array[Double], Double) -> CookedField raise
 
 pub fn prepare_mesh(MeshRequest) -> PreparedMesh raise
 
@@ -69,7 +69,7 @@ pub fn primitive_sparse_sdf(String, Array[Double], SdfOptions) -> SparseSdf rais
 
 pub fn scale_mass(MassProperties, Array[Double], Double) -> MassProperties raise
 
-pub async fn store_sdf_cache(String, String, SparseSdf) -> Json
+pub async fn store_sdf_cache(String, String, SparseSdf) -> @json.Json
 
 pub fn transform_inertia(Double, Array[Double], Array[Double], Array[Double]) -> Array[Double] raise
 
@@ -78,6 +78,7 @@ pub fn transform_mass(MassProperties, Array[Double], Array[Double]) -> MassPrope
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct CollisionEdgeOptions {
   lower_angle : Double
   upper_angle : Double
@@ -88,73 +89,78 @@ pub(all) struct CollisionEdgeOptions {
   half_normal_relative : Double?
   half_lateral : Double?
   half_lateral_relative : Double?
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct ConvexSupport {
   certified : Bool
-  offsets : Array[Int]
-  neighbors : Array[Int]
-  seed_lut : Array[Int]
-  lut_resolution : Int
-} derive(ToJson)
+  offsets : Array[Int32]
+  neighbors : Array[Int32]
+  seed_lut : Array[Int32]
+  lut_resolution : Int32
+}
 
 pub struct CookedField(FieldOwners)
 pub fn CookedField::close(Self) -> Unit
 pub fn CookedField::device_id(Self) -> UInt64 raise
 pub fn CookedField::host_id(Self) -> UInt64 raise
-pub fn CookedField::metadata(Self) -> Json raise
+pub fn CookedField::metadata(Self) -> @json.Json raise
 pub fn CookedField::sample_volume(Self, Array[Double]) -> Array[Double] raise
 pub fn CookedField::snapshot(Self) -> Bytes raise
 pub fn CookedField::upload(Self, @dispatch.Context) -> Unit raise
 
-type CorrectionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type CorrectionInput
 
 pub struct DeviceMesh(DeviceMeshOwners)
 pub fn DeviceMesh::close(Self) -> Unit raise
 pub fn DeviceMesh::enable_gradients(Self) -> Unit raise
 pub fn DeviceMesh::gradient_snapshot(Self, velocity? : Bool) -> Bytes raise
 pub fn DeviceMesh::id(Self) -> UInt64 raise
-pub fn DeviceMesh::metadata(Self) -> Json raise
+pub fn DeviceMesh::metadata(Self) -> @json.Json raise
 pub fn DeviceMesh::refit_points(Self, Array[Double]) -> Unit raise
 pub fn DeviceMesh::refit_velocities(Self, Array[Double]) -> Unit raise
 pub fn DeviceMesh::share(Self) -> Self raise
 pub fn DeviceMesh::zero_gradients(Self) -> Unit raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct DeviceMeshOptions {
   bvh_constructor : String
-  bvh_leaf_size : Int
-} derive(ToJson, @json.FromJson)
+  bvh_leaf_size : Int32
+}
 
 type DeviceMeshOwners
 
-type EdgeBox
+#derive(@json.FromJson)
+type EdgeInput
 
-type EdgeInput derive(@json.FromJson)
-
+#derive(@json.FromJson)
 pub(all) struct ExecuteRequest {
   request : MeshRequest
   adapter : String
   warp_library : String
   output : String
-} derive(@json.FromJson)
+}
 
 type FieldOwners
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct GeometryRequest {
   operation : String
-  parameters : Json
-} derive(ToJson, @json.FromJson)
+  parameters : @json.Json
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct HeightfieldRequest {
-  nx : Int
-  ny : Int
+  nx : Int32
+  ny : Int32
   heights : Array[Double]
   extent_x : Double
   extent_y : Double
   center_x : Double
   center_y : Double
   ground_z : Double
-} derive(ToJson, @json.FromJson)
+}
 
 pub struct HostMesh(HostMeshOwners)
 pub fn HostMesh::build_legacy_sdf(Self, LegacySdfOptions) -> LegacySdf raise
@@ -163,7 +169,7 @@ pub fn HostMesh::close(Self) -> Unit
 pub fn HostMesh::enable_gradients(Self) -> Unit raise
 pub fn HostMesh::gradient_snapshot(Self, velocity? : Bool) -> Bytes raise
 pub fn HostMesh::id(Self) -> UInt64 raise
-pub fn HostMesh::metadata(Self) -> Json raise
+pub fn HostMesh::metadata(Self) -> @json.Json raise
 pub fn HostMesh::refit_points(Self, Array[Double]) -> Unit raise
 pub fn HostMesh::refit_velocities(Self, Array[Double]) -> Unit raise
 pub fn HostMesh::sample_distances(Self, Array[Double], String, Double, Double) -> Array[Double] raise
@@ -172,36 +178,42 @@ pub fn HostMesh::zero_gradients(Self) -> Unit raise
 
 type HostMeshOwners
 
-type HullInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type HullInput
 
 pub struct HullMesh {
   vertices : Array[Double]
-  indices : Array[Int]
-  rank : Int
-  receipt : Json
+  indices : Array[Int32]
+  rank : Int32
+  receipt : @json.Json
 }
 pub fn HullMesh::prepare(Self) -> PreparedMesh raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct HullRequest {
   vertices : Array[Double]
-  max_vertices : Int
+  max_vertices : Int32
   rank_epsilon : Double
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct InertiaCorrection {
   mass : Double
   inertia : Array[Double]
   corrected : Bool
-} derive(ToJson)
+}
 
-type IsoInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type IsoInput
 
+#derive(@json.ToJson)
 pub struct IsoMesh {
   vertices : Array[Double]
-  indices : Array[Int]
-} derive(ToJson)
+  indices : Array[Int32]
+}
 
-type LegacyInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyInput
 
 pub struct LegacySdf {
   sparse : PreparedVolume
@@ -210,27 +222,31 @@ pub struct LegacySdf {
   upper : Array[Double]
   shape_margin : Double
 }
-pub fn LegacySdf::metadata(Self) -> Json
+pub fn LegacySdf::metadata(Self) -> @json.Json
 pub fn LegacySdf::to_texture(Self, String, String, SdfOptions) -> SparseSdf raise
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct LegacySdfOptions {
   margin : Double
   shape_margin : Double
   narrow_band : Array[Double]
-  max_resolution : Int
+  max_resolution : Int32
   target_voxel_size : Double?
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct MassProperties {
   mass : Double
   com : Array[Double]
   inertia : Array[Double]
   volume : Double
-} derive(ToJson, @json.FromJson)
+}
 
-type MassScaleInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type MassScaleInput
 
-type MassTransformInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type MassTransformInput
 
 pub struct MeshCache(MeshCacheOwners)
 pub async fn MeshCache::device_mesh(Self, String, String, PreparedMesh, @dispatch.Context, DeviceMeshOptions, requires_grad? : Bool) -> DeviceMesh
@@ -240,41 +256,44 @@ pub fn MeshCache::new() -> Self
 
 type MeshCacheOwners
 
-type MeshMassInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type MeshMassInput
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct MeshRequest {
   vertices : Array[Double]
-  indices : Array[Int]
+  indices : Array[Int32]
   velocities : Array[Double]
-  groups : Array[Int]
+  groups : Array[Int32]
   bvh_constructor : String
-  bvh_leaf_size : Int
+  bvh_leaf_size : Int32
   support_winding_number : Bool
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct MeshTopology {
-  canonical_ids : Array[Int]
-  edges : Array[Int]
-  adjacent_faces : Array[Array[Int]]
+  canonical_ids : Array[Int32]
+  edges : Array[Int32]
+  adjacent_faces : Array[Array[Int32]]
   angles : Array[Double?]
   average_normals : Array[Double]
   area_sums : Array[Double?]
   watertight : Bool
-} derive(ToJson)
+}
 
 pub struct PreparedMesh {
   points : Bytes
   velocities : Bytes
   indices : Bytes
   groups : Bytes
-  vertex_count : Int
-  triangle_count : Int
+  vertex_count : Int32
+  triangle_count : Int32
   bvh_constructor : String
-  bvh_leaf_size : Int
+  bvh_leaf_size : Int32
   support_winding_number : Bool
 }
-pub fn PreparedMesh::metadata(Self) -> Json
-pub fn PreparedMesh::triangles(Self) -> Array[Int]
+pub fn PreparedMesh::metadata(Self) -> @json.Json
+pub fn PreparedMesh::triangles(Self) -> Array[Int32]
 pub fn PreparedMesh::vertices(Self) -> Array[Double]
 
 pub struct PreparedVolume {
@@ -282,51 +301,58 @@ pub struct PreparedVolume {
   values : Bytes
   cell_size : Array[Double]
   lower : Array[Double]
-  shape : Array[Int]
+  shape : Array[Int32]
   background : Double
 }
-pub fn PreparedVolume::metadata(Self) -> Json
+pub fn PreparedVolume::metadata(Self) -> @json.Json
 
-type PrimitiveInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PrimitiveInput
 
-type PrimitiveLegacyInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PrimitiveLegacyInput
 
-type PrimitiveSdfInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PrimitiveSdfInput
 
-type RingCorner
+#derive(@json.FromJson)
+type SampleInput
 
-type SampleInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ScaleInput
 
-type ScaleInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type SdfInput
 
-type SdfInput derive(@json.FromJson)
-
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct SdfOptions {
   margin : Double
   narrow_band : Array[Double]
-  max_resolution : Int
+  max_resolution : Int32
   target_voxel_size : Double?
   texture_format : String
   paired_samples : Bool
   sign_method : String
   linearization_error : Double?
-} derive(ToJson, @json.FromJson)
+}
 
-type SdfRecord derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SdfRecord
 
+#derive(@json.ToJson)
 pub(all) struct SdfSample {
   distance : Double
   gradient : Array[Double]
-} derive(ToJson)
+}
 
 pub struct SparseSdf {
   coarse : Bytes
   subgrid : Bytes
   slots : Bytes
-  coarse_shape : Array[Int]
-  slot_shape : Array[Int]
-  subgrid_size : Int
-  texture_size : Int
+  coarse_shape : Array[Int32]
+  slot_shape : Array[Int32]
+  subgrid_size : Int32
+  texture_size : Int32
   texture_format : String
   paired_samples : Bool
   lower : Array[Double]
@@ -334,28 +360,29 @@ pub struct SparseSdf {
   cell_size : Array[Double]
   value_min : Double
   value_range : Double
-  required_count : Int
-  linear_count : Int
+  required_count : Int32
+  linear_count : Int32
   sign_method : String
 }
-pub fn SparseSdf::isomesh(Self, Double, max_triangles? : Int) -> IsoMesh? raise
-pub fn SparseSdf::metadata(Self) -> Json
+pub fn SparseSdf::isomesh(Self, Double, max_triangles? : Int32) -> IsoMesh? raise
+pub fn SparseSdf::metadata(Self) -> @json.Json
 pub fn SparseSdf::sample(Self, Array[Double], shape_margin? : Double) -> Double raise
 pub fn SparseSdf::sample_gradient(Self, Array[Double], shape_margin? : Double) -> SdfSample raise
-pub fn SparseSdf::sample_voxel(Self, Array[Int]) -> Double raise
+pub fn SparseSdf::sample_voxel(Self, Array[Int32]) -> Double raise
 pub fn SparseSdf::upload_textures(Self, String, String, @dispatch.Context) -> TextureSdf raise
 pub fn SparseSdf::validate_storage(Self) -> Unit raise
 
 pub struct TextureSdf(TextureSdfOwners)
 pub fn TextureSdf::close(Self) -> Unit raise
 pub fn TextureSdf::coarse_id(Self) -> UInt64 raise
-pub fn TextureSdf::metadata(Self) -> Json raise
+pub fn TextureSdf::metadata(Self) -> @json.Json raise
 pub fn TextureSdf::slots_argument(Self) -> @dispatch.Argument raise
 pub fn TextureSdf::subgrid_id(Self) -> UInt64 raise
 
 type TextureSdfOwners
 
-type TopologyInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type TopologyInput
 
 // Type aliases
 

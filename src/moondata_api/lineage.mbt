@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataLineageQuery {
   lineage_id : String
   root_dataset_id : String
   node_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataLineageNode {
   artifact_id : String
   artifact_kind : String
   status : String
   manifest_path : String
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataLineageGraph {
   root : String
   query : MoonDataLineageQuery
@@ -26,7 +29,7 @@ pub(all) struct MoonDataLineageGraph {
   edges : Array[@moondata_core.LineageEdge]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn lineage_query(

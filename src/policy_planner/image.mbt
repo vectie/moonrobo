@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ImageEncoding {
   Png
   Jpeg
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ImageEncoding with @debug.Debug::{to_repr}

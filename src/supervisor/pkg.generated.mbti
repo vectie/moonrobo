@@ -10,21 +10,23 @@ import {
 // Values
 pub fn plan(@bridge_sidecar.PhysicalRuntimeSpec, snapshot_ready? : Bool) -> SupervisorPlan
 
-pub fn plan_json(SupervisorPlan, indent? : Int) -> String
+pub fn plan_json(SupervisorPlan, indent? : Int32) -> String
 
 pub fn resolve_executable(String, cwd? : String, search_path? : String) -> String?
 
-pub fn shell_script(SupervisorPlan, wait_attempts? : Int, sleep_seconds? : String, log_path? : String) -> String
+pub fn shell_script(SupervisorPlan, wait_attempts? : Int32, sleep_seconds? : String, log_path? : String) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SupervisorIssue {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SupervisorPlan {
   runtime_id : String
   robot_id : String
@@ -37,8 +39,9 @@ pub(all) struct SupervisorPlan {
   processes : Array[SupervisorProcessStatus]
   steps : Array[SupervisorStep]
   issues : Array[SupervisorIssue]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SupervisorProcessState {
   MissingCommand
   MissingRuntimeDependency
@@ -46,8 +49,9 @@ pub(all) enum SupervisorProcessState {
   WaitingForDependency
   WaitingForSnapshot
   ReadyForHealthProbe
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SupervisorProcessStatus {
   process_id : String
   role : @bridge_sidecar.RuntimeProcessRole
@@ -63,32 +67,35 @@ pub(all) struct SupervisorProcessStatus {
   health_url : String
   depends_on : Array[String]
   detail : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SupervisorStep {
-  index : Int
+  index : Int32
   action : SupervisorStepAction
   state : SupervisorStepState
   process_id : String
   target : String
   command : Array[String]
   detail : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SupervisorStepAction {
   ValidateManifest
   StartProcess
   WaitForArtifact
   ProbeHealth
   StopProcess
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SupervisorStepState {
   Ready
   Pending
   Blocked
   Complete
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

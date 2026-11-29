@@ -1,6 +1,7 @@
 ///|
 /// All matrices are row-major, right-handed rotations. Calibration is explicit:
 /// no vendor quaternion order, direction, gyro frame or units are assumed.
+#derive(FromJson)
 pub(all) struct ImuCalibration {
   quaternion_order : String
   orientation_direction : String
@@ -8,7 +9,7 @@ pub(all) struct ImuCalibration {
   gyro_to_radians : Double
   sensor_to_body : Array[Double]
   world_to_actor_world : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 pub extend ImuCalibration with @json.FromJson::{from_json}

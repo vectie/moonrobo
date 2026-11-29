@@ -1,6 +1,7 @@
 ///|
 /// Exact stamp, raw quaternion and unchanged row-major 6x6 covariance arrays.
 /// Covariances are neither validated statistically nor propagated to Euler angles.
+#derive(Debug, Eq, ToJson)
 pub(all) struct OdometrySource {
   source_line_number : Int32
   sec : Int32
@@ -12,10 +13,11 @@ pub(all) struct OdometrySource {
   quaternion_norm : Double
   pose_covariance : Array[Double]
   twist_covariance : Array[Double]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Offline estimates. Pose channels use header.frame_id; twist uses child_frame_id.
+#derive(Debug, Eq, ToJson)
 pub(all) struct OdometryImport {
   format : String
   timebase : String
@@ -25,7 +27,7 @@ pub(all) struct OdometryImport {
   channel_frames : Map[String, String]
   sources : Array[OdometrySource]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn odometry_covariance(value : Json) -> Result[Array[Double], String] {
@@ -34,7 +36,7 @@ fn odometry_covariance(value : Json) -> Result[Array[Double], String] {
   }
   let values : Array[Double] = []
   for item in raw {
-    guard item is Number(value) && !value.is_nan() && !value.is_inf() else {
+    guard item is Number(value, ..) && !value.is_nan() && !value.is_inf() else {
       return Err("covariance must contain finite JSON numbers")
     }
     values.push(value)
@@ -99,7 +101,7 @@ fn odometry_row(
       "twist requires nested twist.linear, twist.angular and covariance",
     )
   }
-  let vectors : Map[String, Array[Double]] = {}
+  let vectors : Map[String, Array[Double]] = Map([])
   for
     (name, value) in [
       ("position", raw_position),
@@ -213,7 +215,7 @@ pub fn import_odometry_jsonl(
     return Err("JSONL requires at least one nonblank Odometry object line")
   }
   let channels : Array[String] = []
-  let channel_frames : Map[String, String] = {}
+  let channel_frames : Map[String, String] = Map([])
   for group in recipe.groups {
     let frame = if group == "linear_velocity" || group == "angular_velocity" {
       recipe.child_frame_id

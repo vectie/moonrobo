@@ -1,6 +1,7 @@
 ///|
 /// One requested relative-grid point, including unavailable observations.
 /// Source indices are zero-based positions in the complete input recording.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventResponsePoint {
   offset_ms : Int64
   timestamp_ms : Int64?
@@ -12,16 +13,18 @@ pub(all) struct EventResponsePoint {
   right_timestamp_ms : Int64?
   right_weight : Double?
   values : Array[Double]?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventResponseTrial {
   episode_index : Int32
   anchor : ThresholdEpisode
   points : Array[EventResponsePoint]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventResponseSummary {
   offset_ms : Int64
   supported_episode_indices : Array[Int32]
@@ -31,15 +34,17 @@ pub(all) struct EventResponseSummary {
   mean : Array[Double]?
   minimum : Array[Double]?
   maximum : Array[Double]?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventResponseOverlap {
   first_episode_index : Int32
   second_episode_index : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventResponses {
   format : String
   registration : String
@@ -56,7 +61,7 @@ pub(all) struct EventResponses {
   overlaps : Array[EventResponseOverlap]
   trials : Array[EventResponseTrial]
   summaries : Array[EventResponseSummary]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn response_missing(
@@ -90,7 +95,7 @@ fn response_missing(
 ///
 /// ```mbt check
 /// test {
-///   let report = event_responses_csv(
+///   let report = @telemetry_csv.event_responses_csv(
 ///     "timestamp_ms,trigger,load\n0,1,2\n100,0,4\n",
 ///     "trigger",
 ///     "above",

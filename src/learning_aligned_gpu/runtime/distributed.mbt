@@ -53,13 +53,13 @@ fn TrainingRunner::run_signature(
 ///|
 fn TrainingRunner::aggregate_metrics(
   self : TrainingRunner,
-  local : IterationMetrics,
+  local_tensor : IterationMetrics,
 ) -> IterationMetrics raise {
   if self.learner.collective is None {
-    return local
+    return local_tensor
   }
-  let values = [local.world.wm_loss, local.world.wm_error_last]
-  if local.policy is Some(p) {
+  let values = [local_tensor.world.wm_loss, local_tensor.world.wm_error_last]
+  if local_tensor.policy is Some(p) {
     values.append([
       p.policy_loss,
       p.critic_loss,
@@ -69,9 +69,9 @@ fn TrainingRunner::aggregate_metrics(
   }
   let mean = self.learner.average_metrics(values)
   {
-    ..local,
-    world: { ..local.world, wm_loss: mean[0], wm_error_last: mean[1], },
-    policy: local.policy.map(p => {
+    ..local_tensor,
+    world: { ..local_tensor.world, wm_loss: mean[0], wm_error_last: mean[1], },
+    policy: local_tensor.policy.map(p => {
       ..p,
       policy_loss: mean[2],
       critic_loss: mean[3],
@@ -112,12 +112,13 @@ pub fn TrainingRunner::global_counters(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct DistributedRankSnapshot {
   rank : Int32
   world_size : Int32
   collection_seed : UInt32
   exact_distributed_resume_supported : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn TrainingRunner::distributed_snapshot(
@@ -132,13 +133,15 @@ fn TrainingRunner::distributed_snapshot(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct RankCheckpointPart {
   rank : Int32
   relative_pointer : String
   pointer_sha256 : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct DistributedCheckpointManifest {
   format : String
   world_size : Int32
@@ -147,7 +150,7 @@ pub(all) struct DistributedCheckpointManifest {
   run_identity_sha256 : String
   ranks : Array[RankCheckpointPart]
   resume_supported : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn valid_sha256(value : String) -> Bool {

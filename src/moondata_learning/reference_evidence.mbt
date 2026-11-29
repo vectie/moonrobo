@@ -1,15 +1,18 @@
 ///|
+#derive(FromJson)
 priv struct ReferenceEvidenceFile {
   file : String
   sha256 : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceEvidenceLog {
   records : Array[ReferenceEvidenceFile]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceStudyEvidence {
   format : String
   reference_manifest_sha256 : String
@@ -20,14 +23,15 @@ priv struct ReferenceStudyEvidence {
   harness_sha256 : String
   evaluations : Array[ReferenceEvidenceLog]
   baseline : ReferenceEvidenceLog
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceManifestEvidence {
   format : String
   source_physics_sha256 : String
   clips : Array[ReferenceEvidenceFile]
-} derive(FromJson)
+}
 
 ///|
 fn safe_reference_path(path : String, prefix : String) -> Bool {

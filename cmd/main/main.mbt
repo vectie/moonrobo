@@ -310,7 +310,7 @@ fn build_design(
           "path": design_path,
         }).stringify(indent=2),
       )
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -324,17 +324,17 @@ fn build_design(
     ) {
     Ok(result) =>
       println(
-        Json::object({ "accepted": true, "result": result.to_json() }).stringify(
+        Json::object({ "accepted": true, "result": Json(result) }).stringify(
           indent=2,
         ),
       )
     Err(issue) => {
       println(
-        Json::object({ "accepted": false, "issue": issue.to_json() }).stringify(
+        Json::object({ "accepted": false, "issue": Json(issue) }).stringify(
           indent=2,
         ),
       )
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -345,11 +345,11 @@ fn validate_design(root : String, recorded_at : String) -> Unit {
     Ok(result) => println(result.stringify(indent=2))
     Err(issue) => {
       println(
-        Json::object({ "accepted": false, "issue": issue.to_json() }).stringify(
+        Json::object({ "accepted": false, "issue": Json(issue) }).stringify(
           indent=2,
         ),
       )
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -388,7 +388,7 @@ fn resolve_review(root : String, review_id : String, note : String) -> Unit {
       root,
       "POST",
       @host_api.review_resolve_path(review_id),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -453,7 +453,7 @@ fn register_tools(root : String) -> Unit {
       root,
       "POST",
       @host_api.tool_register_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -610,7 +610,7 @@ fn observe_task(root : String, task_id : String) -> Unit {
       root,
       "POST",
       @host_api.moontown_observe_task_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -629,11 +629,11 @@ fn message_task(root : String, message : String) -> Unit {
     root,
     "POST",
     @host_api.moontown_task_message_path(),
-    request.to_json().stringify(),
+    Json(request).stringify(),
   )
   println(response.body)
   if response.status >= 400 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
@@ -651,7 +651,7 @@ fn ask(root : String, message : String, now_ms : Int64) -> Unit {
       root,
       "POST",
       @host_api.robo_ask_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -674,7 +674,7 @@ fn turn(root : String, message : String, now_ms : Int64) -> Unit {
       root,
       "POST",
       @host_api.robo_turn_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -702,7 +702,7 @@ fn robo_loop_cli(root : String, message : String, now_ms : Int64) -> Unit {
       root,
       "POST",
       @host_api.robo_loop_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -772,7 +772,7 @@ fn gateway_command_body(message : String, now_ms : Int64) -> String {
     now_ms,
     remember: true,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -800,7 +800,7 @@ fn prove_loop_body(message : String, now_ms : Int64) -> String {
     max_steps: 8,
     bootstrap: true,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -835,7 +835,7 @@ fn proof_session_body(
     bootstrap: true,
     stop_when_ready: true,
   }
-  request.to_json().stringify()
+  Json(request).stringify()
 }
 
 ///|
@@ -942,7 +942,7 @@ fn bind_feedback(
       root,
       "POST",
       @host_api.task_execution_feedback_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -963,8 +963,8 @@ async fn message_sidecar(
       0L,
       @bridge_client.config(host~, port~),
     ) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
-    Err(issue) => println(issue.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
+    Err(issue) => println(Json(issue).stringify(indent=2))
   }
 }
 
@@ -985,7 +985,7 @@ fn observe_run(root : String, task_id : String, frame_count : Int32) -> Unit {
       root,
       "POST",
       @host_api.moontown_observe_run_path(),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -997,7 +997,7 @@ async fn sidecar_telemetry_frame(
   match @bridge_client.get_telemetry_frame(client) {
     Ok(frame) => Some(frame)
     Err(error) => {
-      println(error.to_json().stringify(indent=2))
+      println(Json(error).stringify(indent=2))
       None
     }
   }
@@ -1051,12 +1051,14 @@ async fn observe_run_sidecar(
   }
   match
     @pipeline.run_bounded_observation_with_telemetry(root, request, frames) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(issue) =>
       println(
-        { "code": issue.code, "path": issue.path, "message": issue.message }
-        .to_json()
-        .stringify(indent=2),
+        Json({
+          "code": issue.code,
+          "path": issue.path,
+          "message": issue.message,
+        }).stringify(indent=2),
       )
   }
 }
@@ -1076,7 +1078,7 @@ async fn bridge_execute(
     ) {
     Ok(_) => ()
     Err(issue) => {
-      println(issue.to_json().stringify(indent=2))
+      println(Json(issue).stringify(indent=2))
       return
     }
   }
@@ -1102,7 +1104,7 @@ async fn bridge_execute(
       )
       match @bridge_client.post_execute_intent(client, request) {
         Ok(response) => println(@bridge_protocol.response_json(response))
-        Err(issue) => println(issue.to_json().stringify(indent=2))
+        Err(issue) => println(Json(issue).stringify(indent=2))
       }
     }
   }
@@ -1123,7 +1125,7 @@ async fn execute_message_sidecar(
     ) {
     Ok(run) => run.log_path
     Err(issue) => {
-      println(issue.to_json().stringify(indent=2))
+      println(Json(issue).stringify(indent=2))
       return
     }
   }
@@ -1137,8 +1139,8 @@ async fn execute_message_sidecar(
       client,
       runtime_log_path~,
     ) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
-    Err(issue) => println(issue.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
+    Err(issue) => println(Json(issue).stringify(indent=2))
   }
 }
 
@@ -1167,7 +1169,7 @@ fn annotate_replay(
       root,
       "POST",
       @host_api.replay_annotations_path(session_id),
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ).body,
   )
 }
@@ -1222,7 +1224,7 @@ fn ingest_sdk_frame(
           root,
           "POST",
           @host_api.observation_frame_path(session_id),
-          frame.to_json().stringify(),
+          Json(frame).stringify(),
         ).body,
       )
     }
@@ -1492,11 +1494,11 @@ async fn runtime_validation_report_for_cli(
         @runtime.write_runtime_validation_report(
           root,
           report.report_id,
-          report.to_json().stringify(indent=2),
+          Json(report).stringify(indent=2),
         ) {
         Ok(path) => Some((report, path))
         Err(issue) => {
-          println(issue.to_json().stringify(indent=2))
+          println(Json(issue).stringify(indent=2))
           None
         }
       }
@@ -1524,7 +1526,7 @@ fn runtime_validation_blocked_json(
     "code": "runtime-validation-blocked",
     "path": report_path,
     "message": "runtime validation is \{report.status}; live SDK readiness is required before physical sidecar execution",
-    "report": report.to_json(),
+    "report": Json(report),
   }
 }
 
@@ -1551,12 +1553,12 @@ async fn runtime_validation_ready_for_cli(
 ///|
 fn runtime_supervisor_status(root : String) -> Unit {
   match @runtime_process.read_active_run(root) {
-    Ok(Some(run)) => println(run.to_json().stringify(indent=2))
+    Ok(Some(run)) => println(Json(run).stringify(indent=2))
     Ok(None) => {
       let status : Json = { "status": "not-running", "running": false }
       println(status.stringify(indent=2))
     }
-    Err(issue) => println(issue.to_json().stringify(indent=2))
+    Err(issue) => println(Json(issue).stringify(indent=2))
   }
 }
 
@@ -1619,14 +1621,14 @@ async fn runtime_health_from_bridge_json(
               root,
             ),
             "record": record.to_json(),
-            "snapshot": snapshot.to_json(),
+            "snapshot": Json(snapshot),
           }
           Some(response)
         }
-        Err(issue) => Some(issue.to_json())
+        Err(issue) => Some(Json(issue))
       }
     }
-    Err(issue) => Some(issue.to_json())
+    Err(issue) => Some(Json(issue))
   }
 }
 
@@ -1643,7 +1645,7 @@ async fn runtime_validation(
         "persisted": true,
         "report_path": path,
         "latest_report_path": @runtime.latest_runtime_validation_path(root),
-        "report": report.to_json(),
+        "report": Json(report),
       }
       println(response.stringify(indent=2))
     }
@@ -1690,18 +1692,18 @@ async fn runtime_validation_session(
     @runtime.write_runtime_validation_session(
       root,
       session.session_id,
-      session.to_json().stringify(indent=2),
+      Json(session).stringify(indent=2),
     ) {
     Ok(path) => {
       let calibration_path = match
         @runtime.write_runtime_calibration_plan(
           root,
           calibration.plan_id,
-          calibration.to_json().stringify(indent=2),
+          Json(calibration).stringify(indent=2),
         ) {
         Ok(path) => path
         Err(issue) => {
-          println(issue.to_json().stringify(indent=2))
+          println(Json(issue).stringify(indent=2))
           ""
         }
       }
@@ -1715,12 +1717,12 @@ async fn runtime_validation_session(
         "latest_calibration_path": @runtime.latest_runtime_calibration_plan_path(
           root,
         ),
-        "session": session.to_json(),
-        "calibration": calibration.to_json(),
+        "session": Json(session),
+        "calibration": Json(calibration),
       }
       println(response.stringify(indent=2))
     }
-    Err(issue) => println(issue.to_json().stringify(indent=2))
+    Err(issue) => println(Json(issue).stringify(indent=2))
   }
 }
 
@@ -1749,7 +1751,7 @@ fn runtime_supervisor_start(root : String) -> Unit {
           let snapshot = match @runtime_process.runtime_health_snapshot(root) {
             Ok(snapshot) => snapshot
             Err(issue) => {
-              println(issue.to_json().stringify(indent=2))
+              println(Json(issue).stringify(indent=2))
               return
             }
           }
@@ -1763,16 +1765,16 @@ fn runtime_supervisor_start(root : String) -> Unit {
                 "latest_runtime_health_path": @runtime.latest_runtime_health_path(
                   root,
                 ),
-                "run": run.to_json(),
-                "snapshot": snapshot.to_json(),
+                "run": Json(run),
+                "snapshot": Json(snapshot),
                 "record": record.to_json(),
               }
               println(response.stringify(indent=2))
             }
-            Err(issue) => println(issue.to_json().stringify(indent=2))
+            Err(issue) => println(Json(issue).stringify(indent=2))
           }
         }
-        Err(issue) => println(issue.to_json().stringify(indent=2))
+        Err(issue) => println(Json(issue).stringify(indent=2))
       }
   }
 }
@@ -1780,8 +1782,8 @@ fn runtime_supervisor_start(root : String) -> Unit {
 ///|
 fn runtime_supervisor_stop(root : String) -> Unit {
   match @runtime_process.stop_active_run(root) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
-    Err(issue) => println(issue.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
+    Err(issue) => println(Json(issue).stringify(indent=2))
   }
 }
 

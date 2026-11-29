@@ -10,7 +10,7 @@ import {
 }
 
 // Values
-pub fn new_runner(@policy_skills.Supervisor, @e1_actor.Actor, @sdk_e1_policy.Mapping, Sensor, reference~ : (@policy_skills.Execution, Int, Int64) -> Reference raise, publish~ : (ArrayView[@sdk_e1_low.MotorCommand]) -> Unit raise, stop~ : () -> Unit, maximum_sensor_age_ms? : Int64) -> @policy_runner.Runner raise
+pub fn new_runner(@policy_skills.Supervisor, @e1_actor.Actor, @sdk_e1_policy.Mapping, Sensor, reference~ : (@policy_skills.Execution, Int32, Int64) -> Reference raise, publish~ : (ArrayView[@sdk_e1_low.MotorCommand]) -> Unit raise, stop~ : () -> Unit, maximum_sensor_age_ms? : Int64) -> @policy_runner.Runner raise
 
 // Errors
 

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataArtifactQuery {
   artifact_kind : String
   status : String
   artifact_id_contains : String
   summary_contains : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataArtifactList {
   root : String
   query : MoonDataArtifactQuery
@@ -14,7 +16,7 @@ pub(all) struct MoonDataArtifactList {
   artifacts : Array[@moondata_core.CatalogEntry]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn artifact_query(

@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn health(@core.RobotProfile, telemetry_age_ms? : Int) -> @core.BridgeHealth
+pub fn health(@core.RobotProfile, telemetry_age_ms? : Int32) -> @core.BridgeHealth
 
 pub fn new(@core.RobotProfile) -> MockBridgeState
 
@@ -19,11 +19,12 @@ pub fn telemetry_frame(@core.RobotProfile, MockBridgeState, Int64) -> @core.Tele
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MockBridgeState {
   bridge_id : String
   robot_id : String
-  frame_index : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  frame_index : Int32
+}
 
 // Type aliases
 

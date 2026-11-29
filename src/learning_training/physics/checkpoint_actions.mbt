@@ -53,17 +53,17 @@ pub async fn evaluate_checkpoint(
     "format": "moonrobo.g1-checkpoint-evaluation.v1",
     "baseline": physics_group(baseline, baseline_trials),
     "candidate": physics_group(candidate, candidate_trials),
-    "checkpoint_sha256": @artifacts.sha256(
-      @fs.read_file(checkpoint_path).binary(),
-    ).to_json(),
+    "checkpoint_sha256": Json(
+      @artifacts.sha256(@fs.read_file(checkpoint_path).binary()),
+    ),
     "experiment": experiment,
-    "evaluation_seeds": seeds.to_json(),
+    "evaluation_seeds": Json(seeds),
     "evaluation_case_scope": "all-experiment-cases",
     "evaluation_action_noise_std_rad": 0.0,
     "body": {
-      "q_indices": actor.body.q_indices.to_json(),
-      "v_state_indices": actor.body.v_state_indices.to_json(),
-      "nq": actor.body.nq.to_json(),
+      "q_indices": Json(actor.body.q_indices),
+      "v_state_indices": Json(actor.body.v_state_indices),
+      "nq": Json(actor.body.nq),
     },
     "policy_config": field(checkpoint.metadata, "config"),
     "model_ref": field(checkpoint.metadata, "model_ref"),
@@ -110,7 +110,7 @@ pub async fn collect_checkpoint(
         seed,
         experiment,
         Some(actor),
-        @numeric.Rng::new(seed.to_uint()),
+        @numeric.Rng::new(seed.reinterpret_as_uint()),
         action_noise_std=optional_number(experiment, "action_noise_std_rad", 0),
       )
       let id = episode.id + "-" + digest[:12].to_owned()
@@ -125,17 +125,17 @@ pub async fn collect_checkpoint(
     dt=number(experiment, "control_dt_s"),
   )
   if dataset is Object(fields) {
-    fields["policy_checkpoint_sha256"] = digest.to_json()
-    fields["collection_split"] = split.to_json()
+    fields["policy_checkpoint_sha256"] = Json(digest)
+    fields["collection_split"] = Json(split)
   }
   let summary : Json = {
-    "episodes": episodes.length().to_json(),
-    "transitions": episodes
-    .fold(init=0, (sum, e) => sum + e.steps.length())
-    .to_json(),
-    "falls": trials.filter(t => t.failed).length().to_json(),
-    "split": split.to_json(),
-    "policy_sha256": digest.to_json(),
+    "episodes": Json(episodes.length()),
+    "transitions": Json(
+      episodes.fold(init=0, (sum, e) => sum + e.steps.length()),
+    ),
+    "falls": Json(trials.filter(t => t.failed).length()),
+    "split": Json(split),
+    "policy_sha256": Json(digest),
   }
   if !@fs.exists(output) {
     @fs.mkdir(output, recursive=true)
@@ -145,7 +145,7 @@ pub async fn collect_checkpoint(
     @artifacts.save_json(output + "/report.json", {
       "summary": summary,
       "experiment": experiment,
-      "trials": trials.to_json(),
+      "trials": Json(trials),
     }),
   )
   summary

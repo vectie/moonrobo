@@ -34,9 +34,9 @@ async test "source real MuJoCo stream-v2 matches v1 and preserves next transitio
     let saved = env.write_snapshot_v2(root)
     let expected = env.step(actions)
     assert_true(env.restore_v2(root, saved))
-    assert_eq(env.snapshot().to_json(), legacy.to_json())
-    assert_eq(env.step(actions).to_json(), expected.to_json())
-    let before = env.snapshot().to_json()
+    assert_eq(Json(env.snapshot()), Json(legacy))
+    assert_eq(Json(env.step(actions)), Json(expected))
+    let before = Json(env.snapshot())
     let corrupt = @fs.open(
       root + "/" + saved.sampler.completed.file,
       mode=ReadWrite,
@@ -48,6 +48,6 @@ async test "source real MuJoCo stream-v2 matches v1 and preserves next transitio
     } noraise {
       _ => fail("damaged physical checkpoint accepted")
     }
-    assert_eq(env.snapshot().to_json(), before)
+    assert_eq(Json(env.snapshot()), before)
   }
 }

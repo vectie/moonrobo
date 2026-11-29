@@ -90,7 +90,7 @@ test "Q12 actual MoonMoon exports bind robot profile URDF and missing calibratio
       root,
       "POST",
       "/api/moonrobo/digital-trials/import",
-      request.to_json().stringify(),
+      Json(request).stringify(),
     ),
   )
   assert_eq(
@@ -115,7 +115,7 @@ test "Q12 actual MoonMoon exports bind robot profile URDF and missing calibratio
         root,
         "POST",
         "/api/moonrobo/digital-trials/import",
-        request.to_json().stringify(),
+        Json(request).stringify(),
       ),
     ),
     view,
@@ -131,7 +131,7 @@ test "Q12 exported negative result remains blocked and unchanged" {
   )
   let root = q12_root("blocked", request)
   let view = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   assert_eq(view.state, "blocked")
   assert_eq(view.digital_result_state, "blocked")
@@ -149,7 +149,7 @@ test "Q12 wrong current profile URDF or missing evidence blocks or remains unkno
   let request = q12_request("target", "q11-a")
   let root = q12_root("target", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   @fsx.write_string_to_file(root + "/robot.json", "{\"id\":\"another-robot\"}")
   let wrong = q12_view(@host_api.digital_trial_response(root, "target"))
@@ -167,7 +167,7 @@ test "Q12 exact bytes reject result tampering wrong selection and conflicting tr
   let request = q12_request("identity", "q11-a")
   let root = q12_root("identity", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   for
     bad in [
@@ -177,7 +177,7 @@ test "Q12 exact bytes reject result tampering wrong selection and conflicting tr
       q12_request("identity", "q11-b"),
     ] {
     assert_eq(
-      @host_api.digital_trial_import_response(root, bad.to_json().stringify()).status,
+      @host_api.digital_trial_import_response(root, Json(bad).stringify()).status,
       409,
     )
   }
@@ -192,11 +192,11 @@ test "Q12 inert lost acknowledgement remains unknown on reopen and exact proof r
   let request = q12_request("ack", "q11-a")
   let root = q12_root("ack", request)
   let imported = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   let loss = q12_event("ack", 0, "lost-ack", "")
   let unknown = q12_view(
-    @host_api.digital_trial_event_response(root, loss.to_json().stringify()),
+    @host_api.digital_trial_event_response(root, Json(loss).stringify()),
   )
   assert_eq(unknown.acknowledgement_state, "unknown")
   assert_eq(unknown.state, "unknown")
@@ -204,7 +204,7 @@ test "Q12 inert lost acknowledgement remains unknown on reopen and exact proof r
   assert_eq(q12_view(@host_api.digital_trial_response(root, "ack")), unknown)
   assert_eq(
     q12_view(
-      @host_api.digital_trial_event_response(root, loss.to_json().stringify()),
+      @host_api.digital_trial_event_response(root, Json(loss).stringify()),
     ),
     unknown,
   )
@@ -215,22 +215,20 @@ test "Q12 inert lost acknowledgement remains unknown on reopen and exact proof r
     q12_request("other", "q11-b").result_text,
   )
   assert_eq(
-    @host_api.digital_trial_event_response(root, bad.to_json().stringify()).status,
+    @host_api.digital_trial_event_response(root, Json(bad).stringify()).status,
     409,
   )
   let reviewed = q12_view(
     @host_api.digital_trial_event_response(
       root,
-      q12_event("ack", 1, "review", "").to_json().stringify(),
+      Json(q12_event("ack", 1, "review", "")).stringify(),
     ),
   )
   assert_eq(reviewed.acknowledgement_state, "unknown")
   let reconciled = q12_view(
     @host_api.digital_trial_event_response(
       root,
-      q12_event("ack", 2, "reconcile", request.result_text)
-      .to_json()
-      .stringify(),
+      Json(q12_event("ack", 2, "reconcile", request.result_text)).stringify(),
     ),
   )
   assert_eq(reconciled.acknowledgement_state, "confirmed")
@@ -250,7 +248,7 @@ test "Q12 reviewed incident exports exact existing Book submission contract and 
   let request = q12_request("incident", "q11-b")
   let root = q12_root("incident", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   let export_body = "{\"trial_id\":\"incident\"}"
   assert_eq(
@@ -260,7 +258,7 @@ test "Q12 reviewed incident exports exact existing Book submission contract and 
   let reviewed = q12_view(
     @host_api.digital_trial_event_response(
       root,
-      q12_event("incident", 0, "review", "").to_json().stringify(),
+      Json(q12_event("incident", 0, "review", "")).stringify(),
     ),
   )
   let exported = @host_api.route_with_body(
@@ -288,7 +286,9 @@ test "Q12 reviewed incident exports exact existing Book submission contract and 
   assert_eq(product, "moonrobo")
   assert_eq(state, "pending-book-review")
   assert_true(
-    refs.any(ref => ref is { "reference_id": String(id), .. } && id == decision),
+    refs.any(artifact_reference => {
+      artifact_reference is { "reference_id": String(id), .. } && id == decision
+    }),
   )
   assert_true(
     evidence.any(item => {
@@ -309,7 +309,7 @@ test "Q12 partial persisted event is unconfirmed without repairing or retrying" 
   let request = q12_request("partial", "q11-a")
   let root = q12_root("partial", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   let path = @runtime.moonrobo_proof_sessions_dir(root) +
     "/digital-trials/partial/event-1.json"
@@ -318,7 +318,7 @@ test "Q12 partial persisted event is unconfirmed without repairing or retrying" 
   assert_eq(
     @host_api.digital_trial_event_response(
       root,
-      q12_event("partial", 0, "lost-ack", "").to_json().stringify(),
+      Json(q12_event("partial", 0, "lost-ack", "")).stringify(),
     ).status,
     409,
   )
@@ -330,11 +330,11 @@ test "Q12 missing last acknowledgement event or interrupted head cannot become c
   let request = q12_request("head", "q11-a")
   let root = q12_root("head", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   let event = q12_event("head", 0, "lost-ack", "")
   let _ = q12_view(
-    @host_api.digital_trial_event_response(root, event.to_json().stringify()),
+    @host_api.digital_trial_event_response(root, Json(event).stringify()),
   )
   let dir = @runtime.moonrobo_proof_sessions_dir(root) + "/digital-trials/head"
   let original = @fsx.read_file_to_string(dir + "/event-1.json")
@@ -354,11 +354,11 @@ test "Q12 stale or cross-trial events cannot review or reconcile another attempt
   let request = q12_request("stale", "q11-b")
   let root = q12_root("stale", request)
   let _ = q12_view(
-    @host_api.digital_trial_import_response(root, request.to_json().stringify()),
+    @host_api.digital_trial_import_response(root, Json(request).stringify()),
   )
   let event = q12_event("stale", 0, "lost-ack", "")
   let unknown = q12_view(
-    @host_api.digital_trial_event_response(root, event.to_json().stringify()),
+    @host_api.digital_trial_event_response(root, Json(event).stringify()),
   )
   for
     bad in [
@@ -367,7 +367,7 @@ test "Q12 stale or cross-trial events cannot review or reconcile another attempt
       { ..event, note: "Changed replay", },
     ] {
     assert_eq(
-      @host_api.digital_trial_event_response(root, bad.to_json().stringify()).status,
+      @host_api.digital_trial_event_response(root, Json(bad).stringify()).status,
       409,
     )
   }
@@ -401,22 +401,22 @@ test "Q12 self-consistently rehashed baseline grid cannot drift from the frozen 
       999
     }
     let changed_baseline = Json::object(baseline).stringify()
-    alternative["baseline_json"] = changed_baseline.to_json()
-    alternative["baseline_digest"] = @moonmoon_adapter.digital_digest(
-      changed_baseline,
-    ).to_json()
+    alternative["baseline_json"] = Json(changed_baseline)
+    alternative["baseline_digest"] = Json(
+      @moonmoon_adapter.digital_digest(changed_baseline),
+    )
     let changed_dossier = Json::object(dossier).stringify()
-    envelope["dossier_json"] = changed_dossier.to_json()
-    envelope["dossier_digest"] = @moonmoon_adapter.digital_digest(
-      changed_dossier,
-    ).to_json()
+    envelope["dossier_json"] = Json(changed_dossier)
+    envelope["dossier_digest"] = Json(
+      @moonmoon_adapter.digital_digest(changed_dossier),
+    )
     let changed = {
       ..request,
       dossier_text: Json::object(envelope).stringify(),
     }
     let response = @host_api.digital_trial_import_response(
       root,
-      changed.to_json().stringify(),
+      Json(changed).stringify(),
     )
     assert_eq(response.status, 409)
     assert_true(response.body.contains("Baseline terrain/grid mismatch"))

@@ -69,7 +69,7 @@ async fn execution_environment(
     return {
       inspect_fn: () => physical.inspect(),
       step_fn: actions => physical.step(actions),
-      snapshot_fn: () => physical.snapshot().to_json(),
+      snapshot_fn: () => Json(physical.snapshot()),
       restore_fn: saved => physical.restore(@json.from_json(saved)),
       evaluation_reset_fn: frame => physical.reset(ids=[0], frames=[frame]),
       evaluation_step_fn: action => physical.step([action])[0],
@@ -111,7 +111,7 @@ async fn execution_environment(
   {
     inspect_fn: () => physical.inspect(),
     step_fn: actions => physical.step(actions).transitions,
-    snapshot_fn: () => physical.snapshot().to_json(),
+    snapshot_fn: () => Json(physical.snapshot()),
     restore_fn: saved => {
       ignore(physical.restore(@json.from_json(saved)))
       false

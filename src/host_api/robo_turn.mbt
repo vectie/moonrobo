@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboTurnRequest {
   task_message : @task.RobotTaskMessageRequest
   now_ms : Int64
   remember : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboTurnResponse {
   turn_id : String
   turn_path : String
@@ -16,13 +18,14 @@ pub(all) struct RoboTurnResponse {
   ask : RoboAskResponse
   handoff : RoboHandoffResponse
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboTurnListResponse {
   turn_count : Int32
   turns : Array[RoboTurnResponse]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robo_turn_path() -> String {
@@ -80,7 +83,7 @@ fn write_robo_turn_response(
     Err(response) => return Err(response)
   }
   let path = dir + "/\{response.turn_id}.json"
-  @fsx.write_string_to_file(path, response.to_json().stringify(indent=2)) catch {
+  @fsx.write_string_to_file(path, Json(response).stringify(indent=2)) catch {
     _ =>
       return Err(
         error_response(
@@ -170,7 +173,7 @@ pub fn robo_turns_response(root : String) -> HostApiResponse {
       Err(response) => return response
     }
   }
-  json_response(200, { turn_count: turns.length(), turns, }.to_json())
+  json_response(200, Json({ turn_count: turns.length(), turns, }))
 }
 
 ///|
@@ -191,7 +194,7 @@ pub fn robo_turn_detail_response(
       return error_response(404, issue.code, issue.path, issue.message)
   }
   match decode_robo_turn_file(path, text) {
-    Ok(turn) => json_response(200, turn.to_json())
+    Ok(turn) => json_response(200, Json(turn))
     Err(response) => response
   }
 }
@@ -215,7 +218,7 @@ pub fn robo_turn_response(root : String, body : String) -> HostApiResponse {
   }
   let ask_response = robo_ask_response(
     root,
-    request.task_message.to_json().stringify(),
+    Json(request.task_message).stringify(),
   )
   if ask_response.status < 200 || ask_response.status >= 300 {
     return ask_response
@@ -258,5 +261,5 @@ pub fn robo_turn_response(root : String, body : String) -> HostApiResponse {
     Ok(path) => path
     Err(response) => return response
   }
-  json_response(200, { ..response, turn_path: path, }.to_json())
+  json_response(200, Json({ ..response, turn_path: path, }))
 }

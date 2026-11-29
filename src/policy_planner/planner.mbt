@@ -32,11 +32,11 @@ pub async fn propose(
     guard bytes.length() <= (if images.is_empty() { 1048576 } else { 16777216 }) else {
       fail("planner request exceeds LunaFlux HTTP body budget")
     }
-    let request_headers : Map[String, String] = Map([])
+    let request_headers : Map[@http.CaseInsensitiveString, String] = Map([])
     for name, value in headers {
       match name.to_lower() {
         "content-length" | "content-type" | "transfer-encoding" => ()
-        _ => request_headers[name] = value
+        _ => request_headers[@http.CaseInsensitiveString(name)] = value
       }
     }
     request_headers["Content-Type"] = "application/json"
@@ -69,7 +69,7 @@ pub async fn propose(
               "message": { "content": String(content), .. },
               ..
             },
-          ]
+          ],
         ),
         ..
       } else {

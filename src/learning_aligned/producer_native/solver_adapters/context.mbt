@@ -10,6 +10,7 @@ pub(all) struct Workspace {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct ContextRequest {
   nworld : Int32
   nv : Int32
@@ -17,7 +18,7 @@ pub(all) struct ContextRequest {
   njmax : Int32
   solver : String
   incremental : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn workspace(

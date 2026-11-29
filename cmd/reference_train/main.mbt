@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 struct Config {
   references : String
   actor_checkpoint : String
@@ -9,7 +10,7 @@ struct Config {
   seed : UInt32
   cycles : Int32
   origins : Array[Int32]
-  method : String
+  method_name : String
   gamma : Double
   gae_lambda : Double
   raw_action_std : Double
@@ -33,7 +34,7 @@ struct Config {
   ppo_minibatch_size : Int32
   ppo_clip : Double
   ppo_target_kl : Double
-} derive(FromJson)
+}
 
 ///|
 async fn main {
@@ -59,7 +60,7 @@ async fn main {
   let raw = @fs.read_file(args[1]).binary()
   let config : Config = @json.from_json(@json.parse(@utf8.decode(raw)))
   guard config.cycles > 0 &&
-    (config.method == "model-based" || config.method == "ppo") else {
+    (config.method_name == "model-based" || config.method_name == "ppo") else {
     fail("positive cycles and model-based/ppo method required")
   }
   guard !@fs.exists(config.output) else {
@@ -194,7 +195,7 @@ async fn main {
     }
     let collection = config.output + "/collection-cycle-\{cycle}.json"
     let collection_hash = @reference.save_collected_batch(collection, batch)
-    let advantages = if config.method == "ppo" {
+    let advantages = if config.method_name == "ppo" {
       @reference.ppo_advantages(
         batch.reward,
         batch.done,
@@ -211,7 +212,7 @@ async fn main {
       value, value_optimizer, batch, schedule, settings, rng,
     )
     let mut model_loss = 0.0
-    let actor_update : Json = if config.method == "model-based" {
+    let actor_update : Json = if config.method_name == "model-based" {
       let episodes : Array[@reference.LearningEpisode] = []
       let mut start = 0
       for length in batch.episode_lengths {
@@ -243,9 +244,11 @@ async fn main {
         "last_objective": updates[updates.length() - 1].0,
       }
     } else {
-      @reference.optimize_ppo_actor(
-        actor, actor_optimizer, batch, advantages, schedule, settings, rng,
-      ).to_json()
+      Json(
+        @reference.optimize_ppo_actor(
+          actor, actor_optimizer, batch, advantages, schedule, settings, rng,
+        ),
+      )
     }
     let actor_path = config.output + "/actor-cycle-\{cycle}.json"
     let actor_hash = @reference.save_reference_actor(
@@ -253,7 +256,7 @@ async fn main {
       actor,
       metadata.kinematics,
       metadata.dt_s,
-      { "seed": config.seed, "cycle": cycle, "method": config.method },
+      { "seed": config.seed, "cycle": cycle, "method": config.method_name },
       critic_status="trained",
     )
     let model_path = config.output + "/dynamics-cycle-\{cycle}.json"

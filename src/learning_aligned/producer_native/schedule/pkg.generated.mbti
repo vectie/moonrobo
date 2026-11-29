@@ -12,98 +12,106 @@ pub fn compile(ManagerFacts) -> Schedule raise ScheduleError
 pub fn validate_operands(@contracts.NumericUnion, Array[NativeOperand]) -> Unit raise
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ScheduleError {
   Invalid(String)
   MissingBackend(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ManagerFacts {
-  num_envs : Int
-  num_substeps : Int
+  num_envs : Int32
+  num_substeps : Int32
   solver_dt : Double
   physics_dt : Double
-  decimation : Int
+  decimation : Int32
   single_state : Bool
   use_mujoco_contacts : Bool
   staged_body_forces : Bool
-  pre_actuator_callbacks : Int
+  pre_actuator_callbacks : Int32
   has_adapter : Bool
-  post_actuator_callbacks : Int
-  state_force_callbacks : Int
-  post_step_callbacks : Int
-  imu_sensors : Int
+  post_actuator_callbacks : Int32
+  state_force_callbacks : Int32
+  post_step_callbacks : Int32
+  imu_sensors : Int32
   report_contacts : Bool
-  contact_sensors : Int
+  contact_sensors : Int32
   particle_forces : Bool
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct NativeImplementation {
   operation_key : String
   module_key : String
   entrypoint : String
   source : @contracts.BundleFile
   operands : Array[String]
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct NativeOperand {
   name : String
   view : @contracts.BufferView
-  rows : Int
+  rows : Int32
   scalar_type : @contracts.ScalarType
   address : UInt64
   owner_address : UInt64
   owner_bytes : Int64
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Node {
-  id : Int
-  depends_on : Array[Int]
+  id : Int32
+  depends_on : Array[Int32]
   operation : Op
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum Op {
   SetPositionTarget(reset~ : Bool)
   WriteSceneData
   StageBodyForces
-  PreActuatorCallback(Int)
+  PreActuatorCallback(Int32)
   AdapterStep(dt~ : Double, swap_state~ : Bool)
-  PostActuatorCallback(Int)
-  RestoreBodyForces(substep~ : Int)
-  StateForceCallback(substep~ : Int, index~ : Int)
+  PostActuatorCallback(Int32)
+  RestoreBodyForces(substep~ : Int32)
+  StateForceCallback(substep~ : Int32, index~ : Int32)
   Solver(SolverCall)
-  ClearStateForces(substep~ : Int, particles~ : Bool)
-  PostStepCallback(Int)
-  ImuSensor(Int)
+  ClearStateForces(substep~ : Int32, particles~ : Bool)
+  PostStepCallback(Int32)
+  ImuSensor(Int32)
   UpdateContacts
-  ContactSensor(Int)
+  ContactSensor(Int32)
   WriteReset(ResetField)
   ForwardBoundary
   Publish(dt~ : Double)
-} derive(@debug.Debug)
+}
 pub fn Op::key(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ResetField {
   RootLinkPose
   RootComVelocity
   JointPosition
   JointVelocity
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Schedule {
   roles : Map[String, Array[Node]]
-  worlds : Int
+  worlds : Int32
 }
-pub fn Schedule::num_envs(Self) -> Int
+pub fn Schedule::num_envs(Self) -> Int32
 pub fn Schedule::operations(Self, @contracts.GraphRole) -> Array[Node]
 pub fn Schedule::required_operations(Self) -> Array[String]
 pub fn Schedule::validate_native_coverage(Self, @contracts.NumericUnion, Array[NativeOperand], Array[NativeImplementation]) -> Unit raise
 
+#derive(@debug.Debug)
 pub(all) enum SolverCall {
   Step(dt~ : Double)
-  ResetWarmStart(flags~ : Int)
+  ResetWarmStart(flags~ : Int32)
   NotifyModelChanged
-} derive(@debug.Debug)
+}
 
 // Type aliases
 

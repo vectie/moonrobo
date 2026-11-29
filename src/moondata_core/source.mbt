@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DataSource {
   source_id : SourceId
   kind : String
@@ -8,7 +9,7 @@ pub(all) struct DataSource {
   origin_uri : String
   created_at_ms : Int64
   source_refs : Array[DataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn data_source(

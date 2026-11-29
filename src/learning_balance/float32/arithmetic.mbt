@@ -1,27 +1,27 @@
 ///|
 /// Float32-rounded operators, exposing results as Double only at package boundaries. Every arithmetic operator rounds independently, including accumulations and transcendental results.
 pub fn round(x : Double) -> Double {
-  x.to_float().to_double()
+  Float::from_double(x).to_double()
 }
 
 ///|
 fn add(a : Double, b : Double) -> Double {
-  (a.to_float() + b.to_float()).to_double()
+  (Float::from_double(a) + Float::from_double(b)).to_double()
 }
 
 ///|
 fn sub(a : Double, b : Double) -> Double {
-  (a.to_float() - b.to_float()).to_double()
+  (Float::from_double(a) - Float::from_double(b)).to_double()
 }
 
 ///|
 fn mul(a : Double, b : Double) -> Double {
-  (a.to_float() * b.to_float()).to_double()
+  (Float::from_double(a) * Float::from_double(b)).to_double()
 }
 
 ///|
 fn div(a : Double, b : Double) -> Double {
-  (a.to_float() / b.to_float()).to_double()
+  (Float::from_double(a) / Float::from_double(b)).to_double()
 }
 
 ///|

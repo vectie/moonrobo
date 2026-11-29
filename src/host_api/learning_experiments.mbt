@@ -31,7 +31,7 @@ pub fn learning_physics_response(
       seed,
       mode=if parts.length() == 4 { parts[3].to_owned() } else { "original" },
     ) {
-    Ok(evidence) => json_response(200, evidence.to_json())
+    Ok(evidence) => json_response(200, Json(evidence))
     Err(message) =>
       error_response(400, "learning-evidence-unavailable", path, message)
   }
@@ -53,7 +53,7 @@ pub fn learning_experiments_response(root : String) -> HostApiResponse {
   }
   // Ownership comes from registered source manifests, not experiment names.
   // Missing sources stay unassigned so clients cannot mix robot workspaces.
-  let experiment_robot_ids : Map[String, String] = {}
+  let experiment_robot_ids : Map[String, String] = Map([])
   for experiment in experiments {
     match @moondata_store.read_source(data_root, experiment.source_id) {
       Ok(source) =>
@@ -62,16 +62,17 @@ pub fn learning_experiments_response(root : String) -> HostApiResponse {
     }
   }
   json_response(200, {
-    "root": data_root.to_json(),
-    "initialized": initialized.to_json(),
-    "experiments": experiments.to_json(),
-    "experiment_robot_ids": experiment_robot_ids.to_json(),
-    "replay_experiment_ids": experiments
-    .filter(experiment => {
-      @moondata_learning.has_replay(data_root, experiment.experiment_id)
-    })
-    .map(experiment => experiment.experiment_id)
-    .to_json(),
-    "physical_execution_allowed": false.to_json(),
+    "root": Json(data_root),
+    "initialized": Json(initialized),
+    "experiments": Json(experiments),
+    "experiment_robot_ids": Json(experiment_robot_ids),
+    "replay_experiment_ids": Json(
+      experiments
+      .filter(experiment => {
+        @moondata_learning.has_replay(data_root, experiment.experiment_id)
+      })
+      .map(experiment => experiment.experiment_id),
+    ),
+    "physical_execution_allowed": Json(false),
   })
 }

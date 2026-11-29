@@ -20,7 +20,7 @@ priv struct Serial {
 }
 
 ///|
-extend Serial with Bus::{event, transfer}
+extend Serial with Bus::{event}
 
 ///|
 impl Bus for Serial with fn stick(self) {
@@ -445,15 +445,19 @@ pub fn execute(
     stick_required: false,
   }
   audit.event("request-received", Json(action))
-  try {
+  let permission = Ok(
     if action != Status {
       guard receipt is Some(ready) else {
         raise Rejected("Motion needs an approved MoonRobo execution receipt")
       }
       validate_receipt(ready, action, epoch_ms())
-    }
-  } catch {
-    err => {
+    },
+  ) catch {
+    err => Err(err)
+  }
+  match permission {
+    Ok(_) => ()
+    Err(err) => {
       audit.event("denied-before-port-open", Json("\{Repr(err)}"))
       raise err
     }
@@ -493,32 +497,42 @@ pub fn execute(
     "device": Json(device),
     "action": Json(action),
   })
-  try {
-    if action != Status {
-      guard latch_fault(@utf8.encode(fault_path)) == 0 else {
-        raise Transport("Cannot persist pre-actuation crash/fault marker")
+  let outcome = Ok(
+    {
+      if action != Status {
+        guard latch_fault(@utf8.encode(fault_path)) == 0 else {
+          raise Transport("Cannot persist pre-actuation crash/fault marker")
+        }
+        let ready = receipt.unwrap()
+        let used = "/home/elf/moonrobo-neck/used-" +
+          @hex.encode(@utf8.encode(ready.intent.intent_id))
+        guard consume_receipt(@utf8.encode(used)) == 0 else {
+          raise Rejected(
+            "Execution intent already used or receipt journal unavailable",
+          )
+        }
       }
-      let ready = receipt.unwrap()
-      let used = "/home/elf/moonrobo-neck/used-" +
-        @hex.encode(@utf8.encode(ready.intent.intent_id))
-      guard consume_receipt(@utf8.encode(used)) == 0 else {
+      let report = run_action(bus, action)
+      guard action == Status || interrupted() == 0 else {
         raise Rejected(
-          "Execution intent already used or receipt journal unavailable",
+          "Interrupted; fault marker retained, no automatic resume",
         )
       }
-    }
-    let report = run_action(bus, action)
-    guard action == Status || interrupted() == 0 else {
-      raise Rejected("Interrupted; fault marker retained, no automatic resume")
-    }
-    if action != Status && action != Release {
-      guard clear_fault(@utf8.encode(fault_path)) == 0 else {
-        raise Transport("Completed but crash/fault marker could not be cleared")
+      if action != Status && action != Release {
+        guard clear_fault(@utf8.encode(fault_path)) == 0 else {
+          raise Transport(
+            "Completed but crash/fault marker could not be cleared",
+          )
+        }
       }
-    }
-    report
-  } catch {
-    err => {
+      report
+    },
+  ) catch {
+    err => Err(err)
+  }
+  match outcome {
+    Ok(report) => report
+    Err(err) => {
       bus.event("fault", Json("\{Repr(err)}")) catch {
         _ => ()
       }

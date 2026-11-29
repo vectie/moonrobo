@@ -22,7 +22,7 @@ pub async fn run_decomposition(
     let (actor, metadata) = @ref.load_reference_actor(initial_path)
     let geometry = @ref.kinematics_from_spec(metadata.kinematics)
     let schedule = @ref.ReferenceSchedule::new(
-      references.map(fn(r) { r.clip() }),
+      references.map(r => r.clip()),
       geometry,
       [0],
       metadata.dt_s,
@@ -59,7 +59,7 @@ pub async fn run_decomposition(
     let frozen_model = model_digest(model)
     let frozen_value = value_digest(value)
     let base = actor.parameters()
-    let parts : Map[String, Json] = {}
+    let parts : Map[String, Json] = Map([])
     for name in ["prefix", "full"] {
       let critic = if name == "prefix" { None } else { Some(value) }
       let tape = @numeric.Tape::new()
@@ -107,48 +107,53 @@ pub async fn run_decomposition(
         actor.set_parameters(base)
         numeric = (plus - minus) / (2.0 * epsilon)
         sweep.push({
-          "epsilon": epsilon.to_json(),
-          "derivative": numeric.to_json(),
-          "absolute_error": (analytic - numeric).abs().to_json(),
-          "base_active_steps": active.to_json(),
-          "plus_active_steps": plus_active.to_json(),
-          "minus_active_steps": minus_active.to_json(),
+          "epsilon": Json(epsilon),
+          "derivative": Json(numeric),
+          "absolute_error": Json((analytic - numeric).abs()),
+          "base_active_steps": Json(active),
+          "plus_active_steps": Json(plus_active),
+          "minus_active_steps": Json(minus_active),
         })
       }
       parts[name] = {
-        "value": objective_value.value.to_json(),
-        "derivative_per_raw_logit_rms": analytic.to_json(),
-        "finite_difference_derivative": numeric.to_json(),
-        "absolute_error": (analytic - numeric).abs().to_json(),
-        "step_size_sweep": sweep.to_json(),
-        "autodiff_consistent": ((analytic - numeric).abs() <
-        1.0e-4 + 1.0e-3 * numeric.abs()).to_json(),
+        "value": Json(objective_value.value),
+        "derivative_per_raw_logit_rms": Json(analytic),
+        "finite_difference_derivative": Json(numeric),
+        "absolute_error": Json((analytic - numeric).abs()),
+        "step_size_sweep": Json(sweep),
+        "autodiff_consistent": Json(
+          (analytic - numeric).abs() < 1.0e-4 + 1.0e-3 * numeric.abs(),
+        ),
       }
     }
     let outcomes = rows(row, "outcomes")
     let secants : Array[Json] = []
     for amplitude in amplitudes {
-      let plus = outcomes.filter(fn(o) {
+      let plus = outcomes.filter(o => {
         number(o, "sign") == 1.0 && number(o, "logit_rms_target") == amplitude
       })
-      let minus = outcomes.filter(fn(o) {
+      let minus = outcomes.filter(o => {
         number(o, "sign") == -1.0 && number(o, "logit_rms_target") == amplitude
       })
       guard plus.length() == 1 && minus.length() == 1 && amplitude > 0.0 else {
         fail("missing or ambiguous existing physical central secants")
       }
       secants.push({
-        "logit_rms_amplitude": amplitude.to_json(),
-        "physical_prefix_secant": ((
-          number(plus[0], "prefix_change_mean") -
-          number(minus[0], "prefix_change_mean")
-        ) /
-        (2.0 * amplitude)).to_json(),
-        "physical_full_secant": ((
-          number(plus[0], "full_change_mean") -
-          number(minus[0], "full_change_mean")
-        ) /
-        (2.0 * amplitude)).to_json(),
+        "logit_rms_amplitude": Json(amplitude),
+        "physical_prefix_secant": Json(
+          (
+            number(plus[0], "prefix_change_mean") -
+            number(minus[0], "prefix_change_mean")
+          ) /
+          (2.0 * amplitude),
+        ),
+        "physical_full_secant": Json(
+          (
+            number(plus[0], "full_change_mean") -
+            number(minus[0], "full_change_mean")
+          ) /
+          (2.0 * amplitude),
+        ),
       })
     }
     guard model_digest(model) == frozen_model &&
@@ -159,23 +164,22 @@ pub async fn run_decomposition(
     results.push({
       "seed": field(row, "seed"),
       "variant": field(row, "variant"),
-      "parts": parts.to_json(),
-      "tail_derivative_per_raw_logit_rms": (number(
-        parts["full"],
-        "derivative_per_raw_logit_rms",
-      ) -
-      number(parts["prefix"], "derivative_per_raw_logit_rms")).to_json(),
-      "physical_secants": secants.to_json(),
+      "parts": Json(parts),
+      "tail_derivative_per_raw_logit_rms": Json(
+        number(parts["full"], "derivative_per_raw_logit_rms") -
+        number(parts["prefix"], "derivative_per_raw_logit_rms"),
+      ),
+      "physical_secants": Json(secants),
       "frozen_model_value_unchanged": true,
-      "model_sha256": digest(model_path).to_json(),
+      "model_sha256": Json(digest(model_path)),
       "direction_sha256": field(row, "direction_sha256"),
     })
   }
   let result : Json = {
     "format": "moonrobo.g1-reference-root-decomposition.v1",
-    "results": results.to_json(),
-    "source_report_sha256": digest(study + "/report.json").to_json(),
-    "provider_sha256": digest(provider_source).to_json(),
+    "results": Json(results),
+    "source_report_sha256": Json(digest(study + "/report.json")),
+    "provider_sha256": Json(digest(provider_source)),
     "scope": "Post-hoc decomposition of existing directions on three known reset clips. Finite physical secants are not exact derivatives. No tail-free actor direction was physically tested.",
     "physical_execution_allowed": false,
     "numerical_backend": "moonbit-float64",

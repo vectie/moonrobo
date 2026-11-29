@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Transition {
   s : Array[Double]
   s1 : Array[Double]
@@ -10,7 +11,7 @@ pub(all) struct Transition {
   ep_step : Int32
   terminated : Bool
   truncated : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn Transition::done(self : Transition) -> Bool {
@@ -23,10 +24,11 @@ pub fn ReplayBuffer::can_sample_windows(self : ReplayBuffer, k : Int32) -> Bool 
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ReplayWindow {
   transitions : Array[Transition]
   mask : Array[Double]
-} derive(Debug)
+}
 
 ///|
 fn contiguous(a : Transition, b : Transition) -> Bool {
@@ -63,12 +65,14 @@ pub fn ReplayBuffer::sample_windows(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ReplayStart {
   start : Transition
   history : Array[Transition]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ActorReadiness {
   initial_candidates : Int32
   candidates : Int32
@@ -78,7 +82,7 @@ pub(all) struct ActorReadiness {
   extra_collection_steps : Int32
   extra_physical_transitions : Int64
   collection_step_budget : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Count only starts with H future transitions inside the same reference clip.
@@ -150,7 +154,7 @@ pub fn ReplayBuffer::ensure_actor_ready(
     guard added < budget else {
       fail(
         "actor readiness exhausted finite collection budget; a local or peer replay has no complete imagination horizon: " +
-        report.to_json().stringify() +
+        Json(report).stringify() +
         "; " +
         context,
       )

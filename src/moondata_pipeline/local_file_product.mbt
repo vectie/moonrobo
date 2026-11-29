@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalFileProductRequest {
   root : String
   input_dir : String
@@ -17,9 +18,10 @@ pub(all) struct LocalFileProductRequest {
   export_manifest_id : String
   target_format : String
   output_uri : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalFileProductResult {
   root : String
   raw_dataset_id : String
@@ -46,7 +48,7 @@ pub(all) struct LocalFileProductResult {
   replay_payload_ref : @moondata_core.DataRef
   export_result : @moondata_publish.StoredExportResult
   validation_result : @moondata_validate.StoredValidationResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn local_file_product_request(

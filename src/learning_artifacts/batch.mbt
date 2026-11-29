@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct WindowBatch {
   layout : Json
   horizon : Int32
@@ -12,7 +13,7 @@ pub(all) struct WindowBatch {
   goal : Array[Double]
   start_time_s : Array[Double]
   context : Array[Double]
-} derive(Debug)
+}
 
 ///|
 pub fn sha256(bytes : Bytes) -> String {

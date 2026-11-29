@@ -1,11 +1,11 @@
 ///|
 fn launch(
-  module : String,
+  solver_module : String,
   key : String,
   ps : Array[Parameter],
   views : Map[String, Json],
 ) -> Json raise {
-  let arguments : Map[String, Json] = {}
+  let arguments : Map[String, Json] = Map([])
   for p in ps {
     guard views.get(p.name) is Some(view) else {
       fail("missing planned solver view: " + p.name)
@@ -15,7 +15,7 @@ fn launch(
   {
     "operation": "launch",
     "parameters": {
-      "module": Json(module),
+      "module": Json(solver_module),
       "entry": Json(key),
       "arguments": Json(arguments),
     },
@@ -87,28 +87,28 @@ pub fn plan_with_effective_preconditioner(
 fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise {
   let r = config.request
   let lowered = lower(r)
-  guard !config.module.is_empty() &&
+  guard !config.solver_module.is_empty() &&
     (
       r.iterations == 0 ||
       r.njmax == 0 ||
       r.nv == 0 ||
       (
         !config.convergence_module.is_empty() &&
-        config.convergence_module != config.module
+        config.convergence_module != config.solver_module
       )
     ) else {
     fail("distinct real solver and convergence module identities required")
   }
-  let entries : Map[String, Entry] = {}
+  let entries : Map[String, Entry] = Map([])
   for e in lowered.entries {
     entries[e.key] = e
   }
   let initial : Array[Json] = []
-  let final : Array[Json] = []
+  let final_step : Array[Json] = []
   let program : Array[Json] = []
   if r.njmax == 0 || r.nv == 0 {
     let call = launch(
-      config.module,
+      config.solver_module,
       "unconstrained",
       entries["unconstrained"].parameters,
       config.views,
@@ -117,10 +117,10 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
     program.push(call)
     return {
       "format": "moonrobo-native-newton-program-v1",
-      "request": r.to_json(),
+      "request": Json(r),
       "initial": Json(initial),
       "iteration": [],
-      "final": Json(final),
+      "final": Json(final_step),
       "program": Json(program),
       "convergence_request": Json(null),
       "zero_constraint_or_dof_branch": true,
@@ -150,7 +150,7 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
       "initialize-controls", "initialize-state", "constraint-gradient-hessian",
     ] {
     initial.push(
-      launch(config.module, key, entries[key].parameters, config.views),
+      launch(config.solver_module, key, entries[key].parameters, config.views),
     )
   }
   match preconditioner {
@@ -158,7 +158,7 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
     None =>
       initial.push(
         launch(
-          config.module,
+          config.solver_module,
           "factor-direction",
           entries["factor-direction"].parameters,
           config.views,
@@ -168,7 +168,7 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
   if r.solver == "cg" {
     initial.push(
       launch(
-        config.module,
+        config.solver_module,
         "cg-search-init",
         entries["cg-search-init"].parameters,
         config.views,
@@ -192,10 +192,15 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
       kernels: [key],
     }
     let convergence = @device_convergence.lower(request)
-    convergence_request = request.to_json()
+    convergence_request = Json(request)
     for name in ["line-search", "constraint-gradient-hessian"] {
       iteration.push(
-        launch(config.module, name, entries[name].parameters, config.views),
+        launch(
+          config.solver_module,
+          name,
+          entries[name].parameters,
+          config.views,
+        ),
       )
     }
     match preconditioner {
@@ -203,14 +208,14 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
       None =>
         iteration.push(
           launch(
-            config.module,
+            config.solver_module,
             "factor-direction",
             entries["factor-direction"].parameters,
             config.views,
           ),
         )
     }
-    let args : Map[String, Json] = {}
+    let args : Map[String, Json] = Map([])
     for p in convergence.entries[0].parameters {
       guard config.views.get(p.name) is Some(view) else {
         fail("missing actual convergence view: " + p.name)
@@ -235,10 +240,10 @@ fn plan_impl(config : PlanRequest, preconditioner : Array[Json]?) -> Json raise 
   }
   {
     "format": "moonrobo-native-newton-program-v1",
-    "request": r.to_json(),
+    "request": Json(r),
     "initial": Json(initial),
     "iteration": Json(iteration),
-    "final": Json(final),
+    "final": Json(final_step),
     "program": Json(program),
     "convergence_request": convergence_request,
     "required_initial_control_state": {

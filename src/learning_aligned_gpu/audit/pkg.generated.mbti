@@ -10,11 +10,13 @@ import {
 // Errors
 
 // Types and methods
-type GenerationAudit derive(ToJson)
+#derive(@json.ToJson)
+type GenerationAudit
 
 type Receipt
 
-type ReceiptFields derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReceiptFields
 
 // Type aliases
 

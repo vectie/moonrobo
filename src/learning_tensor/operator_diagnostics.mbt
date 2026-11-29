@@ -1,5 +1,5 @@
 ///|
-type NativeOperatorDiagnostics
+priv type NativeOperatorDiagnostics
 
 ///|
 priv struct OperatorDiagnosticSession {
@@ -12,7 +12,7 @@ priv struct OperatorDiagnosticSession {
 }
 
 ///|
-let operator_diagnostic_session : Ref[OperatorDiagnosticSession?] = Ref::new(
+let operator_diagnostic_session : Ref[OperatorDiagnosticSession?] = Ref::Ref(
   None,
 )
 

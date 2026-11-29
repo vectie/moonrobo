@@ -160,12 +160,12 @@ fn[T : ToJson] planar_json_optional(value : T?) -> Json {
 /// Explicit nulls keep unmatched positions and missing brackets visible.
 pub impl ToJson for PlanarRow with fn to_json(self) {
   {
-    "aligned_ms": self.aligned_ms.to_json(),
-    "baseline_timestamp_ms": self.baseline_timestamp_ms.to_json(),
-    "baseline_sample_index": self.baseline_sample_index.to_json(),
-    "status": self.status.to_json(),
+    "aligned_ms": Json(self.aligned_ms),
+    "baseline_timestamp_ms": Json(self.baseline_timestamp_ms),
+    "baseline_sample_index": Json(self.baseline_sample_index),
+    "status": Json(self.status),
     "baseline": self.baseline.to_json(),
-    "connected": self.connected.to_json(),
+    "connected": Json(self.connected),
     "candidate_left_timestamp_ms": planar_json_optional(
       self.candidate_left_timestamp_ms,
     ),
@@ -187,22 +187,22 @@ pub impl ToJson for PlanarRow with fn to_json(self) {
 /// A no-pair report has an explicit null summary, never a zero summary.
 pub impl ToJson for PlanarComparison with fn to_json(self) {
   {
-    "format": self.format.to_json(),
-    "scope": self.scope.to_json(),
+    "format": Json(self.format),
+    "scope": Json(self.scope),
     "recipe": self.recipe.to_json(),
-    "timebase": self.timebase.to_json(),
-    "baseline_origin_ms": self.baseline_origin_ms.to_json(),
-    "candidate_origin_ms": self.candidate_origin_ms.to_json(),
-    "start_ms": self.start_ms.to_json(),
-    "end_ms": self.end_ms.to_json(),
-    "max_gap_ms": self.max_gap_ms.to_json(),
-    "summary_weighting": self.summary_weighting.to_json(),
-    "compared_count": self.compared_count.to_json(),
-    "interpolated_count": self.interpolated_count.to_json(),
-    "unmatched_count": self.unmatched_count.to_json(),
+    "timebase": Json(self.timebase),
+    "baseline_origin_ms": Json(self.baseline_origin_ms),
+    "candidate_origin_ms": Json(self.candidate_origin_ms),
+    "start_ms": Json(self.start_ms),
+    "end_ms": Json(self.end_ms),
+    "max_gap_ms": Json(self.max_gap_ms),
+    "summary_weighting": Json(self.summary_weighting),
+    "compared_count": Json(self.compared_count),
+    "interpolated_count": Json(self.interpolated_count),
+    "unmatched_count": Json(self.unmatched_count),
     "baseline_source": self.baseline_source.to_json(),
     "candidate_source": self.candidate_source.to_json(),
-    "rows": self.rows.to_json(),
+    "rows": Json(self.rows),
     "summary": planar_json_optional(self.summary),
   }
 }

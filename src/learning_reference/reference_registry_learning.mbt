@@ -113,7 +113,7 @@ pub async fn export_learning_registry(
         "cycles": cycles.length(),
         "model_replay_mode": model
         .get("replay_mode")
-        .unwrap_or("recent-fifo".to_json()),
+        .unwrap_or(Json("recent-fifo")),
         "model_replay_window_capacity": json_field(
           json_field(report, "config"),
           "model_replay_windows",
@@ -147,9 +147,9 @@ pub async fn export_learning_registry(
       "checkpoint": if config_default(
           report,
           "checkpoint_format",
-          "moonrobo.g1-reference-actor.v1".to_json(),
+          Json("moonrobo.g1-reference-actor.v1"),
         ) ==
-        "moonrobo.g1-reference-actor.moonbit.v1".to_json() {
+        Json("moonrobo.g1-reference-actor.moonbit.v1") {
         "actor-seed-\{seed}.json"
       } else {
         "actor-seed-\{seed}.pt"
@@ -157,9 +157,9 @@ pub async fn export_learning_registry(
       "latest_checkpoint": if config_default(
           report,
           "checkpoint_format",
-          "moonrobo.g1-reference-actor.v1".to_json(),
+          Json("moonrobo.g1-reference-actor.v1"),
         ) ==
-        "moonrobo.g1-reference-actor.moonbit.v1".to_json() {
+        Json("moonrobo.g1-reference-actor.moonbit.v1") {
         "actor-seed-\{seed}.json"
       } else {
         "actor-seed-\{seed}.pt"
@@ -198,7 +198,7 @@ pub async fn export_learning_registry(
     "checkpoint_format": config_default(
       report,
       "checkpoint_format",
-      "moonrobo.g1-reference-actor.v1".to_json(),
+      Json("moonrobo.g1-reference-actor.v1"),
     ),
     "training_scope": "Shared inherited actor prior; independent seeded learning; known reference coverage",
     "mean_joint_rmse_semantics": "Arithmetic mean of trial RMSEs; pooled source metrics retained separately",

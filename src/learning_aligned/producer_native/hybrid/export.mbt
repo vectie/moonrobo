@@ -1,5 +1,5 @@
 ///|
-struct Region {
+priv struct Region {
   name : String
   base : PyValue
   ptr : Int64
@@ -9,17 +9,18 @@ struct Region {
 }
 
 ///|
+#derive(ToJson)
 struct View {
   binding : String
   offset_elements : Int32
   row_stride_elements : Int32
   component_stride_elements : Int32
   width : Int32
-} derive(ToJson)
+}
 
 ///|
 fn PyValue::list(self : PyValue, py : Interpreter) -> Array[PyValue] raise {
-  let value = py.call(py.module("builtins").attr("list"), args=[self])
+  let value = py.call(py.source_module("builtins").attr("list"), args=[self])
   Array::makei(value.length(), i => py.index(value, i))
 }
 
@@ -27,12 +28,12 @@ fn PyValue::list(self : PyValue, py : Interpreter) -> Array[PyValue] raise {
 fn Scene::host(self : Scene, value : PyValue) -> Json raise {
   let value = if value.has_attr("warp") { value.attr("warp") } else { value }
   let value = if value.is_instance(self.wp.attr("array")) {
-    self.py.method(value, "numpy")
+    self.py.method_name(value, "numpy")
   } else {
     // scene.env_origins is a Torch tensor in the pinned scene, outside capture.
-    self.py.method(self.py.method(value, "detach"), "cpu")
+    self.py.method_name(self.py.method_name(value, "detach"), "cpu")
   }
-  self.py.method(value, "tolist").json()
+  self.py.method_name(value, "tolist").json()
 }
 
 ///|
@@ -59,7 +60,7 @@ fn Scene::base(self : Scene, value : PyValue) -> PyValue raise {
 ///|
 fn Scene::classify(self : Scene, dtype : PyValue) -> (String, Int32) raise {
   let scalar = self.py.call(
-    self.py.module("warp._src.types").attr("type_scalar_type"),
+    self.py.source_module("warp._src.types").attr("type_scalar_type"),
     args=[dtype],
   )
   for
@@ -162,7 +163,7 @@ fn Scene::view(
   self.add_region(value, regions)
   let base = self.base(value)
   let ptr = base.attr("ptr").int64()
-  guard regions.find_index(r => r.ptr == ptr) is Some(index) else {
+  guard regions.search_by(r => r.ptr == ptr) is Some(index) else {
     fail("component base absent from persistent numeric union")
   }
   let region = regions[index]
@@ -179,7 +180,7 @@ fn Scene::view(
     fail("invalid component dimensions/byte strides")
   }
   let element_bytes = self.py
-    .call(self.py.module("warp._src.types").attr("type_size_in_bytes"), args=[
+    .call(self.py.source_module("warp._src.types").attr("type_size_in_bytes"), args=[
       value.attr("dtype"),
     ])
     .int()
@@ -251,10 +252,10 @@ fn Scene::bindings(
   )
   guard body_names.length() > 0 &&
     body_names[0] == "pelvis" &&
-    body_names.find_index(name => name == "torso_link") is Some(torso) else {
+    body_names.search_by(name => name == "torso_link") is Some(torso) else {
     fail("USD body order lacks the original pelvis/torso articulation")
   }
-  let com = py.method(root_view, "get_attribute", args=[
+  let com = py.method_name(root_view, "get_attribute", args=[
     py.literal("body_com"),
     self.model,
   ])
@@ -265,7 +266,7 @@ fn Scene::bindings(
     )
   }
   values["root_com_local"] = py.slice(com, [None, Some(0), Some(0)])
-  let views : Map[String, View] = {}
+  let views : Map[String, View] = Map([])
   for
     (name, width) in [
       ("root_pose", 7),
@@ -292,7 +293,7 @@ fn Scene::bindings(
     self.host(py.slice(com, [None, Some(0), Some(torso)])),
   )
   let mu = py.slice(
-    py.method(root_view, "get_attribute", args=[
+    py.method_name(root_view, "get_attribute", args=[
       py.literal("shape_material_mu"),
       self.model,
     ]),
@@ -361,12 +362,12 @@ fn Scene::collect_regions(
   regions : Array[Region],
   readonly_mesh_ptr : Int64,
 ) -> Unit raise {
-  let transient : Map[Int64, Bool] = {}
-  let persistent : Map[Int64, Bool] = {}
+  let transient : Map[Int64, Bool] = Map([])
+  let persistent : Map[Int64, Bool] = Map([])
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
     let entries = self.py
-      .method(capture.attr("_regions"), "values")
+      .method_name(capture.attr("_regions"), "values")
       .list(self.py)
     let transient_ids = capture.attr("_transient_regions")
     for entry in entries {
@@ -375,7 +376,7 @@ fn Scene::collect_regions(
       if ptr == readonly_mesh_ptr {
         continue
       }
-      if self.py.method(transient_ids, "__contains__", args=[id]).bool() {
+      if self.py.method_name(transient_ids, "__contains__", args=[id]).bool() {
         transient[ptr] = true
       } else {
         persistent[ptr] = true
@@ -426,7 +427,7 @@ fn Scene::readonly_meshes(
   }
   // Outside capture: inspect each exact integer without JSON floating conversion.
   let host = self.py
-    .method(self.py.method(array, "numpy"), "tolist")
+    .method_name(self.py.method_name(array, "numpy"), "tolist")
     .list(self.py)
   guard array.attr("capacity").int64() == host.length().to_int64() * 8L else {
     fail("mesh handle allocation contains unclassified trailing bytes")
@@ -452,10 +453,13 @@ fn Scene::register_readonly_meshes(
   if mesh_base.text() == "None" {
     return
   }
-  let core = self.py.module("warp._src.context").attr("runtime").attr("core")
+  let core = self.py
+    .source_module("warp._src.context")
+    .attr("runtime")
+    .attr("core")
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
-    let result = self.py.method(capture, "track_array", args=[mesh_base])
+    let result = self.py.method_name(capture, "track_array", args=[mesh_base])
     let region_id = self.py.index(result, 0)
     ignore(
       self.py.call(core.attr("wp_apic_register_ptr_location"), args=[
@@ -467,7 +471,7 @@ fn Scene::register_readonly_meshes(
     )
     for id in ids {
       ignore(
-        self.py.method(capture.attr("collected_mesh_ids"), "add", args=[id]),
+        self.py.method_name(capture.attr("collected_mesh_ids"), "add", args=[id]),
       )
     }
   }
@@ -492,7 +496,7 @@ async fn git_revision(root : String) -> String {
       error.text(),
     )
   }
-  out.text().trim().to_string()
+  out.text().trim().to_owned()
 }
 
 ///|
@@ -613,7 +617,7 @@ async fn export_internal(
       ("isaaclab_newton", config.isaaclab_root),
       ("newton", config.newton_root),
     ] {
-    let actual = @fs.realpath(py.module(name).attr("__file__").text())
+    let actual = @fs.realpath(py.source_module(name).attr("__file__").text())
     guard actual.has_prefix(@fs.realpath(root) + "/") else {
       fail("imported SDK is outside the verified checkout: " + name)
     }
@@ -623,7 +627,7 @@ async fn export_internal(
     None => open_scene(py, config)
   }
   defer (ignore(
-    py.method(scene.launcher, "__exit__", args=[
+    py.method_name(scene.launcher, "__exit__", args=[
       py.literal(Json::null()),
       py.literal(Json::null()),
       py.literal(Json::null()),
@@ -634,7 +638,7 @@ async fn export_internal(
   scene.force_queries()
   let actual_warp_library = @fs.realpath(
     py
-    .module("warp._src.context")
+    .source_module("warp._src.context")
     .attr("runtime")
     .attr("core")
     .attr("_name")
@@ -662,7 +666,7 @@ async fn export_internal(
   }
   // Dispatch is thread-affine. Complete the entire synchronous capture block
   // before any async filesystem work; this borrowed arena owns no GPU resources.
-  defer (scene.close_schedule() catch { _ => () })
+  defer scene.close_schedule()
   let (readonly_mesh_ptr, mesh_base, mesh_ids) = scene.readonly_meshes()
   let actual_q : Array[Array[Double]] = @json.from_json(
     scene.host(scene.robot.attr("data").attr("default_joint_pos")),
@@ -689,7 +693,7 @@ async fn export_internal(
   for graph in graphs {
     let capture = graph.attr("_apic_capture")
     for region in regions {
-      ignore(py.method(capture, "track_array", args=[region.base]))
+      ignore(py.method_name(capture, "track_array", args=[region.base]))
     }
   }
   // Re-audit after registering unused named bases. No graph is saved until all
@@ -745,7 +749,7 @@ async fn export_internal(
   if scene_plan is Some(plan) {
     @fs.write_file(
       folder + "scene-plan.json",
-      plan.to_json().stringify(indent=2),
+      Json(plan).stringify(indent=2),
       create_mode=CreateNew,
     )
   }
@@ -753,40 +757,43 @@ async fn export_internal(
     Some(runtime) =>
       {
         "format": "moonrobo.apic-moonbit-manager-schedule.v1",
-        "operations": roles
-        .map(role => {
-          let graph_role : @contracts.GraphRole = match role {
-            "step" => Step
-            "reset" => Reset
-            "context" => Context
-            _ => Refresh
-          }
-          {
-            "role": role.to_json(),
-            "ordered_operations": runtime.schedule
-            .operations(graph_role)
-            .map(node => node.operation.key())
-            .to_json(),
-          }
-        })
-        .to_json(),
+        "operations": Json(
+          roles.map(role => {
+            let graph_role : @contracts.GraphRole = match role {
+              "step" => Step
+              "reset" => Reset
+              "context" => Context
+              _ => Refresh
+            }
+            {
+              "role": Json(role),
+              "ordered_operations": Json(
+                runtime.schedule
+                .operations(graph_role)
+                .map(node => node.operation.key()),
+              ),
+            }
+          }),
+        ),
         "native_memory_operations": [
           "staged-force-copy", "state-force-zero", "reset-mask-zero",
         ],
-        "moonbit_physics_host_flow": physics_host.to_json(),
-        "moonbit_constants_host_flow": constants_host.to_json(),
-        "remaining_sdk_operations": (if physics_host {
-          [
-            "Newton-model-builder", "SolverMuJoCo-control-state-reset-constant-kernel-delegates",
-            "MuJoCo-Warp-physical-stage-functions", "Newton-FK", "actuator-callbacks",
-            "sensors", "state-publication", "Python-APIC-registry",
-          ]
-        } else {
-          [
-            "Newton-model-builder", "SolverMuJoCo-step-reset-notify", "Newton-FK",
-            "actuator-callbacks", "sensors", "state-publication", "Python-APIC-registry",
-          ]
-        }).to_json(),
+        "moonbit_physics_host_flow": Json(physics_host),
+        "moonbit_constants_host_flow": Json(constants_host),
+        "remaining_sdk_operations": Json(
+          if physics_host {
+            [
+              "Newton-model-builder", "SolverMuJoCo-control-state-reset-constant-kernel-delegates",
+              "MuJoCo-Warp-physical-stage-functions", "Newton-FK", "actuator-callbacks",
+              "sensors", "state-publication", "Python-APIC-registry",
+            ]
+          } else {
+            [
+              "Newton-model-builder", "SolverMuJoCo-step-reset-notify", "Newton-FK",
+              "actuator-callbacks", "sensors", "state-publication", "Python-APIC-registry",
+            ]
+          },
+        ),
         "runtime_equivalence_verified": false,
       }
     None => Json::null()
@@ -866,7 +873,7 @@ async fn export_internal(
       "context_model_change_flags": [
         "SHAPE_PROPERTIES", "BODY_INERTIAL_PROPERTIES",
       ],
-      "moonbit_physics_host_flow": physics_host.to_json(),
+      "moonbit_physics_host_flow": Json(physics_host),
       "physics_host_source_files": physics_source_files,
       "retained_physics_kernels": "real MuJoCo-Warp sparse/dense/collision/conditional solver and Newton delegates",
       "reset_clears_solver_warm_start": true,
@@ -875,42 +882,44 @@ async fn export_internal(
       "broadphase": Json(broadphase),
     },
     "runtime_validated": false,
-    "native_saves": native_saves.to_json(),
+    "native_saves": Json(native_saves),
     "producer": {
-      "format": (if constants_host {
-        "moonrobo.apic-native-constants-host-producer.v1"
-      } else if physics_host {
-        "moonrobo.apic-native-physics-host-producer.v1"
-      } else if scene.scheduled is Some(_) {
-        "moonrobo.apic-native-schedule-producer.v1"
-      } else {
-        "moonrobo.apic-native-io-producer.v1"
-      }).to_json(),
+      "format": Json(
+        if constants_host {
+          "moonrobo.apic-native-constants-host-producer.v1"
+        } else if physics_host {
+          "moonrobo.apic-native-physics-host-producer.v1"
+        } else if scene.scheduled is Some(_) {
+          "moonrobo.apic-native-schedule-producer.v1"
+        } else {
+          "moonrobo.apic-native-io-producer.v1"
+        },
+      ),
       "uses_cpython": true,
       "native_stages": [
         "mujoco-model-descriptor", "openusd-variant-validation", "apic-metadata-snapshot-and-save",
       ],
       "moonbit_manager_schedule": schedule_receipt,
       "dispatch_adapter_sha256": match dispatch_adapter {
-        Some(path) => @artifacts.sha256(@fs.read_file(path).binary()).to_json()
+        Some(path) => Json(@artifacts.sha256(@fs.read_file(path).binary()))
         None => Json::null()
       },
       "remaining_python": [
         "IsaacLab/Newton-scene-model-builder", "Warp-kernel-specialization-codegen",
         "MuJoCo-Warp-physics-dispatch-and-live-capture",
       ],
-      "warp_library_sha256": @artifacts.sha256(
-        @fs.read_file(config.warp_library).binary(),
-      ).to_json(),
-      "warp_adapter_sha256": @artifacts.sha256(
-        @fs.read_file(config.warp_adapter).binary(),
-      ).to_json(),
-      "usd_adapter_sha256": @artifacts.sha256(
-        @fs.read_file(config.usd_adapter).binary(),
-      ).to_json(),
-      "model_adapter_sha256": @artifacts.sha256(
-        @fs.read_file(config.model_adapter).binary(),
-      ).to_json(),
+      "warp_library_sha256": Json(
+        @artifacts.sha256(@fs.read_file(config.warp_library).binary()),
+      ),
+      "warp_adapter_sha256": Json(
+        @artifacts.sha256(@fs.read_file(config.warp_adapter).binary()),
+      ),
+      "usd_adapter_sha256": Json(
+        @artifacts.sha256(@fs.read_file(config.usd_adapter).binary()),
+      ),
+      "model_adapter_sha256": Json(
+        @artifacts.sha256(@fs.read_file(config.model_adapter).binary()),
+      ),
     },
     "readonly_handle_regions": [
       {

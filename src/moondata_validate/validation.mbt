@@ -13,6 +13,7 @@ fn count_severity(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredValidationResult {
   root : String
   validation_report_id : String
@@ -23,7 +24,7 @@ pub(all) struct StoredValidationResult {
   blocker_count : Int32
   warning_count : Int32
   report : @moondata_core.ValidationReport
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validation_report_id(generated_at_ms : Int64) -> String {
@@ -653,7 +654,7 @@ fn collect_owned_payload_files(
   if !@fsx.path_exists(dir) || !local_path_is_dir(dir) {
     return
   }
-  let names = @fsx.read_dir(dir).to_array() catch { _ => return }
+  let names = @fsx.read_dir(dir).to_owned() catch { _ => return }
   names.sort()
   for name in names {
     let relative_path = relative_dir + "/" + name

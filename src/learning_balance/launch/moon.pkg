@@ -10,11 +10,8 @@ import {
   "vectie/moonrobo/src/learning_calibration/verification" @ppo_verification,
   "vectie/moonrobo/src/learning_temporal/physics" @temporal,
   "vectie/moonrobo/src/learning_probes/study" @probes,
-  "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "moonbitlang/core/env",
-  "moonbitlang/core/json",
   "moonbitlang/core/string",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 

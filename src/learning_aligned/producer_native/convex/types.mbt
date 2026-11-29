@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct Request {
   nworld : Int32
   ngeom : Int32
@@ -7,9 +8,10 @@ pub(all) struct Request {
   gjk_iterations : Int32
   tolerance : Double
   cutoff : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -17,25 +19,28 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct Entry {
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Lowered {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : Request
   entry : Entry
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -44,12 +49,13 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror Unsupported {
   Invalid(String)
-} derive(Debug)
+}
 
 ///|
 fn parameter(

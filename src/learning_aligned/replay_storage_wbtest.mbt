@@ -94,7 +94,7 @@ fn replay_legacy_starts(
   random_index : (Int32) -> Int32,
   clip_end : (Int32) -> Int32,
   horizon : Int32,
-) -> Array[ReplayStart] raise {
+) -> Array[ReplayStart] {
   let candidates : Array[(Int32, Int32)] = []
   for age, row in rows {
     for env, tr in row {

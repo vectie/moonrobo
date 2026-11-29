@@ -69,11 +69,14 @@ type RuntimeHealthResult
 
 type RuntimeLogResult
 
-type RuntimeSupervisorIssueSummary derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type RuntimeSupervisorIssueSummary
 
-type RuntimeSupervisorProcessSummary derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type RuntimeSupervisorProcessSummary
 
-type RuntimeSupervisorStatus derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type RuntimeSupervisorStatus
 
 type RuntimeValidationResult
 
@@ -101,29 +104,41 @@ type TaskMessageReviewResult
 
 type TaskMessageStatusResult
 
-type UrdfEditorApplyResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorApplyResult
 
-type UrdfEditorCompareRequestBody derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type UrdfEditorCompareRequestBody
 
-type UrdfEditorCompareResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorCompareResult
 
-type UrdfEditorDocumentResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorDocumentResult
 
-type UrdfEditorEditReceiptResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorEditReceiptResult
 
-type UrdfEditorEditRequestBody derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type UrdfEditorEditRequestBody
 
-type UrdfEditorHistoryResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorHistoryResult
 
-type UrdfEditorPluginParameterForm derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UrdfEditorPluginParameterForm
 
-type UrdfEditorRestoreRequestBody derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type UrdfEditorRestoreRequestBody
 
-type UrdfEditorRevertResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfEditorRevertResult
 
-type UrdfEditorTransformCommit derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UrdfEditorTransformCommit
 
-type UrdfImportResult derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type UrdfImportResult
 
 // Type aliases
 

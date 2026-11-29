@@ -14,7 +14,7 @@ fn array(value : Json) -> Array[Json] raise {
 
 ///|
 fn number(value : Json) -> Double raise {
-  guard value is Number(n) else { fail("expected number") }
+  guard value is Number(n, ..) else { fail("expected number") }
   n
 }
 
@@ -37,7 +37,7 @@ async fn main {
       "usage: summarize-model|verify-teacher [--input report --output path] or [--initial --direction --selected --kind --output]",
     )
   }
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = 2; i < args.length(); i = i + 2 {
     if i + 1 >= args.length() {
       fail("missing option value")
@@ -68,7 +68,7 @@ async fn main {
         for model in array(field(row, "models")) {
           guard model is Object(m) else { fail("model row must be object") }
           if !m.contains("translation_checks") {
-            m["translation_checks"] = [].to_json()
+            m["translation_checks"] = Json::array([])
           }
         }
       }
@@ -90,8 +90,10 @@ async fn main {
         }
       }
       guard report is Object(m) else { fail("report must be object") }
-      m["summaries"] = summaries.to_json()
-      m["summary_provider"] = "MoonBit; original evidence records preserved".to_json()
+      m["summaries"] = Json(summaries)
+      m["summary_provider"] = Json(
+        "MoonBit; original evidence records preserved",
+      )
       @fs.write_file(
         output,
         report.stringify(indent=2),

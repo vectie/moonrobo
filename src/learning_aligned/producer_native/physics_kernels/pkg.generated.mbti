@@ -7,20 +7,22 @@ import {
 }
 
 // Values
-pub async fn compile_specialization(CompileConfig) -> Json
+pub async fn compile_specialization(CompileConfig) -> @json.Json
 
 pub fn lower(Request) -> Lowered raise
 
-pub fn mass_gather_layout(Int, Array[Int], Array[Int], Array[Int]) -> MassGatherLayout raise
+pub fn mass_gather_layout(Int32, Array[Int32], Array[Int32], Array[Int32]) -> MassGatherLayout raise
 
 pub fn supported_kernels() -> Array[String]
 
 // Errors
+#derive(@debug.Debug)
 pub suberror Unsupported {
   Invalid(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -29,8 +31,9 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
@@ -38,54 +41,58 @@ pub(all) struct Entry {
   source_function : String
   source_sha256 : String
   helper_functions : Array[String]
-  launch_shape : Array[Int]
+  launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Lowered {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : Request
   entries : Array[Entry]
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct MassGatherLayout {
-  rowadr : Array[Int]
-  col : Array[Int]
-  madr : Array[Int]
-  source_nnz : Int
-} derive(ToJson, @debug.Debug)
+  rowadr : Array[Int32]
+  col : Array[Int32]
+  madr : Array[Int32]
+  source_nnz : Int32
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
   kind : String
   dtype : String
-  rank : Int
+  rank : Int32
   access : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Request {
-  nworld : Int
-  nv : Int
-  ngeom : Int
-  npair : Int
-  njmax : Int
-  mass_nnz : Int
-  jacobian_capacity : Int
-  filter_bits : Int
-  ngeom_aabb : Int
-  ngeom_rbound : Int
-  ngeom_margin : Int
-  ngeom_gap : Int
-  ngeom_dataid : Int
+  nworld : Int32
+  nv : Int32
+  ngeom : Int32
+  npair : Int32
+  njmax : Int32
+  mass_nnz : Int32
+  jacobian_capacity : Int32
+  filter_bits : Int32
+  ngeom_aabb : Int32
+  ngeom_rbound : Int32
+  ngeom_margin : Int32
+  ngeom_gap : Int32
+  ngeom_dataid : Int32
   check_skip : Bool
   compact : Bool
   enable_sleep : Bool
   incremental : Bool
   kernels : Array[String]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

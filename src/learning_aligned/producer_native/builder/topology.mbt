@@ -11,7 +11,7 @@ priv struct Tree {
 /// DFS children are visited by source joint index. Reversed/merged/loop joints
 /// are outside this subset, rather than silently reoriented or merged.
 fn tree(source : @scene.ArticulationIR) -> Tree raise {
-  let bodies : Map[String, Int32] = {}
+  let bodies : Map[String, Int32] = Map([])
   guard source.bodies.length() > 0 && source.bodies.length() <= 10000 else {
     fail("supported builder tree has one to 10000 bodies")
   }
@@ -24,9 +24,9 @@ fn tree(source : @scene.ArticulationIR) -> Tree raise {
     ignore(usd_transform(body.world_transform))
     bodies[body.path] = index
   }
-  let incoming : Map[String, Int32] = {}
-  let outgoing : Map[String, Array[Int32]] = {}
-  let paths : Map[String, Unit] = {}
+  let incoming : Map[String, Int32] = Map([])
+  let outgoing : Map[String, Array[Int32]] = Map([])
+  let paths : Map[String, Unit] = Map([])
   for index, joint in source.joints {
     guard !paths.contains(joint.path) &&
       joint.enabled &&
@@ -55,7 +55,7 @@ fn tree(source : @scene.ArticulationIR) -> Tree raise {
   }
   let ordered_bodies : Array[Int32] = []
   let ordered_joints : Array[Int32] = []
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   let stack = [(roots[0].path, -1)]
   while !stack.is_empty() {
     let (body, edge) = stack.pop().unwrap()
@@ -75,7 +75,7 @@ fn tree(source : @scene.ArticulationIR) -> Tree raise {
     ordered_joints.length() == source.joints.length() else {
     fail("disconnected graph or hidden cyclic component")
   }
-  let body_index : Map[String, Int32] = {}
+  let body_index : Map[String, Int32] = Map([])
   for index, source_index in ordered_bodies {
     body_index[source.bodies[source_index].path] = index
   }

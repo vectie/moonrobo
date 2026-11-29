@@ -21,7 +21,7 @@ fn Scene::diagnostic_array(
   let shape = integers(value.attr("shape").json())
   let (_, scalar_bytes) = self.classify(value.attr("dtype"))
   let element_bytes = self.py
-    .call(self.py.module("warp._src.types").attr("type_size_in_bytes"), args=[
+    .call(self.py.source_module("warp._src.types").attr("type_size_in_bytes"), args=[
       value.attr("dtype"),
     ])
     .int()
@@ -45,7 +45,7 @@ fn Scene::diagnostic_array(
 
 ///|
 fn Scene::diagnostic_commands(self : Scene) -> Json raise {
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   for
     name in [
       "_joint_effort_target_sim", "_joint_pos_target_sim", "_joint_vel_target_sim",
@@ -79,7 +79,7 @@ fn Scene::diagnostic_user_commands(self : Scene) -> Json raise {
 
 ///|
 fn Scene::diagnostic_inputs(self : Scene) -> Json raise {
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   for
     name in [
       "targets", "reset_pose", "reset_velocity", "reset_joint_position", "reset_joint_velocity",
@@ -97,7 +97,7 @@ fn Scene::diagnostic_solver(self : Scene) -> Json raise {
     return diagnostic_unavailable("solver has no mjw_data")
   }
   let data = self.solver.attr("mjw_data")
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   for
     name in [
       "nacon", "nefc", "solver_niter", "qacc", "qacc_warmstart", "qfrc_constraint",
@@ -167,7 +167,7 @@ fn Scene::diagnostic_writer(
   let inputs_before = self.diagnostic_inputs()
   let user_before = self.diagnostic_user_commands()
   let solver_before = self.diagnostic_solver()
-  ignore(py.method(self.scene, "write_data_to_sim"))
+  ignore(py.method_name(self.scene, "write_data_to_sim"))
   let original = self.diagnostic_commands()
   let original_physics = self.oracle_readback(views)
   let original_solver = self.diagnostic_solver()

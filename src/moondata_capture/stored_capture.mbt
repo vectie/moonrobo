@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredCaptureRegistrationRequest {
   root : String
   registration : @moondata_ingest.CaptureRegistrationRequest
   generated_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredCaptureRegistrationResult {
   root : String
   source_id : @moondata_core.SourceId
@@ -16,7 +18,7 @@ pub(all) struct StoredCaptureRegistrationResult {
   catalog_path : String
   catalog_entry_count : Int32
   registration : @moondata_ingest.CaptureRegistration
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn stored_capture_registration_request(

@@ -10,7 +10,7 @@ let usage : String =
 ///|
 fn report_error(message : String) -> Unit {
   println(({ "error": message } : Json).stringify())
-  @sys.exit(2)
+  @env.exit(2)
 }
 
 ///|
@@ -89,9 +89,9 @@ fn run(args : Array[String]) -> Unit raise {
     println(
       (
         {
-          "primary_file": args[1].to_json(),
-          "secondary_file": args[2].to_json(),
-          "merge": result.to_json(),
+          "primary_file": Json(args[1]),
+          "secondary_file": Json(args[2]),
+          "merge": Json(result),
         } : Json).stringify(indent=2),
     )
   }

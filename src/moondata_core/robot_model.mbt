@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotModelManifest {
   model_id : RobotModelId
   robot_id : String
@@ -13,7 +14,7 @@ pub(all) struct RobotModelManifest {
   validation_status : String
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robot_model_manifest(

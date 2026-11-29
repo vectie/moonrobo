@@ -12,7 +12,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
   let json = @json.parse(@utf8.decode(manifest))
   let kind = text(json, "format")
   let request = field(json, "request")
-  let entries : Map[String, Entry] = {}
+  let entries : Map[String, Entry] = Map([])
   let expected_policy : Ref[LaunchPolicy] = Ref({
     block_dim: 256,
     forward_smem: 0,
@@ -27,7 +27,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         fields(request, ["num_envs", "num_joints", "num_bodies", "kernels"]),
       )
       let lower = @kernels.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("G1 module typed entry metadata differs")
       }
       for item in lower.entries {
@@ -35,7 +35,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       (
@@ -55,7 +55,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         ]),
       )
       let lower = @physics_kernels.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("physics module typed entry metadata differs")
       }
       for item in lower.entries {
@@ -63,7 +63,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       (
@@ -81,14 +81,14 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         ]),
       )
       let lower = @narrowphase.lower(typed)
-      guard field(json, "entry") == lower.entry.to_json() else {
+      guard field(json, "entry") == Json(lower.entry) else {
         fail("narrowphase typed entry metadata differs")
       }
       entries["contacts"] = {
         key: "contacts",
         forward: lower.entry.forward,
         shape: lower.entry.launch_shape,
-        parameters: @json.from_json(lower.entry.parameters.to_json()),
+        parameters: @json.from_json(Json(lower.entry.parameters)),
       }
       (
         text(field(json, "source"), "path"),
@@ -104,7 +104,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
       )
       let typed : @device_convergence.Request = @json.from_json(request)
       let lower = @device_convergence.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("device convergence entry metadata differs")
       }
       for item in lower.entries {
@@ -112,7 +112,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       (
@@ -130,14 +130,14 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
       )
       let typed : @convex.Request = @json.from_json(request)
       let lower = @convex.lower(typed)
-      guard field(json, "entry") == lower.entry.to_json() else {
+      guard field(json, "entry") == Json(lower.entry) else {
         fail("convex GJK entry metadata differs")
       }
       entries["convex-gjk"] = {
         key: "convex-gjk",
         forward: lower.entry.forward,
         shape: lower.entry.launch_shape,
-        parameters: @json.from_json(lower.entry.parameters.to_json()),
+        parameters: @json.from_json(Json(lower.entry.parameters)),
       }
       (
         text(field(json, "source"), "path"),
@@ -159,7 +159,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         )
       }
       let lower = @tile_solver.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("MathDx tile entry metadata differs")
       }
       for item in lower.entries {
@@ -167,7 +167,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       expected_policy.val = @json.from_json(lower.launch_policy.to_json())
@@ -189,14 +189,14 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
       )
       let typed : @convex_contacts.Request = @json.from_json(request)
       let lower = @convex_contacts.lower(typed)
-      guard field(json, "entry") == lower.entry.to_json() else {
+      guard field(json, "entry") == Json(lower.entry) else {
         fail("convex contact entry metadata differs")
       }
       entries["convex-contacts"] = {
         key: "convex-contacts",
         forward: lower.entry.forward,
         shape: lower.entry.launch_shape,
-        parameters: @json.from_json(lower.entry.parameters.to_json()),
+        parameters: @json.from_json(Json(lower.entry.parameters)),
       }
       (
         text(field(json, "source"), "path"),
@@ -215,7 +215,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         fail("mixed sparse solver architecture differs")
       }
       let lower = @sparse_solver.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("mixed sparse solver typed entries differ")
       }
       for item in lower.entries {
@@ -223,7 +223,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       expected_policy.val = @json.from_json(lower.launch_policy.to_json())
@@ -244,7 +244,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         fail("sparse LU architecture differs")
       }
       let lower = @sparse_solver.lower_lu(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("sparse LU typed entries differ")
       }
       for item in lower.entries {
@@ -252,7 +252,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       expected_policy.val = @json.from_json(lower.launch_policy.to_json())
@@ -272,7 +272,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
       )
       let typed : @newton_solver.Request = @json.from_json(request)
       let lower = @newton_solver.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("Newton solver typed entries differ")
       }
       for item in lower.entries {
@@ -280,10 +280,10 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
-      expected_policy.val = @json.from_json(lower.launch_policy.to_json())
+      expected_policy.val = @json.from_json(Json(lower.launch_policy))
       (
         text(field(json, "source"), "path"),
         lower.source_sha256,
@@ -303,7 +303,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
         fail("effective metric helper architecture differs")
       }
       let lower = @solver_metrics.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("effective metric helper typed entries differ")
       }
       for item in lower.entries {
@@ -311,7 +311,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
       expected_policy.val = @json.from_json(lower.launch_policy.to_json())
@@ -330,7 +330,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
       )
       let typed : @solver_adapters.Request = @json.from_json(request)
       let lower = @solver_adapters.lower(typed)
-      guard field(json, "entries") == lower.entries.to_json() else {
+      guard field(json, "entries") == Json(lower.entries) else {
         fail("solver adapter typed entries differ")
       }
       for item in lower.entries {
@@ -338,10 +338,10 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
           key: item.key,
           forward: item.forward,
           shape: item.launch_shape,
-          parameters: @json.from_json(item.parameters.to_json()),
+          parameters: @json.from_json(Json(item.parameters)),
         }
       }
-      expected_policy.val = @json.from_json(lower.launch_policy.to_json())
+      expected_policy.val = @json.from_json(Json(lower.launch_policy))
       (
         text(field(json, "source"), "path"),
         lower.source_sha256,
@@ -377,7 +377,7 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
     ]),
   )
   let policy : LaunchPolicy = @json.from_json(policy_json)
-  guard policy.to_json() == expected_policy.val.to_json() else {
+  guard Json(policy) == Json(expected_policy.val) else {
     fail("unsupported generated launch policy; no ABI guess/fallback")
   }
   let image_info = field(json, "image")
@@ -437,7 +437,6 @@ async fn read_module(input : ModuleInput, architecture : Int32) -> Module {
     manifest,
     manifest_sha256: input.manifest_sha256,
     source,
-    source_name,
     source_sha256: source_sha,
     image,
     image_kind,

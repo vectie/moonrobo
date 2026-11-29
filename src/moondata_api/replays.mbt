@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataReplayQuery {
   dataset_id : String
   episode_id : String
@@ -6,9 +7,10 @@ pub(all) struct MoonDataReplayQuery {
   source_artifact_id : String
   viewer_profile : String
   generated_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataReplayList {
   root : String
   query : MoonDataReplayQuery
@@ -23,7 +25,7 @@ pub(all) struct MoonDataReplayList {
   replays : Array[MoonDataReplayView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn replay_query(

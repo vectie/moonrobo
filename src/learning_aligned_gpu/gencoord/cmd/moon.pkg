@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/int64",
@@ -9,7 +8,6 @@ import {
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_aligned_gpu/geometry",
   "vectie/moonrobo/src/learning_aligned_gpu/gencoord" @gc,
-  "vectie/moonrobo/src/learning_numeric" @numeric,
   "vectie/moonrobo/src/learning_tensor" @tensor,
 }
 

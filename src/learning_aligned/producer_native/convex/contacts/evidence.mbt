@@ -22,7 +22,7 @@ fn source_sha(file : String) -> String raise {
 ///|
 fn definition(source : String, name : String) -> String raise {
   let lines = source.split("\n").map(s => s.to_owned()).collect()
-  guard lines.find_index(line => line.has_prefix("def " + name + "("))
+  guard lines.search_by(line => line.has_prefix("def " + name + "("))
     is Some(start) else {
     raise Unsupported::Invalid("source definition missing: " + name)
   }
@@ -48,7 +48,7 @@ fn definition(source : String, name : String) -> String raise {
   while end > start && lines[end - 1].trim().is_empty() {
     end -= 1
   }
-  lines[start:end].to_array().join("\n") + "\n"
+  lines[start:end].to_owned().join("\n") + "\n"
 }
 
 ///|

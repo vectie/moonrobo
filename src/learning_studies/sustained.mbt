@@ -53,9 +53,9 @@ pub async fn run_sustained(
   ignore(
     @artifacts.save_json(output + "/charter.json", {
       "config": config,
-      "original_balance_study": original_study.to_json(),
+      "original_balance_study": Json(original_study),
       "incoming_policies": field(charter, "incoming_policies"),
-      "teacher_study": teacher_study.to_json(),
+      "teacher_study": Json(teacher_study),
     }),
   )
   let report_sources = @report_contract.capture(output, [
@@ -87,7 +87,7 @@ pub async fn run_sustained(
       let id = episode.id + "-sustained-teacher-training"
       let episode = { ..episode, id, }
       match trial {
-        Object(fields) => fields["episode_id"] = id.to_json()
+        Object(fields) => fields["episode_id"] = Json(id)
         _ => ()
       }
       let obs = episode.steps.map(s => s.observation)
@@ -104,12 +104,12 @@ pub async fn run_sustained(
         ),
       )
       sources.push({
-        "episode_id": id.to_json(),
-        "case_id": text(case_json, "id").to_json(),
+        "episode_id": Json(id),
+        "case_id": Json(text(case_json, "id")),
         "source_family": field(case_json, "family"),
         "split": "train",
-        "seed": reset.to_json(),
-        "points": obs.length().to_json(),
+        "seed": Json(reset),
+        "points": Json(obs.length()),
       })
       training_trials.push(trial)
       training_log.push(
@@ -129,7 +129,7 @@ pub async fn run_sustained(
   )
   let sources_sha = @artifacts.save_json(
     output + "/training-sources.json",
-    sources.to_json(),
+    Json(sources),
   )
   let collection_seconds = (@async.now() - start_time).to_double() / 1000
   let fit_start = @async.now()
@@ -153,9 +153,9 @@ pub async fn run_sustained(
     )
     fitted[representation] = head
     fits.push({
-      "representation": representation.to_json(),
-      "ankle_fit": ankle_fit.to_json(),
-      "waist_fit": waist_fit.to_json(),
+      "representation": Json(representation),
+      "ankle_fit": Json(ankle_fit),
+      "waist_fit": Json(waist_fit),
     })
   }
   let fit_seconds = (@async.now() - fit_start).to_double() / 1000
@@ -191,25 +191,27 @@ pub async fn run_sustained(
         seed.to_string() +
         ".moon.json"
       let sha = @balance_policy.save(path, policy, {
-        "parent_sha256": @artifacts.sha256(@fs.read_file(incoming).binary()).to_json(),
-        "teacher_sha256": teacher_sha.to_json(),
-        "training_sha256": training_sha.to_json(),
-        "training_points": observations.length().to_json(),
+        "parent_sha256": Json(
+          @artifacts.sha256(@fs.read_file(incoming).binary()),
+        ),
+        "teacher_sha256": Json(teacher_sha),
+        "training_sha256": Json(training_sha),
+        "training_points": Json(observations.length()),
         "fit": "two shared deterministic ankle/waist fits; parent seeds are not independent head fits",
       })
       let restored = @balance_policy.load(path, sustained=true)
       guard restored.parent.parameters() == states[seed] &&
-        restored.head.to_json() == policy.head.to_json() else {
+        Json(restored.head) == Json(policy.head) else {
         fail(
           "sustained bundle round-trip changed head or embedded frozen parent",
         )
       }
       checkpoints[(seed, text(variant, "name"))] = {
-        "path": path.to_json(),
-        "sha256": sha.to_json(),
-        "head_state_sha256": @artifacts.sha256(
-          @utf8.encode(head.to_json().stringify()),
-        ).to_json(),
+        "path": Json(path),
+        "sha256": Json(sha),
+        "head_state_sha256": Json(
+          @artifacts.sha256(@utf8.encode(Json(head).stringify())),
+        ),
       }
     }
   }
@@ -239,7 +241,7 @@ pub async fn run_sustained(
         selection_log.push(
           episode_record(runtime, revision, dt, episode, trial, {
             "role": "training-selection",
-            "seed": seed.to_json(),
+            "seed": Json(seed),
             "variant": field(variant, "name"),
             "alignment": checked,
           }),
@@ -249,11 +251,11 @@ pub async fn run_sustained(
         fail("selection changed frozen parent")
       }
       selection.push({
-        "seed": seed.to_json(),
+        "seed": Json(seed),
         "variant": field(variant, "name"),
         "summary": @balance.summarize_recorded_trials(trials),
-        "trials": trials.to_json(),
-        "alignment": alignment.to_json(),
+        "trials": Json(trials),
+        "alignment": Json(alignment),
         "checkpoint": cp,
       })
     }
@@ -286,7 +288,7 @@ pub async fn run_sustained(
     match result {
       Object(fields) => {
         fields["summary"] = summary
-        fields["active_coefficients"] = coefficients.to_json()
+        fields["active_coefficients"] = Json(coefficients)
       }
       _ => ()
     }
@@ -308,7 +310,7 @@ pub async fn run_sustained(
   // Selection is committed before any canonical/final-audit rollout starts.
   let selected_sha = @artifacts.save_json(output + "/selected.json", {
     "selected_variant": chosen,
-    "selection": selections.to_json(),
+    "selection": Json(selections),
     "scope": "training-family selection only; no canonical or final audit evaluation has run",
   })
   let final_rows : Array[Json] = []
@@ -350,8 +352,8 @@ pub async fn run_sustained(
           final_log.push(
             episode_record(runtime, revision, dt, episode, trial, {
               "role": "selected-final",
-              "seed": seed.to_json(),
-              "scope": scope.to_json(),
+              "seed": Json(seed),
+              "scope": Json(scope),
               "variant": field(chosen, "name"),
               "alignment": checked,
             }),
@@ -360,11 +362,11 @@ pub async fn run_sustained(
       }
       final_rows.push({
         "role": "selected-final",
-        "seed": seed.to_json(),
-        "scope": scope.to_json(),
+        "seed": Json(seed),
+        "scope": Json(scope),
         "summary": @balance.summarize_recorded_trials(trials),
-        "trials": trials.to_json(),
-        "alignment": alignment.to_json(),
+        "trials": Json(trials),
+        "alignment": Json(alignment),
         "checkpoint": cp,
       })
     }
@@ -396,26 +398,26 @@ pub async fn run_sustained(
           id: episode.id + "-sustained-teacher-reference-" + scope,
         }
         match trial {
-          Object(fields) => fields["episode_id"] = episode.id.to_json()
+          Object(fields) => fields["episode_id"] = Json(episode.id)
           _ => ()
         }
         trials.push(trial)
         final_log.push(
           episode_record(runtime, revision, dt, episode, trial, {
             "role": "teacher-reference",
-            "scope": scope.to_json(),
-            "seed": (None : Int32?).to_json(),
+            "scope": Json(scope),
+            "seed": Json((None : Int32?)),
           }),
         )
       }
     }
     final_rows.push({
       "role": "teacher-reference",
-      "seed": (None : Int32?).to_json(),
-      "scope": scope.to_json(),
-      "reset_seeds": resets.to_json(),
+      "seed": Json((None : Int32?)),
+      "scope": Json(scope),
+      "reset_seeds": Json(resets),
       "summary": @balance.summarize_recorded_trials(trials),
-      "trials": trials.to_json(),
+      "trials": Json(trials),
     })
   }
   let pooled : Array[Json] = []
@@ -430,11 +432,13 @@ pub async fn run_sustained(
       let summary = @balance.summarize_recorded_trials(trials)
       pooled.push(
         @report_contract.pooled(trials, {
-          "role": role.to_json(),
-          "scope": scope.to_json(),
-          "numeric_pass": (integer(summary, "falls") == 0 &&
-          number(summary, "mean_joint_rmse_rad") <=
-          number(config, "max_mean_joint_rmse_rad")).to_json(),
+          "role": Json(role),
+          "scope": Json(scope),
+          "numeric_pass": Json(
+            integer(summary, "falls") == 0 &&
+            number(summary, "mean_joint_rmse_rad") <=
+            number(config, "max_mean_joint_rmse_rad"),
+          ),
         }),
       )
     }
@@ -450,26 +454,26 @@ pub async fn run_sustained(
         {
           "format": "moonrobo.moonbit-sustained-balance-study.v1",
           "config": config,
-          "training_episodes": sources.length().to_json(),
-          "training_points": observations.length().to_json(),
+          "training_episodes": Json(sources.length()),
+          "training_points": Json(observations.length()),
           "training_summary": training_summary,
-          "collection_seconds": collection_seconds.to_json(),
-          "fit_seconds": fit_seconds.to_json(),
-          "fits": fits.to_json(),
-          "selection": selection.to_json(),
-          "selection_variants": selections.to_json(),
+          "collection_seconds": Json(collection_seconds),
+          "fit_seconds": Json(fit_seconds),
+          "fits": Json(fits),
+          "selection": Json(selection),
+          "selection_variants": Json(selections),
           "selected_variant": chosen,
-          "final": final_rows.to_json(),
-          "pooled": pooled.to_json(),
-          "training_sha256": training_sha.to_json(),
-          "training_sources_sha256": sources_sha.to_json(),
-          "selection_sha256": selection_sha.to_json(),
-          "evaluation_sha256": evaluation_sha.to_json(),
-          "selected_sha256": selected_sha.to_json(),
-          "teacher_sha256": teacher_sha.to_json(),
+          "final": Json(final_rows),
+          "pooled": Json(pooled),
+          "training_sha256": Json(training_sha),
+          "training_sources_sha256": Json(sources_sha),
+          "selection_sha256": Json(selection_sha),
+          "evaluation_sha256": Json(evaluation_sha),
+          "selected_sha256": Json(selected_sha),
+          "teacher_sha256": Json(teacher_sha),
           "shared_representation_fits": 2,
-          "parent_actors": seeds.length().to_json(),
-          "wall_seconds": ((@async.now() - start_time).to_double() / 1000).to_json(),
+          "parent_actors": Json(seeds.length()),
+          "wall_seconds": Json((@async.now() - start_time).to_double() / 1000),
           "release_qualified": false,
           "physical_execution_allowed": false,
           "parity_status": "awaiting-python-comparison",

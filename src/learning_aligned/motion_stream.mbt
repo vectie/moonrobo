@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct MotionShard {
   format : String
   source_sha256 : String
@@ -6,9 +7,10 @@ priv struct MotionShard {
   source_frames : Int32
   frames : Int32
   state_sha256 : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct MotionCacheAdviceReport {
   mut processed_clips : Int32
   total_clips : Int32
@@ -23,7 +25,7 @@ pub(all) struct MotionCacheAdviceReport {
   mut unsupported_files : Int32
   mut failed_files : Int32
   mut last_advice_error : String
-} derive(ToJson)
+}
 
 ///|
 fn note_motion_advice(
@@ -371,7 +373,7 @@ async fn prepare_motion_shard(
   @fs.rename(temporary, path, replace=true)
   @fs.write_file(
     metadata + ".partial",
-    saved.to_json().stringify(),
+    Json(saved).stringify(),
     create_mode=CreateOrTruncate,
     permission=0o600,
     sync=Full,

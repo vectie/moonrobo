@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CatalogRebuild {
   root : String
   catalog_path : String
   generated_at_ms : Int64
   entry_count : Int32
   catalog : @moondata_core.MoonDataCatalog
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnnotationTargetIndexRebuild {
   root : String
   generated_at_ms : Int64
@@ -17,13 +19,14 @@ pub(all) struct AnnotationTargetIndexRebuild {
   catalog_path : String
   catalog_entry_count : Int32
   catalog : @moondata_core.MoonDataCatalog
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct ManifestSpec {
   dir : String
   artifact_kind : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn issue(
@@ -125,7 +128,7 @@ fn remove_annotation_index_files(
   if !@fsx.path_exists(dir) {
     return Ok(())
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(
@@ -161,7 +164,7 @@ fn read_annotation_sets(
   if !@fsx.path_exists(dir) {
     return Ok(annotations)
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-annotation-dir", dir, "failed to read annotation directory"),
@@ -638,7 +641,7 @@ fn append_dir_entries(
   if !@fsx.path_exists(dir) {
     return Ok(())
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue("read-manifest-dir", dir, "failed to read manifest directory"),

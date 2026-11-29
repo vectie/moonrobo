@@ -1,6 +1,7 @@
 ///|
 /// A full centered window over the piecewise-linear source curve.
 /// Its inclusive source index range references `TelemetrySmooth.source`.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SmoothPoint {
   source_sample_index : Int32
   timestamp_ms : Int64
@@ -9,20 +10,22 @@ pub(all) struct SmoothPoint {
   window_end_ms : Int64
   first_source_index : Int32
   last_source_index : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct SmoothMissing {
   source_sample_index : Int32
   timestamp_ms : Int64
   reason : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(analysis_method(rename="method"))))
 pub(all) struct TelemetrySmooth {
   format : String
   timebase : String
-  method : String
+  analysis_method : String
   value_units : String
   half_window_ms : Int64
   max_gap_ms : Int64
@@ -33,7 +36,7 @@ pub(all) struct TelemetrySmooth {
   points : Array[SmoothPoint]
   missing : Array[SmoothMissing]
   source_gaps : Array[ResampleSourceGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Center a time-weighted box mean at every original source timestamp. Integrate
@@ -213,7 +216,7 @@ pub fn smooth_csv(
   Ok({
     format: "moonrobo.telemetry-smooth.v1",
     timebase: "milliseconds-as-recorded",
-    method: "centered-full-window-piecewise-linear-time-mean",
+    analysis_method: "centered-full-window-piecewise-linear-time-mean",
     value_units: "as-recorded-no-unit-conversion",
     half_window_ms,
     max_gap_ms,

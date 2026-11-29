@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson, ToJson)
 struct SdfRecord {
   format : String
   key : String
@@ -18,7 +19,7 @@ struct SdfRecord {
   coarse_sha256 : String
   subgrid_sha256 : String
   slots_sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn sha_key(key : String) -> Unit raise {
@@ -43,7 +44,7 @@ pub async fn mesh_sdf_cache_key(
   let recipe : Json = {
     "format": "moonrobo.mesh-sdf-cache-key.v1",
     "geometry": mesh.metadata(),
-    "options": options.to_json(),
+    "options": Json(options),
     "adapter": Json(ad),
     "warp_library": Json(lib),
     "adapter_sha256": Json(@artifacts.sha256(@fs.read_file(ad).binary())),
@@ -65,7 +66,7 @@ pub fn primitive_sdf_cache_key(
     "format": "moonrobo.primitive-sdf-cache-key.v1",
     "kind": Json(kind),
     "scale": Json(scale),
-    "options": options.to_json(),
+    "options": Json(options),
     "source_pin": "71eeba16a717d4dcf0b9dd7056a7b6f863054dc3",
     "cpu_builder_revision": 1,
   }
@@ -123,13 +124,13 @@ pub async fn store_sdf_cache(
   }
   @fs.write_file(
     path + "/entry.json",
-    record.to_json().stringify(indent=2),
+    Json(record).stringify(indent=2),
     create_mode=CreateNew,
   )
   {
     "path": Json(path),
     "key": Json(key),
-    "entry": record.to_json(),
+    "entry": Json(record),
     "native_resources_cached": false,
   }
 }
@@ -199,7 +200,7 @@ pub fn SparseSdf::validate_storage(sdf : SparseSdf) -> Unit raise {
   let subgrid = sdf.subgrid
   let mut active = 0
   let mut linear = 0
-  let seen : Map[UInt32, Bool] = {}
+  let seen : Map[UInt32, Bool] = Map([])
   for i in 0..<(slots.length() / 4) {
     let slot = word(slots, i * 4)
     if slot == 0xfffffffeU {
@@ -211,7 +212,8 @@ pub fn SparseSdf::validate_storage(sdf : SparseSdf) -> Unit raise {
       }
       seen[slot] = true
       guard [0, 1, 2].all(k => {
-          ((slot >> (10 * k)) & 1023U).to_int() * 9 + 8 < sdf.texture_size
+          ((slot >> (10 * k)) & 1023U).reinterpret_as_int() * 9 + 8 <
+          sdf.texture_size
         }) &&
         slot >> 30 == 0U else {
         fail("cached SDF slot points outside actual texture")
@@ -228,14 +230,18 @@ pub fn SparseSdf::validate_storage(sdf : SparseSdf) -> Unit raise {
     fail("cached SDF active/linear counts or packing differ")
   }
   for i in 0..<(coarse.length() / 4) {
-    let value = Float::reinterpret_from_int(word(coarse, i * 4).to_int())
+    let value = Float::reinterpret_from_int(
+      word(coarse, i * 4).reinterpret_as_int(),
+    )
     guard !value.is_inf() && !value.is_nan() else {
       fail("nonfinite cached coarse SDF")
     }
   }
   if sdf.texture_format == "float32" {
     for i in 0..<(subgrid.length() / 4) {
-      let value = Float::reinterpret_from_int(word(subgrid, i * 4).to_int())
+      let value = Float::reinterpret_from_int(
+        word(subgrid, i * 4).reinterpret_as_int(),
+      )
       guard !value.is_inf() && !value.is_nan() else {
         fail("nonfinite cached fine SDF")
       }

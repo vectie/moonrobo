@@ -16,13 +16,15 @@ pub fn local_file_import_request(String, String, String, String, String, String,
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImportedPayload {
   source_path : String
   stored_path : String
   frame_id : String
   data_ref : @moondata_core.DataRef
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalFileImportRequest {
   root : String
   input_dir : String
@@ -32,8 +34,9 @@ pub(all) struct LocalFileImportRequest {
   session_id : String
   imported_at_ms : Int64
   source_label : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalFileImportResult {
   root : String
   input_dir : String
@@ -41,15 +44,15 @@ pub(all) struct LocalFileImportResult {
   episode_id : String
   source_id : String
   capture_id : String
-  payload_count : Int
+  payload_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   payloads : Array[ImportedPayload]
-  signal_count : Int
+  signal_count : Int32
   signals : Array[@moondata_core.SignalSeries]
   dataset : @moondata_core.DatasetManifest
   episode : @moondata_core.EpisodeManifest
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

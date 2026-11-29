@@ -16,6 +16,7 @@ pub fn run_dataset_quality(DatasetQualityRequest) -> Result[DatasetQualityResult
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetQualityRequest {
   root : String
   dataset_id : String
@@ -23,18 +24,19 @@ pub(all) struct DatasetQualityRequest {
   expected_robot_id : String
   expected_bridge_id : String
   generated_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetQualityResult {
   root : String
   dataset_id : String
   quality_run_id : String
-  episode_count : Int
-  frame_count : Int
+  episode_count : Int32
+  frame_count : Int32
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   quality : @moondata_core.QualityRun
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

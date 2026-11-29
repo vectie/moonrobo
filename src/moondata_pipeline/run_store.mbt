@@ -116,7 +116,7 @@ pub fn write_pipeline_run(
   let path = pipeline_run_path(root, run.run_id)
   let next_path = path + ".next"
   let previous_path = path + ".previous"
-  let body = run.to_json().stringify(indent=2)
+  let body = Json(run).stringify(indent=2)
   match write_pipeline_text(next_path, body) {
     Ok(_) => ()
     Err(error) => return Err(error)

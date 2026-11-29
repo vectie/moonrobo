@@ -1,6 +1,7 @@
 ///|
 /// Full-rebuild scalar-reference GPU iteration. Actual constraint data and
 /// effective model metrics are explicit inputs; no model dynamics are invented.
+#derive(FromJson, ToJson)
 pub(all) struct Request {
   nworld : Int32
   nv : Int32
@@ -16,9 +17,10 @@ pub(all) struct Request {
   cone : String
   warmstart : Bool
   kernels : Array[String]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
@@ -26,24 +28,26 @@ pub(all) struct Parameter {
   dtype : String
   rank : Int32
   access : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
   launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct LaunchPolicy {
   block_dim : Int32
   forward_smem : Int32
   backward_smem : Int32
   grid_stride : Bool
   coord_mult : Int32
-} derive(ToJson)
+}
 
 ///|
 pub(all) struct Lowered {
@@ -56,6 +60,7 @@ pub(all) struct Lowered {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct Binding {
   name : String
   allocation : String
@@ -64,9 +69,10 @@ pub(all) struct Binding {
   byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -75,15 +81,16 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson(fields(solver_module(rename="module"))), ToJson(fields(solver_module(rename="module"))))
 pub(all) struct PlanRequest {
   request : Request
-  module : String
+  solver_module : String
   convergence_module : String
   views : Map[String, Json]
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub fn supported_kernels() -> Array[String] {

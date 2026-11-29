@@ -20,7 +20,7 @@ fn pair_code(a : Int32, b : Int32) -> UInt64 {
 /// Sorted unique explicit exclusion codes, without a lossy Double conversion.
 fn filter_codes(pairs : Array[ShapePair], count : Int32) -> Array[UInt64] raise {
   let codes : Array[UInt64] = []
-  let seen : Map[UInt64, Unit] = {}
+  let seen : Map[UInt64, Unit] = Map([])
   for pair in pairs {
     guard pair.a >= 0 && pair.b >= 0 && pair.a < count && pair.b < count else {
       fail("shape exclusion index out of bounds")
@@ -46,7 +46,7 @@ pub fn primitive_candidates(
   guard shapes.length() <= 4096 && limit >= 0 && limit <= 1000000 else {
     fail("primitive candidate size/capacity exceeds supported bounds")
   }
-  let excluded : Map[UInt64, Unit] = {}
+  let excluded : Map[UInt64, Unit] = Map([])
   for code in filter_codes(filters, shapes.length()) {
     excluded[code] = ()
   }
@@ -95,14 +95,14 @@ fn shape_world_starts(ids : Array[Int32], worlds : Int32) -> Array[Int32] raise 
   let counts = Array::make(worlds, 0)
   let mut front = 0
   let mut tail = false
-  let mut local = false
+  let mut local_shape = false
   let mut previous = 0
   for id in ids {
     guard id >= -1 && id < worlds else {
       fail("shape world index out of range")
     }
     if id == -1 {
-      if local {
+      if local_shape {
         tail = true
       } else {
         front += 1
@@ -112,7 +112,7 @@ fn shape_world_starts(ids : Array[Int32], worlds : Int32) -> Array[Int32] raise 
         fail("shapes must use contiguous worlds with global prefix/tail")
       }
       previous = id
-      local = true
+      local_shape = true
       counts[id] += 1
     }
   }

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WindowRef {
   episode_id : String
   start_step : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Numeric values flattened in [window, step, channel] order. Context is
 /// [window, context_channel]. Axes are retained in layout, with no episodes.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TrainingBatch {
   format : String
   layout : MotionDataset
@@ -23,7 +25,7 @@ pub(all) struct TrainingBatch {
   reward : Array[Double]
   terminated : Array[Bool]
   truncated : Array[Bool]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Build fixed-length windows, optionally spacing starts by `stride` steps.

@@ -7,32 +7,36 @@ pub(all) struct WorldPlacement {
 
 ///|
 /// JSON-friendly rigid world offset, using metres and a unit wxyz quaternion.
+#derive(FromJson, ToJson)
 pub(all) struct Placement {
   position : Array[Double]
   quaternion_wxyz : Array[Double]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct PrepareRequest {
   usd_receipt : Json
   num_envs : Int32
   self_collisions : Bool
   placements : Array[Placement]
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct MassProperties {
   mass : Double
   inverse_mass : Double
   center_of_mass : Array[Double]
   inertia : Array[Double]
   inverse_inertia : Array[Double]
-} derive(ToJson)
+}
 
 ///|
 /// Actual CPU/Double arrays for the supported kinematic tree and reset pose.
 /// Type codes follow pinned Newton JointType; poses are xyz+xyzw. Optional mass
 /// entries stay absent when USD requires inference. No device model is created.
+#derive(ToJson)
 pub(all) struct PreparedArrays {
   format : String
   body_paths : Array[String]
@@ -72,4 +76,4 @@ pub(all) struct PreparedArrays {
   full_finalize_complete : Bool
   newton_model_constructed : Bool
   numerical_equivalence_verified : Bool
-} derive(ToJson)
+}

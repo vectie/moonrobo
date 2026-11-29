@@ -1,6 +1,7 @@
 ///|
 /// Metadata must be constructed from the actual owned native Buffer/View, not
 /// guessed from element counts. allocation identifies the live backing Buffer.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct Binding {
   name : String
   allocation : String
@@ -9,7 +10,7 @@ pub(all) struct Binding {
   byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 fn element_bytes(dtype : String) -> Int64 raise {
@@ -86,7 +87,7 @@ pub fn validate_bindings(
   bindings : Array[Binding],
 ) -> Unit raise {
   let plan = lower(request)
-  let indexed : Map[String, Binding] = {}
+  let indexed : Map[String, Binding] = Map([])
   guard bindings.length() == plan.entry.parameters.length() else {
     raise Unsupported::Invalid("exactly 19 native convex bindings required")
   }

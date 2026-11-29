@@ -5,7 +5,7 @@ extern "js" fn same_command(a : Cmd, b : Cmd) -> Bool = "(a, b) => a === b"
 
 ///|
 fn emergency_test_html(model : AppModel, bridge~ : Bool = false) -> String {
-  let page = @rabbita.simple_cell(model~, update=(_ : Msg, model) => model, view=(
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
     dispatch,
     model,
   ) => {
@@ -15,7 +15,7 @@ fn emergency_test_html(model : AppModel, bridge~ : Bool = false) -> String {
       render_cockpit_header(dispatch, model)
     }
   })
-  @rabbita.render_to_string(page)
+  render_test_dom(page)
 }
 
 ///|

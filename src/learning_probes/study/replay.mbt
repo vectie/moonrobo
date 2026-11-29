@@ -44,7 +44,7 @@ fn replay_points(
         history.push(nums(step, "observation"))
       }
       let t = num(step, "time_s")
-      let remaining = (duration.to_float() - t.to_float()).to_double()
+      let remaining = (Float::from_double(duration) - Float::from_double(t)).to_double()
       let goals : Array[Array[Double]] = []
       for j in 0..<(horizon + 11) {
         goals.push(
@@ -109,7 +109,7 @@ fn replay_digest(points : Array[@temporal.ValuePoint]) -> String {
   }
   let bytes : Array[Byte] = []
   for value in values {
-    let bits = value.to_float().reinterpret_as_uint()
+    let bits = Float::from_double(value).reinterpret_as_uint()
     for i in 0..<4 {
       bytes.push(((bits >> (8 * i)) & 255U).to_byte())
     }
@@ -133,7 +133,7 @@ pub async fn run_replay_direction(options : Map[String, String]) -> Unit {
   let (model, _) = load_dynamics(model_path)
   let frozen = model.network.parameters.copy()
   let model_sha = digest(model_path)
-  let cases : Map[String, Json] = {}
+  let cases : Map[String, Json] = Map([])
   for case in arr(collection, "cases") {
     if str(case, "split") == "train" {
       cases[str(case, "id")] = case
@@ -232,8 +232,10 @@ pub async fn run_replay_direction(options : Map[String, String]) -> Unit {
     })
     for draw in 0..<int(probe, "draws") {
       let sampling_seed = int(config, "sampling_seed") + seed + draw * 10000
-      let rng = @numeric.Rng::new(sampling_seed.to_uint() + 1U)
-      let extra = @numeric.Rng::new((sampling_seed + 1000000).to_uint() + 1U)
+      let rng = @numeric.Rng::new(sampling_seed.reinterpret_as_uint() + 1U)
+      let extra = @numeric.Rng::new(
+        (sampling_seed + 1000000).reinterpret_as_uint() + 1U,
+      )
       let size = int(config, "batch_size")
       let half = size / 2
       let old = Array::makei(half, _ => rng.index(teacher.length()))
@@ -257,7 +259,7 @@ pub async fn run_replay_direction(options : Map[String, String]) -> Unit {
             bootstrap,
           ).0,
         ).unwrap()
-        let directions : Map[String, Array[Double]] = {}
+        let directions : Map[String, Array[Double]] = Map([])
         for
           (distribution, batch) in [
             ("teacher", old_batch),

@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub async fn compile_specialization(CompileConfig) -> Json
+pub async fn compile_specialization(CompileConfig) -> @json.Json
 
 pub fn lower(Request) -> Lowered raise
 
@@ -19,16 +19,18 @@ pub fn validate_bindings(Request, String, Array[Binding]) -> Unit raise
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Binding {
   name : String
   allocation : String
   dtype : String
-  shape : Array[Int]
-  byte_strides : Array[Int]
+  shape : Array[Int32]
+  byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -37,14 +39,15 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct Entry {
   key : String
   forward : String
-  launch_shape : Array[Int]
+  launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson)
+}
 
 pub(all) struct Lowered {
   request : Request
@@ -54,22 +57,24 @@ pub(all) struct Lowered {
   entries : Array[Entry]
 }
 
+#derive(@json.ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
   kind : String
   dtype : String
-  rank : Int
+  rank : Int32
   access : String
-} derive(ToJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Request {
-  nworld : Int
-  nv : Int
-  iterations : Int
-  warn_overflow : Int
+  nworld : Int32
+  nv : Int32
+  iterations : Int32
+  warn_overflow : Int32
   kernels : Array[String]
-} derive(ToJson, @json.FromJson)
+}
 
 // Type aliases
 

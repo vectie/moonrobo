@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum PipelineNextAction {
   Execute
   CollectDryRun
   RequestApproval
   Stop
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PipelineResult {
   intent : @core.CommandIntent
   verdict : @core.SafetyVerdict
   receipt : @core.RunReceipt
   next_action : PipelineNextAction
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn next_action_for_verdict(

@@ -1,40 +1,46 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Direction {
   initial_derivative : Double
   corrected_derivative : Double
   physics_derivatives : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Ascent {
   plus_return_change : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Translation {
   physical_equivariance_error : Double
   normalized_model_equivariance_mse : Double
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ModelResult {
   model : String
   normalized_mse : Double
   predicted_return : Double
   ascent_physics : Array[Ascent]
   translation_checks : Array[Translation]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Record {
   horizon : Int32
   start_time_s : Double
   physical_return : Double
   models : Array[ModelResult]
   directions : Array[Direction]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ModelSummary {
   horizon : Int32
   model : String
@@ -53,7 +59,7 @@ pub(all) struct ModelSummary {
   mean_ascent_return_change_by_epsilon : Array[Double?]
   fd_sign_agreement_between_scales : Double?
   physical_fd_scale_disagreement : Double?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn mean(values : Array[Double]) -> Double? {

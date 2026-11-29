@@ -1,13 +1,14 @@
 ///|
 /// Source line numbers are one-based physical lines, aligned with samples.
 /// The recipe records field selection and supplied labels, not calibration.
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryJsonlImport {
   format : String
   timebase : String
   recipe : JsonlRecipe
   source_line_numbers : Array[Int32]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn jsonl_lookup(value : Json, path : Array[String]) -> Result[Json, String] {
@@ -18,7 +19,7 @@ fn jsonl_lookup(value : Json, path : Array[String]) -> Result[Json, String] {
     }
     match fields.get(key) {
       Some(value) => current = value
-      None => return Err("missing object key " + key.to_json().stringify())
+      None => return Err("missing object key " + Json(key).stringify())
     }
   }
   Ok(current)
@@ -88,7 +89,7 @@ pub fn import_jsonl(
         Ok(value) => value
         Err(message) => return Err(prefix + channel.target + ": " + message)
       }
-      guard value is Number(number) && !number.is_nan() && !number.is_inf() else {
+      guard value is Number(number, ..) && !number.is_nan() && !number.is_inf() else {
         return Err(prefix + channel.target + ": expected a finite JSON number")
       }
       values.push(number)

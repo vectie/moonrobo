@@ -100,7 +100,7 @@ pub fn candidate_replay(
     }
     value.to_int()
   })
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   let transitions = []
   for w in window {
     transitions.append(w.transitions)
@@ -144,7 +144,7 @@ pub fn candidate_replay(
   )
   let restored = @aligned.ReplayBuffer::new(capacity, source[0].length())
   restored.restore(replay.snapshot())
-  assert_eq(restored.snapshot().to_json(), replay.snapshot().to_json())
+  assert_eq(Json(restored.snapshot()), Json(replay.snapshot()))
   let restore_ages = get(input, "inputs.restore_ages").values
   let mut first = 0
   let mut second = 0
@@ -159,8 +159,8 @@ pub fn candidate_replay(
     a
   })
   for i, s in before {
-    assert_eq(s.start.to_json(), after[i].start.to_json())
-    assert_eq(s.history.to_json(), after[i].history.to_json())
+    assert_eq(Json(s.start), Json(after[i].start))
+    assert_eq(Json(s.history), Json(after[i].history))
   }
   export_transitions(
     output,
@@ -195,7 +195,7 @@ pub fn replay_mathematical_oracle(
   let size = source.length().min(capacity)
   let ages = get(input, "inputs.window_ages").values
   let envs = get(input, "inputs.window_environments").values
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   let windows = []
   let masks = []
   for i, age in ages {

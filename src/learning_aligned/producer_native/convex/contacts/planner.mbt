@@ -2,18 +2,20 @@
 /// Actual occupancy of one already-specialized upstream CCD kernel. Obtain
 /// these numbers from Kernel.suggested_block_size on that kernel; this record
 /// itself neither loads a module nor queries a device.
+#derive(FromJson, ToJson, Debug)
 pub(all) struct Occupancy {
   geom1 : Int32
   geom2 : Int32
   block_size : Int32
   min_grid_size : Int32
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
+#derive(FromJson, ToJson, Debug)
 pub(all) struct GeomPair {
   geom1 : Int32
   geom2 : Int32
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
 /// Inputs to the pinned 3.15 convex_narrowphase host algorithm. Pair counts
@@ -22,6 +24,7 @@ pub(all) struct GeomPair {
 /// disable-flag value, not a guessed bit number. Occupancy belongs to the
 /// corresponding actual per-pair upstream kernel, not the generic contacts
 /// entry emitted by lower(Request).
+#derive(FromJson, ToJson, Debug)
 pub(all) struct HostScheduleRequest {
   collision_table : Array[GeomPair]
   geom_pair_type_count : Array[Int32]
@@ -35,9 +38,10 @@ pub(all) struct HostScheduleRequest {
   is_cpu : Bool
   convex_block_dim : Int32
   occupancy : Array[Occupancy]
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct ScratchAllocation {
   name : String
   dtype : String
@@ -45,9 +49,10 @@ pub(all) struct ScratchAllocation {
   bytes : Int64
   zero_initialize : Bool
   phase : String
-} derive(ToJson, Debug)
+}
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct PlannedPairLaunch {
   geom1 : Int32
   geom2 : Int32
@@ -60,9 +65,10 @@ pub(all) struct PlannedPairLaunch {
   epa_iterations : Int32
   use_multiccd : Bool
   warn_overflow : Int32
-} derive(ToJson, Debug)
+}
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct HostSchedule {
   source_callable : String
   ncollision : Int32
@@ -71,7 +77,7 @@ pub(all) struct HostSchedule {
   nmeshdegmax : Int32
   scratch : Array[ScratchAllocation]
   launches : Array[PlannedPairLaunch]
-} derive(ToJson, Debug)
+}
 
 ///|
 /// Pinned _ccd_grid_size, with actual occupancy supplied by the caller. The

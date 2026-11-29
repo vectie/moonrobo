@@ -11,8 +11,8 @@ fn ppo_rollout(
   latents : Array[Array[Double]],
 ) -> (@native_physics.Episode, @native_physics.Trial) raise {
   let case : @native_physics.Case = @json.from_json(case_json)
-  let reset_rng = @numeric.Rng::new(seed.to_uint())
-  let offset_rng = @numeric.Rng::new(seed.to_uint() ^ 1729U)
+  let reset_rng = @numeric.Rng::new(seed.reinterpret_as_uint())
+  let offset_rng = @numeric.Rng::new(seed.reinterpret_as_uint() ^ 1729U)
   let offset = if case.motion == "pose_offset" {
     let limits = field(case_json, "goal_offset_rad")
     Some(
@@ -44,7 +44,7 @@ fn ppo_rollout(
   let schedule = joint_sines(
     runtime,
     case_json,
-    @numeric.Rng::new(seed.to_uint() ^ 2718U),
+    @numeric.Rng::new(seed.reinterpret_as_uint() ^ 2718U),
   )
   runtime.rollout(
     case,
@@ -95,11 +95,13 @@ fn baseline_diagnostic(
     let count = episode.steps.length().to_double()
     rms[j] = (squared / count).sqrt()
     {
-      "name": names[j].to_json(),
-      "mean_error_rad": (mean / count).to_json(),
-      "rms_error_rad": rms[j].to_json(),
-      "servo_gain": gains[j].to_json(),
-      "max_residual_servo_force": (gains[j] * number(config, "action_delta_rad")).to_json(),
+      "name": Json(names[j]),
+      "mean_error_rad": Json(mean / count),
+      "rms_error_rad": Json(rms[j]),
+      "servo_gain": Json(gains[j]),
+      "max_residual_servo_force": Json(
+        gains[j] * number(config, "action_delta_rad"),
+      ),
     }
   })
   let order = Array::makei(names.length(), i => i)
@@ -116,10 +118,10 @@ fn baseline_diagnostic(
   let last = trial.replay[trial.replay.length() - 1]
   {
     "case_id": field(case_json, "id"),
-    "fall_time_s": trial.simulated_seconds.to_json(),
-    "final_root_height_m": last.root_height_m.to_json(),
-    "final_upright_z": last.upright_z.to_json(),
-    "joints": order.map(i => joints[i]).to_json(),
+    "fall_time_s": Json(trial.simulated_seconds),
+    "final_root_height_m": Json(last.root_height_m),
+    "final_upright_z": Json(last.upright_z),
+    "joints": Json(order.map(i => joints[i])),
     "note": "Servo gain times residual range is a setpoint-force increment before saturation/damping, not measured support torque or a proof of the fall cause.",
   }
 }
@@ -220,7 +222,7 @@ pub async fn run_ppo(
   let mut any_qualified = false
   let runs : Array[Json] = []
   for seed in seeds {
-    let rng = @numeric.Rng::new(seed.to_uint())
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
     let prior = match warm_start_directory {
       Some(dir) =>
         Some(
@@ -348,8 +350,8 @@ pub async fn run_ppo(
         training_steps += episode.steps.length()
         for step in episode.steps {
           for j in 0..<nu {
-            goal_min[j] = @math.minimum(goal_min[j], step.goal[j])
-            goal_max[j] = @math.maximum(goal_max[j], step.goal[j])
+            goal_min[j] = @cmp.minimum(goal_min[j], step.goal[j])
+            goal_max[j] = @cmp.maximum(goal_max[j], step.goal[j])
           }
         }
       }
@@ -379,12 +381,12 @@ pub async fn run_ppo(
           @numeric.Rng::new(2718U),
         )
         history.push({
-          "update": update.to_json(),
-          "training_steps": training_steps.to_json(),
-          "policy_loss": losses.policy_loss.to_json(),
-          "value_loss": losses.value_loss.to_json(),
-          "maximum_minibatch_kl": losses.maximum_minibatch_kl.to_json(),
-          "policy_early_stopped": losses.policy_early_stopped.to_json(),
+          "update": Json(update),
+          "training_steps": Json(training_steps),
+          "policy_loss": Json(losses.policy_loss),
+          "value_loss": Json(losses.value_loss),
+          "maximum_minibatch_kl": Json(losses.maximum_minibatch_kl),
+          "policy_early_stopped": Json(losses.policy_early_stopped),
           "validation": summary_json(current),
         })
         if @training.ranks_above(current, best) {
@@ -399,10 +401,10 @@ pub async fn run_ppo(
     let metadata : Json = {
       "config": config,
       "algorithm": "ppo-physics",
-      "seed": seed.to_json(),
-      "training_batch_sha256": batch.digest.to_json(),
+      "seed": Json(seed),
+      "training_batch_sha256": Json(batch.digest),
       "model_ref": field(batch.layout, "model_ref"),
-      "selected_update": selected.to_json(),
+      "selected_update": Json(selected),
       "optimizer_state_restored": false,
     }
     let latest = actor.checkpoint(metadata_update(metadata, last_update))
@@ -454,7 +456,7 @@ pub async fn run_ppo(
         {
           "candidate": physics_group(candidate, trials),
           "baseline": physics_group(baseline, baseline_trials),
-          "trials": trials.to_json(),
+          "trials": Json(trials),
         },
       ),
     )
@@ -485,11 +487,23 @@ pub async fn run_ppo(
       squared.sqrt()
     })
     let goal_coverage : Json = {
-      "varying_channels": varying.to_json(),
-      "selected_actor_goal_column_update_l2": goal_update_norm.to_json(),
-      "minimum_rad": (if training_steps > 0 { Some(goal_min) } else { None }).to_json(),
-      "maximum_rad": (if training_steps > 0 { Some(goal_max) } else { None }).to_json(),
-      "channel_names": runtime.joint_names().to_json(),
+      "varying_channels": Json(varying),
+      "selected_actor_goal_column_update_l2": Json(goal_update_norm),
+      "minimum_rad": Json(
+        if training_steps > 0 {
+          Some(goal_min)
+        } else {
+          None
+        },
+      ),
+      "maximum_rad": Json(
+        if training_steps > 0 {
+          Some(goal_max)
+        } else {
+          None
+        },
+      ),
+      "channel_names": Json(runtime.joint_names()),
     }
     let qualified = @training.qualifies(
       candidate,
@@ -497,24 +511,24 @@ pub async fn run_ppo(
     )
     any_qualified = any_qualified || qualified
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": selected.to_json(),
-      "completed_update": last_update.to_json(),
-      "training_steps": training_steps.to_json(),
-      "training_episodes": collected_episodes.to_json(),
-      "training_falls": collection_falls.to_json(),
-      "stop_reason": stop_reason.to_json(),
-      "training_seconds": training_seconds.to_json(),
-      "actor_changed": changed.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
-      "checkpoint_sha256": sha.to_json(),
-      "history": history.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected),
+      "completed_update": Json(last_update),
+      "training_steps": Json(training_steps),
+      "training_episodes": Json(collected_episodes),
+      "training_falls": Json(collection_falls),
+      "stop_reason": Json(stop_reason),
+      "training_seconds": Json(training_seconds),
+      "actor_changed": Json(changed),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest_name),
+      "checkpoint_sha256": Json(sha),
+      "history": Json(history),
       "candidate": counted_summary(candidate, trials.length()),
       "baseline": counted_summary(baseline, baseline_trials.length()),
-      "goal_varying_channels": varying.to_json(),
+      "goal_varying_channels": Json(varying),
       "goal_coverage": goal_coverage,
-      "qualifies": qualified.to_json(),
+      "qualifies": Json(qualified),
       "reload_matches": true,
     })
   }
@@ -525,17 +539,19 @@ pub async fn run_ppo(
       "config": config,
       "experiment": evaluation,
       "collection_experiment": experiment,
-      "runs": runs.to_json(),
+      "runs": Json(runs),
       "evidence_class": "physics-simulation",
       "evaluation_action_noise_std_rad": 0.0,
-      "normalization_batch_sha256": (if warm_start_directory is Some(_) {
-        (None : String?)
-      } else {
-        Some(batch.digest)
-      }).to_json(),
-      "input_batch_sha256": batch.digest.to_json(),
-      "normalization_goal_varying_channels": normalization_goal_varying.to_json(),
-      "any_qualified": any_qualified.to_json(),
+      "normalization_batch_sha256": Json(
+        if warm_start_directory is Some(_) {
+          (None : String?)
+        } else {
+          Some(batch.digest)
+        },
+      ),
+      "input_batch_sha256": Json(batch.digest),
+      "normalization_goal_varying_channels": Json(normalization_goal_varying),
+      "any_qualified": Json(any_qualified),
       "comparison_limit": "Shared actor/critic architecture and step reward; no matched total-budget, initialization-data-cost or learning-speed claim.",
       "physical_execution_allowed": false,
       "parity_status": "awaiting-python-comparison",

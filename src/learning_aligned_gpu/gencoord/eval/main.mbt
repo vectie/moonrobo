@@ -1,4 +1,5 @@
 ///|
+#derive(@json.FromJson)
 struct Job {
   plugin : String
   mujoco : String
@@ -9,22 +10,25 @@ struct Job {
   layout : String
   checkpoint : String
   output : String
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Clip {
   id : String
   sha256 : String
   expected_steps : Int32
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Panel {
   clips : Array[Clip]
   source_fps : Double
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson, ToJson)
 struct PreviousClip {
   clip_id : String
   expected_steps : Int32
@@ -32,23 +36,25 @@ struct PreviousClip {
   executed_steps : Int32
   termination_frame : Json
   completed_full_duration : Bool
-} derive(@json.FromJson, ToJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Baseline {
   panel_sha256 : String
   mujoco_library_sha256 : String
   scene_sha256 : String
   norm_return : Double
   per_clip : Array[PreviousClip]
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct Layout {
   context_dim : Int32
   dt : Double
   decimation : Int32
-} derive(@json.FromJson)
+}
 
 ///|
 fn simulate(
@@ -205,8 +211,8 @@ async fn main {
       let row = @aligned.summarize_evaluations([trial]).per_clip[0]
       let pair = Json::object({
         "clip": Json(clip.id),
-        "previous": prev.to_json(),
-        "gencoord": row.to_json(),
+        "previous": Json(prev),
+        "gencoord": Json(row),
         "delta_normalized_return": Json(
           row.normalized_return - prev.normalized_return,
         ),

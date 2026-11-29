@@ -12,91 +12,101 @@ import {
 }
 
 // Values
-pub async fn prepare_builder(BuilderRequest) -> Json
+pub async fn prepare_builder(BuilderRequest) -> @json.Json
 
-pub async fn prepare_collision_finalize(CollisionFinalizeRequest) -> Json
+pub async fn prepare_collision_finalize(CollisionFinalizeRequest) -> @json.Json
 
-pub async fn prepare_constants(ConstantsRequest) -> Json
+pub async fn prepare_constants(ConstantsRequest) -> @json.Json
 
-pub async fn prepare_convergence(ConvergenceRequest) -> Json
+pub async fn prepare_convergence(ConvergenceRequest) -> @json.Json
 
-pub async fn prepare_factorization(FactorizationRequest) -> Json
+pub async fn prepare_factorization(FactorizationRequest) -> @json.Json
 
-pub async fn prepare_finalize(FinalizeRequest) -> Json
+pub async fn prepare_finalize(FinalizeRequest) -> @json.Json
 
-pub async fn prepare_mass_layout(MassLayoutRequest) -> Json
+pub async fn prepare_mass_layout(MassLayoutRequest) -> @json.Json
 
-pub async fn prepare_model(ModelRequest) -> Json
+pub async fn prepare_model(ModelRequest) -> @json.Json
 
-pub async fn prepare_scene(SceneRequest) -> Json
+pub async fn prepare_scene(SceneRequest) -> @json.Json
 
-pub async fn prepare_set_constants(SetConstantsRequest) -> Json
+pub async fn prepare_set_constants(SetConstantsRequest) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct BuilderRequest {
   usd_receipt : String
   usd_receipt_sha256 : String
-  num_envs : Int
+  num_envs : Int32
   self_collisions : Bool
   placements : Array[@builder.Placement]
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson)
 pub(all) struct CollisionFinalizeRequest {
   request : @finalize.CollisionRequest
   output : String
-} derive(@json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ConstantsRequest {
   request : @constants.CommandRequest
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ConvergenceRequest {
   request : @convergence.CommandRequest
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson)
 pub(all) struct FactorizationRequest {
   request : @factorization.CommandRequest
   output : String
-} derive(@json.FromJson)
+}
 
+#derive(@json.FromJson)
 pub(all) struct FinalizeRequest {
   request : @finalize.CommandRequest
   output : String
-} derive(@json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct MassLayoutRequest {
-  nv : Int
-  row_adr : Array[Int]
-  row_nnz : Array[Int]
-  col_ind : Array[Int]
+  nv : Int32
+  row_adr : Array[Int32]
+  row_nnz : Array[Int32]
+  col_ind : Array[Int32]
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ModelRequest {
   model_adapter : String
   mujoco_library : String
   source_mjcf : String
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct SceneRequest {
   usd_adapter : String
   usd : String
   usd_variants : Map[String, String]
-  num_envs : Int
+  num_envs : Int32
   self_collisions : Bool
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct SetConstantsRequest {
   request : @set_constants.CommandRequest
   output : String
-} derive(ToJson, @json.FromJson)
+}
 
 // Type aliases
 

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataAnnotationQuery {
   artifact_kind : String
   artifact_id : String
@@ -7,9 +8,10 @@ pub(all) struct MoonDataAnnotationQuery {
   label_key : String
   label_value : String
   task_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataAnnotationList {
   root : String
   query : MoonDataAnnotationQuery
@@ -22,9 +24,10 @@ pub(all) struct MoonDataAnnotationList {
   annotations : Array[MoonDataAnnotationView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataAnnotationTargetQuery {
   artifact_kind : String
   artifact_id : String
@@ -32,9 +35,10 @@ pub(all) struct MoonDataAnnotationTargetQuery {
   status : String
   label_key : String
   label_value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataAnnotationTargetList {
   root : String
   query : MoonDataAnnotationTargetQuery
@@ -47,7 +51,7 @@ pub(all) struct MoonDataAnnotationTargetList {
   indexes : Array[@moondata_core.AnnotationTargetIndex]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn annotation_query(

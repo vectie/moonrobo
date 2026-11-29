@@ -86,13 +86,13 @@ pub fn probe_trial(
 ) -> (@native_physics.Episode, @native_physics.Trial, Json) raise {
   let case : @native_physics.Case = @json.from_json(raw_case)
   let full = @balance_native.NativeBalanceTeacher::new(runtime, parameters, dt)
-  let windows : Map[String, WindowTeacher] = {}
+  let windows : Map[String, WindowTeacher] = Map([])
   for n in [1, 10, 50] {
     windows[n.to_string()] = WindowTeacher::new(runtime, parameters, n, dt)
   }
   let groups = @balance.joint_groups(runtime.joint_names())
   let (_, _, _, nu) = runtime.dimensions()
-  let errors : Map[String, Array[Double]] = {}
+  let errors : Map[String, Array[Double]] = Map([])
   for name in ["student", "1", "10", "50"] {
     errors[name] = Array::make(nu, 0.0)
   }
@@ -128,7 +128,7 @@ pub fn probe_trial(
     }
     let student = runner.predict(obs, goal)
     let teacher = try! full.predict(obs, goal)
-    let alternatives : Map[String, Array[Double]] = {}
+    let alternatives : Map[String, Array[Double]] = Map([])
     for name, window in windows {
       alternatives[name] = try! window.predict(obs, goal)
     }
@@ -146,32 +146,30 @@ pub fn probe_trial(
       let delta = Array::makei(3, fn(j) {
         window.velocity()[j] - full_velocity[j]
       })
-      let local = @balance.matvec(@balance.transpose(rotation), delta)
-      velocity_error[name] += local[0] * local[0] + local[1] * local[1]
+      let local_state = @balance.matvec(@balance.transpose(rotation), delta)
+      velocity_error[name] += local_state[0] * local_state[0] +
+        local_state[1] * local_state[1]
     }
     let indices = groups["ankle_waist"]
     last_measurement = {
-      "step": count.to_json(),
-      "time_s": (count.to_double() * dt).to_json(),
-      "root_height_m": runtime.root_height().to_json(),
-      "upright_z": rotation[8].to_json(),
-      "local_com_error_m": @balance.matvec(
-        @balance.transpose(rotation),
-        last_error.unwrap(),
-      ).to_json(),
-      "local_filtered_velocity_m_s": @balance.matvec(
-        @balance.transpose(rotation),
-        full_velocity,
-      ).to_json(),
-      "h10_local_filtered_velocity_m_s": @balance.matvec(
-        @balance.transpose(rotation),
-        windows["10"].velocity(),
-      ).to_json(),
-      "student_ankle_waist": indices.map(fn(i) { student[i] }).to_json(),
-      "teacher_ankle_waist": indices.map(fn(i) { teacher[i] }).to_json(),
-      "h10_teacher_ankle_waist": indices
-      .map(fn(i) { alternatives["10"][i] })
-      .to_json(),
+      "step": Json(count),
+      "time_s": Json(count.to_double() * dt),
+      "root_height_m": Json(runtime.root_height()),
+      "upright_z": Json(rotation[8]),
+      "local_com_error_m": Json(
+        @balance.matvec(@balance.transpose(rotation), last_error.unwrap()),
+      ),
+      "local_filtered_velocity_m_s": Json(
+        @balance.matvec(@balance.transpose(rotation), full_velocity),
+      ),
+      "h10_local_filtered_velocity_m_s": Json(
+        @balance.matvec(@balance.transpose(rotation), windows["10"].velocity()),
+      ),
+      "student_ankle_waist": Json(indices.map(fn(i) { student[i] })),
+      "teacher_ankle_waist": Json(indices.map(fn(i) { teacher[i] })),
+      "h10_teacher_ankle_waist": Json(
+        indices.map(fn(i) { alternatives["10"][i] }),
+      ),
     }
     if count % 5 == 0 {
       measurements.push(last_measurement)
@@ -188,7 +186,7 @@ pub fn probe_trial(
       _ => abort("unknown balance intervention mode")
     }
   }
-  let rng = @numeric.Rng::new(reset_seed.to_uint())
+  let rng = @numeric.Rng::new(reset_seed.reinterpret_as_uint())
   let (episode, trial) = runtime.rollout(
     case,
     reset_seed,
@@ -205,9 +203,9 @@ pub fn probe_trial(
   if (count - 1) % 5 != 0 {
     measurements.push(last_measurement)
   }
-  let shadow : Map[String, Json] = {}
+  let shadow : Map[String, Json] = Map([])
   for name, squared in errors {
-    let group_errors : Map[String, Double] = {}
+    let group_errors : Map[String, Double] = Map([])
     for group, indices in groups {
       let mut sum = 0.0
       for i in indices {
@@ -216,16 +214,15 @@ pub fn probe_trial(
       group_errors[group] = (sum / (indices.length() * count).to_double()).sqrt()
     }
     let fields : Map[String, Json] = {
-      "per_joint_rmse_rad": squared
-      .map(fn(x) { (x / count.to_double()).sqrt() })
-      .to_json(),
-      "group_rmse_rad": group_errors.to_json(),
+      "per_joint_rmse_rad": Json(
+        squared.map(fn(x) { (x / count.to_double()).sqrt() }),
+      ),
+      "group_rmse_rad": Json(group_errors),
     }
     if name != "student" {
-      fields["local_velocity_rmse_m_s"] = (velocity_error[name] /
-        (2 * count).to_double())
-        .sqrt()
-        .to_json()
+      fields["local_velocity_rmse_m_s"] = Json(
+        (velocity_error[name] / (2 * count).to_double()).sqrt(),
+      )
     }
     shadow[name] = Json::object(fields)
   }
@@ -233,9 +230,9 @@ pub fn probe_trial(
     episode,
     trial,
     {
-      "samples": count.to_json(),
-      "shadow": shadow.to_json(),
-      "measurements": measurements.to_json(),
+      "samples": Json(count),
+      "shadow": Json(shadow),
+      "measurements": Json(measurements),
     },
   )
 }
@@ -259,7 +256,7 @@ pub async fn run(
   let teacher = @artifacts.load_json(teacher_path)
   let source_report = @artifacts.load_json(policies + "/report.json")
   let provider_sha = @artifacts.sha256(@fs.read_file(provider_source).binary())
-  guard field(teacher, "provider_sha256") == provider_sha.to_json() else {
+  guard field(teacher, "provider_sha256") == Json(provider_sha) else {
     fail("intervention teacher source changed")
   }
   let parameters = @balance_native.parameters_from_json(
@@ -309,7 +306,7 @@ pub async fn run(
     let actor = @temporal.load_temporal(path)
     let matching = source_runs.filter(fn(row) {
       match row {
-        Object(fields) => fields.get("seed") == Some(seed.to_json())
+        Object(fields) => fields.get("seed") == Some(Json(seed))
         _ => false
       }
     })
@@ -330,7 +327,7 @@ pub async fn run(
       fail("intervention parent selection differs")
     }
     let initial = actor.parameters()
-    let direct : Map[(String, Int32, String), Json] = {}
+    let direct : Map[(String, Int32, String), Json] = Map([])
     for raw_case in canonical {
       let case : @native_physics.Case = @json.from_json(raw_case)
       for reset in canonical_seeds {
@@ -344,7 +341,7 @@ pub async fn run(
           reset,
           duration,
           dt,
-          @numeric.Rng::new(reset.to_uint()),
+          @numeric.Rng::new(reset.reinterpret_as_uint()),
           offset?,
           schedule?,
           fall_height=number(config, "fall_height_m"),
@@ -353,7 +350,7 @@ pub async fn run(
         let oracle = @balance_native.NativeBalanceTeacher::new(
           runtime, parameters, dt,
         )
-        let rng = @numeric.Rng::new(reset.to_uint())
+        let rng = @numeric.Rng::new(reset.reinterpret_as_uint())
         let (reference, _) = runtime.rollout(
           case,
           reset,
@@ -367,8 +364,8 @@ pub async fn run(
           offset?,
           schedule?,
         )
-        direct[(case.id, reset, "student")] = student.steps.to_json()
-        direct[(case.id, reset, "teacher")] = reference.steps.to_json()
+        direct[(case.id, reset, "student")] = Json(student.steps)
+        direct[(case.id, reset, "teacher")] = Json(reference.steps)
       }
     }
     for mode in modes {
@@ -383,7 +380,7 @@ pub async fn run(
         ),
         ("canonical-development", canonical, canonical_seeds),
       ]
-      let summaries : Map[String, Json] = {}
+      let summaries : Map[String, Json] = Map([])
       for (scope, cases, resets) in scope_groups {
         let scoped_trials : Array[Json] = []
         for raw_case in cases {
@@ -394,7 +391,7 @@ pub async fn run(
             if scope == "canonical-development" &&
               (mode == "student" || mode == "teacher") {
               guard direct[(episode.case_id, reset, mode)] ==
-                episode.steps.to_json() else {
+                Json(episode.steps) else {
                 fail("shadow queries changed direct canonical physics")
               }
             }
@@ -410,9 +407,9 @@ pub async fn run(
               Object(fields) => fields.copy()
               _ => abort("trial is not an object")
             }
-            trial_fields["episode_id"] = ident.to_json()
-            trial_fields["scope"] = scope.to_json()
-            trial_fields["mode"] = mode.to_json()
+            trial_fields["episode_id"] = Json(ident)
+            trial_fields["scope"] = Json(scope)
+            trial_fields["mode"] = Json(mode)
             let trial = Json::object(trial_fields)
             episodes.push(episode)
             trials.push(trial)
@@ -423,15 +420,15 @@ pub async fn run(
         summaries[scope] = @balance.summarize_recorded_trials(scoped_trials)
       }
       logs.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
         "dataset": runtime.dataset(
           episodes,
           "moonbit-balance-intervention",
           dt~,
         ),
-        "trials": trials.to_json(),
-        "diagnostics": diagnostics.to_json(),
+        "trials": Json(trials),
+        "diagnostics": Json(diagnostics),
       })
       ignore(
         @artifacts.save_jsonl(output + "/intervention-physics.jsonl.gz", logs),
@@ -441,14 +438,14 @@ pub async fn run(
         transitions += episode.steps.length()
       }
       rows.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
-        "summaries": summaries.to_json(),
-        "transitions": transitions.to_json(),
-        "episodes": episodes.length().to_json(),
-        "diagnostics": diagnostics.to_json(),
-        "trials": trials.to_json(),
-        "actor_sha256": @artifacts.sha256(@fs.read_file(path).binary()).to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
+        "summaries": Json(summaries),
+        "transitions": Json(transitions),
+        "episodes": Json(episodes.length()),
+        "diagnostics": Json(diagnostics),
+        "trials": Json(trials),
+        "actor_sha256": Json(@artifacts.sha256(@fs.read_file(path).binary())),
         "direct_baselines_match": true,
       })
     }
@@ -456,7 +453,7 @@ pub async fn run(
       fail("intervention mutated incoming actor parameters")
     }
   }
-  let named_groups : Map[String, Array[String]] = {}
+  let named_groups : Map[String, Array[String]] = Map([])
   let names = runtime.joint_names()
   for name, indices in groups {
     named_groups[name] = indices.map(fn(i) { names[i] })
@@ -464,22 +461,25 @@ pub async fn run(
   let report : Json = {
     "format": "moonrobo.g1-balance-intervention.v1",
     "config": config,
-    "rows": rows.to_json(),
-    "joint_names": names.to_json(),
-    "groups": named_groups.to_json(),
-    "source_policy_report_sha256": @artifacts.sha256(
-      @fs.read_file(policies + "/report.json").binary(),
-    ).to_json(),
-    "teacher_sha256": @artifacts.sha256(@fs.read_file(teacher_path).binary()).to_json(),
-    "teacher_provider_sha256": provider_sha.to_json(),
-    "physics_log_sha256": @artifacts.sha256(
-      @fs.read_file(output + "/intervention-physics.jsonl.gz").binary(),
-    ).to_json(),
+    "rows": Json(rows),
+    "joint_names": Json(names),
+    "groups": Json(named_groups),
+    "source_policy_report_sha256": Json(
+      @artifacts.sha256(@fs.read_file(policies + "/report.json").binary()),
+    ),
+    "teacher_sha256": Json(
+      @artifacts.sha256(@fs.read_file(teacher_path).binary()),
+    ),
+    "teacher_provider_sha256": Json(provider_sha),
+    "physics_log_sha256": Json(
+      @artifacts.sha256(
+        @fs.read_file(output + "/intervention-physics.jsonl.gz").binary(),
+      ),
+    ),
     "actor_and_normalization_unchanged": true,
-    "verification_rollouts": (seeds.length() *
-    canonical.length() *
-    canonical_seeds.length() *
-    2).to_json(),
+    "verification_rollouts": Json(
+      seeds.length() * canonical.length() * canonical_seeds.length() * 2,
+    ),
     "scope": "Frozen-policy shadow interventions; canonical development and training-family audits only",
     "learned_policy_qualified": false,
     "physical_execution_allowed": false,

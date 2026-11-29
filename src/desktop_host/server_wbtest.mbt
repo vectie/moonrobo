@@ -371,7 +371,7 @@ test "desktop runtime log route returns bounded active run tail" {
   }
   @fsx.write_string_to_file(
     @runtime_launcher.active_run_path(root),
-    run.to_json().stringify(indent=2),
+    Json(run).stringify(indent=2),
   ) catch {
     _ => fail("failed to write active runtime fixture")
   }

@@ -53,7 +53,7 @@ pub fn candidate_motion_fields(
   let motion = candidate_motion(input)
   let states = motion.states
   let n = states.length()
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   for
     (name, data) in [
       (
@@ -143,7 +143,7 @@ pub fn candidate_reset_mixture(
         ),
         "rng.weights.0": array(
           [probabilities.length()],
-          probabilities.map(x => x.to_float().to_double()),
+          probabilities.map(x => Float::from_double(x).to_double()),
           dtype="<f4",
         ),
       }
@@ -286,7 +286,7 @@ fn terminal_bin_contract(
           ),
           "rng.weights.0": array(
             [probabilities.length()],
-            probabilities.map(v => v.to_float().to_double()),
+            probabilities.map(v => Float::from_double(v).to_double()),
             dtype="<f4",
           ),
         }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QualityFinding {
   finding_id : FindingId
   rule_id : String
@@ -8,7 +9,7 @@ pub(all) struct QualityFinding {
   message : String
   evidence_refs : Array[MoonDataRef]
   recommendation : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn quality_finding(
@@ -34,6 +35,7 @@ pub fn quality_finding(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QualityRun {
   quality_run_id : QualityRunId
   dataset_id : DatasetId
@@ -44,7 +46,7 @@ pub(all) struct QualityRun {
   blocker_count : Int32
   warning_count : Int32
   findings : Array[QualityFinding]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn count_severity(findings : Array[QualityFinding], severity : String) -> Int32 {

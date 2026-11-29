@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonmoonNoetixLiveSuiteEvidence {
   evidence_id : String
   regeneration_mode : String
@@ -22,7 +23,7 @@ pub(all) struct MoonmoonNoetixLiveSuiteEvidence {
   blockers : Array[String]
   ready : Bool
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn noetix_live_suite_evidence_blockers(

@@ -10,5 +10,8 @@ test "registry summary uses all trials and preserves arithmetic mean semantics" 
     "mean_survival_s": 20.0,
     "mean_joint_rmse_rad": 0.2,
   })
-  assert_true((try? @learning_registry.trial_summary([])) is Err(_))
+  assert_true(
+    (Ok(@learning_registry.trial_summary([])) catch { error => Err(error) })
+    is Err(_),
+  )
 }

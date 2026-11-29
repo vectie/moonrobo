@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct TemporalValue {
   state_mean : Array[Double]
   state_scale : Array[Double]
@@ -14,7 +15,7 @@ pub(all) struct TemporalValue {
   fall_height : Double
   fall_upright : Double
   net : @numeric.MLP
-} derive(Debug)
+}
 
 ///|
 pub fn TemporalValue::forward(

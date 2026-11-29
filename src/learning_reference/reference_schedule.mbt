@@ -1,9 +1,10 @@
 ///|
+#derive(Debug)
 pub(all) struct ReferenceClip {
   goals : Array[Array[Double]]
   positions : Array[Array[Array[Double]]]
   quaternions : Array[Array[Double]]
-} derive(Debug)
+}
 
 ///|
 pub struct ReferenceSchedule {

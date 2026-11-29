@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformLoopProofCheck {
   code : String
   label : String
@@ -6,9 +7,10 @@ pub(all) struct PlatformLoopProofCheck {
   evidence_route : String
   evidence_path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformLoopProofResponse {
   status : String
   ready : Bool
@@ -26,7 +28,7 @@ pub(all) struct PlatformLoopProofResponse {
   next_route : String
   checks : Array[PlatformLoopProofCheck]
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn platform_loop_proof_path() -> String {
@@ -274,7 +276,7 @@ pub fn platform_loop_proof(
 ///|
 pub fn platform_loop_proof_response(root : String) -> HostApiResponse {
   match platform_loop_proof(root) {
-    Ok(response) => json_response(200, response.to_json())
+    Ok(response) => json_response(200, Json(response))
     Err(response) => response
   }
 }

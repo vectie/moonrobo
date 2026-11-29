@@ -1,17 +1,19 @@
 ///|
+#derive(FromJson)
 priv struct Config {
   adapter : @adapter.Settings
   joint_calibration : @mapping.Calibration
   imu_calibration : @mapping.ImuCalibration
   maximum_policy_ms : Int32
   approach_ms : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct Pose {
   names : Array[String]
   q : Array[Double]
-} derive(FromJson)
+}
 
 ///|
 async fn main {

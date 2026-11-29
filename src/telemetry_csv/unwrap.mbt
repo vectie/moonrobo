@@ -1,6 +1,7 @@
 ///|
 /// Arrays follow the explicit recipe order, not the full CSV channel order.
 /// step_adjustments are local changes to a raw delta; offsets are cumulative.
+#derive(Debug, Eq, ToJson)
 pub(all) struct UnwrapPoint {
   source_sample_index : Int32
   timestamp_ms : Int64
@@ -10,18 +11,20 @@ pub(all) struct UnwrapPoint {
   step_adjustments : Array[Double]
   offsets : Array[Double]
   half_period_ties : Array[Bool]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct UnwrapGap {
   left_sample_index : Int32
   right_sample_index : Int32
   left_timestamp_ms : Int64
   right_timestamp_ms : Int64
   duration_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryUnwrap {
   format : String
   timebase : String
@@ -34,7 +37,7 @@ pub(all) struct TelemetryUnwrap {
   recording : Recording
   points : Array[UnwrapPoint]
   gaps : Array[UnwrapGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Correct periodic discontinuities using the shortest signed delta. Every

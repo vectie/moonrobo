@@ -116,20 +116,22 @@ pub fn version_query(dataset_id? : String, status? : String, parent_version_id? 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataAnnotationList {
   root : String
   query : MoonDataAnnotationQuery
-  annotation_count : Int
-  label_count : Int
-  target_ref_count : Int
-  evidence_ref_count : Int
+  annotation_count : Int32
+  label_count : Int32
+  target_ref_count : Int32
+  evidence_ref_count : Int32
   latest_annotation_set_id : String
   latest_annotation_created_at_ms : Int64
   annotations : Array[MoonDataAnnotationView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataAnnotationQuery {
   artifact_kind : String
   artifact_id : String
@@ -138,22 +140,24 @@ pub(all) struct MoonDataAnnotationQuery {
   label_key : String
   label_value : String
   task_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataAnnotationTargetList {
   root : String
   query : MoonDataAnnotationTargetQuery
-  annotation_index_count : Int
-  target_ref_count : Int
-  label_key_count : Int
-  label_value_count : Int
+  annotation_index_count : Int32
+  target_ref_count : Int32
+  label_key_count : Int32
+  label_value_count : Int32
   latest_annotation_index_id : String
   latest_annotation_created_at_ms : Int64
   indexes : Array[@moondata_core.AnnotationTargetIndex]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataAnnotationTargetQuery {
   artifact_kind : String
   artifact_id : String
@@ -161,8 +165,9 @@ pub(all) struct MoonDataAnnotationTargetQuery {
   status : String
   label_key : String
   label_value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataAnnotationView {
   annotation_set_id : String
   status : String
@@ -172,31 +177,34 @@ pub(all) struct MoonDataAnnotationView {
   target_refs : Array[@moondata_core.MoonDataRef]
   evidence_refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataArtifactList {
   root : String
   query : MoonDataArtifactQuery
-  artifact_count : Int
+  artifact_count : Int32
   artifacts : Array[@moondata_core.CatalogEntry]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataArtifactQuery {
   artifact_kind : String
   status : String
   artifact_id_contains : String
   summary_contains : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataCaptureList {
   root : String
   query : MoonDataCaptureQuery
-  capture_count : Int
-  data_ref_count : Int
-  receipt_count : Int
-  stopped_capture_count : Int
+  capture_count : Int32
+  data_ref_count : Int32
+  receipt_count : Int32
+  stopped_capture_count : Int32
   total_data_byte_count : Int64
   latest_capture_id : String
   latest_capture_status : String
@@ -204,16 +212,18 @@ pub(all) struct MoonDataCaptureList {
   captures : Array[@moondata_core.CaptureSession]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataCaptureQuery {
   source_id : String
   robot_id : String
   bridge_id : String
   status : String
   data_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataContext {
   root : String
   status : String
@@ -221,37 +231,39 @@ pub(all) struct MoonDataContext {
   validation_report_id : String
   validation_status : String
   validation_generated_at_ms : Int64
-  validation_catalog_entry_count : Int
+  validation_catalog_entry_count : Int32
   validation_covers_catalog : Bool
-  validation_finding_count : Int
-  validation_blocker_count : Int
-  validation_warning_count : Int
-  repair_work_count : Int
-  repair_open_count : Int
-  repair_applied_count : Int
-  repair_applied_unvalidated_count : Int
-  repair_failed_count : Int
-  repair_pending_count : Int
+  validation_finding_count : Int32
+  validation_blocker_count : Int32
+  validation_warning_count : Int32
+  repair_work_count : Int32
+  repair_open_count : Int32
+  repair_applied_count : Int32
+  repair_applied_unvalidated_count : Int32
+  repair_failed_count : Int32
+  repair_pending_count : Int32
   summary : String
   refs : Array[@moondata_core.MoonDataRef]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDataRefList {
   root : String
   query : MoonDataDataRefQuery
-  data_ref_count : Int
+  data_ref_count : Int32
   total_byte_count : Int64
   checksums : Array[String]
-  present_count : Int
-  missing_count : Int
-  non_payload_count : Int
-  unsafe_count : Int
-  external_count : Int
+  present_count : Int32
+  missing_count : Int32
+  non_payload_count : Int32
+  unsafe_count : Int32
+  external_count : Int32
   data_refs : Array[MoonDataDataRefView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDataRefQuery {
   artifact_kind : String
   artifact_id : String
@@ -262,8 +274,9 @@ pub(all) struct MoonDataDataRefQuery {
   content_type : String
   checksum : String
   local_status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDataRefView {
   artifact_kind : String
   artifact_id : String
@@ -273,16 +286,17 @@ pub(all) struct MoonDataDataRefView {
   relative_path : String
   local_path : String
   payload_root : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDatasetList {
   root : String
   query : MoonDataDatasetQuery
-  dataset_count : Int
-  source_ref_count : Int
-  capture_ref_count : Int
-  episode_count : Int
-  data_ref_count : Int
+  dataset_count : Int32
+  source_ref_count : Int32
+  capture_ref_count : Int32
+  episode_count : Int32
+  data_ref_count : Int32
   total_data_byte_count : Int64
   latest_dataset_id : String
   latest_dataset_status : String
@@ -290,8 +304,9 @@ pub(all) struct MoonDataDatasetList {
   datasets : Array[@moondata_core.DatasetManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDatasetQuery {
   kind : String
   status : String
@@ -299,8 +314,9 @@ pub(all) struct MoonDataDatasetQuery {
   capture_id : String
   episode_id : String
   data_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataDatasetSlice {
   root : String
   version_id : String
@@ -313,29 +329,30 @@ pub(all) struct MoonDataDatasetSlice {
   catalog_generated_at_ms : Int64
   dataset_status : String
   accepted_episode_ids : Array[String]
-  accepted_episode_count : Int
+  accepted_episode_count : Int32
   quality_gates : Array[MoonDataQualityGateView]
   exports : Array[MoonDataExportView]
-  output_ref_count : Int
+  output_ref_count : Int32
   total_output_byte_count : Int64
   output_checksums : Array[String]
   annotations : Array[MoonDataAnnotationView]
   annotation_targets : Array[@moondata_core.AnnotationTargetIndex]
-  annotation_target_count : Int
+  annotation_target_count : Int32
   replays : Array[MoonDataReplayView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataEpisodeList {
   root : String
   query : MoonDataEpisodeQuery
-  episode_count : Int
-  declared_frame_count : Int
-  frame_ref_count : Int
-  data_ref_count : Int
-  receipt_count : Int
-  stopped_episode_count : Int
+  episode_count : Int32
+  declared_frame_count : Int32
+  frame_ref_count : Int32
+  data_ref_count : Int32
+  receipt_count : Int32
+  stopped_episode_count : Int32
   total_data_byte_count : Int64
   latest_episode_id : String
   latest_episode_status : String
@@ -343,8 +360,9 @@ pub(all) struct MoonDataEpisodeList {
   episodes : Array[@moondata_core.EpisodeManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataEpisodeQuery {
   dataset_id : String
   robot_id : String
@@ -353,20 +371,22 @@ pub(all) struct MoonDataEpisodeQuery {
   task_id : String
   status : String
   data_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataExportList {
   root : String
   query : MoonDataExportQuery
-  export_count : Int
-  output_ref_count : Int
+  export_count : Int32
+  output_ref_count : Int32
   total_output_byte_count : Int64
   output_checksums : Array[String]
   exports : Array[@moondata_core.ExportManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataExportQuery {
   version_id : String
   dataset_id : String
@@ -374,39 +394,43 @@ pub(all) struct MoonDataExportQuery {
   status : String
   quality_run_id : String
   output_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataExportView {
   export_manifest_id : String
   target_format : String
   status : String
   output_refs : Array[@moondata_core.DataRef]
   report : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataFrameList {
   root : String
   query : MoonDataFrameQuery
-  frame_count : Int
-  payload_ref_count : Int
-  signal_ref_count : Int
-  media_ref_count : Int
-  data_ref_count : Int
+  frame_count : Int32
+  payload_ref_count : Int32
+  signal_ref_count : Int32
+  media_ref_count : Int32
+  data_ref_count : Int32
   total_data_byte_count : Int64
   latest_frame_id : String
   latest_frame_captured_at_ms : Int64
   frames : Array[@moondata_core.FrameRef]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataFrameQuery {
   episode_id : String
   robot_id : String
   bridge_id : String
   data_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataHandoff {
   root : String
   version_id : String
@@ -415,46 +439,47 @@ pub(all) struct MoonDataHandoff {
   validation_report_id : String
   validation_status : String
   validation_generated_at_ms : Int64
-  validation_catalog_entry_count : Int
+  validation_catalog_entry_count : Int32
   validation_covers_catalog : Bool
-  validation_finding_count : Int
-  validation_blocker_count : Int
-  validation_warning_count : Int
-  repair_count : Int
-  repair_receipt_count : Int
-  repair_work_count : Int
-  repair_open_count : Int
-  repair_applied_count : Int
-  repair_applied_unvalidated_count : Int
-  repair_failed_count : Int
-  repair_pending_count : Int
+  validation_finding_count : Int32
+  validation_blocker_count : Int32
+  validation_warning_count : Int32
+  repair_count : Int32
+  repair_receipt_count : Int32
+  repair_work_count : Int32
+  repair_open_count : Int32
+  repair_applied_count : Int32
+  repair_applied_unvalidated_count : Int32
+  repair_failed_count : Int32
+  repair_pending_count : Int32
   validation_findings : Array[@moondata_core.ValidationFinding]
   status : MoonDataStatus
   context : MoonDataContext
   artifacts : MoonDataArtifactList
   lineage : MoonDataLineageGraph
   slice : MoonDataDatasetSlice?
-  output_ref_count : Int
+  output_ref_count : Int32
   total_output_byte_count : Int64
   output_checksums : Array[String]
   output_refs : Array[@moondata_core.DataRef]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataHandoffDossierList {
   root : String
   query : MoonDataHandoffDossierQuery
-  handoff_count : Int
-  ready_count : Int
-  ref_count : Int
-  repair_work_count : Int
-  repair_open_count : Int
-  repair_applied_count : Int
-  repair_applied_unvalidated_count : Int
-  repair_failed_count : Int
-  repair_pending_count : Int
-  output_ref_count : Int
+  handoff_count : Int32
+  ready_count : Int32
+  ref_count : Int32
+  repair_work_count : Int32
+  repair_open_count : Int32
+  repair_applied_count : Int32
+  repair_applied_unvalidated_count : Int32
+  repair_failed_count : Int32
+  repair_pending_count : Int32
+  output_ref_count : Int32
   total_output_byte_count : Int64
   output_checksums : Array[String]
   output_refs : Array[@moondata_core.DataRef]
@@ -463,61 +488,67 @@ pub(all) struct MoonDataHandoffDossierList {
   handoffs : Array[@moondata_core.HandoffDossier]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataHandoffDossierQuery {
   version_id : String
   readiness_status : String
   validation_report_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataLineageGraph {
   root : String
   query : MoonDataLineageQuery
-  lineage_count : Int
-  node_count : Int
-  edge_count : Int
+  lineage_count : Int32
+  node_count : Int32
+  edge_count : Int32
   lineages : Array[@moondata_core.LineageManifest]
   nodes : Array[MoonDataLineageNode]
   edges : Array[@moondata_core.LineageEdge]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataLineageNode {
   artifact_id : String
   artifact_kind : String
   status : String
   manifest_path : String
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataLineageQuery {
   lineage_id : String
   root_dataset_id : String
   node_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataPayloadList {
   root : String
   query : MoonDataPayloadQuery
-  payload_count : Int
-  owner_count : Int
+  payload_count : Int32
+  owner_count : Int32
   total_byte_count : Int64
   checksums : Array[String]
-  present_count : Int
-  missing_count : Int
-  non_payload_count : Int
-  unsafe_count : Int
-  external_count : Int
-  conflict_count : Int
+  present_count : Int32
+  missing_count : Int32
+  non_payload_count : Int32
+  unsafe_count : Int32
+  external_count : Int32
+  conflict_count : Int32
   payloads : Array[MoonDataPayloadView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataPayloadOwner {
   artifact_kind : String
   artifact_id : String
@@ -526,8 +557,9 @@ pub(all) struct MoonDataPayloadOwner {
   data_kind : String
   byte_count : Int64
   checksum : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataPayloadQuery {
   uri_contains : String
   payload_root : String
@@ -536,8 +568,9 @@ pub(all) struct MoonDataPayloadQuery {
   artifact_kind : String
   artifact_id : String
   metadata_status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataPayloadView {
   uri : String
   relative_path : String
@@ -546,56 +579,61 @@ pub(all) struct MoonDataPayloadView {
   local_status : String
   byte_count : Int64
   checksum : String
-  owner_count : Int
+  owner_count : Int32
   metadata_consistent : Bool
   owners : Array[MoonDataPayloadOwner]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataQualityGateView {
   quality_run_id : String
   status : String
-  finding_count : Int
-  blocker_count : Int
-  warning_count : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  finding_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataQualityList {
   root : String
   query : MoonDataQualityQuery
-  quality_count : Int
-  finding_count : Int
-  blocker_count : Int
-  warning_count : Int
+  quality_count : Int32
+  finding_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
   latest_quality_run_id : String
   latest_quality_status : String
   latest_quality_created_at_ms : Int64
   quality_runs : Array[@moondata_core.QualityRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataQualityQuery {
   dataset_id : String
   episode_id : String
   status : String
   severity : String
   rule_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairReceiptList {
   root : String
   query : MoonDataRepairReceiptQuery
-  receipt_count : Int
-  applied_count : Int
-  failed_count : Int
-  pending_count : Int
+  receipt_count : Int32
+  applied_count : Int32
+  failed_count : Int32
+  pending_count : Int32
   latest_repair_receipt_id : String
   latest_repair_applied_at_ms : Int64
   receipts : Array[@moondata_core.RepairReceipt]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairReceiptQuery {
   repair_run_id : String
   action_id : String
@@ -604,29 +642,31 @@ pub(all) struct MoonDataRepairReceiptQuery {
   status : String
   actor : String
   validation_report_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairRunList {
   root : String
   query : MoonDataRepairRunQuery
-  repair_count : Int
-  action_count : Int
-  blocker_count : Int
-  warning_count : Int
-  missing_payload_count : Int
-  unmanaged_payload_count : Int
-  metadata_conflict_count : Int
-  unsafe_ref_count : Int
-  external_ref_count : Int
-  non_payload_ref_count : Int
-  manifest_surface_ref_count : Int
+  repair_count : Int32
+  action_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
+  missing_payload_count : Int32
+  unmanaged_payload_count : Int32
+  metadata_conflict_count : Int32
+  unsafe_ref_count : Int32
+  external_ref_count : Int32
+  non_payload_ref_count : Int32
+  manifest_surface_ref_count : Int32
   latest_repair_run_id : String
   latest_repair_generated_at_ms : Int64
   repairs : Array[@moondata_core.RepairRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairRunQuery {
   validation_report_id : String
   validation_status : String
@@ -637,8 +677,9 @@ pub(all) struct MoonDataRepairRunQuery {
   rule_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairWorkItem {
   repair_run_id : String
   validation_report_id : String
@@ -660,17 +701,18 @@ pub(all) struct MoonDataRepairWorkItem {
   latest_receipt_validation_report_id : String
   reason : String
   recommendation : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairWorkList {
   root : String
   query : MoonDataRepairWorkQuery
-  work_item_count : Int
-  open_count : Int
-  applied_count : Int
-  applied_unvalidated_count : Int
-  failed_count : Int
-  pending_count : Int
+  work_item_count : Int32
+  open_count : Int32
+  applied_count : Int32
+  applied_unvalidated_count : Int32
+  failed_count : Int32
+  pending_count : Int32
   latest_repair_run_id : String
   latest_repair_generated_at_ms : Int64
   latest_repair_receipt_id : String
@@ -678,8 +720,9 @@ pub(all) struct MoonDataRepairWorkList {
   work_items : Array[MoonDataRepairWorkItem]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRepairWorkQuery {
   repair_run_id : String
   validation_report_id : String
@@ -692,15 +735,16 @@ pub(all) struct MoonDataRepairWorkQuery {
   artifact_id : String
   work_status : String
   receipt_status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataReplayList {
   root : String
   query : MoonDataReplayQuery
-  replay_count : Int
-  episode_count : Int
-  source_ref_count : Int
-  generated_ref_count : Int
+  replay_count : Int32
+  episode_count : Int32
+  source_ref_count : Int32
+  generated_ref_count : Int32
   total_generated_byte_count : Int64
   generated_checksums : Array[String]
   latest_replay_artifact_id : String
@@ -708,8 +752,9 @@ pub(all) struct MoonDataReplayList {
   replays : Array[MoonDataReplayView]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataReplayQuery {
   dataset_id : String
   episode_id : String
@@ -717,8 +762,9 @@ pub(all) struct MoonDataReplayQuery {
   source_artifact_id : String
   viewer_profile : String
   generated_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataReplayView {
   replay_artifact_id : String
   viewer_profile : String
@@ -727,13 +773,14 @@ pub(all) struct MoonDataReplayView {
   source_refs : Array[@moondata_core.MoonDataRef]
   generated_refs : Array[@moondata_core.DataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRobotModelList {
   root : String
   query : MoonDataRobotModelQuery
-  model_count : Int
-  data_ref_count : Int
+  model_count : Int32
+  data_ref_count : Int32
   total_model_byte_count : Int64
   model_checksums : Array[String]
   latest_model_id : String
@@ -741,8 +788,9 @@ pub(all) struct MoonDataRobotModelList {
   models : Array[@moondata_core.RobotModelManifest]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataRobotModelQuery {
   model_id_contains : String
   robot_id : String
@@ -752,33 +800,36 @@ pub(all) struct MoonDataRobotModelQuery {
   data_kind : String
   link_name : String
   joint_name : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataSignalList {
   root : String
   query : MoonDataSignalQuery
-  signal_count : Int
-  sample_count : Int
-  storage_ref_count : Int
+  signal_count : Int32
+  sample_count : Int32
+  storage_ref_count : Int32
   total_storage_byte_count : Int64
   storage_checksums : Array[String]
   signals : Array[@moondata_core.SignalSeries]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataSignalQuery {
   dataset_id : String
   episode_id : String
   field_path_contains : String
   storage_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataSourceList {
   root : String
   query : MoonDataSourceQuery
-  source_count : Int
-  source_ref_count : Int
+  source_count : Int32
+  source_ref_count : Int32
   total_source_byte_count : Int64
   source_checksums : Array[String]
   latest_source_id : String
@@ -786,8 +837,9 @@ pub(all) struct MoonDataSourceList {
   sources : Array[@moondata_core.DataSource]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataSourceQuery {
   source_id_contains : String
   kind : String
@@ -796,66 +848,69 @@ pub(all) struct MoonDataSourceQuery {
   origin_contains : String
   label_contains : String
   data_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataStatus {
   root : String
   catalog_path : String
   generated_at_ms : Int64
   ready : Bool
-  entry_count : Int
-  source_count : Int
-  capture_count : Int
-  dataset_count : Int
-  episode_count : Int
-  frame_count : Int
-  signal_count : Int
-  robot_model_count : Int
-  quality_count : Int
-  transform_count : Int
-  version_count : Int
-  curation_count : Int
-  annotation_count : Int
-  annotation_index_count : Int
-  replay_count : Int
-  export_count : Int
-  lineage_count : Int
-  validation_count : Int
-  handoff_count : Int
-  repair_count : Int
-  repair_receipt_count : Int
-  repair_work_count : Int
-  repair_open_count : Int
-  repair_applied_count : Int
-  repair_applied_unvalidated_count : Int
-  repair_failed_count : Int
-  repair_pending_count : Int
+  entry_count : Int32
+  source_count : Int32
+  capture_count : Int32
+  dataset_count : Int32
+  episode_count : Int32
+  frame_count : Int32
+  signal_count : Int32
+  robot_model_count : Int32
+  quality_count : Int32
+  transform_count : Int32
+  version_count : Int32
+  curation_count : Int32
+  annotation_count : Int32
+  annotation_index_count : Int32
+  replay_count : Int32
+  export_count : Int32
+  lineage_count : Int32
+  validation_count : Int32
+  handoff_count : Int32
+  repair_count : Int32
+  repair_receipt_count : Int32
+  repair_work_count : Int32
+  repair_open_count : Int32
+  repair_applied_count : Int32
+  repair_applied_unvalidated_count : Int32
+  repair_failed_count : Int32
+  repair_pending_count : Int32
   latest_validation_report_id : String
   latest_validation_status : String
   latest_validation_generated_at_ms : Int64
-  latest_validation_catalog_entry_count : Int
+  latest_validation_catalog_entry_count : Int32
   latest_validation_covers_catalog : Bool
-  latest_validation_finding_count : Int
-  latest_validation_blocker_count : Int
-  latest_validation_warning_count : Int
+  latest_validation_finding_count : Int32
+  latest_validation_blocker_count : Int32
+  latest_validation_warning_count : Int32
   refs : Array[@moondata_core.MoonDataRef]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataTransformList {
   root : String
   query : MoonDataTransformQuery
-  transform_count : Int
-  step_count : Int
-  rejected_ref_count : Int
-  quality_gate_count : Int
+  transform_count : Int32
+  step_count : Int32
+  rejected_ref_count : Int32
+  quality_gate_count : Int32
   latest_transform_run_id : String
   latest_transform_status : String
   latest_transform_created_at_ms : Int64
   transforms : Array[@moondata_core.TransformRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataTransformQuery {
   input_dataset_id : String
   output_dataset_id : String
@@ -866,48 +921,52 @@ pub(all) struct MoonDataTransformQuery {
   lineage_id : String
   step_kind : String
   summary_contains : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataValidationList {
   root : String
   query : MoonDataValidationQuery
-  validation_count : Int
-  finding_count : Int
-  blocker_count : Int
-  warning_count : Int
+  validation_count : Int32
+  finding_count : Int32
+  blocker_count : Int32
+  warning_count : Int32
   latest_validation_report_id : String
   latest_validation_status : String
   latest_validation_generated_at_ms : Int64
-  latest_validation_catalog_entry_count : Int
+  latest_validation_catalog_entry_count : Int32
   latest_validation_covers_catalog : Bool
   validations : Array[@moondata_core.ValidationReport]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataValidationQuery {
   status : String
   severity : String
   rule_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataVersionList {
   root : String
   query : MoonDataVersionQuery
-  version_count : Int
-  accepted_episode_count : Int
-  parent_version_count : Int
-  quality_gate_count : Int
+  version_count : Int32
+  accepted_episode_count : Int32
+  parent_version_count : Int32
+  quality_gate_count : Int32
   latest_version_id : String
   latest_version_status : String
   latest_version_created_at_ms : Int64
   versions : Array[@moondata_core.DatasetVersion]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataVersionQuery {
   dataset_id : String
   status : String
@@ -915,7 +974,7 @@ pub(all) struct MoonDataVersionQuery {
   episode_id : String
   quality_run_id : String
   summary_contains : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

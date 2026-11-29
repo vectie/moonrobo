@@ -71,7 +71,12 @@ async fn run_operator_diagnostic_no_checkpoint(
   }
   let structural = @json.parse(@tensor.operator_diagnostics_report())
   guard structural
-    is { "completed": True, "cancelled": False, "open_ranges": Number(0), .. } else {
+    is {
+      "completed": True,
+      "cancelled": False,
+      "open_ranges": Number(0, ..),
+      ..
+    } else {
     fail("selected operator capture did not complete structurally")
   }
   if telemetry is Some(diagnostic) {

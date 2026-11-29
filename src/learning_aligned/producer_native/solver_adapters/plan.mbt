@@ -1,12 +1,13 @@
 ///|
 /// The substituted program must contain actual authenticated native stages.
 /// Its mathematical operator is owned by its backend, not inferred from names.
+#derive(FromJson, ToJson)
 pub(all) struct CompactPlan {
   request : Request
   module_name : String
   views : Map[String, Json]
   solve_program : Array[Json]
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend CompactPlan with @json.FromJson::{from_json}
@@ -21,7 +22,7 @@ fn stage(
   guard r.kernels.contains(key) && !module_name.is_empty() else {
     fail("adapter stage is not compiled or module is missing: " + key)
   }
-  let args : Map[String, Json] = {}
+  let args : Map[String, Json] = Map([])
   for p in parameters(r, key) {
     guard views.get(p.name) is Some(v) else {
       fail("missing real adapter view: " + p.name)
@@ -99,22 +100,24 @@ pub fn compact_constraint_plan(c : CompactPlan) -> Array[Json] raise {
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct IncrementalPlan {
   solver : @newton_solver.PlanRequest
   request : Request
   module_name : String
   views : Map[String, Json]
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub extend IncrementalPlan with @json.FromJson::{from_json}
 
 ///|
 /// Typed real operator linkage for the preferred CPU-free CG launch planner.
+#derive(FromJson)
 pub(all) struct EffectiveCGPlan {
   solver : @newton_solver.PlanRequest
   operator : @solver_metrics.PreconditionerPlan
-} derive(FromJson)
+}
 
 ///|
 pub extend EffectiveCGPlan with @json.FromJson::{from_json}
@@ -231,7 +234,7 @@ pub fn incremental_plan(c : IncrementalPlan) -> Json raise {
       fail("actual incremental linesearch kernel not compiled")
     }
     let entry = selected[0]
-    let args : Map[String, Json] = {}
+    let args : Map[String, Json] = Map([])
     for p in entry.parameters {
       guard c.solver.views.get(p.name) is Some(v) else {
         fail("missing core incremental linesearch view")
@@ -241,7 +244,7 @@ pub fn incremental_plan(c : IncrementalPlan) -> Json raise {
     iteration.push({
       "operation": "launch",
       "parameters": {
-        "module": Json(c.solver.module),
+        "module": Json(c.solver.solver_module),
         "entry": "line-search-incremental",
         "arguments": Json(args),
       },
@@ -263,18 +266,18 @@ pub fn incremental_plan(c : IncrementalPlan) -> Json raise {
       "parameters": { "condition": predicate, "body": Json(iteration) },
     })
   }
-  let final = [stage(c.request, c.module_name, "recover-qfrc", c.views)]
+  let final_steps = [stage(c.request, c.module_name, "recover-qfrc", c.views)]
   if c.request.compact {
     for key in ["compact-vectors-scatter", "full-mass-multiply"] {
-      final.push(stage(c.request, c.module_name, key, c.views))
+      final_steps.push(stage(c.request, c.module_name, key, c.views))
     }
   }
-  program.append(final)
+  program.append(final_steps)
   {
     "format": "moonrobo-native-incremental-newton-program-v1",
     "initial": Json(first),
     "iteration": Json(iteration),
-    "final": Json(final),
+    "final": Json(final_steps),
     "program": Json(program),
     "convergence_request": fields["convergence_request"],
     "shared_sticky_status": true,

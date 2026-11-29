@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn bundle_manifest_json(@desktop_host.DesktopHostConfig, String) -> Json
+pub fn bundle_manifest_json(@desktop_host.DesktopHostConfig, String) -> @json.Json
 
 pub fn bundle_manifest_path(String) -> String
 
@@ -55,18 +55,20 @@ pub fn write_bundle_files(@desktop_host.DesktopHostConfig, String) -> Result[Arr
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BundleCheck {
   code : String
   path : String
   ok : Bool
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BundleIssue {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

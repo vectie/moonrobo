@@ -16,7 +16,7 @@ pub fn causal_history(
   for i in 0..<times.length() {
     if i > 0 &&
       (times[i] - times[i - 1] - dt).abs() >
-      1.0e-6 * @math.maximum(dt, (times[i] - times[i - 1]).abs()) {
+      1.0e-6 * @cmp.maximum(dt, (times[i] - times[i - 1]).abs()) {
       start = i
     }
     result.push(
@@ -43,6 +43,7 @@ pub fn preview_goals(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TemporalActor {
   history_length : Int32
   future_length : Int32
@@ -54,7 +55,7 @@ pub(all) struct TemporalActor {
   upper : Array[Double]
   action_delta : Double
   adapter : @numeric.MLP
-} derive(Debug)
+}
 
 ///|
 pub fn TemporalActor::new(

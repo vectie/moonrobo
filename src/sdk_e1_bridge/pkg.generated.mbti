@@ -16,33 +16,38 @@ pub fn telemetry_source(String) -> SdkE1TelemetrySource
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1BridgeConfig {
   robobook_root : String
   read_only : Bool
   telemetry_source : SdkE1TelemetrySource
   command_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1BridgeHttpResponse {
-  status : Int
+  status : Int32
   content_type : String
   body : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1BridgeIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SdkE1TelemetrySource {
   kind : SdkE1TelemetrySourceKind
   snapshot_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SdkE1TelemetrySourceKind {
   GeneratedSnapshot
   SnapshotFile
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

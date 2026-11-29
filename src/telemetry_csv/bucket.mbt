@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct BucketStatistics {
   channel : String
   first : Double
@@ -6,11 +7,12 @@ pub(all) struct BucketStatistics {
   minimum : Double
   maximum : Double
   sample_weighted_mean : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// All bounds are inclusive integer milliseconds. Grid bounds are clipped only
 /// at Int64 max; selected bounds also intersect the requested window.
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryBucket {
   index : Int64
   start_ms : Int64
@@ -21,19 +23,21 @@ pub(all) struct TelemetryBucket {
   source_sample_indices : Array[Int32]
   source_timestamps_ms : Array[Int64]
   statistics : Array[BucketStatistics]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A contiguous run of empty buckets, never synthesized zero-valued samples.
+#derive(Debug, Eq, ToJson)
 pub(all) struct BucketGap {
   first_index : Int64
   last_index : Int64
   empty_bucket_count : UInt64
   selected_start_ms : Int64
   selected_end_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryBuckets {
   format : String
   timebase : String
@@ -49,7 +53,7 @@ pub(all) struct TelemetryBuckets {
   total_bucket_count : UInt64
   buckets : Array[TelemetryBucket]
   gaps : Array[BucketGap]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn bucket_bounds(
@@ -148,7 +152,7 @@ fn bucket_gap(
   {
     first_index: first,
     last_index: last,
-    empty_bucket_count: (last - first).to_uint64() + 1UL,
+    empty_bucket_count: (last - first).reinterpret_as_uint64() + 1UL,
     selected_start_ms: start.max(window_start),
     selected_end_ms: end.min(window_end),
   }
@@ -259,7 +263,7 @@ pub fn bucket_csv(
     channels: channels.copy(),
     source_sample_count: recording.samples.length(),
     selected_sample_count,
-    total_bucket_count: (last_index - first_index).to_uint64() + 1UL,
+    total_bucket_count: (last_index - first_index).reinterpret_as_uint64() + 1UL,
     buckets,
     gaps,
   })

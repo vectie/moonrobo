@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson, FromJson)
 struct Ticket {
   session : String
   id : Array[Int32]
-} derive(ToJson, FromJson)
+}
 
 ///|
 struct Progress {

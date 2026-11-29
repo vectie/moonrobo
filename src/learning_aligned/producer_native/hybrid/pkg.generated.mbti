@@ -6,17 +6,18 @@ import {
 }
 
 // Values
-pub async fn export_bundle(ExportConfig) -> Json
+pub async fn export_bundle(ExportConfig) -> @json.Json
 
-pub async fn export_constants_host_bundle(ScheduledExportConfig) -> Json
+pub async fn export_constants_host_bundle(ScheduledExportConfig) -> @json.Json
 
-pub async fn export_physics_host_bundle(ScheduledExportConfig) -> Json
+pub async fn export_physics_host_bundle(ScheduledExportConfig) -> @json.Json
 
-pub async fn export_scheduled_bundle(ScheduledExportConfig) -> Json
+pub async fn export_scheduled_bundle(ScheduledExportConfig) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ExportConfig {
   adapter : String
   warp_adapter : String
@@ -32,31 +33,19 @@ pub(all) struct ExportConfig {
   usd_variants : Map[String, String]
   source_mjcf : String
   output : String
-  num_envs : Int
-  device_id : Int
+  num_envs : Int32
+  device_id : Int32
   self_collisions : Bool
-} derive(ToJson, @json.FromJson)
+}
 
-type Interpreter
-
-type NativeModule
-
-type NativeSnapshot
-
-type PyValue
-
-type Region
-
-type Scene
-
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ScheduledExportConfig {
   config : ExportConfig
   dispatch_adapter : String
-} derive(ToJson, @json.FromJson)
+}
 
-type ScheduledRuntime
-
-type View derive(ToJson)
+#derive(@json.ToJson)
+type View
 
 // Type aliases
 

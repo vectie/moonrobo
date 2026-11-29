@@ -34,10 +34,10 @@ pub fn errors(
     }
   }
   {
-    "count": count.to_json(),
-    "squared_error": squared.to_json(),
-    "maximum_error": maximum.to_json(),
-    "rmse": (squared / count.to_double()).sqrt().to_json(),
+    "count": Json(count),
+    "squared_error": Json(squared),
+    "maximum_error": Json(maximum),
+    "rmse": Json((squared / count.to_double()).sqrt()),
   }
 }
 
@@ -113,7 +113,7 @@ pub fn random_geometry(
 }
 
 ///|
-struct ReferenceEpisode {
+priv struct ReferenceEpisode {
   errors : Array[Array[Double]]
   full_velocity : Array[Array[Double]]
   short_velocity : Array[Array[Double]]
@@ -184,7 +184,7 @@ pub fn verify_log(
       fail("feature source episodes/trials differ")
     }
     for index, episode in episodes {
-      guard field(trials[index], "episode_id") == episode.id.to_json() else {
+      guard field(trials[index], "episode_id") == Json(episode.id) else {
         fail("feature source episode identity mismatch")
       }
       let observations = episode.steps.map(fn(s) { s.observation })
@@ -223,7 +223,7 @@ pub fn verify_log(
           fail("oracle error object required")
         }
         check_fields["window"] = match window {
-          Some(n) => n.to_json()
+          Some(n) => Json(n)
           None => "full"
         }
         oracle_rows.push(Json::object(check_fields))
@@ -288,10 +288,10 @@ pub fn verify_log(
             })
             let velocity = features.map(fn(row) { [row[3], row[4], row[5]] })
             estimates.push({
-              "dtype": dtype.to_json(),
-              "method": name.to_json(),
+              "dtype": Json(dtype),
+              "method": Json(name),
               "window": match window {
-                Some(n) => n.to_json()
+                Some(n) => Json(n)
                 None => "full"
               },
               "velocity": errors(velocity, target),
@@ -305,16 +305,16 @@ pub fn verify_log(
       }
       rows.push({
         "parent_seed": field(record, "seed"),
-        "source_mode": mode.to_json(),
-        "episode_id": episode.id.to_json(),
-        "case_id": episode.case_id.to_json(),
-        "split": episode.split.to_json(),
+        "source_mode": Json(mode),
+        "episode_id": Json(episode.id),
+        "case_id": Json(episode.case_id),
+        "split": Json(episode.split),
         "scope": field(trials[index], "scope"),
-        "points": observations.length().to_json(),
+        "points": Json(observations.length()),
         "geometry": position_error,
-        "oracle_transport": oracle_rows.to_json(),
+        "oracle_transport": Json(oracle_rows),
         "exact_feedback": action_check,
-        "estimates": estimates.to_json(),
+        "estimates": Json(estimates),
       })
     }
   }

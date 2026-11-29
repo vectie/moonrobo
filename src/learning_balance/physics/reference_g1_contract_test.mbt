@@ -23,7 +23,7 @@ test "original G1 reference preserves replay next-frame preview 93 observation a
     friction: 1.0,
   }
   assert_eq(reference.q_indices.length(), 29)
-  let (source, source_trial) = replay_reference(
+  let (source, source_trial) = @physics.replay_reference(
     runtime, reference, case, 7, "source-setpoint",
   )
   assert_eq(source.steps.length(), reference.controls.length() - 7)
@@ -51,7 +51,7 @@ test "original G1 reference preserves replay next-frame preview 93 observation a
     goals[goals.length() - 1],
   ])
   let altered = reference.controls.map(fn(row) { row.map(fn(x) { x + 100.0 }) })
-  let changed = NativeReference::new(
+  let changed = @physics.NativeReference::new(
     runtime,
     reference.frames,
     altered,
@@ -83,7 +83,7 @@ test "original G1 reference preserves replay next-frame preview 93 observation a
     previews.push(mask)
     future[0][:29].to_owned()
   }
-  let (actual, trial) = replay_reference(
+  let (actual, trial) = @physics.replay_reference(
     runtime,
     reference,
     case,
@@ -91,10 +91,10 @@ test "original G1 reference preserves replay next-frame preview 93 observation a
     "policy",
     policy~,
   )
-  let (expected, _) = replay_reference(
+  let (expected, _) = @physics.replay_reference(
     runtime, reference, case, 7, "joint-position",
   )
-  assert_eq(actual.steps.to_json(), expected.steps.to_json())
+  assert_eq(Json(actual.steps), Json(expected.steps))
   assert_true(previews[0].all(fn(x) { x }))
   assert_eq(previews[previews.length() - 1].filter(fn(x) { x }).length(), 1)
   let fields = match trial {

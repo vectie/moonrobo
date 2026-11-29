@@ -14,6 +14,7 @@ pub fn moonclaw_runtime_calibration_resolve_path() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationActionRecord {
   action_id : String
   blocker_code : String
@@ -22,9 +23,10 @@ pub(all) struct RuntimeCalibrationActionRecord {
   evidence_path : String
   summary : String
   next_step : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationPlanRecord {
   plan_id : String
   generated_at_ms : Int64
@@ -36,23 +38,26 @@ pub(all) struct RuntimeCalibrationPlanRecord {
   action_count : Int32
   blocking_action_count : Int32
   actions : Array[RuntimeCalibrationActionRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RuntimeValidationSessionRecord {
   generated_at_ms : Int64
   ready_for_live_sdk : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationResolutionRequest {
   action_id : String
   resolved_by : String
   resolved_at_ms : Int64
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationResolutionRecord {
   resolution_id : String
   plan_id : String
@@ -65,9 +70,10 @@ pub(all) struct RuntimeCalibrationResolutionRecord {
   evidence_path : String
   next_validation_route : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeCalibrationResolutionResponse {
   persisted : Bool
   plan_path : String
@@ -76,7 +82,7 @@ pub(all) struct RuntimeCalibrationResolutionResponse {
   plan : RuntimeCalibrationPlanRecord
   action : RuntimeCalibrationActionRecord
   resolution : RuntimeCalibrationResolutionRecord
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn dataset_work_evidence_or_response(
@@ -497,7 +503,7 @@ pub fn runtime_calibration_resolve_response(
     Err(response) => return response
   }
   let resolution = runtime_calibration_resolution_record(plan, action, request)
-  let resolution_json = resolution.to_json().stringify(indent=2)
+  let resolution_json = Json(resolution).stringify(indent=2)
   let resolution_path = match
     @runtime.write_runtime_calibration_resolution(
       root,
@@ -510,7 +516,7 @@ pub fn runtime_calibration_resolve_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       plan_path,
       resolution_path,
@@ -520,7 +526,7 @@ pub fn runtime_calibration_resolve_response(
       plan,
       action,
       resolution,
-    }.to_json(),
+    }),
   )
 }
 
@@ -681,7 +687,7 @@ fn project_robot_platform_queue(
 ///|
 pub fn robot_platform_queue_response(root : String) -> HostApiResponse {
   match project_robot_platform_queue(root, 0L) {
-    Ok(queue) => json_response(200, queue.to_json())
+    Ok(queue) => json_response(200, Json(queue))
     Err(response) => response
   }
 }

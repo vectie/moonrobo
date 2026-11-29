@@ -29,8 +29,11 @@ fn solver_failure_writer(
   call : Call,
   modules : Map[String, Module],
 ) -> Bool {
-  state.module == call.module ||
-  shared_operator_failure(modules[state.module].kind, modules[call.module].kind)
+  state.pipeline_module == call.pipeline_module ||
+  shared_operator_failure(
+    modules[state.pipeline_module].kind,
+    modules[call.pipeline_module].kind,
+  )
 }
 
 ///|
@@ -43,17 +46,18 @@ fn protect_solver_status(
   program : Array[Op],
   modules : Map[String, Module],
   buffers : Map[String, HostBuffer],
-  protected : Map[String, StickyStatus],
+  protected_status : Map[String, StickyStatus],
   collect : Bool,
 ) -> Unit raise {
   for op in program {
     match op {
       Kernel(call) =>
         if collect {
-          if solver_status_parameter(modules[call.module].kind) is Some(name) {
+          if solver_status_parameter(modules[call.pipeline_module].kind)
+            is Some(name) {
             let view = call.named[name]
             let count : Int32 = @json.from_json(
-              field(modules[call.module].request, "nworld"),
+              field(modules[call.pipeline_module].request, "nworld"),
             )
             guard count > 0 &&
               view.dtype == "int32" &&
@@ -66,9 +70,9 @@ fn protect_solver_status(
                 "solver failure state must own a complete int32 world vector",
               )
             }
-            if protected.get(view.buffer) is Some(previous) {
+            if protected_status.get(view.buffer) is Some(previous) {
               guard solver_failure_writer(previous, call, modules) &&
-                previous.view.to_json() == view.to_json() else {
+                Json(previous.view) == Json(view) else {
                 fail(
                   "only matching authenticated solver operators may share failure owners",
                 )
@@ -79,18 +83,21 @@ fn protect_solver_status(
                   fail("solver failure state must initially be zero")
                 }
               }
-              protected[view.buffer] = { module: call.module, view, }
+              protected_status[view.buffer] = {
+                pipeline_module: call.pipeline_module,
+                view,
+              }
             }
           }
         } else {
           for parameter in call.entry.parameters {
             if parameter.kind == "array" && parameter.access != "input" {
               let view = call.named[parameter.name]
-              if protected.get(view.buffer) is Some(state) {
+              if protected_status.get(view.buffer) is Some(state) {
                 guard solver_failure_writer(state, call, modules) &&
-                  solver_status_parameter(modules[call.module].kind) ==
+                  solver_status_parameter(modules[call.pipeline_module].kind) ==
                   Some(parameter.name) &&
-                  state.view.to_json() == view.to_json() else {
+                  Json(state.view) == Json(view) else {
                   fail("program overwrites a persistent solver failure state")
                 }
               }
@@ -99,22 +106,22 @@ fn protect_solver_status(
         }
       CopyBytes(copy) =>
         if !collect {
-          guard !protected.contains(copy.destination) else {
+          guard !protected_status.contains(copy.destination) else {
             fail("copy may not hide a solver failure")
           }
         }
       ZeroBytes(zero) =>
         if !collect {
-          guard !protected.contains(zero.buffer) else {
+          guard !protected_status.contains(zero.buffer) else {
             fail("zero may not hide a solver failure")
           }
         }
       If(_, yes, no) => {
-        protect_solver_status(yes, modules, buffers, protected, collect)
-        protect_solver_status(no, modules, buffers, protected, collect)
+        protect_solver_status(yes, modules, buffers, protected_status, collect)
+        protect_solver_status(no, modules, buffers, protected_status, collect)
       }
       While(_, body) =>
-        protect_solver_status(body, modules, buffers, protected, collect)
+        protect_solver_status(body, modules, buffers, protected_status, collect)
     }
   }
 }

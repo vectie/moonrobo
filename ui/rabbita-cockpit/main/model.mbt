@@ -125,6 +125,8 @@ struct TaskMessageStatusResult {
 }
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field")
 struct TaskLoopMappingResult {
   mapping_id : String
   robot_id : String
@@ -142,6 +144,8 @@ struct TaskLoopMappingResult {
 }
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field")
 struct TaskLoopExecutionProofResult {
   execution_count : String
   verified_count : String
@@ -153,6 +157,8 @@ struct TaskLoopExecutionProofResult {
 }
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field")
 struct TaskLoopSessionResult {
   session_id : String
   thread_id : String
@@ -332,6 +338,8 @@ struct MoonDataArtifactResult {
 }
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field")
 struct MoonDataStatusResult {
   root : String
   catalog_path : String
@@ -431,6 +439,8 @@ struct MoonClawContextResult {
 }
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field-struct_never_constructed")
 struct MoonClawRoutineRunResult {
   message : String
   run_id : String
@@ -447,20 +457,23 @@ struct MoonClawRoutineRunResult {
 }
 
 ///|
+#derive(FromJson, ToJson)
 struct RuntimeSupervisorProcessSummary {
   process_id : String
   state : String
   command_available : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct RuntimeSupervisorIssueSummary {
   code : String
   path : String
   message : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct RuntimeSupervisorStatus {
   status : String
   ready : Bool
@@ -468,7 +481,7 @@ struct RuntimeSupervisorStatus {
   bridge_base_url : String
   processes : Array[RuntimeSupervisorProcessSummary]
   issues : Array[RuntimeSupervisorIssueSummary]
-} derive(FromJson, ToJson)
+}
 
 ///|
 struct RuntimeHealthResult {
@@ -570,6 +583,7 @@ struct RuntimeCalibrationResolutionResult {
 }
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfImportResult {
   imported : Bool
   activated : Bool
@@ -587,18 +601,20 @@ struct UrdfImportResult {
   robot_name : String
   profile_path : String
   message : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorDocumentResult {
   model_primary : String
   model_path : String
   document : @urdf_editor.UrdfDocument
   components : Array[@urdf_editor.UrdfEditorComponentRow]
   session : @urdf_editor.UrdfEditorSession
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorEditReceiptResult {
   edit_id : String
   command : String
@@ -614,17 +630,19 @@ struct UrdfEditorEditReceiptResult {
   after_source_path : String
   diff_summary : String
   receipt_path : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorHistoryResult {
   model_primary : String
   model_path : String
   receipt_count : Int32
   receipts : Array[UrdfEditorEditReceiptResult]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorApplyResult {
   persisted : Bool
   model_primary : String
@@ -633,9 +651,10 @@ struct UrdfEditorApplyResult {
   edit : @urdf_editor.UrdfEditResult
   session : @urdf_editor.UrdfEditorSession
   receipt : UrdfEditorEditReceiptResult?
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorRevertResult {
   reverted : Bool
   model_primary : String
@@ -645,21 +664,24 @@ struct UrdfEditorRevertResult {
   before_digest : String
   after_digest : String
   message : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct UrdfEditorRestoreRequestBody {
   edit_id : String
   source_side : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct UrdfEditorCompareRequestBody {
   edit_id : String
   compare_mode : String?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct UrdfEditorCompareResult {
   model_primary : String
   model_path : String
@@ -672,9 +694,10 @@ struct UrdfEditorCompareResult {
   before_document : @urdf_editor.UrdfDocument
   after_document : @urdf_editor.UrdfDocument
   diff : @urdf_editor.UrdfEditorSourceDiff
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct UrdfEditorEditRequestBody {
   command : String
   joint_name : String?
@@ -704,9 +727,10 @@ struct UrdfEditorEditRequestBody {
   visual_create : @urdf_editor.UrdfVisualCreatePatch?
   collision_create : @urdf_editor.UrdfCollisionCreatePatch?
   save : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct UrdfEditorTransformCommit {
   command : String
   selected_node_id : String
@@ -716,9 +740,11 @@ struct UrdfEditorTransformCommit {
   collision_index : String
   xyz : String
   rpy : String
-} derive(Debug, Eq)
+}
 
 ///|
+// Retain the complete decoded wire/state record, including regression-only metadata.
+#warnings("-unused_field")
 struct AppModel {
   snapshot : @cockpit.CockpitSnapshot
   robot_context : String
@@ -948,6 +974,8 @@ struct AppModel {
 }
 
 ///|
+// Legacy routine callbacks remain regression-covered; no execution action is exposed.
+#warnings("-unused_constructor")
 enum Msg {
   SelectRobotContext(String)
   OpenRobotReplay

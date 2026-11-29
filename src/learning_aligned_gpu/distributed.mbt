@@ -8,10 +8,11 @@ pub fn rank_seed(
   match collective {
     None => base
     Some(group) => {
-      guard group.rank >= 0 && base <= 4294967295U - group.rank.to_uint() else {
+      guard group.rank >= 0 &&
+        base <= 4294967295U - group.rank.reinterpret_as_uint() else {
         fail("distributed rank seed would overflow UInt32")
       }
-      let seed = base + group.rank.to_uint()
+      let seed = base + group.rank.reinterpret_as_uint()
       guard seed != 0x9E3779B9U else {
         fail("distributed seed maps to the reserved zero xorshift state")
       }
@@ -96,7 +97,7 @@ pub fn Learner::synchronize_initial_state(self : Learner) -> Unit raise {
   errdefer self.abort_distributed()
   self.assert_same_signature(
     "learner dimensions",
-    self.config.to_json().stringify() + ":" + self.mode_name(),
+    Json(self.config).stringify() + ":" + self.mode_name(),
   )
   for
     parameters in [
@@ -173,7 +174,7 @@ pub fn Learner::synchronize_sampler(
   for values in [sampler.returns, sampler.average] {
     for start = 0; start < values.length(); {
       let count = (values.length() - start).min(65536)
-      let local = self.backend.from_values(
+      let local_tensor = self.backend.from_values(
         [count],
         values[start:start + count].to_owned(),
         cuda_device=self.cuda_device,
@@ -181,7 +182,7 @@ pub fn Learner::synchronize_sampler(
         dtype=Float64,
       )
       let average = group
-        .all_reduce(local)
+        .all_reduce(local_tensor)
         .affine(1.0 / group.world_size.to_double())
         .values()
       guard average.all(@numeric.finite) else {

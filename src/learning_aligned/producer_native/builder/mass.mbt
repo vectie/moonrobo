@@ -4,7 +4,7 @@
 fn mass_properties(value : Json) -> MassProperties? raise {
   guard value
     is {
-      "mass": Number(mass),
+      "mass": Number(mass, ..),
       "center_of_mass": Array(com),
       "diagonal_inertia": Array(diagonal),
       "principal_axes_wxyz": Array(q),

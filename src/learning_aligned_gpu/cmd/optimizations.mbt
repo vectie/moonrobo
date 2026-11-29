@@ -143,7 +143,7 @@ fn optimization_memory_extra(s : Settings) -> Map[String, Int64] {
   } else {
     c.policy_batch
   }
-  let values : Map[String, Int64] = {}
+  let values : Map[String, Int64] = Map([])
   if s.optimizations.compact_axis_rotation || s.optimizations.compact_skew {
     // Retain every old activation reserve and cover custom-node saved tensors.
     values["execution_compact_rotations"] = 33554432L.max(

@@ -11,7 +11,7 @@ import {
 // Values
 pub fn local_available_bytes(String) -> Result[Int64, @moondata_store.MoonDataStoreIssue]
 
-pub fn local_file_checksum(String, chunk_size? : Int) -> Result[String, @moondata_store.MoonDataStoreIssue]
+pub fn local_file_checksum(String, chunk_size? : Int32) -> Result[String, @moondata_store.MoonDataStoreIssue]
 
 pub fn local_file_size(String) -> Result[Int64, @moondata_store.MoonDataStoreIssue]
 
@@ -19,11 +19,12 @@ pub fn put_local_bytes(String, Bytes, kind? : String, content_type? : String) ->
 
 pub fn put_local_file(String, String, kind? : String, content_type? : String, expected_checksum? : String) -> Result[LocalBlobResult, @moondata_store.MoonDataStoreIssue]
 
-pub fn read_local_file_range(String, Int64, Int) -> Result[Bytes, @moondata_store.MoonDataStoreIssue]
+pub fn read_local_file_range(String, Int64, Int32) -> Result[Bytes, @moondata_store.MoonDataStoreIssue]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalBlobResult {
   root : String
   path : String
@@ -32,7 +33,7 @@ pub(all) struct LocalBlobResult {
   byte_count : Int64
   existed : Bool
   data_ref : @moondata_core.DataRef
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

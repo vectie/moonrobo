@@ -1,5 +1,6 @@
 ///|
 /// Inputs for explicitly requested offline authoring, never for deployed replay.
+#derive(FromJson, ToJson)
 pub(all) struct ExportConfig {
   adapter : String
   python : String
@@ -14,7 +15,7 @@ pub(all) struct ExportConfig {
   device_id : Int32
   self_collisions : Bool
   capacity_profile : String?
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Historical JSON without this field keeps the original fixed N128 limits.
@@ -25,7 +26,7 @@ fn ExportConfig::profile(
 }
 
 ///|
-struct Scene {
+priv struct Scene {
   py : Interpreter
   wp : PyValue
   launcher : PyValue
@@ -79,7 +80,9 @@ fn Interpreter::tuple(
   self : Interpreter,
   items : Array[PyValue],
 ) -> PyValue raise {
-  self.call(self.module("builtins").attr("tuple"), args=[self.sequence(items)])
+  self.call(self.source_module("builtins").attr("tuple"), args=[
+    self.sequence(items),
+  ])
 }
 
 ///|
@@ -97,7 +100,7 @@ fn Interpreter::slice(
   value : PyValue,
   indices : Array[Int32?],
 ) -> PyValue raise {
-  let all = self.call(self.module("builtins").attr("slice"), args=[
+  let all = self.call(self.source_module("builtins").attr("slice"), args=[
     self.literal(Json::null()),
   ])
   value.item(
@@ -115,11 +118,11 @@ fn Interpreter::slice(
 ///|
 fn Interpreter::construct(
   self : Interpreter,
-  module : String,
+  source_module : String,
   name : String,
   kw : Array[(String, PyValue)],
 ) -> PyValue raise {
-  self.call(self.module(module).attr(name), kw~)
+  self.call(self.source_module(source_module).attr(name), kw~)
 }
 
 ///|
@@ -149,9 +152,13 @@ fn implicit_capture_proof(
   let collection = robot.attr("actuators")
   let control = collection.attr("_control")
   let groups = collection.attr("_groups")
-  let group_names = py.call(py.module("builtins").attr("list"), args=[groups])
-  let implicit_type = py.module("isaaclab.actuators").attr("ImplicitActuator")
-  let type_fn = py.module("builtins").attr("type")
+  let group_names = py.call(py.source_module("builtins").attr("list"), args=[
+    groups,
+  ])
+  let implicit_type = py
+    .source_module("isaaclab.actuators")
+    .attr("ImplicitActuator")
+  let type_fn = py.source_module("builtins").attr("type")
   let mut exact_implicit = true
   let mut single_joint = true
   for i in 0..<group_names.length() {
@@ -196,9 +203,9 @@ fn implicit_capture_proof(
       (data, "_sim_bind_joint_velocity_target"),
     ] {
     let array = owner.attr(name)
-    guard array.is_instance(py.module("warp").attr("array")) &&
+    guard array.is_instance(py.source_module("warp").attr("array")) &&
       array.attr("dtype").identity() ==
-      py.module("warp").attr("float32").identity() &&
+      py.source_module("warp").attr("float32").identity() &&
       integers(array.attr("shape").json()) == [n, 29] else {
       fail(
         "implicit target kernel needs actual N by 29 float32 Warp arrays: " +
@@ -212,10 +219,10 @@ fn implicit_capture_proof(
       "is_contiguous": array.attr("is_contiguous").json(),
     })
   }
-  let joint_map = py.method(robot, "_joint_backend_to_user_map")
-  guard joint_map.is_instance(py.module("warp").attr("array")) &&
+  let joint_map = py.method_name(robot, "_joint_backend_to_user_map")
+  guard joint_map.is_instance(py.source_module("warp").attr("array")) &&
     joint_map.attr("dtype").identity() ==
-    py.module("warp").attr("int32").identity() &&
+    py.source_module("warp").attr("int32").identity() &&
     integers(joint_map.attr("shape").json()) == [29] &&
     collection.attr("has_implicit_actuators").bool() else {
     fail(
@@ -291,25 +298,27 @@ fn Scene::write_implicit_robot(self : Scene) -> Unit raise {
   let permanent = robot.attr("_permanent_wrench_composer")
   if instantaneous.attr("active").bool() || permanent.attr("active").bool() {
     let composer = if instantaneous.attr("active").bool() {
-      ignore(py.method(instantaneous, "add_raw_buffers_from", args=[permanent]))
+      ignore(
+        py.method_name(instantaneous, "add_raw_buffers_from", args=[permanent]),
+      )
       instantaneous
     } else {
       permanent
     }
-    let forces = py.method(composer, "get_forces_and_torques")
+    let forces = py.method_name(composer, "get_forces_and_torques")
     let inputs = [
       py.index(forces, 0),
       py.index(forces, 1),
       data.attr("body_link_pose_w").attr("warp"),
     ]
     let kernel = if data.attr("has_body_ordering").bool() {
-      inputs.push(py.method(robot, "_body_user_to_backend_map"))
+      inputs.push(py.method_name(robot, "_body_user_to_backend_map"))
       py
-      .module("isaaclab_newton.assets.articulation.kernels")
+      .source_module("isaaclab_newton.assets.articulation.kernels")
       .attr("update_wrench_array_with_force_and_torque_ordered")
     } else {
       py
-      .module("isaaclab_newton.assets.kernels")
+      .source_module("isaaclab_newton.assets.kernels")
       .attr("update_wrench_array_with_force_and_torque")
     }
     inputs.push(data.attr("_sim_bind_body_external_wrench"))
@@ -327,23 +336,23 @@ fn Scene::write_implicit_robot(self : Scene) -> Unit raise {
     )
   }
   if instantaneous.attr("active").bool() {
-    ignore(py.method(instantaneous, "reset"))
+    ignore(py.method_name(instantaneous, "reset"))
   }
   let collection = robot.attr("actuators")
   ignore(
-    py.method(collection, "compute", args=[
-      py.method(self.manager, "get_physics_dt"),
+    py.method_name(collection, "compute", args=[
+      py.method_name(self.manager, "get_physics_dt"),
     ]),
   )
   ignore(
-    py.method(
-      py.module("isaaclab.assets.articulation.ordering_kernels"),
+    py.method_name(
+      py.source_module("isaaclab.assets.articulation.ordering_kernels"),
       "launch_reorder_joint_targets_user_to_backend",
       kw=[
         ("user_effort", collection.attr("_joint_effort_target_sim")),
         ("user_pos_target", collection.attr("_joint_pos_target_sim")),
         ("user_vel_target", collection.attr("_joint_vel_target_sim")),
-        ("backend_to_user", py.method(robot, "_joint_backend_to_user_map")),
+        ("backend_to_user", py.method_name(robot, "_joint_backend_to_user_map")),
         ("write_effort", py.literal(true)),
         ("write_pos_target", py.literal(true)),
         ("write_vel_target", py.literal(true)),
@@ -358,8 +367,10 @@ fn Scene::write_implicit_robot(self : Scene) -> Unit raise {
   )
   if data.attr("_joint_targets_need_conversion").bool() {
     ignore(
-      py.method(
-        py.module("isaaclab_newton.assets.articulation.joint_coordinates"),
+      py.method_name(
+        py.source_module(
+          "isaaclab_newton.assets.articulation.joint_coordinates",
+        ),
         "scatter_joint_coordinates",
         args=[
           data.attr("_joint_coord_map"),
@@ -372,8 +383,8 @@ fn Scene::write_implicit_robot(self : Scene) -> Unit raise {
   }
   if robot.attr("_fixed_tendon_target_dirty").bool() {
     ignore(
-      py.method(robot.attr("_fixed_tendon_control"), "write_data_to_sim", args=[
-        py.method(self.manager, "get_control"),
+      py.method_name(robot.attr("_fixed_tendon_control"), "write_data_to_sim", args=[
+        py.method_name(self.manager, "get_control"),
       ]),
     )
     robot.set_attr("_fixed_tendon_target_dirty", py.literal(false))
@@ -383,7 +394,7 @@ fn Scene::write_implicit_robot(self : Scene) -> Unit raise {
 ///|
 fn Scene::write_scene_commands(self : Scene) -> Unit raise {
   if self.step_method == "_simulate_full" {
-    ignore(self.py.method(self.scene, "write_data_to_sim"))
+    ignore(self.py.method_name(self.scene, "write_data_to_sim"))
     return
   }
   // Preserve the complete original InteractiveScene writer order and every
@@ -395,13 +406,15 @@ fn Scene::write_scene_commands(self : Scene) -> Unit raise {
       "_articulations", "_cable_objects", "_deformable_objects", "_rigid_objects",
       "_surface_grippers", "_rigid_object_collections",
     ] {
-    let values = self.py.method(self.scene.attr(name), "values").list(self.py)
+    let values = self.py
+      .method_name(self.scene.attr(name), "values")
+      .list(self.py)
     for value in values {
       if name == "_articulations" && value.identity() == self.robot.identity() {
         self.write_implicit_robot()
         selected += 1
       } else {
-        ignore(self.py.method(value, "write_data_to_sim"))
+        ignore(self.py.method_name(value, "write_data_to_sim"))
       }
     }
   }
@@ -420,11 +433,11 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
       "offline reference authoring world count exceeds selected capacity profile",
     )
   }
-  let wp = py.module("warp")
+  let wp = py.source_module("warp")
   guard wp.attr("__version__").text() == "1.17.0" else {
     fail("offline capture requires Warp 1.17.0")
   }
-  let metadata = py.module("importlib.metadata")
+  let metadata = py.source_module("importlib.metadata")
   guard py
     .call(metadata.attr("version"), args=[py.literal("mujoco-warp")])
     .text() ==
@@ -452,16 +465,19 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
     ("device", device),
     ("physics", physics),
   ])
-  let launcher = py.call(py.module("isaaclab.app").attr("launch_simulation"), args=[
-    sim_cfg,
-    py.literal({
-      "device": Json("cuda:" + config.device_id.to_string()),
-      "visualizer": [],
-      "headless": true,
-    }),
-  ])
-  ignore(py.method(launcher, "__enter__"))
-  let robot_cls = py.module("isaaclab.assets").attr("ArticulationCfg")
+  let launcher = py.call(
+    py.source_module("isaaclab.app").attr("launch_simulation"),
+    args=[
+      sim_cfg,
+      py.literal({
+        "device": Json("cuda:" + config.device_id.to_string()),
+        "visualizer": [],
+        "headless": true,
+      }),
+    ],
+  )
+  ignore(py.method_name(launcher, "__enter__"))
+  let robot_cls = py.source_module("isaaclab.assets").attr("ArticulationCfg")
   let actuators = []
   let defaults = []
   let names = @aligned.joint_names()
@@ -520,8 +536,8 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
   ])
   // `type` builds a class object directly. The upstream configclass decorator
   // supplies its real dataclass machinery; it does not parse a source string.
-  let base = py.module("isaaclab.scene").attr("InteractiveSceneCfg")
-  let klass = py.call(py.module("builtins").attr("type"), args=[
+  let base = py.source_module("isaaclab.scene").attr("InteractiveSceneCfg")
+  let klass = py.call(py.source_module("builtins").attr("type"), args=[
     py.literal("MoonBitAPICSceneCfg"),
     py.tuple([base]),
     py.dictionary([
@@ -530,7 +546,7 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
       ("robot", robot_cfg),
     ]),
   ])
-  let klass = py.call(py.module("isaaclab.utils").attr("configclass"), args=[
+  let klass = py.call(py.source_module("isaaclab.utils").attr("configclass"), args=[
     klass,
   ])
   let scene_cfg = py.call(klass, kw=[
@@ -538,19 +554,20 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
     ("env_spacing", py.literal(0.0)),
     ("replicate_physics", py.literal(true)),
   ])
-  let sim = py.call(py.module("isaaclab.sim").attr("SimulationContext"), args=[
-    sim_cfg,
-  ])
-  let scene = py.call(py.module("isaaclab.utils").attr("instantiate"), args=[
+  let sim = py.call(
+    py.source_module("isaaclab.sim").attr("SimulationContext"),
+    args=[sim_cfg],
+  )
+  let scene = py.call(py.source_module("isaaclab.utils").attr("instantiate"), args=[
     scene_cfg,
   ])
-  ignore(py.method(sim, "reset"))
+  ignore(py.method_name(sim, "reset"))
   let robot = scene.item(py.literal("robot"))
-  guard robot.attr("joint_names").json() == names.to_json() else {
+  guard robot.attr("joint_names").json() == Json(names) else {
     fail("USD joint order differs from canonical SDK order")
   }
   let manager = sim.attr("backend_manager")
-  let model = py.method(manager, "get_model")
+  let model = py.method_name(manager, "get_model")
   let solver = manager.attr("_solver")
   let capture_contract : Json = {
     "single_state": manager.attr("_use_single_state").json(),
@@ -558,7 +575,7 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
     "decimation": manager.attr("_decimation").json(),
     "update_data_interval": solver.attr("update_data_interval").json(),
     "use_mujoco_cpu": solver.attr("use_mujoco_cpu").json(),
-    "all_graphable": py.method(manager, "_is_all_graphable").json(),
+    "all_graphable": py.method_name(manager, "_is_all_graphable").json(),
     "solver_dt": manager.attr("_solver_dt").json(),
   }
   guard manager.attr("_use_single_state").bool() &&
@@ -575,7 +592,7 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
     fail("solver dt must be 0.005 seconds")
   }
   let (step_method, all_implicit_capture) = if py
-    .method(manager, "_is_all_graphable")
+    .method_name(manager, "_is_all_graphable")
     .bool() {
     ("_simulate_full", Json::null())
   } else {
@@ -611,8 +628,8 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
     result.inputs[name] = result.array(dtype, width)
   }
   let all_worlds = result.array("bool", 1)
-  ignore(py.method(all_worlds, "fill_", args=[py.literal(true)]))
-  let flag_type = py.module("newton").attr("ModelFlags")
+  ignore(py.method_name(all_worlds, "fill_", args=[py.literal(true)]))
+  let flag_type = py.source_module("newton").attr("ModelFlags")
   let flags = flag_type.attr("SHAPE_PROPERTIES").int() |
     flag_type.attr("BODY_INERTIAL_PROPERTIES").int()
   { ..result, targets: result.inputs["targets"], all_worlds, flags, }
@@ -620,9 +637,11 @@ fn open_scene(py : Interpreter, config : ExportConfig) -> Scene raise {
 
 ///|
 fn Scene::force_queries(self : Scene, dt~ : Double = 0.0) -> Unit raise {
-  ignore(self.py.method(self.scene, "update", args=[self.py.literal(Json(dt))]))
+  ignore(
+    self.py.method_name(self.scene, "update", args=[self.py.literal(Json(dt))]),
+  )
   let data = self.robot.attr("data")
-  ignore(self.py.method(data, "_refresh_user_order_state"))
+  ignore(self.py.method_name(data, "_refresh_user_order_state"))
   for name in ["root_link_pose_w", "root_com_vel_w", "joint_pos", "joint_vel"] {
     ignore(data.attr(name).attr("warp"))
   }
@@ -637,14 +656,14 @@ fn Scene::write_root_reset(self : Scene, mask : PyValue) -> Unit raise {
   let py = self.py
   let robot = self.robot
   let data = robot.attr("data")
-  let mask = py.method(robot, "_resolve_mask", args=[
+  let mask = py.method_name(robot, "_resolve_mask", args=[
     mask,
     robot.attr("_ALL_ENV_MASK"),
   ])
-  let kernels = py.module("isaaclab_newton.assets.kernels")
+  let kernels = py.source_module("isaaclab_newton.assets.kernels")
   let pose = self.inputs["reset_pose"]
   ignore(
-    py.method(robot, "assert_shape_and_dtype_mask", args=[
+    py.method_name(robot, "assert_shape_and_dtype_mask", args=[
       pose,
       py.tuple([mask]),
       self.wp.attr("transformf"),
@@ -669,15 +688,15 @@ fn Scene::write_root_reset(self : Scene, mask : PyValue) -> Unit raise {
   )
   if !robot.attr("root_view").attr("is_floating_base").bool() {
     ignore(
-      py.method(self.solver, "notify_model_changed", args=[
-        py.module("newton").attr("ModelFlags").attr("JOINT_PROPERTIES"),
+      py.method_name(self.solver, "notify_model_changed", args=[
+        py.source_module("newton").attr("ModelFlags").attr("JOINT_PROPERTIES"),
       ]),
     )
   }
-  ignore(py.method(data, "_reset_pose", kw=[("env_mask", mask)]))
+  ignore(py.method_name(data, "_reset_pose", kw=[("env_mask", mask)]))
   let velocity = self.inputs["reset_velocity"]
   ignore(
-    py.method(robot, "assert_shape_and_dtype_mask", args=[
+    py.method_name(robot, "assert_shape_and_dtype_mask", args=[
       velocity,
       py.tuple([mask]),
       self.wp.attr("spatial_vectorf"),
@@ -702,7 +721,7 @@ fn Scene::write_root_reset(self : Scene, mask : PyValue) -> Unit raise {
       ],
     ),
   )
-  ignore(py.method(data, "_reset_velocity", kw=[("env_mask", mask)]))
+  ignore(py.method_name(data, "_reset_velocity", kw=[("env_mask", mask)]))
 }
 
 ///|
@@ -711,13 +730,13 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
   match role {
     "step" => {
       ignore(
-        py.method(self.robot, "set_joint_position_target_mask", kw=[
+        py.method_name(self.robot, "set_joint_position_target_mask", kw=[
           ("target", self.targets),
           ("env_mask", self.all_worlds),
         ]),
       )
       self.write_scene_commands()
-      ignore(py.method(self.manager, self.step_method))
+      ignore(py.method_name(self.manager, self.step_method))
     }
     "reset" => {
       let mask = self.inputs["reset_mask"]
@@ -732,14 +751,14 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
           ),
         ] {
         ignore(
-          py.method(self.robot, name, kw=[
+          py.method_name(self.robot, name, kw=[
             (keyword, self.inputs[input]),
             ("env_mask", mask),
           ]),
         )
       }
       ignore(
-        py.method(self.robot, "set_joint_position_target_mask", kw=[
+        py.method_name(self.robot, "set_joint_position_target_mask", kw=[
           ("target", self.inputs["reset_joint_position"]),
           ("env_mask", mask),
         ]),
@@ -748,27 +767,27 @@ fn Scene::operation(self : Scene, role : String) -> Unit raise {
       // flags=0 preserves the authored joint state while clearing exactly the
       // selected worlds' qacc_warmstart/qfrc_applied/xfrc_applied/ctrl/act.
       ignore(
-        py.method(
+        py.method_name(
           self.solver,
           "reset",
-          args=[py.method(self.manager, "get_state_0")],
+          args=[py.method_name(self.manager, "get_state_0")],
           kw=[
             ("world_mask", self.manager.attr("_world_reset_mask")),
             ("flags", py.literal(0)),
           ],
         ),
       )
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
     }
     "context" => {
       ignore(
-        py.method(self.solver, "notify_model_changed", args=[
+        py.method_name(self.solver, "notify_model_changed", args=[
           py.literal(Json(self.flags)),
         ]),
       )
-      ignore(py.method(self.manager, "forward"))
+      ignore(py.method_name(self.manager, "forward"))
     }
-    "refresh" => ignore(py.method(self.manager, "forward"))
+    "refresh" => ignore(py.method_name(self.manager, "forward"))
     _ => fail("unknown APIC graph role")
   }
   self.force_queries(dt=if role == "step" { 0.02 } else { 0.0 })

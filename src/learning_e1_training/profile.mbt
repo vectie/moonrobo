@@ -1,6 +1,7 @@
 ///|
 /// Versioned simulation profile. The standard 23-axis model is derived from
 /// the vendor 24-axis model by fixing waist roll at zero, not hardware evidence.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Profile {
   format : String
   id : String
@@ -13,7 +14,7 @@ pub(all) struct Profile {
   armature : Array[Double]
   scales : Array[Double]
   tracked : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn profile(joints~ : Int32 = 23) -> Profile raise {

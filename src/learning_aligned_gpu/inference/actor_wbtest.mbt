@@ -327,9 +327,9 @@ async test "tensor actor evaluation covers full clips and uses full denominator 
     kin,
     source_fps=50.0,
   )
-  let frame = Ref::new(0)
-  let step = Ref::new(0)
-  let start = Ref::new(0)
+  let frame = Ref(0)
+  let step = Ref(0)
+  let start = Ref(0)
   let resets = []
   let xi = Array::make(33, 0.0)
   xi[0] = 1.0

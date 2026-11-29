@@ -50,21 +50,21 @@ async fn checkpoint_path(stem : String) -> String {
 ///|
 fn model_digest(model : @training.Dynamics) -> String {
   let data : Json = {
-    "state_mean": model.state_stats.mean.to_json(),
-    "state_scale": model.state_stats.scale.to_json(),
-    "action_mean": model.action_stats.mean.to_json(),
-    "action_scale": model.action_stats.scale.to_json(),
-    "context_mean": model.context_stats.mean.to_json(),
-    "context_scale": model.context_stats.scale.to_json(),
-    "dimensions": model.network.dimensions.to_json(),
-    "parameters": model.network.parameters.to_json(),
+    "state_mean": Json(model.state_stats.mean),
+    "state_scale": Json(model.state_stats.scale),
+    "action_mean": Json(model.action_stats.mean),
+    "action_scale": Json(model.action_stats.scale),
+    "context_mean": Json(model.context_stats.mean),
+    "context_scale": Json(model.context_stats.scale),
+    "dimensions": Json(model.network.dimensions),
+    "parameters": Json(model.network.parameters),
   }
   @artifacts.sha256(@utf8.encode(data.stringify()))
 }
 
 ///|
 fn value_digest(value : @ref.ReferenceValue) -> String {
-  @artifacts.sha256(@utf8.encode(value.to_json().stringify()))
+  @artifacts.sha256(@utf8.encode(Json(value).stringify()))
 }
 
 ///|
@@ -80,7 +80,7 @@ pub async fn archived_batch(
     folder, records, actor, schedule, gamma,
   )
   guard result.points.length() ==
-    records.fold(init=0, fn(total, row) { total + integer(row, "steps") }) else {
+    records.fold(init=0, (total, row) => total + integer(row, "steps")) else {
     fail("recorded episode lengths differ from archived steps")
   }
   result
@@ -159,9 +159,9 @@ async fn load_value(
   (
     value,
     {
-      "file": path.to_json(),
-      "sha256": digest(path).to_json(),
-      "state_sha256": actual.to_json(),
+      "file": Json(path),
+      "sha256": Json(digest(path)),
+      "state_sha256": Json(actual),
     },
   )
 }
@@ -228,9 +228,9 @@ fn returns_by_episode(
     let rewards = batch.reward[start:start + n].to_owned()
     let r = @ref.discounted_returns(rewards, gamma, 32)
     result.push({
-      "clip_index": clips[i].to_json(),
-      "prefix_return": r.prefix_return.to_json(),
-      "full_return": r.full_return.to_json(),
+      "clip_index": Json(clips[i]),
+      "prefix_return": Json(r.prefix_return),
+      "full_return": Json(r.full_return),
     })
     start += n
   }
@@ -242,7 +242,7 @@ pub fn prediction_metrics(
   model : @training.Dynamics,
   batch : @ref.CollectedBatch,
 ) -> Array[Json] raise {
-  [8, 32].map(fn(horizon) {
+  [8, 32].map(horizon => {
     let sums = [0.0, 0.0, 0.0, 0.0]
     let mut count = 0
     let mut start = 0
@@ -278,17 +278,16 @@ pub fn prediction_metrics(
     guard count > 0 else { fail("missing diagnostic windows") }
     (
       {
-        "horizon": horizon.to_json(),
-        "windows": count.to_json(),
-        "normalized_state_mse": (sums[0] / count.to_double()).to_json(),
-        "persistence_mse": (sums[1] / count.to_double()).to_json(),
-        "root_position_component_rmse_m": (sums[2] / count.to_double())
-        .sqrt()
-        .to_json(),
-        "root_linear_velocity_component_rmse_m_per_s": (sums[3] /
-        count.to_double())
-        .sqrt()
-        .to_json(),
+        "horizon": Json(horizon),
+        "windows": Json(count),
+        "normalized_state_mse": Json(sums[0] / count.to_double()),
+        "persistence_mse": Json(sums[1] / count.to_double()),
+        "root_position_component_rmse_m": Json(
+          (sums[2] / count.to_double()).sqrt(),
+        ),
+        "root_linear_velocity_component_rmse_m_per_s": Json(
+          (sums[3] / count.to_double()).sqrt(),
+        ),
       } : Json)
   })
 }

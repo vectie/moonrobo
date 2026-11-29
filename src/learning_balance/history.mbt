@@ -1,34 +1,35 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransportMethod {
   BodyDifference
   Gyro
   GravityGyro
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn observation_transports(
   gravity : Array[Array[Double]],
   omega : Array[Array[Double]],
   dt : Double,
-  method : TransportMethod,
+  history_method : TransportMethod,
 ) -> Array[Array[Double]] {
   guard gravity.length() == omega.length() && dt > 0.0 else {
     abort("invalid IMU sequence")
   }
   let result : Array[Array[Double]] = []
   for i in 0..<gravity.length() {
-    if i == 0 || method == BodyDifference {
+    if i == 0 || history_method == BodyDifference {
       result.push(identity())
       continue
     }
     let mut transport = rotation_vector(
       Array::makei(3, fn(j) { -0.5 * dt * (omega[i][j] + omega[i - 1][j]) }),
     )
-    if method == GravityGyro {
+    if history_method == GravityGyro {
       let a = gravity[i - 1]
       let b = gravity[i]
-      let an = @math.maximum(dot(a, a).sqrt(), 1.0e-12)
-      let bn = @math.maximum(dot(b, b).sqrt(), 1.0e-12)
+      let an = @cmp.maximum(dot(a, a).sqrt(), 1.0e-12)
+      let bn = @cmp.maximum(dot(b, b).sqrt(), 1.0e-12)
       let predicted = matvec(transport, a.map(fn(v) { v / an }))
       let unit = b.map(fn(v) { v / bn })
       let cross = skew([
@@ -37,7 +38,7 @@ pub fn observation_transports(
         predicted[0] * unit[1] - predicted[1] * unit[0],
       ])
       let squared = matmul(cross, cross)
-      let den = @math.maximum(1.0 + dot(predicted, unit), 1.0e-8)
+      let den = @cmp.maximum(1.0 + dot(predicted, unit), 1.0e-8)
       let id = identity()
       transport = matmul(
         Array::makei(9, fn(j) { id[j] + cross[j] + squared[j] / den }),
@@ -105,7 +106,7 @@ pub struct BalanceHistory {
   geometry : Kinematics
   dt : Double
   window : Int32?
-  method : TransportMethod
+  history_method : TransportMethod
   errors : Array[Array[Double]]
   gravity : Array[Array[Double]]
   omega : Array[Array[Double]]
@@ -117,13 +118,13 @@ pub fn BalanceHistory::new(
   geometry : Kinematics,
   dt : Double,
   window~ : Int32 = 10,
-  method~ : TransportMethod = GravityGyro,
+  history_method~ : TransportMethod = GravityGyro,
 ) -> BalanceHistory {
   {
     geometry,
     dt,
     window: Some(window),
-    method,
+    history_method,
     errors: [],
     gravity: [],
     omega: [],
@@ -135,13 +136,13 @@ pub fn BalanceHistory::new(
 pub fn BalanceHistory::full_memory(
   geometry : Kinematics,
   dt : Double,
-  method~ : TransportMethod = GravityGyro,
+  history_method~ : TransportMethod = GravityGyro,
 ) -> BalanceHistory {
   {
     geometry,
     dt,
     window: None,
-    method,
+    history_method,
     errors: [],
     gravity: [],
     omega: [],
@@ -171,7 +172,7 @@ pub fn BalanceHistory::observe(
     self.gravity,
     self.omega,
     self.dt,
-    self.method,
+    self.history_method,
   )
   let n = self.errors.length()
   let v = match self.window {
@@ -203,7 +204,7 @@ pub fn sequence_features(
   observations : Array[Array[Double]],
   dt : Double,
   window : Int32?,
-  method : TransportMethod,
+  history_method : TransportMethod,
 ) -> Array[Array[Double]] {
   let errors = observations.map(fn(row) { geometry.from_observation(row) })
   let gravity = observations.map(fn(row) {
@@ -212,7 +213,7 @@ pub fn sequence_features(
   let omega = observations.map(fn(row) {
     Array::makei(3, fn(j) { row[2 * geometry.nu + 3 + j] })
   })
-  let transports = observation_transports(gravity, omega, dt, method)
+  let transports = observation_transports(gravity, omega, dt, history_method)
   let velocity = causal_velocity(errors, transports, dt, window)
   Array::makei(errors.length(), fn(i) {
     let row = errors[i].copy()

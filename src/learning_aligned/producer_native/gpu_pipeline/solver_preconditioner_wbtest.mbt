@@ -15,7 +15,7 @@ fn pending_cg_view(name : String) -> View {
 #warnings("-reserved_keyword")
 fn pending_cg_call(name : String, rhs : String) -> Call {
   {
-    module: name,
+    pipeline_module: name,
     entry: {
       key: "block-solve",
       forward: "unused_fixture",
@@ -49,7 +49,6 @@ fn pending_cg_module(id : String, kind : String, request : Json) -> Module {
     manifest: b"",
     manifest_sha256: "",
     source: b"",
-    source_name: "",
     source_sha256: "",
     image: b"",
     image_kind: "cubin",
@@ -128,8 +127,8 @@ test "pending CG proof rejects actual gradient/result mislink" {
     "offset_bytes": 0,
   }
   let views = Map([
-    ("ctx_grad", pending_cg_view("grad").to_json()),
-    ("ctx_Mgrad", pending_cg_view("Mgrad").to_json()),
+    ("ctx_grad", Json(pending_cg_view("grad"))),
+    ("ctx_Mgrad", Json(pending_cg_view("Mgrad"))),
     ("ctx_done", done),
   ])
   try
@@ -177,7 +176,7 @@ fn pending_proof_call(
     named[p.name] = views[p.name]
   }
   {
-    module: id,
+    pipeline_module: id,
     entry: {
       key,
       forward: "unused_structural_fixture",

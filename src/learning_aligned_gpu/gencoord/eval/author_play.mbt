@@ -1,4 +1,5 @@
 ///|
+#derive(@json.FromJson)
 struct PlayJob {
   panel_play : Bool
   plugin : String
@@ -13,32 +14,36 @@ struct PlayJob {
   policy_kind : String
   legacy_actor_sha256 : String?
   output : String
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct NativeCatalog {
   frames : Int32
   clips : Int32
   source_manifest_sha256 : String
   manifest_sha256 : String
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct SourceClip {
   id : String
   sha256 : String
   fps : Double
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct SourcePanel {
   clips : Array[SourceClip]
-} derive(@json.FromJson)
+}
 
 ///|
+#derive(@json.FromJson)
 struct LegacyCheckpoint {
   learner : @gpu.CheckpointMetadata
-} derive(@json.FromJson)
+}
 
 ///|
 priv enum PlayPolicy {
@@ -49,7 +54,7 @@ priv enum PlayPolicy {
     Array[Array[Array[Double]]],
     Array[Double],
     Array[Double],
-    Array[Double]
+    Array[Double],
   )
 }
 

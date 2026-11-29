@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CaptureFrameInput {
   frame_id : String
   captured_at_ms : Int64
@@ -7,9 +8,10 @@ pub(all) struct CaptureFrameInput {
   content_type : String
   byte_count : Int64
   checksum : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CaptureRegistrationRequest {
   source_id : String
   capture_id : String
@@ -27,9 +29,10 @@ pub(all) struct CaptureRegistrationRequest {
   stopped_at_ms : Int64?
   receipt_ids : Array[String]
   frames : Array[CaptureFrameInput]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CaptureRegistration {
   source : @moondata_core.DataSource
   capture : @moondata_core.CaptureSession
@@ -37,7 +40,7 @@ pub(all) struct CaptureRegistration {
   episode : @moondata_core.EpisodeManifest
   frames : Array[@moondata_core.FrameRef]
   refs : Array[@moondata_core.MoonDataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn frame_input(

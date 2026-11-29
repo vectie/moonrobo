@@ -72,8 +72,7 @@ pub async fn run_teacher_verification(options : Map[String, String]) -> Unit {
       }
       let delta = if direction_path.has_suffix(".pt") {
         let saved = @artifacts.load_torch_checkpoint(direction_path)
-        if saved.field("actor_sha256").plain_json() !=
-          digest(incoming).to_json() {
+        if saved.field("actor_sha256").plain_json() != Json(digest(incoming)) {
           fail("teacher direction actor differs")
         }
         temporal_torch_delta(
@@ -92,7 +91,7 @@ pub async fn run_teacher_verification(options : Map[String, String]) -> Unit {
       let predicted = @probes.scaled_actor(initial.parameters(), delta, 1)
       if incoming.has_suffix(".pt") {
         for i, v in predicted {
-          predicted[i] = v.to_float().to_double()
+          predicted[i] = Float::from_double(v).to_double()
         }
       }
       let target = selected.parameters()

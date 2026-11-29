@@ -5,19 +5,19 @@ test "noisy labeled collection keeps actual controls and resets per-episode teac
   let actor = native_actor(runtime, 10, 10)
   let counts : Array[Ref[Int32]] = []
   let factory = fn() -> (Array[Double], Array[Double]) -> Array[Double] {
-    let count = Ref::new(0)
+    let count = Ref(0)
     counts.push(count)
     fn(_obs, goal) {
       count.val += 1
       goal.map(fn(x) { x + 0.2 })
     }
   }
-  let configured : ScheduledCase = {
+  let configured : @physics.ScheduledCase = {
     case: fixture_case(),
     offset: None,
     schedule: None,
   }
-  let batch = collect_labeled(
+  let batch = @physics.collect_labeled(
     runtime,
     actor,
     [configured],
@@ -36,18 +36,18 @@ test "noisy labeled collection keeps actual controls and resets per-episode teac
     assert_eq(episode.steps.length(), 10)
     assert_true(episode.steps.any(fn(s) { s.applied_action[0] != 0.0 }))
     assert_true(episode.steps.any(fn(s) { s.applied_action != [0.2] }))
-    let points = episode_points(episode, 10, 10, 0.02, fn(_) { [0.0] })
+    let points = @physics.episode_points(episode, 10, 10, 0.02, fn(_) { [0.0] })
     assert_eq(points[0].history[9][8], 0.0)
     for j in 1..<points.length() {
       assert_eq(points[j].history[9][8], episode.steps[j - 1].applied_action[0])
     }
   }
-  let held_out : ScheduledCase = {
+  let held_out : @physics.ScheduledCase = {
     ..configured,
     case: { ..configured.case, split: "validation", },
   }
-  let rejected : LabeledCollection? = Some(
-    collect_labeled(
+  let rejected : @physics.LabeledCollection? = Some(
+    @physics.collect_labeled(
       runtime,
       actor,
       [held_out],
@@ -62,5 +62,5 @@ test "noisy labeled collection keeps actual controls and resets per-episode teac
   ) catch {
     _ => None
   }
-  assert_true(rejected.is_none())
+  assert_true(rejected is None)
 }

@@ -13,7 +13,7 @@ fn contract_manifest() -> Manifest {
     ("reset_joint_velocity", 29),
     ("reset_mask", 1),
   ]
-  let views : Map[String, BufferView] = {}
+  let views : Map[String, BufferView] = Map([])
   let shared_regions = []
   for (name, width) in widths {
     let scalar = if name == "reset_mask" { 1 } else { 4 }
@@ -137,7 +137,7 @@ fn implicit_contract() -> CaptureContract {
 ///|
 fn implicit_kernel_commands() -> ImplicitCommandCapture {
   {
-    method: "pinned_implicit_target_kernel",
+    method_name: "pinned_implicit_target_kernel",
     target_kernel: "isaaclab.assets.articulation.ordering_kernels.launch_reorder_joint_targets_user_to_backend",
     uses_actual_joint_map: true,
     compute_processed_targets: true,
@@ -169,7 +169,7 @@ test "implicit target kernel accepts only a complete recorded SDK composition" {
   decoded.validate("source-model", true)
   for
     changed in [
-      { ..commands, method: "custom_solver", },
+      { ..commands, method_name: "custom_solver", },
       { ..commands, target_kernel: "wp.copy", },
       { ..commands, uses_actual_joint_map: false, },
       { ..commands, compute_processed_targets: false, },

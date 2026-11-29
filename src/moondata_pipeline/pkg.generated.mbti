@@ -44,6 +44,7 @@ pub fn write_pipeline_run(String, PipelineRun) -> Result[String, @moondata_store
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalFileProductRequest {
   root : String
   input_dir : String
@@ -62,8 +63,9 @@ pub(all) struct LocalFileProductRequest {
   export_manifest_id : String
   target_format : String
   output_uri : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalFileProductResult {
   root : String
   raw_dataset_id : String
@@ -79,7 +81,7 @@ pub(all) struct LocalFileProductResult {
   validation_status : String
   ready : Bool
   catalog_path : String
-  catalog_entry_count : Int
+  catalog_entry_count : Int32
   import_result : @moondata_import.LocalFileImportResult
   normalize_result : @moondata_normalize.NormalizeResult
   quality_result : @moondata_assess.DatasetQualityResult
@@ -90,15 +92,16 @@ pub(all) struct LocalFileProductResult {
   replay_payload_ref : @moondata_core.DataRef
   export_result : @moondata_publish.StoredExportResult
   validation_result : @moondata_validate.StoredValidationResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PipelineRun {
   schema_version : String
   run_id : String
   pipeline_kind : String
   status : String
-  revision : Int
-  attempt : Int
+  revision : Int32
+  attempt : Int32
   created_at_ms : Int64
   updated_at_ms : Int64
   current_stage : String
@@ -108,23 +111,25 @@ pub(all) struct PipelineRun {
   error : PipelineRunError?
   validation_report_id : String
   validation_status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PipelineRunError {
   stage_id : String
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PipelineStageRun {
   stage_id : String
   status : String
-  attempt : Int
+  attempt : Int32
   started_at_ms : Int64
   completed_at_ms : Int64
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

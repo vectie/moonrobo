@@ -21,7 +21,7 @@ fn replay_snapshots(
       end = o + count
     }
   }
-  let snapshots : Map[Int32, Snapshot] = {}
+  let snapshots : Map[Int32, Snapshot] = Map([])
   let (_, _, _, nu) = runtime.dimensions()
   let mut previous = last_previous(reference.matrix("observation")[0], nu)
   let substeps = runtime.control_substeps(dt)
@@ -82,7 +82,7 @@ pub async fn run_action_response(
   let dt = number(field(manifest, "layout"), "dt_s")
   let runtime = @physics.Runtime::open(library, scene)
   let (lower, upper) = runtime.control_bounds()
-  let by_id : Map[String, Json] = {}
+  let by_id : Map[String, Json] = Map([])
   for record in array(previous, "physical_records") {
     by_id[text(record, "episode_id")] = record
   }
@@ -105,10 +105,12 @@ pub async fn run_action_response(
       maximum_amplitude = a
     }
   }
-  for method in strings(config, "methods") {
+  for blend_method in strings(config, "methods") {
     for seed in integers(config, "seeds") {
       guard array(previous, "runs")
-        .filter(r => text(r, "method") == method && integer(r, "seed") == seed)
+        .filter(r => {
+          text(r, "method") == blend_method && integer(r, "seed") == seed
+        })
         .get(0)
         is Some(row) else {
         fail("missing source method/seed")
@@ -158,7 +160,7 @@ pub async fn run_action_response(
         for offset in integers(config, "offset_steps") {
           guard snapshots.get(offset) is Some(s) else {
             missing.push({
-              "method": method,
+              "method": blend_method,
               "seed": seed,
               "clip_index": clip_index,
               "offset": offset,
@@ -167,7 +169,7 @@ pub async fn run_action_response(
             })
             continue
           }
-          let label = "\{method}-seed-\{seed}-clip-\{clip_index}-offset-\{offset}"
+          let label = "\{blend_method}-seed-\{seed}-clip-\{clip_index}-offset-\{offset}"
           let snapshot_file = "snapshots/" + label + ".npz"
           let snapshot_sha = @artifacts.save_npz(
             output + "/" + snapshot_file,
@@ -196,7 +198,7 @@ pub async fn run_action_response(
             )
           }
           let metadata : Json = {
-            "method": method,
+            "method": blend_method,
             "seed": seed,
             "clip_index": clip_index,
             "offset": offset,
@@ -340,16 +342,21 @@ pub async fn run_action_response(
               }
               let plus = field(pair, "plus")
               let minus = field(pair, "minus")
-              p["physics_directional"] = ((
-                number(plus, "physics_return") - number(minus, "physics_return")
-              ) /
-              (2 * amplitude)).to_json()
-              p["model_directional"] = ((
-                number(plus, "model_return") - number(minus, "model_return")
-              ) /
-              (2 * amplitude)).to_json()
-              p["positive_physics_gain"] = (number(plus, "physics_return") -
-              number(field(base, "returns"), horizon.to_string())).to_json()
+              p["physics_directional"] = Json(
+                (
+                  number(plus, "physics_return") -
+                  number(minus, "physics_return")
+                ) /
+                (2 * amplitude),
+              )
+              p["model_directional"] = Json(
+                (number(plus, "model_return") - number(minus, "model_return")) /
+                (2 * amplitude),
+              )
+              p["positive_physics_gain"] = Json(
+                number(plus, "physics_return") -
+                number(field(base, "returns"), horizon.to_string()),
+              )
               outcomes.push(pair)
             }
             direction_rows.push({
@@ -408,7 +415,7 @@ pub async fn run_action_response(
     "scope": field(config, "scope"),
   }
   if report is Object(m) {
-    m["provider_sha256"] = provider_digest("action.mbt").to_json()
+    m["provider_sha256"] = Json(provider_digest("action.mbt"))
   }
   ignore(@artifacts.save_json(output + "/report.json", report))
 }

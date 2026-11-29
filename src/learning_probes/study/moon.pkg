@@ -6,12 +6,10 @@ import {
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "vectie/moonrobo/src/learning_temporal" @temporal,
   "vectie/moonrobo/src/learning_temporal/physics" @tphysics,
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/math",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/float",
 }
 
 options(

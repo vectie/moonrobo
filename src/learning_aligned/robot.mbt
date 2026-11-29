@@ -23,11 +23,12 @@ pub fn tracked_body_names() -> Array[String] {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Motor {
   effort : Double
   velocity : Double
   armature : Double
-} derive(Debug)
+}
 
 ///|
 pub fn motor_of(name : String) -> Motor raise {

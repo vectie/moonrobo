@@ -143,7 +143,7 @@ pub fn Oracle::evaluate(
     self.put(name, array)
   }
   self.check(oracle_run(self, @utf8.encode(operation)))
-  let output : Map[String, @artifacts.NumericArray] = {}
+  let output : Map[String, @artifacts.NumericArray] = Map([])
   for i in 0..<oracle_count(self) {
     let name = @utf8.decode_lossy(oracle_name(self, i))
     let shape = Array::makei(oracle_rank(self, i), axis => {

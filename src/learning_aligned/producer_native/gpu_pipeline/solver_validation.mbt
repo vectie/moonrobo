@@ -22,16 +22,18 @@ fn solver_bindings(
 ///|
 fn validate_sparse_solver(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
   let bindings = solver_bindings(call, buffers)
-  if module.kind == "moonrobo-native-mixed-sparse-solver-module-v1" {
-    let request : @sparse_solver.Request = @json.from_json(module.request)
+  if pipeline_module.kind == "moonrobo-native-mixed-sparse-solver-module-v1" {
+    let request : @sparse_solver.Request = @json.from_json(
+      pipeline_module.request,
+    )
     @sparse_solver.validate_bindings(request, call.entry.key, bindings)
     let lower = @sparse_solver.lower(request)
-    let metadata = lower.metadata.map(fn(item) {
+    let metadata = lower.metadata.map(item => {
       let view = call.named[item.name]
       index_owner(view, immutable)
       @sparse_solver.MetadataInput::{
@@ -41,10 +43,12 @@ fn validate_sparse_solver(
     })
     @sparse_solver.validate_metadata(request, call.entry.key, metadata)
   } else {
-    let request : @sparse_solver.LuRequest = @json.from_json(module.request)
+    let request : @sparse_solver.LuRequest = @json.from_json(
+      pipeline_module.request,
+    )
     @sparse_solver.validate_lu_bindings(request, call.entry.key, bindings)
     let lower = @sparse_solver.lower_lu(request)
-    let metadata = lower.metadata.map(fn(item) {
+    let metadata = lower.metadata.map(item => {
       let view = call.named[item.name]
       index_owner(view, immutable)
       @sparse_solver.MetadataInput::{
@@ -59,11 +63,13 @@ fn validate_sparse_solver(
 ///|
 fn validate_newton_solver(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let request : @newton_solver.Request = @json.from_json(module.request)
+  let request : @newton_solver.Request = @json.from_json(
+    pipeline_module.request,
+  )
   let bindings = call.entry.parameters
     .filter(p => p.kind == "array")
     .map(fn(p) {
@@ -74,7 +80,7 @@ fn validate_newton_solver(
         dtype: view.dtype,
         shape: view.shape,
         byte_strides: view.byte_strides,
-        byte_offset: view.offset_bytes.to_int64(),
+        byte_offset: view.offset_bytes.reinterpret_as_int64(),
         buffer_bytes: buffers[view.buffer].bytes.length().to_int64(),
       }
     })
@@ -82,7 +88,7 @@ fn validate_newton_solver(
   if call.entry.key == "initialize-controls" {
     return
   }
-  let metadata : Map[String, Bytes] = {}
+  let metadata : Map[String, Bytes] = Map([])
   for name in @newton_solver.immutable_parameters(request) {
     guard call.named.get(name) is Some(view) else {
       fail("Newton solver omitted an immutable input")
@@ -104,11 +110,13 @@ fn validate_newton_solver(
 ///|
 fn validate_solver_metrics(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let request : @solver_metrics.Request = @json.from_json(module.request)
+  let request : @solver_metrics.Request = @json.from_json(
+    pipeline_module.request,
+  )
   let bindings = call.entry.parameters.map(fn(p) {
     let view = call.named[p.name]
     @solver_metrics.Binding::{
@@ -132,11 +140,13 @@ fn validate_solver_metrics(
 ///|
 fn validate_solver_adapters(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
   immutable : Map[String, Unit],
 ) -> Unit raise {
-  let request : @solver_adapters.Request = @json.from_json(module.request)
+  let request : @solver_adapters.Request = @json.from_json(
+    pipeline_module.request,
+  )
   let bindings = call.entry.parameters.map(fn(p) {
     let view = call.named[p.name]
     @solver_adapters.Binding::{
@@ -145,12 +155,12 @@ fn validate_solver_adapters(
       dtype: view.dtype,
       shape: view.shape,
       byte_strides: view.byte_strides,
-      byte_offset: view.offset_bytes.to_int64(),
+      byte_offset: view.offset_bytes.reinterpret_as_int64(),
       buffer_bytes: buffers[view.buffer].bytes.length().to_int64(),
     }
   })
   @solver_adapters.validate_bindings(request, call.entry.key, bindings)
-  let snapshots : Map[String, Bytes] = {}
+  let snapshots : Map[String, Bytes] = Map([])
   for name in @solver_adapters.immutable_parameters(request, call.entry.key) {
     let view = call.named[name]
     snapshots[name] = packed_view(view, buffers)

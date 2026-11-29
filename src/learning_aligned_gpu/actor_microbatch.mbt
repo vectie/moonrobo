@@ -35,7 +35,7 @@ fn policy_batch_slice(
 }
 
 ///|
-struct ActorChunk {
+priv struct ActorChunk {
   loss : @tensor.Tensor
   weighted_reward_sum : @tensor.Tensor
   survival_sum : @tensor.Tensor

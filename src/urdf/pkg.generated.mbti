@@ -18,6 +18,7 @@ pub fn parse(String) -> UrdfModel
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfCollision {
   link_name : String
   geometry_kind : String
@@ -27,8 +28,9 @@ pub(all) struct UrdfCollision {
   radius : Double?
   length : Double?
   origin : UrdfOrigin
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfInertial {
   link_name : String
   origin : UrdfOrigin
@@ -39,8 +41,9 @@ pub(all) struct UrdfInertial {
   iyy : Double?
   iyz : Double?
   izz : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfJoint {
   name : String
   joint_type : String
@@ -49,30 +52,33 @@ pub(all) struct UrdfJoint {
   origin : UrdfOrigin
   axis : String
   limit : UrdfLimit?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfLimit {
   lower : Double?
   upper : Double?
   effort : Double?
   velocity : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfModel {
   robot_name : String
-  link_count : Int
-  joint_count : Int
-  visual_count : Int
-  collision_count : Int
-  inertial_count : Int
+  link_count : Int32
+  joint_count : Int32
+  visual_count : Int32
+  collision_count : Int32
+  inertial_count : Int32
   links : Array[String]
   joints : Array[UrdfJoint]
   visuals : Array[UrdfVisual]
   collisions : Array[UrdfCollision]
   inertials : Array[UrdfInertial]
   issues : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfOrigin {
   xyz : String
   rpy : String
@@ -82,8 +88,9 @@ pub(all) struct UrdfOrigin {
   roll : Double
   pitch : Double
   yaw : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfVisual {
   link_name : String
   geometry_kind : String
@@ -93,7 +100,7 @@ pub(all) struct UrdfVisual {
   radius : Double?
   length : Double?
   origin : UrdfOrigin
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct Origin {
   case_id : String
   start_step : Int32
@@ -10,10 +11,10 @@ struct Origin {
   remaining_steps : Int32
   reference : Array[@native_physics.Transition]
   reference_full_steps : Int32
-} derive(ToJson)
+}
 
 ///|
-struct ValueData {
+priv struct ValueData {
   episodes : Array[@native_physics.Episode]
   raw : Array[Json]
   points : Array[@temporal.ValuePoint]
@@ -122,11 +123,11 @@ fn value_error(
   }
   let count = points.length().to_double()
   {
-    "points": points.length().to_json(),
-    "mae": (mae / count).to_json(),
-    "rmse": (squared / count).sqrt().to_json(),
-    "mean_prediction": (predictions / count).to_json(),
-    "mean_target": (targets / count).to_json(),
+    "points": Json(points.length()),
+    "mae": Json(mae / count),
+    "rmse": Json((squared / count).sqrt()),
+    "mean_prediction": Json(predictions / count),
+    "mean_target": Json(targets / count),
   }
 }
 
@@ -163,7 +164,7 @@ fn data_json(
 }
 
 ///|
-struct PhysicalReturn {
+priv struct PhysicalReturn {
   local_return : Double
   full_return : Double
   states : Array[Array[Double]]
@@ -299,9 +300,9 @@ async fn direction_probe(
   let delta = Array::makei(old.length(), i => changed[i] - old[i])
   let direction = @artifacts.Checkpoint::new("temporal-actor-direction", {
     "config": config,
-    "actor_state_sha256": @artifacts.sha256(
-      @utf8.encode(old.to_json().stringify()),
-    ).to_json(),
+    "actor_state_sha256": Json(
+      @artifacts.sha256(@utf8.encode(Json(old).stringify())),
+    ),
   })
   direction.put("direction", [delta.length()], delta)
   let sha = @artifacts.save_checkpoint(path, direction)
@@ -341,29 +342,29 @@ async fn direction_probe(
     local_change += perturbed.local_return - baseline.local_return
     full_change += perturbed.full_return - baseline.full_return
     records.push({
-      "case": origin.case_id.to_json(),
-      "start_step": origin.start_step.to_json(),
+      "case": Json(origin.case_id),
+      "start_step": Json(origin.start_step),
       "baseline": {
-        "local_return": baseline.local_return.to_json(),
-        "full_return": baseline.full_return.to_json(),
-        "steps": baseline.steps.to_json(),
+        "local_return": Json(baseline.local_return),
+        "full_return": Json(baseline.full_return),
+        "steps": Json(baseline.steps),
       },
       "candidate": {
-        "local_return": perturbed.local_return.to_json(),
-        "full_return": perturbed.full_return.to_json(),
-        "steps": perturbed.steps.to_json(),
+        "local_return": Json(perturbed.local_return),
+        "full_return": Json(perturbed.full_return),
+        "steps": Json(perturbed.steps),
       },
     })
   }
   {
-    "file": path.to_json(),
-    "sha256": sha.to_json(),
-    "origins": origins.length().to_json(),
-    "gradient_norm": norm.to_json(),
-    "predicted_change": (after - before).to_json(),
-    "maximum_restore_error": maximum_restore_error.to_json(),
-    "local_physical_change": (local_change / origins.length().to_double()).to_json(),
-    "full_physical_change": (full_change / origins.length().to_double()).to_json(),
-    "records": records.to_json(),
+    "file": Json(path),
+    "sha256": Json(sha),
+    "origins": Json(origins.length()),
+    "gradient_norm": Json(norm),
+    "predicted_change": Json(after - before),
+    "maximum_restore_error": Json(maximum_restore_error),
+    "local_physical_change": Json(local_change / origins.length().to_double()),
+    "full_physical_change": Json(full_change / origins.length().to_double()),
+    "records": Json(records),
   }
 }

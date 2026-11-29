@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorComponentRow {
   node_id : String
   kind : String
@@ -7,17 +8,19 @@ pub(all) struct UrdfEditorComponentRow {
   detail : String
   command_count : Int32
   issue_count : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorField {
   name : String
   value : String
   editable : Bool
   command : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorSelectionDetail {
   node_id : String
   kind : String
@@ -26,7 +29,7 @@ pub(all) struct UrdfEditorSelectionDetail {
   fields : Array[UrdfEditorField]
   commands : Array[String]
   issues : Array[UrdfEditorIssue]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn find_link(doc : UrdfDocument, name : String) -> UrdfLinkNode? {

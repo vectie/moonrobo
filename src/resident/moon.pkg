@@ -3,5 +3,4 @@ import {
   "vectie/moonrobo/src/core",
   "vectie/moonrobo/src/review",
   "vectie/moonrobo/src/runtime",
-  "moonbitlang/core/json",
 }

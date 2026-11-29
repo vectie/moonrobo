@@ -12,23 +12,31 @@ import {
 // Types and methods
 type AuditCapacity
 
-type Budget derive(ToJson)
+#derive(@json.ToJson)
+type Budget
 
-type Check derive(ToJson)
+#derive(@json.ToJson)
+type Check
 
-type DiagnosticSnapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DiagnosticSnapshot
 
-type Operation derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Operation
 
-type Oracle derive(@json.FromJson)
+#derive(@json.FromJson)
+type Oracle
 
 type RuntimeInspectionOptions
 
-type SDKDiagnostic derive(@json.FromJson)
+#derive(@json.FromJson)
+type SDKDiagnostic
 
-type Snapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Snapshot
 
-type Tape derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Tape
 
 // Type aliases
 

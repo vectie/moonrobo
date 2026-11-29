@@ -15,3 +15,7 @@ import {
 import {
   "moonbitlang/core/env",
 } for "wbtest"
+
+import {
+  "moonbitlang/core/cmp",
+}

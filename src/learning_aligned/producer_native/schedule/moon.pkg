@@ -1,4 +1,3 @@
 import {
-  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_aligned/producer_native/contracts",
 }

@@ -2,6 +2,7 @@
 package "vectie/moonrobo/src/e1_actor_sdk_shadow"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/e1_actor",
   "vectie/moonrobo/src/policy_host",
   "vectie/moonrobo/src/sdk_e1_low",
@@ -15,7 +16,7 @@ import {
 pub struct Plan {
   // private fields
 }
-pub fn Plan::host(Self, @sdk_e1_low.Controller, clock~ : () -> Int64, record~ : (Json) -> Unit raise, stopped~ : () -> Unit) -> @policy_host.Host raise
+pub fn Plan::host(Self, @sdk_e1_low.Controller, clock~ : () -> Int64, record~ : (@json.Json) -> Unit raise, stopped~ : () -> Unit) -> @policy_host.Host raise
 pub async fn Plan::read(@e1_actor.Actor, String) -> Self
 
 // Type aliases

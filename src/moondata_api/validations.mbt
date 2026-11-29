@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataValidationQuery {
   status : String
   severity : String
   rule_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataValidationList {
   root : String
   query : MoonDataValidationQuery
@@ -23,7 +25,7 @@ pub(all) struct MoonDataValidationList {
   validations : Array[@moondata_core.ValidationReport]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn validation_query(

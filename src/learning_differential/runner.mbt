@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson, Debug)
 pub(all) struct CandidateManifest {
   format : String
   fixture_sha256 : String
@@ -6,7 +7,7 @@ pub(all) struct CandidateManifest {
   candidate_sources : Map[String, FileIdentity]
   output : FileIdentity
   implementation_backend : String
-} derive(ToJson, FromJson, Debug)
+}
 
 ///|
 fn merge(
@@ -46,24 +47,24 @@ fn native_operation(id : String) -> String raise {
 
 ///|
 pub fn contract_inventory() -> Json {
-  contracts()
-  .map(item => {
-    (
-      {
-        "case_id": item.id,
-        "original_method": item.original_method,
-        "required_outputs": item.required,
-        "native_fixed_runner": try {
-          ignore(native_operation(item.id))
-          true
-        } catch {
-          _ => false
-        },
-        "execution_status": "not-run",
-        "upstream_fixture_status": "not-generated",
-      } : Json)
-  })
-  .to_json()
+  Json(
+    contracts().map(item => {
+      (
+        {
+          "case_id": item.id,
+          "original_method": item.original_method,
+          "required_outputs": item.required,
+          "native_fixed_runner": try {
+            ignore(native_operation(item.id))
+            true
+          } catch {
+            _ => false
+          },
+          "execution_status": "not-run",
+          "upstream_fixture_status": "not-generated",
+        } : Json)
+    }),
+  )
 }
 
 ///|
@@ -314,7 +315,7 @@ pub async fn export_oracle_fixture(
     input_keys: input.keys().collect(),
     expected_keys: expected.keys().collect(),
   }
-  @artifacts.save_json(output_folder + "/fixture.json", manifest.to_json())
+  @artifacts.save_json(output_folder + "/fixture.json", Json(manifest))
 }
 
 ///|
@@ -343,12 +344,10 @@ pub async fn run_fixture(
     output: { path: "candidate.npz", sha256: sha, },
     implementation_backend: "moonbit-float64",
   }
-  ignore(
-    @artifacts.save_json(output_folder + "/capture.json", capture.to_json()),
-  )
+  ignore(@artifacts.save_json(output_folder + "/capture.json", Json(capture)))
   let result = compare_fixture(fixture, output, sha)
   ignore(
-    @artifacts.save_json(output_folder + "/verification.json", result.to_json()),
+    @artifacts.save_json(output_folder + "/verification.json", Json(result)),
   )
   result
 }
@@ -368,8 +367,7 @@ pub async fn verify_capture(
   guard capture.format == "moonrobo.smc-differential.candidate.v1" &&
     capture.fixture_sha256 == fixture_sha256 &&
     capture.input_sha256 == fixture.manifest.input.sha256 &&
-    capture.candidate_sources.to_json() ==
-    fixture.manifest.candidate_sources.to_json() else {
+    Json(capture.candidate_sources) == Json(fixture.manifest.candidate_sources) else {
     fail("candidate is not bound to the complete fixture/source/input identity")
   }
   guard [
@@ -391,6 +389,6 @@ pub async fn verify_capture(
     verify_file(capture_folder, capture.output),
   )
   let result = compare_fixture(fixture, actual, capture.output.sha256)
-  ignore(@artifacts.save_json(output_path, result.to_json()))
+  ignore(@artifacts.save_json(output_path, Json(result)))
   result
 }

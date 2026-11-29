@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct PredictionMetrics {
   horizon : Int32
   windows : Int32
@@ -9,7 +10,7 @@ pub(all) struct PredictionMetrics {
   joint_rmse_rad : Double?
   root_velocity_component_rmse_m_per_s : Double?
   root_orientation_rmse_rad : Double?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// All windows have equal weight. Operates within one episode, never across resets.

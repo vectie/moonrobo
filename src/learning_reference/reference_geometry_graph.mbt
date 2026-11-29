@@ -228,8 +228,8 @@ pub fn reference_reward_graph(
 ) -> (@numeric.Value, Bool, Array[@numeric.Value]) {
   let (p, r) = body_poses_graph(geometry, t, state[7:36].to_owned())
   let rotation = g_quaternion(t, state[3:7].to_owned())
-  let squared = p.mapi((i, local) => {
-    let world = g_mv(t, rotation, local)
+  let squared = p.mapi((i, local_position) => {
+    let world = g_mv(t, rotation, local_position)
     let error = Array::makei(3, j => {
       t.sub(t.add(world[j], state[j]), t.scalar(desired_positions[i][j]))
     })

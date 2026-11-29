@@ -48,9 +48,9 @@ pub async fn export_learning_stream(
     ) else {
     fail("final-route actor-update-state verification must precede export")
   }
-  let native_rng = json_text(
-    config_default(report, "rng_semantics", "".to_json()),
-  ).contains("native xorshift32")
+  let native_rng = json_text(config_default(report, "rng_semantics", Json(""))).contains(
+    "native xorshift32",
+  )
   verify_learning_protocols(study, report, native_rng, legacy_indices)
   let trials : Map[String, Json] = Map([])
   let evaluated = json_array(json_field(report, "runs")).copy()
@@ -63,12 +63,12 @@ pub async fn export_learning_stream(
   let actors : Map[String, ReferenceActor] = Map([])
   for record in records {
     let record_native = json_text(
-        config_default(record, "rng_backend", "".to_json()),
+        config_default(record, "rng_backend", Json("")),
       ) ==
       "native-xorshift32" ||
       (
         native_rng &&
-        json_text(config_default(record, "storage_dtype", "".to_json())) ==
+        json_text(config_default(record, "storage_dtype", Json(""))) ==
         "float64"
       )
     let behavior = json_field(record, "behavior")
@@ -177,8 +177,8 @@ pub async fn export_learning_stream(
         } else if std == 0.0 {
           old_mean[i][j]
         } else {
-          (old_mean[i][j].to_float() +
-          std.to_float() * legacy_noise[i][j].to_float()).to_double()
+          (Float::from_double(old_mean[i][j]) +
+          Float::from_double(std) * Float::from_double(legacy_noise[i][j])).to_double()
         }
         guard expected == latent[i][j] else {
           fail("saved latent samples disagree with frozen exploration law")

@@ -150,7 +150,7 @@ test "default registry exposes bounded suite capabilities" {
         route: "/api/moontown/tasks/message",
         execution_mode: "task-ledger",
         ..
-      }
+      },
     ),
   )
   assert_true(
@@ -173,13 +173,13 @@ test "default registry exposes bounded suite capabilities" {
         body_schema: "TaskExecutionFeedbackRequest",
         execution_mode: "operator-verification",
         ..
-      }
+      },
     ),
   )
   assert_true(
     @tool_registry.find_capability(registry, "memory.remember")
     is Some(
-      { route: "/api/moonbook/remember", execution_mode: "bounded-memory", .. }
+      { route: "/api/moonbook/remember", execution_mode: "bounded-memory", .. },
     ),
   )
   assert_true(
@@ -193,7 +193,7 @@ test "default registry exposes bounded suite capabilities" {
         route: "/api/moontown/tasks/observe-run",
         body_schema: "ObservationRunRequest",
         ..
-      }
+      },
     ),
   )
   assert_true(@tool_registry.validate_registry(registry).is_empty())

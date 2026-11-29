@@ -1,10 +1,11 @@
 ///|
 /// Numeric NPY arrays. Object/pickle arrays are deliberately unsupported.
+#derive(Debug)
 pub(all) struct NumericArray {
   shape : Array[Int32]
   dtype : String
   values : Array[Double]
-} derive(Debug)
+}
 
 ///|
 fn little(bytes : Bytes, offset : Int32, count : Int32) -> Int32 raise {
@@ -191,7 +192,7 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
     fail("invalid ZIP directory size")
   }
   let central_start = offset
-  let result : Map[String, Bytes] = {}
+  let result : Map[String, Bytes] = Map([])
   for _ in 0..<count {
     guard offset >= 0 && offset <= central_end - 46 else {
       fail("truncated NPZ central member")
@@ -200,8 +201,9 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
       fail("invalid NPZ member")
     }
     let flags = little(bytes, offset + 8, 2)
-    let method = little(bytes, offset + 10, 2)
-    guard (flags & 1) == 0 && (method == 0 || method == 8) else {
+    let compression_method = little(bytes, offset + 10, 2)
+    guard (flags & 1) == 0 &&
+      (compression_method == 0 || compression_method == 8) else {
       fail("unsupported NPZ compression/encryption")
     }
     let mut packed = little(bytes, offset + 20, 4)
@@ -214,12 +216,12 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
       fail("invalid ZIP member directory fields")
     }
     let name = @utf8.decode(section(bytes, offset + 46, name_len))
-    let mut local = little(bytes, offset + 42, 4)
+    let mut local_offset = little(bytes, offset + 42, 4)
     let extra_start = offset + 46 + name_len
     guard extra_start <= central_end && extra_len <= central_end - extra_start else {
       fail("truncated ZIP extra fields")
     }
-    if packed == -1 || size == -1 || local == -1 {
+    if packed == -1 || size == -1 || local_offset == -1 {
       let mut cursor = extra_start
       let mut found = false
       while cursor < extra_start + extra_len {
@@ -244,11 +246,11 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
             packed = zip_u64(bytes, cursor)
             cursor += 8
           }
-          if local == -1 {
+          if local_offset == -1 {
             guard cursor <= last - 8 else {
               fail("missing ZIP64 member offset")
             }
-            local = zip_u64(bytes, cursor)
+            local_offset = zip_u64(bytes, cursor)
           }
           found = true
           break
@@ -257,26 +259,30 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
       }
       guard found else { fail("missing ZIP64 member metadata") }
     }
-    guard local >= 0 && local <= central_start - 30 else {
+    guard local_offset >= 0 && local_offset <= central_start - 30 else {
       fail("invalid NPZ local offset")
     }
-    guard little(bytes, local, 4) == 0x04034b50 else {
+    guard little(bytes, local_offset, 4) == 0x04034b50 else {
       fail("invalid local NPZ header")
     }
-    let local_name_len = little(bytes, local + 26, 2)
-    guard @utf8.decode(section(bytes, local + 30, local_name_len)) == name &&
-      little(bytes, local + 8, 2) == method else {
+    let local_name_len = little(bytes, local_offset + 26, 2)
+    guard @utf8.decode(section(bytes, local_offset + 30, local_name_len)) ==
+      name &&
+      little(bytes, local_offset + 8, 2) == compression_method else {
       fail("NPZ local header differs")
     }
-    let start = local + 30 + local_name_len + little(bytes, local + 28, 2)
+    let start = local_offset +
+      30 +
+      local_name_len +
+      little(bytes, local_offset + 28, 2)
     guard packed >= 0 &&
-      start >= local &&
+      start >= local_offset &&
       start <= central_start &&
       packed <= central_start - start else {
       fail("NPZ payload overlaps directory")
     }
     let compressed = section(bytes, start, packed)
-    let payload = if method == 8 {
+    let payload = if compression_method == 8 {
       decompress(compressed, raw=true)
     } else {
       compressed
@@ -286,7 +292,7 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
     }
     let crc = crc32(payload)
     for j in 0..<4 {
-      guard ((crc >> (j * 8)) & 255U).to_int() ==
+      guard ((crc >> (j * 8)) & 255U).reinterpret_as_int() ==
         bytes[offset + 16 + j].to_int() else {
         fail("NPZ member checksum differs")
       }
@@ -303,7 +309,7 @@ pub fn decode_zip(bytes : Bytes) -> Map[String, Bytes] raise {
 
 ///|
 pub fn decode_npz(bytes : Bytes) -> Map[String, NumericArray] raise {
-  let result : Map[String, NumericArray] = {}
+  let result : Map[String, NumericArray] = Map([])
   for name, payload in decode_zip(bytes) {
     guard name.has_suffix(".npy") else {
       fail("non-NPY member in numeric archive")

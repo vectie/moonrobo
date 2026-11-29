@@ -397,22 +397,25 @@ pub fn tool_registry_response(String) -> HostApiResponse
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ApprovalSubmissionResponse {
   persisted : Bool
   receipt_path : String
   approval_path : String
   approval : @core.ApprovalRecord
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DryRunSubmissionResponse {
   persisted : Bool
   receipt_path : String
   dry_run_path : String
   dry_run : @core.DryRunEvidence
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExecutionSubmissionResponse {
   persisted : Bool
   receipt_path : String
@@ -421,28 +424,32 @@ pub(all) struct ExecutionSubmissionResponse {
   bridge_response : @bridge_protocol.BridgeResponse
   bridge_dispatch : @core.BridgeDispatchEvidence
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HostApiError {
   code : String
   path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HostApiHealth {
   service : String
   robobook_root : String
   status : String
   snapshot_path : String
   read_only : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HostApiResponse {
-  status : Int
+  status : Int32
   content_type : String
   body : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct IntentSubmissionRequest {
   intent_id : String
   robot_id : String
@@ -454,25 +461,29 @@ pub(all) struct IntentSubmissionRequest {
   approval_id : String
   dry_run_receipt_id : String
   developer_gate : Bool
-  telemetry_age_ms : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  telemetry_age_ms : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct IntentSubmissionResponse {
   persisted : Bool
   receipt_path : String
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookConversationResponse {
   conversation : @moonbook.MoonBookConversationThread
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookMemoryResponse {
   persisted : Bool
   memory_path : String
   pack : @moonbook.MoonBookMemoryPack
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageIntentApprovalResponse {
   persisted : Bool
   message_path : String
@@ -481,8 +492,9 @@ pub(all) struct MoonBookTaskMessageIntentApprovalResponse {
   approval_path : String
   approval : @core.ApprovalRecord
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageIntentDryRunResponse {
   persisted : Bool
   message_path : String
@@ -491,16 +503,18 @@ pub(all) struct MoonBookTaskMessageIntentDryRunResponse {
   dry_run_path : String
   dry_run : @core.DryRunEvidence
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageIntentEvaluationResponse {
   persisted : Bool
   message_path : String
   message_plan : @task.RobotTaskMessagePlan
   receipt_path : String
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageIntentExecutionResponse {
   persisted : Bool
   message_path : String
@@ -514,63 +528,70 @@ pub(all) struct MoonBookTaskMessageIntentExecutionResponse {
   bridge_dispatch : @core.BridgeDispatchEvidence
   execution_snapshot : @core.TaskExecutionSnapshot
   result : @pipeline.PipelineResult
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageListResponse {
-  message_count : Int
+  message_count : Int32
   messages : Array[MoonBookTaskMessageRecord]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageRecord {
   message_path : String
   plan : @task.RobotTaskMessagePlan
   status : @moonbook.TaskMessageExecutionStatus
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonBookTaskMessageStatusResponse {
   status : @moonbook.TaskMessageExecutionStatus
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonClawContextResponse {
   context : @routine_context.RobotRoutineContextPack
   live_readiness : MoonroboLiveReadinessResponse
   live_closure : MoonroboLiveExerciseClosureResponse
   proof_sessions : PlatformProofSessionListResponse
   live_exercises : MoonroboLiveExerciseListResponse
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataCockpitArtifact {
   artifact_kind : String
   artifact_id : String
   manifest_path : String
   status : String
   summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonDataCockpitStatus {
   root : String
   catalog_path : String
   initialized : Bool
   status : String
   ready : Bool
-  artifact_count : Int
-  dataset_count : Int
-  capture_count : Int
-  episode_count : Int
-  frame_count : Int
-  robot_model_count : Int
-  quality_count : Int
-  version_count : Int
-  replay_count : Int
-  export_count : Int
+  artifact_count : Int32
+  dataset_count : Int32
+  capture_count : Int32
+  episode_count : Int32
+  frame_count : Int32
+  robot_model_count : Int32
+  quality_count : Int32
+  version_count : Int32
+  replay_count : Int32
+  export_count : Int32
   validation_status : String
-  blocker_count : Int
-  warning_count : Int
-  repair_open_count : Int
+  blocker_count : Int32
+  warning_count : Int32
+  repair_open_count : Int32
   artifacts : Array[MoonDataCockpitArtifact]
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboGatewayCommandRecord {
   command_id : String
   command_path : String
@@ -580,11 +601,12 @@ pub(all) struct MoonroboGatewayCommandRecord {
   now_ms : Int64
   status : String
   accepted : Bool
-  downstream_status : Int
+  downstream_status : Int32
   next_route : String
   message_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboGatewayCommandRequest {
   command_id : String
   robot_id : String
@@ -592,62 +614,68 @@ pub(all) struct MoonroboGatewayCommandRequest {
   goal : String
   now_ms : Int64
   remember : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboGatewayCommandResponse {
   command : MoonroboGatewayCommandRecord
   gateway : @gateway.MoonroboGatewayStatus
   ask : RoboAskResponse?
   session : RoboSessionResponse?
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboLiveExerciseClosureResponse {
-  exercise_count : Int
+  exercise_count : Int32
   has_exercise : Bool
   exercise_id : String
   exercise_path : String
   closure : MoonroboLiveExerciseClosureSummary
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboLiveExerciseClosureSummary {
   closed : Bool
   status : String
-  requested_validation_sample_count : Int
+  requested_validation_sample_count : Int32
   command_accepted : Bool
-  command_blocked_count : Int
+  command_blocked_count : Int32
   proof_ready : Bool
-  proof_attempted_count : Int
+  proof_attempted_count : Int32
   feedback_closed : Bool
   memory_persisted : Bool
-  missing_count : Int
+  missing_count : Int32
   missing : Array[String]
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboLiveExerciseListResponse {
-  exercise_count : Int
+  exercise_count : Int32
   exercises : Array[MoonroboLiveExerciseResponse]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboLiveExerciseResponse {
   exercise_id : String
   exercise_path : String
   persisted : Bool
   status : String
   closure : MoonroboLiveExerciseClosureSummary
-  validation : Json
+  validation : @json.Json
   gateway_command : MoonroboGatewayCommandResponse
   proof_session : PlatformProofSessionResponse
   readiness : MoonroboLiveReadinessResponse
   memory : MoonBookMemoryResponse
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonroboLiveReadinessResponse {
   status : String
   ready_for_live_sdk : Bool
@@ -667,20 +695,21 @@ pub(all) struct MoonroboLiveReadinessResponse {
   calibration : RuntimeCalibrationPlanRecord?
   calibration_resolution : RuntimeCalibrationResolutionRecord?
   loop_proof : PlatformLoopProofResponse
-  proof_session_count : Int
+  proof_session_count : Int32
   latest_proof_session_path : String
-  proof_session_feedback_binding_required_count : Int
-  proof_session_feedback_binding_success_count : Int
+  proof_session_feedback_binding_required_count : Int32
+  proof_session_feedback_binding_success_count : Int32
   proof_session_feedback_closed : Bool
-  proof_session_latest_feedback_status : Int
+  proof_session_latest_feedback_status : Int32
   proof_session_latest_feedback_message : String
   latest_proof_session : PlatformProofSessionResponse?
   next_method : String
   next_route : String
   next_title : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoontownTaskMessageResponse {
   persisted : Bool
   message_path : String
@@ -689,15 +718,17 @@ pub(all) struct MoontownTaskMessageResponse {
   observation : @pipeline.ObservationSubmission?
   resident : @resident.ResidentRobotAgent
   memory : MoonBookMemoryResponse
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoontownTaskSubmissionResponse {
   persisted : Bool
   plan : @task.ObservationTaskPlan
   observation : @pipeline.ObservationSubmission
   resident : @resident.ResidentRobotAgent
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationRunSubmissionResponse {
   persisted : Bool
   plan : @task.ObservationTaskPlan
@@ -708,8 +739,9 @@ pub(all) struct ObservationRunSubmissionResponse {
   review : @review.ProcessReview
   review_path : String
   resident : @resident.ResidentRobotAgent
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformBootstrapResponse {
   persisted : Bool
   status : String
@@ -718,8 +750,9 @@ pub(all) struct PlatformBootstrapResponse {
   after : @readiness.PlatformReadinessReport
   after_plan : @readiness.PlatformReadinessPlan
   steps : Array[PlatformBootstrapStep]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformBootstrapStep {
   step_id : String
   status : String
@@ -727,8 +760,9 @@ pub(all) struct PlatformBootstrapStep {
   artifact_path : String
   message : String
   physical_execution_allowed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformLoopProofCheck {
   code : String
   label : String
@@ -736,60 +770,65 @@ pub(all) struct PlatformLoopProofCheck {
   evidence_route : String
   evidence_path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformLoopProofResponse {
   status : String
   ready : Bool
-  completed_count : Int
-  total_count : Int
-  percent : Int
+  completed_count : Int32
+  total_count : Int32
+  percent : Int32
   robot_id : String
   root : String
   readiness_status : String
-  readiness_pass_count : Int
-  readiness_fail_count : Int
+  readiness_pass_count : Int32
+  readiness_fail_count : Int32
   latest_task_execution_path : String
   latest_gateway_command_path : String
   latest_robo_loop_path : String
   next_route : String
   checks : Array[PlatformLoopProofCheck]
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProofSessionListResponse {
-  session_count : Int
+  session_count : Int32
   sessions : Array[PlatformProofSessionResponse]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProofSessionRequest {
   session_id : String
   task_message : @task.RobotTaskMessageRequest
-  iterations : Int
-  max_steps : Int
+  iterations : Int32
+  max_steps : Int32
   bootstrap : Bool
   stop_when_ready : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProofSessionResponse {
   session_id : String
   session_path : String
   persisted : Bool
   status : String
   ready : Bool
-  attempted_count : Int
-  requested_iterations : Int
+  attempted_count : Int32
+  requested_iterations : Int32
   stop_reason : String
   latest_proof_path : String
   next_route : String
-  feedback_binding_required_count : Int
-  feedback_binding_success_count : Int
-  latest_feedback_binding_status : Int
+  feedback_binding_required_count : Int32
+  feedback_binding_success_count : Int32
+  latest_feedback_binding_status : Int32
   latest_feedback_binding_message : String
   attempts : Array[PlatformProveLoopResponse]
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProveLoopRecord {
   proof_id : String
   proof_path : String
@@ -797,21 +836,23 @@ pub(all) struct PlatformProveLoopRecord {
   status : String
   ready : Bool
   advanced : Bool
-  completed_before : Int
-  completed_after : Int
-  total_count : Int
-  percent_after : Int
+  completed_before : Int32
+  completed_after : Int32
+  total_count : Int32
+  percent_after : Int32
   next_route : String
   recorded_at_ms : Int64
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProveLoopRequest {
   task_message : @task.RobotTaskMessageRequest
-  max_steps : Int
+  max_steps : Int32
   bootstrap : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformProveLoopResponse {
   proof_id : String
   proof_path : String
@@ -821,25 +862,28 @@ pub(all) struct PlatformProveLoopResponse {
   advanced : Bool
   bootstrap_applied : Bool
   feedback_binding_required : Bool
-  feedback_binding_status : Int
-  feedback_binding_work : Json
+  feedback_binding_status : Int32
+  feedback_binding_work : @json.Json
   feedback_binding_message : String
   before : PlatformLoopProofResponse
   bootstrap : PlatformBootstrapResponse?
   after : PlatformLoopProofResponse
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformReadinessResponse {
   report : @readiness.PlatformReadinessReport
   plan : @readiness.PlatformReadinessPlan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformRuntimeProofRequest {
   telemetry : @core.TelemetryFrame
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlatformRuntimeProofResponse {
   persisted : Bool
   status : String
@@ -850,14 +894,16 @@ pub(all) struct PlatformRuntimeProofResponse {
   previous_record : @runtime_health.RuntimeHealthRecord
   readiness : @readiness.PlatformReadinessReport
   readiness_plan : @readiness.PlatformReadinessPlan
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplayAnnotationListResponse {
   session_id : String
-  annotation_count : Int
+  annotation_count : Int32
   annotations : Array[@annotation.ReplayAnnotation]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplayAnnotationRequest {
   annotation_id : String
   frame_id : String
@@ -866,37 +912,43 @@ pub(all) struct ReplayAnnotationRequest {
   severity : String
   requester : @core.Requester
   created_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplayAnnotationResponse {
   persisted : Bool
   annotation_path : String
   annotation : @annotation.ReplayAnnotation
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplaySubmissionResponse {
   session_path : String
   frame_paths : Array[String]
   timeline : @replay.ReplayTimeline
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewQueueResponse {
-  review_count : Int
-  needs_human_count : Int
+  review_count : Int32
+  needs_human_count : Int32
   reviews : Array[@review.ProcessReview]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewResolutionRequest {
   note : String
   resolved_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewResolutionResponse {
   persisted : Bool
   review_path : String
   review : @review.ProcessReview
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboAskResponse {
   accepted : Bool
   task_id : String
@@ -909,15 +961,17 @@ pub(all) struct RoboAskResponse {
   loop_proof : PlatformLoopProofResponse
   live_readiness : MoonroboLiveReadinessResponse
   handoff : RoboHandoffResponse
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboExecutionProof {
-  execution_count : Int
-  verified_count : Int
+  execution_count : Int32
+  verified_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboHandoffResponse {
   handoff_id : String
   robot_id : String
@@ -934,29 +988,32 @@ pub(all) struct RoboHandoffResponse {
   next_kind : String
   next_title : String
   next_work_id : String
-  queue_count : Int
+  queue_count : Int32
   readiness_status : String
   readiness_ready : Bool
   loop_status : String
   loop_ready : Bool
-  loop_percent : Int
+  loop_percent : Int32
   latest_gateway_command_path : String
   latest_execution_path : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboLoopListResponse {
-  loop_count : Int
+  loop_count : Int32
   loops : Array[RoboLoopResponse]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboLoopRequest {
   loop_id : String
   turn : RoboTurnRequest?
   now_ms : Int64
   remember : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboLoopResponse {
   loop_id : String
   loop_path : String
@@ -967,8 +1024,9 @@ pub(all) struct RoboLoopResponse {
   session : RoboSessionResponse
   handoff : RoboHandoffResponse
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboLoopSummaryResponse {
   loop_id : String
   loop_path : String
@@ -978,8 +1036,9 @@ pub(all) struct RoboLoopSummaryResponse {
   final_kind : String
   final_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboSessionResponse {
   status : String
   has_task_message : Bool
@@ -990,13 +1049,14 @@ pub(all) struct RoboSessionResponse {
   execution_proof : RoboExecutionProof
   handoff : RoboHandoffResponse
   latest_loop : RoboLoopSummaryResponse?
-  loop_count : Int
+  loop_count : Int32
   latest_turn : RoboTurnResponse?
-  turn_count : Int
+  turn_count : Int32
   memory : @moonbook.MoonBookMemoryPack
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboSessionState {
   session_id : String
   thread_id : String
@@ -1014,19 +1074,22 @@ pub(all) struct RoboSessionState {
   execution_verified : Bool
   recovery_kind : String
   recovery_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboTurnListResponse {
-  turn_count : Int
+  turn_count : Int32
   turns : Array[RoboTurnResponse]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboTurnRequest {
   task_message : @task.RobotTaskMessageRequest
   now_ms : Int64
   remember : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboTurnResponse {
   turn_id : String
   turn_path : String
@@ -1037,8 +1100,9 @@ pub(all) struct RoboTurnResponse {
   ask : RoboAskResponse
   handoff : RoboHandoffResponse
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationActionRecord {
   action_id : String
   blocker_code : String
@@ -1047,8 +1111,9 @@ pub(all) struct RuntimeCalibrationActionRecord {
   evidence_path : String
   summary : String
   next_step : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationPlanRecord {
   plan_id : String
   generated_at_ms : Int64
@@ -1057,11 +1122,12 @@ pub(all) struct RuntimeCalibrationPlanRecord {
   robot_id : String
   bridge_id : String
   status : String
-  action_count : Int
-  blocking_action_count : Int
+  action_count : Int32
+  blocking_action_count : Int32
   actions : Array[RuntimeCalibrationActionRecord]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationResolutionRecord {
   resolution_id : String
   plan_id : String
@@ -1074,15 +1140,17 @@ pub(all) struct RuntimeCalibrationResolutionRecord {
   evidence_path : String
   next_validation_route : String
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationResolutionRequest {
   action_id : String
   resolved_by : String
   resolved_at_ms : Int64
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationResolutionResponse {
   persisted : Bool
   plan_path : String
@@ -1091,14 +1159,16 @@ pub(all) struct RuntimeCalibrationResolutionResponse {
   plan : RuntimeCalibrationPlanRecord
   action : RuntimeCalibrationActionRecord
   resolution : RuntimeCalibrationResolutionRecord
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionFeedbackRequest {
   snapshot_id : String
   telemetry : @core.TelemetryFrame
   session_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionFeedbackResponse {
   persisted : Bool
   verified : Bool
@@ -1109,8 +1179,9 @@ pub(all) struct TaskExecutionFeedbackResponse {
   execution : TaskExecutionProofRecord
   report : TaskExecutionProofReport
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionProofRecord {
   snapshot_path : String
   snapshot : @core.TaskExecutionSnapshot
@@ -1120,26 +1191,29 @@ pub(all) struct TaskExecutionProofRecord {
   command_outcome_status : String
   command_outcome_verified : Bool
   command_outcome_message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionProofReport {
-  execution_count : Int
-  verified_count : Int
+  execution_count : Int32
+  verified_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
   executions : Array[TaskExecutionProofRecord]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ToolRegistrationRequest {
   provider : @tool_registry.ToolProvider
   now_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ToolRegistryResponse {
   persisted : Bool
   registry_path : String
   registry : @tool_registry.ToolRegistry
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

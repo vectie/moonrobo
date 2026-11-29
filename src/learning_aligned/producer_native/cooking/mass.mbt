@@ -1,10 +1,11 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct MassProperties {
   mass : Double
   com : Array[Double]
   inertia : Array[Double]
   volume : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn valid_mass(m : MassProperties) -> MassProperties raise {

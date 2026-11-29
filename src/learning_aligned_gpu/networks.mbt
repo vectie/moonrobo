@@ -8,26 +8,29 @@ pub(all) struct Layer {
 
 ///|
 /// Execution choice only; both paths use affine population-variance LayerNorm.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum LayerNormMode {
   Expanded
   Native
   Submitted
   FusedTail
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 /// SMC-style MLP compute precision. Master parameters and Adam stay FP32.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum MlpPrecision {
   Fp32
   Bf16
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 /// Preserve the original separate matmul/bias path for paired comparisons.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum LinearMode {
   MatmulBias
   NativeLinear
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 pub(all) struct Network {

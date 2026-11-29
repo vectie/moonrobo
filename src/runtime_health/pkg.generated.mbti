@@ -7,24 +7,25 @@ import {
 }
 
 // Values
-pub fn priority(RuntimeHealthRecord) -> Int
+pub fn priority(RuntimeHealthRecord) -> Int32
 
-pub fn record(Int64, String, Bool, Bool, Int, String, String, String, String, String, Bool, String, String, String, String, Int64, health_id? : String) -> RuntimeHealthRecord
+pub fn record(Int64, String, Bool, Bool, Int32, String, String, String, String, String, Bool, String, String, String, String, Int64, health_id? : String) -> RuntimeHealthRecord
 
-pub fn record_json(RuntimeHealthRecord, indent? : Int) -> String
+pub fn record_json(RuntimeHealthRecord, indent? : Int32) -> String
 
 pub fn summary(RuntimeHealthRecord) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeHealthRecord {
   health_id : String
   recorded_at_ms : Int64
   status : String
   active : Bool
   running : Bool
-  pid : Int
+  pid : Int32
   launch_id : String
   runtime_id : String
   robot_id : String
@@ -36,7 +37,8 @@ pub(all) struct RuntimeHealthRecord {
   telemetry_path : String
   telemetry_frame_id : String
   telemetry_captured_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn RuntimeHealthRecord::to_json(Self) -> @json.Json
 
 // Type aliases
 

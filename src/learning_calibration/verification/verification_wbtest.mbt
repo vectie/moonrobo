@@ -1,11 +1,19 @@
 ///|
 test "verification preserves zero-tolerance applied-action and previous-action checks" {
   assert_true(
-    (try? checked_row([0.1], [0.1000000001], 0.0, 0.0, "action")) is Err(_),
+    (Ok(checked_row([0.1], [0.1000000001], 0.0, 0.0, "action")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_eq(checked_row([0.1], [0.1], 0.0, 0.0, "action"), 0.0)
   close(1.000005, 1.0, 0.00001, 0.000001, "reward")
-  assert_true((try? close(1.00002, 1.0, 0.00001, 0.000001, "reward")) is Err(_))
+  assert_true(
+    (Ok(close(1.00002, 1.0, 0.00001, 0.000001, "reward")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -23,18 +31,33 @@ test "verification terminal finite-return targets have no bootstrap across a fal
 
 ///|
 test "verification rejects nonfinite records before comparing or casting" {
-  assert_true((try? finite_row([1.0 / 0.0], false)) is Err(_))
-  assert_true((try? finite_row([1.0e300], true)) is Err(_))
   assert_true(
-    (try? checked_row([1.0, 2.0], [1.0], 0.00001, 0.000001, "count")) is Err(_),
+    (Ok(finite_row([1.0 / 0.0], false)) catch { error => Err(error) }) is Err(_),
+  )
+  assert_true(
+    (Ok(finite_row([1.0e300], true)) catch { error => Err(error) }) is Err(_),
+  )
+  assert_true(
+    (Ok(checked_row([1.0, 2.0], [1.0], 0.00001, 0.000001, "count")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
 ///|
 /// Source only: no verifier, model load or simulator is executed this session.
 test "verification requires explicit model ancestry instead of skipping its identity gate" {
-  assert_true((try? required_model_ref({ "config": {} })) is Err(_))
-  assert_true((try? required_model_ref({ "model_ref": null })) is Err(_))
+  assert_true(
+    (Ok(required_model_ref({ "config": {} })) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(required_model_ref({ "model_ref": null })) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let model : Json = "known-fixture-source"
   assert_eq(required_model_ref({ "model_ref": model }), model)
 }

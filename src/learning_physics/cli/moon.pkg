@@ -1,7 +1,6 @@
 import {
   "vectie/moonrobo/src/learning_physics" @physics,
   "moonbitlang/async/fs",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/random",

@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotTaskMessageRequest {
   message_id : String
   robot_id : @core.RobotId
   requested_by : @core.Requester
   message : String
   now_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotTaskIntentDraft {
   intent_id : @core.IntentId
   receipt_id : @core.ReceiptId
@@ -15,9 +17,10 @@ pub(all) struct RobotTaskIntentDraft {
   parameters : Map[String, String]
   telemetry_age_ms : Int32
   developer_gate : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotTaskMessagePlan {
   message_id : String
   task : RobotTaskRequest
@@ -28,7 +31,7 @@ pub(all) struct RobotTaskMessagePlan {
   requires_review : Bool
   suggested_capability : String
   intent_draft : RobotTaskIntentDraft?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn task_message_request(

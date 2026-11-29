@@ -95,8 +95,8 @@ pub fn update_geometries(
     rotations.push(rotation_quaternion(shape.pose.basis))
     references.push(solref)
   }
-  request.mapping.mapi(fn(world, row) {
-    row.mapi(fn(geom, index) {
+  request.mapping.mapi((world, row) => {
+    row.mapi((geom, index) => {
       let old = request.existing[world][geom]
       old.validate()
       guard index >= -1 && index < request.shapes.length() else {

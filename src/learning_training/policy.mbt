@@ -1,10 +1,11 @@
 ///|
 /// Shared G1 observation schema from policy.py.
+#derive(Debug)
 pub(all) struct Body {
   q_indices : Array[Int32]
   v_state_indices : Array[Int32]
   nq : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn gravity(
@@ -43,6 +44,7 @@ pub fn observation(
 }
 
 ///|
+#derive(Debug)
 pub struct Actor {
   obs_stats : @numeric.Normalization
   goal_stats : @numeric.Normalization
@@ -51,7 +53,7 @@ pub struct Actor {
   action_delta_rad : Double
   body : Body
   network : @numeric.MLP
-} derive(Debug)
+}
 
 ///|
 pub fn Actor::new(
@@ -150,12 +152,13 @@ pub fn Actor::predict(
 }
 
 ///|
+#derive(Debug)
 pub struct Critic {
   state_stats : @numeric.Normalization
   network : @numeric.MLP
   translation_invariant : Bool
   value_bound : Double
-} derive(Debug)
+}
 
 ///|
 pub fn Critic::new(
@@ -277,12 +280,13 @@ pub fn step_reward(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct RolloutConfig {
   horizon : Int32
   gamma : Double
   target_height : Double
   bootstrap : Bool
-} derive(Debug)
+}
 
 ///|
 pub struct ImaginedRollout {

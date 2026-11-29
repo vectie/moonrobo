@@ -1,6 +1,7 @@
 ///|
 /// q_model = direction * (q_sdk - zero). Both positions are radians; direction
 /// is +1/-1. The SDK name/ID, zero and gains require physical qualification.
+#derive(FromJson)
 pub(all) struct Axis {
   actor_joint : String
   sdk_joint : String
@@ -9,7 +10,7 @@ pub(all) struct Axis {
   zero : Double
   kp : Double
   kd : Double
-} derive(FromJson)
+}
 
 ///|
 pub extend Axis with @json.FromJson::{from_json}
@@ -17,6 +18,7 @@ pub extend Axis with @json.FromJson::{from_json}
 ///|
 /// Explicit command for an SDK joint absent from the actor (for example, the
 /// 24th joint of a 23-axis actor). This is not an inferred zero/hold/stop frame.
+#derive(FromJson)
 pub(all) struct FixedMotor {
   sdk_joint : String
   motor_id : Int32
@@ -25,18 +27,19 @@ pub(all) struct FixedMotor {
   torque : Double
   kp : Double
   kd : Double
-} derive(FromJson)
+}
 
 ///|
 pub extend FixedMotor with @json.FromJson::{from_json}
 
 ///|
+#derive(FromJson)
 pub(all) struct Calibration {
   format : String
   profile_id : String
   axes : Array[Axis]
   fixed : Array[FixedMotor]
-} derive(FromJson)
+}
 
 ///|
 pub extend Calibration with @json.FromJson::{from_json}

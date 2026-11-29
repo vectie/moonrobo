@@ -45,7 +45,12 @@ test "authored resolver priority beats caller and mapping defaults" {
   guard result
     is {
       "values": {
-        "armature": { "value": Number(0), "authored_resolver": "newton", .. },
+        "armature": {
+          "value": Number(0, ..),
+          "authored_resolver": "newton",
+          ..
+        },
+        ..
       },
       ..
     } else {
@@ -67,27 +72,29 @@ test "explicit fallback precedes transformed mapping default" {
     is {
       "values": {
         "time_steps_per_second": {
-          "value": Number(500),
+          "value": Number(500, ..),
           "authored_resolver": Null,
           ..
         },
+        ..
       },
       ..
     } else {
     fail("mapping timestep transform differs")
   }
-  let override = resolve_schema({
+  let replacement = resolve_schema({
     ..request,
     defaults: { "time_steps_per_second": Json(42) },
   })
-  guard override
+  guard replacement
     is {
       "values": {
         "time_steps_per_second": {
-          "value": Number(42),
+          "value": Number(42, ..),
           "origin": "caller-default",
           ..
         },
+        ..
       },
       ..
     } else {
@@ -107,7 +114,7 @@ test "physx gap getter and direct raw solref mirror" {
     keys: ["gap"],
     defaults: {},
   })
-  guard gap is { "values": { "gap": { "value": Number(2), .. } }, .. } else {
+  guard gap is { "values": { "gap": { "value": Number(2, ..), .. }, .. }, .. } else {
     fail("gap getter differs")
   }
   let direct = resolve_schema({
@@ -120,8 +127,9 @@ test "physx gap getter and direct raw solref mirror" {
   guard direct
     is {
       "values": {
-        "ke": { "value": Number(2), .. },
-        "kd": { "value": Number(3), .. },
+        "ke": { "value": Number(2, ..), .. },
+        "kd": { "value": Number(3, ..), .. },
+        ..
       },
       ..
     } else {
@@ -142,7 +150,7 @@ test "weld preserves compiler inference sentinel and world starts" {
   assert_eq(values[10], Json(1.0))
   let arrays = prepared.arrays()
   let raw = arrays[arrays
-    .find_index(a => a.name == "mujoco.equality_constraint_world_start")
+    .search_by(a => a.name == "mujoco.equality_constraint_world_start")
     .unwrap()]
   assert_eq(raw.bytes, b"\x00\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00")
   assert_true(

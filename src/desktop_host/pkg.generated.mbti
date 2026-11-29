@@ -15,19 +15,19 @@ pub fn bridge_base_url(DesktopHostConfig) -> String
 
 pub fn bridge_contract_url(DesktopHostConfig) -> String
 
-pub fn config(String, ui_root? : String, host? : String, port? : Int, sidecar_path? : String, bridge_host? : String, bridge_port? : Int) -> DesktopHostConfig
+pub fn config(String, ui_root? : String, host? : String, port? : Int32, sidecar_path? : String, bridge_host? : String, bridge_port? : Int32) -> DesktopHostConfig
 
 pub fn content_type(String) -> String
 
 pub fn default_bridge_host() -> String
 
-pub fn default_bridge_port() -> Int
+pub fn default_bridge_port() -> Int32
 
 pub fn default_config(String) -> DesktopHostConfig
 
 pub fn default_host() -> String
 
-pub fn default_port() -> Int
+pub fn default_port() -> Int32
 
 pub fn default_sidecar_path() -> String
 
@@ -37,9 +37,9 @@ pub fn effective_static_root(String) -> String
 
 pub fn fallback_index_path(String) -> String
 
-pub fn health_json(DesktopHostConfig) -> Json
+pub fn health_json(DesktopHostConfig) -> @json.Json
 
-pub fn lepus_project_json(DesktopHostConfig) -> Json
+pub fn lepus_project_json(DesktopHostConfig) -> @json.Json
 
 pub fn readiness_path() -> String
 
@@ -51,34 +51,36 @@ pub fn resolve_static_request_path(String, String) -> String?
 
 pub fn route_catalog() -> Array[DesktopRoute]
 
-pub fn service_manifest_json(DesktopHostConfig) -> Json
+pub fn service_manifest_json(DesktopHostConfig) -> @json.Json
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DesktopHostConfig {
   robobook_root : String
   ui_root : String
   host : String
-  port : Int
+  port : Int32
   sidecar_path : String
   bridge_host : String
-  bridge_port : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  bridge_port : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DesktopRoute {
   http_method : String
   path : String
   body : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct Server {
   server : @http.Server
-  port : Int
+  port : Int32
 }
 pub fn Server::close(Self) -> Unit
-pub async fn Server::new(String, Int) -> Self
-pub fn Server::port(Self) -> Int
+pub async fn Server::new(String, Int32) -> Self
+pub fn Server::port(Self) -> Int32
 pub async fn Server::serve(Self, @async.TaskGroup[Unit], DesktopHostConfig) -> Unit
 
 // Type aliases

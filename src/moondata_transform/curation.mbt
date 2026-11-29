@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CurationRequest {
   transform_run_id : @moondata_core.TransformRunId
   output_dataset_id : @moondata_core.DatasetId
@@ -11,15 +12,16 @@ pub(all) struct CurationRequest {
   steps : Array[@moondata_core.TransformStep]
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CurationResult {
   dataset : @moondata_core.DatasetManifest
   version : @moondata_core.DatasetVersion
   transform : @moondata_core.TransformRun
   lineage : @moondata_core.LineageManifest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn curation_request(

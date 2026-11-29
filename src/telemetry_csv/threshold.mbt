@@ -1,6 +1,7 @@
 ///|
 /// Endpoints are actual matching samples, never interpolated crossing times.
 /// Positions are zero-based sample positions in the fully validated input.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ThresholdEpisode {
   first_timestamp_ms : Int64
   last_timestamp_ms : Int64
@@ -10,9 +11,10 @@ pub(all) struct ThresholdEpisode {
   sample_count : Int32
   minimum : Double
   maximum : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ThresholdEvents {
   format : String
   channel : String
@@ -22,7 +24,7 @@ pub(all) struct ThresholdEvents {
   max_gap_ms : Int64
   source_sample_count : Int32
   episodes : Array[ThresholdEpisode]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Strict above/below comparisons: equality breaks an episode. Consecutive

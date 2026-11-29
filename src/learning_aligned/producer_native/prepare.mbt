@@ -1,14 +1,16 @@
 ///|
 /// A MuJoCo compilation artifact, not a constructed Newton/Warp solver model.
+#derive(FromJson, ToJson)
 pub(all) struct ModelRequest {
   model_adapter : String
   mujoco_library : String
   source_mjcf : String
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Native USD extraction and first-party configuration only; no Newton model.
+#derive(FromJson, ToJson)
 pub(all) struct SceneRequest {
   usd_adapter : String
   usd : String
@@ -16,7 +18,7 @@ pub(all) struct SceneRequest {
   num_envs : Int32
   self_collisions : Bool
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub async fn prepare_scene(request : SceneRequest) -> Json {
@@ -37,10 +39,10 @@ pub async fn prepare_scene(request : SceneRequest) -> Json {
   )
   @fs.write_file(
     request.output + "/scene-plan.json",
-    plan.to_json().stringify(indent=2) + "\n",
+    Json(plan).stringify(indent=2) + "\n",
     create_mode=CreateNew,
   )
-  plan.to_json()
+  Json(plan)
 }
 
 ///|

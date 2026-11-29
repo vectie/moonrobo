@@ -1,28 +1,32 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct IndexRows {
   binding : String
   indices : Array[Array[Int32]]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct IndexList {
   binding : String
   indices : Array[Int32]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ComWrites {
   binding : String
   indices : Array[Array[Int32]]
   base : Array[Array[Double]]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ContextWrites {
   shape_friction : IndexRows
   ground_friction : IndexList
   torso_com : ComWrites
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// All physical model writes are float32, in bounds and pairwise disjoint,

@@ -14,11 +14,12 @@ pub fn diagnose_observation_run(@task.ObservationTaskPlan, @replay.ReplayTimelin
 
 pub fn resolve_review(ProcessReview, String, Int64) -> ProcessReview
 
-pub fn review_json(ProcessReview, indent? : Int) -> String
+pub fn review_json(ProcessReview, indent? : Int32) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProcessReview {
   review_id : String
   task_id : String
@@ -33,18 +34,20 @@ pub(all) struct ProcessReview {
   created_at_ms : Int64
   resolved_at_ms : Int64?
   resolution_note : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ReviewDisposition {
   Accepted
   NeedsHumanReview
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ReviewSeverity {
   Info
   Attention
   Critical
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

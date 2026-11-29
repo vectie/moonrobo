@@ -143,18 +143,18 @@ pub async fn run(
     let archive = @artifacts.load_npz(clip_file, expected_sha256=clip_sha)
     let reference = reference_from_arrays(runtime, archive, dt)
     let clip : Json = {
-      "id": case.id.to_json(),
-      "source_family": case.family.to_json(),
-      "split": case.split.to_json(),
+      "id": Json(case.id),
+      "source_family": Json(case.family),
+      "split": Json(case.split),
       "case": case.to_json(),
-      "source_reset_seed": reset_seed.to_json(),
-      "source_episode_id": episode.id.to_json(),
-      "file": ("clips/" + case.id + ".npz").to_json(),
-      "sha256": clip_sha.to_json(),
-      "frames": reference.frames.length().to_json(),
-      "steps": reference.controls.length().to_json(),
-      "duration_s": (reference.controls.length().to_double() * dt).to_json(),
-      "source_teacher_sha256": teacher_sha.to_json(),
+      "source_reset_seed": Json(reset_seed),
+      "source_episode_id": Json(episode.id),
+      "file": Json("clips/" + case.id + ".npz"),
+      "sha256": Json(clip_sha),
+      "frames": Json(reference.frames.length()),
+      "steps": Json(reference.controls.length()),
+      "duration_s": Json(reference.controls.length().to_double() * dt),
+      "source_teacher_sha256": Json(teacher_sha),
       "source_trial": trial,
     }
     clips.push(clip)
@@ -177,20 +177,18 @@ pub async fn run(
         )
         replay_seconds += (@async.now() - started).to_double() / 1000.0
         let dataset = mutate(runtime.dataset([replay], revision, dt~), {
-          "dataset_id": ("g1-full-body-reference-" + case.id).to_json(),
+          "dataset_id": Json("g1-full-body-reference-" + case.id),
           "goal_axes": field(layout, "goal_axes"),
           "provenance": "Fresh successful procedural teacher physics; full-body reference targets; source controls excluded from goal",
         })
         replays.push({
-          "reference_id": case.id.to_json(),
-          "reference_sha256": clip_sha.to_json(),
+          "reference_id": Json(case.id),
+          "reference_sha256": Json(clip_sha),
           "dataset": dataset,
           "trial": result,
         })
         replay_trials.push(result)
-        println(
-          mutate(result, { "reference_id": case.id.to_json() }).stringify(),
-        )
+        println(mutate(result, { "reference_id": Json(case.id) }).stringify())
       }
     }
     ignore(@artifacts.save_jsonl(output + "/replay-physics.jsonl.gz", replays))
@@ -203,12 +201,12 @@ pub async fn run(
     "format": "moonrobo.g1-full-body-reference.v1",
     "evidence_class": "physics-simulation",
     "model_ref": field(runtime.dataset([], revision, dt~), "model_ref"),
-    "scene_sha256": scene_sha.to_json(),
-    "mujoco_version": runtime.version().to_json(),
+    "scene_sha256": Json(scene_sha),
+    "mujoco_version": Json(runtime.version()),
     "layout": layout,
     "provenance": "New training-family procedural teacher trajectories; no mocap, canonical/audit data, demo material or hardware",
-    "source_physics_sha256": source_sha.to_json(),
-    "clips": clips.to_json(),
+    "source_physics_sha256": Json(source_sha),
+    "clips": Json(clips),
     "physical_execution_allowed": false,
   }
   let manifest_sha = @artifacts.save_json(output + "/manifest.json", manifest)
@@ -231,19 +229,19 @@ pub async fn run(
       simulated += number(trial, "simulated_seconds")
       requested += number(trial, "requested_seconds")
       max_error = max_error.max(number(trial, "max_state_component_error"))
-      if field(trial, "failed") == true.to_json() {
+      if field(trial, "failed") == Json(true) {
         falls += 1
       }
     }
     guard count > 0.0 else { fail("replay mode has no physical steps") }
     let summary : Map[String, Json] = {
-      "controller": mode.to_json(),
-      "trials": trials.length().to_json(),
-      "falls": falls.to_json(),
-      "steps": count.to_int().to_json(),
-      "simulated_seconds": simulated.to_json(),
-      "requested_seconds": requested.to_json(),
-      "max_state_component_error": max_error.to_json(),
+      "controller": Json(mode),
+      "trials": Json(trials.length()),
+      "falls": Json(falls),
+      "steps": Json(count.to_int()),
+      "simulated_seconds": Json(simulated),
+      "requested_seconds": Json(requested),
+      "max_state_component_error": Json(max_error),
     }
     for
       metric in [
@@ -255,7 +253,7 @@ pub async fn run(
         let value = number(trial, metric)
         weighted += value * value * number(trial, "steps")
       }
-      summary[metric] = (weighted / count).sqrt().to_json()
+      summary[metric] = Json((weighted / count).sqrt())
     }
     summaries.push(Json::object(summary))
   }
@@ -264,25 +262,27 @@ pub async fn run(
     "source_language": "moonbit",
     "numeric_backend": "native-cpu-f64",
     "config": config,
-    "manifest_sha256": manifest_sha.to_json(),
-    "replay_sha256": @artifacts.sha256(
-      @fs.read_file(output + "/replay-physics.jsonl.gz").binary(),
-    ).to_json(),
-    "provider_sha256": @artifacts.sha256(
-      @fs.read_file(provider_source).binary(),
-    ).to_json(),
-    "reference_provider_sha256": @artifacts.sha256(
-      @fs.read_file(reference_provider_source).binary(),
-    ).to_json(),
-    "teacher_sha256": teacher_sha.to_json(),
-    "teacher_provider_sha256": teacher_provider_sha.to_json(),
-    "teacher_kernel_sha256": teacher_kernel_sha.to_json(),
-    "collection_trials": collection_trials.to_json(),
-    "replay_trials": replay_trials.to_json(),
-    "summaries": summaries.to_json(),
-    "collection_seconds": collection_seconds.to_json(),
-    "replay_seconds": replay_seconds.to_json(),
-    "provider_seconds": ((@async.now() - start_time).to_double() / 1000.0).to_json(),
+    "manifest_sha256": Json(manifest_sha),
+    "replay_sha256": Json(
+      @artifacts.sha256(
+        @fs.read_file(output + "/replay-physics.jsonl.gz").binary(),
+      ),
+    ),
+    "provider_sha256": Json(
+      @artifacts.sha256(@fs.read_file(provider_source).binary()),
+    ),
+    "reference_provider_sha256": Json(
+      @artifacts.sha256(@fs.read_file(reference_provider_source).binary()),
+    ),
+    "teacher_sha256": Json(teacher_sha),
+    "teacher_provider_sha256": Json(teacher_provider_sha),
+    "teacher_kernel_sha256": Json(teacher_kernel_sha),
+    "collection_trials": Json(collection_trials),
+    "replay_trials": Json(replay_trials),
+    "summaries": Json(summaries),
+    "collection_seconds": Json(collection_seconds),
+    "replay_seconds": Json(replay_seconds),
+    "provider_seconds": Json((@async.now() - start_time).to_double() / 1000.0),
     "training_updates": 0,
     "release_qualified": false,
     "physical_execution_allowed": false,

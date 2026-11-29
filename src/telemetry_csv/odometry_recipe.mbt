@@ -1,12 +1,13 @@
 ///|
 /// Explicit pose and twist frames for an offline ROS 2 Odometry recording.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OdometryRecipe {
   timestamp_policy : String
   quaternion_policy : String
   frame_id : String
   child_frame_id : String
   groups : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn odometry_channels(group : String) -> Array[String] {

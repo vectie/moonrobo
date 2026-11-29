@@ -30,8 +30,8 @@ test "soft discounted visitation weighted PPO score equals exact expected-return
         0.9,
       )
       exact = tape.add(exact, tape.scale(probability, returns[0]))
-      let weights = discounted_visitation(continuation, 0.9)
-      let loss = policy_loss(
+      let weights = @learning_temporal.discounted_visitation(continuation, 0.9)
+      let loss = @learning_temporal.policy_loss(
         tape,
         log_probability,
         log_probability.map(fn(v) { v.value }),

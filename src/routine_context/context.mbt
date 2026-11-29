@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotRoutineContextPack {
   pack_id : String
   robot_id : @core.RobotId
@@ -14,9 +15,10 @@ pub(all) struct RobotRoutineContextPack {
   needs_human_count : Int32
   latest_review : @review.ProcessReview?
   generated_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotRoutineTaskIntent {
   has_task : Bool
   task_id : String
@@ -29,7 +31,7 @@ pub(all) struct RobotRoutineTaskIntent {
   physical_execution_allowed : Bool
   message_path : String
   created_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn empty_task_intent() -> RobotRoutineTaskIntent {
@@ -114,5 +116,5 @@ pub fn routine_context_json(
   context : RobotRoutineContextPack,
   indent~ : Int32 = 2,
 ) -> String {
-  context.to_json().stringify(indent~)
+  Json(context).stringify(indent~)
 }

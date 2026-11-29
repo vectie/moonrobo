@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct BatchLimits {
   max_reference_frames : Int32
   max_tensor_values : Int64
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn BatchLimits::default() -> BatchLimits {
@@ -94,7 +95,7 @@ pub fn world_batch_from_windows(
 }
 
 ///|
-struct WorldTensorBlocks {
+priv struct WorldTensorBlocks {
   s : Array[@tensor.Tensor]
   s1 : Array[@tensor.Tensor]
   actions : Array[@tensor.Tensor]

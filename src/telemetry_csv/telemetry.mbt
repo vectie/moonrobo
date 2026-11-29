@@ -1,26 +1,30 @@
 ///|
 /// Numeric offline telemetry. Values are ordered exactly like channels.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Sample {
   timestamp_ms : Int64
   values : Array[Double]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Recording {
   channels : Array[String]
   samples : Array[Sample]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ChannelSummary {
   channel : String
   minimum : Double
   maximum : Double
   first : Double
   last : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Exploration {
   format : String
   timebase : String
@@ -28,7 +32,7 @@ pub(all) struct Exploration {
   channels : Array[String]
   summaries : Array[ChannelSummary]
   samples : Array[Sample]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Parse a rectangular unquoted CSV with timestamp_ms followed by unique

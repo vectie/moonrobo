@@ -275,7 +275,7 @@ pub fn torch_checkpoint_metadata(payload : @artifacts.TorchValue) -> Json raise 
   guard payload is @artifacts.TorchDict(fields) else {
     fail("legacy checkpoint dictionary required")
   }
-  let metadata : Map[String, Json] = {}
+  let metadata : Map[String, Json] = Map([])
   for key, value in fields {
     if [
         "actor", "model", "critic", "optimizer", "actor_optimizer", "critic_optimizer",

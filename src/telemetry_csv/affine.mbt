@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AffineRow {
   source_sample_index : Int32
   timestamp_ms : Int64
@@ -8,9 +9,10 @@ pub(all) struct AffineRow {
   predicted : Double
   residual : Double
   outside_fit_predictor_range : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AffineSummary {
   sample_count : Int32
   bias : Double
@@ -18,12 +20,13 @@ pub(all) struct AffineSummary {
   root_mean_square_error : Double
   maximum_absolute_error : Double
   outside_fit_predictor_range_count : Int32
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson(fields(fit_method(rename="method"))))
 pub(all) struct AffineFit {
   format : String
-  method : String
+  fit_method : String
   scope : String
   residual_direction : String
   recipe : AffineRecipe
@@ -36,7 +39,7 @@ pub(all) struct AffineFit {
   excluded_sample_count : Int32
   source : Recording
   rows : Array[AffineRow]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn affine_finite(value : Double) -> Bool {
@@ -256,7 +259,7 @@ pub fn fit_affine_csv(
   }
   Ok({
     format: "moonrobo.recorded-affine-fit.v1",
-    method: "ordinary-least-squares-intercept-equal-weight-per-fit-observation",
+    fit_method: "ordinary-least-squares-intercept-equal-weight-per-fit-observation",
     scope: "recorded-relationship-only-no-calibration-readiness-or-control",
     residual_direction: "observed-minus-predicted",
     recipe,

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskMessageExecutionEvidence {
   evaluated_receipt : @core.RunReceipt?
   dry_run : @core.DryRunEvidence?
@@ -7,9 +8,10 @@ pub(all) struct TaskMessageExecutionEvidence {
   bridge_dispatch : @core.BridgeDispatchEvidence?
   runtime_status : String
   runtime_bridge_base_url : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskMessageExecutionStatus {
   task_id : String
   message_id : String
@@ -31,7 +33,7 @@ pub(all) struct TaskMessageExecutionStatus {
   receipt_status : String
   bridge_status : String
   evidence_paths : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn task_message_dry_run_id(

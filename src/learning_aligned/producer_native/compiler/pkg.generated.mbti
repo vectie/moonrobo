@@ -7,15 +7,17 @@ import {
 }
 
 // Values
-pub async fn compile_artifact(ArtifactRequest) -> Json
+pub async fn compile_artifact(ArtifactRequest) -> @json.Json
 
 // Errors
+#derive(@debug.Debug)
 pub suberror CompileError {
   Invalid(String)
   Failed(message~ : String, log~ : String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ArtifactRequest {
   nvrtc_library : String
   source_path : String
@@ -24,49 +26,53 @@ pub(all) struct ArtifactRequest {
   options : Array[String]
   kind : String
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
-type Compilation
-
+#derive(@debug.Debug)
 pub(all) struct CompileRequest {
   source : String
   program_name : String
   headers : Array[Header]
   options : Array[String]
   kind : ImageKind
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct CompiledModule {
   image : Bytes
   log : String
   version : Version
   kind : ImageKind
-} derive(@debug.Debug)
+}
 
 pub type Compiler
 pub fn Compiler::compile(Self, CompileRequest) -> CompiledModule raise
 pub fn Compiler::open(String) -> Self raise
 pub fn Compiler::version(Self) -> Version
 
+#derive(@debug.Debug)
 pub(all) struct Header {
   include_name : String
   source : String
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HeaderFile {
   include_name : String
   path : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ImageKind {
   Ptx
   Cubin
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Version {
-  major : Int
-  minor : Int
-} derive(Eq, ToJson, @debug.Debug)
+  major : Int32
+  minor : Int32
+}
 
 // Type aliases
 

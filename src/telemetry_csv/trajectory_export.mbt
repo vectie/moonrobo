@@ -11,7 +11,7 @@ fn xml_label(text : String) -> String {
 ///|
 /// Long-form path export; unavailable incoming interval estimates are blank.
 pub fn Trajectory::to_csv(self : Trajectory) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   out.write_string("timestamp_ms,x,y,segment,connected,distance,speed\n")
   for point in self.points {
     out.write_string(
@@ -31,7 +31,7 @@ pub fn Trajectory::to_csv(self : Trajectory) -> String {
 /// Standalone equal-aspect XY plot. Y increases upward; separate path elements
 /// preserve gaps. Every recorded point has a timestamp/coordinate tooltip.
 pub fn Trajectory::to_svg(self : Trajectory) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   let x_name = xml_label(self.x_channel)
   let y_name = xml_label(self.y_channel)
   let units = xml_label(self.units)

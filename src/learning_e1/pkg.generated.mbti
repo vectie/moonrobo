@@ -18,11 +18,13 @@ pub fn validate_snapshot(@sdk_e1.SdkE1Snapshot, Int64, Int64) -> Result[Unit, E1
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct E1AlignmentIssue {
   code : String
   detail : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct E1ObservationInput {
   default_q : Array[Double]
   reference_delta_q : Array[Double]
@@ -31,7 +33,7 @@ pub(all) struct E1ObservationInput {
   gravity_body : Array[Double]
   reference_orientation_6d : Array[Double]?
   reference_displacement_body : Array[Double]?
-} derive(@debug.Debug)
+}
 
 // Type aliases
 

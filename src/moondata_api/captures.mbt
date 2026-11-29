@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataCaptureQuery {
   source_id : String
   robot_id : String
   bridge_id : String
   status : String
   data_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataCaptureList {
   root : String
   query : MoonDataCaptureQuery
@@ -22,7 +24,7 @@ pub(all) struct MoonDataCaptureList {
   captures : Array[@moondata_core.CaptureSession]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn capture_query(

@@ -2,10 +2,11 @@
 /// Execution-only controls: zero retains the original complete-batch path.
 /// These do not change logical batches, horizons, sample counts or any cap.
 /// Callers must include this plan in durable run/resume identity when enabled.
+#derive(ToJson, FromJson, Eq, Debug)
 pub(all) struct BatchExecutionPlan {
   world_microbatch : Int32
   actor_microbatch : Int32
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
 ///|
 fn BatchExecutionPlan::validate(

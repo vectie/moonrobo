@@ -2,13 +2,14 @@
 /// This mode migrates the manager's host control flow and memory operations.
 /// Solver kernels, SDK callbacks, FK and publication remain real SDK calls.
 /// Host semantics adapted from pinned IsaacLab; see ../UPSTREAM_NOTICE.txt.
+#derive(FromJson, ToJson)
 pub(all) struct ScheduledExportConfig {
   config : ExportConfig
   dispatch_adapter : String
-} derive(FromJson, ToJson)
+}
 
 ///|
-struct ScheduledRuntime {
+priv struct ScheduledRuntime {
   context : @dispatch.Context
   schedule : @schedule.Schedule
   lists : Map[String, Array[PyValue]]
@@ -19,7 +20,7 @@ struct ScheduledRuntime {
 }
 
 ///|
-fn Scene::close_schedule(self : Scene) -> Unit raise {
+fn Scene::close_schedule(self : Scene) -> Unit {
   if self.scheduled is Some(runtime) {
     runtime.context.close()
   }
@@ -32,7 +33,7 @@ fn Scene::schedule_observation(self : Scene) -> Json raise {
   let manager = self.manager
   let backend = manager.attr("backend")
   let state = backend.attr("state_0")
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   for
     name in [
       "_num_substeps", "_solver_dt", "_decimation", "_use_single_state", "_needs_collision_pipeline",
@@ -44,49 +45,32 @@ fn Scene::schedule_observation(self : Scene) -> Json raise {
     name in [
       "_staged_body_f", "_world_reset_mask", "_fk_reset_mask", "_contacts", "_solver",
     ] {
-    fields[name] = manager.attr(name).identity().to_string().to_json()
+    fields[name] = Json(manager.attr(name).identity().to_string())
   }
-  fields["backend_owner"] = backend.identity().to_string().to_json()
-  fields["state_owner"] = state.identity().to_string().to_json()
-  fields["model_owner"] = self.py
-    .method(manager, "get_model")
-    .identity()
-    .to_string()
-    .to_json()
-  fields["control_owner"] = backend
-    .attr("control")
-    .identity()
-    .to_string()
-    .to_json()
+  fields["backend_owner"] = Json(backend.identity().to_string())
+  fields["state_owner"] = Json(state.identity().to_string())
+  fields["model_owner"] = Json(
+    self.py.method_name(manager, "get_model").identity().to_string(),
+  )
+  fields["control_owner"] = Json(backend.attr("control").identity().to_string())
   let device = self.py.call(self.wp.attr("get_device"), args=[self.device])
-  fields["device_context"] = device
-    .attr("context")
-    .uint64()
-    .to_string()
-    .to_json()
-  fields["device_stream"] = device
-    .attr("stream")
-    .attr("cuda_stream")
-    .uint64()
-    .to_string()
-    .to_json()
+  fields["device_context"] = Json(device.attr("context").uint64().to_string())
+  fields["device_stream"] = Json(
+    device.attr("stream").attr("cuda_stream").uint64().to_string(),
+  )
   fields["particle_count"] = state.attr("particle_count").json()
   fields["body_count"] = state.attr("body_count").json()
   fields["solver_update_data_interval"] = self.solver
     .attr("update_data_interval")
     .json()
   fields["solver_cpu"] = self.solver.attr("use_mujoco_cpu").json()
-  fields["mjw_model_owner"] = self.solver
-    .attr("mjw_model")
-    .identity()
-    .to_string()
-    .to_json()
-  fields["mjw_data_owner"] = self.solver
-    .attr("mjw_data")
-    .identity()
-    .to_string()
-    .to_json()
-  fields.to_json()
+  fields["mjw_model_owner"] = Json(
+    self.solver.attr("mjw_model").identity().to_string(),
+  )
+  fields["mjw_data_owner"] = Json(
+    self.solver.attr("mjw_data").identity().to_string(),
+  )
+  Json(fields)
 }
 
 ///|
@@ -114,12 +98,12 @@ fn Scene::with_schedule(
   let py = self.py
   let manager = self.manager
   let state = manager.attr("backend").attr("state_0")
-  let lists : Map[String, Array[PyValue]] = {}
+  let lists : Map[String, Array[PyValue]] = Map([])
   for name in manager_lists() {
     lists[name] = manager.attr(name).list(py)
   }
   lists["contact_sensors"] = py
-    .method(manager.attr("_newton_contact_sensors"), "values")
+    .method_name(manager.attr("_newton_contact_sensors"), "values")
     .list(py)
   let actuator = manager.attr("_adapter")
   let solver_dt : Double = @json.from_json(manager.attr("_solver_dt").json())
@@ -150,7 +134,7 @@ fn Scene::with_schedule(
     library,
     device.attr("context").uint64(),
     device.attr("stream").attr("cuda_stream").uint64(),
-    arch=py.method(device, "get_cuda_compile_arch").int(),
+    arch=py.method_name(device, "get_cuda_compile_arch").int(),
   )
   {
     ..self,
@@ -191,7 +175,7 @@ fn Scene::check_schedule_owners(
     }
   }
   let sensors = py
-    .method(self.manager.attr("_newton_contact_sensors"), "values")
+    .method_name(self.manager.attr("_newton_contact_sensors"), "values")
     .list(py)
   let expected = runtime.lists["contact_sensors"]
   guard sensors.length() == expected.length() &&
@@ -224,7 +208,7 @@ fn Scene::native_range(
     )
   }
   let width = self.py
-    .call(self.py.module("warp._src.types").attr("type_size_in_bytes"), args=[
+    .call(self.py.source_module("warp._src.types").attr("type_size_in_bytes"), args=[
       value.attr("dtype"),
     ])
     .uint64()
@@ -247,13 +231,15 @@ fn Scene::native_range(
     fail("scheduled native array belongs to another device")
   }
   let capture = self.py.call(
-    self.py.module("warp._src.context").attr("_get_apic_capture_for_device"),
+    self.py
+    .source_module("warp._src.context")
+    .attr("_get_apic_capture_for_device"),
     args=[device],
   )
   guard self.py.present(capture) else {
     fail("scheduled native memory requires the active SDK APIC capture")
   }
-  ignore(self.py.method(capture, "track_array", args=[value]))
+  ignore(self.py.method_name(capture, "track_array", args=[value]))
   (pointer, bytes, capture.attr("apic_state").uint64())
 }
 
@@ -314,7 +300,7 @@ fn Scene::forward_scheduled(
   let fk = manager.attr("_fk_reset_mask")
   if py.present(world) {
     ignore(
-      py.method(
+      py.method_name(
         self.solver,
         "reset",
         args=[manager.attr("backend").attr("state_0")],
@@ -322,7 +308,7 @@ fn Scene::forward_scheduled(
       ),
     )
   }
-  ignore(py.method(manager, "_eval_fk", args=[world, fk]))
+  ignore(py.method_name(manager, "_eval_fk", args=[world, fk]))
   self.zero_native(runtime, fk)
   self.zero_native(runtime, world)
   manager.set_attr("kinematics_dirty", py.literal(false))
@@ -359,7 +345,7 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
     match node.operation {
       SetPositionTarget(reset~) =>
         ignore(
-          py.method(self.robot, "set_joint_position_target_mask", kw=[
+          py.method_name(self.robot, "set_joint_position_target_mask", kw=[
             (
               "target",
               if reset {
@@ -371,7 +357,7 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
             ("env_mask", if reset { mask } else { self.all_worlds }),
           ]),
         )
-      WriteSceneData => ignore(py.method(self.scene, "write_data_to_sim"))
+      WriteSceneData => ignore(py.method_name(self.scene, "write_data_to_sim"))
       StageBodyForces =>
         self.copy_native(
           runtime,
@@ -382,11 +368,11 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
         ignore(py.call(runtime.lists["_pre_actuator_callbacks"][i]))
       AdapterStep(dt~, swap_state~) =>
         ignore(
-          py.method(
+          py.method_name(
             runtime.adapter,
             "step",
-            args=[state, backend.attr("control"), py.literal(dt.to_json())],
-            kw=[("swap_state", py.literal(swap_state.to_json()))],
+            args=[state, backend.attr("control"), py.literal(Json(dt))],
+            kw=[("swap_state", py.literal(Json(swap_state)))],
           ),
         )
       PostActuatorCallback(i) =>
@@ -406,20 +392,20 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
           self.solver_step_host(runtime, dt)
         } else {
           ignore(
-            py.method(self.solver, "step", args=[
+            py.method_name(self.solver, "step", args=[
               state,
               state,
               backend.attr("control"),
               none,
-              py.literal(dt.to_json()),
+              py.literal(Json(dt)),
             ]),
           )
         }
       Solver(ResetWarmStart(flags~)) =>
         ignore(
-          py.method(self.solver, "reset", args=[state], kw=[
+          py.method_name(self.solver, "reset", args=[state], kw=[
             ("world_mask", manager.attr("_world_reset_mask")),
-            ("flags", py.literal(flags.to_json())),
+            ("flags", py.literal(Json(flags))),
           ]),
         )
       Solver(NotifyModelChanged) =>
@@ -427,8 +413,8 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
           self.notify_model_host(runtime)
         } else {
           ignore(
-            py.method(self.solver, "notify_model_changed", args=[
-              py.literal(self.flags.to_json()),
+            py.method_name(self.solver, "notify_model_changed", args=[
+              py.literal(Json(self.flags)),
             ]),
           )
         }
@@ -444,26 +430,26 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
         ignore(py.call(runtime.lists["_post_step_callbacks"][i]))
       ImuSensor(i) =>
         ignore(
-          py.method(runtime.lists["_newton_imu_sensors"][i], "update", args=[
+          py.method_name(runtime.lists["_newton_imu_sensors"][i], "update", args=[
             state,
           ]),
         )
       UpdateContacts =>
         ignore(
-          py.method(self.solver, "update_contacts", args=[
+          py.method_name(self.solver, "update_contacts", args=[
             manager.attr("_contacts"),
             state,
           ]),
         )
       ContactSensor(i) =>
         ignore(
-          py.method(runtime.lists["contact_sensors"][i], "update", args=[
+          py.method_name(runtime.lists["contact_sensors"][i], "update", args=[
             state,
             manager.attr("_contacts"),
           ]),
         )
       WriteReset(field) => {
-        let (method, keyword, input) = match field {
+        let (method_name, keyword, input) = match field {
           RootLinkPose =>
             ("write_root_link_pose_to_sim_mask", "root_pose", "reset_pose")
           RootComVelocity =>
@@ -480,7 +466,7 @@ fn Scene::operation_scheduled(self : Scene, role : String) -> Unit raise {
             )
         }
         ignore(
-          py.method(self.robot, method, kw=[
+          py.method_name(self.robot, method_name, kw=[
             (keyword, self.inputs[input]),
             ("env_mask", mask),
           ]),

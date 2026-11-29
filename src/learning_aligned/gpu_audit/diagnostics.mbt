@@ -1,11 +1,13 @@
 ///|
+#derive(ToJson, FromJson)
 struct DiagnosticSnapshot {
   id : String
   readback : @gpu.AuditReadback
   diagnostic : Json
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SDKDiagnostic {
   format : String
   success : Bool
@@ -14,7 +16,7 @@ struct SDKDiagnostic {
   sdk_identity : Json
   snapshots : Array[DiagnosticSnapshot]
   writer_comparisons : Array[Json]
-} derive(FromJson)
+}
 
 ///|
 async fn read_sdk_diagnostic(

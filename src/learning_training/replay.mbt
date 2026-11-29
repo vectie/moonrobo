@@ -1,5 +1,6 @@
 ///|
 /// Physics transitions include the actual applied action, never teacher targets.
+#derive(Debug)
 pub(all) struct Transition {
   time_s : Double
   state : Array[Double]
@@ -9,15 +10,16 @@ pub(all) struct Transition {
   goal : Array[Double]
   terminated : Bool
   truncated : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct Episode {
   id : String
   split : String
   context : Array[Double]
   steps : Array[Transition]
-} derive(Debug)
+}
 
 ///|
 /// All sliding windows for online replay. No window crosses a reset or timestamp gap.
@@ -31,7 +33,7 @@ pub fn episode_windows(
   guard horizon > 0 && dt > 0 && stride > 0 else {
     abort("invalid replay window geometry")
   }
-  let identities : Map[String, Bool] = {}
+  let identities : Map[String, Bool] = Map([])
   let windows = []
   for episode in episodes {
     guard episode.split == "train" && !identities.contains(episode.id) else {
@@ -46,16 +48,16 @@ pub fn episode_windows(
         }
       }
     }
-    let final = steps.length() - horizon
-    if final < 0 {
+    let final_value = steps.length() - horizon
+    if final_value < 0 {
       continue
     }
     let ids = []
-    for i = 0; i <= final; i = i + stride {
+    for i = 0; i <= final_value; i = i + stride {
       ids.push(i)
     }
-    if ids[ids.length() - 1] != final {
-      ids.push(final)
+    if ids[ids.length() - 1] != final_value {
+      ids.push(final_value)
     }
     for start in ids {
       let mut valid = true
@@ -138,12 +140,13 @@ pub fn OnlineDynamics::new(
 }
 
 ///|
+#derive(Debug)
 pub struct OnlineUpdate {
   round : Int32
   optimizer_steps : Int32
   recent_windows : Int32
   training_loss : Double
-} derive(Debug)
+}
 
 ///|
 pub fn OnlineDynamics::update(

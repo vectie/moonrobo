@@ -23,7 +23,6 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/x/fs" @fsx,
-  "moonbitlang/x/sys",
 }
 
 supported_targets = "native"

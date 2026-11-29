@@ -1,14 +1,16 @@
 ///|
 /// Same frozen text-source shape used by MoonMoon mission studies.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SimulationSource {
   artifact_ref : String
   digest : String
   text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Field names and bare lowercase SHA256 values match MoonMoon's
 /// robot_mission.RobotArtifactBinding. This is input, never a simulation result.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotArtifactBinding {
   robot_id : String
   robot_revision : String
@@ -22,9 +24,10 @@ pub(all) struct RobotArtifactBinding {
   validation_receipt_sha256 : String
   validation_status : String
   physical_transport_enabled : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SimulationInput {
   contract_id : String
   design_id : String
@@ -36,14 +39,15 @@ pub(all) struct SimulationInput {
   review_required : Bool
   physical_execution_allowed : Bool
   limitations : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SimulationEnvelope {
   contract_id : String
   package_digest : String
   package_json : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn generated_files() -> Array[String] {
@@ -78,20 +82,20 @@ fn robot_binding(
   revision : String,
   sources : Array[SimulationSource],
 ) -> RobotArtifactBinding raise WorkbenchError {
-  let ref = artifact_ref(id, revision)
+  let reference = artifact_ref(id, revision)
   {
     robot_id: id,
     robot_revision: revision,
-    artifact_root: ref,
+    artifact_root: reference,
     robot_json_path: "robot.json",
     robot_urdf_path: "model/robot.urdf",
     validation_receipt_path: "design/validation-receipt.json",
     bridge_config_path: "bridge/bridge.json",
-    robot_json_sha256: source(sources, ref + "/robot.json").digest[7:].to_owned(),
-    robot_urdf_sha256: source(sources, ref + "/model/robot.urdf").digest[7:].to_owned(),
+    robot_json_sha256: source(sources, reference + "/robot.json").digest[7:].to_owned(),
+    robot_urdf_sha256: source(sources, reference + "/model/robot.urdf").digest[7:].to_owned(),
     validation_receipt_sha256: source(
       sources,
-      ref + "/design/validation-receipt.json",
+      reference + "/design/validation-receipt.json",
     ).digest[7:].to_owned(),
     validation_status: "accepted",
     physical_transport_enabled: false,
@@ -121,7 +125,7 @@ pub fn export_input(
     "Simulation package digest mismatch",
   )
   let packet : SimulationInput = decode(envelope.package_json)
-  let ref = artifact_ref(id, revision)
+  let reference = artifact_ref(id, revision)
   require(
     packet.contract_id == "moonrobo.simulation-input.v1" &&
     packet.design_id == id &&
@@ -131,8 +135,9 @@ pub fn export_input(
     "Simulation package identity or authority mismatch",
   )
   require(
-    packet.design_ref == ref + "/design/robot-design.json" &&
-    packet.integration_receipt_ref == ref + "/design/integration-receipt.json",
+    packet.design_ref == reference + "/design/robot-design.json" &&
+    packet.integration_receipt_ref ==
+    reference + "/design/integration-receipt.json",
     "Simulation package references mismatch",
   )
   let files = generated_files()
@@ -141,7 +146,7 @@ pub fn export_input(
     "Simulation package source count mismatch",
   )
   for file in files {
-    let frozen = source(packet.sources, ref + "/" + file)
+    let frozen = source(packet.sources, reference + "/" + file)
     require(
       frozen.digest == @moondata_core.text_checksum(frozen.text),
       "Frozen source digest mismatch: " + file,
@@ -186,8 +191,8 @@ pub fn build_revision(
     _ => raise WorkbenchError("Build already reserved; re-open this revision")
   }
   let artifact = build + "/artifact"
-  let ref = artifact_ref(id, revision)
-  let design_ref = ref + "/design/robot-design.json"
+  let reference = artifact_ref(id, revision)
+  let design_ref = reference + "/design/robot-design.json"
   match
     @design_builder.build_robobook(
       draft.design_text,
@@ -207,8 +212,10 @@ pub fn build_revision(
   // Portable receipt paths: do not export a host-specific absolute root.
   let portable_validation = match validation {
     Object(fields) => {
-      fields["root"] = ref.to_json()
-      fields["receipt_path"] = (ref + "/design/validation-receipt.json").to_json()
+      fields["root"] = Json(reference)
+      fields["receipt_path"] = Json(
+        reference + "/design/validation-receipt.json",
+      )
       Json::object(fields)
     }
     _ => validation
@@ -228,18 +235,18 @@ pub fn build_revision(
     input_digest: draft.design_digest,
     observed_input_digests: [draft.design_digest],
     evidence_refs: [
-      ref + "/design/build-receipt.json",
-      ref + "/design/validation-receipt.json",
-      ref + "/model/robot.urdf",
-      ref + "/robot.json",
+      reference + "/design/build-receipt.json",
+      reference + "/design/validation-receipt.json",
+      reference + "/model/robot.urdf",
+      reference + "/robot.json",
     ],
     output_contract: "moonrobo.digital-model-integration-receipt.v1",
     output: {
       "accepted": true,
-      "robobook_ref": ref,
-      "build_receipt_ref": ref + "/design/build-receipt.json",
-      "validation_receipt_ref": ref + "/design/validation-receipt.json",
-      "model_ref": ref + "/model/robot.urdf",
+      "robobook_ref": reference,
+      "build_receipt_ref": reference + "/design/build-receipt.json",
+      "validation_receipt_ref": reference + "/design/validation-receipt.json",
+      "model_ref": reference + "/model/robot.urdf",
       "validation": portable_validation,
       "claim_ceiling": "digital-artifact",
       "physical_ready": false,
@@ -250,12 +257,12 @@ pub fn build_revision(
   }
   write(
     artifact + "/design/integration-receipt.json",
-    receipt.to_json().stringify(indent=2) + "\n",
+    Json(receipt).stringify(indent=2) + "\n",
   )
   let sources = generated_files().map(file => {
     let text = read(artifact + "/" + file)
     {
-      artifact_ref: ref + "/" + file,
+      artifact_ref: reference + "/" + file,
       digest: @moondata_core.text_checksum(text),
       text,
     }
@@ -265,7 +272,7 @@ pub fn build_revision(
     design_id: id,
     revision,
     design_ref,
-    integration_receipt_ref: ref + "/design/integration-receipt.json",
+    integration_receipt_ref: reference + "/design/integration-receipt.json",
     robot_artifact: robot_binding(id, revision, sources),
     sources,
     review_required: true,
@@ -276,14 +283,14 @@ pub fn build_revision(
       "MoonMoon must supply site, terrain, mission criteria and calibration evidence before simulation. This robot-input package contains no simulation result or physical readiness claim.",
     ],
   }
-  let package_json = packet.to_json().stringify(indent=2) + "\n"
+  let package_json = Json(packet).stringify(indent=2) + "\n"
   let envelope : SimulationEnvelope = {
     contract_id: "moonrobo.simulation-input-envelope.v1",
     package_digest: @moondata_core.text_checksum(package_json),
     package_json,
   }
   // Commit marker last. Any interrupted write remains explicitly unconfirmed.
-  write(build + "/package.json", envelope.to_json().stringify(indent=2) + "\n")
+  write(build + "/package.json", Json(envelope).stringify(indent=2) + "\n")
   export_input(root, id, revision, expected_digest)
 }
 

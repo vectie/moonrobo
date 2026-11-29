@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 struct MutableJointState {
   name : String
   joint_type : String
@@ -14,9 +15,10 @@ struct MutableJointState {
   safety_controller : UrdfSafetyControllerNode?
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct MutableVisualState {
   link_name : String
   index : Int32
@@ -29,9 +31,10 @@ struct MutableVisualState {
   origin : UrdfOriginNode?
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct MutableCollisionState {
   link_name : String
   index : Int32
@@ -44,9 +47,10 @@ struct MutableCollisionState {
   origin : UrdfOriginNode?
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct MutableInertialState {
   link_name : String
   origin : UrdfOriginNode?
@@ -59,9 +63,10 @@ struct MutableInertialState {
   izz : Double?
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct MutableMaterialState {
   scope : String
   name : String
@@ -73,9 +78,10 @@ struct MutableMaterialState {
   texture_source_span : UrdfSourceSpan?
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct MutableExtensionState {
   node_id : String
   kind : String
@@ -86,7 +92,7 @@ struct MutableExtensionState {
   source_span : UrdfSourceSpan
   open_tag_span : UrdfSourceSpan
   depth : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn origin_node(node_id : String, tag : XmlTag) -> UrdfOriginNode {

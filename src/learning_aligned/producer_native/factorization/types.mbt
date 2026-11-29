@@ -1,13 +1,15 @@
 ///|
+#derive(Debug)
 pub suberror FactorizationError {
   Invalid(String)
   Unsupported(String)
   NonPositivePivot(world~ : Int32, dof~ : Int32)
-} derive(Debug)
+}
 
 ///|
 /// Actual diagonal-last CSR layout. Packed tree mode requires every row to be
 /// exactly the root-to-self ancestor prefix and every DOF to use sparse LDL.
+#derive(FromJson, ToJson)
 pub(all) struct TreeLayout {
   dof_parentid : Array[Int32]
   m_rownnz : Array[Int32]
@@ -15,25 +17,28 @@ pub(all) struct TreeLayout {
   m_colind : Array[Int32]
   qLD_block_adr : Array[Int32]
   qLD_block_total : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Update {
   i : Int32
   k : Int32
   madr_ki : Int32
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
 /// One actual independent contiguous tree block from the model layout.
+#derive(FromJson, ToJson)
 pub(all) struct SmallBlock {
   start : Int32
   size : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Compact sentinel -2 or an actual packed row-major upper-factor offset.
 /// Sparse sentinel -1, tiled/gather blocks and mixed paths are rejected here.
+#derive(FromJson, ToJson)
 pub(all) struct BlockLayout {
   m_rownnz : Array[Int32]
   m_rowadr : Array[Int32]
@@ -41,18 +46,20 @@ pub(all) struct BlockLayout {
   qLD_block_adr : Array[Int32]
   qLD_block_total : Int32
   blocks : Array[SmallBlock]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct TreeRequest {
   layout : TreeLayout
   matrix : Array[Array[Double]]
   rhs : Array[Array[Double]]?
   regularization : Double?
   skip_worlds : Array[Bool]?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct BlockRequest {
   layout : BlockLayout
   matrix : Array[Array[Double]]
@@ -61,13 +68,14 @@ pub(all) struct BlockRequest {
   inverse_diagonal_seed : Array[Array[Double]]?
   regularization : Double?
   skip_worlds : Array[Bool]?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct CommandRequest {
   operation : String
   parameters : Json
-} derive(FromJson)
+}
 
 ///|
 struct TreePlan {
@@ -206,13 +214,15 @@ pub extend CommandRequest with @json.FromJson::{from_json}
 ///|
 /// One actual tree block. Gather indices are per-block flattened size*size;
 /// None derives the identical io.py map, Some must match it including nC zeros.
+#derive(FromJson, ToJson)
 pub(all) struct MixedBlock {
   start : Int32
   size : Int32
   elemid : Array[Int32]?
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct MixedLayout {
   // Actual compiled-model tree metadata, rather than an inferred partition
   // from dof_parentid (decoupled DOFs can have several -1 parents in one tree).
@@ -225,9 +235,10 @@ pub(all) struct MixedLayout {
   qLD_block_adr : Array[Int32]
   qLD_block_total : Int32
   blocks : Array[MixedBlock]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct MixedRequest {
   layout : MixedLayout
   matrix : Array[Array[Double]]
@@ -236,15 +247,16 @@ pub(all) struct MixedRequest {
   inverse_diagonal_seed : Array[Array[Double]]?
   regularization : Double?
   skip_worlds : Array[Bool]?
-} derive(FromJson)
+}
 
 ///|
+#derive(Eq)
 priv enum BlockKind {
   Compact
   Scalar
   Gather
   Sparse
-} derive(Eq)
+}
 
 ///|
 priv struct PlannedBlock {

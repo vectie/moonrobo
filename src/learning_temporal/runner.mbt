@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct OfflineFitConfig {
   updates : Int32
   batch_size : Int32
   learning_rate : Double
   seed : UInt32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct TemporalDataset {
   split : String
   points : Array[TemporalPoint]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ValueDataset {
   split : String
   points : Array[ValuePoint]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 async fn read_json(path : String) -> Json {
@@ -59,9 +62,9 @@ pub async fn run_fit_temporal(
     losses.push(actor.clone_update(optimizer, batch))
   }
   let metadata : Json = {
-    "config": config.to_json(),
-    "source_checkpoint": incoming.to_json(),
-    "data": points_path.to_json(),
+    "config": Json(config),
+    "source_checkpoint": Json(incoming),
+    "data": Json(points_path),
     "physical_execution_allowed": false,
     "validation_physics_performed": false,
   }
@@ -74,10 +77,10 @@ pub async fn run_fit_temporal(
   }
   let report : Json = {
     "format": "moonrobo.moonbit-temporal-offline-fit.v1",
-    "updates": config.updates.to_json(),
-    "points": data.points.length().to_json(),
-    "losses": losses.to_json(),
-    "checkpoint_sha256": digest.to_json(),
+    "updates": Json(config.updates),
+    "points": Json(data.points.length()),
+    "losses": Json(losses),
+    "checkpoint_sha256": Json(digest),
     "reload_matches": true,
     "physical_execution_allowed": false,
     "validation_physics_performed": false,
@@ -128,9 +131,9 @@ pub async fn run_fit_value(
   let metadata = match incoming_checkpoint.metadata {
     Object(fields) => {
       let fields = fields.copy()
-      fields["fit_config"] = config.to_json()
-      fields["data_path"] = points_path.to_json()
-      fields["calibrated"] = (config.updates > 0).to_json()
+      fields["fit_config"] = Json(config)
+      fields["data_path"] = Json(points_path)
+      fields["calibrated"] = Json(config.updates > 0)
       Json::object(fields)
     }
     _ => incoming_checkpoint.metadata
@@ -156,11 +159,11 @@ pub async fn run_fit_value(
   }
   let report : Json = {
     "format": "moonrobo.moonbit-temporal-value-fit.v1",
-    "points": data.points.length().to_json(),
-    "updates": config.updates.to_json(),
-    "before_rmse": before.to_json(),
-    "after_rmse": value.error(data.points).to_json(),
-    "checkpoint_sha256": digest.to_json(),
+    "points": Json(data.points.length()),
+    "updates": Json(config.updates),
+    "before_rmse": Json(before),
+    "after_rmse": Json(value.error(data.points)),
+    "checkpoint_sha256": Json(digest),
     "reload_matches": true,
     "physical_execution_allowed": false,
   }
@@ -173,12 +176,13 @@ pub async fn run_fit_value(
 }
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct InitializationConfig {
   history_length : Int32
   future_length : Int32
   adapter_width : Int32
   seed : UInt32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Initialize the zero temporal adapter from a native MoonBit legacy actor checkpoint. The initialized adapter preserves parent actions exactly.
@@ -198,26 +202,27 @@ pub async fn run_initialize(
     @numeric.Rng::new(config.seed),
   )
   let digest = save_temporal(output, actor, {
-    "initialization": incoming.to_json(),
-    "config": config.to_json(),
+    "initialization": Json(incoming),
+    "config": Json(config),
     "physical_execution_allowed": false,
     "adapter_zero_initialized": true,
   })
   {
-    "checkpoint_sha256": digest.to_json(),
+    "checkpoint_sha256": Json(digest),
     "adapter_zero_initialized": true,
     "physical_execution_allowed": false,
   }
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ValueInitializationConfig {
   width : Int32
   gamma : Double
   duration : Double
   dt : Double
   seed : UInt32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub async fn run_initialize_value(
@@ -250,15 +255,15 @@ pub async fn run_initialize_value(
   )
   let actor_digest = @artifacts.sha256(@fs.read_file(actor_path).binary())
   let digest = save_value(output, value, {
-    "actor_checkpoint_sha256": actor_digest.to_json(),
+    "actor_checkpoint_sha256": Json(actor_digest),
     "critic_actor_update": 0,
-    "config": config.to_json(),
+    "config": Json(config),
     "physical_execution_allowed": false,
     "calibrated": false,
   })
   {
-    "checkpoint_sha256": digest.to_json(),
-    "actor_checkpoint_sha256": actor_digest.to_json(),
+    "checkpoint_sha256": Json(digest),
+    "actor_checkpoint_sha256": Json(actor_digest),
     "calibrated": false,
     "physical_execution_allowed": false,
   }

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataContext {
   root : String
   status : String
@@ -19,7 +20,7 @@ pub(all) struct MoonDataContext {
   repair_pending_count : Int32
   summary : String
   refs : Array[@moondata_core.MoonDataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn context_from_status(status : MoonDataStatus) -> MoonDataContext {

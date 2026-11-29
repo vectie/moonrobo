@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnnotationLabel {
   key : String
   value : String
   confidence : Double
   source : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn annotation_label(
@@ -17,6 +18,7 @@ pub fn annotation_label(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnnotationSet {
   annotation_set_id : AnnotationSetId
   target_refs : Array[MoonDataRef]
@@ -26,7 +28,7 @@ pub(all) struct AnnotationSet {
   created_at_ms : Int64
   evidence_refs : Array[MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn annotation_set(
@@ -52,6 +54,7 @@ pub fn annotation_set(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnnotationTargetIndex {
   annotation_index_id : AnnotationTargetIndexId
   annotation_set_id : AnnotationSetId
@@ -62,7 +65,7 @@ pub(all) struct AnnotationTargetIndex {
   status : String
   created_at_ms : Int64
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn annotation_target_index(

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlanarPosition {
   x : Double
   y : Double
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Indices are zero-based numeric sample indices in the preserved source.
 /// A missing candidate is unknown, never (0,0). Brackets also identify gaps.
+#derive(Debug, Eq)
 pub(all) struct PlanarRow {
   aligned_ms : Int64
   baseline_timestamp_ms : Int64
@@ -20,17 +22,19 @@ pub(all) struct PlanarRow {
   candidate : PlanarPosition?
   separation : Double?
   connected : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlanarSummary {
   mean_separation : Double
   root_mean_square_separation : Double
   max_separation : Double
   max_separation_aligned_ms : Int64
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct PlanarComparison {
   format : String
   scope : String
@@ -49,7 +53,7 @@ pub(all) struct PlanarComparison {
   baseline_source : Recording
   candidate_source : Recording
   rows : Array[PlanarRow]
-} derive(Debug, Eq)
+}
 
 ///|
 fn planar_projection(

@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct Config {
   format : String
   learner : @aligned.LearnerConfig
@@ -16,7 +17,7 @@ pub(all) struct Config {
   world_microbatch : Int32
   actor_microbatch : Int32
   learning_rate_decay_iterations : Int32?
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn Config::smoke() -> Config {

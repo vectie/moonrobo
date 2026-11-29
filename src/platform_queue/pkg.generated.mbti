@@ -17,66 +17,72 @@ pub fn gateway_command_work_evidence(String, Bool, String, String, latest_gatewa
 
 pub fn project(String, @resident.ResidentRobotAgent, Array[@review.ProcessReview], Array[TaskMessageWorkEvidence], Array[DatasetWorkEvidence], Int64, runtime_calibration? : RuntimeCalibrationWorkEvidence?, gateway_command? : GatewayCommandWorkEvidence?, proof_session? : ProofSessionWorkEvidence?) -> RobotPlatformQueue
 
-pub fn proof_session_work_evidence(String, Bool, Int, Int, Int, String, String) -> ProofSessionWorkEvidence
+pub fn proof_session_work_evidence(String, Bool, Int32, Int32, Int32, String, String) -> ProofSessionWorkEvidence
 
-pub fn queue_json(RobotPlatformQueue, indent? : Int) -> String
+pub fn queue_json(RobotPlatformQueue, indent? : Int32) -> String
 
-pub fn runtime_calibration_work_evidence(String, String, Int, Int, String, String, String, String, String, String, pending_revalidation? : Bool, resolution_id? : String, resolution_status? : String, validation_path? : String) -> RuntimeCalibrationWorkEvidence
+pub fn runtime_calibration_work_evidence(String, String, Int32, Int32, String, String, String, String, String, String, pending_revalidation? : Bool, resolution_id? : String, resolution_status? : String, validation_path? : String) -> RuntimeCalibrationWorkEvidence
 
 pub fn task_message_work_evidence(String, @task.RobotTaskMessagePlan, evaluated? : Bool, dry_run_collected? : Bool, approved? : Bool, executed? : Bool) -> TaskMessageWorkEvidence
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DatasetWorkEvidence {
   episode : @dataset.DatasetEpisode
   quality : @dataset.DatasetQualityReport
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GatewayCommandWorkEvidence {
   status : String
   ready : Bool
   next_route : String
   message : String
   latest_gateway_command_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProofSessionWorkEvidence {
   status : String
   ready : Bool
-  completed_count : Int
-  total_count : Int
-  percent : Int
+  completed_count : Int32
+  total_count : Int32
+  percent : Int32
   next_route : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotPlatformQueue {
   queue_id : String
   robot_id : String
   resident_id : String
   generated_at_ms : Int64
-  item_count : Int
-  high_priority_count : Int
+  item_count : Int32
+  high_priority_count : Int32
   items : Array[RobotPlatformWorkItem]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotPlatformWorkItem {
   work_id : String
   kind : String
-  priority : Int
+  priority : Int32
   title : String
   summary : String
   target_id : String
   target_path : String
   reason : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RuntimeCalibrationWorkEvidence {
   plan_id : String
   status : String
-  action_count : Int
-  blocking_action_count : Int
+  action_count : Int32
+  blocking_action_count : Int32
   first_action_id : String
   first_blocker_code : String
   first_owner : String
@@ -87,8 +93,9 @@ pub(all) struct RuntimeCalibrationWorkEvidence {
   resolution_id : String
   resolution_status : String
   validation_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskMessageWorkEvidence {
   message_path : String
   plan : @task.RobotTaskMessagePlan
@@ -96,7 +103,7 @@ pub(all) struct TaskMessageWorkEvidence {
   dry_run_collected : Bool
   approved : Bool
   executed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

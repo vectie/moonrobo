@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredRepairReceiptResult {
   root : String
   repair_receipt_id : @moondata_core.RepairReceiptId
@@ -6,7 +7,7 @@ pub(all) struct StoredRepairReceiptResult {
   catalog_path : String
   catalog_entry_count : Int32
   repair_receipt : @moondata_core.RepairReceipt
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn receipt_issue(

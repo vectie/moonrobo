@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct BalanceTrainingData {
   split : String
   joint_names : Array[String]
@@ -8,7 +9,7 @@ pub(all) struct BalanceTrainingData {
   goals : Array[Array[Double]]
   targets : Array[Array[Double]]
   features : Array[Array[Double]]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn BalanceTrainingData::validate(self : BalanceTrainingData) -> Unit raise {
@@ -51,7 +52,7 @@ pub fn LearnedAnkleHead::checkpoint(
   provenance : Json,
 ) -> @artifacts.Checkpoint {
   @artifacts.Checkpoint::new("learned-balance-head", {
-    "head": self.to_json(),
+    "head": Json(self),
     "provenance": provenance,
     "physical_execution_allowed": false,
     "numeric_precision": "float64",
@@ -64,7 +65,7 @@ pub fn SustainedBalanceHead::checkpoint(
   provenance : Json,
 ) -> @artifacts.Checkpoint {
   @artifacts.Checkpoint::new("sustained-balance-head", {
-    "head": self.to_json(),
+    "head": Json(self),
     "provenance": provenance,
     "physical_execution_allowed": false,
     "numeric_precision": "float64",
@@ -119,9 +120,9 @@ pub async fn run_fit(
   )
   data.validate()
   let provenance : Json = {
-    "data_path": data_path.to_json(),
-    "data_sha256": @artifacts.sha256(raw).to_json(),
-    "training_points": data.observations.length().to_json(),
+    "data_path": Json(data_path),
+    "data_sha256": Json(@artifacts.sha256(raw)),
+    "training_points": Json(data.observations.length()),
   }
   let report : Json = if sustained {
     let head = SustainedBalanceHead::new(
@@ -146,9 +147,9 @@ pub async fn run_fit(
       fail("sustained balance checkpoint reload differs")
     }
     {
-      "joints": ankles.to_json(),
-      "waist": waist.to_json(),
-      "checkpoint_sha256": digest.to_json(),
+      "joints": Json(ankles),
+      "waist": Json(waist),
+      "checkpoint_sha256": Json(digest),
     }
   } else {
     let head = LearnedAnkleHead::new(data.joint_names, data.lower, data.upper)
@@ -164,7 +165,7 @@ pub async fn run_fit(
       restored.predict(data.observations[0], data.goals[0], data.features[0]) else {
       fail("learned balance checkpoint reload differs")
     }
-    { "joints": joints.to_json(), "checkpoint_sha256": digest.to_json() }
+    { "joints": Json(joints), "checkpoint_sha256": Json(digest) }
   }
   let complete : Json = {
     "format": "moonrobo.moonbit-balance-fit.v1",

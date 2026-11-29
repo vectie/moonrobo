@@ -28,12 +28,12 @@ test "pre-step reuse preserves transitions resets sampler and evaluation exactly
     let sb = candidate.step(actions)
     assert_eq(a.reads.length() - ar, 2)
     assert_eq(b.reads.length() - br, 1)
-    assert_eq(sa.transitions.to_json(), sb.transitions.to_json())
+    assert_eq(Json(sa.transitions), Json(sb.transitions))
     assert_eq(sa.done, sb.done)
     assert_eq(sa.timeout, sb.timeout)
     assert_eq(sa.active, sb.active)
     assert_eq(sa.reset_ids, sb.reset_ids)
-    assert_eq(baseline.snapshot().to_json(), candidate.snapshot().to_json())
+    assert_eq(Json(baseline.snapshot()), Json(candidate.snapshot()))
   }
 }
 

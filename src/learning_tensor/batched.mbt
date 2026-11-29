@@ -1,11 +1,12 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum DType {
   Float64
   Float32
   BFloat16
   Int64
   Bool
-} derive(Eq, Debug)
+}
 
 ///|
 #borrow(backend)

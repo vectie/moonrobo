@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProofSessionRequest {
   session_id : String
   task_message : @task.RobotTaskMessageRequest
@@ -6,9 +7,10 @@ pub(all) struct PlatformProofSessionRequest {
   max_steps : Int32
   bootstrap : Bool
   stop_when_ready : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProofSessionResponse {
   session_id : String
   session_path : String
@@ -26,13 +28,14 @@ pub(all) struct PlatformProofSessionResponse {
   latest_feedback_binding_message : String
   attempts : Array[PlatformProveLoopResponse]
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProofSessionListResponse {
   session_count : Int32
   sessions : Array[PlatformProofSessionResponse]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn platform_proof_session_path() -> String {
@@ -166,7 +169,7 @@ fn list_proof_session_paths(
   if !@fsx.path_exists(dir) {
     return Ok([])
   }
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         error_response(
@@ -255,7 +258,7 @@ fn write_proof_session_response(
   }
   @fsx.write_string_to_file(
     response.session_path,
-    response.to_json().stringify(indent=2),
+    Json(response).stringify(indent=2),
   ) catch {
     _ =>
       return Err(
@@ -299,7 +302,7 @@ fn proof_session_attempt_body(
     max_steps: request.max_steps,
     bootstrap: request.bootstrap,
   }
-  prove.to_json().stringify()
+  Json(prove).stringify()
 }
 
 ///|
@@ -409,10 +412,10 @@ pub fn platform_proof_sessions_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    PlatformProofSessionListResponse::{
+    Json(PlatformProofSessionListResponse::{
       session_count: sessions.length(),
       sessions,
-    }.to_json(),
+    }),
   )
 }
 
@@ -430,7 +433,7 @@ pub fn platform_proof_session_detail_response(
   }
   let file_path = proof_session_record_path(root, session_id)
   match read_proof_session_file(file_path) {
-    Ok(session) => json_response(200, session.to_json())
+    Ok(session) => json_response(200, Json(session))
     Err(response) => response
   }
 }
@@ -522,7 +525,7 @@ pub fn platform_proof_session_response(
     message: proof_session_message(status, attempts.length(), next_route),
   }
   match write_proof_session_response(root, response) {
-    Ok(_) => json_response(200, response.to_json())
+    Ok(_) => json_response(200, Json(response))
     Err(error) => error
   }
 }

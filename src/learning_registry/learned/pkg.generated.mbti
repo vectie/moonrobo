@@ -2,13 +2,14 @@
 package "vectie/moonrobo/src/learning_registry/learned"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_balance",
 }
 
 // Values
 pub fn assert_exact_head(@learning_balance.LearnedAnkleHead, @learning_balance.LearnedAnkleHead) -> Unit raise
 
-pub async fn export_learned(String, String, String, String, String, teacher_provider_source? : String, provider_source? : String) -> Json
+pub async fn export_learned(String, String, String, String, String, teacher_provider_source? : String, provider_source? : String) -> @json.Json
 
 // Errors
 

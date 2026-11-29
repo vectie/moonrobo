@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboProductCapability {
   code : String
   label : String
@@ -6,9 +7,10 @@ pub(all) struct MoonroboProductCapability {
   evidence_path : String
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboProductHomes {
   moonrobo_product_home : String
   moonrobo_gateway_commands_path : String
@@ -29,9 +31,10 @@ pub(all) struct MoonroboProductHomes {
   moonrobo_adapter_health_path : String
   moonclaw_product_home : String
   moonclaw_robot_routine_runs_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboProductStatusInput {
   root : String
   robot_id : String
@@ -54,9 +57,10 @@ pub(all) struct MoonroboProductStatusInput {
   proof_session_latest_feedback_status : Int32
   proof_session_latest_feedback_message : String
   next_route : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboProductStatus {
   service : String
   root : String
@@ -71,7 +75,7 @@ pub(all) struct MoonroboProductStatus {
   product_homes : MoonroboProductHomes
   capabilities : Array[MoonroboProductCapability]
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn product_status_path() -> String {

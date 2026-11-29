@@ -1,6 +1,6 @@
 ///|
-fn fixture() -> MotionDataset {
-  let steps : Array[Transition] = []
+fn fixture() -> @motion_learning.MotionDataset {
+  let steps : Array[@motion_learning.Transition] = []
   for i in 0..<4 {
     steps.push({
       time_s: i.to_double() * 0.02,
@@ -40,7 +40,7 @@ fn fixture() -> MotionDataset {
 
 ///|
 test "reader and numeric windows retain channel order and terminal labels" {
-  let data = parse(fixture().to_json().stringify()).unwrap()
+  let data = @motion_learning.parse(Json(fixture()).stringify()).unwrap()
   let batch = data.windows(split="train", length=3).unwrap()
   assert_eq(batch.windows.length(), 2)
   assert_eq(batch.state, [
@@ -130,6 +130,6 @@ test "bad dimensions, nonfinite values and invalid JSON fail" {
     reward: 0.0 / 0.0,
   }
   assert_true(nonfinite.validate() is Err(_))
-  assert_true(parse("{}") is Err(_))
+  assert_true(@motion_learning.parse("{}") is Err(_))
   assert_true(fixture().windows(split="train", length=0) is Err(_))
 }

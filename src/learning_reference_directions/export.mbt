@@ -217,7 +217,7 @@ pub async fn export_feedback_response(
     fail("controller source changed")
   }
   let old = read(old_source + "/report.json")
-  let old_records : Map[String, Json] = {}
+  let old_records : Map[String, Json] = Map([])
   for r in array(old, "physical_records") {
     old_records[text(r, "episode_id")] = r
   }
@@ -229,7 +229,7 @@ pub async fn export_feedback_response(
   }
   let dt = number(field(manifest, "layout"), "dt_s")
   let runtime = @physics.Runtime::open(library, scene)
-  let verified : Map[String, Bool] = {}
+  let verified : Map[String, Bool] = Map([])
   for record in array(report, "physical_records") {
     let actor_path = text(record, "geometry_checkpoint")
     let (actor, meta) = @ref.load_reference_actor(

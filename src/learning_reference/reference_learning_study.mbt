@@ -27,7 +27,7 @@ pub async fn run_learning_study(
     ),
   )
   let baseline_method = json_text(
-    config_default(config, "reused_baseline_method", "prefix-only".to_json()),
+    config_default(config, "reused_baseline_method", Json("prefix-only")),
   )
   let previous : Json? = match reuse_study {
     Some(source) => {
@@ -95,7 +95,7 @@ pub async fn run_learning_study(
       "quality": quality,
       "references": @fs.realpath(references_path),
       "original_incoming_actor": @fs.realpath(actor_path),
-      "reused_study": reuse_study.to_json(),
+      "reused_study": Json(reuse_study),
       "physical_execution_allowed": false,
     }),
   )
@@ -158,7 +158,7 @@ pub async fn run_learning_study(
       json_field(previous, "initial")
     }
   }
-  let reused_count = if previous.is_some() { records.length() } else { 0 }
+  let reused_count = if previous is Some(_) { records.length() } else { 0 }
   guard !json_boolean(
     json_field(json_field(initial, "quality"), "quality_passed"),
   ) else {
@@ -283,7 +283,7 @@ pub async fn run_learning_study(
       "model_diagnostic_seconds": diagnostic_seconds,
       "initial_actor_state_sha256": state_digest(incoming),
       "initial_value_state_sha256": @artifacts.sha256(
-        @utf8.encode(base_value.to_json().stringify()),
+        @utf8.encode(Json(base_value).stringify()),
       ),
     })
     let first_value_hashes : Array[String] = []
@@ -306,7 +306,7 @@ pub async fn run_learning_study(
       @fs.mkdir(folder + "/policy", recursive=true)
       let actor = incoming.snapshot()
       let fixed_buffers = actor.fixed_buffers()
-      let value : ReferenceValue = @json.from_json(base_value.to_json())
+      let value : ReferenceValue = @json.from_json(Json(base_value))
       let actor_optimizer = @numeric.Adam::new(
         actor.parameters().length(),
         json_number(json_field(config, "actor_learning_rate")),
@@ -439,7 +439,7 @@ pub async fn run_learning_study(
           value, value_optimizer, batch, schedule, settings, critic_rng,
         )
         let critic_hash = @artifacts.sha256(
-          @utf8.encode(value.to_json().stringify()),
+          @utf8.encode(Json(value).stringify()),
         )
         let critic_fit : Json = {
           "updates": settings.critic_updates,
@@ -454,13 +454,16 @@ pub async fn run_learning_study(
           "ppo" {
           let actor_started = @async.now()
           let actor_fit = json_fields(
-            optimize_ppo_actor(
-              actor, actor_optimizer, batch, advantages, schedule, settings, actor_rng,
-            ).to_json(),
+            Json(
+              optimize_ppo_actor(
+                actor, actor_optimizer, batch, advantages, schedule, settings, actor_rng,
+              ),
+            ),
           )
-          actor_fit["seconds"] = ((@async.now() - actor_started).to_double() /
-          1000.0).to_json()
-          (Json::null(), Json::null(), 0.0, actor_fit.to_json())
+          actor_fit["seconds"] = Json(
+            (@async.now() - actor_started).to_double() / 1000.0,
+          )
+          (Json::null(), Json::null(), 0.0, Json(actor_fit))
         } else {
           if cycle > 0 {
             append_replay(replay, batch)
@@ -494,7 +497,7 @@ pub async fn run_learning_study(
             }),
           }
           let score_started = @async.now()
-          let diagnostics = model_diagnostics(model, diagnostic).to_json()
+          let diagnostics = Json(model_diagnostics(model, diagnostic))
           let score_seconds = (@async.now() - score_started).to_double() /
             1000.0
           let actor_started = @async.now()
@@ -542,7 +545,7 @@ pub async fn run_learning_study(
             ) => {
               active_steps += active
               last_norm = norm
-              if cap.is_some() {
+              if cap is Some(_) {
                 calibration_steps.push({
                   "proposed_logit_rms": proposed,
                   "applied_logit_rms": applied,
@@ -617,7 +620,7 @@ pub async fn run_learning_study(
           actor_file,
           expected_sha256=hash,
         )
-        guard reloaded.to_json() == actor.to_json() else {
+        guard Json(reloaded) == Json(actor) else {
           fail("learning actor checkpoint reload changed tensors")
         }
         behavior = {
@@ -701,14 +704,16 @@ pub async fn run_learning_study(
             }
           }
         }
-        costs[key] = total.to_json()
+        costs[key] = Json(total)
       }
-      costs["model_diagnostic_collection_seconds"] = (if method_name == "ppo" {
-        0.0
-      } else {
-        diagnostic_seconds
-      }).to_json()
-      costs["final_evaluation_seconds"] = evaluated.seconds.to_json()
+      costs["model_diagnostic_collection_seconds"] = Json(
+        if method_name == "ppo" {
+          0.0
+        } else {
+          diagnostic_seconds
+        },
+      )
+      costs["final_evaluation_seconds"] = Json(evaluated.seconds)
       let learning_seconds = costs
         .iter()
         .fold(init=0.0, (sum, entry) => {
@@ -727,7 +732,7 @@ pub async fn run_learning_study(
         "trials": evaluated.trials,
         "quality": assessed,
         "checkpoint": behavior,
-        "costs": costs.to_json(),
+        "costs": Json(costs),
         "cost_to_target": {
           "status": if json_boolean(json_field(assessed, "quality_passed")) {
             "observed-passed-at-final-check"
@@ -764,9 +769,9 @@ pub async fn run_learning_study(
     "release_qualified": false,
     "rng_semantics": "native xorshift32/Box-Muller; Torch seeded replay parity is not claimed",
     "scope": "Matched bounded reference learning with shared inherited prior; no exact first crossing, speedup, full SuperMimic reproduction or generalization claim",
-    "reused_source_study": reuse_study.to_json(),
+    "reused_source_study": Json(reuse_study),
     "reused_source_report_sha256": match reuse_study {
-      Some(source) => source_digest(source + "/report.json").to_json()
+      Some(source) => Json(source_digest(source + "/report.json"))
       None => Json::null()
     },
     "cost_scope": if anchored {

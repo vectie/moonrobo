@@ -3,6 +3,7 @@ package "vectie/moonrobo/src/learning_replay_memory"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_aligned",
 }
 
@@ -12,28 +13,31 @@ pub fn diagnose_stream_v2(Inputs) -> Plan raise
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
 pub(all) struct Inputs {
-  capacity : Int
-  environments : Int
+  capacity : Int32
+  environments : Int32
   storage : @learning_aligned.ReplayStorageUsage
-  next_collection_steps : Int
-  restore_rows : Int
+  next_collection_steps : Int32
+  restore_rows : Int32
   learner : @learning_aligned.LearnerConfig
   observation_mode : String
-  sampler_bins : Int
+  sampler_bins : Int32
   catalog_json_bytes : Int64
   state_json_bytes : Int64
   environment_payload_bytes : Int64
   optimizer_archive_bytes : Int64?
   isaac : Bool
   distributed : Bool
-} derive(ToJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct Phase {
   components : Map[String, Int64]
   envelope_bytes : Int64
-} derive(ToJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct Plan {
   format : String
   diagnostic_only : Bool
@@ -60,8 +64,9 @@ pub(all) struct Plan {
   saved_sidecars : SidecarProjection
   capacity_sidecars : SidecarProjection
   uncalibrated : Array[String]
-} derive(ToJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct SidecarProjection {
   replay_payload_bytes : Int64
   history_payload_bytes : Int64
@@ -72,17 +77,18 @@ pub(all) struct SidecarProjection {
   total_bytes : Int64
   retained_total_limit_bytes : Int64
   fits_retained_total_limit : Bool
-} derive(ToJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct SlabProjection {
-  rows : Int
+  rows : Int32
   logical_records : Int64
   allocated_records : Int64
   slab_count : Int64
   logical_payload_bytes : Int64
   allocated_payload_bytes : Int64
   metadata_allowance_bytes : Int64
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

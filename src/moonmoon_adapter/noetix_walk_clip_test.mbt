@@ -1,6 +1,6 @@
 ///|
 test "Noetix MoonMoon walk clip records endless forward gait authority" {
-  let clip = noetix_e1_moonmoon_walk_clip_contract()
+  let clip = @moonmoon_adapter.noetix_e1_moonmoon_walk_clip_contract()
   assert_true(clip.ready)
   assert_eq(clip.status, "moonmoon-noetix-walk-clip-ready")
   assert_eq(clip.clip_id, "noetix-e1-lab-01/endless-forward-walk")
@@ -77,7 +77,7 @@ test "Noetix MoonMoon walk clip records endless forward gait authority" {
 
 ///|
 test "Noetix MoonMoon walk clip anchors all required motion joints" {
-  let clip = noetix_e1_moonmoon_walk_clip_contract()
+  let clip = @moonmoon_adapter.noetix_e1_moonmoon_walk_clip_contract()
   for joint_id in clip.required_joint_ids {
     assert_true(
       clip.joint_anchors.any(fn(anchor) { anchor.joint_id == joint_id }),

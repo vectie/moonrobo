@@ -6,7 +6,6 @@ import {
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "vectie/moonrobo/src/learning_balance" @balance,
   "vectie/moonrobo/src/learning_balance/physics" @balance_native,
-  "moonbitlang/core/math",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
@@ -16,6 +15,7 @@ import {
 
 import {
   "moonbitlang/core/env",
+  "moonbitlang/core/math",
 } for "test"
 
 options(

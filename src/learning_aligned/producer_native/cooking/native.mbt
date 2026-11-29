@@ -100,14 +100,10 @@ pub fn open_host_mesh(
     frozen: Ref(false),
     gradients: Ref(false),
   })
-  try {
+  {
+    errdefer owner.close()
     owner.check()
     guard native_id(mesh) != 0UL else { fail("native host mesh ID is zero") }
-  } catch {
-    error => {
-      owner.close()
-      raise error
-    }
   }
   owner
 }
@@ -270,17 +266,18 @@ pub fn HostMesh::sample_distances(
     fail("native SDF query output cardinality differs")
   }
   let result = Array::makei(values.length() / 4, i => {
-    Float::reinterpret_from_int(word(values, i * 4).to_int()).to_double()
+    Float::reinterpret_from_int(word(values, i * 4).reinterpret_as_int()).to_double()
   })
   guard result.all(finite) else { fail("nonfinite native SDF result") }
   result
 }
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct DeviceMeshOptions {
   bvh_constructor : String
   bvh_leaf_size : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub struct DeviceMesh(DeviceMeshOwners)
@@ -357,7 +354,7 @@ pub fn DeviceMesh::metadata(self : DeviceMesh) -> Json raise {
     "format": "moonrobo.warp-device-mesh-resource.v1",
     "device_mesh_id_decimal": Json(self.id().to_string()),
     "context_decimal": Json(self.0.context.pointer().to_string()),
-    "options": self.0.options.to_json(),
+    "options": Json(self.0.options),
     "host_accelerator": self.0.host.metadata(),
     "gpu_mesh_created": true,
     "requires_grad": Json(self.0.host.0.gradients.val),

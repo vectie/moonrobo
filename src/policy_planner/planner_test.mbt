@@ -46,7 +46,7 @@ async test "recorded LLM response crosses HTTP and becomes a bounded reference" 
               payload
               is {
                 "messages": Array(
-                  [_, { "content": String("run the fixture"), .. }]
+                  [_, { "content": String("run the fixture"), .. }],
                 ),
                 ..
               },

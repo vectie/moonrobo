@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CatalogEntry {
   artifact_kind : String
   artifact_id : String
   manifest_path : String
   status : String
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn catalog_entry(
@@ -19,13 +20,14 @@ pub fn catalog_entry(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataCatalog {
   catalog_id : String
   root : String
   generated_at_ms : Int64
   entry_count : Int32
   entries : Array[CatalogEntry]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn moondata_catalog(

@@ -1,5 +1,6 @@
 ///|
 /// Persisted, editable selection recipe for repeated-event inspection.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EventResponseRecipe {
   event_channel : String
   direction : String
@@ -14,7 +15,7 @@ pub(all) struct EventResponseRecipe {
   event_max_gap_ms : Int64
   max_gap_ms : Int64
   overlap_policy : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Unknown and duplicate keys fail; Int64 millisecond fields are JSON strings.

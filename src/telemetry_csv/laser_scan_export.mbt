@@ -25,7 +25,7 @@ fn laser_csv_cell(value : String) -> String {
 /// One row per original beam, including unusable observations with blank XY.
 /// This long-form point table is not scalar timestamp_ms telemetry.
 pub fn LaserScan::to_csv(self : LaserScan) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   out.write_string(
     "source_line_number,stamp_sec,stamp_nanosec,frame_id,beam_index,angle_rad,acquisition_offset_s,raw_range,status,range_m,intensity,x_m,y_m\n",
   )
@@ -43,7 +43,7 @@ pub fn LaserScan::to_csv(self : LaserScan) -> String {
 /// Equal-aspect sensor-frame scatter plot. Returns are never connected into
 /// surfaces or free-space rays. Empty usable scans remain explicitly empty.
 pub fn LaserScan::to_svg(self : LaserScan) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   let frame = laser_xml_label(self.frame_id)
   let mut radius = 0.0
   for beam in self.beams {

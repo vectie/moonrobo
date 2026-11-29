@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboGatewayStatusInput {
   root : String
   robot_id : @core.RobotId
@@ -24,9 +25,10 @@ pub(all) struct MoonroboGatewayStatusInput {
   next_method : String
   next_route : String
   next_title : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboGatewayStatus {
   service : String
   root : String
@@ -56,7 +58,7 @@ pub(all) struct MoonroboGatewayStatus {
   next_route : String
   next_title : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn gateway_status_path() -> String {

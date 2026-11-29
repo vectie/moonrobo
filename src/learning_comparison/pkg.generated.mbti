@@ -2,13 +2,14 @@
 package "vectie/moonrobo/src/learning_comparison"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_training",
 }
 
 // Values
-pub fn common_metrics(@learning_training.Dynamics, Array[@learning_training.Window], Array[Double]) -> Json raise
+pub fn common_metrics(@learning_training.Dynamics, Array[@learning_training.Window], Array[Double]) -> @json.Json raise
 
-pub async fn run(String, String, String, String, String) -> Json
+pub async fn run(String, String, String, String, String) -> @json.Json
 
 // Errors
 

@@ -78,8 +78,10 @@ fn run(args : Array[String]) -> Unit raise {
       (
         {
           "format": "moonrobo.telemetry-spectrum-file.v1",
-          "source_sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)).to_json(),
-          "spectrum": report.to_json(),
+          "source_sha256": Json(
+            @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+          ),
+          "spectrum": Json(report),
         } : Json).stringify(indent=2),
     )
   }
@@ -90,7 +92,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       eprintln(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

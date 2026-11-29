@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonroboStatus {
   service : String
   robobook_root : String
@@ -16,7 +17,7 @@ pub(all) struct MoonroboStatus {
   latest_review_id : String
   latest_replay_path : String
   generated_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn sidecar_state_text(state : @bridge_sidecar.SidecarState) -> String {
@@ -102,5 +103,5 @@ pub fn project(
 
 ///|
 pub fn status_json(status : MoonroboStatus, indent~ : Int32 = 2) -> String {
-  status.to_json().stringify(indent~)
+  Json(status).stringify(indent~)
 }

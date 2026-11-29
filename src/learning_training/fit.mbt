@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct DynamicsFitConfig {
   updates : Int32
   batch_size : Int32
@@ -6,17 +7,19 @@ pub(all) struct DynamicsFitConfig {
   learning_rate : Double
   late_window_fraction : Double
   late_validation_weight : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct FitRow {
   update : Int32
   training_loss : Double?
   validation : DynamicsMetrics
   selection_score : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct DynamicsFitResult {
   selected_update : Int32
   best_parameters : Array[Double]
@@ -24,7 +27,7 @@ pub struct DynamicsFitResult {
   history : Array[FitRow]
   validation : DynamicsMetrics
   test_metrics : DynamicsMetrics
-} derive(Debug)
+}
 
 ///|
 /// Residual dynamics training with time-stratified replacement sampling and validation-only selection.
@@ -164,13 +167,14 @@ pub fn refit_dynamics(
 }
 
 ///|
+#derive(Debug)
 pub struct GradientProbe {
   passed : Bool
   action_gradient_norm : Double
   state_gradient_norm : Double
   analytic_directional : Double
   finite_difference_directional : Double
-} derive(Debug)
+}
 
 ///|
 /// Frozen weights retain input gradients across the full unrolled horizon.

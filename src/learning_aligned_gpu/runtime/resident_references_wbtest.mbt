@@ -147,7 +147,7 @@ test "resident runner preserves collection updates complete state and resume cac
       observed_metrics.push(m.to_json())
     })
     final_states.push(learner.shared_state_digest().sha256)
-    snapshots.push(runner.snapshot().to_json())
+    snapshots.push(Json(runner.snapshot()))
     metrics.push(observed_metrics)
     actions.push(observed_actions)
   }

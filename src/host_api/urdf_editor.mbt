@@ -31,7 +31,7 @@ pub fn robobook_urdf_compare_path() -> String {
 ///|
 pub fn robobook_urdf_document_response(root : String) -> HostApiResponse {
   match @runtime.read_active_urdf_document(root) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -39,7 +39,7 @@ pub fn robobook_urdf_document_response(root : String) -> HostApiResponse {
 ///|
 pub fn robobook_urdf_history_response(root : String) -> HostApiResponse {
   match @runtime.list_urdf_editor_history(root) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -61,7 +61,7 @@ pub fn robobook_urdf_edit_response(
       )
   }
   match @runtime.apply_active_urdf_edit(root, request) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -69,7 +69,7 @@ pub fn robobook_urdf_edit_response(
 ///|
 pub fn robobook_urdf_revert_response(root : String) -> HostApiResponse {
   match @runtime.revert_latest_urdf_edit(root) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -91,7 +91,7 @@ pub fn robobook_urdf_restore_response(
       )
   }
   match @runtime.restore_urdf_edit(root, request) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }
@@ -113,7 +113,7 @@ pub fn robobook_urdf_compare_response(
       )
   }
   match @runtime.compare_urdf_edit_receipt(root, request) {
-    Ok(result) => json_response(200, result.to_json())
+    Ok(result) => json_response(200, Json(result))
     Err(issue) => error_response(400, issue.code, issue.path, issue.message)
   }
 }

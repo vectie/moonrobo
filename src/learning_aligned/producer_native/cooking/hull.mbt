@@ -31,11 +31,12 @@ extern "c" fn hull_joggled(hull : NativeHull) -> Int32 = "moonrobo_hull_joggled"
 extern "c" fn hull_close(hull : NativeHull) -> Unit = "moonrobo_hull_close"
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct HullRequest {
   vertices : Array[Double]
   max_vertices : Int32
   rank_epsilon : Double
-} derive(FromJson, ToJson)
+}
 
 ///|
 pub struct HullMesh {
@@ -73,7 +74,7 @@ fn output_hull(
   let bytes = floats(v)
   {
     vertices: Array::makei(bytes.length() / 4, i => {
-      Float::reinterpret_from_int(word(bytes, i * 4).to_int()).to_double()
+      Float::reinterpret_from_int(word(bytes, i * 4).reinterpret_as_int()).to_double()
     }),
     indices: idx,
     rank,
@@ -276,7 +277,7 @@ pub async fn convex_hull(
     fail("invalid native convex hull output cardinality")
   }
   let out = Array::makei(points.length() / 4, i => {
-    Float::reinterpret_from_int(word(points, i * 4).to_int()).to_double()
+    Float::reinterpret_from_int(word(points, i * 4).reinterpret_as_int()).to_double()
   })
   let idx = Array::makei(indices.length() / 4, i => {
     word(indices, i * 4).reinterpret_as_int()

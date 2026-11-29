@@ -26,7 +26,7 @@ pub fn episode_points(
     history_length,
     dt,
   )
-  Array::makei(episode.steps.length(), fn(i) {
+  Array::makei(episode.steps.length(), i => {
     let step = episode.steps[i]
     let expected = reference(step.time_s)
     guard expected.length() == step.goal.length() else {

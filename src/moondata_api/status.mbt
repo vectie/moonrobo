@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataStatus {
   root : String
   catalog_path : String
@@ -40,7 +41,7 @@ pub(all) struct MoonDataStatus {
   latest_validation_blocker_count : Int32
   latest_validation_warning_count : Int32
   refs : Array[@moondata_core.MoonDataRef]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn count_kind(catalog : @moondata_core.MoonDataCatalog, kind : String) -> Int32 {

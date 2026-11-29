@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ProtocolSnapshotV2 {
   format : String
   config : ProtocolConfig
@@ -8,7 +9,7 @@ pub(all) struct ProtocolSnapshotV2 {
   rng : UInt32
   exact_resume : Bool
   replay_refill_required : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn ProtocolSnapshotV2::blobs(
@@ -63,7 +64,7 @@ pub async fn TrackingProtocol::restore_v2(
   let n = self.adapter.num_envs
   guard !self.eval_mode &&
     saved.format == "moonrobo.aligned.isaac-warm-stream.v2" &&
-    saved.config.to_json() == self.config.to_json() &&
+    Json(saved.config) == Json(self.config) &&
     saved.num_envs == n &&
     saved.rng != 0U &&
     !saved.exact_resume &&

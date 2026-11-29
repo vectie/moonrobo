@@ -8,13 +8,14 @@ pub struct CriticGraph {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct CriticGraphMemory {
   static_bytes : Int64
   retained_gradient_bytes : Int64
   private_pool_reserved_bytes : Int64
   private_pool_allocated_bytes : Int64
   replay_count : Int64
-} derive(Debug, ToJson)
+}
 
 ///|
 #borrow(backend)

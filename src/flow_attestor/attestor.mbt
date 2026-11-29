@@ -123,7 +123,7 @@ fn robot_design_from_draft(draft : Json) -> Json raise {
   if string_field(fields, "product_id") != "moonrobo" {
     fail("MoonRobo build draft has the wrong product identity")
   }
-  let design : Map[String, Json] = {}
+  let design : Map[String, Json] = Map([])
   design["contract_id"] = "moonsuite.robot-design.v1"
   for
     name in [
@@ -189,7 +189,7 @@ fn require_non_empty_array(
   name : String,
 ) -> Json raise {
   match fields.get(name) {
-    Some(Array(values)) if !values.is_empty() => values.to_json()
+    Some(Array(values)) if !values.is_empty() => Json(values)
     _ => fail("MoonRobo validation draft requires non-empty \{name}")
   }
 }
@@ -368,8 +368,8 @@ fn execute_design_scenarios(design : Json) -> Json raise {
       step_results.push({
         "step_id": step_id,
         "operation": operation,
-        "input_specs": input_specs.to_json(),
-        "resolved_inputs": resolved.to_json(),
+        "input_specs": Json(input_specs),
+        "resolved_inputs": Json(resolved),
         "output": output,
         "expected": expected,
         "actual": actual,
@@ -388,8 +388,8 @@ fn execute_design_scenarios(design : Json) -> Json raise {
       "expected_outcome": string_field(scenario, "expected"),
       "status": "passed",
       "executed_by": "native MoonRobo scenario executor",
-      "step_results": step_results.to_json(),
-      "state_history": history.to_json(),
+      "step_results": Json(step_results),
+      "state_history": Json(history),
     })
   }
   if nominal_count == 0 || adverse_count == 0 {
@@ -404,7 +404,7 @@ fn execute_design_scenarios(design : Json) -> Json raise {
     "nominal_count": nominal_count,
     "adverse_count": adverse_count,
     "all_passed": true,
-    "executions": executions.to_json(),
+    "executions": Json(executions),
   }
 }
 
@@ -454,7 +454,7 @@ pub async fn attest(
           "operation": operation,
           "robot_design": robot_design,
           "robobook_root": robobook_ref,
-          "generated_paths": build.generated_paths.to_json(),
+          "generated_paths": Json(build.generated_paths),
           "build_receipt_ref": robobook_ref + "/design/build-receipt.json",
           "physical_readiness": false,
           "claim_ceiling": "digital-artifact",

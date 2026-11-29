@@ -52,7 +52,7 @@ pub struct Context {
   constants : Array[BodyConstants]
   default_q : @learning_tensor.Tensor
   default_q_values : Array[Double]
-  active_joints : Int
+  active_joints : Int32
   joint_mask : @learning_tensor.Tensor?
   soft_lo : @learning_tensor.Tensor
   soft_hi : @learning_tensor.Tensor
@@ -74,19 +74,19 @@ pub struct Context {
   smc_fk_layout : Bool
   smc_critic_layout : Bool
 }
-pub fn Context::active_joint_count(Self) -> Int
-pub fn Context::compiled_reward_constants(Self, Array[String], Array[Int], Array[Int], Array[Int], Array[Double]) -> Array[@learning_tensor.Tensor] raise
+pub fn Context::active_joint_count(Self) -> Int32
+pub fn Context::compiled_reward_constants(Self, Array[String], Array[Int32], Array[Int32], Array[Int32], Array[Double]) -> Array[@learning_tensor.Tensor] raise
 pub fn Context::critic_features(Self, State, State, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Context::critic_features_cached_reference(Self, State, State, @learning_tensor.Tensor, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Context::default_joint_positions(Self) -> @learning_tensor.Tensor raise
 pub fn Context::default_joint_values(Self) -> Array[Double]
 pub fn Context::forward(Self, State, all_bodies? : Bool) -> Array[BodyState] raise
-pub fn Context::new(@learning_tensor.Backend, @learning_aligned.Kinematics, Int, reward_cfg? : @learning_aligned.RewardConfig, dtype? : @learning_tensor.DType, body_orientation_batched? : Bool, submitted_cross? : Bool, submitted_axis? : Bool, default_q? : Array[Double], active_joints? : Int) -> Self raise
+pub fn Context::new(@learning_tensor.Backend, @learning_aligned.Kinematics, Int32, reward_cfg? : @learning_aligned.RewardConfig, dtype? : @learning_tensor.DType, body_orientation_batched? : Bool, submitted_cross? : Bool, submitted_axis? : Bool, default_q? : Array[Double], active_joints? : Int32) -> Self raise
 pub fn Context::observation(Self, State, @learning_tensor.Tensor, @learning_tensor.Tensor, State, @learning_aligned.ObservationMode) -> @learning_tensor.Tensor raise
 pub fn Context::pack_reference_bodies(Self, State) -> @learning_tensor.Tensor raise
 pub fn Context::project_observation(Self, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Context::project_state(Self, State) -> State raise
-pub fn Context::reference_body_width(Self) -> Int
+pub fn Context::reference_body_width(Self) -> Int32
 pub fn Context::reward(Self, State, State, @learning_tensor.Tensor, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn Context::reward_terms(Self, State, State, @learning_tensor.Tensor, @learning_tensor.Tensor) -> RewardTerms raise
 pub fn Context::soft_failure(Self, State, State, height_temperature? : Double, tilt_temperature? : Double) -> @learning_tensor.Tensor raise
@@ -109,12 +109,13 @@ pub fn Context::with_sparse_joint_axis(Self, Bool) -> Self
 pub fn Context::with_static_fk_pruning(Self, Bool) -> Self
 pub fn Context::with_zero_joint_pivot(Self, Bool) -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum HeadingMode {
   GenCoordYaw
   StableFallback
   SmcProjected
   OrthonormalAtlas
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct RewardTerms {
   reward : @learning_tensor.Tensor
@@ -129,12 +130,13 @@ pub(all) struct RewardTerms {
   joint_limit : @learning_tensor.Tensor
 }
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RotationErrorMode {
   GenCoordTraceAcos
   QuaternionLog
   TraceAcos
   GeodesicSquared
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct State {
   p : @learning_tensor.Tensor
@@ -156,7 +158,7 @@ pub struct TrackingGeometry {
 }
 pub fn TrackingGeometry::critic_features(Self, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn TrackingGeometry::detached(Self) -> Self raise
-pub fn TrackingGeometry::narrow(Self, Int, Int) -> Self raise
+pub fn TrackingGeometry::narrow(Self, Int32, Int32) -> Self raise
 pub fn TrackingGeometry::reward(Self, @learning_tensor.Tensor, @learning_tensor.Tensor) -> @learning_tensor.Tensor raise
 pub fn TrackingGeometry::reward_terms(Self, @learning_tensor.Tensor, @learning_tensor.Tensor) -> RewardTerms raise
 

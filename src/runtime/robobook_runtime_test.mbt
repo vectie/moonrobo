@@ -191,7 +191,7 @@ test "runtime refreshes invalid local policy-host registry" {
   )
   @fsx.write_string_to_file(
     @runtime.tool_registry_path(root),
-    stale.to_json().stringify(indent=2),
+    Json(stale).stringify(indent=2),
   ) catch {
     _ => fail("failed to write stale registry")
   }
@@ -445,7 +445,7 @@ test "runtime imports URDF folder and activates RoboBook model" {
   ignore(ensure_dir(source + "/urdf"))
   ignore(ensure_dir(source + "/meshes"))
   ignore(
-    write_robot_profile(
+    @runtime.write_robot_profile(
       root,
       @core.noetix_e1_profile("import-test", "Import Test"),
     ),
@@ -483,7 +483,7 @@ test "runtime imports URDF folder and activates RoboBook model" {
   ) catch {
     _ => fail("failed to write URDF fixture")
   }
-  let result = import_urdf_model(root, {
+  let result = @runtime.import_urdf_model(root, {
     source_path: source,
     import_id: "fixture-import",
     activate: true,
@@ -502,7 +502,7 @@ test "runtime imports URDF folder and activates RoboBook model" {
       }
       assert_true(text.contains("filename=\"meshes/base.STL\""))
       assert_true(!text.contains("package://"))
-      let profile = load_robot_profile(root)
+      let profile = @runtime.load_robot_profile(root)
       match profile {
         Ok(profile) => {
           inspect(

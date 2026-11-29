@@ -1,11 +1,12 @@
 ///|
 /// Explicit frame, precision and orientation choices for recorded ROS 2 Imu.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ImuRecipe {
   timestamp_policy : String
   quaternion_policy : String
   frame_id : String
   groups : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn imu_group_channels(group : String) -> Array[String] {

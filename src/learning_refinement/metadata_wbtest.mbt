@@ -12,12 +12,15 @@ test "refinement keeps actual parent ancestry and current selection without inhe
     "initialization": { "sha256": "actual-parent-bytes" },
   }
   let metadata = inherit_temporal_metadata(parent, current)
-  assert_eq(field(metadata, "model_ref"), "actual-model-digest".to_json())
+  assert_eq(field(metadata, "model_ref"), Json("actual-model-digest"))
   assert_eq(field(metadata, "base_config"), field(parent, "base_config"))
-  assert_eq(field(metadata, "selected_update"), (3).to_json())
+  assert_eq(field(metadata, "selected_update"), Json(3))
   guard metadata is Object(fields) else { fail("metadata must be object") }
   assert_true(!fields.contains("temporal_value_checkpoint"))
   assert_true(
-    (try? inherit_temporal_metadata({ "base_config": {} }, current)) is Err(_),
+    (Ok(inherit_temporal_metadata({ "base_config": {} }, current)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

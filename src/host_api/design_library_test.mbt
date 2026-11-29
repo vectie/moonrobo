@@ -47,7 +47,7 @@ test "R20 host catalogue reads actual saved draft and remains inert" {
             "selectable": True,
             ..
           },
-        ]
+        ],
       ),
       ..
     },

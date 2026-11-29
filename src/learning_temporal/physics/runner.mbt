@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ScheduledCase {
   case : @native_physics.Case
   offset : Array[Double]?
   schedule : @native_physics.JointSines?
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct PhysicsConfig {
   cases : Array[ScheduledCase]
   seconds : Double
@@ -24,7 +26,7 @@ pub(all) struct PhysicsConfig {
   actor_learning_rate : Double
   critic_learning_rate : Double
   seed : UInt32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 pub fn evaluate_scheduled(
@@ -76,9 +78,9 @@ pub fn evaluate_scheduled(
 ///|
 fn summary_json(summary : @training.PhysicsSummary) -> Json {
   {
-    "falls": summary.falls.to_json(),
-    "mean_survival_s": summary.survival_s.to_json(),
-    "mean_joint_rmse_rad": summary.joint_rmse_rad.to_json(),
+    "falls": Json(summary.falls),
+    "mean_survival_s": Json(summary.survival_s),
+    "mean_joint_rmse_rad": Json(summary.joint_rmse_rad),
   }
 }
 
@@ -203,18 +205,18 @@ pub async fn run_ppo(
       selected = iteration + 1
     }
     let row : Json = {
-      "iteration": (iteration + 1).to_json(),
-      "transitions": transitions.to_json(),
-      "falls": falls.to_json(),
+      "iteration": Json(iteration + 1),
+      "transitions": Json(transitions),
+      "falls": Json(falls),
       "validation": summary_json(current),
-      "losses": losses.to_json(),
+      "losses": Json(losses),
     }
     history.push(row)
     // Persist every actual collection, including unclipped latent samples and behavior means, for deferred parity tests.
     let log : Json = {
-      "iteration": (iteration + 1).to_json(),
+      "iteration": Json(iteration + 1),
       "dataset": runtime.dataset(episodes, "moonbit-temporal-ppo", dt=config.dt),
-      "samples": batch.to_json(),
+      "samples": Json(batch),
     }
     @fs.write_file(
       output + ".iteration-" + iteration.to_string() + ".json",
@@ -223,10 +225,10 @@ pub async fn run_ppo(
     )
   }
   let provenance : Json = {
-    "config": config.to_json(),
-    "incoming_actor": actor_path.to_json(),
-    "incoming_value": value_path.to_json(),
-    "selected_update": selected.to_json(),
+    "config": Json(config),
+    "incoming_actor": Json(actor_path),
+    "incoming_value": Json(value_path),
+    "selected_update": Json(selected),
     "physical_execution_allowed": false,
     "rng": "MoonBit xorshift32; not Torch-equivalent",
     "precision": "float64",
@@ -270,14 +272,14 @@ pub async fn run_ppo(
   let report : Json = {
     "format": "moonrobo.moonbit-temporal-ppo-fit.v1",
     "algorithm": "temporal-ppo-physics",
-    "selected_iteration": selected.to_json(),
-    "training_transitions": transitions.to_json(),
-    "training_falls": falls.to_json(),
-    "history": history.to_json(),
+    "selected_iteration": Json(selected),
+    "training_transitions": Json(transitions),
+    "training_falls": Json(falls),
+    "history": Json(history),
     "test": summary_json(test_summary),
-    "test_trials": trials.to_json(),
-    "actor_sha256": actor_digest.to_json(),
-    "value_sha256": value_digest.to_json(),
+    "test_trials": Json(trials),
+    "actor_sha256": Json(actor_digest),
+    "value_sha256": Json(value_digest),
     "checkpoint_selection": "validation-physics-only",
     "reload_matches": true,
     "physical_execution_allowed": false,

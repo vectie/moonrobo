@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct MoonDataValidatedCliResult {
   root : String
   operation : String
@@ -6,7 +7,7 @@ struct MoonDataValidatedCliResult {
   validation_result : @moondata_validate.StoredValidationResult
   ready : Bool
   summary : String
-} derive(ToJson)
+}
 
 ///|
 fn print_validated_cli_result(
@@ -24,17 +25,17 @@ fn print_validated_cli_result(
     }
   }
   println(
-    (
-      {
-        root,
-        operation,
-        operation_result,
-        validation_result: validation,
-        ready: validation.status == "passed",
-        summary: "MoonData \{operation}: validation \{validation.status}",
-      } : MoonDataValidatedCliResult)
-    .to_json()
-    .stringify(indent=2),
+    Json(
+      (
+        {
+          root,
+          operation,
+          operation_result,
+          validation_result: validation,
+          ready: validation.status == "passed",
+          summary: "MoonData \{operation}: validation \{validation.status}",
+        } : MoonDataValidatedCliResult),
+    ).stringify(indent=2),
   )
 }
 
@@ -245,7 +246,7 @@ fn print_store_error(error : @moondata_store.MoonDataStoreIssue) -> Unit {
 ///|
 fn init_root(root : String) -> Unit {
   match @moondata_store.initialize_root(root) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_store_error(error)
   }
 }
@@ -457,12 +458,7 @@ fn register_capture(
   )
   match @moondata_capture.register_stored_capture(request) {
     Ok(result) =>
-      print_validated_cli_result(
-        root,
-        "register-capture",
-        result.to_json(),
-        now,
-      )
+      print_validated_cli_result(root, "register-capture", Json(result), now)
     Err(error) => print_store_error(error)
   }
 }
@@ -488,7 +484,7 @@ fn seal_mcap(
   )
   match @moondata_capture.seal_mcap_capture(request) {
     Ok(result) =>
-      print_validated_cli_result(root, "seal-mcap", result.to_json(), now)
+      print_validated_cli_result(root, "seal-mcap", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -496,7 +492,7 @@ fn seal_mcap(
 ///|
 fn print_status(root : String) -> Unit {
   match @moondata_api.read_status(root) {
-    Ok(status) => println(status.to_json().stringify(indent=2))
+    Ok(status) => println(Json(status).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -504,7 +500,7 @@ fn print_status(root : String) -> Unit {
 ///|
 fn print_context(root : String) -> Unit {
   match @moondata_api.read_context(root) {
-    Ok(context) => println(context.to_json().stringify(indent=2))
+    Ok(context) => println(Json(context).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -512,7 +508,7 @@ fn print_context(root : String) -> Unit {
 ///|
 fn print_handoff(root : String, version_id : String) -> Unit {
   match @moondata_api.read_handoff(root, version_id~) {
-    Ok(handoff) => println(handoff.to_json().stringify(indent=2))
+    Ok(handoff) => println(Json(handoff).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -520,7 +516,7 @@ fn print_handoff(root : String, version_id : String) -> Unit {
 ///|
 fn print_slice(root : String, version_id : String) -> Unit {
   match @moondata_api.read_dataset_slice(root, version_id) {
-    Ok(slice) => println(slice.to_json().stringify(indent=2))
+    Ok(slice) => println(Json(slice).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -540,7 +536,7 @@ fn print_artifacts(
     summary_contains~,
   )
   match @moondata_api.list_artifacts(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -566,7 +562,7 @@ fn print_sources(
     data_kind~,
   )
   match @moondata_api.list_sources(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -596,7 +592,7 @@ fn print_data_refs(
     local_status~,
   )
   match @moondata_api.list_data_refs(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -622,7 +618,7 @@ fn print_payloads(
     metadata_status~,
   )
   match @moondata_api.list_payloads(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -630,7 +626,7 @@ fn print_payloads(
 ///|
 fn print_repair_plan(root : String, generated_at_ms : Int64) -> Unit {
   match @moondata_repair.plan_repairs(root, generated_at_ms~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -638,7 +634,7 @@ fn print_repair_plan(root : String, generated_at_ms : Int64) -> Unit {
 ///|
 fn publish_repair_plan(root : String, generated_at_ms : Int64) -> Unit {
   match @moondata_repair.write_repair_run(root, generated_at_ms~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -668,7 +664,7 @@ fn print_repairs(
     artifact_id~,
   )
   match @moondata_api.list_repair_runs(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -702,7 +698,7 @@ fn print_repair_work(
     receipt_status~,
   )
   match @moondata_api.list_repair_work(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -727,7 +723,7 @@ fn record_repair(
       applied_at_ms,
       validation_report_id~,
     ) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -753,7 +749,7 @@ fn print_repair_receipts(
     validation_report_id~,
   )
   match @moondata_api.list_repair_receipts(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -773,7 +769,7 @@ fn print_signals(
     storage_kind~,
   )
   match @moondata_api.list_signals(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -801,7 +797,7 @@ fn print_robot_models(
     joint_name~,
   )
   match @moondata_api.list_robot_models(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -823,7 +819,7 @@ fn print_quality_runs(
     rule_id~,
   )
   match @moondata_api.list_quality_runs(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -845,7 +841,7 @@ fn print_captures(
     data_kind~,
   )
   match @moondata_api.list_captures(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -869,7 +865,7 @@ fn print_datasets(
     data_kind~,
   )
   match @moondata_api.list_datasets(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -893,7 +889,7 @@ fn print_versions(
     summary_contains~,
   )
   match @moondata_api.list_versions(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -917,7 +913,7 @@ fn print_exports(
     output_kind~,
   )
   match @moondata_api.list_exports(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -947,7 +943,7 @@ fn print_transforms(
     summary_contains~,
   )
   match @moondata_api.list_transforms(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -969,7 +965,7 @@ fn print_validations(
     artifact_id~,
   )
   match @moondata_api.list_validations(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -995,7 +991,7 @@ fn print_episodes(
     data_kind~,
   )
   match @moondata_api.list_episodes(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1015,7 +1011,7 @@ fn print_frames(
     data_kind~,
   )
   match @moondata_api.list_frames(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1033,7 +1029,7 @@ fn print_lineage(
     node_id~,
   )
   match @moondata_api.read_lineage_graph(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1059,7 +1055,7 @@ fn print_annotations(
     task_id~,
   )
   match @moondata_api.list_annotations(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1083,7 +1079,7 @@ fn print_annotation_targets(
     label_value~,
   )
   match @moondata_api.list_annotation_targets(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1107,7 +1103,7 @@ fn print_replays(
     generated_kind~,
   )
   match @moondata_api.list_replays(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1129,7 +1125,7 @@ fn print_handoff_dossiers(
     artifact_id~,
   )
   match @moondata_api.list_handoff_dossiers(root, query~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1154,7 +1150,7 @@ fn import_files(
   )
   match @moondata_import.import_local_files(request) {
     Ok(result) =>
-      print_validated_cli_result(root, "import-files", result.to_json(), now)
+      print_validated_cli_result(root, "import-files", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1178,12 +1174,7 @@ fn import_robot_model(
   )
   match @moondata_robot_model.import_robot_model(request) {
     Ok(result) =>
-      print_validated_cli_result(
-        root,
-        "import-robot-model",
-        result.to_json(),
-        now,
-      )
+      print_validated_cli_result(root, "import-robot-model", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1200,7 +1191,7 @@ fn normalize_dataset(
   )
   match @moondata_normalize.normalize_raw_dataset(request) {
     Ok(result) =>
-      print_validated_cli_result(root, "normalize", result.to_json(), now)
+      print_validated_cli_result(root, "normalize", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1223,8 +1214,7 @@ fn quality_dataset(
     expected_bridge_id=bridge_id,
   )
   match @moondata_assess.run_dataset_quality(request) {
-    Ok(result) =>
-      print_validated_cli_result(root, "quality", result.to_json(), now)
+    Ok(result) => print_validated_cli_result(root, "quality", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1251,8 +1241,7 @@ fn curate_dataset(
     lineage_id~,
   )
   match @moondata_curate.curate_stored_dataset(request) {
-    Ok(result) =>
-      print_validated_cli_result(root, "curate", result.to_json(), now)
+    Ok(result) => print_validated_cli_result(root, "curate", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1275,8 +1264,7 @@ fn publish_export(
     output_uri~,
   )
   match @moondata_publish.publish_stored_export(request) {
-    Ok(result) =>
-      print_validated_cli_result(root, "export", result.to_json(), now)
+    Ok(result) => print_validated_cli_result(root, "export", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1295,8 +1283,7 @@ fn materialize_replay(
     replay_artifact_id~,
   )
   match @moondata_replay.materialize_stored_replay(request) {
-    Ok(result) =>
-      print_validated_cli_result(root, "replay", result.to_json(), now)
+    Ok(result) => print_validated_cli_result(root, "replay", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1322,8 +1309,7 @@ fn materialize_review(
     ],
   )
   match @moondata_review.materialize_stored_review(request) {
-    Ok(result) =>
-      print_validated_cli_result(root, "review", result.to_json(), now)
+    Ok(result) => print_validated_cli_result(root, "review", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1342,7 +1328,7 @@ fn publish_handoff(
     handoff_dossier_id~,
   )
   match @moondata_handoff.materialize_stored_handoff(request) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1368,7 +1354,7 @@ fn submit_pipeline(
     target_format~,
   )
   match @moondata_pipeline.submit_local_file_pipeline(run_id, request, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1376,7 +1362,7 @@ fn submit_pipeline(
 ///|
 fn print_pipeline_run(root : String, run_id : String) -> Unit {
   match @moondata_pipeline.read_pipeline_run(root, run_id) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1384,7 +1370,7 @@ fn print_pipeline_run(root : String, run_id : String) -> Unit {
 ///|
 fn resume_pipeline(root : String, run_id : String, now : Int64) -> Unit {
   match @moondata_pipeline.resume_local_file_pipeline(root, run_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1392,7 +1378,7 @@ fn resume_pipeline(root : String, run_id : String, now : Int64) -> Unit {
 ///|
 fn retry_pipeline(root : String, run_id : String, now : Int64) -> Unit {
   match @moondata_pipeline.retry_local_file_pipeline(root, run_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1400,7 +1386,7 @@ fn retry_pipeline(root : String, run_id : String, now : Int64) -> Unit {
 ///|
 fn cancel_pipeline(root : String, run_id : String, now : Int64) -> Unit {
   match @moondata_pipeline.cancel_local_file_pipeline(root, run_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1408,7 +1394,7 @@ fn cancel_pipeline(root : String, run_id : String, now : Int64) -> Unit {
 ///|
 fn print_pipeline_runs(root : String) -> Unit {
   match @moondata_pipeline.list_pipeline_runs(root) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1457,11 +1443,11 @@ fn run_cli_recorder_plan(
 ) -> Unit {
   if start {
     match @moondata_recorder.start_recorder(plan, now) {
-      Ok(result) => println(result.to_json().stringify(indent=2))
+      Ok(result) => println(Json(result).stringify(indent=2))
       Err(error) => print_read_error(error)
     }
   } else {
-    println(plan.to_json().stringify(indent=2))
+    println(Json(plan).stringify(indent=2))
   }
 }
 
@@ -1472,7 +1458,7 @@ fn print_recorder_status(
   now : Int64,
 ) -> Unit {
   match @moondata_recorder.refresh_recorder(root, session_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1480,7 +1466,7 @@ fn print_recorder_status(
 ///|
 fn stop_cli_recorder(root : String, session_id : String, now : Int64) -> Unit {
   match @moondata_recorder.stop_recorder(root, session_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1489,7 +1475,7 @@ fn stop_cli_recorder(root : String, session_id : String, now : Int64) -> Unit {
 fn seal_cli_recorder(root : String, session_id : String, now : Int64) -> Unit {
   match @moondata_recorder.seal_recorder_chunks(root, session_id, now) {
     Ok(result) =>
-      print_validated_cli_result(root, "recorder-seal", result.to_json(), now)
+      print_validated_cli_result(root, "recorder-seal", Json(result), now)
     Err(error) => print_read_error(error)
   }
 }
@@ -1501,7 +1487,7 @@ fn recover_cli_recorder(
   now : Int64,
 ) -> Unit {
   match @moondata_recorder.recover_recorder_chunks(root, session_id, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1515,14 +1501,9 @@ fn finalize_cli_recorder(
   match @moondata_recorder.finalize_recorder_session(root, session_id, now) {
     Ok(result) =>
       if result.ready {
-        print_validated_cli_result(
-          root,
-          "recorder-finalize",
-          result.to_json(),
-          now,
-        )
+        print_validated_cli_result(root, "recorder-finalize", Json(result), now)
       } else {
-        println(result.to_json().stringify(indent=2))
+        println(Json(result).stringify(indent=2))
       }
     Err(error) => print_read_error(error)
   }
@@ -1537,7 +1518,7 @@ fn record_cli_message_loss(
 ) -> Unit {
   match
     @moondata_recorder.record_message_loss(root, session_id, messages_lost, now) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1545,7 +1526,7 @@ fn record_cli_message_loss(
 ///|
 fn print_recorder_sessions(root : String) -> Unit {
   match @moondata_recorder.list_recorder_sessions(root) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1553,7 +1534,7 @@ fn print_recorder_sessions(root : String) -> Unit {
 ///|
 fn rebuild_catalog(root : String, generated_at_ms : Int64) -> Unit {
   match @moondata_index.rebuild_catalog(root, generated_at_ms) {
-    Ok(rebuild) => println(rebuild.to_json().stringify(indent=2))
+    Ok(rebuild) => println(Json(rebuild).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1562,7 +1543,7 @@ fn rebuild_catalog(root : String, generated_at_ms : Int64) -> Unit {
 fn rebuild_annotation_targets(root : String, generated_at_ms : Int64) -> Unit {
   match
     @moondata_index.rebuild_annotation_target_indexes(root, generated_at_ms) {
-    Ok(rebuild) => println(rebuild.to_json().stringify(indent=2))
+    Ok(rebuild) => println(Json(rebuild).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }
@@ -1570,7 +1551,7 @@ fn rebuild_annotation_targets(root : String, generated_at_ms : Int64) -> Unit {
 ///|
 fn validate_root(root : String, generated_at_ms : Int64) -> Unit {
   match @moondata_validate.validate_and_write_root(root, generated_at_ms~) {
-    Ok(result) => println(result.to_json().stringify(indent=2))
+    Ok(result) => println(Json(result).stringify(indent=2))
     Err(error) => print_read_error(error)
   }
 }

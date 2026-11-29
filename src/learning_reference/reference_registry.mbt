@@ -160,13 +160,15 @@ pub fn trace_trial(
   }
   let result = json_fields(trial)
   result["seed"] = json_field(reference.metadata, "source_reset_seed")
-  result["reference_start_time_s"] = (origin.to_double() * dt).to_json()
-  result["end_reason"] = (if json_boolean(json_field(trial, "failed")) {
-    "fall"
-  } else {
-    "time_limit"
-  }).to_json()
-  result["replay"] = replay.to_json()
+  result["reference_start_time_s"] = Json(origin.to_double() * dt)
+  result["end_reason"] = Json(
+    if json_boolean(json_field(trial, "failed")) {
+      "fall"
+    } else {
+      "time_limit"
+    },
+  )
+  result["replay"] = Json(replay)
   if include_reference {
     let frames : Array[Json] = []
     for i in (origin + 1)..<target.length() {
@@ -176,9 +178,9 @@ pub fn trace_trial(
         "upright_z": rotations.values[(i * bodies + root) * 9 + 8],
       })
     }
-    result["reference_replay"] = frames.to_json()
+    result["reference_replay"] = Json(frames)
   }
-  result.to_json()
+  Json(result)
 }
 
 ///|
@@ -268,7 +270,7 @@ pub fn representative_episode(
     "id": json_field(record, "episode_id"),
     "source_family": json_field(record, "source_family"),
     "split": if train {
-      "train".to_json()
+      Json("train")
     } else {
       json_field(record, "split")
     },

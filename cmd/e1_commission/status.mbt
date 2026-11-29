@@ -1,9 +1,10 @@
 ///|
 /// The decoder establishes the schema and emits all 24 ordered SDK slots.
+#derive(FromJson)
 priv struct StatusLine {
   packet : @ankle.Packet
   motor_ids : Array[Int32]
-} derive(FromJson)
+}
 
 ///|
 async fn read_status() -> (@ankle.Packet, Array[Double]?) {

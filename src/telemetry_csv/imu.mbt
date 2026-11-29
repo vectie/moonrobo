@@ -1,6 +1,7 @@
 ///|
 /// Original stamp, orientation and covariance metadata for one input line.
 /// Covariances remain in the source basis; none are propagated to Euler angles.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ImuSource {
   source_line_number : Int32
   sec : Int32
@@ -11,10 +12,11 @@ pub(all) struct ImuSource {
   quaternion_norm : Double?
   covariances : Map[String, Array[Double]]
   covariance_status : Map[String, String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Offline IMU-derived channels, never a physical action or calibration proof.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ImuImport {
   format : String
   timebase : String
@@ -22,7 +24,7 @@ pub(all) struct ImuImport {
   recipe : ImuRecipe
   sources : Array[ImuSource]
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn imu_vector(
@@ -34,7 +36,7 @@ fn imu_vector(
   }
   let result : Array[Double] = []
   for key in keys {
-    guard fields.get(key) is Some(Number(value)) &&
+    guard fields.get(key) is Some(Number(value, ..)) &&
       !value.is_nan() &&
       !value.is_inf() else {
       return Err("component " + key + " must be a finite JSON number")
@@ -80,9 +82,9 @@ fn imu_row(
       "stamp has sub-millisecond precision; choose floor-milliseconds explicitly",
     )
   }
-  let vectors : Map[String, Array[Double]] = {}
-  let covariances : Map[String, Array[Double]] = {}
-  let covariance_status : Map[String, String] = {}
+  let vectors : Map[String, Array[Double]] = Map([])
+  let covariances : Map[String, Array[Double]] = Map([])
+  let covariance_status : Map[String, String] = Map([])
   for group in ["orientation", "angular_velocity", "linear_acceleration"] {
     guard fields.get(group) is Some(raw) else { return Err("missing " + group) }
     let keys = if group == "orientation" {
@@ -101,7 +103,7 @@ fn imu_row(
     let covariance : Array[Double] = []
     let mut all_zero = true
     for raw_value in raw_covariance {
-      guard raw_value is Number(value) && !value.is_nan() && !value.is_inf() else {
+      guard raw_value is Number(value, ..) && !value.is_nan() && !value.is_inf() else {
         return Err(group + "_covariance must contain finite JSON numbers")
       }
       if value != 0.0 {

@@ -18,13 +18,14 @@ pub fn empty_task_intent() -> RobotRoutineTaskIntent
 
 pub fn routine_context(@resident.ResidentRobotAgent, Array[@review.ProcessReview], @moonbook.MoonBookMemoryPack, @platform_queue.RobotPlatformQueue, @tool_registry.ToolRegistry, @readiness.PlatformReadinessReport, @readiness.PlatformReadinessPlan, @gateway.MoonroboGatewayStatus, Int64, task_intent? : RobotRoutineTaskIntent) -> RobotRoutineContextPack
 
-pub fn routine_context_json(RobotRoutineContextPack, indent? : Int) -> String
+pub fn routine_context_json(RobotRoutineContextPack, indent? : Int32) -> String
 
 pub fn task_intent_from_turn(@moonbook.MoonBookConversationTurn) -> RobotRoutineTaskIntent
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotRoutineContextPack {
   pack_id : String
   robot_id : String
@@ -36,12 +37,13 @@ pub(all) struct RobotRoutineContextPack {
   readiness : @readiness.PlatformReadinessReport
   readiness_plan : @readiness.PlatformReadinessPlan
   gateway : @gateway.MoonroboGatewayStatus
-  review_count : Int
-  needs_human_count : Int
+  review_count : Int32
+  needs_human_count : Int32
   latest_review : @review.ProcessReview?
   generated_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotRoutineTaskIntent {
   has_task : Bool
   task_id : String
@@ -54,7 +56,7 @@ pub(all) struct RobotRoutineTaskIntent {
   physical_execution_allowed : Bool
   message_path : String
   created_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

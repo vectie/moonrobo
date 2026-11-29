@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum BridgeOperation {
   Contract
   Health
@@ -10,28 +11,32 @@ pub(all) enum BridgeOperation {
   DryRunIntent
   ExecuteIntent
   EmergencyStop
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum BridgeResponseStatus {
   Accepted
   Rejected
   Error
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeRoute {
   http_method : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeProtocolIssue {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeRequest {
   request_id : String
   bridge_id : @core.BridgeId
@@ -41,9 +46,10 @@ pub(all) struct BridgeRequest {
   session_id : String?
   intent : @core.CommandIntent?
   parameters : Map[String, String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeResponse {
   request_id : String
   bridge_id : @core.BridgeId
@@ -58,9 +64,10 @@ pub(all) struct BridgeResponse {
   receipt : @core.RunReceipt?
   session_id : String?
   errors : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeOperationContract {
   operation : BridgeOperation
   route : BridgeRoute
@@ -69,9 +76,10 @@ pub(all) struct BridgeOperationContract {
   requires_session : Bool
   can_move_hardware : Bool
   enabled : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeContract {
   protocol_version : Int32
   bridge_id : @core.BridgeId
@@ -79,7 +87,7 @@ pub(all) struct BridgeContract {
   kind : @core.BridgeKind
   read_only : Bool
   routes : Array[BridgeOperationContract]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn protocol_version() -> Int32 {
@@ -440,12 +448,12 @@ pub fn error_response(
 
 ///|
 pub fn request_json(request : BridgeRequest, indent~ : Int32 = 2) -> String {
-  request.to_json().stringify(indent~)
+  Json(request).stringify(indent~)
 }
 
 ///|
 pub fn response_json(response : BridgeResponse, indent~ : Int32 = 2) -> String {
-  response.to_json().stringify(indent~)
+  Json(response).stringify(indent~)
 }
 
 ///|

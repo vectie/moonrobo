@@ -28,8 +28,8 @@ test "SDK oracle readback converts world XYZW COM velocity to local WXYZ link st
     ] {
     assert_true((state[index] - expected).abs() < 1.0e-12)
   }
-  assert_eq(state[13:42].to_array(), q)
-  assert_eq(state[42:71].to_array(), qd)
+  assert_eq(state[13:42].to_owned(), q)
+  assert_eq(state[42:71].to_owned(), qd)
 }
 
 ///|
@@ -96,26 +96,44 @@ test "SDK oracle v2 validates N4 N8 and rejects unsafe world selections before S
     )
   }
   let valid = oracle_test_tape(4)
-  assert_true((try? valid.validate(8, "fixture", diagnostic=false)) is Err(_))
-  assert_true((try? valid.validate(4, "fixture", diagnostic=true)) is Err(_))
   assert_true(
-    (try? oracle_test_tape(129).validate(129, "fixture", diagnostic=false))
+    (Ok(valid.validate(8, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(valid.validate(4, "fixture", diagnostic=true)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(oracle_test_tape(129).validate(129, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   for worlds in [[0, 1, 3], [0, 2, 2], [0, 2, 4]] {
     assert_true(
-      (try? { ..valid, selected_worlds: Some(worlds), }.validate(
-        4,
-        "fixture",
-        diagnostic=false,
-      ))
+      (Ok(
+        { ..valid, selected_worlds: Some(worlds), }.validate(
+          4,
+          "fixture",
+          diagnostic=false,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   let bad = valid.operations.copy()
   bad[0] = { ..bad[0], ids: [0, 0, 2, 3], }
   assert_true(
-    (try? { ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false))
+    (Ok({ ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -123,13 +141,20 @@ test "SDK oracle v2 validates N4 N8 and rejects unsafe world selections before S
 ///|
 test "paper-4096 SDK oracle requires explicit capacity while retaining selected worlds" {
   let tape = oracle_test_tape(4096)
-  assert_true((try? tape.validate(4096, "fixture", diagnostic=false)) is Err(_))
+  assert_true(
+    (Ok(tape.validate(4096, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   assert_eq(
     tape.validate(4096, "fixture", diagnostic=false, max_envs=4096),
     Some([0, 2048, 4095]),
   )
   assert_true(
-    (try? tape.validate(4096, "fixture", diagnostic=false, max_envs=4095))
+    (Ok(tape.validate(4096, "fixture", diagnostic=false, max_envs=4095)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -140,7 +165,9 @@ test "SDK oracle rejects malformed payloads excessive steps and v1 SHA changes" 
   let bad = valid.operations.copy()
   bad[2] = { ..bad[2], targets: Array::makei(4, _ => Array::make(28, 0.0)), }
   assert_true(
-    (try? { ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false))
+    (Ok({ ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   bad[2] = {
@@ -148,7 +175,9 @@ test "SDK oracle rejects malformed payloads excessive steps and v1 SHA changes" 
     targets: Array::makei(4, _ => Array::make(29, 1.0 / 0.0)),
   }
   assert_true(
-    (try? { ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false))
+    (Ok({ ..valid, operations: bad, }.validate(4, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let many = valid.operations.copy()
@@ -156,11 +185,9 @@ test "SDK oracle rejects malformed payloads excessive steps and v1 SHA changes" 
     many.push({ ..valid.operations[2], id: "extra-step-\{i}", })
   }
   assert_true(
-    (try? { ..valid, operations: many, }.validate(
-      4,
-      "fixture",
-      diagnostic=false,
-    ))
+    (Ok({ ..valid, operations: many, }.validate(4, "fixture", diagnostic=false)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let v1 = oracle_test_tape(2)
@@ -176,7 +203,12 @@ test "SDK oracle rejects malformed payloads excessive steps and v1 SHA changes" 
   }
   let sha = "cb4ffbf27aac69d5b539484f85d94273252f1496d5df9796b8c9f4564a1db860"
   assert_eq(v1.validate(2, sha, diagnostic=false), None)
-  assert_true((try? v1.validate(2, "changed", diagnostic=false)) is Err(_))
+  assert_true(
+    (Ok(v1.validate(2, "changed", diagnostic=false)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|

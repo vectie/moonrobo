@@ -89,7 +89,7 @@ pub async fn MeshCache::device_mesh(
     ":" +
     identity +
     ":" +
-    options.to_json().stringify() +
+    Json(options).stringify() +
     ":grad=" +
     requires_grad.to_string()
   if self.0.device.get(key) is Some(value) {

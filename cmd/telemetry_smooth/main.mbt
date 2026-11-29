@@ -60,7 +60,7 @@ fn run(args : Array[String]) -> Unit raise {
   let text = @fsx.read_file_to_string(args[1]) catch {
     _ => fail("cannot read input CSV")
   }
-  let channels = args[2].split(",").map(s => s.to_string()).collect()
+  let channels = args[2].split(",").map(s => s.to_owned()).collect()
   let result = match
     @telemetry.smooth_csv(text, channels, half_window_ms~, max_gap_ms~) {
     Ok(value) => value
@@ -74,7 +74,7 @@ fn run(args : Array[String]) -> Unit raise {
     println(output.trim_end())
   } else {
     println(
-      ({ "input_file": args[1].to_json(), "smooth": result.to_json() } : Json).stringify(
+      ({ "input_file": Json(args[1]), "smooth": Json(result) } : Json).stringify(
         indent=2,
       ),
     )
@@ -86,7 +86,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println(({ "error": error.to_string() } : Json).stringify())
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }

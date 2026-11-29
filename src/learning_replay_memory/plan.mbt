@@ -1,6 +1,7 @@
 ///|
 /// Pure per-rank diagnostics. These counts do not authorize a larger runtime
 /// profile or replace the CLI's existing host/CUDA/cgroup admission checks.
+#derive(ToJson)
 pub(all) struct Inputs {
   capacity : Int32
   environments : Int32
@@ -18,9 +19,10 @@ pub(all) struct Inputs {
   optimizer_archive_bytes : Int64?
   isaac : Bool
   distributed : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct SlabProjection {
   rows : Int32
   logical_records : Int64
@@ -30,15 +32,17 @@ pub(all) struct SlabProjection {
   allocated_payload_bytes : Int64
   // Headers, directory growth and allocator allowance, NOT measured RSS.
   metadata_allowance_bytes : Int64
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Phase {
   components : Map[String, Int64]
   envelope_bytes : Int64
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct SidecarProjection {
   replay_payload_bytes : Int64
   history_payload_bytes : Int64
@@ -49,9 +53,10 @@ pub(all) struct SidecarProjection {
   total_bytes : Int64
   retained_total_limit_bytes : Int64
   fits_retained_total_limit : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Plan {
   format : String
   diagnostic_only : Bool
@@ -78,7 +83,7 @@ pub(all) struct Plan {
   saved_sidecars : SidecarProjection
   capacity_sidecars : SidecarProjection
   uncalibrated : Array[String]
-} derive(ToJson)
+}
 
 ///|
 const GiB : Int64 = 1073741824L

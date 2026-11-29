@@ -1,5 +1,7 @@
 ///|
 /// Calibrated stick values, -1000..1000; positive x is right, y is down.
+// Debug and equality are exercised by the whitebox device-free fixtures.
+#warnings("-unused_value")
 #derive(Debug, Eq, ToJson)
 priv struct StickSample {
   captured_ms : Int64
@@ -240,12 +242,8 @@ fn open_stick(
       }
     } else {
       let reply = joy_setup_reply(device, packet)
-      validate_stick_setup_reply(reply, command) catch {
-        err => {
-          joy_close(device)
-          raise err
-        }
-      }
+      errdefer joy_close(device)
+      validate_stick_setup_reply(reply, command)
     }
     // SDL and hid-nintendo both warn that closely spaced output packets can
     // disconnect a Bluetooth controller. Input setup is before UART open.

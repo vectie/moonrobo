@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayAnnotation {
   annotation_id : String
   session_id : String
@@ -8,7 +9,7 @@ pub(all) struct ReplayAnnotation {
   severity : String
   created_by : @core.Requester
   created_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn replay_annotation(
@@ -38,5 +39,5 @@ pub fn annotation_json(
   annotation : ReplayAnnotation,
   indent~ : Int32 = 2,
 ) -> String {
-  annotation.to_json().stringify(indent~)
+  Json(annotation).stringify(indent~)
 }

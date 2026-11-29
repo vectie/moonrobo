@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ToolRegistryResponse {
   persisted : Bool
   registry_path : String
   registry : @tool_registry.ToolRegistry
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ToolRegistrationRequest {
   provider : @tool_registry.ToolProvider
   now_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn tool_registry_path() -> String {
@@ -44,11 +46,11 @@ pub fn tool_registry_response(root : String) -> HostApiResponse {
     Ok(registry) =>
       json_response(
         200,
-        {
+        Json({
           persisted: true,
           registry_path: @runtime.tool_registry_path(root),
           registry,
-        }.to_json(),
+        }),
       )
     Err(response) => response
   }
@@ -107,10 +109,10 @@ pub fn tool_register_response(root : String, body : String) -> HostApiResponse {
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       registry_path: @runtime.tool_registry_path(root),
       registry,
-    }.to_json(),
+    }),
   )
 }

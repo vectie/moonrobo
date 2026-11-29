@@ -1,5 +1,6 @@
 ///|
 /// One checksum-verified sentence, including excluded fixes and missing values.
+#derive(Debug, Eq, ToJson)
 pub(all) struct NmeaRmcSource {
   source_line_number : Int32
   sentence : String
@@ -13,10 +14,11 @@ pub(all) struct NmeaRmcSource {
   course_true_deg : Double?
   magnetic_variation_east_deg : Double?
   exclusion_reasons : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Recorded GNSS channels for offline inspection, without accuracy or control claims.
+#derive(Debug, Eq, ToJson)
 pub(all) struct NmeaRmcImport {
   format : String
   timebase : String
@@ -27,7 +29,7 @@ pub(all) struct NmeaRmcImport {
   exported_source_line_numbers : Array[Int32]
   excluded_sentence_count : Int32
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn rmc_source(

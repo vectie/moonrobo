@@ -92,7 +92,7 @@ async fn read_request_body(reader : &@io.Reader, limit : Int32) -> String {
 ///|
 async fn Server::new(host : String, port : Int32) -> Server {
   let host = if host == "localhost" { "127.0.0.1" } else { host }
-  let server = @http.Server::new(@socket.Addr::parse("\{host}:\{port}"))
+  let server = @http.Server(@socket.Addr::parse("\{host}:\{port}"))
   { server, port, }
 }
 

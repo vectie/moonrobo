@@ -143,7 +143,7 @@ pub async fn export_initialization_registry(
     "checkpoint_format": config_default(
       report,
       "checkpoint_format",
-      "moonrobo.g1-reference-actor.v1".to_json(),
+      Json("moonrobo.g1-reference-actor.v1"),
     ),
     "qualification_scope": quality,
     "seed_semantics": "independent new reference encoder/decoder fits; shared fixed learned feedback and corpus",

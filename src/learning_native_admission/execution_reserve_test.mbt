@@ -15,10 +15,15 @@ test "execution reserve preserves every baseline phase and the original plan" {
     }
   }
   assert_true(
-    (try? baseline.with_execution_reserve({ "execution_negative": -1L }))
+    (Ok(baseline.with_execution_reserve({ "execution_negative": -1L })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? baseline.with_execution_reserve({ "discount": 1L })) is Err(_),
+    (Ok(baseline.with_execution_reserve({ "discount": 1L })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

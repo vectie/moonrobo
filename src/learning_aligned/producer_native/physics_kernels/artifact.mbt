@@ -15,7 +15,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let root = @fs.realpath(config.mujoco_warp_root) + "/mujoco_warp/_src/"
   let native = @fs.realpath(config.warp_native)
   let nvrtc = @fs.realpath(config.nvrtc_library)
-  let sources : Map[String, Bytes] = {}
+  let sources : Map[String, Bytes] = Map([])
   let definitions : Array[Json] = []
   for entry in lowered.entries {
     if !sources.contains(entry.source_file) {
@@ -32,13 +32,13 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     names.append(entry.helper_functions)
     for name in names {
       definitions.push({
-        "entry": entry.key.to_json(),
-        "file": entry.source_file.to_json(),
-        "function": name.to_json(),
-        "source_file_sha256": entry.source_sha256.to_json(),
-        "definition_sha256": @artifacts.sha256(
-          @utf8.encode(definition(text, name)),
-        ).to_json(),
+        "entry": Json(entry.key),
+        "file": Json(entry.source_file),
+        "function": Json(name),
+        "source_file_sha256": Json(entry.source_sha256),
+        "definition_sha256": Json(
+          @artifacts.sha256(@utf8.encode(definition(text, name))),
+        ),
       })
     }
   }
@@ -53,10 +53,10 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
       "function": "io.put_model",
       "ported_segment": "Gather-based sparse mul_m / row_elements to M_mulm CSR",
       "file": "io.py",
-      "file_sha256": source_sha("io.py").to_json(),
-      "segment_sha256": @artifacts.sha256(
-        @utf8.encode(layout_excerpt(@utf8.decode(io))),
-      ).to_json(),
+      "file_sha256": Json(source_sha("io.py")),
+      "segment_sha256": Json(
+        @artifacts.sha256(@utf8.encode(layout_excerpt(@utf8.decode(io)))),
+      ),
     })
   }
   if config.request.kernels.contains("nxn-broadphase") {
@@ -72,7 +72,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let paths : Array[String] = []
   header_paths(native, "", paths)
   let headers : Array[@compiler.Header] = []
-  let header_bytes : Map[String, Bytes] = {}
+  let header_bytes : Map[String, Bytes] = Map([])
   let header_inventory : Array[Json] = []
   let mut total = 0
   for name in paths {
@@ -84,9 +84,9 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     headers.push({ include_name: name, source: @utf8.decode(bytes), })
     header_bytes[name] = bytes
     header_inventory.push({
-      "include_name": name.to_json(),
-      "path": ("headers/" + name).to_json(),
-      "sha256": @artifacts.sha256(bytes).to_json(),
+      "include_name": Json(name),
+      "path": Json("headers/" + name),
+      "sha256": Json(@artifacts.sha256(bytes)),
     })
   }
   for
@@ -118,34 +118,31 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     "producer": "moonbit-native-typed-mujoco-warp-subset",
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
-    "request": config.request.to_json(),
-    "source": {
-      "path": "physics.cu",
-      "sha256": lowered.source_sha256.to_json(),
-    },
-    "specialization_sha256": lowered.specialization_sha256.to_json(),
-    "entries": lowered.entries.to_json(),
-    "definitions": definitions.to_json(),
-    "layouts": layouts.to_json(),
-    "headers": header_inventory.to_json(),
+    "request": Json(config.request),
+    "source": { "path": "physics.cu", "sha256": Json(lowered.source_sha256) },
+    "specialization_sha256": Json(lowered.specialization_sha256),
+    "entries": Json(lowered.entries),
+    "definitions": Json(definitions),
+    "layouts": Json(layouts),
+    "headers": Json(header_inventory),
     "abi_headers_attested": ["array.h", "builtin.h"],
     "other_header_bytes_observed_and_snapshotted": true,
     "external_include_bytes_attested": false,
     "compiler": {
-      "path": nvrtc.to_json(),
-      "sha256": compiler_sha.to_json(),
-      "version": compiled.version.to_json(),
-      "options": options.to_json(),
+      "path": Json(nvrtc),
+      "sha256": Json(compiler_sha),
+      "version": Json(compiled.version),
+      "options": Json(options),
       "transitive_native_dependencies_attested": false,
     },
     "image": {
-      "path": image.to_json(),
-      "kind": config.kind.to_json(),
-      "sha256": @artifacts.sha256(compiled.image).to_json(),
+      "path": Json(image),
+      "kind": Json(config.kind),
+      "sha256": Json(@artifacts.sha256(compiled.image)),
     },
     "log": {
       "path": "compile.log",
-      "sha256": @artifacts.sha256(@utf8.encode(compiled.log)).to_json(),
+      "sha256": Json(@artifacts.sha256(@utf8.encode(compiled.log))),
     },
     "constant_bindings": {
       "mjMAXVAL": 1.0e10,

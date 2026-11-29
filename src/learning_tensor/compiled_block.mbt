@@ -2,7 +2,7 @@
 type NativeCompiledBlock
 
 ///|
-type NativeCompiledOutputs
+priv type NativeCompiledOutputs
 
 ///|
 #borrow(backend, block, inputs)

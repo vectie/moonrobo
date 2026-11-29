@@ -1,11 +1,12 @@
 ///|
 /// Explicit two-digit year interpretation, selected channels and exclusion policy.
 /// Geographic degrees are never Cartesian distances. Speed remains in knots.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NmeaRmcRecipe {
   year_century : Int32
   channels : Array[String]
   row_policy : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn nmea_rmc_channel_name(channel : String) -> String {
@@ -90,7 +91,7 @@ fn rmc_century_token(text : String) -> String? {
           continue
         }
         let key = @json.parse(text[start:index]) catch { _ => return None }
-        if key != "year_century".to_json() {
+        if key != Json("year_century") {
           continue
         }
         next += 1
@@ -194,7 +195,7 @@ pub fn parse_nmea_rmc_recipe(text : String) -> Result[NmeaRmcRecipe, String] {
     rmc_exact_century(token) is Some(century) else {
     return Err("year_century must be the exact integer 1900 or 2000")
   }
-  fields["year_century"] = century.to_json()
+  fields["year_century"] = Json(century)
   let recipe : NmeaRmcRecipe = @json.from_json(value) catch {
     _ => return Err("invalid NMEA RMC recipe field types")
   }

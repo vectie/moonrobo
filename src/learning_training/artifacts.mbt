@@ -164,21 +164,22 @@ pub fn dynamics_from_checkpoint(
 ///|
 fn metrics_json(metrics : DynamicsMetrics) -> Json {
   {
-    "windows": metrics.windows.to_json(),
-    "normalized_state_mse": metrics.mse.to_json(),
-    "persistence_mse": metrics.persistence_mse.to_json(),
-    "per_step_mse": metrics.per_step_mse.to_json(),
-    "persistence_per_step_mse": metrics.persistence_per_step_mse.to_json(),
-    "beats_persistence": (metrics.mse < metrics.persistence_mse).to_json(),
+    "windows": Json(metrics.windows),
+    "normalized_state_mse": Json(metrics.mse),
+    "persistence_mse": Json(metrics.persistence_mse),
+    "per_step_mse": Json(metrics.per_step_mse),
+    "persistence_per_step_mse": Json(metrics.persistence_per_step_mse),
+    "beats_persistence": Json(metrics.mse < metrics.persistence_mse),
     "after_two_seconds": {
-      "windows": metrics.late_windows.to_json(),
-      "normalized_state_mse": metrics.late_mse.to_json(),
-      "persistence_mse": metrics.late_persistence_mse.to_json(),
-      "beats_persistence": (match
-        (metrics.late_mse, metrics.late_persistence_mse) {
-        (Some(a), Some(b)) => Some(a < b)
-        _ => None
-      }).to_json(),
+      "windows": Json(metrics.late_windows),
+      "normalized_state_mse": Json(metrics.late_mse),
+      "persistence_mse": Json(metrics.late_persistence_mse),
+      "beats_persistence": Json(
+        match (metrics.late_mse, metrics.late_persistence_mse) {
+          (Some(a), Some(b)) => Some(a < b)
+          _ => None
+        },
+      ),
     },
   }
 }
@@ -233,7 +234,7 @@ pub async fn run_dynamics(
   for seed_value in json_array(json_field(config, "seeds")) {
     let started = @async.now()
     let seed = json_int(seed_value)
-    let rng = @numeric.Rng::new(seed.to_uint())
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint())
     let model = Dynamics::new(
       state_stats,
       action_stats,
@@ -250,9 +251,9 @@ pub async fn run_dynamics(
     let training_seconds = (@async.now() - started).to_double() / 1000
     let metadata : Json = {
       "config": config,
-      "seed": seed.to_json(),
-      "selected_update": result.selected_update.to_json(),
-      "training_batch_sha256": train_batch.digest.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(result.selected_update),
+      "training_batch_sha256": Json(train_batch.digest),
       "layout": train_batch.layout,
       "rng": "moonbit-xorshift32",
       "dtype": "float64",
@@ -270,10 +271,10 @@ pub async fn run_dynamics(
         output + "/" + latest_name,
         model.checkpoint({
           "config": config,
-          "seed": seed.to_json(),
-          "selected_update": fit_config.updates.to_json(),
+          "seed": Json(seed),
+          "selected_update": Json(fit_config.updates),
           "layout": train_batch.layout,
-          "training_batch_sha256": train_batch.digest.to_json(),
+          "training_batch_sha256": Json(train_batch.digest),
         }),
       ),
     )
@@ -298,10 +299,10 @@ pub async fn run_dynamics(
       fail("MoonBit dynamics checkpoint reload differs")
     }
     let history = result.history.map(row => {
-      "update": row.update.to_json(),
-      "train_loss": row.training_loss.to_json(),
-      "validation_mse": row.validation.mse.to_json(),
-      "selection_score": row.selection_score.to_json(),
+      "update": Json(row.update),
+      "train_loss": Json(row.training_loss),
+      "validation_mse": Json(row.validation.mse),
+      "selection_score": Json(row.selection_score),
     })
     let probe = restored.gradient_probe(validation[0])
     let metrics : Json = {
@@ -310,21 +311,23 @@ pub async fn run_dynamics(
       "test": metrics_json(restored.evaluate(test_data)),
     }
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": result.selected_update.to_json(),
-      "checkpoint": selected_name.to_json(),
-      "checkpoint_sha256": selected_sha.to_json(),
-      "latest_checkpoint": latest_name.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(result.selected_update),
+      "checkpoint": Json(selected_name),
+      "checkpoint_sha256": Json(selected_sha),
+      "latest_checkpoint": Json(latest_name),
       "reload_matches": true,
-      "history": history.to_json(),
-      "training_seconds": training_seconds.to_json(),
+      "history": Json(history),
+      "training_seconds": Json(training_seconds),
       "gradient_probe": {
-        "passed": probe.passed.to_json(),
-        "horizon": validation[0].action.length().to_json(),
-        "action_gradient_norm": probe.action_gradient_norm.to_json(),
-        "state_gradient_norm": probe.state_gradient_norm.to_json(),
-        "analytic_directional": probe.analytic_directional.to_json(),
-        "finite_difference_directional": probe.finite_difference_directional.to_json(),
+        "passed": Json(probe.passed),
+        "horizon": Json(validation[0].action.length()),
+        "action_gradient_norm": Json(probe.action_gradient_norm),
+        "state_gradient_norm": Json(probe.state_gradient_norm),
+        "analytic_directional": Json(probe.analytic_directional),
+        "finite_difference_directional": Json(
+          probe.finite_difference_directional,
+        ),
         "frozen_parameter_gradients": true,
       },
       "metrics": metrics,
@@ -335,36 +338,36 @@ pub async fn run_dynamics(
   let report : Json = {
     "format": "moonrobo.moonbit-dynamics-fit.v1",
     "config": config,
-    "training_batch_sha256": train_batch.digest.to_json(),
-    "horizon": train_batch.horizon.to_json(),
-    "runs": runs.to_json(),
+    "training_batch_sha256": Json(train_batch.digest),
+    "horizon": Json(train_batch.horizon),
+    "runs": Json(runs),
     "normalization_source": "train-windows-only",
     "selection_source": "validation-only",
-    "all_passed": runs
-    .all(row => {
-      try! (json_field(json_field(row, "gradient_probe"), "passed") ==
-      true.to_json() &&
-      json_field(
-        json_field(json_field(row, "metrics"), "test"),
-        "beats_persistence",
-      ) ==
-      true.to_json())
-    })
-    .to_json(),
-    "late_all_passed": runs
-    .all(row => {
-      try! ["validation", "test"].all(split => {
-        try! (json_field(
-          json_field(
-            json_field(json_field(row, "metrics"), split),
-            "after_two_seconds",
-          ),
+    "all_passed": Json(
+      runs.all(row => {
+        try! (json_field(json_field(row, "gradient_probe"), "passed") ==
+        Json(true) &&
+        json_field(
+          json_field(json_field(row, "metrics"), "test"),
           "beats_persistence",
         ) ==
-        true.to_json())
-      })
-    })
-    .to_json(),
+        Json(true))
+      }),
+    ),
+    "late_all_passed": Json(
+      runs.all(row => {
+        ["validation", "test"].all(split => {
+          try! (json_field(
+            json_field(
+              json_field(json_field(row, "metrics"), split),
+              "after_two_seconds",
+            ),
+            "beats_persistence",
+          ) ==
+          Json(true))
+        })
+      }),
+    ),
     "physical_execution_allowed": false,
     "numeric_backend": "pure-moonbit-float64-reverse-ad",
     "parity_status": "awaiting-python-comparison",

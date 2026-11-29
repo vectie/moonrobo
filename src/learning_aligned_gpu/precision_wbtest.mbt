@@ -163,7 +163,6 @@ test "BF16 network preserves FP32 masters outputs and frozen 32-step input gradi
       try parameter.gradient() catch {
         @tensor.TensorError::Native(message) =>
           assert_eq(message, "gradient is undefined")
-        error => raise error
       } noraise {
         _ => fail("frozen BF16 path populated master gradients")
       }
@@ -247,7 +246,7 @@ async test "BF16 learner runs eight-step world thirty-two-step imagination and e
     for i, optimizer in initial.optimizers {
       assert_eq(optimizer.sha256, baseline.optimizers[i].sha256)
     }
-    let legacy_json = fp32.checkpoint_metadata().to_json()
+    let legacy_json = Json(fp32.checkpoint_metadata())
     guard legacy_json is Object(fields) else {
       fail("metadata object expected")
     }
@@ -304,7 +303,7 @@ async test "BF16 learner runs eight-step world thirty-two-step imagination and e
       learner.shared_state_digest().sha256,
     )
     let resumed = make(Bf16)
-    resumed.restore_metadata(@json.from_json(saved.to_json()))
+    resumed.restore_metadata(@json.from_json(Json(saved)))
     resumed.load_optimizers(directory)
     assert_eq(
       resumed.shared_state_digest().sha256,

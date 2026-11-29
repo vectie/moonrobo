@@ -16,7 +16,7 @@ test "APIC producer retains historical capacity unless explicitly selected" {
     capacity_profile: None,
   }
   assert_eq(base.profile().name(), "initial")
-  let legacy : Map[String, Json] = @json.from_json(base.to_json())
+  let legacy : Map[String, Json] = @json.from_json(Json(base))
   ignore(legacy.remove("capacity_profile"))
   let decoded : ExportConfig = @json.from_json(Json(legacy))
   assert_eq(decoded.profile().name(), "initial")

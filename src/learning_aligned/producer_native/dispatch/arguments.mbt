@@ -195,7 +195,7 @@ fn append_argument(
       element,
       offset,
       gradient,
-      gradient_offset
+      gradient_offset,
     ) => {
       guard shape.length() >= 1 &&
         shape.length() <= 4 &&

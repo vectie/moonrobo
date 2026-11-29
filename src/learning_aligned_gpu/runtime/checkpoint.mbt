@@ -1,6 +1,7 @@
 ///|
 /// Host orchestration state only. Publish together with a matching immutable
 /// learner/optimizer generation and the physical adapter checkpoint.
+#derive(ToJson, FromJson)
 pub(all) struct RuntimeSnapshot {
   format : String
   config : @aligned.LearnerConfig
@@ -17,7 +18,7 @@ pub(all) struct RuntimeSnapshot {
   histories : Array[Array[Array[Double]]]
   replay : Array[Array[@aligned.Transition]]
   distributed : DistributedRankSnapshot?
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn mode_name(mode : @aligned.ObservationMode) -> String {
@@ -66,7 +67,7 @@ pub fn TrainingRunner::restore(
     )
   }
   guard saved.format == "moonrobo-aligned-gpu-runtime-v1" &&
-    saved.config.to_json() == self.learner.config.to_json() &&
+    Json(saved.config) == Json(self.learner.config) &&
     saved.observation_mode == mode_name(self.learner.mode) &&
     saved.motion_names == self.motion.names &&
     saved.motion_sha256 == self.motion.source_sha256 &&

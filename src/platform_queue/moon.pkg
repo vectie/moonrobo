@@ -5,5 +5,4 @@ import {
   "vectie/moonrobo/src/resident",
   "vectie/moonrobo/src/review",
   "vectie/moonrobo/src/task",
-  "moonbitlang/core/json",
 }

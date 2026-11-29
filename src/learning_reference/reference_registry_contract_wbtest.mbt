@@ -1,10 +1,10 @@
 ///|
 test "original registry baseline selects configured method within matching seed" {
   let initial : Json = { "marker": "prior" }
-  let run = (method : String, seed : Int32) => {
+  let run = (method_name : String, seed : Int32) => {
     (
       {
-        "method": method,
+        "method": method_name,
         "seed": seed,
         "cycles": [1, 2, 3, 4, 5, 6],
         "trials": [],
@@ -65,7 +65,7 @@ test "original registry truncated replay retains full planned suffix and archive
   assert_eq(json_number(json_field(replay[0], "time_s")), 0.02)
   assert_eq(json_number(json_field(planned.last().unwrap(), "time_s")), 0.32)
   assert_eq(json_number(json_field(result, "reference_start_time_s")), 0.08)
-  assert_eq(json_field(result, "end_reason"), "fall".to_json())
+  assert_eq(json_field(result, "end_reason"), Json("fall"))
   for frame in replay {
     for
       metric in [

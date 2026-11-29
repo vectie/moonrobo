@@ -1,4 +1,6 @@
 ///|
+// Tests inspect failures as values alongside the unchanged sampler state.
+#warnings("-result_error_return")
 fn[A] noise_test_result(run : () -> A raise) -> Result[A, Error] {
   Ok(run()) catch {
     error => Err(error)

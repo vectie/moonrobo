@@ -1,11 +1,12 @@
 ///|
+#derive(Debug)
 pub(all) struct TrainingPoint {
   history : Array[Array[Double]]
   current : Array[Double]
   future : Array[Array[Double]]
   valid : Array[Bool]
   target : Array[Double]
-} derive(Debug)
+}
 
 ///|
 /// Teacher controls are labels only. History and preview are entirely derived
@@ -80,6 +81,7 @@ pub fn fit_error(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReferenceValue {
   state_mean : Array[Double]
   state_scale : Array[Double]
@@ -89,7 +91,7 @@ pub(all) struct ReferenceValue {
   goal_scale : Array[Double]
   clips : Int32
   net : Array[Dense]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn ReferenceValue::forward(

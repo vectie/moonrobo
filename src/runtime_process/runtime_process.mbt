@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeSupervisorRun {
   launch_id : String
   runtime_id : String
@@ -11,9 +12,10 @@ pub(all) struct RuntimeSupervisorRun {
   bridge_base_url : String
   command : Array[String]
   plan : @supervisor.SupervisorPlan
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeSupervisorStopResult {
   launch_id : String
   pid : Int32
@@ -22,9 +24,10 @@ pub(all) struct RuntimeSupervisorStopResult {
   status : String
   run_path : String
   log_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeTelemetryProbe {
   ok : Bool
   code : String
@@ -34,9 +37,10 @@ pub(all) struct RuntimeTelemetryProbe {
   captured_at_ms : Int64
   robot_id : String
   bridge_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeHealthSnapshot {
   active : Bool
   status : String
@@ -54,7 +58,7 @@ pub(all) struct RuntimeHealthSnapshot {
   robot_id : String
   bridge_id : String
   run : RuntimeSupervisorRun?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(
@@ -68,7 +72,7 @@ fn issue(
 
 ///|
 fn run_json(run : RuntimeSupervisorRun, indent~ : Int32 = 2) -> String {
-  run.to_json().stringify(indent~)
+  Json(run).stringify(indent~)
 }
 
 ///|

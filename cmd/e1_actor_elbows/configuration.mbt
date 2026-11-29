@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 priv struct Configuration {
   format : String
   model_id : String
@@ -16,7 +17,7 @@ priv struct Configuration {
   maximum_total_ms : Int32
   following_tolerance_rad : Double
   scope : String
-} derive(FromJson)
+}
 
 ///|
 fn required(name : String) -> String raise {

@@ -60,15 +60,19 @@ test "packed world replay matches wrapped slabs decoded windows masks and RNG bi
       (2147483647, 2147483647, 9223372036854775807L),
     ] {
     assert_true(
-      (try? replay.sample_world_fields(
-        batch,
-        width,
-        _ => {
-          draws[0] += 1
-          0
-        },
-        max_values=cap,
-      ))
+      (Ok(
+        replay.sample_world_fields(
+          batch,
+          width,
+          _ => {
+            draws[0] += 1
+            0
+          },
+          max_values=cap,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }

@@ -1,33 +1,37 @@
 ///|
+#derive(FromJson)
 priv struct RobotProfile {
   format : String
   id : String
   joints : Array[String]
   default_q : Array[Double]
   scales : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RobotIdentity {
   robot : RobotProfile
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct SourceSpec {
   format : String
   observation_mode : String
   hist : Int32
   goal_frames : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct Companion {
   format : String
   identity : RobotIdentity
   source_spec : SourceSpec
   physical_action_count : Int32
   contract : Json?
-} derive(FromJson)
+}
 
 ///|
 /// Deployment-only E1 contract. Numeric normalization and network geometry

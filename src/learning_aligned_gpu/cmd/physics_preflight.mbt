@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct PhysicsPreflight {
   manifest_sha256 : String
   bundle_bytes : Int64
@@ -6,7 +7,7 @@ struct PhysicsPreflight {
   largest_file_bytes : Int64
   manifest_bytes : Int64
   manifest_identity : Json
-} derive(ToJson)
+}
 
 ///|
 fn validate_physics_metadata(

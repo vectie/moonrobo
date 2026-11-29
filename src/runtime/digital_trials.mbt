@@ -1,15 +1,17 @@
 ///|
 /// A projection of immutable digital import and event files in the existing
 /// product proof-session home. Not an execution queue or a physical receipt.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalTrialRecord {
   contract_id : String
   revision : Int32
   import_request : @moonmoon_adapter.DigitalTrialImport
   binding : @moonmoon_adapter.DigitalTrialBinding
   events : Array[@moonmoon_adapter.DigitalTrialEvent]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalTrialView {
   record : DigitalTrialRecord
   state : String
@@ -23,7 +25,7 @@ pub(all) struct DigitalTrialView {
   blockers : Array[String]
   unknowns : Array[String]
   retention_state : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn digital_trial_dir(root : String, trial_id : String) -> String raise {
@@ -138,7 +140,7 @@ pub fn read_digital_trial(
     binding,
     events: [],
   }
-  let names = @fsx.read_dir(dir).to_array()
+  let names = @fsx.read_dir(dir).to_owned()
   let event_names = names.filter(name => {
     name.has_prefix("event-") && name.has_suffix(".json")
   })
@@ -167,12 +169,8 @@ fn digital_trial_head(
 ) -> Json {
   {
     "revision": events.length(),
-    "import_digest": @moonmoon_adapter.digital_digest(
-      request.to_json().stringify(),
-    ),
-    "events_digest": @moonmoon_adapter.digital_digest(
-      events.to_json().stringify(),
-    ),
+    "import_digest": @moonmoon_adapter.digital_digest(Json(request).stringify()),
+    "events_digest": @moonmoon_adapter.digital_digest(Json(events).stringify()),
   }
 }
 
@@ -196,10 +194,7 @@ pub fn import_digital_trial(
     Err(issue) => fail(issue.message)
   }
   let first_import = !@fsx.path_exists(dir + "/import.json")
-  digital_write_once(
-    dir + "/import.json",
-    request.to_json().stringify(indent=2),
-  )
+  digital_write_once(dir + "/import.json", Json(request).stringify(indent=2))
   if first_import {
     digital_write_once(
       dir + "/head.json",
@@ -234,7 +229,7 @@ pub fn append_digital_trial_event(
     "/event-" +
     (record.revision + 1).to_string() +
     ".json"
-  digital_write_once(path, event.to_json().stringify(indent=2))
+  digital_write_once(path, Json(event).stringify(indent=2))
   let head_path = digital_trial_dir(root, event.trial_id) + "/head.json"
   let head_text = digital_trial_head(
     record.import_request,

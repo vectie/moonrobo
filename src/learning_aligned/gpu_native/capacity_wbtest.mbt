@@ -42,7 +42,7 @@ fn capacity_contract(worlds : Int32, profile : String?) -> Manifest {
 test "APIC capacity keeps legacy consumer byte limits and separates paper union from payload total" {
   let initial = bundle_limits(Initial)
   assert_eq(initial.metadata, 4194304L)
-  assert_eq(initial.member, 268435456L)
+  assert_eq(initial.archive_member, 268435456L)
   assert_eq(initial.total, 2147483648L)
   assert_eq(initial.union_bytes, 2147483648L)
   assert_eq(initial.files, 8192)
@@ -50,7 +50,7 @@ test "APIC capacity keeps legacy consumer byte limits and separates paper union 
   assert_eq(initial.environments, 128)
   let paper = bundle_limits(Paper4096)
   assert_eq(paper.metadata, 67108864L)
-  assert_eq(paper.member, 1073741824L)
+  assert_eq(paper.archive_member, 1073741824L)
   assert_eq(paper.total, 4294967296L)
   assert_eq(paper.union_bytes, 2147483648L)
   assert_eq(paper.files, 4096)
@@ -90,17 +90,20 @@ test "APIC capacity keeps legacy consumer byte limits and separates paper union 
 
 ///|
 test "manifest capacity is strict and never inferred from dimensions or null" {
-  let legacy = contract_manifest().to_json()
+  let legacy = Json(contract_manifest())
   assert_eq(decode_bundle_manifest(legacy, Initial).profile(), Initial)
-  let explicit_initial = {
+  let explicit_initial = Json({
     ..contract_manifest(),
     capacity_profile: Some("initial"),
-  }.to_json()
+  })
   assert_eq(
     decode_bundle_manifest(explicit_initial, Initial).profile(),
     Initial,
   )
-  let paper = { ..contract_manifest(), capacity_profile: Some("paper-4096"), }.to_json()
+  let paper = Json({
+    ..contract_manifest(),
+    capacity_profile: Some("paper-4096"),
+  })
   assert_eq(decode_bundle_manifest(paper, Paper4096).profile(), Paper4096)
   for
     (value, expected) in [
@@ -123,7 +126,7 @@ test "manifest capacity is strict and never inferred from dimensions or null" {
       Json("paper-4096 "),
       Json(4096),
     ] {
-    guard contract_manifest().to_json() is Object(fields) else {
+    guard Json(contract_manifest()) is Object(fields) else {
       fail("fixture object")
     }
     fields["capacity_profile"] = invalid
@@ -171,14 +174,14 @@ test "paper APIC metadata validates 4096 worlds but readback remains at most thr
       _ => fail("selected audit boundary bypass")
     }
   }
-  let sizes : Map[String, Int64] = {}
+  let sizes : Map[String, Int64] = Map([])
   for file in paper.files {
     sizes[file.path] = 4L
   }
   guard paper.resource_summary(sizes)
     is {
       "capacity_profile": String("paper-4096"),
-      "num_envs": Number(4096),
+      "num_envs": Number(4096, ..),
       "complete_peak_estimate": False,
       "replaces_training_memory_admission": False,
       ..
@@ -233,7 +236,7 @@ async test "paper bundle requires matching caller before payload IO and hashes t
     let path = root + "/paper.json"
     @fs.write_file(
       path,
-      @utf8.encode(paper.to_json().stringify()),
+      @utf8.encode(Json(paper).stringify()),
       create_mode=CreateNew,
     )
     let verified = inspect_bundle(

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataHandoff {
   root : String
   version_id : @moondata_core.DatasetVersionId
@@ -32,7 +33,7 @@ pub(all) struct MoonDataHandoff {
   output_refs : Array[@moondata_core.DataRef]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn push_unique_ref(

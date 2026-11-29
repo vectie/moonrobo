@@ -10,7 +10,8 @@ import {
 // Errors
 
 // Types and methods
-type Inputs derive(@json.FromJson)
+#derive(@json.FromJson)
+type Inputs
 
 // Type aliases
 

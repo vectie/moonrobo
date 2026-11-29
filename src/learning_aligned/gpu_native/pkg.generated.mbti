@@ -8,23 +8,26 @@ import {
 }
 
 // Values
-pub fn audit_device_free_bytes(String, device_id? : Int) -> Int64 raise
+pub fn audit_device_free_bytes(String, device_id? : Int32) -> Int64 raise
 
-pub async fn inspect_bundle(String, String, self_collisions? : Bool, expected_manifest_sha256? : String, adapter_library? : String, capacity_profile? : @learning_native_capacity.CapacityProfile) -> Json
+pub async fn inspect_bundle(String, String, self_collisions? : Bool, expected_manifest_sha256? : String, adapter_library? : String, capacity_profile? : @learning_native_capacity.CapacityProfile) -> @json.Json
 
-pub async fn inspect_runtime_library(String, device_id? : Int, capacity_profile? : @learning_native_capacity.CapacityProfile) -> Json
+pub async fn inspect_runtime_library(String, device_id? : Int32, capacity_profile? : @learning_native_capacity.CapacityProfile) -> @json.Json
 
-pub async fn load(String, String, String, self_collisions? : Bool, device_id? : Int, expected_manifest_sha256? : String, capacity_profile? : @learning_native_capacity.CapacityProfile) -> NativeBatch
+pub async fn load(String, String, String, self_collisions? : Bool, device_id? : Int32, expected_manifest_sha256? : String, capacity_profile? : @learning_native_capacity.CapacityProfile) -> NativeBatch
 
-pub fn validate_audit_worlds(Int, Array[Int], capacity_profile? : @learning_native_capacity.CapacityProfile) -> Unit raise
+pub fn validate_audit_worlds(Int32, Array[Int32], capacity_profile? : @learning_native_capacity.CapacityProfile) -> Unit raise
 
 // Errors
 
 // Types and methods
-type AllImplicitCapture derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type AllImplicitCapture
 
-type AssetIdentity derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type AssetIdentity
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct AuditReadback {
   state71 : Array[Array[Double]]
   root_pose : Array[Array[Double]]
@@ -35,56 +38,63 @@ pub(all) struct AuditReadback {
   shape_friction : Array[Array[Double]]
   torso_com : Array[Array[Double]]
   ground_friction : Array[Double]
-} derive(ToJson, @json.FromJson)
+}
 
-type BufferView derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type BufferView
 
-type BundleFile derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type BundleFile
 
-type BundleFileIdentity
+#derive(@json.FromJson, @json.ToJson)
+type CaptureContract
 
-type BundleLimits
+#derive(@json.FromJson, @json.ToJson)
+type ComProperty
 
-type CaptureContract derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ContextWrites
 
-type ComProperty derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type GraphPaths
 
-type ContextWrites derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type GroundProperty
 
-type GraphPaths derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ImplicitCommandCapture
 
-type GroundProperty derive(ToJson, @json.FromJson)
-
-type ImplicitCommandCapture derive(ToJson, @json.FromJson)
-
-type Manifest derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Manifest
 
 pub struct NativeBatch {
   handle : NativeHandle
   manifest : Manifest
-  provenance : Json
+  provenance : @json.Json
 }
 pub fn NativeBatch::adapter(Self) -> @gpu_protocol.BatchAdapter
-pub fn NativeBatch::audit_diagnostics(Self) -> Json raise
-pub fn NativeBatch::audit_layout(Self) -> Json
-pub fn NativeBatch::audit_layout_selected(Self, Array[Int]) -> Json raise
+pub fn NativeBatch::audit_diagnostics(Self) -> @json.Json raise
+pub fn NativeBatch::audit_layout(Self) -> @json.Json
+pub fn NativeBatch::audit_layout_selected(Self, Array[Int32]) -> @json.Json raise
 pub fn NativeBatch::audit_readback(Self) -> AuditReadback raise
-pub fn NativeBatch::audit_readback_selected(Self, Array[Int]) -> AuditReadback raise
+pub fn NativeBatch::audit_readback_selected(Self, Array[Int32]) -> AuditReadback raise
 pub fn NativeBatch::close(Self) -> Unit
-pub fn NativeBatch::identity(Self) -> Json
+pub fn NativeBatch::identity(Self) -> @json.Json
 pub fn NativeBatch::refresh(Self) -> Unit raise
 
 type NativeHandle
 
-type SharedRegion derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SharedRegion
 
-type SolverConfig derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SolverConfig
 
-type VerifiedBundle
+#derive(@json.FromJson, @json.ToJson)
+type Versions
 
-type Versions derive(ToJson, @json.FromJson)
-
-type WorldProperty derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type WorldProperty
 
 // Type aliases
 

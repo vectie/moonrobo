@@ -260,7 +260,7 @@ fn fit_screened_reference(
       let base_peak : Double = json_field(screen, "maximum_self_penetration_m")
       let extra_collision = !before.contains("self_collision") &&
         after.contains("self_collision")
-      let pair_limits : Map[Int32, Double] = {}
+      let pair_limits : Map[Int32, Double] = Map([])
       if extra_collision {
         let (initial_rows, _, _) = full
         let base_pairs = pair_peaks(

@@ -25,20 +25,23 @@ fn revision_hex(value : String) -> Bool {
 ///|
 /// Both expected and observed hashes are supplied explicitly. Only the
 /// caller that actually reads/hashes bytes may attest the observed value.
+#derive(Debug)
 pub(all) struct BundleFile {
   path : String
   expected_sha256 : String
   observed_sha256 : String
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ModuleBackend {
   PTX
   Cubin
-} derive(Debug, Eq)
+}
 
 ///|
 /// Refers to actual compiler source/binary artifacts in the same inventory.
+#derive(Debug)
 pub(all) struct ModuleIdentity {
   key : String
   backend : ModuleBackend
@@ -47,11 +50,12 @@ pub(all) struct ModuleIdentity {
   binary_path : String
   binary_sha256 : String
   compiler_options : Array[String]
-} derive(Debug)
+}
 
 ///|
 /// canonical_root/imported_source must have been resolved by the integration
 /// observer. A true clean flag is never manufactured by this pure validator.
+#derive(Debug)
 pub(all) struct SourceIdentity {
   name : String
   expected_revision : String
@@ -61,7 +65,7 @@ pub(all) struct SourceIdentity {
   expected_sha256 : String
   observed_sha256 : String
   tracked_clean : Bool
-} derive(Debug)
+}
 
 ///|
 fn canonical_absolute(path : String) -> Bool {
@@ -222,53 +226,55 @@ pub fn validate_inventory(
 
 ///|
 pub fn ArtifactInventory::files_json(self : ArtifactInventory) -> Json {
-  self.files
-  .map(fn(file) {
-    { "path": file.path.to_json(), "sha256": file.observed_sha256.to_json() }
-  })
-  .to_json()
+  Json(
+    self.files.map(fn(file) {
+      { "path": Json(file.path), "sha256": Json(file.observed_sha256) }
+    }),
+  )
 }
 
 ///|
 pub fn ArtifactInventory::modules_json(self : ArtifactInventory) -> Json {
-  self.modules
-  .map(fn(item) {
-    {
-      "key": item.key.to_json(),
-      "backend": (match item.backend {
-        PTX => "ptx"
-        Cubin => "cubin"
-      }).to_json(),
-      "source_path": item.source_path.to_json(),
-      "source_sha256": item.source_sha256.to_json(),
-      "binary_path": item.binary_path.to_json(),
-      "binary_sha256": item.binary_sha256.to_json(),
-      "compiler_options": item.compiler_options.to_json(),
-    }
-  })
-  .to_json()
+  Json(
+    self.modules.map(fn(item) {
+      {
+        "key": Json(item.key),
+        "backend": Json(
+          match item.backend {
+            PTX => "ptx"
+            Cubin => "cubin"
+          },
+        ),
+        "source_path": Json(item.source_path),
+        "source_sha256": Json(item.source_sha256),
+        "binary_path": Json(item.binary_path),
+        "binary_sha256": Json(item.binary_sha256),
+        "compiler_options": Json(item.compiler_options),
+      }
+    }),
+  )
 }
 
 ///|
 pub fn ArtifactInventory::sources_json(self : ArtifactInventory) -> Json {
-  self.sources
-  .map(fn(item) {
-    {
-      "name": item.name.to_json(),
-      "revision": item.observed_revision.to_json(),
-      "canonical_root": item.canonical_root.to_json(),
-      "imported_source": item.imported_source.to_json(),
-      "sha256": item.observed_sha256.to_json(),
-    }
-  })
-  .to_json()
+  Json(
+    self.sources.map(fn(item) {
+      {
+        "name": Json(item.name),
+        "revision": Json(item.observed_revision),
+        "canonical_root": Json(item.canonical_root),
+        "imported_source": Json(item.imported_source),
+        "sha256": Json(item.observed_sha256),
+      }
+    }),
+  )
 }
 
 ///|
 pub fn ArtifactInventory::graphs_json(self : ArtifactInventory) -> Json {
   let result : Map[String, Json] = Map([])
   for (role, path) in self.graphs {
-    result[role.name()] = path.to_json()
+    result[role.name()] = Json(path)
   }
   Json::object(result)
 }

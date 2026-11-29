@@ -455,7 +455,9 @@ async fn main {
   }
   guard !@fs.exists(report) else { fail("actor report already exists") }
   let mut reason = "actor controller interrupted"
-  errdefer emit({ "kind": "stop", "reason": Json(reason) })
+  errdefer @async.protect_from_cancel(() => {
+    emit({ "kind": "stop", "reason": Json(reason) })
+  })
   let result = try run(report, shadow) catch {
     error => Err(error)
   } noraise {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotModelImportRequest {
   root : String
   source_dir : String
@@ -7,17 +8,19 @@ pub(all) struct RobotModelImportRequest {
   imported_at_ms : Int64
   package_name : String
   source_label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ImportedRobotModelAsset {
   source_path : String
   stored_path : String
   relative_path : String
   data_ref : @moondata_core.DataRef
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotModelImportResult {
   root : String
   source_dir : String
@@ -32,7 +35,7 @@ pub(all) struct RobotModelImportResult {
   catalog_entry_count : Int32
   model : @moondata_core.RobotModelManifest
   assets : Array[ImportedRobotModelAsset]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn robot_model_import_request(
@@ -152,7 +155,7 @@ fn validate_model_id(
 fn read_names(
   dir : String,
 ) -> Result[Array[String], @moondata_store.MoonDataStoreIssue] {
-  let names = @fsx.read_dir(dir).to_array() catch {
+  let names = @fsx.read_dir(dir).to_owned() catch {
     _ =>
       return Err(
         issue(

@@ -1,13 +1,15 @@
 ///|
 /// Pure metadata validation. No interpreter, SDK, GPU, filesystem or pointer
 /// dereference is involved. Native observers supply actual allocation facts.
+#derive(Debug)
 pub suberror ContractError {
   Invalid(String)
-} derive(Debug)
+}
 
 ///|
 /// Width alone does not establish pointer freedom. U8 and U64 deliberately
 /// remain distinct from approved persistent numerical storage.
+#derive(Debug, Eq)
 pub(all) enum ScalarType {
   F32
   F64
@@ -17,7 +19,7 @@ pub(all) enum ScalarType {
   U8
   U64
   Opaque(String)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ScalarType::name(self : ScalarType) -> String {
@@ -63,16 +65,18 @@ fn ScalarType::bytes(self : ScalarType) -> Int32 raise ContractError {
 /// capture_origin is the normalized owning graph role (step/reset/context/
 /// refresh), supplied only after the observer compares the actual capture
 /// identity with the SDK allocation's capture-origin metadata.
+#derive(Debug, Eq)
 pub(all) struct Allocation {
   owner_id : String
   address : UInt64
   bytes : Int64
   scalar_type : ScalarType
   capture_origin : String?
-} derive(Debug, Eq)
+}
 
 ///|
 /// A validated primitive persistent base. Construction is package-private.
+#derive(Debug)
 pub struct NumericRegion {
   name : String
   owner_id : String
@@ -80,7 +84,7 @@ pub struct NumericRegion {
   bytes : Int32
   scalar_type : ScalarType
   scalar_bytes : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn NumericRegion::name(self : NumericRegion) -> String {
@@ -123,7 +127,7 @@ fn allocation_end(allocation : Allocation) -> UInt64 raise ContractError {
       "allocation needs a real base owner/address and exact positive Int32 byte capacity",
     )
   }
-  let bytes = allocation.bytes.to_uint64()
+  let bytes = allocation.bytes.reinterpret_as_uint64()
   guard allocation.address <= 0xFFFFFFFFFFFFFFFFUL - bytes else {
     raise Invalid("allocation address range overflows uintptr64")
   }
@@ -220,13 +224,13 @@ pub fn NumericUnion::regions(self : NumericUnion) -> Array[NumericRegion] {
 ///|
 /// Manifest fragments omit raw pointers and any claim of capture success.
 pub fn NumericUnion::to_json(self : NumericUnion) -> Json {
-  self.regions
-  .map(fn(r) {
-    {
-      "name": r.name.to_json(),
-      "bytes": r.bytes.to_json(),
-      "scalar_type": r.scalar_type.name().to_json(),
-    }
-  })
-  .to_json()
+  Json(
+    self.regions.map(fn(r) {
+      {
+        "name": Json(r.name),
+        "bytes": Json(r.bytes),
+        "scalar_type": Json(r.scalar_type.name()),
+      }
+    }),
+  )
 }

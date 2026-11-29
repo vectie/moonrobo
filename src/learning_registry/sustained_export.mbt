@@ -156,7 +156,7 @@ pub async fn export_sustained(
   )
   let runtime = @physics.Runtime::open(library, scene)
   let baseline : Array[Json] = []
-  let candidates : Map[Int32, Array[Json]] = {}
+  let candidates : Map[Int32, Array[Json]] = Map([])
   let seeds = array(field(config, "seeds")).map(seed)
   for s in seeds {
     guard !candidates.contains(s) else { fail("duplicate sustained seed") }

@@ -170,12 +170,14 @@ async fn read_evaluations(
     }
     result[key] = {
       "summary": @registry.trial_summary(trials),
-      "trials": trials.to_json(),
-      "replay_source": (if short {
-        "geometry/contact reconstruction from recorded next_state; no policy rerun"
-      } else {
-        "captured during the physical rollout"
-      }).to_json(),
+      "trials": Json(trials),
+      "replay_source": Json(
+        if short {
+          "geometry/contact reconstruction from recorded next_state; no policy rerun"
+        } else {
+          "captured during the physical rollout"
+        },
+      ),
     }
   }
   result

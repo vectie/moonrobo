@@ -73,14 +73,7 @@ async test "SDK shadow task path records full frames and never publishes even on
         let endpoint = "http://127.0.0.1:\{server.addr.port()}"
         let running = group.spawn(allow_failure=true, () => host.serve(server))
         let advertisement = for ;; {
-          let value = Some(@task.fetch_catalog(endpoint)) catch {
-            error => {
-              if @async.is_cancellation_error(error) {
-                raise error
-              }
-              None
-            }
-          }
+          let value = Some(@task.fetch_catalog(endpoint)) catch { _ => None }
           if value is Some(advertisement) {
             break advertisement
           }
@@ -128,7 +121,8 @@ async test "SDK shadow task path records full frames and never publishes even on
           }
           running.cancel()
           running.wait() catch {
-            error => if !@async.is_cancellation_error(error) { raise error }
+            @async.WaitedTaskAlreadyCancelled => ()
+            error => raise error
           }
           assert_eq(rows.length(), 2)
           for value in rows {

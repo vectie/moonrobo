@@ -1,24 +1,28 @@
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningAsset {
   file : String
   sha256 : String
   kind : String
   episode_id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningManifest {
   format : String
   files : Array[ReferenceLearningAsset]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningRecord {
   episode_id : String
   sha256 : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningStudy {
   format : String
   reference_manifest_sha256 : String
@@ -28,18 +32,20 @@ priv struct ReferenceLearningStudy {
   learning_provider_sha256 : String
   task_provider_sha256 : String
   actor_provider_sha256 : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningCycleEvidence {
   cycle : Int32
   checkpoint : ReferenceLearningCheckpointEvidence
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReferenceLearningCheckpointEvidence {
   sha256 : String
-} derive(FromJson)
+}
 
 ///|
 fn seal_reference_learning_evidence(

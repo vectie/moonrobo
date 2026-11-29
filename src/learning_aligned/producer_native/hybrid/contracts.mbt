@@ -41,7 +41,7 @@ fn Scene::audit_native(
       }
     }
     let handles = py
-      .method(py.method(mesh_base, "numpy"), "tolist")
+      .method_name(py.method_name(mesh_base, "numpy"), "tolist")
       .list(py)
       .map(raw => raw.uint64())
     Some({
@@ -60,7 +60,7 @@ fn Scene::audit_native(
   for index, graph in graphs {
     let capture = graph.attr("_apic_capture")
     let state = capture.attr("apic_state").uint64()
-    let entries = py.method(capture.attr("_regions"), "values").list(py)
+    let entries = py.method_name(capture.attr("_regions"), "values").list(py)
     let transient_ids = capture.attr("_transient_regions")
     let captured : Array[@contracts.CapturedRegion] = []
     for entry in entries {
@@ -71,7 +71,7 @@ fn Scene::audit_native(
         fail("recorded APIC allocation differs from its live owner")
       }
       let transient = py
-        .method(transient_ids, "__contains__", args=[py.index(entry, 0)])
+        .method_name(transient_ids, "__contains__", args=[py.index(entry, 0)])
         .bool()
       let origin = if base.has_attr("_apic_capture_origin") {
         let observed = base.attr("_apic_capture_origin").uint64()
@@ -101,14 +101,14 @@ fn Scene::audit_native(
       })
     }
     let keys = py
-      .method(capture.attr("collected_modules"), "keys")
+      .method_name(capture.attr("collected_modules"), "keys")
       .list(py)
       .map(value => value.text())
     captures.push({ role: roles[index], regions: captured, module_keys: keys, })
   }
   let union = @contracts.NumericUnion::build(initial, captures, mesh?)
   let components : Map[String, @contracts.BufferView] = @json.from_json(
-    views.to_json(),
+    Json(views),
   )
   union.validate_components(components, rows)
   let writes : @contracts.ContextWrites = @json.from_json(context_writes)

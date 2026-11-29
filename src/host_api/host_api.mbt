@@ -1,49 +1,56 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HostApiResponse {
   status : Int32
   content_type : String
   body : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HostApiError {
   code : String
   path : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HostApiHealth {
   service : String
   robobook_root : String
   status : String
   snapshot_path : String
   read_only : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewQueueResponse {
   review_count : Int32
   needs_human_count : Int32
   reviews : Array[@review.ProcessReview]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonClawContextResponse {
   context : @routine_context.RobotRoutineContextPack
   live_readiness : MoonroboLiveReadinessResponse
   live_closure : MoonroboLiveExerciseClosureResponse
   proof_sessions : PlatformProofSessionListResponse
   live_exercises : MoonroboLiveExerciseListResponse
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformReadinessResponse {
   report : @readiness.PlatformReadinessReport
   plan : @readiness.PlatformReadinessPlan
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct IntentSubmissionRequest {
   intent_id : String
   robot_id : String
@@ -56,34 +63,38 @@ pub(all) struct IntentSubmissionRequest {
   dry_run_receipt_id : String
   developer_gate : Bool
   telemetry_age_ms : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct IntentSubmissionResponse {
   persisted : Bool
   receipt_path : String
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DryRunSubmissionResponse {
   persisted : Bool
   receipt_path : String
   dry_run_path : String
   dry_run : @core.DryRunEvidence
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ApprovalSubmissionResponse {
   persisted : Bool
   receipt_path : String
   approval_path : String
   approval : @core.ApprovalRecord
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExecutionSubmissionResponse {
   persisted : Bool
   receipt_path : String
@@ -92,7 +103,7 @@ pub(all) struct ExecutionSubmissionResponse {
   bridge_response : @bridge_protocol.BridgeResponse
   bridge_dispatch : @core.BridgeDispatchEvidence
   result : @pipeline.PipelineResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct PersistedBridgeExecution {
@@ -235,7 +246,7 @@ fn error_response(
   path : String,
   message : String,
 ) -> HostApiResponse {
-  json_response(status, { code, path, message, }.to_json())
+  json_response(status, Json({ code, path, message, }))
 }
 
 ///|
@@ -458,10 +469,7 @@ pub fn intent_submission_response(
   )
   match @runtime.write_run_receipt(root, result.receipt) {
     Ok(path) =>
-      json_response(
-        200,
-        { persisted: true, receipt_path: path, result, }.to_json(),
-      )
+      json_response(200, Json({ persisted: true, receipt_path: path, result, }))
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
 }
@@ -701,7 +709,7 @@ pub fn dry_run_submission_response(
   }
   json_response(
     200,
-    { persisted: true, receipt_path, dry_run_path, dry_run, result, }.to_json(),
+    Json({ persisted: true, receipt_path, dry_run_path, dry_run, result, }),
   )
 }
 
@@ -765,7 +773,7 @@ pub fn approval_submission_response(
   }
   json_response(
     200,
-    { persisted: true, receipt_path, approval_path, approval, result, }.to_json(),
+    Json({ persisted: true, receipt_path, approval_path, approval, result, }),
   )
 }
 
@@ -839,7 +847,7 @@ pub fn execution_submission_response(
   }
   json_response(
     200,
-    {
+    Json({
       persisted: true,
       receipt_path: persisted.receipt_path,
       dispatch_path: persisted.dispatch_path,
@@ -847,7 +855,7 @@ pub fn execution_submission_response(
       bridge_response: persisted.bridge_response,
       bridge_dispatch: persisted.bridge_dispatch,
       result,
-    }.to_json(),
+    }),
   )
 }
 
@@ -931,7 +939,7 @@ fn book_with_local_noetix_model(
 ///|
 pub fn snapshot_response(root : String) -> HostApiResponse {
   match cockpit_snapshot(root) {
-    Ok(snapshot) => json_response(200, snapshot.to_json())
+    Ok(snapshot) => json_response(200, Json(snapshot))
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
 }
@@ -944,13 +952,13 @@ pub fn health_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    {
+    Json({
       service: "moonrobo",
       robobook_root: root,
       status,
       snapshot_path: snapshot_path(),
       read_only: true,
-    }.to_json(),
+    }),
   )
 }
 
@@ -959,9 +967,9 @@ pub fn bridge_sidecar_response(root : String) -> HostApiResponse {
   match @runtime.load_robobook(root) {
     Ok(book) =>
       json_response(200, {
-        "spec": sidecar_spec(book.profile, root).to_json(),
-        "status": sidecar_status(book.profile, root).to_json(),
-        "runtime": physical_runtime_spec(book.profile, root).to_json(),
+        "spec": Json(sidecar_spec(book.profile, root)),
+        "status": Json(sidecar_status(book.profile, root)),
+        "runtime": Json(physical_runtime_spec(book.profile, root)),
       })
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
@@ -973,7 +981,7 @@ pub fn runtime_supervisor_response(root : String) -> HostApiResponse {
     Ok(book) =>
       json_response(
         200,
-        @supervisor.plan(physical_runtime_spec(book.profile, root)).to_json(),
+        Json(@supervisor.plan(physical_runtime_spec(book.profile, root))),
       )
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
@@ -999,7 +1007,7 @@ pub fn runtime_supervisor_launch_response(root : String) -> HostApiResponse {
     Ok(book) => {
       let plan = @supervisor.plan(physical_runtime_spec(book.profile, root))
       match @runtime_launcher.prepare_launch(root, plan) {
-        Ok(result) => json_response(200, result.to_json())
+        Ok(result) => json_response(200, Json(result))
         Err(issue) =>
           error_response(
             issue.http_status,
@@ -1046,7 +1054,7 @@ fn product_json_paths(dir : String) -> Array[String] {
   if !@fsx.path_exists(dir) {
     return []
   }
-  let names = @fsx.read_dir(dir).to_array() catch { _ => return [] }
+  let names = @fsx.read_dir(dir).to_owned() catch { _ => return [] }
   names.sort()
   let paths : Array[String] = []
   for name in names {
@@ -1098,7 +1106,9 @@ pub fn resident_response(root : String) -> HostApiResponse {
     Ok(book) =>
       json_response(
         200,
-        resident_projection(book, sidecar_status(book.profile, root), root).to_json(),
+        Json(
+          resident_projection(book, sidecar_status(book.profile, root), root),
+        ),
       )
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
   }
@@ -1128,15 +1138,17 @@ pub fn moongate_status_response(root : String) -> HostApiResponse {
       let sidecar = sidecar_status(book.profile, root)
       json_response(
         200,
-        @moongate.project(
-          book,
-          sidecar,
-          resident_projection(book, sidecar, root),
-          receipts_or_empty(root),
-          observation_sessions_or_empty(root),
-          reviews_or_empty(root),
-          0L,
-        ).to_json(),
+        Json(
+          @moongate.project(
+            book,
+            sidecar,
+            resident_projection(book, sidecar, root),
+            receipts_or_empty(root),
+            observation_sessions_or_empty(root),
+            reviews_or_empty(root),
+            0L,
+          ),
+        ),
       )
     }
     Err(issue) => error_response(500, issue.code, issue.path, issue.message)
@@ -1152,11 +1164,11 @@ pub fn reviews_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    {
+    Json({
       review_count: reviews.length(),
       needs_human_count: needs_human_count(reviews),
       reviews,
-    }.to_json(),
+    }),
   )
 }
 
@@ -1184,13 +1196,13 @@ pub fn moonclaw_context_response(root : String) -> HostApiResponse {
   }
   json_response(
     200,
-    MoonClawContextResponse::{
+    Json(MoonClawContextResponse::{
       context,
       live_readiness,
       live_closure,
       proof_sessions,
       live_exercises,
-    }.to_json(),
+    }),
   )
 }
 
@@ -1330,7 +1342,7 @@ pub fn platform_readiness_response(root : String) -> HostApiResponse {
       return error_response(500, issue.code, issue.path, issue.message)
   }
   let report = @readiness.report(root, book)
-  json_response(200, { report, plan: @readiness.plan(report), }.to_json())
+  json_response(200, Json({ report, plan: @readiness.plan(report), }))
 }
 
 ///|

@@ -1,27 +1,27 @@
 ///|
 /// Operator-rounded Float32 reconstruction for legacy archives. These gates are not relaxed if reduction/transcendental differences prevent Torch parity.
 fn r(x : Double) -> Double {
-  x.to_float().to_double()
+  Float::from_double(x).to_double()
 }
 
 ///|
 fn add(a : Double, b : Double) -> Double {
-  (a.to_float() + b.to_float()).to_double()
+  (Float::from_double(a) + Float::from_double(b)).to_double()
 }
 
 ///|
 fn sub(a : Double, b : Double) -> Double {
-  (a.to_float() - b.to_float()).to_double()
+  (Float::from_double(a) - Float::from_double(b)).to_double()
 }
 
 ///|
 fn mul(a : Double, b : Double) -> Double {
-  (a.to_float() * b.to_float()).to_double()
+  (Float::from_double(a) * Float::from_double(b)).to_double()
 }
 
 ///|
 fn div(a : Double, b : Double) -> Double {
-  (a.to_float() / b.to_float()).to_double()
+  (Float::from_double(a) / Float::from_double(b)).to_double()
 }
 
 ///|
@@ -173,7 +173,10 @@ fn reward32(
   desired_joints : Array[Double],
   dt : Double,
 ) -> (Double, Bool) {
-  let (local, _) = @float32.body_poses(geometry, state[7:36].to_owned())
+  let (local_rotation, _) = @float32.body_poses(
+    geometry,
+    state[7:36].to_owned(),
+  )
   let q = norm(state[3:7].to_owned())
   let desired = norm(desired_q)
   let w = q[0]
@@ -193,7 +196,7 @@ fn reward32(
   ]
   let mut body_squared = 0.0
   let mut root_squared = 0.0
-  for i, p in local {
+  for i, p in local_rotation {
     let mut squared = 0.0
     for j in 0..<3 {
       let world = add(state[j], fdot(rotation[j * 3:j * 3 + 3].to_owned(), p))
@@ -205,7 +208,7 @@ fn reward32(
       root_squared = squared
     }
   }
-  body_squared = div(body_squared, local.length().to_double())
+  body_squared = div(body_squared, local_rotation.length().to_double())
   let cosine = fdot(q, desired)
   let orientation_squared = mul(4.0, sub(1.0, mul(cosine, cosine)).max(0.0))
   let mut joint_squared = 0.0

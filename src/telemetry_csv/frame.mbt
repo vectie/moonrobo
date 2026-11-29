@@ -1,6 +1,7 @@
 ///|
 /// A user-declared, fixed planar position transform. Translation is the source
 /// origin expressed in the target frame, in the same units as both input axes.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FrameRecipe {
   source_x : String
   source_y : String
@@ -12,9 +13,10 @@ pub(all) struct FrameRecipe {
   yaw_degrees : Double
   translation_x : Double
   translation_y : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TelemetryFrameTransform {
   format : String
   timebase : String
@@ -22,7 +24,7 @@ pub(all) struct TelemetryFrameTransform {
   recipe : FrameRecipe
   source : Recording
   recording : Recording
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn validate_frame_recipe(recipe : FrameRecipe) -> Result[Unit, String] {

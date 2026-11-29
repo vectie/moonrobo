@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairRunQuery {
   validation_report_id : String
   validation_status : String
@@ -9,9 +10,10 @@ pub(all) struct MoonDataRepairRunQuery {
   rule_id : String
   artifact_kind : String
   artifact_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairRunList {
   root : String
   query : MoonDataRepairRunQuery
@@ -31,9 +33,10 @@ pub(all) struct MoonDataRepairRunList {
   repairs : Array[@moondata_core.RepairRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairReceiptQuery {
   repair_run_id : String
   action_id : String
@@ -42,9 +45,10 @@ pub(all) struct MoonDataRepairReceiptQuery {
   status : String
   actor : String
   validation_report_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairReceiptList {
   root : String
   query : MoonDataRepairReceiptQuery
@@ -57,9 +61,10 @@ pub(all) struct MoonDataRepairReceiptList {
   receipts : Array[@moondata_core.RepairReceipt]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairWorkQuery {
   repair_run_id : String
   validation_report_id : String
@@ -72,9 +77,10 @@ pub(all) struct MoonDataRepairWorkQuery {
   artifact_id : String
   work_status : String
   receipt_status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairWorkItem {
   repair_run_id : String
   validation_report_id : String
@@ -96,9 +102,10 @@ pub(all) struct MoonDataRepairWorkItem {
   latest_receipt_validation_report_id : String
   reason : String
   recommendation : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataRepairWorkList {
   root : String
   query : MoonDataRepairWorkQuery
@@ -115,7 +122,7 @@ pub(all) struct MoonDataRepairWorkList {
   work_items : Array[MoonDataRepairWorkItem]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn repair_run_query(

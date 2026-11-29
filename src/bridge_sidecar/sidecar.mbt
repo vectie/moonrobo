@@ -1,16 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SidecarTransport {
   LocalHttp
   Stdio
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SupervisionPolicy {
   Manual
   RestartOnFailure
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeSidecarSpec {
   sidecar_id : String
   bridge_id : @core.BridgeId
@@ -26,15 +29,17 @@ pub(all) struct BridgeSidecarSpec {
   execute_path : String
   mode : String
   supervision : SupervisionPolicy
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SidecarState {
   MissingCommand
   Launchable
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BridgeSidecarStatus {
   sidecar_id : String
   bridge_id : @core.BridgeId
@@ -48,16 +53,18 @@ pub(all) struct BridgeSidecarStatus {
   execute_path : String
   ready_for_execution : Bool
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum RuntimeProcessRole {
   SnapshotCollector
   HighControlWriter
   BridgeSidecar
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeProcessSpec {
   process_id : String
   role : RuntimeProcessRole
@@ -68,9 +75,10 @@ pub(all) struct RuntimeProcessSpec {
   health_path : String
   depends_on : Array[String]
   supervision : SupervisionPolicy
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PhysicalRuntimeSpec {
   runtime_id : String
   robot_id : @core.RobotId
@@ -79,7 +87,7 @@ pub(all) struct PhysicalRuntimeSpec {
   command_path : String
   bridge_base_url : String
   processes : Array[RuntimeProcessSpec]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_sdk_e1_sidecar_path() -> String {
@@ -87,10 +95,11 @@ pub fn default_sdk_e1_sidecar_path() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SdkE1Backend {
   Native
   PythonReference
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn sdk_e1_backend(name : String) -> SdkE1Backend? {
@@ -341,7 +350,7 @@ pub fn spec_for_profile(
 
 ///|
 pub fn spec_json(spec : BridgeSidecarSpec, indent~ : Int32 = 2) -> String {
-  spec.to_json().stringify(indent~)
+  Json(spec).stringify(indent~)
 }
 
 ///|
@@ -482,7 +491,7 @@ pub fn runtime_spec_json(
   spec : PhysicalRuntimeSpec,
   indent~ : Int32 = 2,
 ) -> String {
-  spec.to_json().stringify(indent~)
+  Json(spec).stringify(indent~)
 }
 
 ///|
@@ -523,5 +532,5 @@ pub fn status_for_spec(
 
 ///|
 pub fn status_json(status : BridgeSidecarStatus, indent~ : Int32 = 2) -> String {
-  status.to_json().stringify(indent~)
+  Json(status).stringify(indent~)
 }

@@ -8,7 +8,6 @@ import {
   "vectie/moonrobo/src/policy_skills" @skills,
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 

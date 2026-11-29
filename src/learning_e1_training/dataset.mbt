@@ -100,8 +100,8 @@ pub async fn open_dataset(directory : String) -> Dataset {
     dataset.entries.length() <= 10000 else {
     fail("invalid E1 dataset/profile")
   }
-  let names : Map[String, Bool] = {}
-  let sources : Map[String, String] = {}
+  let names : Map[String, Bool] = Map([])
+  let sources : Map[String, String] = Map([])
   for entry in dataset.entries {
     guard !names.contains(entry.id) &&
       entry.fps == 50.0 &&

@@ -233,8 +233,7 @@ pub async fn Learner::load_weights(
         fail("unsupported full aligned Torch checkpoint format")
       }
       source_identity = identity.plain_json()
-      guard weight_field(source_identity, "scene_sha256") ==
-        scene_sha256.to_json() else {
+      guard weight_field(source_identity, "scene_sha256") == Json(scene_sha256) else {
         fail("aligned Torch weight scene differs")
       }
       let config = root.field("config").plain_json()
@@ -260,8 +259,7 @@ pub async fn Learner::load_weights(
     )
     let saved : TrainingCheckpoint = @json.from_json(checkpoint.metadata)
     source_identity = saved.identity
-    guard weight_field(source_identity, "scene_sha256") ==
-      scene_sha256.to_json() &&
+    guard weight_field(source_identity, "scene_sha256") == Json(scene_sha256) &&
       weight_mode(weight_field(source_identity, "config")) ==
       mode_name(self.mode) else {
       fail("aligned native weight scene or observation semantics differ")
@@ -271,9 +269,9 @@ pub async fn Learner::load_weights(
   }
   {
     "mode": "weights-only-not-resume",
-    "source_format": source_format.to_json(),
-    "source_path": path.to_json(),
-    "source_sha256": digest.to_json(),
+    "source_format": Json(source_format),
+    "source_path": Json(path),
+    "source_sha256": Json(digest),
     "source_identity": source_identity,
     "optimizer_restored": false,
     "rng_restored": false,

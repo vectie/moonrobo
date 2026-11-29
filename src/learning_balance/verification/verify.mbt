@@ -21,12 +21,13 @@ async fn checkpoint_path(stem : String) -> String {
 }
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct Variant {
   name : String
   representation : String
   output_bound : Double
   control_waist : Bool
-} derive(Debug, FromJson)
+}
 
 ///|
 /// Refit every saved sustained variant from the recorded train-only corpus and demand exact normalized means/scales/coefficients. Legacy Torch weights use the restricted passive reader; Float32/Double differences fail this exact gate.
@@ -77,7 +78,7 @@ pub async fn run(folder : String) -> Json {
   let targets : Array[Array[Double]] = []
   let features : Array[Array[Double]] = []
   let ids : Array[String] = []
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   let source_path = folder + "/teacher-training.jsonl.gz"
   for row in @artifacts.load_jsonl(source_path) {
     guard field(row, "role") is String("teacher-training") else {
@@ -97,7 +98,7 @@ pub async fn run(folder : String) -> Json {
         training_seeds.contains(seed) else {
         fail("fit corpus includes selection/audit/canonical conditions")
       }
-      guard field(trials[i], "episode_id") == episode.id.to_json() &&
+      guard field(trials[i], "episode_id") == Json(episode.id) &&
         !seen.contains(episode.id) else {
         fail("fit corpus identity mismatch or duplicate")
       }
@@ -150,16 +151,17 @@ pub async fn run(folder : String) -> Json {
         folder + "/policy/actor-" + variant.name + "-seed-" + seed.to_string(),
       )
       let restored = @balance_policy.load(path, sustained=true)
-      guard restored.head is Sustained(head) &&
-        head.to_json() == fitted.to_json() else {
+      guard restored.head is Sustained(head) && Json(head) == Json(fitted) else {
         fail(
           "saved sustained head cannot be reproduced exactly from train records",
         )
       }
       checked.push({
-        "seed": seed.to_json(),
-        "variant": variant.name.to_json(),
-        "checkpoint_sha256": @artifacts.sha256(@fs.read_file(path).binary()).to_json(),
+        "seed": Json(seed),
+        "variant": Json(variant.name),
+        "checkpoint_sha256": Json(
+          @artifacts.sha256(@fs.read_file(path).binary()),
+        ),
         "maximum_tensor_error": 0.0,
       })
     }
@@ -174,16 +176,18 @@ pub async fn run(folder : String) -> Json {
   ) catch {
     _ => None
   }
-  guard legacy_temporal.is_none() && legacy_balance.is_none() else {
+  guard legacy_temporal is None && legacy_balance is None else {
     fail("legacy loader accepted sustained v2 action mapping")
   }
   let result : Json = {
     "format": "moonrobo.g1-sustained-balance-refit-verification.v1",
-    "training_episodes": ids.length().to_json(),
-    "training_points": observations.length().to_json(),
-    "training_sha256": @artifacts.sha256(@fs.read_file(source_path).binary()).to_json(),
-    "training_episode_ids": ids.to_json(),
-    "verified_checkpoints": checked.to_json(),
+    "training_episodes": Json(ids.length()),
+    "training_points": Json(observations.length()),
+    "training_sha256": Json(
+      @artifacts.sha256(@fs.read_file(source_path).binary()),
+    ),
+    "training_episode_ids": Json(ids),
+    "verified_checkpoints": Json(checked),
     "all_tensors_exact": true,
     "legacy_loaders_reject_v2": true,
     "physical_execution_allowed": false,

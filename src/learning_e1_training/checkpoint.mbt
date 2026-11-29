@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct Identity {
   robot : Profile
   config : Config
@@ -8,9 +9,10 @@ pub(all) struct Identity {
   mujoco_library_sha256 : String
   admission_sha256 : String?
   training_revision : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct Saved {
   format : String
   identity : Identity
@@ -22,7 +24,7 @@ pub(all) struct Saved {
   sampler_completed : Array[Int32]
   physical_rng : UInt32
   resume_kind : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub async fn hash_file(path : String) -> String {
@@ -57,7 +59,7 @@ async fn save_generation(
   @fs.mkdir(directory)
   learner.save_optimizers(directory)
   let runtime = runner.write_snapshot_v2(directory)
-  let files : Map[String, String] = {}
+  let files : Map[String, String] = Map([])
   for name in @fs.readdir(directory) {
     files[name] = hash_file(directory + "/" + name)
   }

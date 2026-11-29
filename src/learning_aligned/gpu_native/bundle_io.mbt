@@ -10,9 +10,9 @@ const BundleFileLimit : Int64 = 268435456L
 const BundleTotalLimit : Int64 = 2147483648L
 
 ///|
-struct BundleLimits {
+priv struct BundleLimits {
   metadata : Int64
-  member : Int64
+  archive_member : Int64
   total : Int64
   union_bytes : Int64
   files : Int32
@@ -29,7 +29,7 @@ fn bundle_limits(profile : @capacity.CapacityProfile) -> BundleLimits {
     Initial =>
       {
         metadata: BundleMetadataLimit,
-        member: BundleFileLimit,
+        archive_member: BundleFileLimit,
         total: BundleTotalLimit,
         union_bytes: BundleTotalLimit,
         files: 8192,
@@ -39,7 +39,7 @@ fn bundle_limits(profile : @capacity.CapacityProfile) -> BundleLimits {
     Paper4096 =>
       {
         metadata: shared.max_apic_manifest_bytes,
-        member: shared.max_apic_payload_file_bytes,
+        archive_member: shared.max_apic_payload_file_bytes,
         total: shared.max_apic_payload_total_bytes,
         union_bytes: shared.max_apic_numeric_union_bytes,
         files: shared.max_apic_payload_files,
@@ -50,7 +50,7 @@ fn bundle_limits(profile : @capacity.CapacityProfile) -> BundleLimits {
 }
 
 ///|
-struct BundleFileIdentity {
+priv struct BundleFileIdentity {
   path : String
   bytes : Int64
   modified : (Int64, Int32)
@@ -58,7 +58,7 @@ struct BundleFileIdentity {
 }
 
 ///|
-struct VerifiedBundle {
+priv struct VerifiedBundle {
   manifest : Manifest
   digest : String
   directory : String
@@ -92,7 +92,7 @@ fn add_bundle_bytes(
 ) -> Int64 raise {
   let limits = bundle_limits(capacity_profile)
   let maximum = if union { limits.union_bytes } else { limits.total }
-  bounded_bundle_size(bytes, limits.member, "bundle inventory member")
+  bounded_bundle_size(bytes, limits.archive_member, "bundle inventory member")
   guard total >= 0L && bytes <= maximum && total <= maximum - bytes else {
     fail("APIC bundle inventory exceeds profile " + capacity_profile.name())
   }
@@ -124,7 +124,7 @@ async fn bundle_payload_path(directory : String, relative : String) -> String {
   let parts = relative.split("/").to_array()
   let mut path = directory
   for i, part in parts {
-    path += "/" + part.to_string()
+    path += "/" + part.to_owned()
     let kind = @fs.kind(path, follow_symlink=false)
     if i + 1 == parts.length() {
       guard kind is Regular else {

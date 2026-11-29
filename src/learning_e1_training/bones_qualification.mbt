@@ -26,12 +26,12 @@ pub async fn prepare_bones_supplement(
     (json_field(heldout, "source_fps") : Double) == 120.0 else {
     fail("invalid BONES source, held-out panel or output")
   }
-  let sessions : Set[String] = Set::new()
-  let hashes : Set[String] = Set::new()
+  let sessions : Set[String] = Set([])
+  let hashes : Set[String] = Set([])
   for row in tests {
     let id : String = json_field(row, "id")
-    sessions.add(id.split("/").collect()[0].to_owned())
-    hashes.add(json_field(row, "sha256"))
+    sessions.insert(id.split("/").collect()[0].to_owned())
+    hashes.insert(json_field(row, "sha256"))
   }
   let target_rt = @sim.Runtime::open(library, base + "/scene.xml")
   let target_kin = @tracking.kinematics(
@@ -69,9 +69,9 @@ pub async fn prepare_bones_supplement(
       !hashes.contains(raw) else {
       fail("unsafe, overlapping or duplicate source " + id)
     }
-    sessions.add(session)
-    hashes.add(digest)
-    hashes.add(raw)
+    sessions.insert(session)
+    hashes.insert(digest)
+    hashes.insert(raw)
     let bytes = read_bounded(g1_directory + "/" + path, 67108864L)
     guard @artifacts.sha256(bytes) == digest else {
       fail("BONES input changed " + id)

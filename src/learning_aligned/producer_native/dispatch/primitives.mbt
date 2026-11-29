@@ -1,10 +1,11 @@
 ///|
+#derive(Eq)
 pub(all) enum ScanType {
   I32
   I64
   F32
   F64
-} derive(Eq)
+}
 
 ///|
 pub extend ScanType with Eq::{equal, not_equal}

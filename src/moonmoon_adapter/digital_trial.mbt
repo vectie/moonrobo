@@ -1,13 +1,15 @@
 ///|
 /// Imported digital evidence only. No field in this contract is device authority.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalTrialImport {
   trial_id : String
   session_id : String
   dossier_text : String
   result_text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalTrialBinding {
   trial_id : String
   session_id : String
@@ -31,9 +33,10 @@ pub(all) struct DigitalTrialBinding {
   blockers : Array[String]
   limitations : Array[String]
   frozen_evidence : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DigitalTrialEvent {
   trial_id : String
   expected_revision : Int32
@@ -43,7 +46,7 @@ pub(all) struct DigitalTrialEvent {
   reviewer : String
   note : String
   now_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn digital_digest(text : String) -> String {
@@ -262,9 +265,11 @@ pub fn decode_digital_trial(
   )
   need(
     field(baseline, "terrain_digest") ==
-    digital_digest(
-      frozen_source(sources, string_field(environment, "terrain_source_path")),
-    ).to_json(),
+    Json(
+      digital_digest(
+        frozen_source(sources, string_field(environment, "terrain_source_path")),
+      ),
+    ),
     "Terrain source changed",
   )
   let artifact_root = string_field(robot, "artifact_root")
@@ -314,8 +319,8 @@ pub fn decode_digital_trial(
   )
   need(
     field(provenance, "contract_id") == "moonmoon.mission-provenance.v1" &&
-    field(provenance, "session_id") == request.session_id.to_json() &&
-    field(provenance, "result_ref") == result_ref.to_json(),
+    field(provenance, "session_id") == Json(request.session_id) &&
+    field(provenance, "result_ref") == Json(result_ref),
     "Provenance/result mismatch",
   )
   let integration = source_json(
@@ -331,7 +336,7 @@ pub fn decode_digital_trial(
     field(integration, "status") == "succeeded" &&
     field(integration, "physical_execution_performed") == false &&
     field(output, "accepted") == true &&
-    field(output, "robobook_ref") == artifact_root.to_json(),
+    field(output, "robobook_ref") == Json(artifact_root),
     "Frozen integration receipt is incompatible",
   )
   let model_ref = artifact_root + "/" + string_field(robot, "robot_urdf_path")
@@ -342,8 +347,8 @@ pub fn decode_digital_trial(
     field(integration, "evidence_refs"),
   )
   need(
-    field(output, "model_ref") == model_ref.to_json() &&
-    field(output, "validation_receipt_ref") == validation_ref.to_json() &&
+    field(output, "model_ref") == Json(model_ref) &&
+    field(output, "validation_receipt_ref") == Json(validation_ref) &&
     integration_refs.contains(model_ref) &&
     integration_refs.contains(validation_ref),
     "Integration receipt artifact references differ",
@@ -387,16 +392,18 @@ pub fn decode_digital_trial(
   for dataset in array_field(provenance, "dataset_evidence") {
     need(
       field(dataset, "digest") ==
-      digital_digest(
-        frozen_source(sources, string_field(dataset, "evidence_ref")),
-      ).to_json(),
+      Json(
+        digital_digest(
+          frozen_source(sources, string_field(dataset, "evidence_ref")),
+        ),
+      ),
       "Dataset evidence digest mismatch",
     )
   }
   let replay = source_json(sources, string_field(alternative, "replay_ref"))
   need(
     field(replay, "contract_id") == "moonmoon.mission-replay-receipt.v1" &&
-    field(replay, "session_id") == request.session_id.to_json() &&
+    field(replay, "session_id") == Json(request.session_id) &&
     field(replay, "design_id") == field(design, "design_id") &&
     field(replay, "scenario_id") == field(scenario, "scenario_id") &&
     field(replay, "seed") == field(scenario, "seed"),
@@ -404,9 +411,9 @@ pub fn decode_digital_trial(
   )
   need(
     field(replay, "byte_equivalent") == true &&
-    field(replay, "first_result_ref") == result_ref.to_json() &&
-    field(replay, "first_result_digest") == result_digest.to_json() &&
-    field(replay, "replay_result_digest") == result_digest.to_json() &&
+    field(replay, "first_result_ref") == Json(result_ref) &&
+    field(replay, "first_result_digest") == Json(result_digest) &&
+    field(replay, "replay_result_digest") == Json(result_digest) &&
     frozen_source(sources, string_field(replay, "replay_result_ref")) ==
     request.result_text,
     "Replay proof differs",
@@ -416,12 +423,12 @@ pub fn decode_digital_trial(
   need(
     required >= 2 &&
     completed >= required &&
-    field(result, "replay_count") == required.to_json() &&
+    field(result, "replay_count") == Json(required) &&
     field(
       field(field(design, "verification_criteria"), "replay"),
       "required_runs",
     ) ==
-    required.to_json(),
+    Json(required),
     "Replay count incomplete",
   )
   let evaluation = source_json(
@@ -430,7 +437,7 @@ pub fn decode_digital_trial(
   )
   need(
     field(evaluation, "contract_id") == "moonmoon.mission-evaluation-report.v1" &&
-    field(evaluation, "session_id") == request.session_id.to_json() &&
+    field(evaluation, "session_id") == Json(request.session_id) &&
     field(evaluation, "physical_readiness") == false &&
     field(evaluation, "review_required") == true &&
     field(evaluation, "decision") == field(result, "result") &&
@@ -444,7 +451,7 @@ pub fn decode_digital_trial(
     )
   }
   need(
-    field(evaluation, "result_ref") == result_ref.to_json() &&
+    field(evaluation, "result_ref") == Json(result_ref) &&
     field(evaluation, "provenance_ref") == field(alternative, "provenance_ref") &&
     field(evaluation, "replay_receipt_ref") == field(alternative, "replay_ref") &&
     field(evaluation, "replay_verified") == true &&

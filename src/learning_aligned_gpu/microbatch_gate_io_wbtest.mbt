@@ -1,9 +1,10 @@
 ///|
+#derive(ToJson, FromJson)
 struct GateRecord {
   name : String
   source_dtype : String
   blob : @stream.BlobDescriptor
-} derive(ToJson, FromJson)
+}
 
 ///|
 async fn gate_json(path : String, value : Json) -> Unit {

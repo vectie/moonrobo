@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct Origin {
   integration : Array[Double]
   previous : Array[Double]
   goal : Array[Double]
   context : Array[Double]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct PhysicalOutcome {
   reward_return : Double
   bootstrapped_return : Double
   critic_tail : Double
   failed : Bool
   steps : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Restores all MuJoCo integration fields, then replays clipped applied controls.

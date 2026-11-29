@@ -1,26 +1,29 @@
 ///|
 /// Raw initial bytes are explicit inputs, including the initial contents of
 /// output/inout buffers. Multiple array arguments can reference the same owner.
+#derive(FromJson, ToJson, Debug)
 pub(all) struct BufferInput {
   name : String
   path : String
   sha256 : String
   scalar_type : String
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
 /// Array argument JSON is a named buffer with exact shape, positive physical
 /// byte strides and byte offset. Scalar arguments are JSON int32 or bool.
+#derive(FromJson, ToJson, Debug)
 pub(all) struct ArrayInput {
   buffer : String
   shape : Array[Int32]
   byte_strides : Array[Int32]
   offset_bytes : UInt64
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
 /// Explicit offline kernel capture; calling capture creates a CUDA context and
 /// records a real kernel. It is never a metadata-only command or a probe.
+#derive(FromJson, ToJson, Debug)
 pub(all) struct CaptureConfig {
   dispatch_plugin : String
   writer_plugin : String
@@ -33,31 +36,29 @@ pub(all) struct CaptureConfig {
   buffers : Array[BufferInput]
   arguments : Map[String, Json]
   output : String
-} derive(FromJson, ToJson, Debug)
+}
 
 ///|
-struct LoadedBuffer {
+priv struct LoadedBuffer {
   input : BufferInput
   bytes : Bytes
   scalar_bytes : Int32
 }
 
 ///|
-enum TypedArgument {
+priv enum TypedArgument {
   Array(ArrayInput, Int32)
   Integer(Int32)
   Boolean(Bool)
 }
 
 ///|
-struct Prepared {
+priv struct Prepared {
   entry : @kernels.Entry
   specialization : @kernels.Specialization
-  manifest : Json
   manifest_bytes : Bytes
   notice : Bytes
   image : Bytes
-  image_path : String
   image_kind : String
   image_sha256 : String
   buffers : Array[LoadedBuffer]
@@ -123,7 +124,7 @@ fn validate_array(
     fail("kernel capture: invalid array rank/shape/byte strides/offset")
   }
   let mut remaining = (capacity - width).to_int64() -
-    value.offset_bytes.to_int64()
+    value.offset_bytes.reinterpret_as_int64()
   for axis in 0..<rank {
     let count = (value.shape[axis] - 1).to_int64()
     let stride = value.byte_strides[axis].to_int64()

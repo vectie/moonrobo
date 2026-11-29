@@ -342,7 +342,7 @@ test "inventory binds four graph files and exact compiler source/binary observed
   }
   assert_eq(
     fields.get("compiler_options"),
-    Some(["--gpu-architecture=compute_90"].to_json()),
+    Some(Json(["--gpu-architecture=compute_90"])),
   )
   let bad = files.copy()
   bad[0] = { ..bad[0], observed_sha256: "bad", }

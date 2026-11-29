@@ -2,11 +2,11 @@
 /// Adapt actual owned array descriptors to each module's domain proof.
 fn validate_stage(
   call : Call,
-  module : Module,
+  pipeline_module : Module,
   buffers : Map[String, HostBuffer],
 ) -> Unit raise {
-  if module.kind == "moonrobo-native-convex-gjk-module-v1" {
-    let request : @convex.Request = @json.from_json(module.request)
+  if pipeline_module.kind == "moonrobo-native-convex-gjk-module-v1" {
+    let request : @convex.Request = @json.from_json(pipeline_module.request)
     let bindings = call.entry.parameters.map(fn(p) {
       let v = call.named[p.name]
       @convex.Binding::{
@@ -15,7 +15,7 @@ fn validate_stage(
         dtype: v.dtype,
         shape: v.shape,
         byte_strides: v.byte_strides,
-        byte_offset: v.offset_bytes.to_int64(),
+        byte_offset: v.offset_bytes.reinterpret_as_int64(),
         buffer_bytes: buffers[v.buffer].bytes.length().to_int64(),
       }
     })
@@ -25,8 +25,10 @@ fn validate_stage(
         fail("convex stage requires initial zero rejection counters")
       }
     }
-  } else if module.kind == "moonrobo-native-convex-contact-module-v1" {
-    let request : @convex_contacts.Request = @json.from_json(module.request)
+  } else if pipeline_module.kind == "moonrobo-native-convex-contact-module-v1" {
+    let request : @convex_contacts.Request = @json.from_json(
+      pipeline_module.request,
+    )
     let bindings = call.entry.parameters.map(fn(p) {
       let v = call.named[p.name]
       @convex_contacts.Binding::{
@@ -35,7 +37,7 @@ fn validate_stage(
         dtype: v.dtype,
         shape: v.shape,
         byte_strides: v.byte_strides,
-        byte_offset: v.offset_bytes.to_int64(),
+        byte_offset: v.offset_bytes.reinterpret_as_int64(),
         buffer_bytes: buffers[v.buffer].bytes.length().to_int64(),
       }
     })
@@ -49,7 +51,9 @@ fn validate_stage(
       }
     }
   } else {
-    let request : @tile_solver.Request = @json.from_json(module.request)
+    let request : @tile_solver.Request = @json.from_json(
+      pipeline_module.request,
+    )
     let bindings = call.entry.parameters.map(fn(p) {
       let v = call.named[p.name]
       @tile_solver.Binding::{
@@ -72,7 +76,7 @@ fn validate_stage(
 fn protect_stages(
   program : Array[Op],
   modules : Map[String, Module],
-  protected : Map[String, String],
+  protected_status : Map[String, String],
   tiles : Array[Call],
   convex : Ref[Call?],
   collect : Bool,
@@ -80,20 +84,20 @@ fn protect_stages(
   for op in program {
     match op {
       Kernel(call) => {
-        let key = call.module + "::" + call.entry.key
+        let key = call.pipeline_module + "::" + call.entry.key
         if collect {
-          let names = if modules[call.module].kind ==
+          let names = if modules[call.pipeline_module].kind ==
             "moonrobo-mathdx-tile-module-v1" {
             tiles.push(call)
             ["status"]
-          } else if modules[call.module].kind ==
+          } else if modules[call.pipeline_module].kind ==
             "moonrobo-native-convex-gjk-module-v1" {
             guard convex.val is None else {
               fail("one terminal GJK stage only")
             }
             convex.val = Some(call)
             ["rejected_out"]
-          } else if modules[call.module].kind ==
+          } else if modules[call.pipeline_module].kind ==
             "moonrobo-native-convex-contact-module-v1" {
             ["rejected_out"]
           } else {
@@ -101,15 +105,16 @@ fn protect_stages(
           }
           for name in names {
             let owner = call.named[name].buffer
-            guard !protected.contains(owner) else {
+            guard !protected_status.contains(owner) else {
               fail("stage result gates require unique owner/producers")
             }
-            protected[owner] = key
+            protected_status[owner] = key
           }
         } else {
           for p in call.entry.parameters {
             if p.kind == "array" && p.access != "input" {
-              if protected.get(call.named[p.name].buffer) is Some(producer) {
+              if protected_status.get(call.named[p.name].buffer)
+                is Some(producer) {
                 guard producer == key else {
                   fail("another kernel rewrites stage status/rejection owner")
                 }
@@ -120,22 +125,22 @@ fn protect_stages(
       }
       CopyBytes(copy) =>
         if !collect {
-          guard !protected.contains(copy.destination) else {
+          guard !protected_status.contains(copy.destination) else {
             fail("copy overwrites stage result gate")
           }
         }
       ZeroBytes(zero) =>
         if !collect {
-          guard !protected.contains(zero.buffer) else {
+          guard !protected_status.contains(zero.buffer) else {
             fail("zero overwrites stage result gate")
           }
         }
       If(_, yes, no) => {
-        protect_stages(yes, modules, protected, tiles, convex, collect)
-        protect_stages(no, modules, protected, tiles, convex, collect)
+        protect_stages(yes, modules, protected_status, tiles, convex, collect)
+        protect_stages(no, modules, protected_status, tiles, convex, collect)
       }
       While(_, body) =>
-        protect_stages(body, modules, protected, tiles, convex, collect)
+        protect_stages(body, modules, protected_status, tiles, convex, collect)
     }
   }
 }
@@ -147,7 +152,7 @@ fn validate_stage_results(
 ) -> Unit raise {
   for call in prepared.tiles {
     let request : @tile_solver.Request = @json.from_json(
-      prepared.modules[call.module].request,
+      prepared.modules[call.pipeline_module].request,
     )
     for i in 0..<request.batch_size {
       guard scalar_i32(call.named["status"], buffers, [i]) == 0 else {
@@ -157,7 +162,7 @@ fn validate_stage_results(
   }
   if prepared.convex is Some(call) {
     let request : @convex.Request = @json.from_json(
-      prepared.modules[call.module].request,
+      prepared.modules[call.pipeline_module].request,
     )
     let count = scalar_i32(call.named["ncollision_in"], buffers, [0])
     let status = Array::makei(request.candidate_capacity, i => {
@@ -170,7 +175,7 @@ fn validate_stage_results(
   }
   if prepared.convex_contacts is Some(call) {
     let request : @convex_contacts.Request = @json.from_json(
-      prepared.modules[call.module].request,
+      prepared.modules[call.pipeline_module].request,
     )
     @convex_contacts.validate_results(
       request,

@@ -3,12 +3,6 @@
 extern "c" fn output_free_bytes_native(path : Bytes) -> Int64 = "moonrobo_output_free_bytes"
 
 ///|
-extern "c" fn checked_disk_product(
-  available : UInt64,
-  fragment_size : UInt64,
-) -> Int64 = "moonrobo_checked_disk_product"
-
-///|
 /// Read available bytes for a caller-selected existing path. This is a
 /// point-in-time filesystem observation, not reserved capacity.
 fn output_free_bytes(path : String) -> Int64 raise {

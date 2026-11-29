@@ -102,7 +102,7 @@ pub async fn export_initialization_stream(
             "recorded tracking metric disagrees with saved physics: " + metric,
           )
         }
-        differences[metric] = error.to_json()
+        differences[metric] = Json(error)
       }
       for i, frame in replay {
         let body_error = json_number(json_field(frame, "body_position_error_m"))
@@ -119,20 +119,20 @@ pub async fn export_initialization_stream(
       let result = json_fields(
         dataset(
           runtime,
-          episode.to_json(),
+          Json(episode),
           manifest,
           dt,
           "Recorded physical policy trajectory; reference-control labels excluded from goal",
         ),
       )
-      result["dataset_id"] = "g1-reference-initialization".to_json()
+      result["dataset_id"] = Json("g1-reference-initialization")
       emit({
         "label": json_field(evaluation, "label"),
         "record": record,
         "trial": trial,
-        "dataset": result.to_json(),
+        "dataset": Json(result),
         "model_checks": checks,
-        "recomputed_metric_differences": differences.to_json(),
+        "recomputed_metric_differences": Json(differences),
       })
     }
   }

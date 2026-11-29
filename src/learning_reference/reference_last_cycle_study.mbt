@@ -51,7 +51,7 @@ pub async fn run_last_cycle(
   for key, value in json_fields(charter) {
     merged[key] = value
   }
-  let config = merged.to_json()
+  let config = Json(merged)
   let refs_path = json_text(json_field(original_charter, "references"))
   guard source_digest(refs_path + "/manifest.json") ==
     json_text(json_field(previous, "reference_manifest_sha256")) else {
@@ -74,9 +74,9 @@ pub async fn run_last_cycle(
   }
   let records : Array[Json] = []
   let runs : Array[Json] = []
-  let native = json_text(
-    config_default(previous, "rng_semantics", "".to_json()),
-  ).contains("native xorshift32")
+  let native = json_text(config_default(previous, "rng_semantics", Json(""))).contains(
+    "native xorshift32",
+  )
   for method_json in json_array(json_field(charter, "methods")) {
     let method_name = json_text(method_json)
     for seed_json in json_array(json_field(charter, "seeds")) {
@@ -108,9 +108,9 @@ pub async fn run_last_cycle(
       )
       let model_path = sibling_checkpoint(after_path, "dynamics", after_cycle)
       let (model, _) = load_reference_dynamics(model_path)
-      let frozen_before = before.to_json()
-      let frozen_after = after.to_json()
-      let frozen_model = model.checkpoint(Json::null()).to_json()
+      let frozen_before = Json(before)
+      let frozen_after = Json(after)
+      let frozen_model = Json(model.checkpoint(Json::null()))
       let train_ids : Array[String] = @json.from_json(
         json_field(cycles[after_cycle], "training_episode_ids"),
       )
@@ -225,7 +225,7 @@ pub async fn run_last_cycle(
           if native {
             values
           } else {
-            values.map(value => value.to_float().to_double())
+            values.map(value => Float::from_double(value).to_double())
           }
         }
         guard precision(first.state) == precision(last.state) &&
@@ -265,15 +265,17 @@ pub async fn run_last_cycle(
           json_field(charter, "prediction_horizons"),
         )
         let metrics = (batch : CollectedBatch) => {
-          prediction_metrics(
-            batch.points.map(point => point.state),
-            batch.actions,
-            batch.next_states,
-            batch.points[0].context,
-            model.state_stats.scale,
-            horizons,
-            (state, action, context) => model.predict(state, action, context),
-          ).to_json()
+          Json(
+            prediction_metrics(
+              batch.points.map(point => point.state),
+              batch.actions,
+              batch.next_states,
+              batch.points[0].context,
+              model.state_stats.scale,
+              horizons,
+              (state, action, context) => model.predict(state, action, context),
+            ),
+          )
         }
         comparisons.push({
           "clip_index": clip,
@@ -286,8 +288,8 @@ pub async fn run_last_cycle(
             json_field(predicted_after, "return_mean"),
           ) -
           json_number(json_field(predicted_before, "return_mean")),
-          "actual_before": actual_before.to_json(),
-          "actual_after": actual_after.to_json(),
+          "actual_before": Json(actual_before),
+          "actual_after": Json(actual_after),
           "actual_prefix_change": actual_after.prefix_return -
           actual_before.prefix_return,
           "actual_full_change": actual_after.full_return -
@@ -303,9 +305,9 @@ pub async fn run_last_cycle(
         trials.append(group.trials)
         trials.push(old_trial)
       }
-      guard frozen_before == before.to_json() &&
-        frozen_after == after.to_json() &&
-        frozen_model == model.checkpoint(Json::null()).to_json() else {
+      guard frozen_before == Json(before) &&
+        frozen_after == Json(after) &&
+        frozen_model == Json(model.checkpoint(Json::null())) else {
         fail("diagnostic changed frozen learned tensors")
       }
       let row : Json = {

@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct SdfOptions {
   margin : Double
   narrow_band : Array[Double]
@@ -8,7 +9,7 @@ pub(all) struct SdfOptions {
   paired_samples : Bool
   sign_method : String
   linearization_error : Double?
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Actual Newton sparse texture arrays. Shape is z,y,x for textures and x,y,z
@@ -234,7 +235,7 @@ pub fn build_sparse_sdf(
   let threshold = options.linearization_error.unwrap_or(
     1.0e-6 * (ext[0] * ext[0] + ext[1] * ext[1] + ext[2] * ext[2]).sqrt(),
   )
-  let samples : Map[Int32, Array[Double]] = {}
+  let samples : Map[Int32, Array[Double]] = Map([])
   let mut active = 0
   let mut nlinear = 0
   for block in 0..<count {
@@ -333,7 +334,9 @@ pub fn build_sparse_sdf(
     let ax = address % blocks
     let ay = address / blocks % blocks
     let az = address / (blocks * blocks)
-    slots[slot] = ax.to_uint() | (ay.to_uint() << 10) | (az.to_uint() << 20)
+    slots[slot] = ax.reinterpret_as_uint() |
+      (ay.reinterpret_as_uint() << 10) |
+      (az.reinterpret_as_uint() << 20)
     let values = samples[block]
     for z in 0..<=8 {
       for y in 0..<=8 {

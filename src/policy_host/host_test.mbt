@@ -66,12 +66,7 @@ async test "task host completes without a client and keeps ticking through an in
       let running = group.spawn(allow_failure=true, () => host.serve(server))
       let advertised = for ;; {
         let advertisement = Some(@task.fetch_catalog(endpoint)) catch {
-          error => {
-            if @async.is_cancellation_error(error) {
-              raise error
-            }
-            None
-          }
+          _ => None
         }
         if advertisement is Some(value) {
           break value
@@ -117,7 +112,8 @@ async test "task host completes without a client and keeps ticking through an in
       assert_true(state(endpoint).state is Running)
       running.cancel()
       running.wait() catch {
-        error => if !@async.is_cancellation_error(error) { raise error }
+        @async.WaitedTaskAlreadyCancelled => ()
+        error => raise error
       }
       assert_eq(stops.val, 2)
       assert_true(

@@ -7,5 +7,4 @@ import {
   "vectie/moonrobo/src/runtime",
   "vectie/moonrobo/src/sdk_e1",
   "vectie/moonrobo/src/task",
-  "moonbitlang/core/json",
 }

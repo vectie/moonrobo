@@ -34,10 +34,10 @@ fn validate_report(report : Json, cuda : Bool, complete : Bool) -> Int32 raise {
       "schema": String("moonrobo.execution-profile.v1"),
       "enabled": True,
       "synchronized": False,
-      "max_spans": Number(6),
-      "recorded_spans": Number(6),
-      "dropped_spans": Number(1),
-      "open_spans": Number(0),
+      "max_spans": Number(6, ..),
+      "recorded_spans": Number(6, ..),
+      "dropped_spans": Number(1, ..),
+      "open_spans": Number(0, ..),
       "spans": Array(spans),
       ..
     } else {
@@ -48,10 +48,10 @@ fn validate_report(report : Json, cuda : Bool, complete : Bool) -> Int32 raise {
   for i, span in spans {
     guard span
       is {
-        "id": Number(id),
-        "parent_id": Number(parent),
-        "cpu_start_us": Number(start),
-        "cpu_submit_us": Number(elapsed),
+        "id": Number(id, ..),
+        "parent_id": Number(parent, ..),
+        "cpu_start_us": Number(start, ..),
+        "cpu_submit_us": Number(elapsed, ..),
         "cpu_inclusive": True,
         ..
       } else {
@@ -91,7 +91,11 @@ fn validate_report(report : Json, cuda : Bool, complete : Bool) -> Int32 raise {
         fail("CUDA interval has no current-stream identity")
       }
       match span {
-        { "gpu_status": String("complete"), "gpu_elapsed_ms": Number(ms), .. } => {
+        {
+          "gpu_status": String("complete"),
+          "gpu_elapsed_ms": Number(ms, ..),
+          ..
+        } => {
           guard ms >= 0.0 && !ms.is_inf() else {
             fail("invalid CUDA elapsed interval")
           }
@@ -159,7 +163,7 @@ fn run_probe() -> Unit raise {
   errdefer @tensor.profile_cancel(parent)
   let (profiled_x, profiled_loss) = forward_backward(backend, device)
   try
-    @tensor.profile_span("probe.cancelled", () => {
+    @tensor.profile_span("probe.cancelled", fn() -> Unit raise {
       fail("intentional probe failure")
     })
   catch {
@@ -185,7 +189,7 @@ fn run_probe() -> Unit raise {
   let memory : Json = if cuda {
     // The ONLY explicit synchronization added by this standalone probe.
     // Training profiling itself has no implicit synchronization boundary.
-    backend.cuda_memory_stats(0, synchronize=true).to_json()
+    Json(backend.cuda_memory_stats(0, synchronize=true))
   } else {
     Json::null()
   }

@@ -1,17 +1,19 @@
 ///|
 /// Exact nested-object keys, output channel name, and descriptive unit label.
 /// Paths never interpret dots, slashes, array indexes, or wildcards.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JsonlChannel {
   path : Array[String]
   target : String
   unit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JsonlRecipe {
   timestamp_path : Array[String]
   channels : Array[JsonlChannel]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_jsonl_recipe(recipe : JsonlRecipe) -> Result[Unit, String] {

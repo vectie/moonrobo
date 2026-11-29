@@ -1,6 +1,7 @@
 ///|
 /// One recorded beam. Unusable ranges keep their source representation and have
 /// no Cartesian coordinates. Offsets are seconds after the exact header stamp.
+#derive(Debug, Eq)
 pub(all) struct LaserBeam {
   index : Int32
   angle_rad : Double
@@ -11,12 +12,12 @@ pub(all) struct LaserBeam {
   intensity : Double?
   x_m : Double?
   y_m : Double?
-} derive(Debug, Eq)
+}
 
 ///|
 fn laser_json_optional(value : Double?) -> Json {
   match value {
-    Some(v) => v.to_json()
+    Some(v) => Json(v)
     None => Json::null()
   }
 }
@@ -25,11 +26,11 @@ fn laser_json_optional(value : Double?) -> Json {
 /// Emit explicit nulls for unavailable values; their omission could hide missing returns.
 pub impl ToJson for LaserBeam with fn to_json(self) {
   {
-    "index": self.index.to_json(),
-    "angle_rad": self.angle_rad.to_json(),
-    "acquisition_offset_s": self.acquisition_offset_s.to_json(),
-    "raw_range": self.raw_range.to_json(),
-    "status": self.status.to_json(),
+    "index": Json(self.index),
+    "angle_rad": Json(self.angle_rad),
+    "acquisition_offset_s": Json(self.acquisition_offset_s),
+    "raw_range": Json(self.raw_range),
+    "status": Json(self.status),
     "range_m": laser_json_optional(self.range_m),
     "intensity": laser_json_optional(self.intensity),
     "x_m": laser_json_optional(self.x_m),
@@ -39,6 +40,7 @@ pub impl ToJson for LaserBeam with fn to_json(self) {
 
 ///|
 /// A sensor-frame observation, with no transform, deskew or occupancy inference.
+#derive(Debug, Eq, ToJson)
 pub(all) struct LaserScan {
   source_line_number : Int32
   sec : Int32
@@ -53,23 +55,24 @@ pub(all) struct LaserScan {
   range_max_m : Double
   usable_count : Int32
   beams : Array[LaserBeam]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct LaserScanRecording {
   format : String
   coordinates : String
   timing : String
   frame_id : String
   scans : Array[LaserScan]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn laser_number(
   fields : Map[String, Json],
   key : String,
 ) -> Result[Double, String] {
-  guard fields.get(key) is Some(Number(value)) &&
+  guard fields.get(key) is Some(Number(value, ..)) &&
     !value.is_nan() &&
     !value.is_inf() else {
     return Err(key + " must be a finite JSON number")
@@ -106,7 +109,7 @@ fn laser_row(
     Ok(v) => v
     Err(e) => return Err("stamp.nanosec: " + e)
   }
-  let metadata : Map[String, Double] = {}
+  let metadata : Map[String, Double] = Map([])
   for
     key in [
       "angle_min", "angle_max", "angle_increment", "time_increment", "scan_time",
@@ -162,13 +165,13 @@ fn laser_row(
       None
     } else {
       match intensities[index] {
-        Number(v) if !v.is_nan() && !v.is_inf() => Some(v)
+        Number(v, ..) if !v.is_nan() && !v.is_inf() => Some(v)
         Null => None
         _ => return Err("intensities must contain finite numbers or null")
       }
     }
     let range_m = match raw_range {
-      Number(v) if !v.is_nan() && !v.is_inf() => Some(v)
+      Number(v, ..) if !v.is_nan() && !v.is_inf() => Some(v)
       Null | String("NaN" | "Infinity" | "+Infinity" | "-Infinity") => None
       _ =>
         return Err(

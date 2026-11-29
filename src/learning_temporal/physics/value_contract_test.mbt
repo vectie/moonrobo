@@ -36,11 +36,15 @@ test "value points end physical return at original task cap and reject held-out 
     case_id: "stand",
     reference_nominal_rad: [0.0],
   }
-  let points = episode_value_points(episode, actor, 0.02, 0.04, 0.9, 0.8, fn(
-    _,
-  ) {
-    [0.0]
-  })
+  let points = @physics.episode_value_points(
+    episode,
+    actor,
+    0.02,
+    0.04,
+    0.9,
+    0.8,
+    fn(_) { [0.0] },
+  )
   assert_eq(points.map(fn(p) { p.remaining }), [0.04, 0.02])
   assert_eq(points[1].target, 3.0)
   let continuation = 1.0 / (1.0 + @math.exp(-22.5)) / (1.0 + @math.exp(-10.0))
@@ -49,11 +53,13 @@ test "value points end physical return at original task cap and reject held-out 
   )
   let held_out : @native_physics.Episode = { ..episode, split: "test", }
   let rejected : Array[@temporal.ValuePoint]? = Some(
-    episode_value_points(held_out, actor, 0.02, 0.04, 0.9, 0.8, fn(_) { [0.0] }),
+    @physics.episode_value_points(held_out, actor, 0.02, 0.04, 0.9, 0.8, fn(_) {
+      [0.0]
+    }),
   ) catch {
     _ => None
   }
-  assert_true(rejected.is_none())
+  assert_true(rejected is None)
 }
 
 ///|

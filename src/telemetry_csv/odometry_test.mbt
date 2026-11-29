@@ -24,18 +24,18 @@ fn odom_message(
   pc? : Json,
   tc? : Json,
 ) -> String {
-  let covariance = Array::make(36, 0.0).to_json()
+  let covariance = Json(Array::make(36, 0.0))
   (
     {
       "header": { "stamp": { "sec": sec, "nanosec": ns }, "frame_id": frame },
       "child_frame_id": child,
       "pose": {
         "pose": { "position": position, "orientation": orientation },
-        "covariance": pc.or(covariance),
+        "covariance": pc.unwrap_or(covariance),
       },
       "twist": {
         "twist": { "linear": linear, "angular": angular },
-        "covariance": tc.or(covariance),
+        "covariance": tc.unwrap_or(covariance),
       },
     } : Json).stringify()
 }
@@ -47,7 +47,7 @@ test "Odometry preserves different frames and raw covariance while exporting sel
   covariance[1] = -0.25
   covariance[35] = 9.0
   let text = "\n" +
-    odom_message(pc=covariance.to_json()) +
+    odom_message(pc=Json(covariance)) +
     "\n\n" +
     odom_message(ns=100000000)
   let imported = @telemetry_csv.import_odometry_jsonl(text, odom_recipe()).unwrap()
@@ -140,7 +140,7 @@ test "Odometry validates unselected nested fields and both covariance arrays" {
       odom_message(angular={ "x": 1, "y": 2, "z": "3" }),
       odom_message(position={ "x": 1, "y": 2 }),
       odom_message(pc=[0]),
-      odom_message(tc=bad_covariance.to_json()),
+      odom_message(tc=Json(bad_covariance)),
       odom_message(angular={ "x": 9.81, "y": 0, "z": 0 }).replace(
         old="9.81",
         new="1e999",
@@ -228,7 +228,7 @@ test "Odometry rejects malformed and duplicate keys while allowing blank lines" 
 
 ///|
 test "Odometry recipe is strict for both JSON and direct API callers" {
-  let text = odom_recipe().to_json().stringify()
+  let text = Json(odom_recipe()).stringify()
   assert_eq(@telemetry_csv.parse_odometry_recipe(text).unwrap(), odom_recipe())
   for
     recipe in [
@@ -244,8 +244,7 @@ test "Odometry recipe is strict for both JSON and direct API callers" {
       @telemetry_csv.import_odometry_jsonl(odom_message(), recipe) is Err(_),
     )
     assert_true(
-      @telemetry_csv.parse_odometry_recipe(recipe.to_json().stringify())
-      is Err(_),
+      @telemetry_csv.parse_odometry_recipe(Json(recipe).stringify()) is Err(_),
     )
   }
   for

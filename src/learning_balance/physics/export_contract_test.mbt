@@ -17,7 +17,7 @@ test "recorded next-state reconstruction matches captured contact replay" {
   let (episode, trial) = runtime.rollout(case, 7, "position", 0.12, 0.02, fn() {
     rng.normal()
   })
-  let actual = replay_from_recorded_states(runtime, episode, 0.02)
+  let actual = @physics.replay_from_recorded_states(runtime, episode, 0.02)
   assert_true(trial.replay.any(fn(row) { row.contacts > 0 }))
   assert_eq(actual.length(), trial.replay.length())
   for i, row in actual {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct State {
   p : Array[Double]
   rotation : Array[Double]
@@ -6,7 +7,7 @@ pub(all) struct State {
   w : Array[Double]
   q : Array[Double]
   qd : Array[Double]
-} derive(Debug)
+}
 
 ///|
 pub fn flatten_state(s : State) -> Array[Double] {
@@ -32,6 +33,7 @@ pub fn unflatten_state(x : Array[Double]) -> State {
 }
 
 ///|
+#derive(Debug, @json.FromJson)
 pub(all) struct BodySpec {
   name : String
   parent : Int32
@@ -41,23 +43,25 @@ pub(all) struct BodySpec {
   offset_rotation : Array[Double]
   pivot : Array[Double]
   qref : Double
-} derive(Debug, @json.FromJson)
+}
 
 ///|
+#derive(Debug, @json.FromJson)
 pub(all) struct Kinematics {
   bodies : Array[BodySpec]
   tracked : Array[Int32]
   q_lo : Array[Double]
   q_hi : Array[Double]
-} derive(Debug, @json.FromJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct BodyState {
   p : Array[Double]
   rotation : Array[Double]
   v : Array[Double]
   w : Array[Double]
-} derive(Debug)
+}
 
 ///|
 pub fn Kinematics::forward(

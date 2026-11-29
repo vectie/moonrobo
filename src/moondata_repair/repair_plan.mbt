@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredRepairRunResult {
   root : String
   repair_run_id : @moondata_core.RepairRunId
@@ -7,7 +8,7 @@ pub(all) struct StoredRepairRunResult {
   catalog_entry_count : Int32
   repair_run : @moondata_core.RepairRun
   validation_result : @moondata_validate.StoredValidationResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn repair_run_id(generated_at_ms : Int64) -> @moondata_core.RepairRunId {

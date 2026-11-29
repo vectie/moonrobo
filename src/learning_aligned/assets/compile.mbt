@@ -101,18 +101,14 @@ pub async fn compile_description(
   }
   let receipt : Json = {
     "format": "moonrobo.aligned-robot-compilation.v1",
-    "urdf_sha256": @artifacts.sha256(source_bytes).to_json(),
-    "robot_path": robot_path.to_json(),
-    "scene_path": scene_path.to_json(),
-    "robot_sha256": @artifacts.sha256(@fs.read_file(robot_path).binary()).to_json(),
-    "scene_sha256": @artifacts.sha256(@fs.read_file(scene_path).binary()).to_json(),
-    "mujoco_version": version.to_json(),
-    "self_collisions": self_collisions.to_json(),
-    "dimensions": {
-      "qpos": nq.to_json(),
-      "qvel": nv.to_json(),
-      "actions": nu.to_json(),
-    },
+    "urdf_sha256": Json(@artifacts.sha256(source_bytes)),
+    "robot_path": Json(robot_path),
+    "scene_path": Json(scene_path),
+    "robot_sha256": Json(@artifacts.sha256(@fs.read_file(robot_path).binary())),
+    "scene_sha256": Json(@artifacts.sha256(@fs.read_file(scene_path).binary())),
+    "mujoco_version": Json(version),
+    "self_collisions": Json(self_collisions),
+    "dimensions": { "qpos": Json(nq), "qvel": Json(nv), "actions": Json(nu) },
     "substep_seconds": 0.005,
     "physics_scope": "native MuJoCo; matching retarget URDF and PD constants, not Isaac/MuJoCo-Warp parity",
   }

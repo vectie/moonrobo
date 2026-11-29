@@ -8,5 +8,7 @@ test "rotation fixture rows decode matrices without accepting malformed trailing
   }
   assert_eq(rows(input, "matrices", 9), rows(input, "flat", 9))
   assert_eq(rows(input, "matrices", 9).length(), 2)
-  assert_true((try? rows(input, "bad", 9)) is Err(_))
+  assert_true(
+    (Ok(rows(input, "bad", 9)) catch { error => Err(error) }) is Err(_),
+  )
 }

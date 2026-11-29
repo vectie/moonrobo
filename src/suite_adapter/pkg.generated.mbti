@@ -8,19 +8,19 @@ import {
 }
 
 // Values
-pub fn adapter_declaration_json() -> Json
+pub fn adapter_declaration_json() -> @json.Json
 
 pub fn adapter_id() -> String
 
 pub fn adapter_protocol() -> String
 
-pub fn decode_moonflow_adapter_request(Json) -> MoonflowAdapterRequest raise
+pub fn decode_moonflow_adapter_request(@json.Json) -> MoonflowAdapterRequest raise
 
 pub fn find_operation_contract(String) -> AdapterOperationContract?
 
-pub fn moonflow_adapter_capability_json() -> Json
+pub fn moonflow_adapter_capability_json() -> @json.Json
 
-pub fn moonflow_adapter_capability_json_with_health(Bool) -> Json
+pub fn moonflow_adapter_capability_json_with_health(Bool) -> @json.Json
 
 pub fn operation_contracts() -> Array[AdapterOperationContract]
 
@@ -35,6 +35,7 @@ pub fn valid_moonflow_adapter_request(MoonflowAdapterRequest) -> Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterAttemptRecord {
   contract_id : String
   adapter_id : String
@@ -48,8 +49,9 @@ pub(all) struct AdapterAttemptRecord {
   adapter_result_ref : String
   started_at : String
   updated_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterHealthAttestation {
   contract_id : String
   adapter_id : String
@@ -63,8 +65,9 @@ pub(all) struct AdapterHealthAttestation {
   operation_refs : Array[String]
   evidence_ref : String
   evidence_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterOperationContract {
   operation_id : String
   version : String
@@ -76,8 +79,9 @@ pub(all) struct AdapterOperationContract {
   review_required : Bool
   physical_execution_allowed : Bool
   evidence_outputs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterOperationReadiness {
   operation_id : String
   ready : Bool
@@ -85,8 +89,9 @@ pub(all) struct AdapterOperationReadiness {
   authority_class : String
   next_route : String
   blockers : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterOperationReceipt {
   contract_id : String
   adapter_id : String
@@ -102,12 +107,13 @@ pub(all) struct AdapterOperationReceipt {
   observed_input_digests : Array[String]
   evidence_refs : Array[String]
   output_contract : String
-  output : Json
+  output : @json.Json
   error_kind : String
   message : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterReadiness {
   contract_id : String
   adapter_id : String
@@ -117,8 +123,9 @@ pub(all) struct AdapterReadiness {
   physical_effects_exposed : Bool
   operations : Array[AdapterOperationReadiness]
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterReconciliationReport {
   contract_id : String
   adapter_id : String
@@ -130,8 +137,9 @@ pub(all) struct AdapterReconciliationReport {
   result : MoonflowAdapterResult
   message : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernedCommandGoal {
   contract_id : String
   robot_id : String
@@ -139,8 +147,9 @@ pub(all) struct GovernedCommandGoal {
   goal : String
   now_ms : Int64
   remember : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MoonflowAdapterRequest {
   request_id : String
   run_id : String
@@ -158,11 +167,12 @@ pub(all) struct MoonflowAdapterRequest {
   required_claim : String
   input_digest : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   created_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn MoonflowAdapterRequest::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonflowAdapterResult {
   result_id : String
   request_id : String
@@ -176,12 +186,13 @@ pub(all) struct MoonflowAdapterResult {
   error_kind : String
   compensable : Bool
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoboBookRef {
   contract_id : String
   robobook_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

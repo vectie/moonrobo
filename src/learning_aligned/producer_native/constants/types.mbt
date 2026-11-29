@@ -1,69 +1,78 @@
 ///|
 /// Host-side constant fragments. No SDK, device state or model is initialized.
+#derive(Debug)
 pub suberror ConstantsError {
   Invalid(String)
   Unsupported(String)
-} derive(Debug)
+}
 
 ///|
 /// MuJoCo quaternion component order, not Newton's xyzw storage order.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct Quaternion {
   w : Double
   x : Double
   y : Double
   z : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct PrincipalInertia {
   moments : @geometry.Vec3
   orientation : Quaternion
   axes : @geometry.Basis3
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct NewtonBodies {
   mass : Array[Double]
   com : Array[@geometry.Vec3]
   inertia : Array[@geometry.Basis3]
   gravcomp : Array[Double]?
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct BodyConstant {
   mass : Double
   ipos : @geometry.Vec3
   inertia : @geometry.Vec3
   iquat : Quaternion
   gravcomp : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Mapping entries -1 retain the existing MuJoCo world/sentinel row.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct BodyUpdate {
   newton : NewtonBodies
   mapping : Array[Array[Int32]]
   existing : Array[Array[BodyConstant]]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct SubtreeRequest {
   parent : Array[Int32]
   body_mass : Array[Array[Double]]
   output_worlds : Int32
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// M must already be the actual qpos0 mass matrix assembled with authored
 /// armature. This package does not assemble M or remove locking by subtraction.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct MeanInertiaRequest {
   nv : Int32
   row_nnz : Array[Int32]
   row_adr : Array[Int32]
   matrix : Array[Array[Double]]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct PairConstant {
   solref : Array[Double]
   solreffriction : Array[Double]
@@ -71,10 +80,11 @@ pub(all) struct PairConstant {
   margin : Double
   gap : Double
   friction : Array[Double]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Each optional source is a flat world-major Newton custom attribute.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct PairOverrides {
   solref : Array[Array[Double]]?
   solreffriction : Array[Array[Double]]?
@@ -82,18 +92,20 @@ pub(all) struct PairOverrides {
   margin : Array[Double]?
   gap : Array[Double]?
   friction : Array[Array[Double]]?
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct PairUpdate {
   pairs_per_world : Int32
   existing : Array[Array[PairConstant]]
   overrides : PairOverrides
   zero_native_ccd_margins : Bool
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Supported analytic geometry kinds exclude mesh/heightfield pose corrections.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ShapeProperties {
   kind : String
   friction : @geometry.Vec3
@@ -107,9 +119,10 @@ pub(all) struct ShapeProperties {
   solmix : Double?
   margin : Double
   gap : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct GeomConstant {
   friction : @geometry.Vec3
   solref : Array[Double]
@@ -120,21 +133,23 @@ pub(all) struct GeomConstant {
   solmix : Double
   margin : Double
   gap : Double
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct GeomUpdate {
   shapes : Array[ShapeProperties]
   mapping : Array[Array[Int32]]
   existing : Array[Array[GeomConstant]]
   zero_native_ccd_margins : Bool
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson)
 pub(all) struct ReferenceRequest {
   qpos : Array[Array[Double]]
   qpos0 : Array[Array[Double]]
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 /// Owns only copied host data, never an active solver transaction.
@@ -145,10 +160,11 @@ pub struct ReferenceQpos {
 
 ///|
 /// CLI-friendly explicit typed payload; operation names are fixed.
+#derive(Debug, FromJson, ToJson)
 pub(all) struct CommandRequest {
   operation : String
   parameters : Json
-} derive(Debug, FromJson, ToJson)
+}
 
 ///|
 fn finite(value : Double) -> Bool {

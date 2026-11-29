@@ -12,7 +12,7 @@ pub fn accepted_plan(ObservationTaskPlan) -> ObservationTaskPlan
 
 pub fn observe_task_request(String, String, @core.Requester, String, Int64) -> RobotTaskRequest
 
-pub fn plan_json(ObservationTaskPlan, indent? : Int) -> String
+pub fn plan_json(ObservationTaskPlan, indent? : Int32) -> String
 
 pub fn plan_observation_task(@core.RobotProfile, RobotTaskRequest) -> Result[ObservationTaskPlan, RobotTaskIssue]
 
@@ -23,6 +23,7 @@ pub fn task_message_request(String, String, @core.Requester, String, Int64) -> R
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ObservationTaskPlan {
   task_id : String
   status : RobotTaskStatus
@@ -32,28 +33,32 @@ pub(all) struct ObservationTaskPlan {
   requester : @core.Requester
   goal : String
   planned_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotTaskIntentDraft {
   intent_id : String
   receipt_id : String
   capability : String
   parameters : Map[String, String]
-  telemetry_age_ms : Int
+  telemetry_age_ms : Int32
   developer_gate : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotTaskIssue {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RobotTaskKind {
   ObserveTelemetry
   ReviewCommandIntent
   ReviewMaintenance
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotTaskMessagePlan {
   message_id : String
   task : RobotTaskRequest
@@ -64,16 +69,18 @@ pub(all) struct RobotTaskMessagePlan {
   requires_review : Bool
   suggested_capability : String
   intent_draft : RobotTaskIntentDraft?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotTaskMessageRequest {
   message_id : String
   robot_id : String
   requested_by : @core.Requester
   message : String
   now_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotTaskRequest {
   task_id : String
   robot_id : String
@@ -81,13 +88,14 @@ pub(all) struct RobotTaskRequest {
   requested_by : @core.Requester
   goal : String
   now_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RobotTaskStatus {
   Planned
   Accepted
   Rejected
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

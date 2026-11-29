@@ -150,14 +150,16 @@ fn locomotion_screen(
     rt.set_state(raw)
     windows += 1
     for f in (start + 1)..<=(start + 5).min(rows.length() - 1) {
-      let ref = target.states[f]
-      ignore(rt.step(ref.q[:robot.joints.length()].to_owned(), 4))
+      let reference_state = target.states[f]
+      ignore(rt.step(reference_state.q[:robot.joints.length()].to_owned(), 4))
       let measured = @tracking.state(rt, layout)
-      worst_pos = worst_pos.max(distance(measured.p, ref.p))
-      worst_ori = worst_ori.max(angle(measured.rotation, ref.rotation))
+      worst_pos = worst_pos.max(distance(measured.p, reference_state.p))
+      worst_ori = worst_ori.max(
+        angle(measured.rotation, reference_state.rotation),
+      )
       let mut square = 0.0
       for j, tau in rt.actuator_force() {
-        let error = measured.q[j] - ref.q[j]
+        let error = measured.q[j] - reference_state.q[j]
         square += error * error
         worst_torque_ratio = worst_torque_ratio.max(tau.abs() / robot.effort[j])
       }

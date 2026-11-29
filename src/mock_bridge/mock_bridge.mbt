@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MockBridgeState {
   bridge_id : @core.BridgeId
   robot_id : @core.RobotId
   frame_index : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn new(profile : @core.RobotProfile) -> MockBridgeState {

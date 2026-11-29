@@ -41,7 +41,7 @@ fn definition(source : String, name : String) -> String raise {
   } else {
     start
   }
-  lines[first:end].to_array().join("\n") + "\n"
+  lines[first:end].to_owned().join("\n") + "\n"
 }
 
 ///|

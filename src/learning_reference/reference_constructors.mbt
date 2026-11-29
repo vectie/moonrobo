@@ -153,14 +153,16 @@ pub fn ReferenceActor::fit_normalization(
 }
 
 ///|
+#derive(FromJson)
 struct HingeSpec {
   observation_index : Int32
   axis : Array[Double]
   anchor : Array[Double]
   reference : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct BodySpec {
   parent : Int32
   position : Array[Double]
@@ -168,21 +170,23 @@ struct BodySpec {
   com_position : Array[Double]
   mass : Double
   joints : Array[HingeSpec]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct FootSpec {
   body : Int32
   position : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct GeometrySpec {
   format : String
   joint_names : Array[String]
   bodies : Array[BodySpec]
   feet : Array[FootSpec]
-} derive(FromJson)
+}
 
 ///|
 pub fn kinematics_from_spec(json : Json) -> @balance.Kinematics raise {

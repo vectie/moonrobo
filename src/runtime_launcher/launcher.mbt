@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeLaunchReceipt {
   launch_id : String
   runtime_id : String
@@ -13,9 +14,10 @@ pub(all) struct RuntimeLaunchReceipt {
   bridge_base_url : String
   issue_count : Int32
   plan : @supervisor.SupervisorPlan
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RuntimeLaunchResult {
   persisted : Bool
   launch_id : String
@@ -23,7 +25,7 @@ pub(all) struct RuntimeLaunchResult {
   receipt_path : String
   command : Array[String]
   receipt : RuntimeLaunchReceipt
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn issue(
@@ -92,7 +94,7 @@ pub fn receipt_json(
   receipt : RuntimeLaunchReceipt,
   indent~ : Int32 = 2,
 ) -> String {
-  receipt.to_json().stringify(indent~)
+  Json(receipt).stringify(indent~)
 }
 
 ///|

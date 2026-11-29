@@ -58,11 +58,13 @@ fn run(args : Array[String]) -> Unit raise {
       (
         {
           "format": "moonrobo.telemetry-exclusion-file.v1",
-          "source_sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)).to_json(),
-          "recipe_sha256": @crypto.bytes_to_hex_string(
-            @crypto.sha256(recipe_bytes),
-          ).to_json(),
-          "edit": report.to_json(),
+          "source_sha256": Json(
+            @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+          ),
+          "recipe_sha256": Json(
+            @crypto.bytes_to_hex_string(@crypto.sha256(recipe_bytes)),
+          ),
+          "edit": Json(report),
         } : Json).stringify(indent=2),
     )
   }
@@ -73,7 +75,7 @@ fn main {
   run(@env.args()) catch {
     error => {
       println("telemetry_exclude: \{error}")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

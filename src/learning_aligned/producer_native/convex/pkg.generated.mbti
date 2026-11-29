@@ -7,30 +7,33 @@ import {
 }
 
 // Values
-pub async fn compile_specialization(CompileConfig) -> Json
+pub async fn compile_specialization(CompileConfig) -> @json.Json
 
 pub fn lower(Request) -> Lowered raise
 
 pub fn validate_bindings(Request, Array[Binding]) -> Unit raise
 
-pub fn validate_results(Request, Int, Array[Int], Array[Int]) -> Unit raise
+pub fn validate_results(Request, Int32, Array[Int32], Array[Int32]) -> Unit raise
 
 // Errors
+#derive(@debug.Debug)
 pub suberror Unsupported {
   Invalid(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Binding {
   name : String
   allocation : String
   dtype : String
-  shape : Array[Int]
-  byte_strides : Array[Int]
+  shape : Array[Int32]
+  byte_strides : Array[Int32]
   byte_offset : Int64
   buffer_bytes : Int64
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CompileConfig {
   request : Request
   mujoco_warp_root : String
@@ -39,40 +42,44 @@ pub(all) struct CompileConfig {
   options : Array[String]
   kind : String
   output : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Entry {
   forward : String
-  launch_shape : Array[Int]
+  launch_shape : Array[Int32]
   parameters : Array[Parameter]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct Lowered {
   source : String
   source_sha256 : String
   specialization_sha256 : String
   request : Request
   entry : Entry
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Parameter {
   name : String
   c_type : String
   kind : String
   dtype : String
-  rank : Int
+  rank : Int32
   access : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Request {
-  nworld : Int
-  ngeom : Int
-  candidate_capacity : Int
-  vertex_capacity : Int
-  gjk_iterations : Int
+  nworld : Int32
+  ngeom : Int32
+  candidate_capacity : Int32
+  vertex_capacity : Int32
+  gjk_iterations : Int32
   tolerance : Double
   cutoff : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

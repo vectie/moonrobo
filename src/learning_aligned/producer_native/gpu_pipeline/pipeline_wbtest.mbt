@@ -22,7 +22,7 @@ test "finalizer tags preserve primitive ABI without float conversion" {
     ] {
     assert_eq(host_scalar_type(tag), expected)
   }
-  assert_true(rejects(fn() { ignore(host_scalar_type("f16")) }))
+  assert_true(rejects(() => ignore(host_scalar_type("f16"))))
 }
 
 ///|
@@ -39,9 +39,9 @@ test "full compound span and self alias are independent proofs" {
   }
   assert_eq(span(packed, buffers), (0UL, 56UL))
   writable(packed)
-  assert_true(rejects(fn() { writable({ ..packed, byte_strides: [4], }) }))
+  assert_true(rejects(() => writable({ ..packed, byte_strides: [4], })))
   assert_true(
-    rejects(fn() { ignore(span({ ..packed, offset_bytes: 4UL, }, buffers)) }),
+    rejects(() => ignore(span({ ..packed, offset_bytes: 4UL, }, buffers))),
   )
 }
 
@@ -63,12 +63,12 @@ test "index owner protection applies to nested copy and zero" {
     offset_bytes: 0UL,
   }
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       validate_writes([If(predicate, [CopyBytes(copy)], [])], immutable)
     }),
   )
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       validate_writes(
         [ZeroBytes({ buffer: "indices", offset_bytes: 0UL, count_bytes: 4UL, })],
         immutable,
@@ -79,7 +79,7 @@ test "index owner protection applies to nested copy and zero" {
 
 ///|
 test "protected atomic counters reject copy even in conditional branch" {
-  let protected : Map[String, String] = { "count": "module::contacts" }
+  let protected_status : Map[String, String] = { "count": "module::contacts" }
   let copy : Copy = {
     source: "source",
     source_offset: 0UL,
@@ -88,11 +88,11 @@ test "protected atomic counters reject copy even in conditional branch" {
     count_bytes: 4UL,
   }
   assert_true(
-    rejects(fn() { protect_counters([CopyBytes(copy)], protected, false) }),
+    rejects(() => protect_counters([CopyBytes(copy)], protected_status, false)),
   )
   protect_counters(
     [ZeroBytes({ buffer: "count", offset_bytes: 0UL, count_bytes: 4UL, })],
-    protected,
+    protected_status,
     false,
   )
 }
@@ -116,7 +116,7 @@ test "nested predicate objects reject unknown keys before CUDA setup" {
       },
     },
   ]
-  assert_true(rejects(fn() { check_commands(commands, 0, Ref(0)) }))
+  assert_true(rejects(() => check_commands(commands, 0, Ref(0))))
 }
 
 ///|
@@ -131,8 +131,10 @@ test "CPU Double seed packing retains signed zero raw bits" {
 
 ///|
 test "device convergence control proof rejects zero and copy through branches" {
-  let protected : Map[String, String] = { "nsolving": "solver::newton-done" }
-  let modules : Map[String, Module] = {}
+  let protected_status : Map[String, String] = {
+    "nsolving": "solver::newton-done",
+  }
+  let modules : Map[String, Module] = Map([])
   let predicate : View = {
     buffer: "nsolving",
     dtype: "int32",
@@ -146,11 +148,11 @@ test "device convergence control proof rejects zero and copy through branches" {
     count_bytes: 4UL,
   })
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       protect_convergence(
         [If(predicate, [zero], [])],
         modules,
-        protected,
+        protected_status,
         [],
         false,
       )
@@ -164,11 +166,11 @@ test "device convergence control proof rejects zero and copy through branches" {
     count_bytes: 4UL,
   })
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       protect_convergence(
         [While(predicate, [copy])],
         modules,
-        protected,
+        protected_status,
         [],
         false,
       )
@@ -178,13 +180,15 @@ test "device convergence control proof rejects zero and copy through branches" {
 
 ///|
 test "MathDx and convex publication gates cannot be zeroed afterward" {
-  let protected : Map[String, String] = { "status": "tile::mathdx-tile-factor" }
+  let protected_status : Map[String, String] = {
+    "status": "tile::mathdx-tile-factor",
+  }
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       protect_stages(
         [ZeroBytes({ buffer: "status", offset_bytes: 0UL, count_bytes: 4UL, })],
         {},
-        protected,
+        protected_status,
         [],
         Ref(None),
         false,
@@ -202,11 +206,11 @@ test "solver failure cannot be cleared or copied inside a captured branch" {
     byte_strides: [4],
     offset_bytes: 0UL,
   }
-  let protected : Map[String, StickyStatus] = {
-    "failure": { module: "solver", view, },
+  let protected_status : Map[String, StickyStatus] = {
+    "failure": { pipeline_module: "solver", view, },
   }
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       protect_solver_status(
         [
           While(view, [
@@ -219,13 +223,13 @@ test "solver failure cannot be cleared or copied inside a captured branch" {
         ],
         {},
         {},
-        protected,
+        protected_status,
         false,
       )
     }),
   )
   assert_true(
-    rejects(fn() {
+    rejects(() => {
       protect_solver_status(
         [
           If(view, [], [
@@ -240,7 +244,7 @@ test "solver failure cannot be cleared or copied inside a captured branch" {
         ],
         {},
         {},
-        protected,
+        protected_status,
         false,
       )
     }),

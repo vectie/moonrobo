@@ -1,76 +1,87 @@
 ///|
+#derive(FromJson, ToJson)
 struct Versions {
   warp : String
   isaaclab_revision : String
   newton_revision : String
   mujoco_warp : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct AssetIdentity {
   usd_sha256 : String
   mjcf_sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct GraphPaths {
   step : String
   reset : String
   context : String
   refresh : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct BundleFile {
   path : String
   sha256 : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct SharedRegion {
   name : String
   bytes : Int32
   scalar_type : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct BufferView {
   binding : String
   offset_elements : Int32
   row_stride_elements : Int32
   component_stride_elements : Int32
   width : Int32
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct WorldProperty {
   binding : String
   indices : Array[Array[Int32]]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct GroundProperty {
   binding : String
   indices : Array[Int32]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct ComProperty {
   binding : String
   indices : Array[Array[Int32]]
   base : Array[Array[Double]]
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct ContextWrites {
   shape_friction : WorldProperty
   ground_friction : GroundProperty
   torso_com : ComProperty
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson(fields(method_name(rename="method"))), ToJson(fields(method_name(rename="method"))))
 struct ImplicitCommandCapture {
-  method : String
+  method_name : String
   target_kernel : String
   uses_actual_joint_map : Bool
   compute_processed_targets : Bool
@@ -80,9 +91,10 @@ struct ImplicitCommandCapture {
   external_wrench_logic_preserved : Bool
   dirty_tendon_submission_preserved : Bool
   other_scene_writers_preserved : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct AllImplicitCapture {
   joint_count : Int32
   group_count : Int32
@@ -102,7 +114,7 @@ struct AllImplicitCapture {
   post_step_callbacks_preserved : Bool
   scene_write_data_to_sim_included : Bool
   command_submission : ImplicitCommandCapture?
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn AllImplicitCapture::validate_commands(
@@ -111,7 +123,7 @@ fn AllImplicitCapture::validate_commands(
   match (self.scene_write_data_to_sim_included, self.command_submission) {
     (true, None) => ()
     (false, Some(c)) => {
-      guard c.method == "pinned_implicit_target_kernel" &&
+      guard c.method_name == "pinned_implicit_target_kernel" &&
         c.target_kernel ==
         "isaaclab.assets.articulation.ordering_kernels.launch_reorder_joint_targets_user_to_backend" &&
         c.uses_actual_joint_map &&
@@ -135,6 +147,7 @@ fn AllImplicitCapture::validate_commands(
 }
 
 ///|
+#derive(FromJson, ToJson)
 struct CaptureContract {
   physics_steps_per_control : Int32
   uses_single_state : Bool
@@ -150,7 +163,7 @@ struct CaptureContract {
   persistent_numeric_union_complete : Bool
   update_data_interval : Int32
   broadphase : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn CaptureContract::validate_step(self : CaptureContract) -> Unit raise {
@@ -191,15 +204,17 @@ fn CaptureContract::validate_step(self : CaptureContract) -> Unit raise {
 }
 
 ///|
+#derive(FromJson, ToJson)
 struct SolverConfig {
   njmax : Int32
   nconmax : Int32
   integrator : String
   cone : String
   use_mujoco_contacts : Bool
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct Manifest {
   format : String
   capacity_profile : String?
@@ -220,7 +235,7 @@ struct Manifest {
   env_origins : Array[Array[Double]]
   capture_contract : CaptureContract
   solver_cfg : SolverConfig
-} derive(FromJson, ToJson)
+}
 
 ///|
 fn Manifest::profile(self : Manifest) -> @capacity.CapacityProfile raise {
@@ -270,7 +285,7 @@ fn relative_path(path : String) -> Bool {
     part != "" &&
     part != "." &&
     part != ".." &&
-    @utf8.encode(part.to_string()).length() <= 255
+    @utf8.encode(part.to_owned()).length() <= 255
   })
 }
 
@@ -350,7 +365,7 @@ fn Manifest::validate(
   guard !self.shared_regions.is_empty() else {
     fail("APIC bundle has no persistent numeric union")
   }
-  let regions : Map[String, SharedRegion] = {}
+  let regions : Map[String, SharedRegion] = Map([])
   for region in self.shared_regions {
     let scalar = scalar_size(region.scalar_type)
     guard !region.name.is_empty() &&
@@ -441,7 +456,7 @@ fn Manifest::validate(
     !ctx.ground_friction.indices.is_empty() else {
     fail("incomplete APIC physical-context index map")
   }
-  let occupied : Map[String, Map[Int32, Bool]] = {}
+  let occupied : Map[String, Map[Int32, Bool]] = Map([])
   let add = (binding : String, indices : Array[Int32]) => {
     guard regions.get(binding) is Some(region) &&
       region.scalar_type == "float32" else {
@@ -471,7 +486,7 @@ fn Manifest::validate(
     }
     add(ctx.torso_com.binding, row)
   }
-  let paths : Map[String, Bool] = {}
+  let paths : Map[String, Bool] = Map([])
   for file in self.files {
     guard relative_path(file.path) &&
       bundle_sha256(file.sha256) &&
@@ -480,7 +495,7 @@ fn Manifest::validate(
     }
     paths[file.path] = true
   }
-  let graph_paths : Map[String, Bool] = {}
+  let graph_paths : Map[String, Bool] = Map([])
   for
     path in [
       self.graphs.step,
@@ -522,13 +537,13 @@ async fn validate_bundle(
   let parts = manifest_file.path.split("/").to_array()
   let directory = parts[0:parts.length() - 1].join("/")
   let identities = [manifest_file]
-  let file_sizes : Map[String, Int64] = {}
+  let file_sizes : Map[String, Int64] = Map([])
   let mut total = 0L
   // Stat the complete inventory before reading any graph or module payload.
   for file in manifest.files {
     let identity = bundle_file_identity(
       bundle_payload_path(directory, file.path),
-      bundle_limits(capacity_profile).member,
+      bundle_limits(capacity_profile).archive_member,
     )
     total = add_bundle_bytes(total, identity.bytes, capacity_profile~)
     identities.push(identity)
@@ -572,18 +587,18 @@ pub async fn inspect_bundle(
   let manifest = verified.manifest
   let digest = verified.digest
   {
-    "artifact_manifest_sha256": digest.to_json(),
-    "num_envs": manifest.num_envs.to_json(),
+    "artifact_manifest_sha256": Json(digest),
+    "num_envs": Json(manifest.num_envs),
     "capacity_profile": Json(manifest.profile().name()),
-    "asset": manifest.asset.to_json(),
-    "versions": manifest.versions.to_json(),
-    "solver_cfg": manifest.solver_cfg.to_json(),
-    "capture_contract": manifest.capture_contract.to_json(),
-    "self_collisions": manifest.self_collisions.to_json(),
-    "file_count": manifest.files.length().to_json(),
+    "asset": Json(manifest.asset),
+    "versions": Json(manifest.versions),
+    "solver_cfg": Json(manifest.solver_cfg),
+    "capture_contract": Json(manifest.capture_contract),
+    "self_collisions": Json(manifest.self_collisions),
+    "file_count": Json(manifest.files.length()),
     "resources": verified.resources,
     "adapter_library_sha256": match adapter_library {
-      Some(path) => validated_adapter(path).1.to_json()
+      Some(path) => Json(validated_adapter(path).1)
       None => Json::null()
     },
   }
@@ -683,23 +698,23 @@ pub async fn load(
     manifest,
     provenance: {
       "backend": "isaac-newton-mujoco-warp-apic",
-      "artifact_manifest": bundle_manifest.to_json(),
-      "artifact_manifest_sha256": digest.to_json(),
-      "adapter_library": adapter_library.to_json(),
-      "adapter_library_sha256": library_sha256.to_json(),
+      "artifact_manifest": Json(bundle_manifest),
+      "artifact_manifest_sha256": Json(digest),
+      "adapter_library": Json(adapter_library),
+      "adapter_library_sha256": Json(library_sha256),
       "resources": verified.resources,
-      "cuda_device_index": device_id.to_json(),
-      "num_envs": manifest.num_envs.to_json(),
+      "cuda_device_index": Json(device_id),
+      "num_envs": Json(manifest.num_envs),
       "capacity_profile": Json(manifest.profile().name()),
-      "asset": manifest.asset.to_json(),
-      "usd_variants": manifest.usd_variants.to_json(),
-      "versions": manifest.versions.to_json(),
-      "capture_contract": manifest.capture_contract.to_json(),
-      "solver_cfg": manifest.solver_cfg.to_json(),
+      "asset": Json(manifest.asset),
+      "usd_variants": Json(manifest.usd_variants),
+      "versions": Json(manifest.versions),
+      "capture_contract": Json(manifest.capture_contract),
+      "solver_cfg": Json(manifest.solver_cfg),
       "physics_substeps": 4,
       "physics_dt_s": 0.005,
       "control_dt_s": 0.02,
-      "self_collisions": self_collisions.to_json(),
+      "self_collisions": Json(self_collisions),
       "exact_resume": false,
       "replay_refill_required": true,
       "python_runtime_used": false,

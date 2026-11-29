@@ -12,7 +12,8 @@ import {
 // Types and methods
 type Progress
 
-type Ticket derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type Ticket
 
 // Type aliases
 

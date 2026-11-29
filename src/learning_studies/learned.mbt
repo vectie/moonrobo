@@ -107,14 +107,14 @@ pub fn train_points(
         )
       }
       sources.push({
-        "episode_id": episode.id.to_json(),
+        "episode_id": Json(episode.id),
         "parent_seed": field(record, "seed"),
-        "source_mode": mode.to_json(),
-        "case_id": episode.case_id.to_json(),
+        "source_mode": Json(mode),
+        "case_id": Json(episode.case_id),
         "family": field(case, "family"),
-        "split": episode.split.to_json(),
+        "split": Json(episode.split),
         "scope": field(trial, "scope"),
-        "points": obs.length().to_json(),
+        "points": Json(obs.length()),
       })
     }
   }
@@ -143,7 +143,7 @@ pub async fn run_learned_study(
   let teacher_source_sha = @artifacts.sha256(
     @fs.read_file(teacher_source).binary(),
   )
-  guard field(teacher, "provider_sha256") == teacher_source_sha.to_json() else {
+  guard field(teacher, "provider_sha256") == Json(teacher_source_sha) else {
     fail("training-label teacher fitted source changed")
   }
   let source = intervention_directory + "/intervention-physics.jsonl.gz"
@@ -183,7 +183,7 @@ pub async fn run_learned_study(
   )
   let sources_sha = @artifacts.save_json(
     output + "/training-sources.json",
-    points.sources.to_json(),
+    Json(points.sources),
   )
   ignore(@artifacts.save_json(output + "/experiment.json", experiment))
   ignore(@artifacts.save_json(output + "/config.json", config))
@@ -192,9 +192,9 @@ pub async fn run_learned_study(
   ignore(
     @artifacts.save_json(output + "/charter.json", {
       "config": config,
-      "incoming_policies": policies_directory.to_json(),
-      "source_intervention": intervention_directory.to_json(),
-      "teacher_provider_source": teacher_source.to_json(),
+      "incoming_policies": Json(policies_directory),
+      "source_intervention": Json(intervention_directory),
+      "teacher_provider_source": Json(teacher_source),
     }),
   )
   let (lower, upper) = runtime.control_bounds()
@@ -233,15 +233,15 @@ pub async fn run_learned_study(
       }
     }
     fits.push({
-      "window": window.to_json(),
-      "fit": reports.to_json(),
+      "window": Json(window),
+      "fit": Json(reports),
       "training_ankle_action_error": {
-        "count": (points.observations.length() * 4).to_json(),
-        "squared_error": squared_error.to_json(),
-        "maximum_error": maximum_error.to_json(),
-        "rmse": (squared_error / (points.observations.length() * 4).to_double())
-        .sqrt()
-        .to_json(),
+        "count": Json(points.observations.length() * 4),
+        "squared_error": Json(squared_error),
+        "maximum_error": Json(maximum_error),
+        "rmse": Json(
+          (squared_error / (points.observations.length() * 4).to_double()).sqrt(),
+        ),
       },
     })
     heads[mode] = head
@@ -285,15 +285,15 @@ pub async fn run_learned_study(
             window,
           }
           let sha = @balance_policy.save(path, policy, {
-            "parent_sha256": parent_sha.to_json(),
-            "source_sha256": source_sha.to_json(),
-            "training_sources_sha256": sources_sha.to_json(),
+            "parent_sha256": Json(parent_sha),
+            "source_sha256": Json(source_sha),
+            "training_sources_sha256": Json(sources_sha),
             "fit": "one shared deterministic head per window reused across frozen parents",
-            "training_points": points.observations.length().to_json(),
+            "training_points": Json(points.observations.length()),
           })
           let restored = @balance_policy.load(path)
           guard restored.parent.parameters() == initial &&
-            restored.head.to_json() == policy.head.to_json() else {
+            Json(restored.head) == Json(policy.head) else {
             fail(
               "learned balance checkpoint round-trip changed frozen parent/head",
             )
@@ -307,29 +307,29 @@ pub async fn run_learned_study(
         seed, mode,
       )
       log.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
         "dataset": runtime.dataset(
           cell.episodes,
           text(collection, "source_revision"),
           dt=number(collection, "control_dt_s"),
         ),
-        "trials": cell.trials.to_json(),
+        "trials": Json(cell.trials),
       })
       let mut transitions = 0
       for episode in cell.episodes {
         transitions += episode.steps.length()
       }
       rows.push({
-        "seed": seed.to_json(),
-        "mode": mode.to_json(),
-        "window": window.to_json(),
-        "parent_sha256": parent_sha.to_json(),
-        "checkpoint": checkpoint.to_json(),
-        "checkpoint_sha256": checkpoint_sha.to_json(),
-        "episodes": cell.episodes.length().to_json(),
-        "transitions": transitions.to_json(),
-        "trials": cell.trials.to_json(),
+        "seed": Json(seed),
+        "mode": Json(mode),
+        "window": Json(window),
+        "parent_sha256": Json(parent_sha),
+        "checkpoint": Json(checkpoint),
+        "checkpoint_sha256": Json(checkpoint_sha),
+        "episodes": Json(cell.episodes.length()),
+        "transitions": Json(transitions),
+        "trials": Json(cell.trials),
         "summaries": {
           "canonical-development": scope_summary(
             cell.trials,
@@ -337,9 +337,9 @@ pub async fn run_learned_study(
           ),
           "train-family-audit": scope_summary(cell.trials, "train-family-audit"),
         },
-        "maximum_online_offline_feature_error": cell.maximum_feature_error.to_json(),
-        "maximum_online_offline_action_error": cell.maximum_action_error.to_json(),
-        "maximum_other_channel_error": cell.maximum_other_error.to_json(),
+        "maximum_online_offline_feature_error": Json(cell.maximum_feature_error),
+        "maximum_online_offline_action_error": Json(cell.maximum_action_error),
+        "maximum_other_channel_error": Json(cell.maximum_other_error),
       })
       guard parent.parameters() == initial else {
         fail("evaluation changed frozen parent")
@@ -365,8 +365,8 @@ pub async fn run_learned_study(
       }
       pooled.push(
         @report_contract.pooled(trials, {
-          "mode": mode.to_json(),
-          "scope": scope.to_json(),
+          "mode": Json(mode),
+          "scope": Json(scope),
         }),
       )
     }
@@ -378,18 +378,18 @@ pub async fn run_learned_study(
   let report : Json = {
     "format": "moonrobo.moonbit-learned-balance-study.v1",
     "config": config,
-    "fits": fits.to_json(),
-    "fit_seconds": fit_seconds.to_json(),
-    "wall_seconds": ((@async.now() - start_time).to_double() / 1000).to_json(),
-    "training_episodes": points.sources.length().to_json(),
-    "training_points": points.observations.length().to_json(),
-    "independently_fitted_heads": windows.length().to_json(),
-    "independent_parent_actors": seeds.length().to_json(),
-    "source_sha256": source_sha.to_json(),
-    "training_sources_sha256": sources_sha.to_json(),
-    "evaluation_log_sha256": log_sha.to_json(),
-    "evaluation": rows.to_json(),
-    "pooled": pooled.to_json(),
+    "fits": Json(fits),
+    "fit_seconds": Json(fit_seconds),
+    "wall_seconds": Json((@async.now() - start_time).to_double() / 1000),
+    "training_episodes": Json(points.sources.length()),
+    "training_points": Json(points.observations.length()),
+    "independently_fitted_heads": Json(windows.length()),
+    "independent_parent_actors": Json(seeds.length()),
+    "source_sha256": Json(source_sha),
+    "training_sources_sha256": Json(sources_sha),
+    "evaluation_log_sha256": Json(log_sha),
+    "evaluation": Json(rows),
+    "pooled": Json(pooled),
     "release_qualified": false,
     "physical_execution_allowed": false,
     "parity_status": "awaiting-python-comparison",

@@ -243,7 +243,7 @@ pub fn lower(request : SpecializationRequest) -> Specialization raise {
   guard !request.kernels.is_empty() else {
     raise LowerError::Invalid("at least one concrete kernel required")
   }
-  let keys : Map[String, Unit] = {}
+  let keys : Map[String, Unit] = Map([])
   let entries : Array[Entry] = []
   for key in request.kernels {
     guard !keys.contains(key) else {
@@ -278,10 +278,10 @@ pub fn lower(request : SpecializationRequest) -> Specialization raise {
   let source_sha256 = @artifacts.sha256(@utf8.encode(source))
   let identity : Json = {
     "format": "moonrobo-g1-concrete-kernels-v1",
-    "request": request.to_json(),
-    "entries": entries.to_json(),
-    "source_sha256": source_sha256.to_json(),
-    "isaaclab_revision": isaaclab_revision().to_json(),
+    "request": Json(request),
+    "entries": Json(entries),
+    "source_sha256": Json(source_sha256),
+    "isaaclab_revision": Json(isaaclab_revision()),
     "warp_version": "1.17.0",
   }
   {

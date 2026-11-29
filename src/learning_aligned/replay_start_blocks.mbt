@@ -73,7 +73,7 @@ fn ReplayBuffer::decode_start_block(
 ///
 /// ```mbt check
 /// test "actor block API empty replay fails before consuming" {
-///   let replay = ReplayBuffer::new(1, 1)
+///   let replay = @learning_aligned.ReplayBuffer::new(1, 1)
 ///   let mut consumed = false
 ///   try
 ///     replay.with_sampled_start_blocks(257, 10, _ => 0, _ => consumed = true)

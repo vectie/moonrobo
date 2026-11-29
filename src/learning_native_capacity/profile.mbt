@@ -1,10 +1,11 @@
 ///|
 /// Explicit capacity selection, not memory admission or GPU authorization.
 /// Missing configuration must be mapped to Initial by the caller.
+#derive(Eq, Debug)
 pub(all) enum CapacityProfile {
   Initial
   Paper4096
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend CapacityProfile with Eq::{equal, not_equal}
@@ -15,6 +16,7 @@ pub extend CapacityProfile with @debug.Debug::{to_repr}
 ///|
 /// Read-only fixed bounds. Constructed only by CapacityProfile::limits; consumers
 /// must not deserialize arbitrary limit records from configuration/checkpoints.
+#derive(Eq, Debug, ToJson)
 pub struct CapacityLimits {
   max_environments : Int32
   max_world_batch : Int32
@@ -34,7 +36,7 @@ pub struct CapacityLimits {
   max_apic_payload_files : Int32
   max_apic_oracle_bytes : Int64
   max_apic_manifest_bytes : Int64
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub extend CapacityLimits with Eq::{equal, not_equal}

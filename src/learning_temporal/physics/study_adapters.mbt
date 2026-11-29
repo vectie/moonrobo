@@ -30,7 +30,7 @@ fn study_collect(
         actor,
         [{ case, offset, schedule, }],
         [reset],
-        noise_seed + (2 * case_index + seed_index).to_uint(),
+        noise_seed + (2 * case_index + seed_index).reinterpret_as_uint(),
         std,
         study_num(config, "duration_s"),
         study_num(collection, "control_dt_s"),
@@ -62,7 +62,7 @@ fn study_selection(
     actor,
     collection,
     [study_int(config, "selection_seed_base") + 10000 * seed],
-    (study_int(config, "selection_noise_seed") + 10000 * seed).to_uint(),
+    (study_int(config, "selection_noise_seed") + 10000 * seed).reinterpret_as_uint(),
     study_num(config, "selection_latent_std"),
     None,
     config,
@@ -86,7 +86,7 @@ fn study_selection(
     "summary": study_summary(trials),
     "training_audit": study_summary(train.trials),
     "validation": study_field(validation, "summary"),
-    "trials": trials.to_json(),
+    "trials": Json(trials),
   }
 }
 
@@ -110,20 +110,20 @@ fn study_audits(
       actor,
       collection,
       [study_int(config, "audit_seed_base") + 10000 * seed],
-      (study_int(config, "audit_noise_seed") + 10000 * seed).to_uint(),
+      (study_int(config, "audit_noise_seed") + 10000 * seed).reinterpret_as_uint(),
       std,
       None,
       config,
     )
     records.push({
-      "role": role.to_json(),
-      "latent_std": std.to_json(),
+      "role": Json(role),
+      "latent_std": Json(std),
       "dataset": study_dataset(runtime, checked.episodes, collection),
     })
     rows.push({
-      "latent_std": std.to_json(),
+      "latent_std": Json(std),
       "summary": study_summary(checked.trials),
-      "trials": checked.trials.to_json(),
+      "trials": Json(checked.trials),
     })
   }
   rows
@@ -140,7 +140,7 @@ async fn study_save_pair(
     fail("paired metadata must be object")
   }
   let fields = fields.copy()
-  fields["temporal_value_checkpoint"] = value.checkpoint(metadata).to_json()
+  fields["temporal_value_checkpoint"] = Json(value.checkpoint(metadata))
   @temporal.save_temporal(path, actor, Json::object(fields))
 }
 
@@ -204,7 +204,7 @@ pub async fn run_disturbance_study(
       actor.temporal.goal_scale.copy(),
     ]
     let rng = @numeric.Rng::new(
-      (study_int(config, "sampling_seed") + seed).to_uint(),
+      (study_int(config, "sampling_seed") + seed).reinterpret_as_uint(),
     )
     let optimizer = @numeric.Adam::new(
       initial.length(),
@@ -249,7 +249,7 @@ pub async fn run_disturbance_study(
         actor,
         collection,
         [reset, reset + 1],
-        (study_int(config, "noise_seed") + 10000 * seed + 100 * round).to_uint(),
+        (study_int(config, "noise_seed") + 10000 * seed + 100 * round).reinterpret_as_uint(),
         study_num(config, "collection_latent_std"),
         Some(parameters),
         config,
@@ -268,13 +268,13 @@ pub async fn run_disturbance_study(
         )
       }
       logs.push({
-        "round": (round + 1).to_json(),
-        "behavior_state_sha256": state_sha.to_json(),
-        "reset_seeds": [reset, reset + 1].to_json(),
+        "round": Json(round + 1),
+        "behavior_state_sha256": Json(state_sha),
+        "reset_seeds": Json([reset, reset + 1]),
         "latent_std": study_field(config, "collection_latent_std"),
         "dataset": dataset,
-        "teacher_action_targets": batch.teacher_targets.to_json(),
-        "latent_samples": batch.latent_samples.to_json(),
+        "teacher_action_targets": Json(batch.teacher_targets),
+        "latent_samples": Json(batch.latent_samples),
         "target_order": "Separate teacher labels; applied_action remains actual noisy student control.",
         "maximum_input_alignment_error": 0,
       })
@@ -299,12 +299,12 @@ pub async fn run_disturbance_study(
         runtime, actor, collection, experiment, config, seed,
       )
       history.push({
-        "round": (round + 1).to_json(),
+        "round": Json(round + 1),
         "selection": current,
-        "action_loss": loss.to_json(),
-        "transitions": transitions.to_json(),
-        "episodes": episodes.to_json(),
-        "falls": falls.to_json(),
+        "action_loss": Json(loss),
+        "transitions": Json(transitions),
+        "episodes": Json(episodes),
+        "falls": Json(falls),
         "collection": study_summary(batch.trials),
         "maximum_input_alignment_error": 0,
       })
@@ -319,12 +319,12 @@ pub async fn run_disturbance_study(
     let log_sha = @artifacts.save_jsonl(output + "/policy/" + log_name, logs)
     let evidence : Json = {
       "algorithm": "teacher-supervised-disturbance-initialization",
-      "checkpoint": incoming.to_json(),
-      "sha256": @artifacts.sha256(@fs.read_file(incoming).binary()).to_json(),
-      "teacher_sha256": @artifacts.sha256(
-        @fs.read_file(study_arg(args, "--teacher")).binary(),
-      ).to_json(),
-      "student_physics_sha256": log_sha.to_json(),
+      "checkpoint": Json(incoming),
+      "sha256": Json(@artifacts.sha256(@fs.read_file(incoming).binary())),
+      "teacher_sha256": Json(
+        @artifacts.sha256(@fs.read_file(study_arg(args, "--teacher")).binary()),
+      ),
+      "student_physics_sha256": Json(log_sha),
       "config": config,
     }
     let name = "actor-seed-\{seed}.moon.json"
@@ -405,34 +405,33 @@ pub async fn run_disturbance_study(
       audits,
     )
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": (selected * updates).to_json(),
-      "selected_round": selected.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected * updates),
+      "selected_round": Json(selected),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest),
       "baseline": study_field(baseline, "summary"),
       "candidate": study_field(candidate, "summary"),
-      "qualifies": study_qualifies(
-        study_field(candidate, "summary"),
-        config,
-        study_num(experiment, "duration_s"),
-      ).to_json(),
-      "history": history.to_json(),
-      "training_seconds": training_seconds.to_json(),
-      "training_transitions": transitions.to_json(),
-      "training_episodes": episodes.to_json(),
-      "training_falls": falls.to_json(),
-      "optimizer_steps": (rounds * updates).to_json(),
+      "qualifies": Json(
+        study_qualifies(
+          study_field(candidate, "summary"),
+          config,
+          study_num(experiment, "duration_s"),
+        ),
+      ),
+      "history": Json(history),
+      "training_seconds": Json(training_seconds),
+      "training_transitions": Json(transitions),
+      "training_episodes": Json(episodes),
+      "training_falls": Json(falls),
+      "optimizer_steps": Json(rounds * updates),
       "normalization_unchanged": true,
       "reload_matches": true,
       "initialization": evidence,
-      "incoming_audit": before.to_json(),
-      "selected_audit": after.to_json(),
-      "physics_log": { "file": log_name.to_json(), "sha256": log_sha.to_json() },
-      "audit_log": {
-        "file": audit_name.to_json(),
-        "sha256": audit_sha.to_json(),
-      },
+      "incoming_audit": Json(before),
+      "selected_audit": Json(after),
+      "physics_log": { "file": Json(log_name), "sha256": Json(log_sha) },
+      "audit_log": { "file": Json(audit_name), "sha256": Json(audit_sha) },
     })
   }
   let source = "src/learning_temporal/physics/study_adapters.mbt"
@@ -443,17 +442,17 @@ pub async fn run_disturbance_study(
       "config": config,
       "experiment": experiment,
       "collection_experiment": collection,
-      "runs": runs.to_json(),
+      "runs": Json(runs),
       "checkpoint_selection": "fixed train-family disturbance audit plus held-out sway; audit episodes never fit weights",
-      "shared_teacher_data_sha256": @artifacts.sha256(
-        @fs.read_file(study_arg(args, "--data")).binary(),
-      ).to_json(),
-      "provider_sha256": @artifacts.sha256(@fs.read_file(source).binary()).to_json(),
-      "provider_source": source.to_json(),
+      "shared_teacher_data_sha256": Json(
+        @artifacts.sha256(@fs.read_file(study_arg(args, "--data")).binary()),
+      ),
+      "provider_sha256": Json(@artifacts.sha256(@fs.read_file(source).binary())),
+      "provider_source": Json(source),
       "source_language": "moonbit",
-      "any_qualified": runs
-      .any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) })
-      .to_json(),
+      "any_qualified": Json(
+        runs.any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) }),
+      ),
       "learned_transition_model_used": false,
       "critic_status": "not-trained",
       "physical_execution_allowed": false,
@@ -542,10 +541,10 @@ pub async fn run_ppo_study(
       study_num(config, "critic_learning_rate"),
     )
     let noise_rng = @numeric.Rng::new(
-      (study_int(config, "noise_seed") + seed).to_uint(),
+      (study_int(config, "noise_seed") + seed).reinterpret_as_uint(),
     )
     let optimizer_rng = @numeric.Rng::new(
-      (study_int(config, "optimizer_seed") + seed).to_uint(),
+      (study_int(config, "optimizer_seed") + seed).reinterpret_as_uint(),
     )
     let mut best = study_evaluate(
       runtime,
@@ -614,8 +613,8 @@ pub async fn run_ppo_study(
         guard episode.to_json() is Object(fields) else {
           fail("invalid episode serialization")
         }
-        fields["reference_offset_rad"] = offset.to_json()
-        fields["reference_schedule"] = schedule.to_json()
+        fields["reference_offset_rad"] = Json(offset)
+        fields["reference_schedule"] = Json(schedule)
         episode_json.push(Json::object(fields))
         if trial.failed {
           batch_falls += 1
@@ -653,15 +652,15 @@ pub async fn run_ppo_study(
         )
       }
       logs.push({
-        "iteration": (iteration + 1).to_json(),
-        "reset_seed": reset.to_json(),
+        "iteration": Json(iteration + 1),
+        "reset_seed": Json(reset),
         "dataset": dataset,
-        "latent_samples": batch.map(fn(s) { s.latent }).to_json(),
-        "behavior_latent_means": batch.map(fn(s) { s.old_mean }).to_json(),
-        "objective_rewards": rewards.to_json(),
-        "soft_continuation": continuation.to_json(),
-        "finite_return_targets": batch.map(fn(s) { s.point.target }).to_json(),
-        "discounted_visitation": batch.map(fn(s) { s.weight }).to_json(),
+        "latent_samples": Json(batch.map(fn(s) { s.latent })),
+        "behavior_latent_means": Json(batch.map(fn(s) { s.old_mean })),
+        "objective_rewards": Json(rewards),
+        "soft_continuation": Json(continuation),
+        "finite_return_targets": Json(batch.map(fn(s) { s.point.target })),
+        "discounted_visitation": Json(batch.map(fn(s) { s.weight })),
       })
       let mut maximum_latent_error = 0.0
       for sample in batch {
@@ -715,24 +714,24 @@ pub async fn run_ppo_study(
         Some("validation"),
       )
       history.push({
-        "iteration": (iteration + 1).to_json(),
-        "transitions": transitions.to_json(),
-        "episodes": episodes.to_json(),
-        "falls": falls.to_json(),
-        "collection_transitions": batch.length().to_json(),
-        "collection_falls": batch_falls.to_json(),
+        "iteration": Json(iteration + 1),
+        "transitions": Json(transitions),
+        "episodes": Json(episodes),
+        "falls": Json(falls),
+        "collection_transitions": Json(batch.length()),
+        "collection_falls": Json(batch_falls),
         "maximum_input_alignment_error": 0,
-        "maximum_latent_reconstruction_error": maximum_latent_error.to_json(),
+        "maximum_latent_reconstruction_error": Json(maximum_latent_error),
         "validation": study_field(current, "summary"),
-        "actor_steps": losses.actor_steps.to_json(),
-        "critic_steps": losses.critic_steps.to_json(),
-        "actor_early_stopped": losses.actor_early_stopped.to_json(),
-        "maximum_full_batch_kl": losses.maximum_full_batch_kl.to_json(),
-        "final_policy_loss": losses.final_policy_loss.to_json(),
-        "value_before": losses.value_before_rmse.to_json(),
-        "value_after": losses.value_after_rmse.to_json(),
-        "total_actor_steps": actor_steps.to_json(),
-        "total_critic_steps": critic_steps.to_json(),
+        "actor_steps": Json(losses.actor_steps),
+        "critic_steps": Json(losses.critic_steps),
+        "actor_early_stopped": Json(losses.actor_early_stopped),
+        "maximum_full_batch_kl": Json(losses.maximum_full_batch_kl),
+        "final_policy_loss": Json(losses.final_policy_loss),
+        "value_before": Json(losses.value_before_rmse),
+        "value_after": Json(losses.value_after_rmse),
+        "total_actor_steps": Json(actor_steps),
+        "total_critic_steps": Json(critic_steps),
       })
       if study_better(current, best) {
         best = current
@@ -744,10 +743,10 @@ pub async fn run_ppo_study(
     let training_seconds = (@async.now() - started).to_double() / 1000
     let evidence : Json = {
       "algorithm": "temporal-ppo-physics",
-      "actor_sha256": actor_sha.to_json(),
-      "value_checkpoint_sha256": @artifacts.sha256(
-        @fs.read_file(value_path).binary(),
-      ).to_json(),
+      "actor_sha256": Json(actor_sha),
+      "value_checkpoint_sha256": Json(
+        @artifacts.sha256(@fs.read_file(value_path).binary()),
+      ),
       "inherited_initial_value_actor_update": 0,
       "optimizer_state_restored": false,
       "learned_transition_model_used": false,
@@ -840,28 +839,26 @@ pub async fn run_ppo_study(
     let log_name = "ppo-physics-seed-\{seed}.jsonl.gz"
     let log_sha = @artifacts.save_jsonl(output + "/policy/" + log_name, logs)
     runs.push({
-      "seed": seed.to_json(),
-      "selected_update": selected.to_json(),
-      "checkpoint": name.to_json(),
-      "latest_checkpoint": latest.to_json(),
+      "seed": Json(seed),
+      "selected_update": Json(selected),
+      "checkpoint": Json(name),
+      "latest_checkpoint": Json(latest),
       "baseline": study_field(baseline, "summary"),
       "candidate": study_field(candidate, "summary"),
-      "qualifies": study_qualifies(
-        study_field(candidate, "summary"),
-        config,
-        seconds,
-      ).to_json(),
-      "history": history.to_json(),
-      "training_seconds": training_seconds.to_json(),
-      "training_transitions": transitions.to_json(),
-      "training_episodes": episodes.to_json(),
-      "training_falls": falls.to_json(),
-      "actor_optimizer_steps": actor_steps.to_json(),
-      "critic_optimizer_steps": critic_steps.to_json(),
+      "qualifies": Json(
+        study_qualifies(study_field(candidate, "summary"), config, seconds),
+      ),
+      "history": Json(history),
+      "training_seconds": Json(training_seconds),
+      "training_transitions": Json(transitions),
+      "training_episodes": Json(episodes),
+      "training_falls": Json(falls),
+      "actor_optimizer_steps": Json(actor_steps),
+      "critic_optimizer_steps": Json(critic_steps),
       "normalization_unchanged": true,
       "reload_matches": true,
       "initialization": evidence,
-      "physics_log": { "file": log_name.to_json(), "sha256": log_sha.to_json() },
+      "physics_log": { "file": Json(log_name), "sha256": Json(log_sha) },
     })
   }
   let source = "src/learning_temporal/physics/study_adapters.mbt"
@@ -872,17 +869,17 @@ pub async fn run_ppo_study(
       "config": config,
       "experiment": experiment,
       "collection_experiment": collection,
-      "runs": runs.to_json(),
+      "runs": Json(runs),
       "checkpoint_selection": "validation-physics-only",
       "evidence_class": "physics-simulation",
       "baseline_role": "incoming supervised temporal actor",
       "learned_transition_model_used": false,
-      "provider_sha256": @artifacts.sha256(@fs.read_file(source).binary()).to_json(),
-      "provider_source": source.to_json(),
+      "provider_sha256": Json(@artifacts.sha256(@fs.read_file(source).binary())),
+      "provider_source": Json(source),
       "source_language": "moonbit",
-      "any_qualified": runs
-      .any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) })
-      .to_json(),
+      "any_qualified": Json(
+        runs.any(fn(row) { try! @json.from_json(study_field(row, "qualifies")) }),
+      ),
       "physical_execution_allowed": false,
       "numerical_parity_verified": false,
       "rng": "xorshift32/Box-Muller; explicit noise and optimizer streams; not Torch-equivalent",

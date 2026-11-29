@@ -145,11 +145,11 @@ fn main {
       "programmatic_cache_disable_checked": false,
       "caching_precondition": "enabled, fixed allocator configuration; external programmatic bypass unsupported",
       "payload_bytes": "1048576",
-      "before": before.to_json(),
-      "baseline": baseline.to_json(),
-      "live": live.to_json(),
-      "released": released.to_json(),
-      "reset": reset.to_json(),
+      "before": Json(before),
+      "baseline": Json(baseline),
+      "live": Json(live),
+      "released": Json(released),
+      "reset": Json(reset),
       "scope": "active allocator/pool; allocations outside that allocator/pool excluded; no training",
     }
     println(report.stringify())

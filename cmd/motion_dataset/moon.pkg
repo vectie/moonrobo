@@ -1,7 +1,6 @@
 import {
   "vectie/moonrobo/src/motion_learning" @learning,
   "moonbitlang/x/fs" @fsx,
-  "moonbitlang/x/sys",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }

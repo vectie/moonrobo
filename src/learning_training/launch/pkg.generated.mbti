@@ -1,10 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/moonrobo/src/learning_training/launch"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
 pub async fn checkpoint_input(String) -> String
 
-pub async fn copy_checkpoint(String, String, String) -> Json
+pub async fn copy_checkpoint(String, String, String) -> @json.Json
 
 pub async fn run(Array[String]) -> Unit
 

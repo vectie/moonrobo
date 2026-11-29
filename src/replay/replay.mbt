@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayFrameSummary {
   frame_id : String
   artifact_path : String
@@ -6,9 +7,10 @@ pub(all) struct ReplayFrameSummary {
   mode : String
   joint_count : Int32
   error_count : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReplayTimeline {
   session_id : String
   robot_id : @core.RobotId
@@ -19,7 +21,7 @@ pub(all) struct ReplayTimeline {
   telemetry_frame_count : Int32
   latest_frame_id : String?
   frames : Array[ReplayFrameSummary]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn status_text(status : @core.ObservationStatus) -> String {
@@ -93,5 +95,5 @@ pub fn timeline(
 
 ///|
 pub fn timeline_json(timeline : ReplayTimeline, indent~ : Int32 = 2) -> String {
-  timeline.to_json().stringify(indent~)
+  Json(timeline).stringify(indent~)
 }

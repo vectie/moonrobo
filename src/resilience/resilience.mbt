@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecoveryCapability {
   capability_id : String
   subsystem : String
@@ -6,9 +7,10 @@ pub(all) struct RecoveryCapability {
   energy_cost_wh : Double
   duration_s : Int32
   max_attempts : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FaultScenario {
   fault_id : String
   subsystem : String
@@ -20,9 +22,10 @@ pub(all) struct FaultScenario {
   recovery_energy_budget_wh : Double
   recovery_time_budget_s : Int32
   requested_mission : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotResiliencePlan {
   contract_id : String
   robot_id : String
@@ -33,9 +36,10 @@ pub(all) struct RobotResiliencePlan {
   hardware_assumptions : Array[String]
   scenarios : Array[FaultScenario]
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecoveryScenarioResult {
   fault_id : String
   states : Array[String]
@@ -44,9 +48,10 @@ pub(all) struct RecoveryScenarioResult {
   attempts : Int32
   evidence : Array[String]
   remaining_limitations : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RobotResilienceQualification {
   contract_id : String
   robot_id : String
@@ -61,7 +66,7 @@ pub(all) struct RobotResilienceQualification {
   hardware_assumptions : Array[String]
   limitations : Array[String]
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn recovery_for(

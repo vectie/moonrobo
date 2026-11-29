@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 struct InferenceSource {
   format : String
   iteration : Int32
@@ -9,9 +10,10 @@ struct InferenceSource {
   checkpoint_receipt_sha256 : String
   checkpoint_files : Map[String, String]
   shared_state_digest : Json
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ActorArtifact {
   format : String
   spec : @inference.ActorSpec
@@ -19,7 +21,7 @@ struct ActorArtifact {
   source : InferenceSource
   archive_sha256 : String
   parameters : Array[@gpu.TensorStateDigest]
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Distinct from the common training source: these fields describe the files

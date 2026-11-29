@@ -77,7 +77,7 @@ async fn copy_tree(
 
 ///|
 async fn archive_sources(root : String, output : String) -> Unit {
-  let entries : Map[String, String] = {}
+  let entries : Map[String, String] = Map([])
   let destination = output + "/native-provider-sources"
   for
     name in [
@@ -94,7 +94,7 @@ async fn archive_sources(root : String, output : String) -> Unit {
   for name in ["moonnum", "moonphys"] {
     let sibling = root + "/../" + name
     if @fs.exists(sibling + "/moon.mod") {
-      let library_entries : Map[String, String] = {}
+      let library_entries : Map[String, String] = Map([])
       // Do not walk build/dependency caches; canonical package sources live at
       // the root and in explicitly source-bearing subdirectories.
       archive_dependency(
@@ -189,7 +189,7 @@ async fn annotate_report(
       @reference.source_digest(root + "/" + native_source(name)),
     )
   }
-  report["runtime_backend"] = "moonbit-native".to_json()
+  report["runtime_backend"] = Json("moonbit-native")
   let provider = native_source(entry)
   let provider_hash = @reference.source_digest(root + "/" + provider)
   if report.get("provider_sha256") is Some(String(existing)) {
@@ -199,11 +199,11 @@ async fn annotate_report(
   }
   report["provider_source"] = Json(provider)
   report["provider_sha256"] = Json(provider_hash)
-  report["source_language"] = "moonbit".to_json()
+  report["source_language"] = Json("moonbit")
   report["native_sources_sha256"] = Json(
     @reference.source_digest(output + "/native-sources.json"),
   )
-  report["native_sources"] = "native-sources.json".to_json()
-  report["legacy_python_backend_used"] = false.to_json()
+  report["native_sources"] = Json("native-sources.json")
+  report["legacy_python_backend_used"] = Json(false)
   ignore(@artifacts.save_json(output + "/report.json", Json(report)))
 }

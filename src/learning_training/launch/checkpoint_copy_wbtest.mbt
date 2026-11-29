@@ -21,8 +21,8 @@ async test "native checkpoint copy preserves bytes and exact source takes preced
   let report = copy_checkpoint(source, destination, "residual-dynamics")
   assert_eq(@fs.read_file(source).binary(), @fs.read_file(destination).binary())
   guard report is Object(fields) else { fail("copy report must be object") }
-  assert_eq(fields["converted_from_torch"], false.to_json())
-  assert_eq(fields["byte_identical"], true.to_json())
+  assert_eq(fields["converted_from_torch"], Json(false))
+  assert_eq(fields["byte_identical"], Json(true))
 }
 
 ///|
@@ -36,7 +36,9 @@ async test "legacy suffix resolves real pt but malformed Torch never becomes mis
   @fs.write_file(actual, bytes, create_mode=CreateNew)
   assert_eq(checkpoint_input(requested), actual)
   assert_true(
-    (try? copy_checkpoint(requested, destination, "residual-dynamics"))
+    (Ok(copy_checkpoint(requested, destination, "residual-dynamics")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(!@fs.exists(destination))
@@ -51,10 +53,16 @@ async test "checkpoint copy rejects unsupported kind and non-native output befor
   let source = folder + "/actor-seed-0.pt"
   let target = folder + "/actor-seed-0.moon.json"
   assert_true(
-    (try? copy_checkpoint(source, target, "temporal-actor")) is Err(_),
+    (Ok(copy_checkpoint(source, target, "temporal-actor")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? copy_checkpoint(source, folder + "/wrong.pt", "g1-actor")) is Err(_),
+    (Ok(copy_checkpoint(source, folder + "/wrong.pt", "g1-actor")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(!@fs.exists(target))
 }

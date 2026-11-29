@@ -21,6 +21,7 @@ pub struct ReplayBuffer {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub(all) struct ReplayStorageUsage {
   format : String
   logical_records : Int64
@@ -31,14 +32,14 @@ pub(all) struct ReplayStorageUsage {
   capacity_payload_bytes : Int64
   slab_count : Int32
   slab_records : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Payload accounting excludes array/record headers, the slab pointer directory,
 /// transient sampled batches and allocator overhead; it is not process RSS.
 /// ```mbt check
 /// test {
-///   let replay = ReplayBuffer::new(1000, 4096)
+///   let replay = @learning_aligned.ReplayBuffer::new(1000, 4096)
 ///   let usage = replay.storage_usage()
 ///   assert_eq(usage.allocated_payload_bytes, 0L)
 ///   assert_eq(usage.capacity_payload_bytes, 7708672000L)

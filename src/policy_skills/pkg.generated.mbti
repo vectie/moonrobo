@@ -9,22 +9,25 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub suberror SkillError {
   InvalidSkill(String)
   Rejected(String)
-} derive(@debug.Debug)
+}
 pub fn SkillError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Catalog {
   catalog_id : String
   context_version : Int64
   last_sequence : Int64
   skills : Array[Skill]
-} derive(ToJson, @json.FromJson)
-pub fn Catalog::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn Catalog::to_json(Self) -> Json
+}
+pub fn Catalog::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Catalog::to_json(Self) -> @json.Json
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Execution {
   request_id : String
   sequence : Int64
@@ -35,28 +38,31 @@ pub(all) struct Execution {
   accepted_at_ms : Int64
   deadline_ms : Int64
   detail : String
-} derive(ToJson, @json.FromJson)
-pub fn Execution::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn Execution::to_json(Self) -> Json
+}
+pub fn Execution::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Execution::to_json(Self) -> @json.Json
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Parameter {
   name : String
   minimum : Double
   maximum : Double
   default_value : Double
-} derive(ToJson, @json.FromJson)
-pub fn Parameter::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn Parameter::to_json(Self) -> Json
+}
+pub fn Parameter::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Parameter::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Proposal {
   skill_id : String
   parameters : Map[String, Double]
-} derive(Eq, ToJson, @json.FromJson)
+}
 pub fn Proposal::equal(Self, Self) -> Bool
-pub fn Proposal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Proposal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Proposal::not_equal(Self, Self) -> Bool
-pub fn Proposal::to_json(Self) -> Json
+pub fn Proposal::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Request {
   request_id : String
   sequence : Int64
@@ -64,31 +70,33 @@ pub(all) struct Request {
   context_version : Int64
   expires_at_ms : Int64
   proposal : Proposal
-} derive(Eq, ToJson, @json.FromJson)
+}
 pub fn Request::equal(Self, Self) -> Bool
-pub fn Request::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Request::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Request::not_equal(Self, Self) -> Bool
-pub fn Request::to_json(Self) -> Json
+pub fn Request::to_json(Self) -> @json.Json
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Skill {
   id : String
   description : String
   reference_id : String
-  maximum_duration_ms : Int
+  maximum_duration_ms : Int32
   parameters : Array[Parameter]
-} derive(ToJson, @json.FromJson)
-pub fn Skill::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn Skill::to_json(Self) -> Json
+}
+pub fn Skill::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Skill::to_json(Self) -> @json.Json
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum State {
   Accepted
   Running
   Completed
   Failed
   Interrupted
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn State::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn State::to_json(Self) -> Json
+}
+pub fn State::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn State::to_json(Self) -> @json.Json
 pub fn State::to_repr(Self) -> @debug.Repr
 
 pub struct Supervisor {

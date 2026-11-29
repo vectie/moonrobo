@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProveLoopRequest {
   task_message : @task.RobotTaskMessageRequest
   max_steps : Int32
   bootstrap : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProveLoopResponse {
   proof_id : String
   proof_path : String
@@ -23,9 +25,10 @@ pub(all) struct PlatformProveLoopResponse {
   after : PlatformLoopProofResponse
   next_route : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlatformProveLoopRecord {
   proof_id : String
   proof_path : String
@@ -40,7 +43,7 @@ pub(all) struct PlatformProveLoopRecord {
   next_route : String
   recorded_at_ms : Int64
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn default_prove_loop_request() -> PlatformProveLoopRequest {
@@ -127,10 +130,7 @@ fn write_prove_loop_record(
     Ok(_) => ()
     Err(response) => return Err(response)
   }
-  @fsx.write_string_to_file(
-    record.proof_path,
-    record.to_json().stringify(indent=2),
-  ) catch {
+  @fsx.write_string_to_file(record.proof_path, Json(record).stringify(indent=2)) catch {
     _ =>
       return Err(
         error_response(
@@ -150,7 +150,7 @@ fn list_prove_loop_record_paths(root : String) -> Array[String] {
   if !@fsx.path_exists(dir) {
     return []
   }
-  let names = @fsx.read_dir(dir).to_array() catch { _ => return [] }
+  let names = @fsx.read_dir(dir).to_owned() catch { _ => return [] }
   names.sort()
   let paths : Array[String] = []
   for name in names {
@@ -306,7 +306,7 @@ fn feedback_bind_projection(
     (
       true,
       0,
-      item.to_json(),
+      Json(item),
       "Execution feedback work is queued, but MoonRobo prove-loop does not bind telemetry. MoonClaw must route `/api/moonrobo/executions/feedback` as an operator-verification tool.",
     ),
   )
@@ -330,7 +330,7 @@ pub fn platform_prove_loop_response(
   if request.bootstrap && !before.ready {
     let bootstrap_response = platform_bootstrap_response(
       root,
-      request.task_message.to_json().stringify(),
+      Json(request.task_message).stringify(),
     )
     bootstrap = Some(
       match decode_bootstrap_response(bootstrap_response) {
@@ -403,5 +403,5 @@ pub fn platform_prove_loop_response(
     next_route,
     message,
   }
-  json_response(200, response.to_json())
+  json_response(200, Json(response))
 }

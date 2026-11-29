@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataQualityQuery {
   dataset_id : String
   episode_id : String
   status : String
   severity : String
   rule_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataQualityList {
   root : String
   query : MoonDataQualityQuery
@@ -21,7 +23,7 @@ pub(all) struct MoonDataQualityList {
   quality_runs : Array[@moondata_core.QualityRun]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn quality_query(

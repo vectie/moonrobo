@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SealMcapRequest {
   root : String
   source_path : String
@@ -10,16 +11,17 @@ pub(all) struct SealMcapRequest {
   bridge_id : String
   session_id : String
   recorded_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SealedMcapResult {
   root : String
   source_path : String
   format : String
   blob : @moondata_blob.LocalBlobResult
   capture : StoredCaptureRegistrationResult
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn seal_mcap_request(

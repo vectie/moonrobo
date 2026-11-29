@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataSourceQuery {
   source_id_contains : String
   kind : String
@@ -7,9 +8,10 @@ pub(all) struct MoonDataSourceQuery {
   origin_contains : String
   label_contains : String
   data_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonDataSourceList {
   root : String
   query : MoonDataSourceQuery
@@ -22,7 +24,7 @@ pub(all) struct MoonDataSourceList {
   sources : Array[@moondata_core.DataSource]
   refs : Array[@moondata_core.MoonDataRef]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn source_query(

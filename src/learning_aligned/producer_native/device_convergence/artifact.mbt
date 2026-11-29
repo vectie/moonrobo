@@ -95,7 +95,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let paths : Array[String] = []
   header_paths(native, "", paths)
   let headers : Array[@compiler.Header] = []
-  let header_bytes : Map[String, Bytes] = {}
+  let header_bytes : Map[String, Bytes] = Map([])
   let inventory : Array[Json] = []
   let mut total = 0
   for path in paths {
@@ -141,13 +141,13 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     "producer": "moonbit-typed-mujoco-warp-convergence",
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
-    "request": config.request.to_json(),
+    "request": Json(config.request),
     "source": {
       "path": "convergence.cu",
       "sha256": Json(lowered.source_sha256),
     },
     "specialization_sha256": Json(lowered.specialization_sha256),
-    "entries": lowered.entries.to_json(),
+    "entries": Json(lowered.entries),
     "upstream_files": [
       {
         "file": "solver.py",
@@ -170,7 +170,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     "compiler": {
       "path": Json(nvrtc),
       "sha256": Json(compiler_sha),
-      "version": compiled.version.to_json(),
+      "version": Json(compiled.version),
       "options": Json(options),
       "transitive_native_dependencies_attested": false,
     },

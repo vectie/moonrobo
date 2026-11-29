@@ -12,7 +12,7 @@ fn constant_fields(
 
 ///|
 fn Scene::constant_array(self : Scene, shape : Array[Int32]) -> PyValue raise {
-  self.py.call(self.wp.attr("zeros"), args=[self.py.literal(shape.to_json())], kw=[
+  self.py.call(self.wp.attr("zeros"), args=[self.py.literal(Json(shape))], kw=[
     ("dtype", self.wp.attr("float32")),
     ("device", self.device),
   ])
@@ -34,7 +34,7 @@ fn Scene::constant_launch(
 ) -> Unit raise {
   ignore(
     self.py.call(self.wp.attr("launch"), args=[source.attr(name)], kw=[
-      ("dim", self.py.literal(dimensions.to_json())),
+      ("dim", self.py.literal(Json(dimensions))),
       ("inputs", self.py.sequence(inputs)),
       ("outputs", self.py.sequence(outputs)),
       ("device", self.device),
@@ -68,7 +68,7 @@ fn Scene::set_const_fixed_host(
   self.check_constants_host(runtime)
   let py = self.py
   let m = self.solver.attr("mjw_model")
-  let source = py.module("mujoco_warp._src.set_const")
+  let source = py.source_module("mujoco_warp._src.set_const")
   let worlds = shape0(py, m.attr("body_subtreemass"))
   self.constant_launch(
     source,
@@ -98,13 +98,13 @@ fn Scene::constant_smooth_pass(
   m : PyValue,
   d : PyValue,
 ) -> Unit raise {
-  let smooth = self.py.module("mujoco_warp._src.smooth")
+  let smooth = self.py.source_module("mujoco_warp._src.smooth")
   for
     name in [
       "kinematics", "com_pos", "camlight", "flex", "tendon", "crb", "tendon_armature",
       "factor_m", "transmission",
     ] {
-    ignore(self.py.method(smooth, name, args=[m, d]))
+    ignore(self.py.method_name(smooth, name, args=[m, d]))
   }
 }
 
@@ -119,8 +119,8 @@ fn Scene::set_const_0_host(
   let py = self.py
   let m = self.solver.attr("mjw_model")
   let d = self.solver.attr("mjw_data")
-  let source = py.module("mujoco_warp._src.set_const")
-  let smooth = py.module("mujoco_warp._src.smooth")
+  let source = py.source_module("mujoco_warp._src.set_const")
+  let smooth = py.source_module("mujoco_warp._src.smooth")
   let worlds = d.attr("nworld").int()
   let nv = m.attr("nv").int()
   let nbody = m.attr("nbody").int()
@@ -165,15 +165,15 @@ fn Scene::set_const_0_host(
         source,
         "_set_unit_vector",
         [worlds],
-        [py.literal(dof.to_json())],
+        [py.literal(Json(dof))],
         [unit],
       )
-      ignore(py.method(smooth, "solve_m", args=[m, d, result, unit]))
+      ignore(py.method_name(smooth, "solve_m", args=[m, d, result, unit]))
       self.constant_launch(
         source,
         "_extract_dof_A_diag",
         [worlds],
-        [py.literal(dof.to_json()), result],
+        [py.literal(Json(dof)), result],
         [diagonal],
       )
     }
@@ -194,9 +194,9 @@ fn Scene::set_const_0_host(
           "_compute_body_jac_row",
           [worlds],
           [
-            py.literal(nv.to_json()),
-            py.literal(body.to_json()),
-            py.literal(component.to_json()),
+            py.literal(Json(nv)),
+            py.literal(Json(body)),
+            py.literal(Json(component)),
           ] +
           constant_fields(m, [
             "body_parentid", "body_rootid", "body_dofadr", "body_dofnum", "dof_parentid",
@@ -204,15 +204,15 @@ fn Scene::set_const_0_host(
           constant_fields(d, ["subtree_com", "xipos", "cdof"]),
           [row],
         )
-        ignore(py.method(smooth, "solve_m", args=[m, d, body_result, row]))
+        ignore(py.method_name(smooth, "solve_m", args=[m, d, body_result, row]))
         self.constant_launch(
           source,
           "_compute_body_A_diag_entry",
           [worlds],
           [
-            py.literal(nv.to_json()),
-            py.literal(body.to_json()),
-            py.literal(component.to_json()),
+            py.literal(Json(nv)),
+            py.literal(Json(body)),
+            py.literal(Json(component)),
             row,
             body_result,
           ],
@@ -239,18 +239,18 @@ fn Scene::set_const_0_host(
         source,
         "_copy_tendon_jacobian",
         [worlds],
-        [py.literal(tendon.to_json())] +
+        [py.literal(Json(tendon))] +
         constant_fields(m, ["ten_J_rownnz", "ten_J_rowadr", "ten_J_colind"]) +
         [d.attr("ten_J")],
         [jacobian],
       )
-      ignore(py.method(smooth, "solve_m", args=[m, d, result, jacobian]))
+      ignore(py.method_name(smooth, "solve_m", args=[m, d, result, jacobian]))
       self.constant_launch(
         source,
         "_compute_tendon_dot_product",
         [shape0(py, m.attr("tendon_invweight0"))],
         constant_fields(m, ["ten_J_rownnz", "ten_J_rowadr", "ten_J_colind"]) +
-        [py.literal(tendon.to_json()), d.attr("ten_J"), result],
+        [py.literal(Json(tendon)), d.attr("ten_J"), result],
         [m.attr("tendon_invweight0")],
       )
     }
@@ -285,18 +285,18 @@ fn Scene::set_const_0_host(
         source,
         "_copy_actuator_moment",
         [worlds],
-        [py.literal(actuator.to_json())] +
+        [py.literal(Json(actuator))] +
         constant_fields(d, [
           "moment_rownnz", "moment_rowadr", "moment_colind", "actuator_moment",
         ]),
         [moment],
       )
-      ignore(py.method(smooth, "solve_m", args=[m, d, result, moment]))
+      ignore(py.method_name(smooth, "solve_m", args=[m, d, result, moment]))
       self.constant_launch(
         source,
         "_compute_actuator_acc0",
         [shape0(py, m.attr("actuator_acc0"))],
-        [py.literal(actuator.to_json()), m.attr("nv"), result],
+        [py.literal(Json(actuator)), m.attr("nv"), result],
         [m.attr("actuator_acc0")],
       )
       self.constant_launch(
@@ -304,7 +304,7 @@ fn Scene::set_const_0_host(
         "_resolve_dampratio",
         [shape0(py, m.attr("actuator_biasprm"))],
         constant_fields(m, ["actuator_biastype", "actuator_gainprm"]) +
-        [py.literal(actuator.to_json()), m.attr("nv"), moment, result],
+        [py.literal(Json(actuator)), m.attr("nv"), moment, result],
         [m.attr("actuator_biasprm")],
       )
     }
@@ -328,30 +328,32 @@ fn Scene::physical_constants_host(
   self.copy_native(runtime, solver.attr("_notify_qpos_saved"), d.attr("qpos"))
   self.copy_native(runtime, d.attr("qpos"), m.attr("qpos0"))
   ignore(
-    py.method(solver, "_update_body_properties", kw=[
+    py.method_name(solver, "_update_body_properties", kw=[
       ("apply_kinematic_armature", py.literal(false)),
     ]),
   )
   for name in ["kinematics", "com_pos", "crb"] {
-    ignore(py.method(solver.attr("_mujoco_warp"), name, args=[m, d]))
+    ignore(py.method_name(solver.attr("_mujoco_warp"), name, args=[m, d]))
   }
   if m.attr("ntendon").int() != 0 {
-    ignore(py.method(solver.attr("_mujoco_warp"), "tendon", args=[m, d]))
+    ignore(py.method_name(solver.attr("_mujoco_warp"), "tendon", args=[m, d]))
     ignore(
-      py.method(py.module("mujoco_warp._src.smooth"), "tendon_armature", args=[
-        m, d,
-      ]),
+      py.method_name(
+        py.source_module("mujoco_warp._src.smooth"),
+        "tendon_armature",
+        args=[m, d],
+      ),
     )
   }
   self.constant_launch(
-    py.module("newton._src.solvers.mujoco.solver_mujoco"),
+    py.source_module("newton._src.solvers.mujoco.solver_mujoco"),
     "compute_physical_meaninertia_kernel",
     [d.attr("nworld").int()],
     constant_fields(m, ["nv", "M_rownnz", "M_rowadr"]) + [d.attr("M")],
     [solver.attr("_notify_physical_meaninertia")],
   )
   ignore(
-    py.method(solver, "_update_body_properties", kw=[
+    py.method_name(solver, "_update_body_properties", kw=[
       ("apply_kinematic_armature", py.literal(true)),
     ]),
   )

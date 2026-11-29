@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct EnvironmentConfig {
   gamma : Double
   eval_mode : Bool
@@ -9,7 +10,7 @@ pub(all) struct EnvironmentConfig {
   max_episode_steps : Int32
   physics_dt : Double
   context_resampling : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn EnvironmentConfig::default() -> EnvironmentConfig {
@@ -312,6 +313,7 @@ pub fn Environment::new(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct EnvironmentSnapshot {
   config : EnvironmentConfig
   physics : Array[Array[Double]]
@@ -327,7 +329,7 @@ pub(all) struct EnvironmentSnapshot {
   bin_average : Array[Double]
   bin_completed : Array[Int32]
   rng : UInt32
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn Environment::snapshot(self : Environment) -> EnvironmentSnapshot {
@@ -356,7 +358,7 @@ pub fn Environment::restore(
   saved : EnvironmentSnapshot,
 ) -> Bool raise {
   let n = self.runtimes.length()
-  guard saved.config.to_json() == self.config.to_json() &&
+  guard Json(saved.config) == Json(self.config) &&
     saved.physics.length() == n &&
     saved.frames.length() == n &&
     saved.episode_steps.length() == n &&

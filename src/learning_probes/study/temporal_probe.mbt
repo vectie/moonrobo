@@ -34,12 +34,12 @@ fn collect_temporal(
       fail("temporal probe accepts declared training motions only")
     }
     for seed in ints(config, "reset_seeds") {
-      let rng = @numeric.Rng::new(seed.to_uint() + 1U)
+      let rng = @numeric.Rng::new(seed.reinterpret_as_uint() + 1U)
       let names = runtime.joint_names()
       let schedule : @physics.JointSines? = if case.motion ==
         "random_joint_sines" {
         let limits = field(case_json, "goal_offset_rad")
-        let stream = @numeric.Rng::new(seed.to_uint() + 2718U)
+        let stream = @numeric.Rng::new(seed.reinterpret_as_uint() + 2718U)
         let amplitudes = @physics.pose_offset(
           names,
           num(limits, "lower"),
@@ -59,7 +59,7 @@ fn collect_temporal(
       let history : Array[Array[Double]] = []
       let mut nominal : Array[Double] = []
       let mut index = 0
-      let captured : Map[Int32, Json] = {}
+      let captured : Map[Int32, Json] = Map([])
       let predict = (obs : Array[Double], goal : Array[Double]) => {
         if history.is_empty() {
           nominal = Array::makei(goal.length(), i => obs[i])
@@ -118,10 +118,10 @@ fn collect_temporal(
             start + int(config, "horizon")
           }
           guard raw is Object(m) else { fail("invalid captured origin") }
-          m["reference"] = Array::makei(end - start, i => {
-            episode.steps[start + i]
-          }).to_json()
-          m["reference_full_steps"] = (episode.steps.length() - start).to_json()
+          m["reference"] = Json(
+            Array::makei(end - start, i => episode.steps[start + i]),
+          )
+          m["reference_full_steps"] = Json(episode.steps.length() - start)
           origins.push(raw)
         } else {
           omitted.push({
@@ -289,8 +289,8 @@ pub async fn run_temporal_probe(options : Map[String, String]) -> Unit {
         ("selected_refinement", actual),
       ] {
       let nonzero = delta.any(v => v != 0)
-      let by_scale : Map[String, Array[Json]] = {}
-      let predicted_by_scale : Map[String, Array[Double]] = {}
+      let by_scale : Map[String, Array[Json]] = Map([])
+      let predicted_by_scale : Map[String, Array[Double]] = Map([])
       for multiplier in nums(config, "multipliers") {
         let next = temporal_candidate(actor, delta, multiplier)
         let predicted = temporal_objective(

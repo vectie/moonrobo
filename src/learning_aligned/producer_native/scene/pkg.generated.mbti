@@ -6,18 +6,19 @@ import {
 }
 
 // Values
-pub fn articulation_ir(Json) -> ArticulationIR raise
+pub fn articulation_ir(@json.Json) -> ArticulationIR raise
 
-pub fn g1_plan(Json, Int, Bool) -> ScenePlan raise
+pub fn g1_plan(@json.Json, Int32, Bool) -> ScenePlan raise
 
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Actuator {
   name : String
   joint_name : String
   joint_path : String
-  joint_index : Int
+  joint_index : Int32
   default_position_radians : Double
   default_velocity_radians : Double
   effort_limit : Double
@@ -26,8 +27,9 @@ pub(all) struct Actuator {
   damping : Double
   armature : Double
   action_scale : Double
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct ArticulationIR {
   format : String
   root : String
@@ -37,24 +39,26 @@ pub(all) struct ArticulationIR {
   bodies : Array[RigidBody]
   joints : Array[Joint]
   shapes : Array[CollisionShape]
-  materials : Json
-  filtered_pairs : Json
+  materials : @json.Json
+  filtered_pairs : @json.Json
   articulation_roots : Array[String]
   unsupported_features : Array[String]
-  extension_properties : Json
-} derive(ToJson, @json.FromJson)
+  extension_properties : @json.Json
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct CollisionShape {
   path : String
   body : String?
   kind : String
   world_transform : Array[Double]
-  geometry : Json
+  geometry : @json.Json
   material : String?
   enabled : Bool
   approximation : String?
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Joint {
   path : String
   name : String
@@ -66,34 +70,36 @@ pub(all) struct Joint {
   local_rotation0_wxyz : Array[Double]
   local_rotation1_wxyz : Array[Double]
   axis : String
-  limits : Json
+  limits : @json.Json
   enabled : Bool
   collision_enabled : Bool
   excluded_from_articulation : Bool
-  drives : Json
-} derive(ToJson, @json.FromJson)
+  drives : @json.Json
+}
 
+#derive(@json.FromJson, @json.ToJson)
 pub(all) struct RigidBody {
   path : String
   name : String
   world_transform : Array[Double]
   enabled : Bool
   kinematic : Bool
-  mass_properties : Json
+  mass_properties : @json.Json
   velocity : Array[Double]
   angular_velocity_degrees : Array[Double]
-} derive(ToJson, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct ScenePlan {
   format : String
   source : ArticulationIR
   canonical_joint_names : Array[String]
   actuators : Array[Actuator]
-  recipe : Json
-  sdk_revision_pins : Json
+  recipe : @json.Json
+  sdk_revision_pins : @json.Json
   newton_model_constructed : Bool
   physical_equivalence_verified : Bool
-} derive(ToJson)
+}
 
 // Type aliases
 

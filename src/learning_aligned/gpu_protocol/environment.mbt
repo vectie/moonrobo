@@ -14,6 +14,7 @@ pub(all) struct BatchAdapter {
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct ProtocolConfig {
   asset_path : String
   asset_sha256 : String
@@ -23,7 +24,7 @@ pub(all) struct ProtocolConfig {
   max_episode_steps : Int32
   context_resampling : String
   physics_dt : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub(all) struct BatchStep {
@@ -383,6 +384,7 @@ pub fn TrackingProtocol::step(
 }
 
 ///|
+#derive(ToJson, FromJson)
 pub(all) struct WarmState {
   format : String
   config : ProtocolConfig
@@ -394,7 +396,7 @@ pub(all) struct WarmState {
   rng : UInt32
   exact_resume : Bool
   replay_refill_required : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub fn TrackingProtocol::snapshot(self : TrackingProtocol) -> WarmState {
@@ -421,7 +423,7 @@ pub fn TrackingProtocol::restore(
   self.pending_inspection = None
   guard !self.eval_mode &&
     saved.format == "moonrobo.aligned.isaac-warm-state.v1" &&
-    saved.config.to_json() == self.config.to_json() &&
+    Json(saved.config) == Json(self.config) &&
     saved.num_envs == self.adapter.num_envs &&
     saved.xi.length() == self.adapter.num_envs &&
     !saved.exact_resume &&
@@ -449,7 +451,7 @@ pub fn TrackingProtocol::restore(
   {
     "exact_resume": false,
     "replay_refill_required": true,
-    "physical_episodes_reset": self.adapter.num_envs.to_json(),
+    "physical_episodes_reset": Json(self.adapter.num_envs),
   }
 }
 

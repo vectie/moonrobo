@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct UrdfEditorViewportTarget {
   node_id : String
   selection_type : String
@@ -8,7 +9,7 @@ pub(all) struct UrdfEditorViewportTarget {
   object_index : Int32
   label : String
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn urdf_robot_node_id() -> String {

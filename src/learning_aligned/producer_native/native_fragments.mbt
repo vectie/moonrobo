@@ -1,5 +1,6 @@
 ///|
 /// Saved native OpenUSD receipt plus explicit per-world rigid placements.
+#derive(FromJson, ToJson)
 pub(all) struct BuilderRequest {
   usd_receipt : String
   usd_receipt_sha256 : String
@@ -7,22 +8,24 @@ pub(all) struct BuilderRequest {
   self_collisions : Bool
   placements : Array[@builder.Placement]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct ConstantsRequest {
   request : @constants.CommandRequest
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 pub(all) struct MassLayoutRequest {
   nv : Int32
   row_adr : Array[Int32]
   row_nnz : Array[Int32]
   col_ind : Array[Int32]
   output : String
-} derive(FromJson, ToJson)
+}
 
 ///|
 /// Every receipt hashes the actual emitted bytes. These are CPU data artifacts,
@@ -45,9 +48,9 @@ async fn write_fragment(
   )
   @fs.write_file(output + "/result.json", bytes, create_mode=CreateNew)
   let receipt : Json = {
-    "format": format.to_json(),
+    "format": Json(format),
     "result_path": "result.json",
-    "result_sha256": @artifacts.sha256(bytes).to_json(),
+    "result_sha256": Json(@artifacts.sha256(bytes)),
     "numeric_backend": "CPU/Double",
     "python_interpreter_initialized": false,
     "newton_device_model_constructed": false,
@@ -80,8 +83,8 @@ pub async fn prepare_builder(request : BuilderRequest) -> Json {
   write_fragment(
     request.output,
     "moonrobo-newton-builder-arrays.v1",
-    request.to_json(),
-    arrays.to_json(),
+    Json(request),
+    Json(arrays),
   )
 }
 
@@ -94,7 +97,7 @@ pub async fn prepare_constants(request : ConstantsRequest) -> Json {
   write_fragment(
     request.output,
     "moonrobo-physical-constant-fragment.v1",
-    request.request.to_json(),
+    Json(request.request),
     result,
   )
 }
@@ -113,7 +116,7 @@ pub async fn prepare_mass_layout(request : MassLayoutRequest) -> Json {
   write_fragment(
     request.output,
     "moonrobo-sparse-mass-gather-layout.v1",
-    request.to_json(),
-    layout.to_json(),
+    Json(request),
+    Json(layout),
   )
 }

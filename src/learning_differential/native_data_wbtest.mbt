@@ -134,11 +134,15 @@ async fn native_data_contract(id : String) -> Unit {
       )
       @fs.write_file(entry, bytes + b"\n")
       assert_true(
-        (try? @aligned.load_motion_manifest(
-          dir + "/manifest.json",
-          kin,
-          split="evaluation",
-        ))
+        (Ok(
+          @aligned.load_motion_manifest(
+            dir + "/manifest.json",
+            kin,
+            split="evaluation",
+          ),
+        ) catch {
+          error => Err(error)
+        })
         is Err(_),
       )
     }

@@ -1,10 +1,12 @@
 ///|
+#derive(ToJson, FromJson, Debug)
 pub(all) struct FileIdentity {
   path : String
   sha256 : String
-} derive(ToJson, FromJson, Debug)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug)
 pub(all) struct FixtureManifest {
   format : String
   case_id : String
@@ -26,7 +28,7 @@ pub(all) struct FixtureManifest {
   oracle_adapter : FileIdentity?
   input_keys : Array[String]
   expected_keys : Array[String]
-} derive(ToJson, FromJson, Debug)
+}
 
 ///|
 pub(all) struct Fixture {
@@ -37,6 +39,7 @@ pub(all) struct Fixture {
 }
 
 ///|
+#derive(ToJson, Debug)
 pub(all) struct Verification {
   case_id : String
   fixture_sha256 : String
@@ -44,7 +47,7 @@ pub(all) struct Verification {
   output_count : Int32
   maxima : Map[String, Double]
   passed : Bool
-} derive(ToJson, Debug)
+}
 
 ///|
 fn finite(x : Double) -> Bool {
@@ -97,7 +100,7 @@ fn tensor_valid(name : String, array : @artifacts.NumericArray) -> Unit raise {
     fail("unsupported exact differential tensor dtype: " + array.dtype)
   }
   if array.dtype == "<f4" {
-    guard array.values.all(v => v.to_float().to_double() == v) else {
+    guard array.values.all(v => Float::from_double(v).to_double() == v) else {
       fail("float32 tensor values are not exactly representable: " + name)
     }
   }
@@ -249,7 +252,7 @@ pub fn compare_fixture(
       fail("original sampler probability ordering predicate failed")
     }
   }
-  let maxima : Map[String, Double] = {}
+  let maxima : Map[String, Double] = Map([])
   for name, expected in fixture.expected {
     guard candidate.get(name) is Some(actual) else {
       fail("missing candidate output " + name)

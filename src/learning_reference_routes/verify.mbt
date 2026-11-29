@@ -97,10 +97,10 @@ pub async fn verify_actor_update_states(
     checks.push({
       "method": field(result, "method"),
       "seed": field(result, "seed"),
-      "optimizer_sha256": optimizer_sha.to_json(),
-      "sampler_sha256": sampler_sha.to_json(),
-      "actor_sha256": actor_sha.to_json(),
-      "fixed_model_sha256": model_sha.to_json(),
+      "optimizer_sha256": Json(optimizer_sha),
+      "sampler_sha256": Json(sampler_sha),
+      "actor_sha256": Json(actor_sha),
+      "fixed_model_sha256": Json(model_sha),
     })
   }
   guard !checks.is_empty() else {
@@ -109,8 +109,8 @@ pub async fn verify_actor_update_states(
   let verification : Json = {
     "format": "moonrobo.g1-actor-update-state-verification.v1",
     "fixed_model_actor_state_only": true,
-    "source_report_sha256": digest(study + "/report.json").to_json(),
-    "checks": checks.to_json(),
+    "source_report_sha256": Json(digest(study + "/report.json")),
+    "checks": Json(checks),
   }
   ignore(
     @artifacts.save_json(

@@ -21,10 +21,10 @@ pub fn kinematics(
   }
   guard root > 0 else { fail("compiled model has no pelvis") }
   let bodies : Array[@aligned.BodySpec] = []
-  let local : Map[Int32, Int32] = Map([])
+  let local_value : Map[Int32, Int32] = Map([])
   for b in 1..<runtime.body_count() {
     let parent = runtime.body_parent(b)
-    if b != root && !local.contains(parent) {
+    if b != root && !local_value.contains(parent) {
       continue
     }
     let joints = runtime.body_joint_ids(b)
@@ -49,13 +49,13 @@ pub fn kinematics(
       }
       index
     }
-    local[b] = bodies.length()
+    local_value[b] = bodies.length()
     bodies.push({
       name,
       parent: if b == root {
         -1
       } else {
-        local[parent]
+        local_value[parent]
       },
       joint,
       axis: if jid < 0 {

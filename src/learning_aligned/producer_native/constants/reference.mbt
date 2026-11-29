@@ -50,7 +50,7 @@ pub fn subtree_masses(
   guard order.length() == n && order[n - 1] == 0 else {
     raise Invalid("body parent graph contains a cycle or disconnected root")
   }
-  Array::makei(request.output_worlds, fn(world) {
+  Array::makei(request.output_worlds, world => {
     let row = request.body_mass[world % request.body_mass.length()].copy()
     for body in order {
       if body != 0 {
@@ -103,7 +103,7 @@ pub fn mean_inertia_from_mass_matrix(
       "mass-matrix CSR rows must exactly consume the compact inertia storage",
     )
   }
-  request.matrix.map(fn(row) {
+  request.matrix.map(row => {
     if request.nv == 0 {
       1.0
     } else {

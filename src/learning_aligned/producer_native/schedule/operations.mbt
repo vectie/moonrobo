@@ -1,13 +1,15 @@
 ///|
 /// Pure host orchestration, with no interpreter, SDK or GPU interaction.
+#derive(Debug)
 pub suberror ScheduleError {
   Invalid(String)
   MissingBackend(String)
-} derive(Debug)
+}
 
 ///|
 /// These facts must be observed from the actual initialized pinned manager.
 /// Callback cardinality preserves every callback in its original list order.
+#derive(Debug)
 pub(all) struct ManagerFacts {
   num_envs : Int32
   num_substeps : Int32
@@ -26,30 +28,33 @@ pub(all) struct ManagerFacts {
   report_contacts : Bool
   contact_sensors : Int32
   particle_forces : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ResetField {
   RootLinkPose
   RootComVelocity
   JointPosition
   JointVelocity
-} derive(Debug, Eq)
+}
 
 ///|
 /// A solver call remains a required operation, never a placeholder C ABI or
 /// an empty graph. Step is the complete upstream SolverMuJoCo.step call.
+#derive(Debug)
 pub(all) enum SolverCall {
   Step(dt~ : Double)
   ResetWarmStart(flags~ : Int32)
   NotifyModelChanged
-} derive(Debug)
+}
 
 ///|
 /// ForwardBoundary is the complete guarded manager.forward operation:
 /// reset solver internals, masked Newton FK, clear FK/world masks, mark clean.
 /// Its implementation must preserve the dirty/external-replay guard. Publish
 /// includes scene.update(dt), explicit user-order refresh and four real reads.
+#derive(Debug)
 pub(all) enum Op {
   SetPositionTarget(reset~ : Bool)
   WriteSceneData
@@ -68,16 +73,17 @@ pub(all) enum Op {
   WriteReset(ResetField)
   ForwardBoundary
   Publish(dt~ : Double)
-} derive(Debug)
+}
 
 ///|
 /// Every node depends on its predecessor. No lowering may reorder force
 /// restore, actuator submission, warm-start clearing, publication or solver work.
+#derive(Debug)
 pub(all) struct Node {
   id : Int32
   depends_on : Array[Int32]
   operation : Op
-} derive(Debug)
+}
 
 ///|
 /// Construction is private; accessors return copies of mutable arrays.

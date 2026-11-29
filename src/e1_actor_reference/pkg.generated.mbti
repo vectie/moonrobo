@@ -2,6 +2,7 @@
 package "vectie/moonrobo/src/e1_actor_reference"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonrobo/src/e1_actor",
   "vectie/moonrobo/src/policy_skills",
 }
@@ -18,9 +19,9 @@ pub struct Clip {
   // private fields
 }
 pub fn Clip::duration_ms(Self) -> Int64
-pub fn Clip::frame(Self, @policy_skills.Execution, Int) -> Frame raise
-pub fn Clip::frame_count(Self) -> Int
-pub fn Clip::parse(@e1_actor.Bundle, Json) -> Self raise
+pub fn Clip::frame(Self, @policy_skills.Execution, Int32) -> Frame raise
+pub fn Clip::frame_count(Self) -> Int32
+pub fn Clip::parse(@e1_actor.Bundle, @json.Json) -> Self raise
 pub async fn Clip::read(@e1_actor.Bundle, String) -> Self
 pub fn Clip::reference_id(Self) -> String
 

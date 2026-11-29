@@ -27,28 +27,28 @@ async test "stream-v2 runner preserves ring histories counters and bits; corrupt
     runner.step_accumulator = 0.25
     runner.counters.physical_transitions = 12L
     runner.counters.actor_updates = 2L
-    let before = runner.snapshot().to_json()
+    let before = Json(runner.snapshot())
     let saved = runner.write_snapshot_v2(root)
     assert_eq(saved.replay.rows, 4)
     assert_eq(saved.catalog.sha256, saved.catalog_digest)
     assert_eq(saved.blobs().length(), 6)
     let fresh = TrainingRunner::new(learner, motion, 4, 2, seed=999U)
-    let fresh_before = fresh.snapshot().to_json()
+    let fresh_before = Json(fresh.snapshot())
     let prepared = fresh.prepare_snapshot_v2(root, saved)
-    assert_eq(fresh.snapshot().to_json(), fresh_before)
+    assert_eq(Json(fresh.snapshot()), fresh_before)
     try runner.commit_snapshot_v2(prepared, true) catch {
       _ => ()
     } noraise {
       _ => fail("foreign runner accepted restore token")
     }
-    assert_eq(runner.snapshot().to_json(), before)
+    assert_eq(Json(runner.snapshot()), before)
     fresh.commit_snapshot_v2(prepared, true)
     try fresh.commit_snapshot_v2(prepared, true) catch {
       _ => ()
     } noraise {
       _ => fail("consumed restore token was accepted")
     }
-    assert_eq(fresh.snapshot().to_json(), before)
+    assert_eq(Json(fresh.snapshot()), before)
     let restored = fresh.replay.snapshot()
     assert_eq(restored[0][0].frame, 2)
     assert_eq(restored[3][1].frame, 6)
@@ -66,7 +66,7 @@ async test "stream-v2 runner preserves ring histories counters and bits; corrupt
     } noraise {
       _ => fail("incompatible history shape accepted")
     }
-    assert_eq(fresh.snapshot().to_json(), before)
+    assert_eq(Json(fresh.snapshot()), before)
     let distributed = {
       ..saved,
       distributed: Some({
@@ -81,14 +81,14 @@ async test "stream-v2 runner preserves ring histories counters and bits; corrupt
     } noraise {
       _ => fail("distributed restore accepted")
     }
-    assert_eq(fresh.snapshot().to_json(), before)
+    assert_eq(Json(fresh.snapshot()), before)
     fresh.restore_v2(root, saved, false)
     assert_eq(fresh.replay.size(), 0)
     assert_true(fresh.histories.all(h => h.is_empty()))
     assert_eq(fresh.iteration, 7)
     assert_eq(fresh.counters.physical_transitions, 12L)
     assert_eq(fresh.rng.state(), saved.rng)
-    let warm_before = fresh.snapshot().to_json()
+    let warm_before = Json(fresh.snapshot())
     let corrupt = @fs.open(
       root + "/" + saved.replay.values.file,
       mode=ReadWrite,
@@ -101,7 +101,7 @@ async test "stream-v2 runner preserves ring histories counters and bits; corrupt
       } noraise {
         _ => fail("corrupt replay accepted")
       }
-      assert_eq(fresh.snapshot().to_json(), warm_before)
+      assert_eq(Json(fresh.snapshot()), warm_before)
     }
   }
 }
@@ -134,12 +134,12 @@ async test "stream-v2 empty runner roundtrip and valid-hash invalid transition r
     runner.replay.add([{ ..transition(motion, 0, 0), frame: 999, }])
     let invalid = runner.write_snapshot_v2(bad_root)
     runner.restore_v2(root, empty, true)
-    let before = runner.snapshot().to_json()
+    let before = Json(runner.snapshot())
     try runner.restore_v2(bad_root, invalid, true) catch {
       _ => ()
     } noraise {
       _ => fail("invalid reference frame accepted")
     }
-    assert_eq(runner.snapshot().to_json(), before)
+    assert_eq(Json(runner.snapshot()), before)
   }
 }

@@ -1,4 +1,5 @@
 ///|
+#derive(@json.FromJson)
 priv struct OracleBatch {
   rows : Int32
   physical_steps : Int32
@@ -10,7 +11,7 @@ priv struct OracleBatch {
   value : Array[Double]
   next_aux : Array[Double]
   next_reduced : Array[Double]
-} derive(@json.FromJson)
+}
 
 ///|
 test "trained production weights predict the same actions, values and dynamics as the author modules" {

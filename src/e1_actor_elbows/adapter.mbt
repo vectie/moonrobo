@@ -1,6 +1,7 @@
 ///|
 /// Explicit experimental controller settings. Limits describe this deployment,
 /// not inferred hardware specifications or a modification of the saved actor.
+#derive(FromJson)
 pub(all) struct Settings {
   lower_rad : Array[Double]
   upper_rad : Array[Double]
@@ -8,7 +9,7 @@ pub(all) struct Settings {
   response_ms : Int32
   engage_ms : Int32
   policy_authority : Double
-} derive(FromJson)
+}
 
 ///|
 pub extend Settings with @json.FromJson::{from_json}

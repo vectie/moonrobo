@@ -107,7 +107,7 @@ fn first_objective(
 }
 
 ///|
-struct FeedbackInputs {
+priv struct FeedbackInputs {
   snapshot : Snapshot
   history : Array[Array[Double]]
   features : Array[Double]
@@ -260,7 +260,7 @@ fn feedback_physics(
 }
 
 ///|
-struct ModelResponse {
+priv struct ModelResponse {
   objective : Double
   controls : Array[Array[Double]]
   gradient : Array[Array[Double]]

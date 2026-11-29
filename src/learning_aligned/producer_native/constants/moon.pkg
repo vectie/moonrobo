@@ -3,3 +3,7 @@ import {
   "moonbitlang/core/math",
   "vectie/moonnum/geometry",
 }
+
+import {
+  "moonbitlang/core/cmp",
+}

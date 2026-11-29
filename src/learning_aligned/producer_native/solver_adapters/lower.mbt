@@ -34,7 +34,7 @@ fn helpers(r : Request) -> String {
 /// source-only lowering never calls any compiler, SDK or numeric algorithm.
 pub fn lower(r : Request) -> Lowered raise {
   validate(r)
-  let universe : Map[String, Parameter] = {}
+  let universe : Map[String, Parameter] = Map([])
   for key in supported_kernels() {
     for p in parameters(r, key) {
       universe[p.name] = p
@@ -49,7 +49,7 @@ pub fn lower(r : Request) -> Lowered raise {
   ]
   blocks.push(helpers(r))
   let entries : Array[Entry] = []
-  let seen : Map[String, Unit] = {}
+  let seen : Map[String, Unit] = Map([])
   for key in r.kernels {
     guard !seen.contains(key) else { fail("duplicate solver adapter kernel") }
     seen[key] = ()
@@ -89,10 +89,10 @@ pub fn lower(r : Request) -> Lowered raise {
   }
   let identity : Json = {
     "format": "moonrobo-native-solver-adapters-specialization-v1",
-    "request": r.to_json(),
-    "entries": entries.to_json(),
+    "request": Json(r),
+    "entries": Json(entries),
     "source_sha256": Json(sha),
-    "launch_policy": policy.to_json(),
+    "launch_policy": Json(policy),
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
   }

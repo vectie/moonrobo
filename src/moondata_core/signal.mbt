@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SignalSeries {
   series_id : String
   dataset_id : DatasetId
@@ -8,7 +9,7 @@ pub(all) struct SignalSeries {
   sample_count : Int32
   timebase : String
   storage_ref : DataRef
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn signal_series(

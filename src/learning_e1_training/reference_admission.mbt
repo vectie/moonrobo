@@ -39,7 +39,7 @@ fn pair_peaks(
   rt.configure_collision(true)
   let layout = @tracking.joint_layout(rt, names=robot.joints)
   let count = rt.body_count()
-  let peaks : Map[Int32, Double] = {}
+  let peaks : Map[Int32, Double] = Map([])
   for frame in 0..<motion.states.length() {
     set_pose(rt, layout, motion.states[frame])
     for c in rt.collision_contacts() {

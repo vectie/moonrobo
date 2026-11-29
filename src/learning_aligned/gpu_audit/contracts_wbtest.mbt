@@ -25,10 +25,12 @@ test "APIC fixed input tape covers all four roles and both isolation masks" {
   }
   let bad = default_tape()
   bad.operations[0] = { ..bad.operations[0], ids: [1, 1], }
-  assert_true((try? bad.validate()) is Err(_))
+  assert_true((Ok(bad.validate()) catch { error => Err(error) }) is Err(_))
   let bad_quaternion = default_tape()
   bad_quaternion.operations[1].states71[0][3] = 0.0
-  assert_true((try? bad_quaternion.validate()) is Err(_))
+  assert_true(
+    (Ok(bad_quaternion.validate()) catch { error => Err(error) }) is Err(_),
+  )
 }
 
 ///|
@@ -49,20 +51,38 @@ test "selected APIC tape bounds and exact first middle last world contract" {
       ..tape,
       selected_worlds: Some([0, count - 1, count / 2]),
     }
-    assert_true((try? bad_selection.validate()) is Err(_))
+    assert_true(
+      (Ok(bad_selection.validate()) catch { error => Err(error) }) is Err(_),
+    )
   }
-  assert_true((try? selected_tape(129)) is Err(_))
-  assert_true((try? selected_tape(3)) is Err(_))
-  assert_true((try? @gpu.validate_audit_worlds(129, [0, 64, 128])) is Err(_))
-  assert_true((try? @gpu.validate_audit_worlds(8, [0, 4, 8])) is Err(_))
-  assert_true((try? @gpu.validate_audit_worlds(8, [0, 4, 4])) is Err(_))
-  assert_true((try? @gpu.validate_audit_worlds(8, [0, 1, 4, 7])) is Err(_))
+  assert_true((Ok(selected_tape(129)) catch { error => Err(error) }) is Err(_))
+  assert_true((Ok(selected_tape(3)) catch { error => Err(error) }) is Err(_))
+  assert_true(
+    (Ok(@gpu.validate_audit_worlds(129, [0, 64, 128])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@gpu.validate_audit_worlds(8, [0, 4, 8])) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@gpu.validate_audit_worlds(8, [0, 4, 4])) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@gpu.validate_audit_worlds(8, [0, 1, 4, 7])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let bad = selected_tape(8)
   bad.operations[0] = { ..bad.operations[0], ids: [0, 0, 2, 3, 4, 5, 6, 7], }
-  assert_true((try? bad.validate()) is Err(_))
+  assert_true((Ok(bad.validate()) catch { error => Err(error) }) is Err(_))
   let missing = selected_tape(4)
   missing.operations[13] = operation("missing-middle-context", "refresh")
-  assert_true((try? missing.validate()) is Err(_))
+  assert_true((Ok(missing.validate()) catch { error => Err(error) }) is Err(_))
 }
 
 ///|
@@ -113,7 +133,9 @@ test "selected rows keep real world labels and detect masked world corruption" {
       check.name == "sdk/joint_velocity/2" && !check.passed
     }),
   )
-  assert_true((try? validate_readback(after, 2)) is Err(_))
+  assert_true(
+    (Ok(validate_readback(after, 2)) catch { error => Err(error) }) is Err(_),
+  )
   validate_readback(after, 3)
 }
 
@@ -161,6 +183,9 @@ test "APIC comparator never hides failed components behind a larger tolerance" {
   compare_values(checks, "op", "exact", [1.0], [1.0], 0.0)
   assert_true(checks[1].passed)
   assert_true(
-    (try? compare_values(checks, "op", "shape", [1.0], [], 0.0)) is Err(_),
+    (Ok(compare_values(checks, "op", "shape", [1.0], [], 0.0)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

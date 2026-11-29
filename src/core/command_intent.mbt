@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Requester {
   kind : String
   id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommandIntent {
   intent_id : IntentId
   robot_id : RobotId
   capability : CapabilityId
   parameters : Map[String, String]
   requested_by : Requester
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn operator_requester(id : String) -> Requester {

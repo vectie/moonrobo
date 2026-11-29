@@ -17,7 +17,7 @@ fn digital_metric(
 ) -> Json {
   let value = match optional_evidence(result, key) {
     Number(number, ..) if number == number && number - number == 0 =>
-      number.to_json()
+      Json(number)
     _ => Json::null()
   }
   {
@@ -73,7 +73,7 @@ fn digital_frozen_evidence(
     "final_state": optional_evidence(result, "final_state"),
     "evidence_claim": optional_evidence(result, "evidence_claim"),
     "whole_grid_status": optional_evidence(result, "whole_grid_status"),
-    "metrics": metrics.to_json(),
+    "metrics": Json(metrics),
     "design_ref": optional_evidence(alternative, "design_ref"),
     "result_ref": optional_evidence(alternative, "result_ref"),
     "provenance_ref": optional_evidence(alternative, "provenance_ref"),

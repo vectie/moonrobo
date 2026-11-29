@@ -7,13 +7,13 @@ pub async fn train(
   output : String,
   iterations~ : Int32,
   device~ : Int32 = -1,
-  resume~ : String? = None,
+  resume_state~ : String? = None,
   initialize_from? : String,
   diagnostic~ : Bool = false,
   evaluate_every~ : Int32 = 500,
 ) -> Json {
   config.validate()
-  guard initialize_from is None || resume is None else {
+  guard initialize_from is None || resume_state is None else {
     fail("choose one checkpoint input")
   }
   guard iterations > 0 && (device == -1 || device >= 0) else {
@@ -68,7 +68,9 @@ pub async fn train(
     },
   }
   if @fs.exists(output) {
-    guard resume is Some(_) else { fail("existing E1 run requires --resume") }
+    guard resume_state is Some(_) else {
+      fail("existing E1 run requires --resume")
+    }
   } else {
     @fs.mkdir(output, recursive=true)
   }
@@ -126,7 +128,7 @@ pub async fn train(
     config=config.learner,
     mode=@aligned.Smc,
     cuda_device=device,
-    seed=config.seed.to_uint(),
+    seed=config.seed.reinterpret_as_uint(),
     world_microbatch=config.world_microbatch,
     actor_microbatch=config.actor_microbatch,
     optimizations~,
@@ -136,7 +138,7 @@ pub async fn train(
     motion,
     config.replay_steps,
     config.environments,
-    seed=config.seed.to_uint(),
+    seed=config.seed.reinterpret_as_uint(),
   )
   let physics = {
     ..@tracking.EnvironmentConfig::default(),
@@ -150,7 +152,7 @@ pub async fn train(
     dataset.robot,
     motion,
     config=physics,
-    seed=config.seed.to_uint(),
+    seed=config.seed.reinterpret_as_uint(),
     atlas_reward=optimizations.heading_mode == @geometry.OrthonormalAtlas,
   )
   if initialize_from is Some(pointer) {
@@ -193,7 +195,7 @@ pub async fn train(
       create_mode=CreateNew,
     )
   }
-  if resume is Some(pointer) {
+  if resume_state is Some(pointer) {
     let (saved, directory) = open_checkpoint(pointer)
     guard Json(saved.identity) == Json(identity) else {
       fail("E1 resume robot/data/physics/config/runtime identities differ")

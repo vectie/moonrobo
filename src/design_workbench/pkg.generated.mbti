@@ -13,18 +13,20 @@ pub fn catalogue(String) -> DesignCatalogue raise WorkbenchError
 
 pub fn export_input(String, String, String, String) -> SimulationEnvelope raise WorkbenchError
 
-pub fn inspect_revision(String, String, String) -> Json raise WorkbenchError
+pub fn inspect_revision(String, String, String) -> @json.Json raise WorkbenchError
 
 pub fn load_draft(String, String, String) -> DesignDraft raise WorkbenchError
 
-pub fn save_draft(String, Json, String) -> DesignDraft raise WorkbenchError
+pub fn save_draft(String, @json.Json, String) -> DesignDraft raise WorkbenchError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror WorkbenchError {
   WorkbenchError(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CatalogueEntry {
   design_id : String
   revision : String
@@ -34,16 +36,18 @@ pub(all) struct CatalogueEntry {
   recorded_at : String
   selectable : Bool
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DesignCatalogue {
   contract_id : String
   entries : Array[CatalogueEntry]
-  limit : Int
+  limit : Int32
   truncated : Bool
   physical_execution_allowed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DesignDraft {
   contract_id : String
   design_id : String
@@ -51,8 +55,9 @@ pub(all) struct DesignDraft {
   design_text : String
   design_digest : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RobotArtifactBinding {
   robot_id : String
   robot_revision : String
@@ -66,14 +71,16 @@ pub(all) struct RobotArtifactBinding {
   validation_receipt_sha256 : String
   validation_status : String
   physical_transport_enabled : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SimulationEnvelope {
   contract_id : String
   package_digest : String
   package_json : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SimulationInput {
   contract_id : String
   design_id : String
@@ -85,13 +92,14 @@ pub(all) struct SimulationInput {
   review_required : Bool
   physical_execution_allowed : Bool
   limitations : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SimulationSource {
   artifact_ref : String
   digest : String
   text : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

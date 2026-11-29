@@ -53,8 +53,8 @@ pub async fn run_imagination_probe(
   let tail = method_name == "model-based"
   let horizon = json_integer(json_field(config, "imagination_horizon"))
   let gamma = json_number(json_field(config, "gamma"))
-  let model_before = model.checkpoint(Json::null()).to_json()
-  let value_before = value.to_json()
+  let model_before = Json(model.checkpoint(Json::null()))
+  let value_before = Json(value)
   let base = actor.parameters()
   let tape = @numeric.Tape::new()
   let parameters = tape.vector(base)
@@ -104,8 +104,8 @@ pub async fn run_imagination_probe(
   actor.set_parameters(base)
   let analytic = dot(gradient, direction)
   let numeric = (plus - minus) / (2.0 * epsilon)
-  let unchanged = model_before == model.checkpoint(Json::null()).to_json() &&
-    value_before == value.to_json()
+  let unchanged = model_before == Json(model.checkpoint(Json::null())) &&
+    value_before == Json(value)
   let passed = gradient.all(value => finite(value)) &&
     dot(gradient, gradient) > 0.0 &&
     autodiff_consistent(analytic, numeric) &&

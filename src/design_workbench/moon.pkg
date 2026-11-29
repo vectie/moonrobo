@@ -5,3 +5,5 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/x/fs" @fsx,
 }
+
+supported_targets = "native"

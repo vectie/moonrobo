@@ -17,7 +17,7 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
   let files = [
     "collision_gjk.py", "collision_convex.py", "collision_core.py", "types.py",
   ]
-  let sources : Map[String, Bytes] = {}
+  let sources : Map[String, Bytes] = Map([])
   let evidence : Array[Json] = []
   let definitions : Array[Json] = []
   for file in files {
@@ -30,25 +30,25 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     }
     sources[file] = bytes
     evidence.push({
-      "file": file.to_json(),
-      "sha256": sha.to_json(),
-      "snapshot": ("upstream/" + file + ".source").to_json(),
+      "file": Json(file),
+      "sha256": Json(sha),
+      "snapshot": Json("upstream/" + file + ".source"),
     })
     let text = @utf8.decode(bytes)
     for name in definitions_for(file) {
       definitions.push({
-        "file": file.to_json(),
-        "function": name.to_json(),
-        "definition_sha256": @artifacts.sha256(
-          @utf8.encode(definition(text, name)),
-        ).to_json(),
+        "file": Json(file),
+        "function": Json(name),
+        "definition_sha256": Json(
+          @artifacts.sha256(@utf8.encode(definition(text, name))),
+        ),
       })
     }
   }
   let paths = []
   header_paths(native, "", paths)
   let headers : Array[@compiler.Header] = []
-  let header_bytes : Map[String, Bytes] = {}
+  let header_bytes : Map[String, Bytes] = Map([])
   let header_inventory : Array[Json] = []
   let mut total = 0
   for name in paths {
@@ -60,9 +60,9 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     headers.push({ include_name: name, source: @utf8.decode(bytes), })
     header_bytes[name] = bytes
     header_inventory.push({
-      "include_name": name.to_json(),
-      "path": ("headers/" + name).to_json(),
-      "sha256": @artifacts.sha256(bytes).to_json(),
+      "include_name": Json(name),
+      "path": Json("headers/" + name),
+      "sha256": Json(@artifacts.sha256(bytes)),
     })
   }
   for
@@ -96,32 +96,32 @@ pub async fn compile_specialization(config : CompileConfig) -> Json {
     "producer": "moonbit-typed-mujoco-warp-convex-gjk-subset",
     "mujoco_warp_version": "3.15.0",
     "warp_version": "1.17.0",
-    "request": config.request.to_json(),
-    "entry": lowered.entry.to_json(),
-    "source": { "path": "gjk.cu", "sha256": lowered.source_sha256.to_json() },
-    "specialization_sha256": lowered.specialization_sha256.to_json(),
-    "upstream_files": evidence.to_json(),
-    "upstream_definitions": definitions.to_json(),
+    "request": Json(config.request),
+    "entry": Json(lowered.entry),
+    "source": { "path": "gjk.cu", "sha256": Json(lowered.source_sha256) },
+    "specialization_sha256": Json(lowered.specialization_sha256),
+    "upstream_files": Json(evidence),
+    "upstream_definitions": Json(definitions),
     "definition_evidence_is_not_full_symbol_coverage_claim": true,
-    "headers": header_inventory.to_json(),
+    "headers": Json(header_inventory),
     "abi_headers_attested": ["array.h", "builtin.h"],
     "other_header_bytes_observed_and_snapshotted": true,
     "external_include_bytes_attested": false,
     "compiler": {
-      "path": nvrtc.to_json(),
-      "sha256": compiler_sha.to_json(),
-      "version": compiled.version.to_json(),
-      "options": options.to_json(),
+      "path": Json(nvrtc),
+      "sha256": Json(compiler_sha),
+      "version": Json(compiled.version),
+      "options": Json(options),
       "transitive_native_dependencies_attested": false,
     },
     "image": {
-      "path": image.to_json(),
-      "kind": config.kind.to_json(),
-      "sha256": @artifacts.sha256(compiled.image).to_json(),
+      "path": Json(image),
+      "kind": Json(config.kind),
+      "sha256": Json(@artifacts.sha256(compiled.image)),
     },
     "log": {
       "path": "compile.log",
-      "sha256": @artifacts.sha256(@utf8.encode(compiled.log)).to_json(),
+      "sha256": Json(@artifacts.sha256(@utf8.encode(compiled.log))),
     },
     "launch_policy": {
       "block_dim": 256,

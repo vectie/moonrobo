@@ -9,7 +9,7 @@ pub fn make_spec(
     fail("balance geometry requires a floating-root hinge tree")
   }
   let selected = [root]
-  let map : Map[Int32, Int32] = {}
+  let map : Map[Int32, Int32] = Map([])
   map[root] = 0
   for body in (root + 1)..<runtime.body_count() {
     if map.contains(runtime.body_parent(body)) {
@@ -108,10 +108,10 @@ pub fn sample_reference(
     }
   })
   if parsed.motion == "pose_offset" {
-    let rng = @numeric.Rng::new(seed.to_uint() ^ 1729U)
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint() ^ 1729U)
     (Some(amplitudes.map(fn(a) { a * (2.0 * rng.uniform() - 1.0) })), None)
   } else {
-    let rng = @numeric.Rng::new(seed.to_uint() ^ 2718U)
+    let rng = @numeric.Rng::new(seed.reinterpret_as_uint() ^ 2718U)
     (
       None,
       Some({

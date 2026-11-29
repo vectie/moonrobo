@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 pub(all) struct MeshTopology {
   canonical_ids : Array[Int32]
   edges : Array[Int32]
@@ -7,7 +8,7 @@ pub(all) struct MeshTopology {
   average_normals : Array[Double]
   area_sums : Array[Double?]
   watertight : Bool
-} derive(ToJson)
+}
 
 ///|
 fn bucket(value : Double) -> Int64 raise {
@@ -44,7 +45,7 @@ pub fn mesh_topology(
   let v = mesh.vertices()
   let idx = mesh.triangles()
   let canonical = []
-  let seen : Map[(Int64, Int64, Int64), Int32] = {}
+  let seen : Map[(Int64, Int64, Int64), Int32] = Map([])
   for i in 0..<mesh.vertex_count {
     let p = point(v, i)
     let key = (bucket(p.x), bucket(p.y), bucket(p.z))
@@ -57,7 +58,7 @@ pub fn mesh_topology(
     }
     canonical.push(id)
   }
-  let groups : Map[(Int32, Int32), Array[(Int32, Int32, Int32)]] = {}
+  let groups : Map[(Int32, Int32), Array[(Int32, Int32, Int32)]] = Map([])
   let order = []
   let normals = []
   for t in 0..<mesh.triangle_count {
@@ -133,13 +134,14 @@ pub fn mesh_topology(
 }
 
 ///|
+#derive(ToJson)
 pub(all) struct ConvexSupport {
   certified : Bool
   offsets : Array[Int32]
   neighbors : Array[Int32]
   seed_lut : Array[Int32]
   lut_resolution : Int32
-} derive(ToJson)
+}
 
 ///|
 /// Strict full-rank, closed supporting-plane hull certification and exact
@@ -192,7 +194,7 @@ pub fn convex_support(mesh : PreparedMesh) -> ConvexSupport raise {
   if eig[0] <= scale * scale * 1.0e-20 {
     return empty
   }
-  let groups : Map[(Int64, Int64, Int64), Array[Int32]] = {}
+  let groups : Map[(Int64, Int64, Int64), Array[Int32]] = Map([])
   let welded = []
   // Strict source certification normalizes relative to the first vertex and
   // welds 12 decimal places. bucket uses f32, so use a separate double rint.
@@ -227,8 +229,8 @@ pub fn convex_support(mesh : PreparedMesh) -> ConvexSupport raise {
     welded.push(if group.is_empty() { i } else { group[0] })
     group.push(i)
   }
-  let incidence : Map[(Int32, Int32), Int32] = {}
-  let faces : Map[(Int32, Int32, Int32), Unit] = {}
+  let incidence : Map[(Int32, Int32), Int32] = Map([])
+  let faces : Map[(Int32, Int32, Int32), Unit] = Map([])
   let adjacent : Array[Map[Int32, Unit]] = Array::makei(n, _ => Map([]))
   for t in 0..<mesh.triangle_count {
     let a = idx[t * 3]
@@ -287,7 +289,7 @@ pub fn convex_support(mesh : PreparedMesh) -> ConvexSupport raise {
   }
   for group in groups.values() {
     if group.length() > 1 {
-      let merged : Map[Int32, Unit] = {}
+      let merged : Map[Int32, Unit] = Map([])
       for i in group {
         merged[i] = ()
         for j in adjacent[i].keys() {
@@ -313,7 +315,7 @@ pub fn convex_support(mesh : PreparedMesh) -> ConvexSupport raise {
   if first < 0 {
     return empty
   }
-  let visited : Map[Int32, Unit] = {}
+  let visited : Map[Int32, Unit] = Map([])
   let stack = [first]
   while !stack.is_empty() {
     let i = stack.pop().unwrap()
