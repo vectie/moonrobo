@@ -1,0 +1,9 @@
+import {
+  "vectie/moonrobo/src/t1_console_sim" @console,
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

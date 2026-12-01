@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/t1_console_usb"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "vectie/moonrobo/src/t1_console_sim",
+}
+
+// Values
+pub fn monitor(String, String, Int32, (@json.Json) -> Unit) -> Unit raise BenchError
+
+pub fn monitor_r2(String, String, Int32, (@json.Json) -> Unit) -> Unit raise BenchError
+
+pub fn replay_r2(String) -> Array[@t1_console_sim.R2Observation] raise
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror BenchError {
+  InvalidPort
+  InvalidBoardId
+  InvalidDuration
+  DeviceMismatch
+  MalformedFrame
+  ResponseTimeout
+  KeypadUnavailable
+  LinkLost
+  BadAxes
+  EnableInterrupted
+  HardwarePause
+  RejectedSequence
+  ClockUnavailable
+  EntropyUnavailable
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

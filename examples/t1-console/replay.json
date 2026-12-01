@@ -1,0 +1,11 @@
+[
+  {"event":"sample","at_ms":0,"report":{"sequence":0,"x":0,"y":0,"enable":true,"grip":false,"pause":false}},
+  {"event":"sample","at_ms":20,"report":{"sequence":1,"x":0,"y":0,"enable":false,"grip":false,"pause":false}},
+  {"event":"sample","at_ms":40,"report":{"sequence":2,"x":0,"y":0,"enable":true,"grip":false,"pause":false}},
+  {"event":"sample","at_ms":60,"report":{"sequence":3,"x":750,"y":-250,"enable":true,"grip":true,"pause":false}},
+  {"event":"sample","at_ms":80,"report":{"sequence":4,"x":400,"y":0,"enable":true,"grip":true,"pause":false}},
+  {"event":"sample","at_ms":100,"report":{"sequence":5,"x":400,"y":0,"enable":false,"grip":false,"pause":false}},
+  {"event":"tick","at_ms":200},
+  {"event":"sample","at_ms":220,"report":{"sequence":6,"x":1000,"y":0,"enable":true,"grip":false,"pause":false}},
+  {"event":"disconnect"}
+]

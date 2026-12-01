@@ -1,0 +1,12 @@
+import {
+  "vectie/moonrobo/src/t1_console_sim",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "usb_cdc.c" ],
+)
