@@ -1,4 +1,35 @@
 ///|
+async test "loopback host can restart after closing an accepted connection" {
+  let server = Server::new("127.0.0.1", 0)
+  let port = server.port()
+  defer server.close()
+  let client = @socket.Tcp::connect(@socket.Addr::parse("127.0.0.1:\{port}"))
+  defer client.close()
+  let (connection, _) = server.server.accept()
+  connection.close()
+  assert_true(@async.with_timeout(500, () => client.read_some()) is None)
+  client.close()
+  server.close()
+  let restarted = Server::new("127.0.0.1", port)
+  restarted.close()
+}
+
+///|
+async test "loopback host respects live listeners on the same port" {
+  for host in ["127.0.0.1", "0.0.0.0"] {
+    let existing = @http.Server(@socket.Addr::parse("\{host}:0"))
+    defer existing.close()
+    let duplicate = Some(Server::new("127.0.0.1", existing.addr.port())) catch {
+      _ => None
+    }
+    if duplicate is Some(host) {
+      host.close()
+      fail("the loopback host overlapped a live listener")
+    }
+  }
+}
+
+///|
 test "desktop api recognizes task-message sidecar execution paths" {
   assert_true(
     task_id_from_execute_sidecar_path(

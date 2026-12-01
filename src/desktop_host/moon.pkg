@@ -16,6 +16,7 @@ import {
   "moonbitlang/async/fs" @afs,
   "moonbitlang/async/io",
   "moonbitlang/async/http",
+  "moonbitlang/async/os_error",
   "moonbitlang/async/socket",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",

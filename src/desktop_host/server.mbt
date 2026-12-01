@@ -125,7 +125,23 @@ pub fn Server::close(self : Server) -> Unit {
 pub async fn Server::new(host : String, port : Int32) -> Server {
   install_native_signal_guards()
   let host = if host == "localhost" { "127.0.0.1" } else { host }
-  let server = @http.Server(@socket.Addr::parse("\{host}:\{port}"))
+  let address = @socket.Addr::parse("\{host}:\{port}")
+  let loopback = host == "127.0.0.1"
+  if loopback && port != 0 {
+    // BSD allows a reusable specific bind beside a live wildcard listener.
+    // Check the local endpoint before binding so reuse only handles old sockets.
+    let listener = @async.with_timeout(500, () => {
+      Some(@socket.Tcp::connect(address)) catch {
+        @os_error.OSError(_) as error if error.is_ECONNREFUSED() => None
+        error => raise error
+      }
+    })
+    if listener is Some(connection) {
+      connection.close()
+      fail("Loopback port \{port} is already in use")
+    }
+  }
+  let server = @http.Server(address, reuse_addr=loopback)
   { server, }
 }
 
