@@ -1,0 +1,32 @@
+----
+import {
+  "moonbitlang/async@0.22.4/process",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+async fn main {
+  guard @env.args() is [_, output] && output.has_prefix("/") else {
+    fail(
+      "Usage: moon run --target native scripts/package_robot_console_sim.mbtx -- ABSOLUTE_HTML_OUTPUT",
+    )
+  }
+  let (status, out, err) = @process.collect_output("moon", [
+    "build", "--target", "js", "cmd/robot_console_sim",
+  ])
+  guard status == 0 else { fail(out.text() + err.text()) }
+  let model = @fs.read_file_to_string(
+    "_build/js/debug/build/vectie/moonrobo/cmd/robot_console_sim/robot_console_sim.js",
+  )
+  let directory = "ui/robot-console-sim/"
+  let index = @fs.read_file_to_string(directory + "index.html")
+  let camera = @fs.read_file_to_string(directory + "camera.js")
+  let ui = @fs.read_file_to_string(directory + "console.js")
+  let script = "<script type='module'>\nconst sourceURL=URL.createObjectURL(new Blob([\{Json::string(model).stringify()}],{type:'text/javascript'}));\nconst model=await import(sourceURL);URL.revokeObjectURL(sourceURL);\n\{camera}\n\{ui}\n</script>"
+  @fs.write_string_to_file(
+    output,
+    index.replace(old="<!-- MODEL_AND_PRESENTATION -->", new=script),
+  )
+}

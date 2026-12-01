@@ -3,6 +3,7 @@ import rabbita from '@rabbita/vite'
 import { localModelData } from './g1/local-data.mjs'
 import { e1TrainingStatus } from './e1/status-server.mjs'
 import { e1LivePose } from './e1/live-server.mjs'
+import { robotConsoleAsset } from './console-asset.mjs'
 
 import { orientationEvidence } from './heldout/orientation-build.js'
 
@@ -39,7 +40,7 @@ export default defineConfig(({ mode }) => {
         '/lepus-project.json': moonroboHost,
       },
     },
-    plugins: [orientationEvidence(), cockpit, localModelData(process.env.MOONROBO_G1_DEMO_ROOT), e1LivePose(e1Env.MOONROBO_E1_LIVE_FILE), e1TrainingStatus({
+    plugins: [orientationEvidence(), cockpit, robotConsoleAsset(), localModelData(process.env.MOONROBO_G1_DEMO_ROOT), e1LivePose(e1Env.MOONROBO_E1_LIVE_FILE), e1TrainingStatus({
       host: e1Env.MOONROBO_E1_SSH_HOST,
       socket: e1Env.MOONROBO_E1_SSH_SOCKET,
     })],

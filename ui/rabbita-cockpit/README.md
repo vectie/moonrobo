@@ -76,7 +76,8 @@ The cockpit uses five workspaces: `Operate`, `Robot`, `Tasks`, `Data`, and
 switching workspaces. `Operate` opens the command flow beside the robot preview;
 telemetry and activity have their own tabs. `Tasks` separates chat, review,
 history, and observation. Model editing, design, and digital trials live under
-`Robot`; experiments and replay live under `Data`.
+`Robot`; experiments and replay live under `Data`. **Robot → Simulator**
+opens the offline T1/E1 console with simulated camera and controller input.
 
 Paths, internal identifiers, model geometry, and evidence are available through
 collapsed details. Connection, refresh, and emergency stop remain in the header.

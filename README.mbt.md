@@ -51,6 +51,9 @@ Operate, Robot, Tasks, Data, and System are available from the cockpit
 navigation. The [packaged desktop app](docs/DESKTOP_BUNDLE.md) opens this same
 cockpit inside its window.
 
+Open **Robot → Simulator** for the offline T1/E1 console. The E1 **Operate →
+Telemetry** section links to the local camera and headset viewers.
+
 Pass a RoboBook path after `serve` to open a different workspace. Use
 `moon run cmd/main --target native -- help` for the command reference.
 

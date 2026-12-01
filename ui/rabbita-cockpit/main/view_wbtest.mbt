@@ -4218,6 +4218,39 @@ test "rendered cockpit exposes focused operator navigation" {
 
 ///|
 #warnings("-alert_unstable")
+test "robot simulator is reachable independently of the selected workspace robot" {
+  let model = {
+    ..init_model(),
+    active_view: "robot",
+    robot_section: "simulator",
+    robot_context: "g1-simulation",
+  }
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
+    emit,
+    model,
+  ) => render_app(msg => emit(msg), model))
+  let html = render_test_dom(page)
+  assert_true(html.contains("Robot console simulator"))
+  assert_true(html.contains("robot-console-sim.html?embed=1"))
+}
+
+///|
+#warnings("-alert_unstable")
+test "E1 telemetry links to the loopback camera and headset viewers" {
+  let model = { ..init_model(), operate_section: "telemetry", }
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
+    emit,
+    model,
+  ) => render_app(msg => emit(msg), model))
+  let html = render_test_dom(page)
+  assert_true(html.contains("Open live camera"))
+  assert_true(html.contains("http://127.0.0.1:4195/"))
+  assert_true(html.contains("Open headset preview"))
+  assert_true(html.contains("http://127.0.0.1:4196/"))
+}
+
+///|
+#warnings("-alert_unstable")
 test "connection never presents an absent telemetry frame as fresh" {
   let initial = init_model()
   let model = {

@@ -247,6 +247,16 @@ fn render_active_cockpit_view(
 ) -> Array[Html] {
   let snapshot = model.snapshot
   let section = cockpit_section(model)
+  if model.active_view == "robot" && section == "simulator" {
+    return [
+      @html.iframe(
+        id="robot-console-simulator",
+        class="robot-console-simulator",
+        title="Robot console simulator",
+        src="./robot-console-sim.html?embed=1",
+      ),
+    ]
+  }
   if model.robot_context == "g1-simulation" && model.active_view != "data" {
     return if (model.active_view == "robot" && section == "model") ||
       (model.active_view == "operate" && section == "control") {
@@ -333,13 +343,18 @@ fn render_active_cockpit_view(
         ]),
       ]
     ("diagnostics", _) => [render_bridge(dispatch, model)]
-    (_, "telemetry") =>
-      [
+    (_, "telemetry") => {
+      let panels = [
         render_telemetry(snapshot),
         workspace_tool(
           "telemetry-review", "Review a recording", "history", "Open replay",
         ),
       ]
+      if snapshot.robot.platform == "noetix-e1" {
+        panels.insert(1, render_e1_camera_tools())
+      }
+      panels
+    }
     (_, "activity") => [render_receipt(snapshot)]
     _ =>
       [
@@ -348,6 +363,37 @@ fn render_active_cockpit_view(
         render_safety(dispatch, model),
       ]
   }
+}
+
+///|
+fn render_e1_camera_tools() -> Html {
+  section(class="panel camera-tools", [
+    div(class="panel-heading", [h2("Camera and headset")]),
+    div(class="panel-body", [
+      p(
+        class="detail-copy",
+        "View the Noetix E1 D455 feed or try simulated headset tracking.",
+      ),
+      div(class="camera-viewer-links", [
+        @html.a(
+          class="header-action",
+          href="http://127.0.0.1:4195/",
+          "Open live camera",
+        ),
+        @html.a(
+          class="header-action",
+          href="http://127.0.0.1:4196/",
+          "Open headset preview",
+        ),
+      ]),
+      disclosure("Start the local viewers", [
+        p("Run the D455 relay on the computer running the cockpit browser."),
+        @html.code("moon run cmd/neck_camera --target native"),
+        p("For headset tracking, start the PICO 4 adapter on that computer."),
+        @html.code("node adapters/pico4/server.mjs"),
+      ]),
+    ]),
+  ])
 }
 
 ///|

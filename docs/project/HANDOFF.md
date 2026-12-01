@@ -28,6 +28,9 @@
   paths with the artifact paths printed by Moon when upgrading the toolchain.
   Lepusa places executable resources beside the launcher in `Contents/MacOS`
   and keeps static UI and seed data in `Contents/Resources`.
+- Vite emits the offline console as a static asset from the shared simulator
+  engine. The D455 viewer belongs to the loopback relay because its stream
+  and status URLs are relative to that origin.
 - Cockpit uses Rabbita 0.17.2 components and the supported command runtime.
   Legacy routine execution remains disabled. Test-only wire helpers live in
   white-box files. The 82 cockpit UI tests pass; root robot/hardware/training

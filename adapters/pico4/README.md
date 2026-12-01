@@ -19,7 +19,8 @@ With Node.js 20 or later, run the adapter in another terminal.
 node adapters/pico4/server.mjs
 ```
 
-Open [the local preview](http://127.0.0.1:4196/). Expand **Test without a headset**,
+In MoonRobo, select **Operate → Telemetry → Open headset preview** or open
+[the local preview](http://127.0.0.1:4196/). Expand **Test without a headset**,
 enable preview input, and move the sliders to check direction and rate. The
 sliders also work when the D455 is offline.
 

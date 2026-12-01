@@ -7,6 +7,7 @@ fn cockpit_sections(view : String) -> Array[(String, String, String)] {
         ("edit", "Edit", "edit"),
         ("design", "Design", "design"),
         ("trials", "Trials", "flask"),
+        ("simulator", "Simulator", "operate"),
       ]
     "tasks" =>
       [

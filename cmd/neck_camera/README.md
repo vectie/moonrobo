@@ -4,8 +4,10 @@ Run from the repository root after opening an SSH control connection to ELF:
 moon run cmd/neck_camera --target native
 ```
 
-Open <http://127.0.0.1:4195/>. The server binds only to this Mac's loopback
-interface and forwards the D455 RGB feed through the existing SSH connection.
+In MoonRobo, select **Operate → Telemetry → Open live camera**. The viewer runs
+at <http://127.0.0.1:4195/> on the computer running the relay. The server binds
+only to this Mac's loopback interface and forwards the D455 RGB feed through
+the existing SSH connection.
 It does not provide motor controls or publish camera footage to a hosted site.
 
 Optional positional arguments are the SSH control socket and the literal

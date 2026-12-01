@@ -97,7 +97,7 @@ async fn main {
     }) else {
     abort("Camera device must be a literal /dev path")
   }
-  let html = @fs.read_file("ui/rabbita-cockpit/public/neck-camera.html").binary()
+  let html = @fs.read_file("cmd/neck_camera/viewer.html").binary()
   let camera : Camera = {
     frame: None,
     sequence: 0,

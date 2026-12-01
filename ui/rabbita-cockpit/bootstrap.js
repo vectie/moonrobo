@@ -62,6 +62,15 @@ void startCockpit().catch(error => {
 })
 installToolTabs(document)
 
+window.addEventListener('message', event => {
+  const simulator = document.getElementById('robot-console-simulator')
+  if (!simulator || event.origin !== location.origin || event.source !== simulator.contentWindow) return
+  const { type, height } = event.data || {}
+  if (type === 'moonrobo:console-resize' && Number.isFinite(height) && height >= 1 && height <= 5000) {
+    simulator.style.height = `${Math.ceil(height)}px`
+  }
+})
+
 // The MoonBit tabs are rerendered; delegate keyboard and tool navigation.
 document.addEventListener('keydown', (event) => {
   const tab = event.target.closest?.('.workspace-tab')
