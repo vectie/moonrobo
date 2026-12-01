@@ -1,101 +1,9 @@
 ///|
-fn is_command(value : String) -> Bool {
-  value == "inspect" ||
-  value == "build-design" ||
-  value == "validate-design" ||
-  value == "mock" ||
-  value == "cockpit" ||
-  value == "cockpit-sdk-file" ||
-  value == "resident" ||
-  value == "runtime-supervisor" ||
-  value == "runtime-sdk-spec" ||
-  value == "runtime-supervisor-script" ||
-  value == "runtime-supervisor-launch" ||
-  value == "runtime-supervisor-status" ||
-  value == "runtime-health" ||
-  value == "runtime-validation" ||
-  value == "runtime-validation-session" ||
-  value == "status" ||
-  value == "product-status" ||
-  value == "readiness" ||
-  value == "live-readiness" ||
-  value == "live-closure" ||
-  value == "session" ||
-  value == "loop" ||
-  value == "loop-proof" ||
-  value == "bootstrap" ||
-  value == "runtime-supervisor-start" ||
-  value == "runtime-supervisor-stop" ||
-  value == "moonclaw-context" ||
-  value == "gateway-command" ||
-  value == "prove-loop" ||
-  value == "proof-session" ||
-  value == "proof-sessions" ||
-  value == "proof-session-detail" ||
-  value == "live-exercises" ||
-  value == "live-exercise-detail" ||
-  value == "bind-feedback" ||
-  value == "resolve-review" ||
-  value == "moongate" ||
-  value == "memory" ||
-  value == "remember" ||
-  value == "platform-queue" ||
-  value == "task-status" ||
-  value == "tool-registry" ||
-  value == "register-tools" ||
-  value == "episode" ||
-  value == "episode-quality" ||
-  value == "message-task" ||
-  value == "ask" ||
-  value == "turn" ||
-  value == "turns" ||
-  value == "turn-detail" ||
-  value == "loops" ||
-  value == "loop-detail" ||
-  value == "message-sidecar" ||
-  value == "observe-task" ||
-  value == "observe-run" ||
-  value == "observe-run-sidecar" ||
-  value == "execute-message-sidecar" ||
-  value == "replay" ||
-  value == "annotate-replay" ||
-  value == "replay-annotations" ||
-  value == "replay-annotation" ||
-  value == "ingest-sdk-frame" ||
-  value == "api-snapshot" ||
-  value == "api-health" ||
-  value == "api-route" ||
-  value == "serve" ||
-  value == "host-manifest" ||
-  value == "desktop-project" ||
-  value == "desktop-bundle" ||
-  value == "bridge-sidecar" ||
-  value == "bridge-execute" ||
-  value == "plan-walk" ||
-  value == "bridge-health" ||
-  value == "bridge-telemetry" ||
-  value == "sdk-health" ||
-  value == "sdk-telemetry" ||
-  value == "sdk-telemetry-file" ||
-  value == "receipts" ||
-  value == "receipt" ||
-  value == "help"
-}
-
-///|
 fn cli_arg(args : Array[String], index : Int32) -> String? {
   if index < args.length() {
     Some(args[index])
   } else {
     None
-  }
-}
-
-///|
-fn command_index(args : Array[String]) -> Int32 {
-  match cli_arg(args, 0) {
-    Some(value) if is_command(value) => 0
-    _ => 1
   }
 }
 
@@ -136,6 +44,13 @@ fn load_or_print(root : String) -> @runtime.LoadedRoboBook? {
 
 ///|
 fn print_usage() -> Unit {
+  println("Open the MoonRobo cockpit:")
+  println("  moon run cmd/main --target native -- serve")
+  println(
+    "  serve [robobook-root] [ui-root] [host] [port] [bridge-host] [bridge-port]",
+  )
+  println("")
+  println("Commands:")
   println(
     "moon run cmd/main -- build-design <robot-design.json> <robobook-root> <recorded-at> <source-artifact-ref>",
   )
@@ -248,9 +163,6 @@ fn print_usage() -> Unit {
   println("moon run cmd/main -- api-health [robobook-root]")
   println(
     "moon run cmd/main -- api-route [robobook-root] [method] [path] [body-json]",
-  )
-  println(
-    "moon run cmd/main -- serve [robobook-root] [ui-root] [host] [port] [bridge-host] [bridge-port]",
   )
   println(
     "moon run cmd/main -- host-manifest [robobook-root] [ui-root] [host] [port] [bridge-host] [bridge-port]",
@@ -1255,30 +1167,6 @@ fn parse_port(value : String, fallback : Int32) -> Int32 {
 }
 
 ///|
-fn desktop_config(
-  root : String,
-  ui_root : String,
-  host : String,
-  port_text : String,
-  sidecar_path : String,
-  bridge_host : String,
-  bridge_port_text : String,
-) -> @desktop_host.DesktopHostConfig {
-  @desktop_host.config(
-    root,
-    ui_root~,
-    host~,
-    port=parse_port(port_text, @desktop_host.default_port()),
-    sidecar_path~,
-    bridge_host~,
-    bridge_port=parse_port(
-      bridge_port_text,
-      @desktop_host.default_bridge_port(),
-    ),
-  )
-}
-
-///|
 fn host_manifest(config : @desktop_host.DesktopHostConfig) -> Unit {
   println(@desktop_host.service_manifest_json(config).stringify(indent=2))
 }
@@ -1788,27 +1676,6 @@ fn runtime_supervisor_stop(root : String) -> Unit {
 }
 
 ///|
-async fn serve(config : @desktop_host.DesktopHostConfig) -> Unit {
-  @async.with_task_group(group => {
-    let server = @desktop_host.Server::new(config.host, config.port) catch {
-      error => {
-        println(
-          "MoonRobo desktop host failed to bind \{config.host}:\{config.port}: \{error}",
-        )
-        return
-      }
-    }
-    println("MoonRobo desktop host: http://\{config.host}:\{server.port()}/")
-    println("RoboBook root: \{config.robobook_root}")
-    println("Rabbita UI root: \{config.ui_root}")
-    println("Readiness: \{@desktop_host.readiness_path()}")
-    server.serve(group, config)
-  }) catch {
-    error => println("MoonRobo desktop host stopped: \{error}")
-  }
-}
-
-///|
 fn plan_walk(root : String) -> Unit {
   match load_or_print(root) {
     None => ()
@@ -2003,7 +1870,8 @@ fn receipt(root : String, receipt_id : String) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
-  let index = command_index(args)
+  // Native argv includes the executable. Dispatch is the command registry.
+  let index = 1
   let command = cli_arg(args, index).unwrap_or("inspect")
   let root = cli_arg(args, index + 1).unwrap_or("examples/noetix-e1")
   let build_output_root = cli_arg(args, index + 2).unwrap_or(
@@ -2098,52 +1966,6 @@ async fn main {
   let runtime_validation_sample_count = parse_port(
     cli_arg(args, index + 4).unwrap_or("3"),
     3,
-  )
-  let ui_root = cli_arg(args, index + 2).unwrap_or(
-    @desktop_host.default_ui_root(),
-  )
-  let host = cli_arg(args, index + 3).unwrap_or(@desktop_host.default_host())
-  let port = cli_arg(args, index + 4).unwrap_or(
-    @desktop_host.default_port().to_string(),
-  )
-  let sidecar_path = cli_arg(args, index + 5).unwrap_or(
-    @desktop_host.default_sidecar_path(),
-  )
-  let bundle_root = cli_arg(args, index + 6).unwrap_or(
-    @desktop_bundle.default_bundle_root(),
-  )
-  let serve_bridge_host = cli_arg(args, index + 5).unwrap_or(
-    @desktop_host.default_bridge_host(),
-  )
-  let serve_bridge_port = cli_arg(args, index + 6).unwrap_or(
-    @desktop_host.default_bridge_port().to_string(),
-  )
-  let project_bridge_host = cli_arg(args, index + 6).unwrap_or(
-    @desktop_host.default_bridge_host(),
-  )
-  let project_bridge_port = cli_arg(args, index + 7).unwrap_or(
-    @desktop_host.default_bridge_port().to_string(),
-  )
-  let bundle_bridge_host = cli_arg(args, index + 7).unwrap_or(
-    @desktop_host.default_bridge_host(),
-  )
-  let bundle_bridge_port = cli_arg(args, index + 8).unwrap_or(
-    @desktop_host.default_bridge_port().to_string(),
-  )
-  let desktop = desktop_config(
-    root, ui_root, host, port, sidecar_path, project_bridge_host, project_bridge_port,
-  )
-  let serve_desktop = desktop_config(
-    root,
-    ui_root,
-    host,
-    port,
-    @desktop_host.default_sidecar_path(),
-    serve_bridge_host,
-    serve_bridge_port,
-  )
-  let bundle_desktop = desktop_config(
-    root, ui_root, host, port, sidecar_path, bundle_bridge_host, bundle_bridge_port,
   )
   match command {
     "build-design" =>
@@ -2254,10 +2076,8 @@ async fn main {
     "api-snapshot" => api_snapshot(root)
     "api-health" => api_health(root)
     "api-route" => api_route(root, api_method, api_path, api_body)
-    "serve" => serve(serve_desktop)
-    "host-manifest" => host_manifest(serve_desktop)
-    "desktop-project" => desktop_project(desktop)
-    "desktop-bundle" => desktop_bundle(bundle_desktop, bundle_root)
+    "serve" | "host-manifest" | "desktop-project" | "desktop-bundle" =>
+      run_desktop_command(command, root, args)
     "bridge-sidecar" => bridge_sidecar(root)
     "plan-walk" => plan_walk(root)
     "bridge-health" => bridge_health(root)
@@ -2267,10 +2087,11 @@ async fn main {
     "sdk-telemetry-file" => sdk_telemetry_file(root, snapshot_path)
     "receipts" => receipts(root)
     "receipt" => receipt(root, receipt_id)
-    "help" => print_usage()
+    "help" | "--help" | "-h" => print_usage()
     _ => {
       println("unknown MoonRobo command: \{command}")
       print_usage()
+      @env.exit(2)
     }
   }
 }

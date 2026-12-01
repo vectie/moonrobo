@@ -76,7 +76,6 @@ pub(all) struct DesktopRoute {
 
 pub struct Server {
   server : @http.Server
-  port : Int32
 }
 pub fn Server::close(Self) -> Unit
 pub async fn Server::new(String, Int32) -> Self

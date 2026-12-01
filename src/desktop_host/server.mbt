@@ -1,7 +1,6 @@
 ///|
 pub struct Server {
   server : @http.Server
-  port : Int32
 }
 
 ///|
@@ -114,7 +113,7 @@ priv struct DesktopEmergencyStopResponse {
 
 ///|
 pub fn Server::port(self : Server) -> Int32 {
-  self.port
+  self.server.addr.port()
 }
 
 ///|
@@ -127,7 +126,7 @@ pub async fn Server::new(host : String, port : Int32) -> Server {
   install_native_signal_guards()
   let host = if host == "localhost" { "127.0.0.1" } else { host }
   let server = @http.Server(@socket.Addr::parse("\{host}:\{port}"))
-  { server, port, }
+  { server, }
 }
 
 ///|

@@ -9,6 +9,13 @@ test "desktop host defaults describe localhost cockpit service" {
 }
 
 ///|
+async test "desktop host reports its bound ephemeral port" {
+  let server = @desktop_host.Server::new("127.0.0.1", 0)
+  defer server.close()
+  assert_true(server.port() > 0)
+}
+
+///|
 test "desktop host manifest advertises lepus localhost source" {
   let config = @desktop_host.config(
     "examples/noetix-e1",

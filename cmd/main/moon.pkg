@@ -19,6 +19,7 @@ import {
   "vectie/moonrobo/src/task",
   "vectie/moonrobo/src/tool_registry",
   "moonbitlang/async",
+  "moonbitlang/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/string",

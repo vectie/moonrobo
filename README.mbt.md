@@ -36,6 +36,24 @@ and isolated regression tests. The selected
 in MoonRobo, LunaFlux/MiniCPM on DGX Spark and actor inference on the separate
 Ascend host; physical actor qualification remains separate from the elbow demo.
 
+## Open MoonRobo
+
+From the repository root, install the cockpit dependencies once and start MoonRobo.
+
+```sh
+npm --prefix ui/rabbita-cockpit ci
+moon run cmd/main --target native -- serve
+```
+
+Open [the MoonRobo cockpit](http://127.0.0.1:5290/). The command builds
+the cockpit on first launch and serves the UI and API on the same address.
+Operate, Robot, Tasks, Data, and System are available from the cockpit
+navigation. The [packaged desktop app](docs/DESKTOP_BUNDLE.md) opens this same
+cockpit inside its window.
+
+Pass a RoboBook path after `serve` to open a different workspace. Use
+`moon run cmd/main --target native -- help` for the command reference.
+
 ## Product Boundary
 
 MoonRobo is not the scheduler, model runtime, durable knowledge store, or proxy
