@@ -1,5 +1,5 @@
 ///|
-fn main raise {
+fn run() -> Unit raise {
   match @env.args() {
     [_, "--r2-replay", capture] => {
       let poses = @t1_console_usb.replay_r2(@fs.read_file_to_string(capture))
@@ -21,5 +21,15 @@ fn main raise {
       fail(
         "Usage: moon run cmd/t1_console_bench -- [--r2] --port <usb-cdc-path> --board-id <16 hex digits> --seconds <1..3600> | --r2-replay <capture.json>",
       )
+  }
+}
+
+///|
+fn main {
+  run() catch {
+    error => {
+      eprintln(({ "error": error.to_string() } : Json).stringify())
+      @env.exit(1)
+    }
   }
 }
