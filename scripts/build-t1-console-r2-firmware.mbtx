@@ -1,0 +1,227 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+let flash_base : UInt32 = 0x10000000
+
+///|
+let family_rp2040 : UInt32 = 0xe48bff56
+
+///|
+fn word(bytes : Bytes, at : Int32) -> UInt32 {
+  let mut value = 0U
+  for i in 0..<4 {
+    value = value | (bytes[at + i].to_uint() << (8 * i))
+  }
+  value
+}
+
+///|
+fn put_word(bytes : FixedArray[Byte], at : Int32, value : UInt32) -> Unit {
+  for i in 0..<4 {
+    bytes[at + i] = (value >> (8 * i)).to_byte()
+  }
+}
+
+///|
+fn rp2040_boot_crc(image : Bytes) -> UInt32 {
+  let mut crc = 0xffffffffU
+  for i in 0..<252 {
+    crc = crc ^ (image[i].to_uint() << 24)
+    for _ in 0..<8 {
+      let high = crc & 0x80000000U
+      crc = (crc << 1) ^ (if high != 0 { 0x04c11db7U } else { 0U })
+    }
+  }
+  crc
+}
+
+///|
+fn pack_uf2(image : Bytes) -> Bytes raise {
+  guard image.length() >= 264 && image.length() <= 8 * 1024 * 1024 else {
+    fail("Expected the Feather's RP2040 flash image")
+  }
+  let stack = word(image, 256)
+  let reset = word(image, 260)
+  guard word(image, 252) == rp2040_boot_crc(image) &&
+    stack > 0x20000000U &&
+    stack <= 0x20042000U &&
+    (stack & 7U) == 0 &&
+    reset >= flash_base + 256U &&
+    reset < flash_base + image.length().reinterpret_as_uint() &&
+    (reset & 1U) == 1U else {
+    fail("RP2040 boot checksum or Cortex-M0+ vector addresses did not match")
+  }
+  let count = (image.length() + 255) / 256
+  let out = FixedArray::make(count * 512, b'\x00')
+  for i in 0..<count {
+    let base = i * 512
+    let offset = i * 256
+    put_word(out, base, 0x0a324655U)
+    put_word(out, base + 4, 0x9e5d5157U)
+    put_word(out, base + 8, 0x2000U)
+    put_word(out, base + 12, flash_base + offset.reinterpret_as_uint())
+    put_word(out, base + 16, 256U)
+    put_word(out, base + 20, i.reinterpret_as_uint())
+    put_word(out, base + 24, count.reinterpret_as_uint())
+    put_word(out, base + 28, family_rp2040)
+    put_word(out, base + 508, 0x0ab16f30U)
+    let payload = (256 : Int32).min(image.length() - offset)
+    for j in 0..<payload {
+      out[base + 32 + j] = image[offset + j]
+    }
+  }
+  Bytes::from_fixedarray(out)
+}
+
+///|
+#derive(FromJson)
+struct PlanarResult {
+  status : String
+  x_um : Int32
+  dx_um : Int32
+  gripped : Bool
+}
+
+///|
+#derive(FromJson)
+struct TestPose {
+  planar : PlanarResult
+  yaw_tenths : Int32
+  pitch_tenths : Int32
+}
+
+///|
+#derive(FromJson)
+struct FirmwareReplay {
+  source : String
+  simulation : Array[TestPose]
+}
+
+///|
+async fn main {
+  let (sdk, arm_bin, staging, output, headless) = match @env.args() {
+    [_, sdk, arm_bin, staging, output] => (sdk, arm_bin, staging, output, false)
+    [_, sdk, arm_bin, staging, output, "--input-only"] =>
+      (sdk, arm_bin, staging, output, true)
+    _ =>
+      fail(
+        "Usage: moon run --target native scripts/build-t1-console-r2-firmware.mbtx -- <pico-sdk-2.3.1> <arm-gcc-bin> <empty-staging-dir> <empty-output-dir> [--input-only]",
+      )
+  }
+  for dir in [sdk, arm_bin, staging, output] {
+    guard dir.has_prefix("/") && @fs.is_dir(dir) else {
+      fail("An absolute, existing directory is required: \{dir}")
+    }
+  }
+  guard @fs.read_dir(staging).is_empty() && @fs.read_dir(output).is_empty() else {
+    fail("Use empty build and output directories")
+  }
+  let source = "firmware/t1_console_r2/pico"
+  let test_bin = staging + "/console-host-test"
+  let capture = staging + "/t1-console-r2-firmware-wire.json"
+  @shell.Cmd("cc", [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    source + "/console.c",
+    source + "/console_test.c",
+    "-o",
+    test_bin,
+  ]).run()
+  @shell.Cmd(test_bin, [capture]).run()
+  let replay = @shell.Cmd("moon", [
+    "run", "--target", "native", "cmd/t1_console_bench", "--", "--r2-replay", capture,
+  ]).output()
+  replay.check()
+  let replay_result : FirmwareReplay = @json.from_json(
+    @json.parse(replay.stdout()),
+  )
+  guard replay_result.source == "offline-replay" &&
+    replay_result.simulation is [ready, enabled, jog, fine, stopped, expired] &&
+    ready.planar.status == "Ready" &&
+    enabled.planar.status == "Enabled" &&
+    jog.planar.x_um == 600 &&
+    jog.yaw_tenths == 10 &&
+    jog.pitch_tenths == -7 &&
+    jog.planar.gripped &&
+    fine.planar.x_um == 920 &&
+    !fine.planar.gripped &&
+    stopped.planar.status == "AwaitNeutral" &&
+    stopped.planar.dx_um == 0 &&
+    expired.planar.status == "TimedOut" &&
+    expired.planar.x_um == 920 else {
+    fail("Firmware-generated reports did not pass MoonRobo's R2 playback")
+  }
+  let build = staging + "/build"
+  @shell.Cmd("cmake", [
+    "-S",
+    source,
+    "-B",
+    build,
+    "-DPICO_SDK_PATH=" + sdk,
+    "-DPICO_TOOLCHAIN_PATH=" + arm_bin,
+    "-DCMAKE_BUILD_TYPE=Release",
+    if headless {
+      "-DT1_USE_TFT=OFF"
+    } else {
+      "-DT1_USE_TFT=ON"
+    },
+  ]).run()
+  @shell.Cmd("cmake", ["--build", build, "--parallel", "4"]).run()
+  let elf = build + "/t1_console_r2.elf"
+  let binary = staging + "/t1-console-r2.bin"
+  @shell.Cmd(arm_bin + "/arm-none-eabi-objcopy", ["-O", "binary", elf, binary]).run()
+  let flash = @fs.read_file_to_bytes(binary)
+  let uf2 = pack_uf2(flash)
+  let metadata : Json = {
+    "target": "adafruit_feather_rp2040",
+    "pico_sdk": "2.3.1",
+    "wire_protocol": "T1B2",
+    "flash_bytes": flash.length(),
+    "uf2_blocks": uf2.length() / 512,
+    "boot_crc_valid": true,
+    "thumb_reset_vector_valid": true,
+    "firmware_wire_replay": "passed",
+    "variant": if headless {
+      "robot-console-r01-input-only"
+    } else {
+      "t1-r2-status-tft"
+    },
+  }
+  let filename = if headless {
+    "robot-console-r01-input.uf2"
+  } else {
+    "t1-console-r2-carrier.uf2"
+  }
+  @fs.write_bytes_to_file(output + "/" + filename, uf2)
+  if !headless {
+    @fs.write_string_to_file(
+      output + "/HX8357-NOTICE.txt",
+      @fs.read_file_to_string(source + "/HX8357-NOTICE.txt"),
+    )
+  }
+  @fs.write_string_to_file(
+    output + "/t1-console-r2-firmware-wire.json",
+    @fs.read_file_to_string(capture),
+  )
+  @fs.write_string_to_file(
+    output + "/moonrobo-replay-result.json",
+    replay.stdout(),
+  )
+  @fs.write_string_to_file(
+    output + "/firmware-build.json",
+    metadata.stringify(indent=2) + "\n",
+  )
+  println(
+    "Built R2 UF2 with \{flash.length()} flash bytes. Boot checksum, reset vector and MoonRobo replay passed.",
+  )
+}
