@@ -5,6 +5,20 @@ This is a [MoonBit](https://docs.moonbitlang.com) project.
 You can browse and install extra skills here:
 <https://github.com/moonbitlang/skills>
 
+## Working style
+
+- Establish the user goal, constraints, and success criteria before choosing an implementation. Resolve routine choices from the existing context.
+- Fix causes directly and preserve behavior that existing callers rely on.
+- Read `docs/project/HANDOFF.md` when present and record newly discovered pitfalls there.
+- Consider startup, rendering, and interaction costs where they affect the result. Complete the checks required for the change, and broaden them when failures or uncertainties warrant it.
+
+## UI/UX
+
+- Give every visible element a purpose. Keep labels, next actions, and recovery steps discoverable, and disclose secondary details where they are needed.
+- Preserve the existing interface language. Follow shared MoonVis icon guidance and use local styles, familiar controls, and meaningful accessible names.
+- Localize system labels while preserving filenames, identifiers, paths, and user-authored content.
+- Distinguish empty, loading, and error states. Verify the affected interactions and layouts where users will encounter them. Test a packaged build when changing its packaging.
+
 ## Project Structure
 
 - MoonBit packages are organized per directory; each directory contains a
