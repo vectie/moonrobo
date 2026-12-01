@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## PICO 4 adapter
+
+- PICO Browser needs a trusted HTTPS origin for an immersive session over the
+  LAN. The camera relay stays on loopback. The adapter terminates TLS and
+  proxies only camera reads. Localhost works for the desktop preview.
+- WebXR's forward axis is −Z. Convert the headset orientation relative to the
+  trigger press so positive pan turns right and positive tilt looks down. Keep
+  a fixed camera panel in view and freeze the simulated neck on tracking loss.
+- The desktop demo and WebXR session share the same preview model. Connect
+  physical input only through the neck controller's existing execution gate.
+
 ## 2026-11-29 · MoonBit 1.0 RC1 migration
 
 - The qualified compiler is `moonc v1.0.0-rc1+3c0520448`; distinguish the

@@ -20,3 +20,6 @@ HTTP 503. UI snapshots save the currently displayed canvas, including when pause
 The stream is MJPEG for this initial LAN viewer. It is not a low-latency VR
 transport. The page shows camera direction; the camera cannot see its own neck
 and cannot establish mechanical clearance.
+
+The [PICO 4 adapter](../../adapters/pico4/README.md) reuses this relay's
+snapshot and status routes for an immersive camera view and neck preview.

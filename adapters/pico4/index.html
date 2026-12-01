@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PICO 4 · MoonRobo</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header><strong>MoonRobo</strong><span>Noetix E1 / PICO 4</span></header>
+  <main>
+    <div class="title">
+      <div><h1>PICO 4 adapter</h1><p>Intel RealSense D455 · Neck camera</p></div>
+      <button class="primary" id="enter" disabled>Enter VR</button>
+    </div>
+    <div class="workspace">
+      <section class="viewer" aria-label="Robot camera">
+        <div class="stage">
+          <canvas id="camera" width="640" height="480" role="img" aria-label="Robot camera preview"></canvas>
+          <div id="camera-message" class="overlay" role="status">Connecting to the camera…</div>
+        </div>
+        <div class="bar"><span id="camera-status">Connecting</span><span id="camera-detail"></span></div>
+      </section>
+      <section class="panel" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">Neck preview</h2>
+        <p class="mode">Simulation</p>
+        <p id="xr-status" role="status">Checking immersive VR support…</p>
+        <p>Face forward, then hold the right trigger and turn your head. Release the trigger to hold the preview pose.</p>
+        <dl>
+          <div><dt>Pan</dt><dd id="pan">0.0°</dd></div>
+          <div><dt>Tilt</dt><dd id="tilt">0.0°</dd></div>
+        </dl>
+        <p id="tracking-status" role="status">Holding</p>
+        <details>
+          <summary>Test without a headset</summary>
+          <label for="yaw">Head turn</label>
+          <input id="yaw" type="range" min="-45" max="45" value="0">
+          <label for="pitch">Head tilt</label>
+          <input id="pitch" type="range" min="-45" max="45" value="0">
+          <button id="test-clutch" aria-pressed="false">Enable preview input</button>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
