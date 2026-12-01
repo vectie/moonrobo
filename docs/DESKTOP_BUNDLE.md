@@ -4,6 +4,9 @@
 MoonData-aware runtime projections, Lepusa project descriptor, and physical
 runtime supervisor into one launchable bundle plan.
 
+The desktop window opens the same cockpit and uses the same `serve` command as
+[the browser launch](../README.mbt.md#open-moonrobo).
+
 It writes four JSON descriptors, three runner artifacts, and packaged UI and
 RoboBook seed directories:
 
@@ -54,8 +57,7 @@ repository root before launching the bundle; it installs:
 - `bin/moonrobo-desktop-host`
 - `bin/moonrobo-sdk-e1-bridge`
 - `ui/index.html` and static Rabbita assets
-- a tracked-only `robobook-seed/` without local runtime evidence or ignored CAD
-  packs
+- a `robobook-seed/` from the committed E1 fixture files in `HEAD`
 
 ## Lepusa release
 

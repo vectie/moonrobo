@@ -140,17 +140,22 @@ fn absolute_bundle_path(path : String) -> String {
 
 ///|
 fn built_sdk_native_path() -> String {
-  "_build/native/debug/build/cmd/sdk_e1_native/sdk_e1_native.exe"
+  built_command_path("sdk_e1_native")
 }
 
 ///|
 fn built_desktop_host_path() -> String {
-  "_build/native/debug/build/cmd/main/main.exe"
+  built_command_path("main")
 }
 
 ///|
 fn built_sdk_bridge_path() -> String {
-  "_build/native/debug/build/cmd/sdk_e1_bridge/sdk_e1_bridge.exe"
+  built_command_path("sdk_e1_bridge")
+}
+
+///|
+fn built_command_path(command : String) -> String {
+  "_build/native/debug/build/vectie/moonrobo/cmd/\{command}/\{command}.exe"
 }
 
 ///|
@@ -682,8 +687,10 @@ fn release_build_script(bundle_root : String) -> String {
     "mkdir -p \{shell_quote(release_bin_dir(bundle_root))}",
     "rm -rf \{shell_quote(robobook_seed_dir(bundle_root))}",
     "mkdir -p \{shell_quote(robobook_seed_dir(bundle_root))}",
-    "cp -R examples/noetix-e1/agents examples/noetix-e1/bridge examples/noetix-e1/model examples/noetix-e1/runs examples/noetix-e1/safety \{shell_quote(robobook_seed_dir(bundle_root))}",
-    "cp examples/noetix-e1/robot.json \{shell_quote(join_path(robobook_seed_dir(bundle_root), "robot.json"))}",
+    "SEED_ARCHIVE=$(mktemp)",
+    "trap 'rm -f \"$SEED_ARCHIVE\"' EXIT",
+    "git archive --format=tar --output=\"$SEED_ARCHIVE\" HEAD examples/noetix-e1/agents examples/noetix-e1/bridge examples/noetix-e1/model examples/noetix-e1/runs examples/noetix-e1/safety examples/noetix-e1/robot.json",
+    "tar -xf \"$SEED_ARCHIVE\" --strip-components 2 -C \{shell_quote(robobook_seed_dir(bundle_root))}",
     "moon build cmd/main --target native",
     "moon build cmd/sdk_e1_bridge --target native",
     "moon build cmd/sdk_e1_native --target native",
@@ -730,12 +737,13 @@ fn desktop_launch_script(
     "",
     "if [ -n \"${LEPUSA_RESOURCE_DIR:-}\" ]; then",
     "  : \"${LEPUSA_APP_DATA_DIR:?Lepusa app data directory is required}\"",
+    "  BUNDLE_BIN_DIR=$(CDPATH= cd \"$(dirname \"$0\")\" && pwd)",
     "  ROBOBOOK_ROOT=\"$LEPUSA_APP_DATA_DIR/robobook\"",
     "  UI_ROOT=\"$LEPUSA_RESOURCE_DIR/ui\"",
     "  RUNTIME_RUNNER=\"$LEPUSA_APP_DATA_DIR/moonrobo.runtime-supervisor.sh\"",
-    "  DESKTOP_HOST=\"$LEPUSA_RESOURCE_DIR/moonrobo-desktop-host\"",
-    "  MOONROBO_SDK_E1_NATIVE=\"$LEPUSA_RESOURCE_DIR/moonrobo-sdk-e1-native\"; export MOONROBO_SDK_E1_NATIVE",
-    "  MOONROBO_SDK_E1_BRIDGE=\"$LEPUSA_RESOURCE_DIR/moonrobo-sdk-e1-bridge\"; export MOONROBO_SDK_E1_BRIDGE",
+    "  DESKTOP_HOST=\"$BUNDLE_BIN_DIR/moonrobo-desktop-host\"",
+    "  MOONROBO_SDK_E1_NATIVE=\"$BUNDLE_BIN_DIR/moonrobo-sdk-e1-native\"; export MOONROBO_SDK_E1_NATIVE",
+    "  MOONROBO_SDK_E1_BRIDGE=\"$BUNDLE_BIN_DIR/moonrobo-sdk-e1-bridge\"; export MOONROBO_SDK_E1_BRIDGE",
     "  if [ ! -f \"$ROBOBOOK_ROOT/robot.json\" ]; then",
     "    mkdir -p \"$ROBOBOOK_ROOT\"",
     "    cp -R \"$LEPUSA_RESOURCE_DIR/robobook-seed/.\" \"$ROBOBOOK_ROOT\"",

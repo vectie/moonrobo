@@ -176,8 +176,11 @@ test "desktop bundle writes descriptor files" {
   assert_true(build.contains("moon build cmd/sdk_e1_native --target native"))
   assert_true(build.contains("npm --prefix 'ui/rabbita-cockpit' run build"))
   assert_true(build.contains("robobook-seed"))
+  assert_true(build.contains("git archive --format=tar"))
   assert_true(
-    build.contains("cp '_build/native/debug/build/cmd/main/main.exe'"),
+    build.contains(
+      "cp '_build/native/debug/build/vectie/moonrobo/cmd/main/main.exe'",
+    ),
   )
   assert_true(build.contains("cp -R 'ui/rabbita-cockpit/dist/.'"))
   let script = @fsx.read_file_to_string(
@@ -208,8 +211,10 @@ test "desktop bundle writes descriptor files" {
   }
   assert_true(launch.contains("#!/usr/bin/env sh"))
   assert_true(launch.contains("moonrobo.runtime-supervisor.sh"))
-  assert_true(launch.contains("$LEPUSA_RESOURCE_DIR/moonrobo-sdk-e1-native"))
-  assert_true(launch.contains("$LEPUSA_RESOURCE_DIR/moonrobo-sdk-e1-bridge"))
+  assert_true(launch.contains("BUNDLE_BIN_DIR=$(CDPATH= cd"))
+  assert_true(launch.contains("$BUNDLE_BIN_DIR/moonrobo-desktop-host"))
+  assert_true(launch.contains("$BUNDLE_BIN_DIR/moonrobo-sdk-e1-native"))
+  assert_true(launch.contains("$BUNDLE_BIN_DIR/moonrobo-sdk-e1-bridge"))
   assert_true(
     launch.contains("$LEPUSA_APP_DATA_DIR/moonrobo.runtime-supervisor.sh"),
   )

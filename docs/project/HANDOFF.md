@@ -23,6 +23,11 @@
 - Cancellation no longer follows ordinary `Error` catches. Resource cleanup
   uses `errdefer`; retain the real failure text for synchronous telemetry.
   Keep the Python scene owner alive even when only its child handles are read.
+- MoonBit workspace builds put native executables under
+  `_build/native/debug/build/vectie/moonrobo/cmd/`. Compare the bundle's
+  paths with the artifact paths printed by Moon when upgrading the toolchain.
+  Lepusa places executable resources beside the launcher in `Contents/MacOS`
+  and keeps static UI and seed data in `Contents/Resources`.
 - Cockpit uses Rabbita 0.17.2 components and the supported command runtime.
   Legacy routine execution remains disabled. Test-only wire helpers live in
   white-box files. The 82 cockpit UI tests pass; root robot/hardware/training
