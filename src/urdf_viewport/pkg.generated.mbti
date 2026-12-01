@@ -10,6 +10,10 @@ import {
 }
 
 // Values
+pub fn inspect_clearance(@urdf.UrdfModel, ClearanceRequest) -> ClearanceReport raise
+
+pub fn inspect_wrist_study(@urdf.UrdfModel, ClearanceRequest, WristStudyInput) -> WristStudyReport raise
+
 pub fn limit_state(Bool, Bool, Double, Double?, Double?) -> String
 
 pub fn model_limit_lower(@urdf.UrdfJoint?) -> Double?
@@ -29,6 +33,49 @@ pub fn visual_instances(@urdf.UrdfModel?, @core.TelemetryFrame) -> Array[Viewpor
 // Errors
 
 // Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct ClearancePair {
+  first : String
+  second : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct ClearanceReport {
+  robot : String
+  sampling_method : String
+  pairs : Array[ClearancePair]
+  samples : Array[ClearanceSample]
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct ClearanceRequest {
+  tool_link : String
+  joint_names : Array[String]
+  pose_waypoints_rad : Array[Array[Double]]
+  subdivisions : Int32
+  pairs : Array[ClearancePair]
+}
+
+#derive(@json.ToJson)
+pub(all) struct ClearanceSample {
+  segment : Int32
+  fraction : Double
+  tool : ViewportLinkPose
+  gaps_m : Array[Double]
+}
+
+#derive(@json.FromJson)
+pub(all) struct StudyMass {
+  point : StudyPoint
+  mass_kg : Double
+}
+
+#derive(@json.FromJson)
+pub(all) struct StudyPoint {
+  link : String
+  local_m : @geometry.Vec3
+}
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UrdfViewportSimulation {
   root_link : String
@@ -61,6 +108,38 @@ pub(all) struct ViewportVisualInstance {
   z : Double
   world_basis : @geometry.Basis3
   link_status : String
+}
+
+#derive(@json.FromJson)
+pub(all) struct WristStudyInput {
+  cable_points : Array[StudyPoint]
+  cable_radius_m : Double
+  cable_bend_m : Double
+  cable_obstacles : Array[String]
+  masses : Array[StudyMass]
+  payload : StudyMass
+  torque_joints : Array[String]
+}
+
+#derive(@json.ToJson)
+pub(all) struct WristStudyReport {
+  clearance : ClearanceReport
+  cable_obstacles : Array[String]
+  cable_radius_m : Double
+  cable_bend_m : Double
+  torque_joints : Array[String]
+  payload_kg : Double
+  study_samples : Array[WristStudySample]
+  final_cable_centerline_m : Array[@geometry.Vec3]
+  final_link_poses : Array[ViewportLinkPose]
+}
+
+#derive(@json.ToJson)
+pub(all) struct WristStudySample {
+  cable_length_m : Double?
+  cable_gaps_m : Array[Double]
+  torque_unloaded_nm : Array[Double]
+  torque_loaded_nm : Array[Double]
 }
 
 // Type aliases

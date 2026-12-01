@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+  "vectie/moonrobo/src/urdf",
+  "vectie/moonrobo/src/urdf_viewport",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

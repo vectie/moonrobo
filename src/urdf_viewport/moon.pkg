@@ -3,6 +3,8 @@ import {
   "vectie/moonrobo/src/core",
   "vectie/moonrobo/src/urdf",
   "moonbitlang/core/string",
+  "moonbitlang/core/math",
+  "moonbitlang/core/double",
 }
 
 import {

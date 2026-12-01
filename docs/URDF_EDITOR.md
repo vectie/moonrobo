@@ -209,6 +209,28 @@ Editor sessions may hold working source snapshots, but a saved model becomes
 durable only when its URDF and related assets are written back as MoonData
 robot-model payload refs.
 
+## Offline clearance checks
+
+`moon run --target native cmd/urdf_clearance -- model.urdf path.json` samples a
+joint-space path with the same forward kinematics as the cockpit. The request
+names a tool link, all movable revolute or continuous joints, corresponding
+waypoints in radians, subdivisions per interval, and explicit link pairs. Each
+pair uses URDF sphere–sphere or sphere–box collision geometry. The JSON output
+includes the tool frame, sample position on the path, and signed gap in metres
+for each pair. Negative gaps indicate overlap of the declared collision proxies.
+Use a single rooted model with explicit nonzero axes for the movable joints and
+double-quoted URDF attributes.
+
+This is a discrete geometric screen. Use finer subdivisions to check resolution
+and explicitly select the pairs relevant to the mechanism. Motion timing,
+contact, flexible cables, payload dynamics and unsampled points require separate
+evidence.
+
+An optional third wrist-study JSON argument screens a rounded cable envelope
+and computes joint gravity moments from link-local point masses along the same
+samples. The report contains unloaded and loaded torque and the final cable
+centerline. An unfit bend yields a null cable length and no gaps for that sample.
+
 ## Target Architecture
 
 ```text
