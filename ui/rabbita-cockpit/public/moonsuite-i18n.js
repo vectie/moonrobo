@@ -319,7 +319,11 @@ function storeLocale(locale) {
     url.searchParams.set('locale', locale);
     history.replaceState(null, '', url);
   }
-  location.reload();
+  if (document.getElementById("app")) {
+    applyLocale();
+  } else {
+    location.reload();
+  }
 }
 
 function formatMessage(message, params = {}) {
@@ -410,34 +414,42 @@ function installSelector() {
   if (document.getElementById("moonsuite-language")) return;
   const label = document.createElement("label");
   label.id = "moonsuite-language";
-  const languageLabel = selectedLocale() === "zh-Hans" ? "界面语言" : "Interface language";
-  label.setAttribute("aria-label", languageLabel);
   Object.assign(label.style, {
     position: "fixed", right: "14px", bottom: "14px", zIndex: "2147483647",
     padding: "6px", border: "1px solid rgba(148,163,184,.45)", borderRadius: "10px",
     background: "rgba(255,255,255,.94)", boxShadow: "0 8px 28px rgba(15,23,42,.16)",
   });
   const select = document.createElement("select");
-  select.setAttribute("aria-label", languageLabel);
   select.style.cssText = "border:0;background:transparent;color:#0f172a;font:600 13px system-ui;cursor:pointer";
-  select.innerHTML = `<option value="system">${selectedLocale() === 'zh-Hans' ? '跟随系统' : 'Use system language'}</option><option value="en-US" lang="en" translate="no">English</option><option value="zh-Hans" lang="zh-Hans" translate="no">简体中文</option>`;
+  select.innerHTML = '<option value="system"></option><option value="en-US" lang="en" translate="no">English</option><option value="zh-Hans" lang="zh-Hans" translate="no">简体中文</option>';
   select.value = selectedPreference();
   select.addEventListener("change", () => storeLocale(select.value));
   label.append(select);
   document.body.append(label);
 }
 
-function boot() {
+function applyLocale() {
   const locale = selectedLocale();
-  window.name = WINDOW_NAME_PREFIX + selectedPreference();
   document.documentElement.lang = locale;
   document.documentElement.dir = "ltr";
   document.title = translateText(document.title);
-  if (locale === "zh-Hans") {
-    document.body.style.fontFamily = "'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif";
-  }
+  const chinese = locale === "zh-Hans";
+  document.body.style.fontFamily = chinese
+    ? "'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif"
+    : "";
   translate(document.body);
+  const label = document.getElementById("moonsuite-language");
+  const select = label.querySelector("select");
+  const languageLabel = chinese ? "界面语言" : "Interface language";
+  label.setAttribute("aria-label", languageLabel);
+  select.setAttribute("aria-label", languageLabel);
+  select.querySelector('option[value="system"]').textContent = chinese ? "跟随系统" : "Use system language";
+}
+
+function boot() {
+  window.name = WINDOW_NAME_PREFIX + selectedPreference();
   installSelector();
+  applyLocale();
   new MutationObserver((records) => {
     for (const record of records) {
       if (record.type === "childList") for (const node of record.addedNodes) {

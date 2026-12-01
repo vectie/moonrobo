@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { JSDOM } from 'jsdom'
 import { createCopyTranslator } from './public/translate-copy.js'
 import { workspaceMessages } from './public/workspace-messages.js'
 import { learningMessages, learningTemplates } from './public/learning-messages.js'
@@ -50,4 +51,36 @@ test('translated copy is stable under repeated DOM observations', () => {
 test('navigation Trials remains distinct from recorded trajectories', () => {
   assert.equal(translate('Trials', 'zh-Hans'), '试验')
   assert.equal(translate('Trial records', 'zh-Hans'), '轨迹')
+})
+
+test('changing cockpit language preserves the mounted workspace and its draft', async () => {
+  const dom = new JSDOM('<div id="app"><h2>Tasks</h2><input value=""></div>', {
+    url: 'http://localhost.test/?locale=en-US',
+  })
+  const { window } = dom
+  const names = ['window', 'document', 'navigator', 'location', 'history', 'localStorage', 'Node', 'NodeFilter', 'MutationObserver']
+  const previous = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]))
+  try {
+    for (const name of names) Object.defineProperty(globalThis, name, {
+      configurable: true, value: name === 'window' ? window : window[name],
+    })
+    await import('./public/moonsuite-i18n.js')
+    const draft = window.document.querySelector('#app input')
+    draft.value = 'unsaved operator note'
+    const language = window.document.querySelector('#moonsuite-language select')
+    language.value = 'zh-Hans'
+    language.dispatchEvent(new window.Event('change'))
+    assert.equal(window.document.documentElement.lang, 'zh-Hans')
+    assert.equal(window.document.querySelector('#app h2').textContent, '任务')
+    assert.equal(window.document.querySelector('#app input'), draft)
+    assert.equal(draft.value, 'unsaved operator note')
+    assert.equal(new URL(window.location.href).searchParams.get('locale'), 'zh-Hans')
+    await Promise.resolve()
+  } finally {
+    window.close()
+    for (const [name, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else delete globalThis[name]
+    }
+  }
 })
