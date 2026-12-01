@@ -1,0 +1,14 @@
+import {
+  "vectie/moonrobo/src/robot_console_sim" @bench,
+}
+
+supported_targets = "js"
+
+options(
+  link: {
+    "js": {
+      "format": "esm",
+      "exports": [ "select", "frame", "step", "observe" ],
+    },
+  },
+)

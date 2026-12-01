@@ -1,0 +1,64 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/t1_console_sim"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn replay(String) -> Array[Observation] raise
+
+// Errors
+
+// Types and methods
+pub struct Console {
+  // private fields
+}
+pub fn Console::disconnect(Self) -> Observation
+pub fn Console::new(gripped? : Bool) -> Self
+pub fn Console::sample(Self, Int32, Report) -> Observation
+pub fn Console::sample_r2(Self, Int32, Int32, (Int32, Int32), (Int32, Int32), Int32) -> R2Observation
+pub fn Console::tick(Self, Int32) -> Observation
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Observation {
+  status : Status
+  dx_um : Int32
+  dy_um : Int32
+  x_um : Int32
+  y_um : Int32
+  gripped : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct R2Observation {
+  planar : Observation
+  yaw_tenths : Int32
+  pitch_tenths : Int32
+}
+
+#derive(@debug.Debug, @json.FromJson)
+pub(all) struct Report {
+  sequence : Int32
+  x : Int32
+  y : Int32
+  enable : Bool
+  grip : Bool
+  pause : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Status {
+  AwaitNeutral
+  Ready
+  Enabled
+  Paused
+  TimedOut
+  InvalidReport
+  Disconnected
+}
+
+// Type aliases
+
+// Traits

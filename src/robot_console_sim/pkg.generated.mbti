@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/robot_console_sim"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Observation {
+  robot : String
+  camera : String
+  status : Status
+  generation : Int32
+  frame_sequence : Int32
+  frame_age_ms : Int32
+  t1 : Pose
+  e1 : Pose
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Pose {
+  x_mm : Double
+  y_mm : Double
+  yaw_deg : Double
+  pan_deg : Double
+  tilt_deg : Double
+  grip : Bool
+}
+
+pub struct Session {
+  // private fields
+}
+pub fn Session::frame(Self, Target, Int32, Int32, Int32, Int32) -> Bool
+pub fn Session::new() -> Self
+pub fn Session::observe(Self, Int32) -> Observation
+pub fn Session::select(Self, Target) -> Unit
+pub fn Session::step(Self, Int32, Bool, (Int32, Int32, Int32, Int32), Int32) -> Observation
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Status {
+  ViewOnly
+  Ready
+  Enabled
+  VideoLost
+  InputLost
+  Paused
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Target {
+  T1
+  E1
+}
+
+// Type aliases
+
+// Traits
