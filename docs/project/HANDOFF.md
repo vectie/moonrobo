@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## General Robot Console R01
+
+- `src/robot_console_sim` shares the R2 simulated input path and separates the
+  T1 and E1 pose state. Include source, generation, monotonic sequence and
+  capture time checks when presenting each simulated JPEG frame. A transport
+  change must clear enable and require neutral before a new enable.
+- `scripts/package_robot_console_sim.mbtx` packages the MoonBit JS engine with
+  its standalone browser view. The R2 firmware builder's `--input-only`
+  variant disables the SPI status display and keeps T1B2 on USB. The default
+  still builds the R2 status-display firmware.
+
 ## PICO 4 adapter
 
 - PICO Browser needs a trusted HTTPS origin for an immersive session over the
@@ -10,6 +21,35 @@
   a fixed camera panel in view and freeze the simulated neck on tracking loss.
 - The desktop demo and WebXR session share the same preview model. Connect
   physical input only through the neck controller's existing execution gate.
+
+## T1 R2 carrier
+
+- The Pico SDK path under `firmware/t1_console_r2/pico` uses manual TinyUSB
+  servicing and a scanline-at-a-time TFT update during input polling. Keep
+  the CDC transmit FIFO large enough to queue a whole T1B2 reply atomically.
+  The MoonBit build validates boot2 and the Cortex-M0+ vectors before writing
+  UF2 and replays reports emitted by the firmware's own host-built core.
+- Keep the display's enable inhibition latched across sampled interruptions
+  and link loss. A new Ready reply with Enable released clears the latch.
+
+- For the current MCP23017, wire Y to GPB0 and leave GPA7/GPB7 unused. The
+  carrier firmware remaps GPB0 to the same T1B2 button bit. The R1 adapter
+  still uses the original two-axis input contract.
+- The R2 USB command drives only the native fixture. Its simulation evidence
+  carries planar travel, wrist position and gripper state. The replay command
+  uses the same parser and sample path with no serial device. Check nonce and
+  sequence order separately from the fixture because it holds its terminal
+  watchdog state after a timeout.
+
+## 2026-11-29 · Offline T1 clearance
+
+- The compact viewport URDF parser expects double-quoted XML attributes. The
+  T1 packaging export normalizes generated attributes before using it.
+- Validate the URDF tree and raw vector components before sampling. The
+  interactive viewport substitutes zero for an invalid numeric component.
+- The clearance command evaluates named collision proxies through the viewport
+  FK. Visual mesh placement and the internal drive/bearing section still need
+  their own checks.
 
 ## 2026-11-29 · MoonBit 1.0 RC1 migration
 
@@ -42,3 +82,17 @@
   `../../../lunanexa/output/moonbit1-suite-migration-20261128/` on this Mac.
   The pre-existing untracked MoonWatt prototype remains separate from migration
   commits; its JS compiler check and 44 pure tests were qualified independently.
+
+## 2026-12-01 · MuJoCo CPU upgrade check
+
+- On macOS ARM64, both MuJoCo 3.3.7 and 4.0.1 ran the pinned Menagerie G1 CPU
+  experiment through the Python provider and the MoonBit native CLI. The 11
+  native physics and reference-direction tests passed on each version. Build
+  each native candidate in a fresh target directory using headers from the
+  exact shared library release.
+- Repeated Python datasets matched byte for byte within each version. The
+  datasets differed across versions, and the native position-control wave
+  trial at seed 1 changed from 62 to 63 control steps before falling. Bind
+  replay evidence to the engine release and scene assets. Reports are in the
+  ignored `target/mujoco-upgrade-4.0.1/` directory. The CPU dependency pin and
+  the separate Isaac Lab/Newton/MuJoCo Warp stack retain their current versions.

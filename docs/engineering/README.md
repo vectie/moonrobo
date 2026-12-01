@@ -26,6 +26,9 @@ deployment remains to be established.
 | [Engineering specification](SPECIFICATION_V0.md) | What to build, interfaces, proposed performance targets and acceptance tests |
 | [Repository and resource audit](RESOURCE_AUDIT.md) | What was inspected, what can be reused, current incompatibilities, external resources and licenses |
 | [Development and resource plan](DEVELOPMENT_PLAN.md) | People, equipment, procurement packages, stages, risks and immediate work |
+| [Handheld console R0 simulator](../../examples/t1-console/README.md) | Local replay for neutral arming, jog, grip, pause, and link loss |
+| [Handheld console R1 bench input](../../firmware/t1_console_bench/README.md) | Feather firmware, OLED status, and the MoonRobo input monitor |
+| [Handheld console R2 bench input](../../firmware/t1_console_r2/README.md) | Dual-stick firmware, colour TFT, 15 controls, and the R2 USB monitor |
 
 ## Decisions proposed for the first design review
 
