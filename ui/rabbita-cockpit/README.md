@@ -51,7 +51,7 @@ Deep links accept `/?experiment=ID&view=results` (or `view=replay`).
 `learning-workspace.js` keeps the evidence and viewer controllers in a persistent
 DOM island attached to the Rabbita navigation slot. `workbench.css` applies the
 Results page's neutral typography, surfaces, cards, and controls to the cockpit.
-The presentation page remains available from the header.
+Open the presentation page from Data → Results with **Results overview**.
 
 The replay uses a white stage and a single transport dock, following the
 SuperMimic presentation's light navigation and media-first composition.
@@ -88,21 +88,16 @@ See [Cockpit Audit And Upgrade Record](../../docs/COCKPIT_AUDIT.md) for the
 measured baseline, the upgrade mapping, validation evidence, and remaining
 priorities.
 
-## Run
+## Open the cockpit
 
-```bash
-moon build --target js --debug
-node prepare-rabbita-build.mjs debug
-npm run dev
-```
+Follow [Open MoonRobo](../../README.mbt.md#open-moonrobo) from the repository
+root. The native host serves this workspace and its API from one address.
 
-## Build
+## Frontend development
 
-```bash
-moon build --target js --release
-node prepare-rabbita-build.mjs release
-npm run build
-```
+Run `npm run dev` from this directory for hot reload. The development server
+proxies API requests to the native host on port 5290. Run `npm run build` to
+rebuild the assets used by the host and desktop package.
 
 The current slice renders a sample immediately, loads `/api/cockpit/snapshot`,
 loads `/api/moondata/status` for bounded canonical inventory and validation

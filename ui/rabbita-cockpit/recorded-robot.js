@@ -4,21 +4,33 @@ import { replayAssetUrl } from './learning-replay.js'
 import { assertRobotReplay, experimentsForRobot, RECORDED_ROBOT } from './robot-context.js'
 
 // The model tab is another view of the archived robot, never a replacement URDF.
-export function mountRecordedRobot({ app, parking, registry, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis) }) {
+export function mountRecordedRobot({ app, parking, loadRegistry, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis) }) {
   const document = app.ownerDocument, window = document.defaultView
   const root = document.createElement('section')
   root.className = 'recorded-robot'
-  root.innerHTML = '<div class="recorded-robot-viewport" aria-label="Robot model"></div><p class="recorded-robot-status" role="status"></p><button class="recorded-robot-fit icon-action" title="Fit robot in view" aria-label="Fit robot in view"><span class="robo-glyph glyph-focus" aria-hidden="true"></span></button>'
+  root.innerHTML = '<div class="recorded-robot-viewport" aria-label="Robot model"></div><p class="recorded-robot-status" role="status"></p><button class="recorded-robot-fit icon-action" type="button" title="Fit robot in view" aria-label="Fit robot in view" disabled><span class="robo-glyph glyph-focus" aria-hidden="true"></span></button>'
   parking.append(root)
   const viewport = root.querySelector('.recorded-robot-viewport'), status = root.querySelector('[role="status"]')
+  const fit = root.querySelector('button')
   let viewer, experimentId = '', preferred = new URLSearchParams(window.location.search).get('experiment'), generation = 0, disposed = false
   async function load() {
+    let registry
+    if (!viewer) status.textContent = 'Loading 3D recording…'
+    try {
+      registry = await loadRegistry()
+    } catch {
+      if (!disposed) status.textContent = 'Could not load the experiment registry.'
+      return
+    }
+    if (disposed) return
     const eligible = experimentsForRobot(registry, RECORDED_ROBOT).filter(value => registry.replay_experiment_ids?.includes(value.experiment_id))
     const id = eligible.find(value => value.experiment_id === preferred)?.experiment_id || eligible[0]?.experiment_id
     if (id && id === experimentId) return
     const token = ++generation
     viewer?.dispose(); viewer = undefined
+    fit.disabled = true
     delete viewport.dataset.modelSha256
+    delete viewport.dataset.experiment
     if (!id) { status.textContent = 'No 3D recordings are registered yet.'; return }
     experimentId = id; status.textContent = 'Loading 3D recording…'
     try {
@@ -39,6 +51,7 @@ export function mountRecordedRobot({ app, parking, registry, hostUrl = '', fetch
       if (disposed || token !== generation) { created.dispose(); return }
       created.setFrame(track.id, track.frames[0], { kind: 'physics', visible: true })
       created.fitCamera()
+      fit.disabled = false
       viewport.dataset.modelSha256 = replay.model.sha256
       viewport.dataset.experiment = id
     } catch (error) {
@@ -58,7 +71,7 @@ export function mountRecordedRobot({ app, parking, registry, hostUrl = '', fetch
   observer.observe(app, { childList: true, subtree: true })
   const select = event => { preferred = event.detail?.experimentId; if (app.querySelector('#recorded-robot-slot')) void load() }
   window.addEventListener('moonrobo:experiment-selected', select)
-  root.querySelector('button').addEventListener('click', () => viewer?.fitCamera())
+  fit.addEventListener('click', () => viewer?.fitCamera())
   sync()
   return { dispose() { disposed = true; ++generation; observer.disconnect(); window.removeEventListener('moonrobo:experiment-selected', select); viewer?.dispose(); root.remove() } }
 }

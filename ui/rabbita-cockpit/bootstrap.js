@@ -44,23 +44,23 @@ mountDesignWorkbench({
 
 const app = document.getElementById('app')
 
-if (app) {
-  app.innerHTML = `
-    <div class="boot-shell">
-      <div>
-        <p class="eyebrow">MoonRobo</p>
-        <h1>Loading cockpit</h1>
-      </div>
-    </div>
-  `
+async function startCockpit() {
+  const hostUrl = globalThis.__MOONROBO_HOST_URL
+  const parking = document.getElementById('learning-workspace-parking')
+  const { ready, loadRegistry } = installRobotContext({ hostUrl })
+  await ready
+  await import('/main.js')
+  mountLearningWorkspace({ app, parking, hostUrl })
+  mountRecordedRobot({ app, parking, loadRegistry, hostUrl })
 }
 
-const robotRegistry = await installRobotContext({ hostUrl: globalThis.__MOONROBO_HOST_URL })
-await import('/main.js')
+void startCockpit().catch(error => {
+  console.error('MoonRobo cockpit startup failed', error)
+  if (app.querySelector('.app-shell')) return
+  app.replaceChildren(document.getElementById('cockpit-start-error').content.cloneNode(true))
+  app.querySelector('button').addEventListener('click', () => location.reload())
+})
 installToolTabs(document)
-
-mountLearningWorkspace({ app, parking: document.getElementById('learning-workspace-parking'), hostUrl: globalThis.__MOONROBO_HOST_URL })
-mountRecordedRobot({ app, parking: document.getElementById('learning-workspace-parking'), registry: robotRegistry, hostUrl: globalThis.__MOONROBO_HOST_URL })
 
 // The MoonBit tabs are rerendered; delegate keyboard and tool navigation.
 document.addEventListener('keydown', (event) => {
@@ -71,8 +71,11 @@ document.addEventListener('keydown', (event) => {
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
     : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
   event.preventDefault()
-  tabs[next].focus()
-  tabs[next].click()
+  const destination = tabs[next]
+  destination.focus()
+  destination.click()
+  // Rabbita can replace the activated tab while updating its selection.
+  if (!destination.isConnected && destination.id) document.getElementById(destination.id)?.focus()
 })
 
 document.addEventListener('click', (event) => {
@@ -82,6 +85,9 @@ document.addEventListener('click', (event) => {
   if (!['design-workbench', 'digital-trials', 'telemetry-review'].includes(tool)) return
   const dialog = document.getElementById(`${tool}-dialog`)
   if (!dialog || dialog.open) return
-  dialog.addEventListener('close', () => { if (trigger.isConnected) trigger.focus() }, { once: true })
+  dialog.addEventListener('close', () => {
+    const launcher = trigger.isConnected ? trigger : app.querySelector(`[data-open-workspace-tool="${tool}"]`)
+    launcher?.focus()
+  }, { once: true })
   document.getElementById(`${tool}-open`)?.click()
 })

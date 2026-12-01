@@ -73,7 +73,6 @@ button, input, select, textarea { font: inherit; }
 .app-shell[class] .cockpit-tab.active { color: var(--ink); background: var(--glass-control); }
 .app-shell[class] .cockpit-tab:hover { color: var(--ink); }
 .app-shell[class] .cockpit-health { grid-column: 3; grid-row: 1; gap: 6px; }
-.app-shell[class] .cockpit-health .health-indicator { display: none; }
 .app-shell[class] .cockpit-health .badge { border: 0; background: transparent; padding: 0; font-weight: 400; }
 .app-shell[class] .cockpit-global-actions { grid-column: 4; grid-row: 1; display: flex; gap: 4px; }
 .app-shell[class] .cockpit-global-actions .header-action { min-width: 44px; min-height: 44px; padding: 10px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); }
@@ -217,6 +216,9 @@ button, input, select, textarea { font: inherit; }
 #lw-player .lr-details { border-color: var(--line); }
 body #moonsuite-language { position: static !important; display: flex; width: max-content; margin: 16px 24px 20px auto; z-index: auto !important; box-shadow: none !important; }
 body #moonsuite-language { background: var(--panel) !important; border-color: var(--line) !important; }
+/* Keep the shared language widget clear of cockpit controls and dialogs. */
+body:has(#app) #moonsuite-language { position: static !important; display: flex; width: max-content; margin: 0 24px 20px auto; z-index: auto !important; box-shadow: none !important; }
+.lw-overview-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; color: var(--signal); }
 body #moonsuite-language select { color: var(--muted) !important; min-height: 32px; }
 .digital-trials-dialog :is(input,select,textarea,button,.design-library,#dw-preview,pre) { color: var(--ink); background: var(--bg); border-color: var(--line); }
 .digital-trials-dialog :is(.digital-trials-boundary,.digital-trials-warning) { color: var(--route); background: #d8b56a0d; }
@@ -247,11 +249,10 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
   .message-panel > .panel-body > .message-editor, .message-panel > .panel-body > .observation-actions { grid-column: 1; }
   .message-panel > .panel-body > .observation-actions { order: 2; justify-content: flex-end; }
   .task-conversation { max-height: max(180px,calc(100svh - 430px)); padding-right: 0; }
-  .app-shell[class] .cockpit-header { width: calc(100% - 24px); grid-template-columns: 1fr auto auto; padding: 4px 10px; gap: 2px 8px; border-radius: var(--radius-control); }
+  .app-shell[class] .cockpit-header { width: calc(100% - 24px); grid-template-columns: minmax(0,1fr) auto auto; padding: 4px 10px; gap: 2px 4px; border-radius: var(--radius-control); }
   .app-shell[class] .cockpit-identity h1 { display: none; }
   .app-shell[class] .cockpit-identity { min-width: 0; }
   .app-shell[class] .robot-switch { width: 116px; padding-left: 8px; }
-  .app-shell[class] .cockpit-header { gap: 2px 4px; }
   .app-shell[class] .cockpit-global-actions { gap: 0; }
   .recorded-robot-viewport { height: max(260px,calc(100svh - 210px)); }
   .app-shell[class] .cockpit-nav { grid-column: 1/-1; grid-row: 2; justify-content: space-between; width: 100%; }
@@ -260,8 +261,10 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
   .app-shell[class] .cockpit-tab .robo-glyph { display: none; }
   .app-shell[class] .cockpit-health { grid-column: 2; grid-row: 1; }
   .cockpit-health .mode-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cockpit-health .mode-status.unavailable .mode-label { position: static; width: auto; height: auto; clip-path: none; }
   .cockpit-health .mode-status::before { content: ''; display: block; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat; }
   .cockpit-health .mode-status.read-only::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V6a4 4 0 0 1 8 0v4m-4 5v2'/%3E%3C/svg%3E"); }
+  .cockpit-health .mode-status.unavailable::before { display: none; }
   .cockpit-health .mode-status.live::before { background: var(--critical); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4' fill='black'/%3E%3C/svg%3E"); }
   .app-shell[class] .cockpit-global-actions { grid-column: 3; grid-row: 1; }
   .app-shell .cockpit-main { padding: 10px 12px 24px; }

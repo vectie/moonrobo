@@ -1,38 +1,4 @@
 /* Presentation-first replay: one white stage and one compact transport. */
-.app-shell:has(.view-data) .cockpit-header {
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center;
-  max-width: 1160px; width: calc(100% - 32px); min-height: 56px;
-  margin: 8px auto 0; padding: 6px 14px; gap: 12px; top: 8px;
-  border: 1px solid #e9e9eb; border-radius: 20px;
-  background: rgb(255 255 255 / 95%); box-shadow: 0 4px 24px #20212405;
-}
-.app-shell:has(.view-data) .cockpit-header-inner { display: contents; }
-.app-shell:has(.view-data) .cockpit-identity { grid-column: 1; grid-row: 1; }
-.app-shell:has(.view-data) .cockpit-identity h1 { font-size: 19px; }
-.app-shell:has(.view-data) :is(.brand-mark, .robot-identity) { display: none; }
-.app-shell:has(.view-data) .cockpit-nav { grid-column: 2; grid-row: 1; padding: 0; width: auto; gap: 2px; justify-content: center; }
-.app-shell:has(.view-data) .cockpit-tab { min-width: 44px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 20px; font-size: 12px; }
-.app-shell:has(.view-data) .cockpit-tab.active { background: #f2f2f4; }
-.app-shell:has(.view-data) .cockpit-tab .robo-glyph { width: 17px; height: 17px; flex-basis: 17px; }
-.app-shell:has(.view-data) .cockpit-health { grid-column: 3; grid-row: 1; gap: 6px; }
-.app-shell:has(.view-data) .cockpit-health .health-indicator { display: none; }
-.app-shell:has(.view-data) .cockpit-health .badge { border: 0; background: transparent; padding: 0; }
-.app-shell:has(.view-data) .cockpit-global-actions { grid-column: 4; grid-row: 1; display: flex; gap: 4px; }
-.app-shell:has(.view-data) .cockpit-global-actions .header-action { min-width: 40px; min-height: 40px; border: 0; border-radius: 50%; padding: 8px; }
-.app-shell:has(.view-data) .header-action.emergency span:not(.robo-glyph) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.app-shell:has(.view-data) .header-action.emergency { background: #fff7f5; }
-.app-shell:has(.view-data) .cockpit-header > .intent-status { grid-column: 1/-1; margin: 0; }
-.view-data.cockpit-main { padding-top: 12px; }
-.view-data > .workspace-tabs {
-  position: sticky; top: var(--cockpit-header-edge, 80px); z-index: 18;
-  width: fit-content; margin: 0 auto 12px; min-height: 48px;
-  background: rgb(245 245 247 / 96%); backdrop-filter: blur(16px);
-  box-shadow: 0 0 0 4px #ffffffa6;
-}
-.view-data > .workspace-tabs .workspace-tab { min-height: 40px; padding-inline: 20px; }
-.view-data > .workspace-tabs .workspace-tab.active { background: #fff; }
-.view-data .workspace-content { scroll-margin-top: calc(var(--cockpit-header-edge, 80px) + 60px); }
-
 #learning-workspace[data-section="replay"] > .lw-status {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%);
@@ -80,27 +46,7 @@
 #lw-player #lr-time { grid-column: 1; grid-row: 2; min-height: 44px; height: 44px; margin: 0; accent-color: #2867d8; }
 #lw-player .lr-details { margin-top: 18px; border-top: 1px solid #e9e9eb; color: var(--muted); font-size: 12px; }
 #lw-player .lr-details > summary { padding: 12px 0; min-height: 44px; cursor: pointer; }
-/* The shared language widget supplies inline fixed positioning. Keep the
-   control in normal document flow so it cannot cover the replay timeline. */
-body:has(.view-data) #moonsuite-language { position: static !important; display: flex; width: max-content; margin: 0 24px 20px auto; z-index: auto !important; box-shadow: none !important; }
-
-@media(max-width:1000px) {
-  .app-shell:has(.view-data) .cockpit-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .app-shell:has(.view-data) .cockpit-tab { padding: 6px 10px; }
-}
 @media(max-width:620px) {
-  .app-shell:has(.view-data) .cockpit-header { width: calc(100% - 24px); grid-template-columns: 1fr auto auto; gap: 2px 8px; padding: 4px 10px; border-radius: 18px; }
-  .app-shell:has(.view-data) .cockpit-identity h1 { font-size: 17px; }
-  .app-shell:has(.view-data) .cockpit-nav { grid-column: 1/-1; grid-row: 2; justify-content: space-between; width: 100%; }
-  .app-shell:has(.view-data) .cockpit-tab { min-height: 34px; flex: 1; padding-inline: 6px; }
-  .app-shell:has(.view-data) .cockpit-tab-label { position: static; width: auto; height: auto; clip-path: none; font-size: 11px; }
-  .app-shell:has(.view-data) .cockpit-tab .robo-glyph { display: none; }
-  .app-shell:has(.view-data) .cockpit-health { grid-column: 2; }
-  .app-shell:has(.view-data) .cockpit-global-actions { grid-column: 3; }
-  .app-shell:has(.view-data) .cockpit-global-actions .header-action { min-height: 36px; min-width: 36px; }
-  .view-data.cockpit-main { padding: 10px 12px 36px; }
-  .view-data > .workspace-tabs { width: 100%; margin-bottom: 8px; min-height: 44px; }
-  .view-data > .workspace-tabs .workspace-tab { min-height: 36px; padding: 6px 10px; font-size: 12px; }
   #lw-player .lr-content .lr-selectors { gap: 6px; }
   #lw-player .lr-selectors :is(select, #lw-experiment) { font-size: 12px; padding-left: 12px; padding-right: 20px; }
   #lw-player .lr-dock { padding: 6px 10px 2px; border-radius: 22px; column-gap: 8px; }
@@ -110,6 +56,4 @@ body:has(.view-data) #moonsuite-language { position: static !important; display:
   #lw-player .lr-timeline-heading { font-size: 10px; }
   #lw-player .lr-reference-toggle { top: 8px; right: 6px; }
 }
-@media(prefers-reduced-motion:reduce) { .view-data > .workspace-tabs { scroll-behavior: auto; } }
 #lw-player .lr-controls button, #lw-player #lr-speed { min-width: 44px; min-height: 44px; }
-.app-shell:has(.view-data) .cockpit-tab, .app-shell:has(.view-data) .cockpit-global-actions .header-action, .view-data > .workspace-tabs .workspace-tab { min-height: 44px; }

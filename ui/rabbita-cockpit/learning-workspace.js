@@ -22,7 +22,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     <div class="lw-context"><label for="lw-experiment">当前实验</label><select id="lw-experiment" disabled><option>正在读取本地实验…</option></select><button id="lw-refresh" class="icon-action" type="button" title="刷新实验" aria-label="刷新实验"><span class="robo-glyph glyph-refresh" aria-hidden="true"></span></button></div>
     <p id="lw-status" class="lw-status" role="status" aria-live="polite"></p>
     <section id="lw-experiments"><div class="lw-filters"><label><span class="visually-hidden">搜索实验</span><input id="lw-search" type="search" placeholder="搜索实验…"></label><label><span class="visually-hidden">记录类型</span><select id="lw-filter"><option value="">全部实验</option><option value="replay">含 3D 回放</option><option value="full">完整动作评测</option><option value="pass">含达标候选</option></select></label><span id="lw-count" role="status"></span></div><div id="lw-cards" class="lw-cards"></div></section>
-    <section id="lw-results" hidden><div id="lw-candidates" class="lw-candidates"></div><div id="lw-full" hidden></div></section>
+    <section id="lw-results" hidden><div id="lw-candidates" class="lw-candidates"></div><div id="lw-full" hidden></div><a class="lw-overview-link" href="./results.html?robot=g1-simulation">Results overview <span aria-hidden="true">↗</span></a></section>
     <section id="lw-replay" hidden><div id="lw-replay-empty" class="lw-empty" hidden><span class="robo-glyph glyph-history" aria-hidden="true"></span><h3>暂无 3D 记录</h3><button id="lw-show-recordings" type="button" class="lw-primary">选择含回放的实验 <span aria-hidden="true">→</span></button></div><div id="lw-player"></div></section>`
   parking.append(root)
   const el = id => root.querySelector(`#lw-${id}`)

@@ -52,15 +52,23 @@ fn render_cockpit_header(
   model : AppModel,
 ) -> Html {
   let snapshot = model.snapshot
-  let runtime = model.runtime_supervisor_status
-  let telemetry_available = runtime.ready &&
-    model.error is None &&
-    model.last_source != "sample fallback" &&
-    snapshot.telemetry.captured_at_ms > 0L
-  let telemetry_label = if telemetry_available {
-    freshness_label(snapshot.bridge.telemetry_stale)
+  let (mode, mode_label) = if model.last_source == "sample fallback" {
+    if model.loading {
+      ("unavailable", "Connecting")
+    } else {
+      ("unavailable", "Offline")
+    }
+  } else if model.robot_context == "g1-simulation" {
+    ("read-only", "Recorded simulation")
   } else {
-    "Telemetry unavailable"
+    (
+      if snapshot.read_only {
+        "read-only"
+      } else {
+        "live"
+      },
+      read_only_label(snapshot.read_only),
+    )
   }
   header(class="cockpit-header", [
     div(class="cockpit-header-inner", [
@@ -70,39 +78,12 @@ fn render_cockpit_header(
         render_robot_selector(dispatch, model),
       ]),
       div(class="cockpit-health", [
-        span(class="health-indicator", title=runtime.status, [
-          robo_glyph("connection"),
-          span(
-            if model.error is None && model.last_source != "sample fallback" {
-              "Service connected"
-            } else {
-              "Offline"
-            },
-          ),
-        ]),
         span(
-          class="health-indicator \{if !telemetry_available { "neutral" } else if snapshot.bridge.telemetry_stale { "warning" } else { "ok" }}",
-          title=telemetry_label,
-          attrs=@html.Attrs::build().aria_label(telemetry_label),
-          [robo_glyph("diagnostics")],
+          class="badge neutral mode-status \{mode}",
+          title=mode_label,
+          attrs=@html.Attrs::build().role("status"),
+          [span(class="mode-label", mode_label)],
         ),
-        if model.robot_context == "g1-simulation" {
-          span(
-            class="badge neutral mode-status read-only",
-            title="Recorded simulation",
-            [span(class="mode-label", "Recorded simulation")],
-          )
-        } else if model.last_source == "sample fallback" {
-          span(class="badge neutral mode-status preview", title="Preview", [
-            span(class="mode-label", "Preview"),
-          ])
-        } else {
-          span(
-            class="badge neutral mode-status \{if snapshot.read_only { "read-only" } else { "live" }}",
-            title=read_only_label(snapshot.read_only),
-            [span(class="mode-label", read_only_label(snapshot.read_only))],
-          )
-        },
       ]),
       div(class="cockpit-global-actions", [
         button(
@@ -113,13 +94,6 @@ fn render_cockpit_header(
             .aria_label("Switch to light mode")
             .data_set("theme-toggle", ""),
           [robo_glyph("theme")],
-        ),
-        @html.a(
-          href="./results.html?robot=g1-simulation",
-          class="header-action icon-action",
-          title="Results overview",
-          attrs=@html.Attrs::build().aria_label("Results overview"),
-          [robo_glyph("flask"), span(class="visually-hidden", "Results")],
         ),
         button(
           class="header-action icon-action",
@@ -134,6 +108,7 @@ fn render_cockpit_header(
           button(
             class="header-action emergency",
             type_="button",
+            title=runtime_emergency_stop_button_label(model),
             disabled=model.stopping_emergency,
             on_click=dispatch(EmergencyStopRuntime),
             [

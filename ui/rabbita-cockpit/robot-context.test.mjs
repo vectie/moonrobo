@@ -1,6 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveRobotContext, experimentsForRobot, assertRobotReplay } from './robot-context.js'
+import { resolveRobotContext, experimentsForRobot, assertRobotReplay, installRobotContext } from './robot-context.js'
+
+test('ordinary and explicit robot launches do not wait for the registry', async () => {
+  for (const search of ['', '?robot=g1-simulation&experiment=recorded']) {
+    const window = { location: { search }, localStorage: { getItem: () => '' } }
+    let requests = 0
+    const { ready } = installRobotContext({ window, fetchImpl: async () => { requests += 1 } })
+    await ready
+    assert.equal(requests, 0)
+    assert.equal(window.__MOONROBO_ROBOT_CONTEXT, search ? 'g1-simulation' : 'workspace')
+  }
+})
+
+test('legacy links resolve from the registry and failed registry requests can be retried', async () => {
+  const registry = { experiment_robot_ids: { recorded: 'g1-simulation' } }
+  const window = { location: { search: '?experiment=recorded' }, localStorage: { getItem: () => '' } }
+  let requests = 0
+  const fetchImpl = async () => {
+    requests += 1
+    return { ok: true, json: async () => registry }
+  }
+  const context = installRobotContext({ window, fetchImpl })
+  await context.ready
+  assert.equal(window.__MOONROBO_ROBOT_CONTEXT, 'g1-simulation')
+  assert.equal(await context.loadRegistry(), registry)
+  assert.equal(requests, 1)
+
+  const retry = installRobotContext({
+    window,
+    fetchImpl: async () => ++requests === 2 ? { ok: false } : { ok: true, json: async () => registry },
+  })
+  await retry.ready
+  assert.equal(window.__MOONROBO_ROBOT_CONTEXT, 'workspace')
+  assert.equal(await retry.loadRegistry(), registry)
+  assert.equal(requests, 3)
+})
 
 test('explicit robot selection survives stale experiment links; shared links select their registered robot', () => {
   const experimentRobotIds = { recorded: 'g1-simulation' }

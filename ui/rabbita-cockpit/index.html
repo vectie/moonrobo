@@ -7,7 +7,19 @@
     <script src="/theme.js"></script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="boot-shell" role="status"><div>
+        <p class="eyebrow">MoonRobo</p>
+        <h1>Loading cockpit</h1>
+      </div></div>
+    </div>
+    <template id="cockpit-start-error">
+      <div class="boot-shell"><div>
+        <p class="eyebrow">MoonRobo</p>
+        <h1>Cockpit could not load</h1>
+        <button type="button">Reload page</button>
+      </div></div>
+    </template>
     <div id="learning-workspace-parking" hidden></div>
     <button hidden id="telemetry-review-open" type="button" aria-haspopup="dialog" aria-controls="telemetry-review-dialog">Telemetry replay</button>
     <dialog id="telemetry-review-dialog" class="digital-trials-dialog" aria-labelledby="telemetry-review-title">

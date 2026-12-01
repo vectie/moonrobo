@@ -107,7 +107,7 @@ test('cockpit launcher and bootstrap wire a separate inert panel with no eager f
   const h = harness()
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8')
   const bootstrap = await readFile(new URL('./bootstrap.js', import.meta.url), 'utf8')
-  assert.match(html, /id="app"><\/div>/)
+  assert.match(html, /id="app">[\s\S]*?<h1>Loading cockpit<\/h1>/)
   assert.match(html, /id="digital-trials-open"/)
   assert.match(html, /<dialog id="digital-trials-dialog"/)
   assert.match(bootstrap, /mountDigitalTrials\(\{/)

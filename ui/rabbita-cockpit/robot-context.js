@@ -24,14 +24,23 @@ export function assertRobotReplay(replay, robotId) {
   return replay
 }
 
-export async function installRobotContext({ hostUrl = '', window = globalThis, fetchImpl = globalThis.fetch.bind(globalThis) } = {}) {
-  let stored = '', registry = { experiments: [], experiment_robot_ids: {}, replay_experiment_ids: [] }
+export function installRobotContext({ hostUrl = '', window = globalThis, fetchImpl = globalThis.fetch.bind(globalThis) } = {}) {
+  let stored = '', registryRequest
   try { stored = window.localStorage.getItem('moonrobo.robot') || '' } catch { /* storage may be restricted */ }
-  try {
-    const response = await fetchImpl(`${hostUrl.replace(/\/$/, '')}/api/moondata/learning-experiments`, { signal: AbortSignal.timeout(6000) })
-    if (response.ok) registry = await response.json()
-  } catch { /* the workspace remains usable when recordings are offline */ }
-  window.__MOONROBO_ROBOT_CONTEXT = resolveRobotContext({ search: window.location.search, stored, experimentRobotIds: registry.experiment_robot_ids })
+  const search = window.location.search
+  const query = new URLSearchParams(search)
+  function loadRegistry() {
+    registryRequest ??= (async () => {
+      const response = await fetchImpl(`${hostUrl.replace(/\/$/, '')}/api/moondata/learning-experiments`, { signal: AbortSignal.timeout(6000) })
+      if (!response.ok) throw new Error('Could not load the experiment registry.')
+      return await response.json()
+    })().catch(error => {
+      registryRequest = undefined
+      throw error
+    })
+    return registryRequest
+  }
+  window.__MOONROBO_ROBOT_CONTEXT = resolveRobotContext({ search, stored })
   window.__moonroboRememberRobot = value => {
     if (!contexts.has(value)) return
     window.__MOONROBO_ROBOT_CONTEXT = value
@@ -40,5 +49,11 @@ export async function installRobotContext({ hostUrl = '', window = globalThis, f
     url.searchParams.set('robot', value)
     window.history.replaceState(null, '', url)
   }
-  return registry
+  // Only legacy links without a robot identifier need ownership before mount.
+  const ready = query.get('experiment') && !contexts.has(query.get('robot'))
+    ? loadRegistry().then(registry => {
+      window.__MOONROBO_ROBOT_CONTEXT = resolveRobotContext({ search, stored, experimentRobotIds: registry.experiment_robot_ids })
+    }).catch(() => {})
+    : Promise.resolve()
+  return { loadRegistry, ready }
 }
