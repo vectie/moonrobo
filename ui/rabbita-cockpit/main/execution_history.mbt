@@ -248,6 +248,30 @@ fn history_search(
 }
 
 ///|
+// A native <details> keeps its open flag when reused. Key by the actual
+// record so filtering or reordering cannot open an unrelated receipt.
+fn attempt_cards(
+  dispatch : @rabbita.Emit[Msg],
+  attempts : Array[ExecutionAttempt],
+  summary~ : Bool,
+) -> Html {
+  let cards : Map[String, Html] = Map([])
+  for i, attempt in attempts {
+    let s = attempt.snapshot
+    let key = attempt.snapshot_path.unwrap_or(
+      s.snapshot_id.unwrap_or(s.receipt_id.unwrap_or(s.task_id)),
+    )
+    // Keep every legacy row, including rows with no unique snapshot ID.
+    let mut id = key
+    while cards.contains(id) {
+      id = "\{id}-\{i}"
+    }
+    cards[id] = render_attempt(dispatch, attempt, summary~)
+  }
+  div(cards)
+}
+
+///|
 fn render_closed_attempts(
   dispatch : @rabbita.Emit[Msg],
   filter : HistoryFilter,
@@ -257,20 +281,22 @@ fn render_closed_attempts(
   let undated = []
   for attempt in attempts.iter().take(filter.limit) {
     let time = attempt.snapshot.captured_at_ms.unwrap_or("")
-    let row = render_attempt(dispatch, attempt, summary=false)
     if recorded_time(time) == "Unavailable" {
-      undated.push(row)
+      undated.push(attempt)
     } else {
-      known.push(row)
+      known.push(attempt)
     }
   }
-  let rows = [h2("Closed attempts"), ..known]
+  let rows = [h2("Closed attempts")]
+  if !known.is_empty() {
+    rows.push(attempt_cards(dispatch, known, summary=false))
+  }
   if !undated.is_empty() {
     rows.push(
-      div(
-        class="history-undated",
-        [p(class="detail-copy", "Unknown capture time"), ..undated],
-      ),
+      div(class="history-undated", [
+        p(class="detail-copy", "Unknown capture time"),
+        attempt_cards(dispatch, undated, summary=false),
+      ]),
     )
   }
   if attempts.length() > filter.limit {
@@ -370,9 +396,7 @@ fn render_execution_history(
         "Operator review required. Match the receipt to physical feedback before any retry.",
       ),
     )
-    for attempt in pending {
-      rows.push(render_attempt(dispatch, attempt, summary~))
-    }
+    rows.push(attempt_cards(dispatch, pending, summary~))
   }
   if summary {
     if proof.latest is Some(latest) && !latest.needs_review() {

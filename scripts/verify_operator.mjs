@@ -34,14 +34,21 @@ try {
         return route.fulfill({ json: snapshot })
       }
     }
-    if (scenario === 'uncertain' && url.pathname === '/api/moonrobo/executions') {
+    if (['uncertain', 'undated'].includes(scenario) && url.pathname === '/api/moonrobo/executions') {
+      const closed = { status: 'verified', unresolved: false, verified: true,
+        snapshot: { task_id: 'example-attempt', snapshot_id: 'try-1', receipt_id: 'receipt-old', captured_at_ms: '1000' } }
+      const failed = { status: 'failed', unresolved: false, verified: false,
+        snapshot: { task_id: 'example-attempt', snapshot_id: 'try-2', receipt_id: 'receipt-failed',
+          captured_at_ms: scenario === 'undated' ? '0' : '2000' } }
+      if (scenario === 'undated') return route.fulfill({ json: { execution_count: 1, verified_count: 0,
+        latest_snapshot_id: '', executions: [failed] } })
       const open = { status: 'outcome-unconfirmed', unresolved: true, verified: false,
         snapshot: { task_id: 'example-attempt', snapshot_id: 'open-1', receipt_id: 'receipt-1',
-          bridge_request_id: 'bridge-1', captured_at_ms: '1000' } }
+          bridge_request_id: 'bridge-1', captured_at_ms: '3000' } }
       const latest = { status: 'verified', unresolved: false, verified: true,
-        snapshot: { task_id: 'independent', snapshot_id: 'closed-2', captured_at_ms: '2000' } }
-      return route.fulfill({ json: { execution_count: 2, verified_count: 1,
-        latest_snapshot_id: 'closed-2', latest, executions: [open, latest] } })
+        snapshot: { task_id: 'independent', snapshot_id: 'closed-2', receipt_id: 'receipt-latest', captured_at_ms: '4000' } }
+      return route.fulfill({ json: { execution_count: 4, verified_count: 2,
+        latest_snapshot_id: 'closed-2', latest, executions: [closed, failed, open, latest] } })
     }
     return route.continue()
   })
@@ -107,6 +114,36 @@ try {
   await click('.execution-attempt summary')
   await wait('receipt-1')
   await wait('bridge-1')
+  const cards = page.locator('.execution-history .execution-attempt')
+  assert.equal(await cards.count(), 4)
+  for (const id of ['receipt-1', 'receipt-old', 'receipt-failed', 'receipt-latest']) {
+    assert.equal(await cards.getByText(id, { exact: true }).count(), 1)
+  }
+  await page.locator('.history-filter input').fill('receipt-failed')
+  await cards.nth(1).waitFor({ state: 'detached' })
+  assert.equal(await cards.first().evaluate(el => el.open), false)
+  await click('.history-closed .execution-attempt > summary')
+  await wait('receipt-failed')
+  assert.equal(await cards.count(), 1)
+  await fits()
+  await enter('diagnostics')
+  await click('#section-readiness')
+  await click('.execution-attempt summary')
+  await click('.history-jump')
+  await page.locator('.history-filter input').waitFor()
+  assert.equal(await cards.count(), 1)
+  assert.equal(await cards.getByText('receipt-1', { exact: true }).count(), 1)
+  await click('.history-clear')
+  await cards.nth(3).waitFor()
+  assert.equal(await cards.count(), 4)
+  scenario = 'undated'
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await enter('tasks')
+  await click('#section-history')
+  await wait('Unknown capture time')
+  await click('.history-undated summary')
+  await wait('receipt-failed')
+  assert.equal(await cards.count(), 1)
   await fits()
   assert.deepEqual(errors, [])
   assert.deepEqual(writes, [])
