@@ -123,8 +123,10 @@ pub fn Runtime::joint_qpos_address(Self, Int32) -> Int32 raise PhysicsError
 pub fn Runtime::joint_qref(Self, Int32) -> Double raise PhysicsError
 pub fn Runtime::joint_type(Self, Int32) -> Int32 raise PhysicsError
 pub fn Runtime::joint_velocity_address(Self, Int32) -> Int32 raise PhysicsError
+pub fn Runtime::model_identity(Self) -> @json.Json?
 pub fn Runtime::observation(Self, Array[Double]) -> Array[Double] raise PhysicsError
 pub fn Runtime::open(String, String, require_position_servos? : Bool) -> Self raise PhysicsError
+pub async fn Runtime::open_reference(String, String) -> Self
 pub fn Runtime::point_jacobian(Self, Array[Double], Int32) -> Array[Array[Double]] raise PhysicsError
 pub fn Runtime::q_indices(Self) -> Array[Int32]
 pub fn Runtime::qfrc_applied(Self) -> Array[Double]

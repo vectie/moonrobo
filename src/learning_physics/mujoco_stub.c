@@ -11,6 +11,7 @@
 /* Missing native dependencies fail at construction, never synthetic physics. */
 typedef struct {
  char error[1024];
+ char *identity;
 #ifdef HAVE_MUJOCO
  void *library; mjModel *m; mjData *d; mjtNum *snapshot; mjtNum *saved; mjtNum *base_ipos; mjtNum *jacp; mjtNum jac_point[3]; mjtNum velocity[6]; int root,base_disable;
  mjModel *(*loadXML)(const char *,const mjVFS *,char *,int);
@@ -33,11 +34,53 @@ typedef struct {
 } Runtime;
 static moonbit_bytes_t text_bytes(const char *s){int n=strlen(s);moonbit_bytes_t b=moonbit_make_bytes(n,0);memcpy(b,s,n);return b;}
 static void cleanup(void *p){
+ free(((Runtime *)p)->identity);
 #ifdef HAVE_MUJOCO
  Runtime *r=p;free(r->snapshot);free(r->saved);free(r->base_ipos);free(r->jacp);if(r->d)r->deleteData(r->d);if(r->m)r->deleteModel(r->m);if(r->library)dlclose(r->library);
 #endif
 }
-MOONBIT_FFI_EXPORT Runtime *moonrobo_mj_open(const unsigned char *lib,const unsigned char *scene,int32_t require_servos){
+MOONBIT_FFI_EXPORT moonbit_bytes_t moonrobo_mj_identity(Runtime *r) {
+  return text_bytes(r->identity ? r->identity : "");
+}
+
+#ifdef HAVE_MUJOCO
+/* Compile exactly the in-memory buffers that were hashed. No MoonBit-owned
+ * pointers survive this call. The manifest alone stays with the model. */
+static mjModel *load_reference(Runtime *r, const char *scene, moonbit_bytes_t *names,
+                               moonbit_bytes_t *data, const char *identity) {
+  void (*init)(mjVFS *), (*destroy)(mjVFS *);
+  int (*add)(mjVFS *, const char *, const void *, int);
+  *(void **)(&init) = dlsym(r->library, "mj_defaultVFS");
+  *(void **)(&destroy) = dlsym(r->library, "mj_deleteVFS");
+  *(void **)(&add) = dlsym(r->library, "mj_addBufferVFS");
+  if (!init || !destroy || !add) {
+    strcpy(r->error, "MuJoCo library does not support loading a model from buffers");
+    return NULL;
+  }
+  mjModel *model = NULL;
+  mjVFS vfs;
+  init(&vfs);
+  for (int i = 0; i < Moonbit_array_length(names); i++) {
+    if (add(&vfs, (const char *)names[i], data[i], Moonbit_array_length(data[i]))) {
+      snprintf(r->error, sizeof(r->error), "could not add reference file %s", (const char *)names[i]);
+      goto done;
+    }
+  }
+  r->identity = malloc(strlen(identity) + 1);
+  if (!r->identity) {
+    strcpy(r->error, "model identity allocation failed");
+    goto done;
+  }
+  strcpy(r->identity, identity);
+  model = r->loadXML(scene, &vfs, r->error, sizeof(r->error));
+done:
+  destroy(&vfs);
+  return model;
+}
+#endif
+
+MOONBIT_FFI_EXPORT Runtime *moonrobo_mj_open(const unsigned char *lib,const unsigned char *scene,int32_t require_servos,
+    moonbit_bytes_t *names, moonbit_bytes_t *data, moonbit_bytes_t identity){
  Runtime *r=moonbit_make_external_object(cleanup,sizeof(Runtime));memset(r,0,sizeof(*r));
 #ifdef HAVE_MUJOCO
  r->library=dlopen((const char *)lib,RTLD_NOW|RTLD_LOCAL);if(!r->library){snprintf(r->error,sizeof(r->error),"%s",dlerror());return r;}
@@ -56,7 +99,13 @@ MOONBIT_FFI_EXPORT Runtime *moonrobo_mj_open(const unsigned char *lib,const unsi
  LOAD(normalizeQuat,"mj_normalizeQuat");
  LOAD(objectVelocity,"mj_objectVelocity");
 #undef LOAD
- r->m=r->loadXML((const char *)scene,NULL,r->error,sizeof(r->error));if(!r->m)return r;
+ if (Moonbit_array_length(names) != Moonbit_array_length(data)) {
+   strcpy(r->error, "reference file list and data length differ"); return r;
+ }
+ r->m = Moonbit_array_length(names)
+     ? load_reference(r, (const char *)scene, names, data, (const char *)identity)
+     : r->loadXML((const char *)scene, NULL, r->error, sizeof(r->error));
+ if (!r->m) return r;
  mjModel *m=r->m;if(m->njnt<2||m->jnt_type[0]!=mjJNT_FREE||!m->nu){strcpy(r->error,"expected floating base and scalar joint actuators");return r;}
  for(int i=0;i<m->nu;i++){int j=m->actuator_trnid[2*i];if(m->actuator_trntype[i]!=mjTRN_JOINT||m->jnt_type[j]!=mjJNT_HINGE||(require_servos&&fabs(m->actuator_biasprm[i*mjNBIAS+1]+m->actuator_gainprm[i*mjNGAIN])>1e-8)){strcpy(r->error,"expected hinge joint actuators with declared servo semantics");return r;}}
  r->d=r->makeData(m);if(!r->d){strcpy(r->error,"mj_makeData failed");return r;}

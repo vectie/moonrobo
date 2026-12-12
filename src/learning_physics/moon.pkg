@@ -1,4 +1,7 @@
 import {
+  "vectie/moonrobo/src/learning_physics/mjcf",
+  "vectie/moonrobo/src/learning_artifacts" @artifacts,
+  "moonbitlang/async/fs",
   "moonbitlang/core/math",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
@@ -10,10 +13,17 @@ import {
   "moonbitlang/x/crypto",
 } for "test"
 
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/async",
+} for "wbtest"
+
 options(
   "native-stub": [ "mujoco_stub.c" ],
   targets: {
     "native.mbt": [ "native" ],
+    "reference_model.mbt": [ "native" ],
+    "reference_model_wbtest.mbt": [ "native" ],
     "rollout.mbt": [ "native" ],
     "pose_goals_test.mbt": [ "native" ],
     "startup_test.mbt": [ "native" ],

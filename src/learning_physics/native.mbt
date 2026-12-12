@@ -8,12 +8,19 @@ pub suberror PhysicsError {
 }
 
 ///|
-#borrow(library, scene)
+#borrow(library, scene, names, data, identity)
 extern "c" fn open_native(
   library : Bytes,
   scene : Bytes,
   require_servos : Bool,
+  names : FixedArray[Bytes],
+  data : FixedArray[Bytes],
+  identity : Bytes,
 ) -> Runtime = "moonrobo_mj_open"
+
+///|
+#borrow(rt)
+extern "c" fn model_identity_native(rt : Runtime) -> Bytes = "moonrobo_mj_identity"
 
 ///|
 #borrow(rt)
@@ -80,7 +87,19 @@ pub fn Runtime::open(
     @utf8.encode(library),
     @utf8.encode(scene),
     require_position_servos,
+    [],
+    [],
+    b"",
   )
+  checked_runtime(rt, library, scene)
+}
+
+///|
+fn checked_runtime(
+  rt : Runtime,
+  library : String,
+  scene : String,
+) -> Runtime raise PhysicsError {
   let message = @utf8.decode_lossy(error_native(rt))
   if message != "" {
     raise Invalid(
