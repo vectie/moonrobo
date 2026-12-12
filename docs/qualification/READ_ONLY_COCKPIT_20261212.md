@@ -61,6 +61,11 @@ moon test --target native src/t1_console_usb src/t1_console_sim src/robot_consol
 
 The existing bench executable returned `offline-replay`. Its planar states were
 `Ready → Enabled → Enabled → Enabled → AwaitNeutral → TimedOut`, ending at
-X = 920 µm. Timeout is the expected final sample of this fixture. All 20
-focused native tests passed. The replay provides no USB enumeration, observed
-display state, physical displacement or permission to move a robot.
+X = 920 µm. Timeout is the expected final sample of this fixture.
+
+For a negative control, a temporary copy added a seventh sample at 220 ms
+with sequence 6. It repeated the first poll nonce in the request and reply.
+Even after timeout the CLI exited 1 with `RejectedSequence` on stderr and
+empty stdout. All 20 focused native tests passed. The replay provides no
+USB enumeration, observed display state, physical displacement or permission
+to move a robot.

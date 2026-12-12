@@ -11,6 +11,10 @@ durable robot data artifacts.
 
 ## Reading Map
 
+- [Operator workflow review](project/OPERATOR_WORKFLOW_REVIEW.md) and
+  [read-only cockpit observations](qualification/READ_ONLY_COCKPIT_20261212.md)
+  cover proposed improvements to readiness, console checks, replay and training.
+
 - [External E1 neck control](E1_NECK_CONTROL.md): the stale-target incident,
   MoonBit controller, command invariants, regression tests, native ELF build,
   audit log and recovery procedure.
