@@ -189,6 +189,8 @@ pub async fn restore_record_group(String, Array[@json.Json], ReferenceActor, Ref
 
 pub fn reward_from_geometry(@learning_balance.Kinematics, Array[Double], Array[Double], Array[Double], Array[Array[Double]], Array[Double], Array[Double], Double) -> RewardResult
 
+pub async fn run_frozen_reference(String, String, String, @learning_physics.Runtime, String, full~ : Bool) -> @json.Json
+
 pub async fn run_imagination_probe(String, String, Int32) -> @json.Json
 
 pub async fn run_initialization_study(String, String, String, String, @json.Json, @learning_physics.Runtime, String, String) -> @json.Json

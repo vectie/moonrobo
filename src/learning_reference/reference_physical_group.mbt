@@ -115,6 +115,28 @@ pub fn summarize_tracking(trials : Array[Json]) -> Json raise {
 }
 
 ///|
+fn tracking_failures(
+  trial : Json,
+  limits : Map[String, Json],
+) -> Array[String] raise {
+  let reasons : Array[String] = []
+  let elapsed = json_number(json_field(trial, "simulated_seconds"))
+  let requested = json_number(json_field(trial, "requested_seconds"))
+  if json_boolean(json_field(trial, "failed")) ||
+    (elapsed - requested).abs() >
+    1.0e-10.max(1.0e-9 * elapsed.abs().max(requested.abs())) {
+    reasons.push("incomplete-trajectory")
+  }
+  for metric, limit in limits {
+    let x = json_number(json_field(trial, metric))
+    if !finite(x) || x > json_number(limit) {
+      reasons.push(metric)
+    }
+  }
+  reasons
+}
+
+///|
 pub fn assess_tracking_quality(
   trials : Array[Json],
   config : Json,
@@ -134,20 +156,7 @@ pub fn assess_tracking_quality(
       json_text(json_field(trial, "case_id")),
       json_integer(json_field(trial, "reference_start_step")),
     )] = true
-    let reasons : Array[String] = []
-    let elapsed = json_number(json_field(trial, "simulated_seconds"))
-    let requested = json_number(json_field(trial, "requested_seconds"))
-    if json_boolean(json_field(trial, "failed")) ||
-      (elapsed - requested).abs() >
-      1.0e-10.max(1.0e-9 * elapsed.abs().max(requested.abs())) {
-      reasons.push("incomplete-trajectory")
-    }
-    for metric, limit in limits {
-      let x = json_number(json_field(trial, metric))
-      if !finite(x) || x > json_number(limit) {
-        reasons.push(metric)
-      }
-    }
+    let reasons = tracking_failures(trial, limits)
     if !reasons.is_empty() {
       failures.push({
         "episode_id": json_field(trial, "episode_id"),
@@ -182,53 +191,115 @@ pub async fn evaluate_initialization(
   label : String,
   dt : Double,
 ) -> Json {
+  let sources : Array[async () -> ReferenceArchive] = references.map(archive => {
+    () => archive
+  })
+  evaluate_reference_policy(
+    runtime,
+    sources,
+    actor,
+    geometry,
+    quality,
+    output,
+    label,
+    dt,
+    stop_after_failure=false,
+  )
+}
+
+///|
+// A diagnostic may stop only after a failed required trial has been recorded.
+// The ordinary study always completes every origin, even after a fall.
+async fn evaluate_origins(
+  origins : Array[Int32],
+  trials : Array[Json],
+  limits : Map[String, Json],
+  stop_after_failure~ : Bool,
+  run : async (Int32) -> Json,
+) -> Bool {
+  for origin in origins {
+    let trial = run(origin)
+    trials.push(trial)
+    if stop_after_failure && !tracking_failures(trial, limits).is_empty() {
+      return false
+    }
+  }
+  true
+}
+
+///|
+async fn evaluate_reference_policy(
+  runtime : @physics.Runtime,
+  sources : Array[async () -> ReferenceArchive],
+  actor : ReferenceActor,
+  geometry : @balance.Kinematics,
+  quality : Json,
+  output : String,
+  label : String,
+  dt : Double,
+  stop_after_failure~ : Bool,
+) -> Json {
   @fs.mkdir(output + "/physics/" + label, recursive=true)
   let trials : Array[Json] = []
   let records : Array[Json] = []
-  for archive in references {
+  let origins = json_array(json_field(quality, "origins_s")).map(origin => {
+    @math.round(json_number(origin) / dt).to_int()
+  })
+  let limits = json_fields(json_field(quality, "maximum_per_trial"))
+  for load in sources {
+    let archive = load()
     let reference = archive.native_reference(runtime, dt)
     let case : @physics.Case = @json.from_json(
       json_field(archive.metadata, "case"),
     )
-    for origin_s in json_array(json_field(quality, "origins_s")) {
-      let origin = @math.round(json_number(origin_s) / dt).to_int()
-      let runner = ReferenceRunner::new(actor, geometry, dt)
-      let (episode, trial) = @balance_native.replay_reference(
-        runtime,
-        reference,
-        case,
-        origin,
-        "policy",
-        preview_length=actor.future_length,
-        policy=(obs, current, future, valid) => {
-          runner.predict(obs, current, future, valid)
-        },
-      )
-      let id = episode.id + "-" + label
-      let trial_fields = json_fields(trial)
-      trial_fields["episode_id"] = Json(id)
-      let path = "physics/" + label + "/" + id + ".npz"
-      let hash = @artifacts.save_npz(
-        output + "/" + path,
-        episode_arrays(episode),
-      )
-      records.push({
-        "file": path,
-        "sha256": hash,
-        "reference_id": json_field(archive.metadata, "id"),
-        "reference_sha256": json_field(archive.metadata, "sha256"),
-        "origin_step": origin,
-        "episode_id": id,
-        "source_family": case.family,
-        "split": case.split,
-        "context": episode.context,
-        "steps": episode.steps.length(),
-      })
-      trials.push(Json(trial_fields))
+    let proceed = evaluate_origins(
+      origins,
+      trials,
+      limits,
+      stop_after_failure~,
+      origin => {
+        let runner = ReferenceRunner::new(actor, geometry, dt)
+        let (episode, trial) = @balance_native.replay_reference(
+          runtime,
+          reference,
+          case,
+          origin,
+          "policy",
+          preview_length=actor.future_length,
+          policy=(obs, current, future, valid) => {
+            runner.predict(obs, current, future, valid)
+          },
+        )
+        let id = episode.id + "-" + label
+        let trial_fields = json_fields(trial)
+        trial_fields["episode_id"] = Json(id)
+        let path = "physics/" + label + "/" + id + ".npz"
+        let hash = @artifacts.save_npz(
+          output + "/" + path,
+          episode_arrays(episode),
+        )
+        records.push({
+          "file": path,
+          "sha256": hash,
+          "reference_id": json_field(archive.metadata, "id"),
+          "reference_sha256": json_field(archive.metadata, "sha256"),
+          "origin_step": origin,
+          "episode_id": id,
+          "source_family": case.family,
+          "split": case.split,
+          "context": episode.context,
+          "steps": episode.steps.length(),
+        })
+        Json(trial_fields)
+      },
+    )
+    if !proceed {
+      break
     }
   }
   {
     "label": label,
+    "model_identity": runtime.model_identity(),
     "trials": trials,
     "records": records,
     "quality": assess_tracking_quality(trials, quality),

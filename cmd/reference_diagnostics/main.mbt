@@ -1,6 +1,21 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() > 1 && args[1] == "frozen" {
+    guard args.length() == 8 || (args.length() == 9 && args[8] == "--full") else {
+      fail("frozen ACTOR QUALITY REFERENCES LIBRARY SCENE NEW_OUTPUT [--full]")
+    }
+    let decision = @reference.run_frozen_reference(
+      args[2],
+      args[3],
+      args[4],
+      @physics.Runtime::open_reference(args[5], args[6]),
+      args[7],
+      full=args.length() == 9,
+    )
+    println(decision.stringify())
+    return
+  }
   if args.length() == 7 && args[1] == "last-cycle" {
     let runtime = @physics.Runtime::open(args[4], args[5])
     let result = if @env.get_env_var("MOONROBO_TORCH_RNG_ADAPTER")
@@ -26,7 +41,7 @@ async fn main {
     return
   }
   if args.length() == 5 && args[1] == "learning-export" {
-    let runtime = @physics.Runtime::open(args[3], args[4])
+    let runtime = @physics.Runtime::open_reference(args[3], args[4])
     let report = @artifacts.load_json(args[2] + "/report.json")
     let final_route_verified = @reference.json_text(
         @reference.json_field(@reference.json_field(report, "config"), "format"),
@@ -61,7 +76,7 @@ async fn main {
     return
   }
   if args.length() == 6 && args[1] == "initialization-export" {
-    let runtime = @physics.Runtime::open(args[4], args[5])
+    let runtime = @physics.Runtime::open_reference(args[4], args[5])
     @reference.export_initialization_stream(args[2], args[3], runtime, row => {
       println(row.stringify())
     })
@@ -69,7 +84,7 @@ async fn main {
   }
   guard args.length() == 4 && args[1] == "consistency" else {
     fail(
-      "usage: moon run --target native cmd/reference_diagnostics -- consistency STUDY PROVIDER_SOURCE.mbt",
+      "expected frozen, probe, consistency, last-cycle, learning-export or initialization-export",
     )
   }
   println(@reference.run_model_consistency(args[2], args[3]).stringify())

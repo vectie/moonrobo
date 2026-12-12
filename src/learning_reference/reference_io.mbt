@@ -115,23 +115,28 @@ pub async fn load_references(
   let layout = json_field(manifest, "layout")
   let references : Array[ReferenceArchive] = []
   for clip in clips {
-    let file = json_text(json_field(clip, "file"))
-    guard !file.has_prefix("/") && !file.split("/").any(part => part == "..") else {
-      fail("reference path escapes folder")
-    }
-    let bytes = @fs.read_file(folder + "/" + file).binary()
-    guard @artifacts.sha256(bytes) == json_text(json_field(clip, "sha256")) &&
-      json_text(json_field(clip, "split")) == "train" else {
-      fail("reference initialization accepts unchanged training clips only")
-    }
-    references.push({
-      metadata: clip,
-      layout,
-      arrays: @artifacts.decode_npz(bytes),
-    })
+    references.push(load_reference_clip(folder, layout, clip))
   }
   guard !references.is_empty() else { fail("empty reference manifest") }
   (manifest, references)
+}
+
+///|
+async fn load_reference_clip(
+  folder : String,
+  layout : Json,
+  clip : Json,
+) -> ReferenceArchive {
+  let file = json_text(json_field(clip, "file"))
+  guard !file.has_prefix("/") && !file.split("/").any(part => part == "..") else {
+    fail("reference path escapes folder")
+  }
+  let bytes = @fs.read_file(folder + "/" + file).binary()
+  guard @artifacts.sha256(bytes) == json_text(json_field(clip, "sha256")) &&
+    json_text(json_field(clip, "split")) == "train" else {
+    fail("reference initialization accepts unchanged training clips only")
+  }
+  { metadata: clip, layout, arrays: @artifacts.decode_npz(bytes), }
 }
 
 ///|
