@@ -136,6 +136,14 @@ test "reference RL seals paired records and real cycle models without a standalo
   }
   let reference : Json = {
     "format": "moonrobo.g1-full-body-reference.v1",
+    "scene_sha256": Json(reference_fixture_sha(run + "/physics/episode.npz")),
+    "mujoco_version": "3.3.7",
+    "layout": {
+      "dt_s": 0.02,
+      "joint_names": ["knee"],
+      "q_indices": [7],
+      "v_indices": [6],
+    },
     "source_physics_sha256": Json(
       reference_fixture_sha(
         run + "/collection/reference/source-physics.jsonl.gz",
@@ -143,6 +151,8 @@ test "reference RL seals paired records and real cycle models without a standalo
     ),
     "clips": [
       {
+        "id": "squat",
+        "split": "train",
         "file": "clips/clip.npz",
         "sha256": Json(
           reference_fixture_sha(run + "/collection/reference/clips/clip.npz"),
@@ -231,7 +241,60 @@ test "reference RL seals paired records and real cycle models without a standalo
     run + "/evidence/checkpoints/replay-prefix/seed-0/dynamics-cycle-1.pt",
     b"opaque numerical fixture",
   )
+  let physics_path = run + "/policy/physics-seed-0.json"
+  let tracking : Json = {
+    "reference_manifest_sha256": Json(
+      reference_fixture_sha(run + "/collection/reference/manifest.json"),
+    ),
+  }
+  let physics : Json = {
+    "tracking_quality_target": tracking,
+    "training": {
+      "source_study_sha256": Json(
+        reference_fixture_sha(run + "/policy/reference-study.json"),
+      ),
+    },
+  }
+  @fsx.write_string_to_file(physics_path, physics.stringify())
   let imported = @moondata_learning.import_run(store, run, "rl", 10L).unwrap()
+  let recorded = @moondata_learning.read_physics(store, "rl", 0).unwrap()
+  assert_eq(recorded.report, physics)
+  assert_true(
+    recorded.reference_context
+    is Some(
+      {
+        "status": String("bound"),
+        "training_ids": [String("squat")],
+        "simulator_version": String("MuJoCo 3.3.7"),
+        "joints_sha256": String(checksum),
+        ..
+      },
+    ) &&
+    checksum == @data.text_checksum("[[\"knee\"],[7],[6]]"),
+  )
+  let incomplete : Array[(String, Json)] = [
+    ("missing-manifest", { "tracking_quality_target": {} }),
+    (
+      "wrong-manifest",
+      { "tracking_quality_target": { "reference_manifest_sha256": "wrong" } },
+    ),
+    (
+      "wrong-study",
+      {
+        "tracking_quality_target": tracking,
+        "training": { "source_study_sha256": "wrong" },
+      },
+    ),
+  ]
+  for (id, changed) in incomplete {
+    @fsx.write_string_to_file(physics_path, changed.stringify())
+    ignore(@moondata_learning.import_run(store, run, id, 20L).unwrap())
+    let result = @moondata_learning.read_physics(store, id, 0).unwrap()
+    assert_eq(result.report, changed)
+    assert_true(
+      result.reference_context is Some({ "status": String("unavailable"), .. }),
+    )
+  }
   assert_eq(
     imported.payloads
     .filter(p => p.data_ref.kind == "learning-dynamics-checkpoint")
@@ -248,6 +311,16 @@ test "reference RL seals paired records and real cycle models without a standalo
   clear_learning_fixture(run)
   assert_eq(@moondata_learning.inspect(store, "rl").unwrap(), imported)
   assert_false(imported.physical_execution_allowed)
+  let manifest = imported.payloads.filter(p => {
+      p.data_ref.kind == "learning-reference-manifest"
+    })[0]
+  let path = @data.moondata_payload_uri_relative_path(manifest.data_ref.uri).unwrap()
+  @fsx.write_string_to_file(store + "/" + path, "{}")
+  let partial = @moondata_learning.read_physics(store, "rl", 0).unwrap()
+  assert_eq(partial.report, physics)
+  assert_true(
+    partial.reference_context is Some({ "status": String("unavailable"), .. }),
+  )
 }
 
 ///|

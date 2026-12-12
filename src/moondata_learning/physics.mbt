@@ -65,12 +65,14 @@ fn read_registered_physics(
   }
   for payload in experiment.payloads {
     if payload.relative_path == relative && payload.data_ref.kind == kind {
+      let report = read_payload_json(root, payload.data_ref)
       return {
         format: "moonrobo.learning-physics.v1",
         experiment_id: id,
         seed,
         data_ref: payload.data_ref,
-        report: read_payload_json(root, payload.data_ref),
+        report,
+        reference_context: reference_context(root, experiment, report),
         evaluation_mode: Some(mode),
         original_duration_s,
         followup,

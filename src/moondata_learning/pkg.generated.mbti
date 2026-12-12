@@ -63,6 +63,7 @@ pub(all) struct LearningPhysics {
   seed : Int32
   data_ref : @moondata_core.DataRef
   report : @json.Json
+  reference_context : @json.Json?
   evaluation_mode : String?
   original_duration_s : Double?
   followup : @json.Json?

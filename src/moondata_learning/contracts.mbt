@@ -34,6 +34,8 @@ pub(all) struct LearningPhysics {
   seed : Int32
   data_ref : @data.DataRef
   report : Json
+  // Optional projection of the sealed study and manifest, outside the raw report.
+  reference_context : Json?
   evaluation_mode : String?
   original_duration_s : Double?
   followup : Json?
