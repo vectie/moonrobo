@@ -4279,9 +4279,9 @@ test "E1 telemetry links to the loopback camera and headset viewers" {
   ) => render_app(msg => emit(msg), model))
   let html = render_test_dom(page)
   assert_true(html.contains("Open live camera"))
-  assert_true(html.contains("http://127.0.0.1:4195/"))
+  assert_true(html.contains("http://127.0.0.1:4195/\" target=\"_blank\""))
   assert_true(html.contains("Open headset preview"))
-  assert_true(html.contains("http://127.0.0.1:4196/"))
+  assert_true(html.contains("http://127.0.0.1:4196/\" target=\"_blank\""))
 }
 
 ///|

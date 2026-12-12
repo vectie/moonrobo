@@ -406,11 +406,15 @@ fn render_e1_camera_tools() -> Html {
         @html.a(
           class="header-action",
           href="http://127.0.0.1:4195/",
+          target=Blank,
+          rel="noopener noreferrer",
           "Open live camera",
         ),
         @html.a(
           class="header-action",
           href="http://127.0.0.1:4196/",
+          target=Blank,
+          rel="noopener noreferrer",
           "Open headset preview",
         ),
       ]),
