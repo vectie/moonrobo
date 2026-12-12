@@ -122,7 +122,8 @@ fn current_restriction(model : AppModel) -> Html {
 fn open_inspection(model : AppModel, section : String) -> AppModel {
   match section {
     "chat" => { ..model, active_view: "tasks", tasks_section: section, }
-    "simulator" | "model" => { ..model, active_view: "robot", robot_section: section, }
+    "simulator" | "model" =>
+      { ..model, active_view: "robot", robot_section: section, }
     "history" =>
       {
         ..model,

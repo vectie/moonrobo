@@ -95,6 +95,7 @@ export function attemptBook(hostUrl, fetchImpl) {
       drafts = drafts.filter(row => !byRef.has(row.reference))
       unreadable = false
       status = !write ? '' : acknowledged ? 'Plan saved to this RoboBook.' : 'Attempts saved to this RoboBook.'
+      return true
     } catch {
       if (!write) unreadable = true
       status = write ? 'Save failed. Retry or export the handoff.' : readFailed
@@ -106,6 +107,7 @@ export function attemptBook(hostUrl, fetchImpl) {
     rows, message, sync,
     get busy() { return busy },
     get drafts() { return drafts.length },
+    get savedReferences() { return new Set(saved.map(row => row.reference)) },
     get plans() { return plans },
     get planDraft() { return planDraft },
     get assignments() { return refs },

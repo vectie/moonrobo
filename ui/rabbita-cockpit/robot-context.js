@@ -47,7 +47,11 @@ export function installRobotContext({ hostUrl = '', window = globalThis, fetchIm
     try { window.localStorage.setItem('moonrobo.robot', value) } catch { /* optional persistence */ }
     const url = new URL(window.location.href)
     url.searchParams.set('robot', value)
-    window.history.replaceState(null, '', url)
+    if (value !== RECORDED_ROBOT && url.searchParams.has('experiment')) {
+      url.searchParams.delete('experiment')
+      url.searchParams.delete('view')
+    }
+    window.history.replaceState(window.history.state, '', url)
   }
   // Only legacy links without a robot identifier need ownership before mount.
   const ready = query.get('experiment') && !contexts.has(query.get('robot'))

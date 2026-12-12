@@ -181,7 +181,8 @@ const referenceFields = ['manualRefs', 'simplerRefs', 't1Refs']
 
 // A planned observation gets its identity and conditions from one saved
 // reference. Keep user labels separate from the translated form controls.
-function comparisonForm(form, book, render) {
+function comparisonForm(form, view, render, choosePlan) {
+  const { book } = view
   const field = key => form.elements.namedItem(key)
   const entry = field('entry')
   let staged = null
@@ -189,35 +190,64 @@ function comparisonForm(form, book, render) {
   const names = fields => Object.fromEntries(fields.map(key => [key, field(key).value.trim()]))
   const planKeys = ['plan', ...referenceFields], observedKeys = ['source', 'reference', 'stage', 'minutes', 'interventions']
   function mode() {
+    const choosing = entry.value === 'choose'
     const planning = entry.value === 'plan'
     const reference = selected()
     const assignment = book.assignments.get(reference)
     for (const k of [...planKeys, ...observedKeys, ...conditions]) {
       const input = field(k)
-      const hidden = planKeys.includes(k) ? !planning : observedKeys.includes(k) && planning
-      input.parentElement.hidden = hidden
-      input.disabled = hidden || (!!assignment && [...attemptFields, 'source'].includes(k))
+      const hidden = choosing || (planKeys.includes(k) ? !planning : observedKeys.includes(k) && planning)
+      const bound = !!assignment && [...attemptFields, 'source'].includes(k)
+      input.parentElement.hidden = hidden || bound
+      input.disabled = hidden || bound
     }
     if (assignment) {
       field('reference').value = reference
       for (const key of [...conditions, 'source']) field(key).value = assignment[key]
     }
+    form.querySelector('[data-assigned]').hidden = !assignment
+    form.querySelector('[data-assigned-source]').textContent = assignment?.source ?? ''
+    form.querySelector('[data-assigned-conditions]').textContent = assignment ? conditions.map(k => assignment[k]).join(' · ') : ''
     form.querySelector('[data-plan-hint]').hidden = !planning
+    form.querySelector('[data-effort]').hidden = planning || choosing
+    form.querySelector('[type=submit]').hidden = choosing
     form.querySelector('[type=submit]').textContent = planning ? 'Add plan' : 'Add attempt'
   }
+  function rememberInput() {
+    view.input = Object.fromEntries(Array.from(form.elements).filter(el => el.name).map(el => [el.name, el.value]))
+  }
+  form.addEventListener('input', event => {
+    if (event.target !== entry) rememberInput()
+  })
   entry.onchange = () => {
+    if (view.input && view.input.entry !== entry.value) {
+      const question = form.querySelector('[data-change-entry]').textContent
+      if (!form.ownerDocument.defaultView.confirm(question)) {
+        entry.value = view.input.entry
+        return false
+      }
+      view.input = null
+      const next = entry.value
+      form.reset()
+      entry.value = next
+    }
     field('reference').value = ''
     mode()
+    const plan = book.assignments.get(selected())
+    if (plan) choosePlan(plan.name)
+    return true
   }
   form.onsubmit = event => {
     event.preventDefault()
+    if (entry.value === 'choose') return
+    const before = book.drafts + Number(!!book.planDraft)
     if (entry.value === 'plan') {
       const attempts = referenceFields.flatMap((key, index) => {
         const text = field(key).value.trim()
         if (!text) return []
         return text.split(/[,，]/).map(ref => ({ reference: ref.trim(), source: sources[index] }))
       })
-      book.plan({ name: field('plan').value.trim(), ...names(conditions), attempts })
+      if (book.plan({ name: field('plan').value.trim(), ...names(conditions), attempts })) view.input = null
     } else {
       const failure_stage = field('stage').value
       const added = book.add({
@@ -225,15 +255,18 @@ function comparisonForm(form, book, render) {
         minutes: field('minutes').valueAsNumber, interventions: field('interventions').valueAsNumber,
       }, !!selected())
       if (added) {
+        view.input = null
         field('reference').value = ''
+        field('stage').value = ''
         field('minutes').value = ''
         field('interventions').value = ''
       }
     }
     render()
+    if (book.drafts + Number(!!book.planDraft) > before) form.closest('[data-job]').querySelector('[data-book]').focus()
   }
   return (reviews) => {
-    const previous = entry.value
+    const previous = view.input?.entry ?? entry.value
     entry.querySelectorAll('optgroup').forEach(node => node.remove())
     for (const plan of reviews) {
       if (!plan.missing.length) continue
@@ -249,10 +282,14 @@ function comparisonForm(form, book, render) {
       entry.append(group)
     }
     entry.value = previous
+    if (view.input) {
+      for (const [key, value] of Object.entries(view.input)) field(key).value = value
+    }
     if (entry.selectedIndex === -1) {
-      entry.value = ''
+      entry.value = previous.startsWith('ref:') ? 'choose' : ''
       field('reference').value = ''
     }
+    if (entry.value === 'choose' && !reviews.some(p => p.name === view.active && p.missing.length)) entry.value = ''
     if (book.planDraft) {
       const plan = book.planDraft
       entry.value = 'plan'
@@ -269,41 +306,104 @@ function comparisonForm(form, book, render) {
   }
 }
 
-export function reviewPanels(app, hostUrl, fetchImpl = fetch) {
+// The shell owns the book/robot scope and stores only the saved plan name.
+// A staged observation never changes the count offered on Operate.
+function savedComparison(view) {
+  const { book, active: name, read } = view
+  if (!name || read === 'idle') return null
+  const plan = book.plans.find(p => p.name === name)
+  if (read !== 'ready' || !plan) return { name, status: read === 'ready' ? 'missing' : 'error' }
+  const saved = book.savedReferences
+  const scheduled = plan.attempts.length
+  const recorded = plan.attempts.filter(a => saved.has(a.reference)).length
+  return { name, status: 'ready', scheduled, recorded, missing: scheduled - recorded, complete: recorded === scheduled }
+}
+
+export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, changed } = {}) {
   const doc = app.ownerDocument
-  const book = attemptBook(hostUrl, fetchImpl)
-  let updateCurrent
+  const fresh = () => ({ book: attemptBook(hostUrl, fetchImpl), active: '', read: 'idle', pending: null, input: null })
+  let view = fresh(), current = null
+  function choosePlan(name) {
+    view.active = name
+    const summary = savedComparison(view)
+    if (summary?.status === 'ready') remember?.(name)
+    changed?.(summary)
+    current?.showCoverage()
+  }
+  function sync(write = false) {
+    if (view.pending) return view.pending
+    const target = view
+    const { book } = target
+    const newPlan = book.planDraft?.name
+    target.pending = book.sync(write).then(success => {
+      if (target !== view) return null
+      target.pending = null
+      target.read = success ? 'ready' : 'error'
+      if (success && newPlan && !book.planDraft) {
+        target.active = newPlan
+        remember?.(newPlan)
+      } else if (success && !target.active && book.plans.length === 1 && current?.opened()) {
+        target.active = book.plans[0].name
+        remember?.(target.active)
+      }
+      current?.render()
+      const summary = savedComparison(target)
+      if (summary) changed?.(summary)
+      return summary
+    })
+    current?.controls()
+    return target.pending
+  }
+  async function restore(name) {
+    if (!name) return null
+    view.active = name
+    return sync()
+  }
+  function openPlan(name) {
+    view.active = name
+    view.queued = true
+    view.showMissing = true
+    if (current?.slot.isConnected) current.open()
+  }
+  function hasDraft() {
+    return !!(view.input || view.book.drafts || view.book.planDraft)
+  }
+  function reset() {
+    view = fresh()
+    if (current?.slot.isConnected) mount(current.slot)
+    else current = null
+  }
   const mounted = new WeakSet()
   const attach = (selector, mount) => {
     const slot = app.querySelector(selector)
     if (slot && !mounted.has(slot)) { mounted.add(slot); mount(slot) }
   }
   function mount(slot) {
+    const { book } = view
     slot.innerHTML = `<section class="panel review-panel">
       <div class="panel-heading"><h2>Review outcomes</h2></div>
       <div class="panel-body">
-        <details data-job><summary>T1 · Pick, carry and place</summary>
-          <p>Tabletop simulation. The same closing command tests two object positions. A stopped hand can still hold a load.</p>
-          <p data-result role="status"></p>
-          <div class="review-scroll"><table><thead><tr><th>Scenario</th><th>Object X (µm)</th><th>Lift (µm)</th><th>Final support</th><th>Outcome</th></tr></thead>
-          <tbody data-objects></tbody></table></div>
-          <button type="button" data-replay>Repeat simulation</button>
-          <p>Include setup and recovery in active minutes. Compare attempts only under matching conditions.</p>
-          <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / recorded</th><th>Active minutes</th><th>Interventions</th><th>Failures by stage</th></tr></thead>
-          <tbody data-workload></tbody></table></div>
-          <p>Missing measurements are shown as a dash.</p>
+        <details data-job class="t1-work"><summary>T1 · Pick, carry and place</summary>
+          <p data-unavailable role="status" hidden>Saved comparison unavailable. Choose another plan or refresh.</p>
           <section data-planned hidden>
-            <h3>Planned comparisons</h3>
-            <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / scheduled</th><th>Missing reports</th><th>Active minutes</th><th>Interventions</th><th>Minutes per completion</th><th>Failures by stage</th></tr></thead>
-            <tbody data-plans></tbody></table></div>
-            <p>Minutes per completion include all attempts and require every report and at least one completion.</p>
+            <label><span>Planned comparisons</span><select data-active-plan></select></label>
+            <div data-coverage hidden>
+              <span><span>Reports saved</span> <strong data-saved-count></strong></span>
+              <span data-missing-label><span>Missing reports</span> <strong data-missing-count></strong></span>
+              <span data-complete>All reports saved</span>
+            </div>
+            <div data-missing-refs></div>
           </section>
-          <details data-attempts hidden><summary>Attempt reference</summary>
-            <div class="review-scroll"><table><thead><tr><th>Attempt reference</th><th>Object</th><th>Route</th><th>Finish condition</th><th>Plan name</th><th>Source</th><th>Outcome</th><th>Active minutes</th><th>Interventions</th></tr></thead>
-            <tbody data-rows></tbody></table></div>
-          </details>
+          <div data-actions>
+            <p data-book role="status" tabindex="-1"></p>
+            <button type="button" data-save-attempts disabled>Save attempts to RoboBook</button>
+            <button type="button" data-undo disabled>Undo last entry</button>
+            <button type="button" data-load-attempts>Refresh attempts</button>
+          </div>
           <form><fieldset><legend>Record an observed comparison</legend>
-          <label>Entry<select name="entry"><option value="">Unplanned observation</option><option value="plan">Plan a comparison</option></select></label>
+          <label>Entry<select name="entry"><option value="">Unplanned observation</option><option value="plan">Plan a comparison</option><option value="choose" disabled hidden>Choose a missing report</option></select></label>
+          <span data-change-entry hidden>Discard the unfinished entry and switch reports?</span>
+          <div data-assigned hidden><strong data-assigned-source></strong> <span data-assigned-conditions translate="no"></span></div>
           <label>Plan name<input name="plan" maxlength="180" required pattern=".*\\S.*"></label>
           <label>Object<input name="object" required maxlength="180" pattern=".*\\S.*"></label>
           <label>Route<input name="route" required maxlength="180" pattern=".*\\S.*"></label>
@@ -318,11 +418,32 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch) {
           <label>Interventions<input name="interventions" type="number" min="0" max="2147483647" step="1" required></label>
           <label>Attempt reference<input name="reference" required maxlength="180" pattern=".*\\S.*"></label>
           <button type="submit">Add attempt</button>
+          <p data-effort>Include setup and recovery in active minutes. Compare attempts only under matching conditions.</p>
           </fieldset></form>
-          <p data-book role="status"></p>
-          <button type="button" data-undo>Undo last entry</button>
-          <button type="button" data-save-attempts disabled>Save attempts to RoboBook</button>
-          <button type="button" data-load-attempts>Refresh attempts</button>
+          <details data-plan-results hidden><summary>Comparison results</summary>
+            <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / scheduled</th><th>Missing reports</th><th>Active minutes</th><th>Interventions</th><th>Minutes per completion</th><th>Failures by stage</th></tr></thead>
+            <tbody data-plans></tbody></table></div>
+            <p>Minutes per completion include all attempts and require every report and at least one completion.</p>
+          </details>
+          <details data-attempts hidden><summary>Attempt reference</summary>
+            <div class="review-scroll"><table><thead><tr><th>Attempt reference</th><th>Object</th><th>Route</th><th>Finish condition</th><th>Plan name</th><th>Source</th><th>Outcome</th><th>Active minutes</th><th>Interventions</th></tr></thead>
+            <tbody data-rows></tbody></table></div>
+          </details>
+          <details data-unplanned hidden><summary>Unplanned observations</summary>
+            <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / recorded</th><th>Active minutes</th><th>Interventions</th><th>Failures by stage</th></tr></thead>
+            <tbody data-workload></tbody></table></div>
+            <p>Missing measurements are shown as a dash.</p>
+          </details>
+          <details data-simulation><summary>Offline tabletop simulation</summary>
+            <p>Tabletop simulation. The same closing command tests two object positions. A stopped hand can still hold a load.</p>
+            <p data-result role="status"></p>
+            <div class="review-scroll"><table><thead><tr><th>Scenario</th><th>Object X (µm)</th><th>Lift (µm)</th><th>Final support</th><th>Outcome</th></tr></thead>
+            <tbody data-objects></tbody></table></div>
+            <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / recorded</th><th>Active minutes</th><th>Interventions</th><th>Failures by stage</th></tr></thead>
+            <tbody data-simulation-workload></tbody></table></div>
+            <p>Missing measurements are shown as a dash.</p>
+            <button type="button" data-replay>Repeat simulation</button>
+          </details>
           <button type="button" data-export>Save handoff</button>
         </details>
         <details data-hold><summary>E1 · Hold attempt · 2026-11-23</summary>
@@ -335,26 +456,107 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch) {
       </div></section>`
     const el = name => slot.querySelector('[data-' + name + ']')
     const form = slot.querySelector('form')
-    let jobs, report
-    const updateForm = comparisonForm(form, book, render)
+    const entry = form.elements.namedItem('entry')
+    const picker = el('active-plan')
+    const results = el('plan-results')
+    let jobs, report, showing = ''
+    const updateForm = comparisonForm(form, view, render, choosePlan)
     function controls() {
       el('book').textContent = book.message()
       form.querySelector('fieldset').disabled = book.busy || !!book.planDraft
+      picker.disabled = book.busy || !!book.planDraft
+      for (const button of el('missing-refs').querySelectorAll('button')) button.disabled = book.busy || !!book.planDraft
       el('undo').disabled = book.busy || !(book.drafts || book.planDraft)
       el('save-attempts').disabled = el('undo').disabled
+      el('job').classList.toggle('has-drafts', !!(book.drafts || book.planDraft))
       el('save-attempts').textContent = book.planDraft ? 'Save plan to RoboBook' : 'Save attempts to RoboBook'
       el('load-attempts').disabled = book.busy
     }
+    function showCoverage() {
+      const summary = savedComparison(view)
+      const active = summary?.status === 'ready' && report?.plans.find(plan => plan.name === summary.name)
+      picker.value = active ? active.name : ''
+      el('unavailable').hidden = summary?.status !== 'missing'
+      el('coverage').hidden = !active
+      el('missing-refs').replaceChildren()
+      results.hidden = !active
+      if (!active) return
+      el('saved-count').textContent = summary.recorded + ' / ' + summary.scheduled
+      el('missing-label').hidden = summary.complete
+      el('missing-count').textContent = summary.missing
+      el('complete').hidden = !summary.complete
+      const saved = book.savedReferences
+      const missing = active.attempts.filter(a => !saved.has(a.reference))
+      const available = new Set(active.missing)
+      let more
+      for (const [i, { reference, source }] of missing.entries()) {
+        if (i === 3) {
+          more = doc.createElement('details')
+          const label = doc.createElement('summary')
+          label.textContent = 'More missing reports'
+          more.append(label)
+          el('missing-refs').append(more)
+        }
+        const pending = !available.has(reference)
+        const item = doc.createElement(pending ? 'span' : 'button')
+        const id = doc.createElement('span'), label = doc.createElement('span')
+        id.setAttribute('translate', 'no')
+        id.textContent = reference
+        label.textContent = pending ? 'Unsaved' : source
+        item.append(id, label)
+        if (!pending) {
+          item.type = 'button'
+          item.dataset.chooseRef = reference
+          item.onclick = () => {
+            entry.value = 'ref:' + reference
+            if (entry.onchange()) form.elements.namedItem('stage').focus()
+          }
+        }
+        const list = more || el('missing-refs')
+        list.append(item)
+      }
+      const resultView = active.name + '/' + summary.complete
+      if (showing !== resultView) {
+        showing = resultView
+        results.open = summary.complete
+        if (summary.complete) form.before(results)
+        else form.after(results)
+      }
+      renderWorkload(el('plans'), [active])
+    }
+    picker.onchange = () => {
+      const next = picker.value
+      entry.value = report.plans.some(plan => plan.name === next && plan.missing.length) ? 'choose' : ''
+      if (!entry.onchange()) {
+        picker.value = view.active
+        return
+      }
+      choosePlan(next)
+    }
     function render() {
       const observations = book.rows()
-      report = jobReview(jobs, observations, book.plans)
+      report = jobReview(jobs ?? [], observations, book.plans)
       if (book.planDraft) report.draft_plan = book.planDraft
       if (book.drafts) report.draft_references = observations.slice(-book.drafts).map(row => row.reference)
-      el('result').textContent = report.passed ? 'All three expected outcomes and stops reproduced.' : 'Unexpected outcome. Review the recorded steps.'
-      renderObjectTrace(el('objects'), report.attempts.slice(0, jobs.length))
-      renderWorkload(el('workload'), report.comparisons, report.summary['T1 simulation'])
+      el('unplanned').hidden = !report.comparisons.length
+      renderWorkload(el('workload'), report.comparisons)
       el('planned').hidden = !report.plans.length
-      renderWorkload(el('plans'), report.plans)
+      const first = doc.createElement('option')
+      first.value = ''
+      first.textContent = 'Choose a comparison'
+      first.disabled = true
+      picker.replaceChildren(first)
+      for (const plan of report.plans) {
+        const option = doc.createElement('option')
+        option.setAttribute('translate', 'no')
+        option.textContent = option.value = plan.name
+        picker.append(option)
+      }
+      showCoverage()
+      if (view.showMissing && view.read !== 'idle') {
+        view.showMissing = false
+        if (!view.input && !book.planDraft && savedComparison(view)?.missing) entry.value = 'choose'
+      }
       updateForm(report.plans)
       el('attempts').hidden = !observations.length
       if (el('attempts').open) renderAttempts(el('rows'), book)
@@ -364,24 +566,35 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch) {
       if (el('attempts').open) renderAttempts(el('rows'), book)
       else el('rows').replaceChildren()
     })
-    async function sync(write) {
-      const done = book.sync(write)
-      if (report) controls()
-      else render()
-      await done
-      updateCurrent()
+    function open() {
+      el('job').open = true
+      if (view.read === 'idle') void sync()
+      render()
+      if (view.queued) {
+        view.queued = false
+        el('job').querySelector('summary').focus()
+      }
     }
     el('job').addEventListener('toggle', () => {
-      if (jobs || !el('job').open) return
-      updateCurrent = render
+      if (!report && el('job').open && book === view.book) open()
+    })
+    function simulate() {
       jobs = JSON.parse(app.simulateJobs())
-      if (book.busy) render()
-      else void sync(false)
+      render()
+      el('result').textContent = report.passed ? 'All three expected outcomes and stops reproduced.' : 'Unexpected outcome. Review the recorded steps.'
+      renderObjectTrace(el('objects'), report.attempts.slice(0, jobs.length))
+      renderWorkload(el('simulation-workload'), [], report.summary['T1 simulation'])
+    }
+    el('simulation').addEventListener('toggle', () => {
+      if (!jobs && el('simulation').open) simulate()
     })
     el('save-attempts').onclick = () => sync(true)
     el('load-attempts').onclick = () => sync(false)
-    el('replay').onclick = () => { jobs = JSON.parse(app.simulateJobs()); render() }
-    el('export').onclick = () => downloadEvidence(doc, 't1-jobs.json', report)
+    el('replay').onclick = simulate
+    el('export').onclick = () => {
+      if (!jobs) simulate()
+      downloadEvidence(doc, 't1-jobs.json', report)
+    }
     el('undo').onclick = () => { book.undo(); render() }
     el('hold').addEventListener('toggle', async () => {
       if (!el('hold').open) return
@@ -395,6 +608,8 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch) {
         el('handoff').onclick = () => downloadEvidence(doc, 'e1-hold-review.json', evidence)
       } catch { el('boundary').textContent = 'Archive unavailable.' }
     })
+    current = { slot, open, opened: () => slot.isConnected && el('job').open, showCoverage, render, controls }
+    if (view.queued) open()
   }
-  return { attach, mount }
+  return { attach, mount, restore, openPlan, reset, hasDraft }
 }

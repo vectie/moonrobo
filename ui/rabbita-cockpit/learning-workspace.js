@@ -1,4 +1,4 @@
-import { mountLearningExperiments } from './learning-experiments.js'
+import { mountLearningExperiments, readLearningRegistry, savedCandidate } from './learning-experiments.js'
 import { mountLearningReplay } from './learning-replay.js'
 import { inspectResults, filterExperiments, motionGroup } from './results-data.js'
 import { experimentsForRobot, RECORDED_ROBOT } from './robot-context.js'
@@ -12,10 +12,26 @@ const titles = {
   'supermimic-smc-protocol-check': 'SuperMimic · SMC 协议验证',
 }
 
+// Operate checks the registry only. Load trial data and the 3D viewer on demand
+// once their tab opens, then verify the saved position against the evidence.
+export async function validateG1View(view, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis)) {
+  const name = view.experimentId
+  try {
+    const registry = await readLearningRegistry(hostUrl, fetchImpl)
+    const records = experimentsForRobot(registry, RECORDED_ROBOT).filter(value => value.experiment_id === name)
+    if (records.length !== 1 || (view.seed != null && !savedCandidate(records[0], view)) ||
+        (view.clipId && !registry.replay_experiment_ids?.includes(name))) return { status: 'missing', name }
+    return { status: 'ready', name }
+  } catch {
+    return { status: 'error', name }
+  }
+}
+
 // A persistent DOM island: Rabbita owns navigation; these controllers retain
 // the selected trial, chart cursor, camera and playback time between tabs.
-export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis) }) {
+export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), loadViewer }) {
   const document = app.ownerDocument
+  const window = document.defaultView
   const root = document.createElement('section')
   root.id = 'learning-workspace'
   root.innerHTML = `
@@ -26,16 +42,29 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     <section id="lw-replay" hidden><div id="lw-replay-empty" class="lw-empty" hidden><span class="robo-glyph glyph-history" aria-hidden="true"></span><h3>暂无 3D 记录</h3><button id="lw-show-recordings" type="button" class="lw-primary">选择含回放的实验 <span aria-hidden="true">→</span></button></div><div id="lw-player"></div></section>`
   parking.append(root)
   const el = id => root.querySelector(`#lw-${id}`)
-  const candidates = mountLearningExperiments({ root: el('candidates'), embedded: true, hostUrl, fetchImpl, robotId: RECORDED_ROBOT })
-  const replay = mountLearningReplay({ root: el('player'), embedded: true, hostUrl, fetchImpl, robotId: RECORDED_ROBOT })
+  const shared = { embedded: true, hostUrl, fetchImpl, robotId: RECORDED_ROBOT }
+  const candidates = mountLearningExperiments({ root: el('candidates'), ...shared, onTrial: remember })
+  const replay = mountLearningReplay({ root: el('player'), ...shared, loadViewer, onClip: remember })
   const context = root.querySelector('.lw-context')
   let experiments = [], replayIds = [], selectedId = '', section = '', visible = false, loaded = false
   let pendingSection = ''
   let refreshing = false, resultsPackage, resultRequest, resultGeneration = 0, pending = Promise.resolve()
-  const requested = new URLSearchParams(document.defaultView.location.search)
-  let requestedId = requested.get('experiment') || ''
+  const requested = new URLSearchParams(window.location.search)
+  // A copied URL is an explicit request. Reloading an entry we wrote should
+  // offer the saved view in Operate instead of jumping into an old experiment.
+  let opening = !window.history.state?.moonroboView && requested.get('experiment') ? {
+    experimentId: requested.get('experiment'),
+    section: ['results', 'replay'].includes(requested.get('view')) ? requested.get('view') : 'experiments',
+  } : undefined
+  let view, restoreTrial = false, disposed = false
   let layoutFrame = 0, observedHeader, observedTabs
-  const window = document.defaultView
+  function remember(position) {
+    if (!selectedId || disposed || refreshing || opening) return
+    Object.assign(view, position)
+    if (visible) window.dispatchEvent(new window.CustomEvent('moonrobo:view-changed', {
+      detail: { ...view, kind: 'g1', section },
+    }))
+  }
   function fitFirstScreen() {
     if (layoutFrame) return
     layoutFrame = window.requestAnimationFrame(() => {
@@ -79,12 +108,13 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     if (tab) { pendingSection = ''; tab.click() }
   }
   function updateUrl() {
-    if (!visible || !selectedId) return
+    if (!visible || !selectedId || opening || refreshing) return
     const url = new URL(document.defaultView.location.href)
     url.searchParams.set('experiment', selectedId)
     url.searchParams.set('view', section)
     url.searchParams.set('robot', RECORDED_ROBOT)
-    document.defaultView.history.replaceState(null, '', url)
+    window.history.replaceState({ ...window.history.state, moonroboView: true }, '', url)
+    remember()
   }
   const archiveLink = '<a class="lw-overview-link" href="./results.html?robot=g1-simulation">View archived G1 example</a>'
   const emptyRegistry = '<div class="lw-empty"><h3>No G1 experiments in this RoboBook</h3><p>Open a research RoboBook with G1 experiments, then refresh.</p>' + archiveLink + '</div>'
@@ -132,7 +162,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       render()
     } catch (error) { if (token === resultGeneration) el('full').textContent = error.message }
   }
-  function activateReplay() {
+  function activateSection() {
     const available = replayIds.includes(selectedId)
     const selectors = root.querySelector('.lr-selectors')
     const refreshParent = section === 'experiments' ? el('experiments').querySelector('.lw-filters') : context
@@ -144,31 +174,59 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     el('show-recordings').hidden = !replayIds.length
     el('player').hidden = !available
     replay.setActive(visible && section === 'replay' && available)
-    if (visible && section === 'replay' && available) pending = replay.selectExperiment(selectedId)
+    if (visible && !refreshing && !opening) {
+      if (section === 'replay' && available) pending = replay.selectExperiment(selectedId, view.clipId ? view : undefined)
+      if (section === 'results' && restoreTrial) {
+        restoreTrial = false
+        pending = candidates.restoreTrial(view)
+      }
+    }
     fitFirstScreen()
   }
-  function selectExperiment(id) {
+  function selectExperiment(id, saved) {
     const experiment = experiments.find(value => value.experiment_id === id)
-    if (!experiment || id === selectedId) return
+    if (!experiment || id === selectedId || refreshing) return
+    replay.selectExperiment('')
+    opening = undefined
+    view = { ...saved, experimentId: id }
+    restoreTrial = view.seed != null
+    el('status').dataset.error = 'false'
+    el('status').textContent = `本地服务已连接 · ${experiments.length} 个实验 · ${replayIds.length} 个含 3D 回放`
     selectedId = id; ++resultGeneration
     window.dispatchEvent(new window.CustomEvent('moonrobo:experiment-selected', { detail: { experimentId: id } }))
     el('experiment').value = id
     candidates.selectExperiment(id)
-    replay.selectExperiment('')
     const full = experiment.candidates.length === 0
     el('candidates').hidden = full; el('full').hidden = !full
     if (full) pending = renderFullResult()
-    renderCards(); activateReplay(); updateUrl()
+    if (restoreTrial && full) {
+      el('status').dataset.error = 'true'
+      el('status').textContent = 'This experiment no longer lists the saved candidate. Choose another experiment.'
+      restoreTrial = false
+    } else if (view.clipId && !replayIds.includes(id)) {
+      el('status').dataset.error = 'true'
+      el('status').textContent = 'This experiment no longer has the saved 3D recording. Choose another experiment.'
+    }
+    renderCards(); activateSection()
+    if (saved || section !== 'experiments') updateUrl()
   }
   async function refresh() {
     if (refreshing) return
+    replay.pause()
     refreshing = true; el('refresh').disabled = true
+    el('experiment').disabled = true
     el('status').dataset.loading = 'true'; el('status').dataset.error = 'false'
     el('status').textContent = '正在连接本地实验…'
     const registry = await candidates.refresh()
+    if (disposed) return
     refreshing = false; el('refresh').disabled = false
     el('status').dataset.loading = 'false'
     if (!registry) {
+      if (opening) {
+        experiments = []; replayIds = []
+        el('count').textContent = ''
+      }
+      el('experiment').disabled = !experiments.length
       if (!experiments.length) {
         el('cards').replaceChildren()
         el('show-recordings').hidden = true
@@ -179,7 +237,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       el('status').textContent = '实验服务暂不可用。已打开的回放可继续查看，点击刷新重试。'
       return
     }
-    experiments = experimentsForRobot(registry, RECORDED_ROBOT).sort((a, b) => Number(registry.replayIds.includes(b.experiment_id)) - Number(registry.replayIds.includes(a.experiment_id)) || a.experiment_id.localeCompare(b.experiment_id))
+    experiments = [...registry.experiments].sort((a, b) => Number(registry.replayIds.includes(b.experiment_id)) - Number(registry.replayIds.includes(a.experiment_id)) || a.experiment_id.localeCompare(b.experiment_id))
     replayIds = registry.replayIds.filter(id => experiments.some(value => value.experiment_id === id))
     el('experiment').replaceChildren(...experiments.map(value => {
       const option = document.createElement('option'); option.value = value.experiment_id
@@ -189,20 +247,27 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     el('experiment').disabled = !experiments.length
     el('search').disabled = el('filter').disabled = !experiments.length
     el('results').querySelector(':scope > .lw-overview-link').hidden = !experiments.length
-    const previous = selectedId || requestedId
-    const next = experiments.some(value => value.experiment_id === previous) ? previous : experiments[0]?.experiment_id
+    const saved = opening || view
+    const next = saved?.experimentId || experiments[0]?.experiment_id
     selectedId = ''
-    if (next) selectExperiment(next)
-    else {
+    if (next && experiments.filter(value => value.experiment_id === next).length === 1) {
+      selectExperiment(next, saved)
+    } else {
       ++resultGeneration; replay.selectExperiment('')
+      el('experiment').selectedIndex = -1
+      el('status').textContent = ''
       el('candidates').hidden = true; el('full').hidden = false
-      el('full').innerHTML = emptyRegistry
-      activateReplay()
+      el('full').innerHTML = experiments.length ? '' : emptyRegistry
+      if (saved) {
+        opening = saved
+        el('status').dataset.error = 'true'
+        el('status').innerHTML = '<span>The requested experiment is unavailable in this RoboBook. Choose an experiment or refresh.</span> <code class="lw-id" translate="no"></code>'
+        el('status').querySelector('code').textContent = saved.experimentId
+        el('search').value = el('filter').value = ''
+        if (visible && section !== 'experiments') navigate('experiments')
+      }
+      renderCards(); activateSection()
     }
-    loaded = true; requestedId = ''
-    el('status').textContent = `本地服务已连接 · ${experiments.length} 个实验 · ${replayIds.length} 个含 3D 回放`
-    if (previous && previous !== next) el('status').textContent += ' · 原实验已不在当前目录'
-    renderCards()
   }
   function sync() {
     observeNavigation()
@@ -215,10 +280,10 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       }
     }
     const wasVisible = visible
+    if (wasVisible && !slot) replay.setActive(false)
     visible = Boolean(slot)
     if (!slot) {
       if (root.parentNode !== parking) parking.append(root)
-      if (wasVisible) replay.setActive(false)
       return
     }
     const changed = !wasVisible || slot.dataset.learningSection !== section
@@ -231,7 +296,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       updateUrl()
     }
     if (!loaded && !refreshing) { loaded = true; pending = refresh() }
-    if (changed) { window.scrollTo(0, 0); activateReplay() }
+    if (changed) { window.scrollTo(0, 0); activateSection() }
   }
   const observer = new document.defaultView.MutationObserver(sync)
   observer.observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-learning-section'] })
@@ -252,10 +317,30 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
   el('search').addEventListener('input', renderCards)
   el('filter').addEventListener('change', renderCards)
   el('show-recordings').addEventListener('click', () => { el('filter').value = 'replay'; el('search').value = ''; renderCards(); navigate('experiments') })
-  document.addEventListener('click', event => { if (event.target.closest?.('[data-open-learning-experiments]')) navigate('experiments') })
-  if (requestedId) navigate(['results', 'replay'].includes(requested.get('view')) ? requested.get('view') : 'experiments')
+  function openExperiments(event) { if (event.target.closest?.('[data-open-learning-experiments]')) navigate('experiments') }
+  function reopen(event) {
+    const saved = event.detail
+    if (saved?.kind !== 'g1' || !saved.experimentId || !['experiments', 'results', 'replay'].includes(saved.section)) return
+    opening = saved
+    if (!refreshing) loaded = false
+    selectedId = ''
+    ++resultGeneration
+    replay.selectExperiment('')
+    el('full').hidden = el('candidates').hidden = true
+    navigate(saved.section)
+    sync()
+  }
+  document.addEventListener('click', openExperiments)
+  window.addEventListener('moonrobo:reopen-view', reopen)
+  if (opening) navigate(opening.section)
   sync()
-  return { whenIdle: () => pending, dispose() {
+  return { async whenIdle() {
+    await pending
+    await Promise.all([candidates.whenIdle(), replay.whenIdle()])
+  }, dispose() {
+    disposed = true
+    document.removeEventListener('click', openExperiments)
+    window.removeEventListener('moonrobo:reopen-view', reopen)
     observer.disconnect(); layoutObserver.disconnect()
     window.removeEventListener('resize', fitFirstScreen)
     window.visualViewport?.removeEventListener('resize', fitFirstScreen)

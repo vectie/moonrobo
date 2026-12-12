@@ -2,6 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolveRobotContext, experimentsForRobot, assertRobotReplay, installRobotContext } from './robot-context.js'
 
+test('leaving recorded work clears only its deep link and keeps browser history state', () => {
+  const state = { moonroboView: true, page: 1 }
+  const window = {
+    location: new URL('http://localhost/?robot=g1-simulation&experiment=first&view=replay&lang=en'),
+    history: { state, replaceState(next, _, url) {
+      assert.equal(next, state)
+      assert.equal(url.search, '?robot=workspace&lang=en')
+    } },
+  }
+  installRobotContext({ window })
+  window.__moonroboRememberRobot('workspace')
+})
+
 test('ordinary and explicit robot launches do not wait for the registry', async () => {
   for (const search of ['', '?robot=g1-simulation&experiment=recorded']) {
     const window = { location: { search }, localStorage: { getItem: () => '' } }

@@ -38,8 +38,12 @@ test "recorded robot remains selected across every workspace and section" {
 ///|
 test "recorded overview points to the model without preloading it and keeps E1 separate" {
   let recorded = { ..init_model(), robot_context: "g1-simulation", }
-  assert_false(robot_context_test_html(recorded).contains("recorded-robot-slot"))
-  assert_true(robot_context_test_html(recorded).contains("Recorded experiments"))
+  assert_false(
+    robot_context_test_html(recorded).contains("recorded-robot-slot"),
+  )
+  assert_true(
+    robot_context_test_html(recorded).contains("Recorded experiments"),
+  )
   assert_true(
     robot_context_test_html({ ..recorded, active_view: "robot", }).contains(
       "recorded-robot-slot",

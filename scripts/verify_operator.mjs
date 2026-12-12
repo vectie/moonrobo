@@ -13,6 +13,12 @@ try {
   page.setDefaultTimeout(20000)
   const writes = [], errors = [], external = []
   let scenario = 'example'
+  const conditions = { object: 'Cup', route: 'A → B', finish: 'Upright' }
+  const attempts = ['m1', 'm2', 'm3', 't1', 't2', 't3'].map(reference => ({
+    reference, source: reference.startsWith('m') ? 'Manual' : 'Physical T1',
+  }))
+  const plan = { name: 'Cup <run>', ...conditions, attempts }
+  let saved = 4
   page.on('pageerror', error => errors.push(String(error)))
   await page.route('**/*', async route => {
     const request = route.request()
@@ -23,6 +29,20 @@ try {
     }
     if (['data:', 'blob:'].includes(url.protocol)) return route.continue()
     if (url.origin !== host.origin) { external.push(url.origin); return route.abort() }
+    if (url.pathname === '/api/moonrobo/job-observations') {
+      return route.fulfill({ json: { plans: saved ? [plan] : [],
+        observations: attempts.slice(0, saved).map(item => ({ ...conditions, ...item,
+          failure_stage: '', completed: true, minutes: 2.5, interventions: 0 })) } })
+    }
+    if (scenario === 'scale' && url.pathname === '/api/moonrobo/executions') {
+      const executions = Array.from({ length: 1000 }, (_, index) => ({
+        status: 'verified', verified: true, unresolved: false,
+        snapshot: { task_id: 'same-task', snapshot_id: 'snapshot-' + index,
+          receipt_id: 'receipt-' + index, captured_at_ms: String(index + 1) },
+      }))
+      return route.fulfill({ json: { execution_count: 1000, verified_count: 1000,
+        latest_snapshot_id: 'snapshot-999', latest: executions.at(-1), executions } })
+    }
     if (url.pathname === '/api/cockpit/snapshot') {
       if (scenario === 'missing') return route.fulfill({ status: 503, json: { message: 'unavailable' } })
       if (scenario === 'stale') {
@@ -90,6 +110,11 @@ try {
   await fits()
   await enter('data')
   await click('[data-job] summary')
+  const entry = page.locator('[data-job] [name="entry"]')
+  await entry.waitFor()
+  await page.locator('[data-missing-count]').filter({ hasText: /^2$/ }).waitFor()
+  assert.ok(await entry.evaluate(node => node.getBoundingClientRect().bottom <= innerHeight - 64))
+  await click('[data-job] [data-simulation] > summary')
   await wait('三种预期结果')
   await click('[data-hold] summary')
   await wait('影子测试通过')
@@ -101,10 +126,33 @@ try {
   assert.equal(await page.locator('#lw-show-recordings').isHidden(), true)
   await page.locator('#workspace-robot').selectOption('workspace')
   await languages.selectOption('en-US')
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await wait('Continue comparison')
+  assert.equal(await page.locator('#saved-work h2').textContent(), plan.name)
+  await click('.resume-action')
+  await page.locator('[data-job][open]').waitFor()
+  assert.equal(await page.locator('[data-active-plan]').inputValue(), plan.name)
+  assert.deepEqual(await page.locator('[data-choose-ref]').evaluateAll(
+    nodes => nodes.map(node => node.dataset.chooseRef)), ['t2', 't3'])
+  await fits()
+  saved = 6
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await wait('View completed comparison')
+  saved = 0
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await wait('This saved view is no longer in this RoboBook.')
+  await click('.resume-action')
+  await page.locator('[data-job] summary').first().waitFor()
+  assert.equal(await page.locator('[data-job][open]').count(), 0)
+  saved = 4
   await enter('tasks')
   await click('#section-history')
   await enter('diagnostics')
   await click('#section-readiness')
+  await page.getByRole('button', { name: 'Inspect connection', exact: true }).first().click()
+  await page.locator('#section-connection[aria-selected=true]').waitFor()
+  await click('.inspection-back')
+  await page.locator('#section-readiness[aria-selected=true]').waitFor()
   await enter('operate')
   for (const [mode, text] of [['stale', 'No fresh telemetry'], ['missing', 'Workspace unavailable'],
     ['example', 'Open Vectie T1 simulator'], ['uncertain', 'Review attempt']]) {
@@ -120,12 +168,14 @@ try {
       const { left, right, top, bottom } = node.getBoundingClientRect()
       const header = document.querySelector('.cockpit-header').getBoundingClientRect()
       const nav = document.querySelector('.cockpit-nav').getBoundingClientRect()
-      return left >= 0 && right <= innerWidth && top >= header.bottom &&
+      return left >= 0 && right <= innerWidth && top >= (node.closest('.cockpit-header') ? 0 : header.bottom) &&
         bottom <= (nav.top > innerHeight / 2 ? nav.top : innerHeight)
     }), selector + ' must be visible before scrolling')
   }
   for (const [width, height] of [[1280,720],[390,844]]) {
     await page.setViewportSize({ width, height })
+    await inView('.operator-next-action')
+    await inView('.header-action.emergency')
     await click('.operator-next-action')
     await inView('.attempt-detail .attempt-receipt')
     await inView('.attempt-detail .attempt-feedback')
@@ -136,6 +186,7 @@ try {
   }
   await click('.attempt-all')
   const cards = page.locator('.execution-history .execution-attempt')
+  await cards.nth(3).waitFor()
   assert.equal(await cards.count(), 4)
   for (const id of ['receipt-1', 'receipt-old', 'receipt-failed', 'receipt-latest']) {
     assert.equal(await cards.getByText(id, { exact: true }).count(), 1)
@@ -163,6 +214,18 @@ try {
   await wait('Unknown capture time')
   await click('.history-undated summary')
   await wait('receipt-failed')
+  assert.equal(await cards.count(), 1)
+  scenario = 'scale'
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await enter('tasks')
+  await click('#section-history')
+  await page.locator('.history-more').waitFor()
+  assert.equal(await cards.count(), 10)
+  await click('.history-more')
+  await cards.nth(19).waitFor()
+  assert.equal(await cards.count(), 20)
+  await page.locator('.history-filter input').fill('receipt-0')
+  await wait('receipt-0')
   assert.equal(await cards.count(), 1)
   await fits()
   assert.deepEqual(errors, [])

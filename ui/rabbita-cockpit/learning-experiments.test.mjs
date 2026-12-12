@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
+import { mountLearningWorkspace, validateG1View } from './learning-workspace.js'
 import { inspectLearningExperiments, inspectLearningPhysics, pairLearningTrial, learningObservation, learningTraceSVG, learningTrialQuality, mountLearningExperiments } from './learning-experiments.js'
 
 const frame = (time_s, root_height_m = .7) => ({ time_s, root_height_m, upright_z: .8, contacts: 2 })
@@ -284,4 +285,177 @@ test('the window and earlier marker move all synchronized cursors without rebuil
   assert.equal(plots[0].getAttribute('d'), 'M 348 8 V 176')
   assert.deepEqual(requests, ['GET', 'GET'])
   window.close()
+})
+
+const recorded = {
+  ...listing, experiment_robot_ids: { first: 'g1-simulation', warm: 'g1-simulation' }, replay_experiment_ids: ['warm'],
+}
+const replay = {
+  format: 'moonrobo.pose-replay.v1', experiment_id: 'warm', source: { model_ref: 'unitree_g1/g1.xml' },
+  model: {
+    id: 'g1', sha256: 'a'.repeat(64), coordinate_system: 'right-handed-z-up', bodies: [{ id: 'root', name: 'root' }],
+    visuals: [{ id: 'pelvis', body_id: 'root', local_position: [0, 0, 0], local_quaternion_wxyz: [1, 0, 0, 0], geometry: { kind: 'sphere', radius: 0.1 } }],
+  },
+  clips: ['walk', 'step'].map(id => ({ id, tracks: [{ id: 'main', kind: 'physics', frames: [0, 1].map(time_s => ({
+    time_s, bodies: [{ body_id: 'root', position: [0, 0, time_s], quaternion_wxyz: [1, 0, 0, 0] }],
+  })) }] })),
+}
+
+// Exercise the actual controllers and pose sampler. Only the Rabbita tabs and
+// WebGL surface need substitutes in a headless DOM.
+function workspace(t, responses, search = '', generated = false) {
+  const { window } = new JSDOM('<main></main><div id="parking"></div><button data-workspace="data"></button>', {
+    url: 'https://host.invalid/book/' + search, pretendToBeVisual: true,
+  })
+  if (generated) window.history.replaceState({ moonroboView: true }, '')
+  window.ResizeObserver = class { observe() {} disconnect() {} }
+  window.scrollTo = () => {}
+  const { document } = window, app = document.querySelector('main'), slot = document.createElement('div')
+  const el = id => document.getElementById(id)
+  const views = [], requests = [], frames = []
+  window.addEventListener('moonrobo:view-changed', event => views.push(event.detail))
+  document.querySelector('[data-workspace]').onclick = () => {
+    if (slot.parentNode) return
+    slot.dataset.learningSection = 'experiments'
+    app.append(slot)
+  }
+  for (const section of ['experiments', 'results', 'replay']) {
+    const button = document.createElement('button')
+    button.id = 'section-' + section
+    button.onclick = () => { slot.dataset.learningSection = section }
+    app.append(button)
+  }
+  const api = mountLearningWorkspace({
+    app, parking: el('parking'), hostUrl: 'https://host.invalid/book/',
+    fetchImpl: async (url, options) => {
+      requests.push({ url, ...options })
+      const result = responses.shift()
+      if (result instanceof Error) throw result
+      return { ok: true, json: async () => result }
+    },
+    loadViewer: async () => ({ createPoseReplayViewer: () => ({
+      dispose() {}, setModel() {}, fitCamera() {}, clearTracks() {}, setFrame(_, frame) { frames.push(frame.time_s) },
+    }) }),
+  })
+  const idle = async () => { await Promise.resolve(); await api.whenIdle() }
+  const reopen = async detail => { window.dispatchEvent(new window.CustomEvent('moonrobo:reopen-view', { detail })); await idle() }
+  const change = (id, value, event = 'change') => {
+    el(id).value = value
+    el(id).dispatchEvent(new window.Event(event))
+  }
+  t.after(() => { api.dispose(); window.close() })
+  return { el, slot, views, requests, frames, window, idle, reopen, change }
+}
+
+test('G1 keeps the exact trial sample and an independent paused 3D cursor through tabs, refresh and reopen', async t => {
+  const data = physics('warm')
+  Object.assign(data.report.candidate.trials[0], { failed: false, end_reason: 'time_limit', requested_seconds: .06 })
+  data.report.candidate.trials.push({ ...trial(20), reference_start_step: 1000 })
+  const reordered = structuredClone(data)
+  reordered.report.candidate.trials.reverse()
+  const h = workspace(t, [recorded, data, replay, recorded, reordered], '?experiment=warm&view=results')
+  await h.idle()
+  assert.equal(h.window.history.state.moonroboView, true)
+  h.el('le-comparison').querySelector('button').click()
+  await h.idle()
+  h.change('le-trial', '0')
+  h.el('le-first-failed').click()
+  h.el('le-end').click()
+  assert.equal(h.views.at(-1).timeS, .04)
+  h.el('section-replay').click()
+  await h.idle()
+  h.change('lr-action', 'step')
+  h.change('lr-time', '.625', 'input')
+  const saved = h.views.at(-1)
+  assert.deepEqual(saved, {
+    kind: 'g1', experimentId: 'warm', section: 'replay', seed: 0, mode: 'original',
+    trialKey: '["stand",20,1000]', timeS: .04, checkpointChecksum: reference.checksum, physicsChecksum: reference.checksum,
+    clipId: 'step', clipTimeS: .625, modelChecksum: replay.model.sha256,
+  })
+  h.el('section-results').click()
+  await h.idle()
+  assert.equal(h.el('le-trial').value, '1')
+  assert.equal(h.el('le-cursor').value, '1')
+  assert.equal(h.requests.length, 3)
+  h.el('lw-refresh').click()
+  await h.idle()
+  assert.equal(h.el('le-trial').value, '0')
+  assert.equal(h.el('le-cursor').value, '1')
+  assert.equal(h.requests.length, 5)
+
+  const next = workspace(t, [recorded, replay, reordered], '?experiment=first&view=results', true)
+  assert.equal(next.requests.length, 0)
+  await next.reopen(saved)
+  assert.deepEqual(next.frames, [.625])
+  assert.equal(next.el('lr-action').value, 'step')
+  assert.equal(next.el('lr-play').getAttribute('aria-pressed'), 'false')
+  assert.equal(next.requests.length, 2)
+  next.el('section-results').click()
+  await next.idle()
+  assert.equal(next.el('le-trial').value, '0')
+  assert.equal(next.el('le-cursor').value, '1')
+  next.el('section-replay').click()
+  await next.idle()
+  assert.equal(next.el('lr-time').value, '0.625')
+  assert.equal(next.requests.length, 3)
+  assert.ok([...h.requests, ...next.requests].every(request => request.method === 'GET' && !request.body))
+})
+
+test('a missing experiment link returns to the list without selecting the newest record or overwriting the saved view', async t => {
+  const h = workspace(t, [recorded], '?experiment=absent&view=replay')
+  await h.idle()
+  assert.equal(h.slot.dataset.learningSection, 'experiments')
+  assert.equal(h.el('lw-experiment').selectedIndex, -1)
+  assert.match(h.el('lw-status').textContent, /unavailable.*absent/)
+  assert.equal(h.views.length, 0)
+  assert.equal(h.requests.length, 1)
+  h.el('lw-cards').querySelector('[data-lw-experiment="first"]').click()
+  await h.idle()
+  assert.equal(h.views.at(-1).experimentId, 'first')
+  assert.equal(h.el('lw-status').dataset.error, 'false')
+})
+
+test('a shared G1 link opens its registered experiment even when another record sorts first', async t => {
+  const h = workspace(t, [recorded], '?experiment=first&view=results')
+  await h.idle()
+  assert.equal(h.el('lw-experiment').value, 'first')
+  assert.equal(h.slot.dataset.learningSection, 'results')
+  assert.equal(h.requests.length, 1)
+  assert.deepEqual(h.views, [{ kind: 'g1', experimentId: 'first', section: 'results' }])
+})
+
+test('G1 refuses a changed actor, missing exact sample, changed recording and unregistered mode', async t => {
+  const view = { kind: 'g1', experimentId: 'warm', section: 'results', seed: 0, mode: 'original',
+    trialKey: '["stand",20,null]', timeS: .03, physicsChecksum: reference.checksum, checkpointChecksum: reference.checksum }
+  const h = workspace(t, [recorded, recorded, recorded, physics('warm'), recorded, replay])
+  await h.reopen({ ...view, checkpointChecksum: 'changed' })
+  assert.match(h.el('le-status').textContent, /missing/)
+  await h.reopen({ ...view, mode: '..' })
+  assert.equal(h.requests.length, 2)
+  await h.reopen(view)
+  assert.equal(h.el('le-inspector').hidden, true)
+  assert.match(h.el('le-status').textContent, /missing/)
+  await h.reopen({ ...view, section: 'replay', clipId: 'removed', clipTimeS: 0, modelChecksum: replay.model.sha256 })
+  assert.equal(h.el('lr-player').hidden, true)
+  assert.match(h.el('lr-status').textContent, /unavailable/)
+  assert.deepEqual(h.frames, [])
+  h.change('lr-action', 'walk')
+  assert.deepEqual(h.frames, [0])
+})
+
+test('Operate validates against the current G1 registry and does not poll after a failed reopen', async t => {
+  const view = { kind: 'g1', experimentId: 'warm', section: 'results' }
+  const lookup = registry => validateG1View(view, '', async () => ({ ok: true, json: async () => registry }))
+  assert.deepEqual(await lookup(recorded), { status: 'ready', name: 'warm' })
+  assert.equal((await lookup(listing)).status, 'missing')
+  assert.equal((await lookup({ ...recorded, physical_execution_allowed: true })).status, 'error')
+  const h = workspace(t, [new Error('offline'), recorded])
+  await h.reopen(view)
+  await h.idle()
+  assert.equal(h.el('lw-status').dataset.error, 'true')
+  assert.equal(h.requests.length, 1)
+  h.el('lw-refresh').click()
+  await h.idle()
+  assert.equal(h.el('lw-experiment').value, 'warm')
+  assert.equal(h.requests.length, 2)
 })

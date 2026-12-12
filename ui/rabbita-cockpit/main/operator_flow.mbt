@@ -79,16 +79,28 @@ fn operator_flow_action(
       ("Refresh evidence", "refresh", RefreshSnapshot, false)
     Some(OutcomeUnknown) =>
       (
-        if review_count(model) == 1 { "Review attempt" } else { "Review attempts" },
-        "history", FilterHistory(review_filter(model)), false,
+        if review_count(model) == 1 {
+          "Review attempt"
+        } else {
+          "Review attempts"
+        },
+        "history",
+        FilterHistory(review_filter(model)),
+        false,
       )
     Some(MissingBridge | SampleOnly | RecordedOnly) =>
-      ("Open Vectie T1 simulator", "operate", OpenInspection("simulator"), false)
+      (
+        "Open Vectie T1 simulator",
+        "operate",
+        OpenInspection("simulator"),
+        false,
+      )
     Some(ReadOnly | Unverified) =>
       ("Check readiness", "shield", OpenInspection("readiness"), false)
     None =>
       match stage {
-        0 => ("Prepare a command", "edit", SelectCockpitSection("command"), false)
+        0 =>
+          ("Prepare a command", "edit", SelectCockpitSection("command"), false)
         2 => ("Check command", "shield", EvaluateWalk, false)
         3 => ("Dry run", "flask", CollectDryRun, false)
         4 => ("Approve command", "approve", ApproveWalk, false)

@@ -1,11 +1,23 @@
 import { attemptMessages } from './attempt-messages.js'
 import { taskMessages } from './task-messages.js'
 import { diagnosticsMessages } from './diagnostics-messages.js'
+import { t1Messages } from './t1-messages.js'
+import { g1Messages } from './g1-messages.js'
 
 export const workspaceMessages = {
   ...attemptMessages,
   ...taskMessages,
   ...diagnosticsMessages,
+  ...t1Messages,
+  ...g1Messages,
+  'Open library': '打开数据资料库',
+  'This saved view is no longer in this RoboBook.': '此 RoboBook 中已找不到上次查看的记录。',
+  'Could not check this saved view. Refresh to try again.': '无法核对上次查看的记录。请刷新重试。',
+  'Reopen experiment': '继续查看实验',
+  'View completed comparison': '查看已完成的对比',
+  'Continue comparison': '继续对比',
+  'Recorded attempts': '已记录的尝试',
+  'Discard unsaved comparison entries and switch robots?': '放弃未保存的对比记录并切换机器人？',
   'Back': '返回',
   'Latest receipt': '最近回执',
   'Overview': '概览',

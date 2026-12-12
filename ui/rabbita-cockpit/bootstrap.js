@@ -9,7 +9,8 @@ import '/viewer/urdf-stl-viewer.js'
 import { mountDigitalTrials } from './digital-trials.js'
 import { mountDesignWorkbench } from './design-workbench.js'
 import { mountTelemetryReview } from './telemetry-review.js'
-import { mountLearningWorkspace } from './learning-workspace.js'
+import { mountLearningWorkspace, validateG1View } from './learning-workspace.js'
+import { workMemory } from './work-memory.js'
 import { installRobotContext } from './robot-context.js'
 import { mountRecordedRobot } from './recorded-robot.js'
 import './learning-replay.css'
@@ -20,6 +21,7 @@ import './cockpit.css'
 import './attempt-review.css'
 import './diagnostics.css'
 import './tasks.css'
+import './t1-work.css'
 
 mountTelemetryReview({
   root: document.getElementById('telemetry-review-panel'),
@@ -59,12 +61,17 @@ async function startCockpit() {
   const { ready, loadRegistry } = installRobotContext({ hostUrl })
   await ready
   await import('/main.js')
-  const panels = reviewPanels(app, hostUrl)
+  const memory = workMemory(app, view => validateG1View(view, hostUrl))
+  const panels = reviewPanels(app, hostUrl, fetch, memory.hooks)
   const syncEvidence = () => {
+    memory.sync(panels)
     panels.attach('#console-checks', slot => mountConsoleChecks({ app, hostUrl, frames, slot }))
     panels.attach('#evidence-review', panels.mount)
   }
-  new MutationObserver(syncEvidence).observe(app, { childList: true, subtree: true })
+  new MutationObserver(syncEvidence).observe(app, {
+    childList: true, subtree: true,
+    attributeFilter: ['data-book', 'data-robot-id', 'data-robot-context', 'data-snapshot-state'],
+  })
   syncEvidence()
   mountLearningWorkspace({ app, parking, hostUrl })
   mountRecordedRobot({ app, parking, loadRegistry, hostUrl })

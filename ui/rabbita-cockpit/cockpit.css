@@ -225,6 +225,28 @@
 .work-actions .work-secondary:hover { color: var(--ink); }
 .app-shell .overview .operator-next-action { width: auto; min-height: 46px; font-size: 14px; padding: 10px 20px; }
 .app-shell .overview .operator-next-action:hover { background: var(--signal); border-color: var(--signal); }
+.app-shell .resume-action {
+  min-height: 46px;
+  flex-shrink: 0;
+  font-size: 14px;
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+.overview:not(.urgent) #saved-work[data-state=ready] .resume-action {
+  color: var(--obsidian);
+  background: var(--frost);
+}
+.overview #saved-work[data-state=ready] + .work-lead .operator-next-action {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.overview #saved-work[data-state=ready] + .work-lead .work-title,
+.urgent .saved-view .work-title, #saved-work:not([data-state=ready]) .work-title { font-size: 19px; }
+.app-shell .overview #saved-work .resume-action:hover,
+.overview #saved-work[data-state=ready] + .work-lead .operator-next-action:hover { border-color: var(--signal); color: var(--signal); }
 .work-links { display: grid; }
 .work-link {
   display: grid;

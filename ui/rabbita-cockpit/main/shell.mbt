@@ -432,9 +432,37 @@ fn render_cockpit_shell(
     class="app-shell",
     attrs=@html.Attrs::build()
       .data_set("robot-context", model.robot_context)
-      .data_set("book", if model.last_source == "sample fallback" { "" } else { model.snapshot.robot.root })
-      .data_set("robot-id", model.snapshot.robot.robot_id)
-      .data_set("snapshot-state", if model.loading { "loading" } else if model.error is Some(_) { "error" } else { "ready" }),
+      .data_set(
+        "book",
+        if model.robot_context == "g1-simulation" {
+          match model.latest_moondata {
+            Some(library) => library.root
+            None => ""
+          }
+        } else if model.last_source == "sample fallback" {
+          ""
+        } else {
+          model.snapshot.robot.root
+        },
+      )
+      .data_set(
+        "robot-id",
+        if model.robot_context == "g1-simulation" {
+          model.robot_context
+        } else {
+          model.snapshot.robot.robot_id
+        },
+      )
+      .data_set(
+        "snapshot-state",
+        if model.loading {
+          "loading"
+        } else if model.error is Some(_) {
+          "error"
+        } else {
+          "ready"
+        },
+      ),
     [
       render_cockpit_header(dispatch, model),
       render_cockpit_navigation(dispatch, model),

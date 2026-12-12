@@ -1,4 +1,5 @@
 import { downloadEvidence } from './evidence-export.js'
+import { experimentsForRobot } from './robot-context.js'
 import { toolTabs, selectToolTab } from './tool-tabs.js'
 import { trialHorizon, incomplete, reviewDraft, trainingReview } from './trial-review.js'
 export { pairLearningTrial } from './trial-review.js'
@@ -6,6 +7,8 @@ export { pairLearningTrial } from './trial-review.js'
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const number = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : 'Unavailable'
 const trialKey = trial => JSON.stringify([trial.case_id, trial.seed, trial.reference_start_step ?? null])
+const followups = { 'repeat-two-second': 'Repeat 2 s trials', 'fresh-two-second': 'Fresh 2 s trials', 'fresh-ten-second': 'Extended 10 s trials' }
+const missingTrial = 'The saved trial or sample has changed or is missing. Choose a candidate to inspect its current trials.'
 const originLabel = trial => trial.reference_start_step == null ? '' : ` · reference origin ${number(trial.reference_start_time_s)} s · requested ${number(trial.requested_seconds)} s`
 const qualityLabels = { completion: 'full duration', joint_rmse_rad: 'joint RMSE', body_position_rmse_m: 'body position RMSE', root_position_rmse_m: 'root position RMSE', root_orientation_rmse_rad: 'root angle RMSE' }
 
@@ -27,6 +30,26 @@ export function inspectLearningExperiments(payload) {
     if (experiment.format !== 'moonrobo.learning-experiment.v1' || experiment.physical_execution_allowed !== false || !Array.isArray(experiment.candidates)) throw new Error('Unsupported experiment summary.')
   }
   return payload.experiments
+}
+
+async function readEvidence(hostUrl, fetchImpl, path = '', saved = false) {
+  const response = await fetchImpl(`${hostUrl.replace(/\/$/, '')}/api/moondata/learning-experiments${path}`, { method: 'GET' })
+  if (saved && response.status === 404) throw new Error(missingTrial)
+  if (!response.ok) throw new Error(`Cannot read registered evidence (HTTP ${response.status}).`)
+  return response.json()
+}
+
+export async function readLearningRegistry(hostUrl, fetchImpl) {
+  const registry = await readEvidence(hostUrl, fetchImpl)
+  inspectLearningExperiments(registry)
+  return registry
+}
+
+export function savedCandidate(experiment, view) {
+  if (!Number.isSafeInteger(view.seed) || !view.trialKey || !Number.isFinite(view.timeS) ||
+      (view.mode !== 'original' && !Object.hasOwn(followups, view.mode))) return
+  const matches = experiment?.candidates.filter(candidate => candidate.seed === view.seed)
+  if (matches?.length === 1 && (matches[0].checkpoint_ref?.checksum ?? null) === view.checkpointChecksum) return matches[0]
 }
 
 export function inspectLearningPhysics(payload, experimentId, seed, mode = 'original') {
@@ -113,7 +136,7 @@ function missingPlanFields(plan) {
   return missing
 }
 
-export function mountLearningExperiments({ root, dialog, embedded = false, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), robotId = '' }) {
+export function mountLearningExperiments({ root, dialog, embedded = false, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), robotId = '', onTrial }) {
   if (!root || (!dialog && !embedded)) return null
   root.setAttribute('data-tool-workspace', '')
   root.innerHTML = `<header class="digital-trials-heading"><div><p class="eyebrow">MoonData / Learning</p><h2 id="learning-experiments-title">Learning experiments</h2></div><button id="le-close" type="button">Close</button></header>
@@ -161,12 +184,6 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
     <section id="le-panel-replay" role="tabpanel" aria-labelledby="le-tab-replay" hidden><div id="le-replay-mount"></div></section>`
   const el = name => root.querySelector(`#le-${name}`)
   let experiments = [], evidence = null, active = null, cursor = 0, generation = 0, pending = Promise.resolve(), opener = null
-  const apiUrl = path => `${hostUrl.replace(/\/$/, '')}/api/moondata/learning-experiments${path}`
-  async function get(path) {
-    const response = await fetchImpl(apiUrl(path), { method: 'GET' })
-    if (!response.ok) throw new Error(`Cannot read registered evidence (HTTP ${response.status}).`)
-    return response.json()
-  }
   let draft, planKey
   const plans = new Map()
   function clearInspection() {
@@ -204,7 +221,7 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       el('reasons').textContent = ''
     }
   }
-  function selectTrial() {
+  function selectTrial(sample) {
     if (!evidence) return
     const index = Number(el('trial').value)
     const trial = evidence.report.candidate.trials[index]
@@ -226,10 +243,10 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       reference_samples: draft.plan.reference_samples, training_ids: draft.training_ids, evaluated_ids: draft.evaluated_ids,
       limits: draft.expected.limits }, null, 2)
     planKey = JSON.stringify([evidence.data_ref.checksum, checkpoint?.checksum, evidence.evaluation_mode,
-      draft.reference_context?.study_sha256, draft.reference_context?.reference_manifest_sha256, index])
+      draft.reference_context?.study_sha256, draft.reference_context?.reference_manifest_sha256, trialKey(trial)])
     el('plan').value = plans.get(planKey) ?? JSON.stringify(missingPlanFields(draft.plan), null, 2)
     assess()
-    cursor = draft.window?.start ?? 0
+    cursor = sample ?? draft.window?.start ?? 0
     renderTrial()
   }
   function renderTrial() {
@@ -269,22 +286,28 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
     el('prev').disabled = cursor === 0; el('next').disabled = cursor === trial.replay.length - 1; el('end').disabled = el('next').disabled
     const planned = learningObservation({ replay: trial.reference_replay || [] }, frame.time_s)
     el('observation').textContent = `Observation ${cursor + 1}/${trial.replay.length} · ${number(frame.time_s)} s. Candidate: ${describe(frame)}. Baseline: ${describe(baseline)}.${planned ? ` Reference: height ${number(planned.root_height_m)} m; upright Z ${number(planned.upright_z)}.` : ''}`
+    onTrial?.({
+      seed: evidence.seed, mode: evidence.evaluation_mode || 'original',
+      checkpointChecksum: experiments[active.ei].candidates[active.ci].checkpoint_ref?.checksum ?? null,
+      physicsChecksum: evidence.data_ref.checksum, trialKey: trialKey(trial), timeS: frame.time_s,
+    })
   }
-  async function inspect(ei, ci, mode = 'original') {
+  async function inspect(ei, ci, mode = 'original', saved) {
     const experiment = experiments[ei], candidate = experiment?.candidates[ci]
     if (!candidate) return
     const token = ++generation
     clearInspection(); el('status').textContent = `Loading ${experiment.experiment_id}, training seed ${candidate.seed}…`
     try {
       const suffix = mode === 'original' ? '' : `/${encodeURIComponent(mode)}`
-      const result = inspectLearningPhysics(await get(`/${encodeURIComponent(experiment.experiment_id)}/physics/${candidate.seed}${suffix}`), experiment.experiment_id, candidate.seed, mode)
+      const path = `/${encodeURIComponent(experiment.experiment_id)}/physics/${candidate.seed}${suffix}`
+      const result = inspectLearningPhysics(await readEvidence(hostUrl, fetchImpl, path, saved), experiment.experiment_id, candidate.seed, mode)
       if (token !== generation) return
       evidence = result
       const followup = evidence.followup?.candidates.find(value => value.seed === candidate.seed)
       const originalDuration = evidence.original_duration_s ?? evidence.followup?.original_duration_s
       const protocol = evidence.report.evaluation_protocol
       const remainders = protocol?.kind === 'reference-remainder' ? protocol.origins_s.map(origin => protocol.clip_duration_s - origin) : null
-      const labels = { 'original': remainders ? `Reference remainders (${remainders.join('/')} s)` : originalDuration ? `Original ${originalDuration} s trials` : 'Original recorded trials', 'repeat-two-second': 'Repeat 2 s trials', 'fresh-two-second': 'Fresh 2 s trials', 'fresh-ten-second': 'Extended 10 s trials' }
+      const labels = { original: remainders ? `Reference remainders (${remainders.join('/')} s)` : originalDuration ? `Original ${originalDuration} s trials` : 'Original recorded trials', ...followups }
       const modes = ['original', ...(followup?.evaluations || []).map(value => value.mode).filter(value => value in labels)]
       el('evaluation').replaceChildren(...modes.map(value => { const option = root.ownerDocument.createElement('option'); option.value = value; option.textContent = labels[value]; return option }))
       el('evaluation').value = mode
@@ -294,6 +317,12 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       if (remainders) el('scope').textContent = `Known training references · clips ${protocol.clip_duration_s} s · origins ${protocol.origins_s.join('/')} s · remaining durations ${remainders.join('/')} s. Qualification includes each trial's joint, body and root tracking limits.`
       if (evidence.report.baseline_role) el('scope').textContent += ` Baseline: ${evidence.report.baseline_role}.`
       const trials = evidence.report.candidate.trials
+      let restored, sample
+      if (saved) {
+        restored = trials.findIndex(trial => trialKey(trial) === saved.trialKey)
+        sample = trials[restored]?.replay.findIndex(frame => frame.time_s === saved.timeS) ?? -1
+        if (saved.physicsChecksum !== evidence.data_ref.checksum || !modes.includes(mode) || sample < 0) throw new Error(missingTrial)
+      }
       const assessed = trials.map(trial => learningTrialQuality(evidence.report, trial))
       const failed = trials.findIndex((trial, i) =>
         incomplete(trial, trialHorizon(evidence, trial)) || assessed[i]?.passed === false)
@@ -307,26 +336,36 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       }
       el('trial').replaceChildren(...trials.map((trial, index) => { const option = root.ownerDocument.createElement('option'); option.value = String(index); option.textContent = `${trial.case_id} · evaluation seed ${trial.seed}${originLabel(trial)} · ${trial.end_reason}${assessed[index] ? assessed[index].passed ? ' · meets tracking limits' : ' · outside tracking limits' : ''}`; return option }))
       el('first-failed').hidden = failed < 0
-      el('trial').value = String(Math.max(0, failed))
+      el('trial').value = String(restored ?? Math.max(0, failed))
       el('provenance').textContent = `Experiment: ${experiment.experiment_id}\nSelected update: ${candidate.selected_update}\nEvaluation: ${labels[mode] || mode}\nCheckpoint: ${candidate.checkpoint_ref.uri}\nCheckpoint checksum: ${candidate.checkpoint_ref.checksum}\nPhysics evidence: ${evidence.data_ref.uri}\nPhysics checksum: ${evidence.data_ref.checksum}\nSource: MuJoCo physics simulation\nPhysical execution allowed: false`
       if (evidence.report.training) el('provenance').textContent += `\nActor origins: ${evidence.report.training.actor_origin_sampling}\nStudy SHA-256: ${evidence.report.training.source_study_sha256}\nPaired physical records: ${evidence.report.training.physical_records_new} new / ${evidence.report.training.physical_records_reused} reused`
       if (evidence.report.training?.model_replay_mode) el('provenance').textContent += `\nTraining cycles: ${evidence.report.training.cycles}\nDynamics replay: ${evidence.report.training.model_replay_mode}\nInitial windows retained: ${evidence.report.training.initial_anchor_windows} / ${evidence.report.training.model_replay_window_capacity} window capacity`
-      el('inspector').hidden = false; el('empty-inspector').hidden = true; selectTrial()
+      el('inspector').hidden = false; el('empty-inspector').hidden = true; selectTrial(sample)
       if (!embedded) selectToolTab(root, 'le-panel-inspect')
       el('status').textContent = `${trials.length} candidate trials loaded. ${trials.filter(trial => trial.failed).length} ended in falls.`
       if (embedded) el('status').textContent = `${trials.length} 条试验 · ${trials.filter(trial => trial.failed).length} 条因跌倒终止`
-      el('selection').setAttribute('tabindex', '-1'); el('selection').focus()
+      el('selection').setAttribute('tabindex', '-1')
+      if (!saved) el('selection').focus()
     } catch (error) { if (token === generation) { clearInspection(); el('status').textContent = error.message } }
+  }
+  function restoreTrial(view) {
+    const ei = experiments.findIndex(value => value.experiment_id === view.experimentId)
+    const candidate = savedCandidate(experiments[ei], view)
+    if (!candidate) {
+      el('status').textContent = missingTrial
+      return
+    }
+    pending = inspect(ei, experiments[ei].candidates.indexOf(candidate), view.mode, view)
+    return pending
   }
   async function refresh() {
     const token = ++generation
     const selectedId = el('experiment').value
     clearInspection(); experiments = []; el('comparison').replaceChildren(); el('refresh').disabled = true; el('status').textContent = 'Loading registered experiments…'
     try {
-      const resultPayload = await get('')
-      const result = inspectLearningExperiments(resultPayload)
+      const resultPayload = await readLearningRegistry(hostUrl, fetchImpl)
       if (token !== generation) return
-      experiments = robotId ? result.filter(value => Object.hasOwn(resultPayload.experiment_robot_ids || {}, value.experiment_id) && resultPayload.experiment_robot_ids[value.experiment_id] === robotId) : result
+      experiments = robotId ? experimentsForRobot(resultPayload, robotId) : resultPayload.experiments
       el('experiment').replaceChildren(...experiments.map(value => { const option = root.ownerDocument.createElement('option'); option.value = value.experiment_id; option.textContent = value.experiment_id; return option }))
       if (experiments.some(value => value.experiment_id === selectedId)) el('experiment').value = selectedId
       renderComparison()
@@ -346,7 +385,7 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
   el('refresh').addEventListener('click', () => { pending = refresh() })
   el('experiment').addEventListener('change', () => { ++generation; clearInspection(); renderComparison() })
   el('evaluation').addEventListener('change', () => { if (active) pending = inspect(active.ei, active.ci, el('evaluation').value) })
-  el('trial').addEventListener('change', selectTrial)
+  el('trial').addEventListener('change', () => selectTrial())
   el('first-failed').addEventListener('click', () => {
     if (!active || active.failed < 0) return
     el('trial').value = String(active.failed)
@@ -371,6 +410,7 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
   dialog?.addEventListener('close', () => { ++generation; el('refresh').disabled = false; opener?.focus() })
   if (embedded) el('panel-inspect').hidden = false
   return {
+    restoreTrial,
     refresh: () => { pending = refresh(); return pending },
     inspect: (ei, ci, mode) => { pending = inspect(ei, ci, mode); return pending },
     selectExperiment(id) { if (experiments.some(value => value.experiment_id === id)) { el('experiment').value = id; ++generation; clearInspection(); renderComparison(); if (embedded) el('status').textContent = '' } },

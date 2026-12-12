@@ -30,34 +30,38 @@ fn render_robot_selector(
   dispatch : @rabbita.Emit[Msg],
   model : AppModel,
 ) -> Html {
-  let name = if model.robot_context == "g1-simulation" { "Unitree G1" } else {
+  let name = if model.robot_context == "g1-simulation" {
+    "Unitree G1"
+  } else {
     model.snapshot.robot.label
   }
   @html.label(class="robot-picker", [
     @html.span(
       class="robot-name",
-      attrs=@html.Attrs::build().aria_hidden("true").data_set("i18n-scope", "content"),
+      attrs=@html.Attrs::build()
+        .aria_hidden("true")
+        .data_set("i18n-scope", "content"),
       name,
     ),
     @html.select(
-    id="workspace-robot",
-    class="robot-switch",
-    title="Robot",
-    attrs=@html.Attrs::build().aria_label("Robot"),
-    on_change=value => dispatch(SelectRobotContext(value)),
-    [
-      @html.option(
-        value="g1-simulation",
-        selected=model.robot_context == "g1-simulation",
-        "Unitree G1",
-      ),
-      @html.option(
-        value="workspace",
-        attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
-        selected=model.robot_context == "workspace",
-        model.snapshot.robot.label,
-      ),
-    ],
+      id="workspace-robot",
+      class="robot-switch",
+      title="Robot",
+      attrs=@html.Attrs::build().aria_label("Robot"),
+      on_change=value => dispatch(SelectRobotContext(value)),
+      [
+        @html.option(
+          value="g1-simulation",
+          selected=model.robot_context == "g1-simulation",
+          "Unitree G1",
+        ),
+        @html.option(
+          value="workspace",
+          attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+          selected=model.robot_context == "workspace",
+          model.snapshot.robot.label,
+        ),
+      ],
     ),
   ])
 }

@@ -97,6 +97,11 @@ test('only explicit save posts new observations, then a fresh cockpit can reopen
   }
   const { el, submit } = await open(t, fetchImpl)
   assert.match(el('book').textContent, /No saved attempts/)
+  assert.equal(el('simulation').open, false)
+  assert.equal(el('objects').rows.length, 0)
+  const simulation = el('simulation')
+  simulation.open = true
+  simulation.dispatchEvent(new simulation.ownerDocument.defaultView.Event('toggle'))
   assert.match(el('objects').textContent, /0 → 1000/)
   assert.match(el('objects').textContent, /Pick failed/)
   assert.match(el('objects').textContent, /Recovery required/)
@@ -268,4 +273,104 @@ test('plan errors preserve editable inputs and a lost acknowledgement recovers o
   stagePlan(ui)
   assert.equal(ui.field('plan').value, plan.name)
   assert.match(ui.el('book').textContent, /unique plan/)
+})
+
+function returnToPlan(t, fetchImpl) {
+  const { window } = new JSDOM('<main id="app"></main>')
+  t.after(() => window.close())
+  const app = window.document.querySelector('main')
+  const remembered = [], changes = []
+  app.simulateJobs = () => assert.fail('No offline simulation during inspection')
+  const panels = reviewPanels(app, 'http://127.0.0.1:5290', fetchImpl, {
+    remember: name => remembered.push(name),
+    changed: summary => changes.push(summary),
+  })
+  function mount() {
+    app.innerHTML = '<div id="review"></div>'
+    panels.attach('#review', panels.mount)
+  }
+  return { window, app, panels, remembered, changes, mount, el: name => app.querySelector('[data-' + name + ']') }
+}
+
+test('Operate restores only confirmed counts, opens the exact plan, and never submits a draft', async t => {
+  const saved = {
+    plans: [plan, { ...plan, name: 'Other', attempts: [{ source: 'Manual', reference: 'another' }] }],
+    observations: plan.attempts.slice(0, 4).map(a => ({ ...manual, ...a })),
+  }
+  const calls = []
+  const { window, app, panels, remembered, changes, mount, el } = returnToPlan(t, async (_url, { method, body }) => {
+    calls.push(method)
+    if (method === 'POST') saved.observations.push(...JSON.parse(body).observations)
+    return Response.json(saved)
+  })
+  assert.equal(await panels.restore(''), null)
+  assert.deepEqual(calls, [])
+  const summary = await panels.restore(plan.name)
+  assert.deepEqual(summary, { name: plan.name, status: 'ready', scheduled: 6, recorded: 4, missing: 2, complete: false })
+  assert.deepEqual(remembered, [])
+  panels.openPlan(plan.name)
+  mount()
+  assert.equal(el('job').open, true)
+  assert.equal(el('job').querySelector('summary'), window.document.activeElement)
+  assert.equal(el('active-plan').value, plan.name)
+  assert.equal(el('missing-count').textContent, '2')
+  assert.deepEqual([...el('missing-refs').querySelectorAll('button')].map(b => b.dataset.chooseRef), ['t2', 't3'])
+  el('choose-ref').click()
+  const field = name => app.querySelector('[name=' + name + ']')
+  assert.equal(field('entry').value, 'ref:t2')
+  assert.equal(field('stage'), window.document.activeElement)
+  assert.equal(remembered.at(-1), plan.name)
+  assert.equal(panels.hasDraft(), false)
+  field('minutes').value = '1.5'
+  field('minutes').dispatchEvent(new window.Event('input', { bubbles: true }))
+  assert.equal(panels.hasDraft(), true)
+  mount()
+  panels.openPlan(plan.name)
+  assert.equal(field('entry').value, 'ref:t2')
+  assert.equal(field('minutes').value, '1.5')
+  window.confirm = () => false
+  app.querySelector('[data-choose-ref="t3"]').click()
+  assert.equal(field('entry').value, 'ref:t2')
+  assert.equal(field('minutes').value, '1.5')
+  field('interventions').value = '0'
+  app.querySelector('form').requestSubmit()
+  assert.equal(panels.hasDraft(), true)
+  assert.equal(changes.at(-1).missing, 2)
+  assert.equal(el('missing-count').textContent, '2')
+  assert.deepEqual(calls, ['GET'])
+  await el('save-attempts').onclick()
+  assert.equal(changes.at(-1).missing, 1)
+  assert.equal(panels.hasDraft(), false)
+  saved.observations.push({ ...manual, ...plan.attempts.at(-1) })
+  await el('load-attempts').onclick()
+  assert.equal(changes.at(-1).complete, true)
+  assert.equal(el('plan-results').open, true)
+  assert.equal(el('complete').hidden, false)
+  assert.deepEqual(calls, ['GET', 'POST', 'GET'])
+})
+
+test('a missing plan cannot open another plan and old responses cannot repopulate a switched book', async t => {
+  let respond
+  const delayed = new Promise(resolve => { respond = resolve })
+  const replies = [delayed, Response.json({ plans: [plan], observations: [] }), new Response('', { status: 503 })]
+  const { panels, remembered, changes, mount, el } = returnToPlan(t, (_url, { method }) => {
+    assert.equal(method, 'GET')
+    return replies.shift()
+  })
+  const old = panels.restore(plan.name)
+  panels.reset()
+  assert.deepEqual(await panels.restore('missing'), { name: 'missing', status: 'missing' })
+  panels.openPlan('missing')
+  mount()
+  assert.equal(el('coverage').hidden, true)
+  assert.equal(el('active-plan').value, '')
+  assert.equal(el('unavailable').hidden, false)
+  respond(Response.json({ plans: [plan], observations: [] }))
+  assert.equal(await old, null)
+  assert.equal(changes.length, 1)
+  assert.deepEqual(remembered, [])
+  assert.deepEqual(await panels.restore('missing'), { name: 'missing', status: 'error' })
+  assert.match(el('book').textContent, /Unable to load/)
+  assert.equal(el('unavailable').hidden, true)
+  assert.deepEqual(replies, [])
 })

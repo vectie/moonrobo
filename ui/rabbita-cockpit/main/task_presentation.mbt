@@ -30,18 +30,21 @@ fn[T] task_message_groups(
       rows[id] = render(record)
     }
     groups[key] = section(class="task-message-group", [
-      h2(class="task-message-heading", if task == "" {
-        [span("Unknown task")]
-      } else {
-        [
-          span("Task"),
-          span(
-            class="task-message-id",
-            attrs=@html.Attrs::build().data_set("i18n-scope", "technical"),
-            task,
-          ),
-        ]
-      }),
+      h2(
+        class="task-message-heading",
+        if task == "" {
+          [span("Unknown task")]
+        } else {
+          [
+            span("Task"),
+            span(
+              class="task-message-id",
+              attrs=@html.Attrs::build().data_set("i18n-scope", "technical"),
+              task,
+            ),
+          ]
+        },
+      ),
       div(rows),
     ])
   }
@@ -122,7 +125,7 @@ fn task_read_status(text : String, failed~ : Bool = false) -> Html {
 ///|
 fn task_request_failed(model : AppModel) -> Bool {
   model.task_message_status.has_prefix("Task message rejected:") ||
-    model.task_message_status.has_prefix("Robo loop rejected:")
+  model.task_message_status.has_prefix("Robo loop rejected:")
 }
 
 ///|

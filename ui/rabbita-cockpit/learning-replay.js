@@ -29,7 +29,7 @@ export function adjacentReplayTime(times, time, direction) {
 // Recorded playback and future live inference feed the same viewer.setFrame
 // body-pose channel. This controller owns time and selection, never physics.
 export function mountLearningReplay({
-  root, dialog, embedded = false, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), robotId = '',
+  root, dialog, embedded = false, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), robotId = '', onClip,
   loadViewer = () => import('./viewer/pose-replay-viewer.js'),
   loadChannel = () => import('./viewer/pose-replay-channel.js'),
 }) {
@@ -84,7 +84,7 @@ export function mountLearningReplay({
   const el = name => pane.querySelector(`#lr-${name}`)
   for (const [name, label] of [['play', 'Play'], ['prev', 'Previous sample'], ['next', 'Next sample'], ['restart', 'Restart'], ['fit', 'Fit robot in view']]) el(name).title = label
   const apiUrl = path => `${hostUrl.replace(/\/$/, '')}/api/moondata/learning-experiments${path}`
-  const events = new AbortController()
+  const events = new window.AbortController()
   const listen = (target, name, listener) => target.addEventListener(name, listener, { signal: events.signal })
   let experiments = [], replay = null, clip = null, sampler = null, sampleTimes = []
   let viewer = null, channelModule = null, viewerModule = null, time = 0, playing = false
@@ -110,12 +110,16 @@ export function mountLearningReplay({
   function announce(message) {
     if (message !== lastAnnouncement) { lastAnnouncement = message; setStatus(message) }
   }
+  function rememberClip() {
+    if (clip) onClip?.({ clipId: clip.id, clipTimeS: time, modelChecksum: replay.model.sha256 })
+  }
   function pause(announcePause = false) {
     const wasPlaying = playing
     playing = false; anchorWall = null
     if (animation) window.cancelAnimationFrame(animation)
     animation = 0
     el('play').textContent = 'Play'; el('play').title = 'Play'; el('play').setAttribute('aria-pressed', 'false')
+    if (wasPlaying) rememberClip()
     if (announcePause && wasPlaying) announce(`Paused at ${seconds(time)}.`)
   }
   function disposeViewer() {
@@ -180,6 +184,7 @@ export function mountLearningReplay({
     pause()
     time = Math.max(sampler.startTime, Math.min(sampler.endTime, nextTime))
     renderTime(); announce(`Paused at ${seconds(time)}.`)
+    rememberClip()
   }
   function tick(wallTime) {
     animation = 0
@@ -199,13 +204,22 @@ export function mountLearningReplay({
     announce(`Playing ${clip.label || clip.id}.`)
     animation = window.requestAnimationFrame(tick)
   }
-  function selectClip(id) {
+  function selectClip(id, saved) {
     if (!replay || !viewer || !channelModule) return
     const selected = replay.clips.find(value => value.id === id)
+    const next = selected && channelModule.createReplaySampler(selected)
+    if (saved && (!next || replay.model.sha256 !== saved.modelChecksum ||
+        !Number.isFinite(saved.clipTimeS) || saved.clipTimeS < next.startTime || saved.clipTimeS > next.endTime)) {
+      el('action').selectedIndex = -1
+      el('player').hidden = true
+      setStatus('The saved recording or time is unavailable. Choose a recorded action to start again.', true)
+      return
+    }
     if (!selected) return
     pause(); viewer.clearTracks()
-    clip = selected; sampler = channelModule.createReplaySampler(clip); sampleTimes = replaySampleTimes(clip)
-    time = sampler.startTime; lastTrackStatus = ''; lastAnnouncement = ''
+    el('player').hidden = false
+    clip = selected; sampler = next; sampleTimes = replaySampleTimes(clip)
+    time = saved?.clipTimeS ?? sampler.startTime; lastTrackStatus = ''; lastAnnouncement = ''
     el('action').value = clip.id
     el('selection').textContent = `${replay.experiment_id || el('experiment').value} · ${clip.label || clip.id}${Number.isFinite(clip.source_start_time_s) ? ` · reference origin ${seconds(clip.source_start_time_s)}` : ''}`
     el('time').min = String(sampler.startTime); el('time').max = String(sampler.endTime)
@@ -221,10 +235,11 @@ export function mountLearningReplay({
     el('legend').replaceChildren(...legendRows.map(value => value.row))
     el('source').textContent = JSON.stringify({ format: replay.format, experiment_id: replay.experiment_id, model: { id: replay.model?.id, sha256: replay.model?.sha256 }, source: replay.source, action: { id: clip.id, source_start_time_s: clip.source_start_time_s, source: clip.source } }, null, 2)
     renderTime(); viewer.fitCamera()
-    announce('Recording ready. Press Play to start.')
+    announce(saved ? `Paused at ${seconds(time)}.` : 'Recording ready. Press Play to start.')
+    rememberClip()
   }
-  async function selectExperiment(id, force = false) {
-    if (!force && replay?.experiment_id === id && sampler && viewer) return
+  async function selectExperiment(id, force = false, saved) {
+    if (!force && replay?.experiment_id === id && viewer) return
     const token = ++generation
     replayRequest?.abort(); replayRequest = new AbortController()
     const request = replayRequest
@@ -257,7 +272,7 @@ export function mountLearningReplay({
       el('viewport').dataset.modelSha256 = replay.model.sha256
       const motionNames = { 'pose-offset': '姿态偏移', 'joint-sines-high': '关节摆动' }
       setOptions(el('action'), replay.clips.map(value => ({ value: value.id, label: (embedded && motionNames[value.source?.reference_id]) || value.label || value.id })))
-      selectClip(replay.clips[0].id)
+      selectClip(saved ? saved.clipId : replay.clips[0].id, saved)
     } catch (error) {
       if (disposed || token !== generation || error.name === 'AbortError') return
       clearRecording(); setOptions(el('action'), [], 'No 3D recording available'); setStatus(error.message, true)
@@ -333,6 +348,7 @@ export function mountLearningReplay({
   listen(el('fit'), 'click', () => viewer?.fitCamera())
   if (dialog) listen(dialog, 'close', suspend)
   listen(document, 'visibilitychange', () => { if (document.hidden) pause(true) })
+  listen(window, 'pagehide', () => pause(true))
   const openObserver = new window.MutationObserver(() => {
     if (!isVisible()) suspend()
     else if (pane.open && !initialized) startRefresh()
@@ -340,7 +356,7 @@ export function mountLearningReplay({
   if (dialog) openObserver.observe(dialog, { attributes: true, attributeFilter: ['open'] })
   return {
     refresh: startRefresh,
-    selectExperiment: id => { pending = selectExperiment(id); return pending },
+    selectExperiment: (id, saved) => { pending = selectExperiment(id, false, saved); return pending },
     setActive(value) { active = value; pane.open = value; if (!value) suspend() },
     selectClip, seek, pause, whenIdle: () => pending,
     dispose() { disposed = true; ++generation; listRequest?.abort(); replayRequest?.abort(); pause(); disposeViewer(); events.abort(); openObserver.disconnect(); pane.remove() },

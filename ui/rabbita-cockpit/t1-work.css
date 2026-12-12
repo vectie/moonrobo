@@ -1,0 +1,100 @@
+/* The saved plan and its next missing report share the same reading order
+   at every width. Measurements and offline examples follow the editor. */
+.review-panel .t1-work {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.review-panel .t1-work :is(select, input, button, summary) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.review-panel .t1-work :is(input, select) {
+  width: 100%;
+  font-size: 1rem;
+  background-color: var(--bg);
+  border-color: var(--line);
+}
+.review-panel .t1-work summary, .review-panel [data-hold] > summary {
+  cursor: pointer;
+  min-height: 44px;
+  scroll-margin-block-start: 8rem;
+}
+.review-panel .t1-work details {
+  border-top: 1px solid var(--line);
+}
+.review-panel .t1-work [data-planned] {
+  display: grid;
+  gap: 10px;
+  margin-block: 6px 12px;
+}
+.review-panel .t1-work [data-planned] > label {
+  max-width: 38rem;
+}
+.review-panel .t1-work [data-coverage],
+.review-panel .t1-work [data-missing-refs],
+.review-panel .t1-work [data-actions] {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: .875rem;
+}
+.review-panel .t1-work [data-missing-label] { color: var(--route); }
+.review-panel .t1-work [data-complete] { color: var(--signal); }
+.review-panel .t1-work [data-missing-refs] > details { flex-basis: 100%; }
+.review-panel .t1-work [data-missing-refs] :is(button, span):has(> [translate=no]) {
+  display: inline-flex;
+  gap: .65rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  color: var(--muted);
+  text-align: left;
+}
+.review-panel .t1-work [data-missing-refs] [translate=no] {
+  font-family: ui-monospace, monospace;
+  color: var(--ink);
+}
+.review-panel .t1-work button {
+  padding-inline: 14px;
+  border-color: var(--line);
+  background: transparent;
+  font-size: .875rem;
+}
+.review-panel .t1-work button:enabled:hover { background: var(--smoke); }
+.review-panel .t1-work button:disabled { color: var(--muted); cursor: default; }
+.review-panel .t1-work:not(.has-drafts) button[type=submit]:enabled,
+.review-panel .t1-work button[data-save-attempts]:enabled {
+  border-color: transparent;
+  background: var(--signal);
+  color: var(--bg);
+  font-weight: 600;
+}
+.review-panel .t1-work button:enabled:active { filter: brightness(.92); }
+.review-panel .t1-work [data-book] { margin: 0; flex: 1 1 10rem; }
+.review-panel .t1-work.has-drafts [data-book] { color: var(--route); flex-basis: 100%; }
+.review-panel .t1-work [data-actions] { margin-bottom: 12px; }
+.review-panel .t1-work [data-actions] > button { white-space: normal; }
+.review-panel .t1-work:not(.has-drafts) :is([data-save-attempts],[data-undo]) { display: none; }
+.review-panel .t1-work fieldset {
+  min-width: 0;
+  gap: 10px 12px;
+  margin-block: 12px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.review-panel .t1-work :is([data-plan-hint], [data-effort]) { grid-column: 1 / -1; margin: 0; }
+.review-panel .t1-work [data-assigned] { color: var(--muted); font-size: .875rem; }
+.review-panel .t1-work [data-assigned] strong { color: var(--ink); }
+.review-panel .t1-work .review-scroll { min-width: 0; max-width: 100%; }
+.review-panel .t1-work table { min-width: 38rem; }
+.review-panel .t1-work table [translate=no] { overflow-wrap: anywhere; }
+.review-panel .t1-work [hidden] { display: none; }
+@media (max-width: 600px) {
+  .review-panel .t1-work [data-actions] { gap: 6px; }
+  .review-panel .t1-work [data-actions] button { padding-inline: 10px; }
+  .review-panel .t1-work fieldset { grid-template-columns: 1fr; }
+  .review-panel .t1-work [data-assigned] { padding-bottom: 2px; }
+}
