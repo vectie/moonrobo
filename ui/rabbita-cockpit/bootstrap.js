@@ -65,7 +65,11 @@ installToolTabs(document)
 window.addEventListener('message', event => {
   const simulator = document.getElementById('robot-console-simulator')
   if (!simulator || event.origin !== location.origin || event.source !== simulator.contentWindow) return
-  const { type, height } = event.data || {}
+  const { type, height, target } = event.data || {}
+  if (type === 'moonrobo:console-target' && ['vectie-t1', 'noetix-e1'].includes(target)) {
+    const label = document.getElementById('simulation-target')
+    if (label) label.textContent = target === 'vectie-t1' ? 'Vectie T1' : 'Noetix E1'
+  }
   if (type === 'moonrobo:console-resize' && Number.isFinite(height) && height >= 1 && height <= 5000) {
     simulator.style.height = `${Math.ceil(height)}px`
   }

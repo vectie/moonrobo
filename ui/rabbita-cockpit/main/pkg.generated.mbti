@@ -35,6 +35,8 @@ type Msg
 
 type ObservationRunResult
 
+type OperatorBlock
+
 type PlatformLoopProofCheckResult
 
 type PlatformLoopProofResult

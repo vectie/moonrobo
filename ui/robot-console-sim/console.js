@@ -45,9 +45,13 @@ const press = (id, flag) => node(id).setAttribute('aria-pressed', String(flag));
 function neutralize() {
   keys.clear(); hold = false; drag.left = [0,0]; drag.right = [0,0]; gripPulse = 0;
 }
+function reportTarget() {
+  if (embedded) window.parent.postMessage({ type: 'moonrobo:console-target', target: active }, location.origin);
+}
+reportTarget();
 function switchTarget(target) {
   if (target === active) return;
-  active=target; model.select(target); snapshot = JSON.parse(model.observe(now()));
+  active=target; model.select(target); reportTarget(); snapshot = JSON.parse(model.observe(now()));
   neutralize(); screen.clearRect(0,0,640,480); lastCapture=-100;
   press('t1',target==='vectie-t1'); press('e1',target==='noetix-e1');
   node('targetName').textContent=target==='vectie-t1'?'Vectie T1':'Noetix E1';

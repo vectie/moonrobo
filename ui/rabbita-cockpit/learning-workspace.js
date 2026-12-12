@@ -86,6 +86,8 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     url.searchParams.set('robot', RECORDED_ROBOT)
     document.defaultView.history.replaceState(null, '', url)
   }
+  const archiveLink = '<a class="lw-overview-link" href="./results.html?robot=g1-simulation">View archived G1 example</a>'
+  const emptyRegistry = '<div class="lw-empty"><h3>No G1 experiments in this RoboBook</h3><p>Open a research RoboBook with G1 experiments, then refresh.</p>' + archiveLink + '</div>'
   function renderCards() {
     const rows = filterExperiments(experiments, el('search').value, el('filter').value, replayIds)
     el('count').textContent = `${rows.length} / ${experiments.length}`
@@ -93,7 +95,9 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       const id = experiment.experiment_id, passing = experiment.candidates.filter(c => c.producer_qualified).length
       const recorded = replayIds.includes(id)
       return `<article class="lw-card${id === selectedId ? ' is-selected' : ''}"><button class="lw-open" type="button" data-lw-experiment="${escape(id)}" aria-label="查看 ${escape(id)} 的结果" ${id === selectedId ? 'aria-current="true"' : ''}><span class="robo-glyph glyph-${recorded ? 'history' : 'flask'}" aria-hidden="true"></span><span class="lw-name" title="${escape(id)}">${escape(titles[id] || id)}</span><span class="lw-recording">${recorded ? '3D' : ''}</span><span class="lw-outcome ${passing ? 'is-pass' : ''}">${experiment.candidates.length ? passing ? `${passing} 个记录达标` : '未达标' : '协议验证'}</span><span class="lw-arrow" aria-hidden="true">↗</span></button></article>`
-    }).join('') || '<p class="lw-empty">没有匹配的实验。试试其他关键词。</p>'
+    }).join('') || (experiments.length
+      ? '<div class="lw-empty"><p>没有匹配的实验。试试其他关键词。</p><button type="button" id="lw-reset">Clear filters</button></div>'
+      : emptyRegistry)
   }
   async function loadResults() {
     if (!resultRequest) resultRequest = (async () => {
@@ -137,6 +141,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       if (context.parentNode !== selectors) selectors.prepend(context)
     } else if (context.parentNode !== root) root.insertBefore(context, el('status'))
     el('replay-empty').hidden = available || refreshing
+    el('show-recordings').hidden = !replayIds.length
     el('player').hidden = !available
     replay.setActive(visible && section === 'replay' && available)
     if (visible && section === 'replay' && available) pending = replay.selectExperiment(selectedId)
@@ -164,6 +169,12 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     refreshing = false; el('refresh').disabled = false
     el('status').dataset.loading = 'false'
     if (!registry) {
+      if (!experiments.length) {
+        el('cards').replaceChildren()
+        el('show-recordings').hidden = true
+        el('experiment').replaceChildren()
+        el('search').disabled = el('filter').disabled = true
+      }
       el('status').dataset.error = 'true'
       el('status').textContent = '实验服务暂不可用。已打开的回放可继续查看，点击刷新重试。'
       return
@@ -176,6 +187,8 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       return option
     }))
     el('experiment').disabled = !experiments.length
+    el('search').disabled = el('filter').disabled = !experiments.length
+    el('results').querySelector(':scope > .lw-overview-link').hidden = !experiments.length
     const previous = selectedId || requestedId
     const next = experiments.some(value => value.experiment_id === previous) ? previous : experiments[0]?.experiment_id
     selectedId = ''
@@ -183,7 +196,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     else {
       ++resultGeneration; replay.selectExperiment('')
       el('candidates').hidden = true; el('full').hidden = false
-      el('full').textContent = 'No experiments for this robot'
+      el('full').innerHTML = emptyRegistry
       activateReplay()
     }
     loaded = true; requestedId = ''
@@ -230,6 +243,12 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
   })
   el('experiment').addEventListener('change', () => selectExperiment(el('experiment').value))
   el('refresh').addEventListener('click', () => { pending = refresh() })
+  el('cards').addEventListener('click', event => {
+    if (event.target.id !== 'lw-reset') return
+    el('search').value = el('filter').value = ''
+    renderCards()
+    el('search').focus()
+  })
   el('search').addEventListener('input', renderCards)
   el('filter').addEventListener('change', renderCards)
   el('show-recordings').addEventListener('click', () => { el('filter').value = 'replay'; el('search').value = ''; renderCards(); navigate('experiments') })

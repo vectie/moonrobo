@@ -766,8 +766,10 @@ fn render_product_status(snapshot : @cockpit.CockpitSnapshot) -> Html {
         metric("Complete", "\{status.completed_count}/\{status.total_count}"),
         metric("Progress", "\{status.percent}%"),
       ]),
-      key_value("Next", compact_route(status.next_route)),
-      key_value("Message", status.message),
+      disclosure("Capability details", [
+        key_value("Next", compact_route(status.next_route)),
+        key_value("Message", status.message),
+      ]),
       div(class="capability-list", capability_rows(snapshot)),
     ],
   )
@@ -1988,6 +1990,7 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
   let telemetry_available = runtime.ready &&
     model.error is None &&
     model.last_source != "sample fallback" &&
+    !sample_frame(snapshot) &&
     snapshot.telemetry.captured_at_ms > 0L
   let health_rows = match model.latest_runtime_health {
     Some(health) =>
@@ -2149,7 +2152,9 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
     "Safety Gate",
     "Motion command",
     badge(
-      if safety.decision == "dry-run-required" {
+      if operator_flow_blocked(model) {
+        "Control unavailable"
+      } else if safety.decision == "dry-run-required" {
         "Dry run needed"
       } else {
         safety.decision
@@ -2170,7 +2175,9 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
       ]),
       p(
         class="detail-copy",
-        if safety.reason == "dry-run-missing" {
+        if operator_flow_blocked(model) {
+          "You can inspect parameters and preview the command."
+        } else if safety.reason == "dry-run-missing" {
           "Run a preview before approving this motion."
         } else {
           safety.detail
@@ -2227,7 +2234,11 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           button(
             class="command-button danger",
             type_="button",
-            disabled=model.executing || model.loading || model.approval_id == "",
+            disabled=operator_flow_blocked(model) ||
+              model.executing ||
+              model.walk_executed ||
+              model.dry_run_receipt_id == "" ||
+              model.approval_id == "",
             on_click=dispatch(ExecuteWalk),
             execute_button_label(model),
           ),
@@ -2287,6 +2298,10 @@ fn render_task_conversation_turn(turn : TaskConversationTurn) -> Array[Html] {
     ]),
     div(class="task-turn robo", [
       span(class="task-turn-label", "Robo"),
+      div(class="saved-assessment", [
+        span("Saved reply"),
+        span(recorded_time(turn.created_at_ms)),
+      ]),
       p(class="task-turn-copy", turn.robo_text),
       disclosure("Turn details", [
         key_value("Turn", turn.turn_id),
@@ -2754,7 +2769,11 @@ fn render_task_message_ledger_rows(
                   class="command-button primary",
                   type_="button",
                   disabled=model.loading_task_message_review ||
-                    !task_message_stage_is_continuable(item.stage),
+                    !task_message_stage_is_continuable(item.stage) ||
+                    (
+                      item.stage == "ready-to-dispatch" &&
+                      operator_flow_blocked(model)
+                    ),
                   on_click=dispatch(
                     ContinueTaskMessage(item.task_id, item.stage),
                   ),
@@ -2845,6 +2864,7 @@ fn render_task_message(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html 
       } else {
         span("")
       },
+      current_restriction(model),
       ..render_task_message_conversation(model),
       if model.latest_task_message_review is Some(_) ||
         model.latest_task_message_status is Some(_) {
@@ -3911,6 +3931,7 @@ fn render_platform_readiness(
         "Platform Readiness",
         badge(report.status, status_tone(report.status)),
         [
+          current_restriction(model),
           p(class="detail-copy intent-status", model.platform_readiness_status),
           div(class="metric-grid readiness-summary", [
             metric("Pass", "\{report.pass_count}"),
@@ -3978,6 +3999,7 @@ fn render_platform_readiness(
         "Platform Readiness",
         badge("pending", "neutral"),
         [
+          current_restriction(model),
           p(class="detail-copy intent-status", model.platform_readiness_status),
           div(class="metric-grid readiness-summary", [
             metric("Pass", "-"),
@@ -4035,15 +4057,23 @@ fn render_telemetry(snapshot : @cockpit.CockpitSnapshot) -> Html {
   panel(
     "telemetry-panel",
     "Telemetry",
-    "Latest Frame",
-    badge(
-      telemetry.mode,
-      status_tone(if telemetry.errors > 0 { "error" } else { "ok" }),
-    ),
+    if sample_frame(snapshot) {
+      "Sample telemetry"
+    } else {
+      "Latest Frame"
+    },
+    if sample_frame(snapshot) {
+      badge("Offline", "neutral")
+    } else {
+      badge(
+        telemetry.mode,
+        status_tone(if telemetry.errors > 0 { "error" } else { "ok" }),
+      )
+    },
     [
       div(class="metric-grid wide", [
         metric("Frame", telemetry.frame_id),
-        metric("Captured", "\{telemetry.captured_at_ms}"),
+        metric("Captured", recorded_time("\{telemetry.captured_at_ms}")),
         metric("Errors", "\{telemetry.errors}"),
         metric("IMU", if telemetry.imu_available { "yes" } else { "no" }),
         metric("Operator", "\{telemetry.operator_input_fields}"),

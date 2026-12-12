@@ -120,6 +120,21 @@ fn render_task_history(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html 
     "Task history",
     badge("Saved", "neutral"),
     [
+      current_restriction(model),
+      if operator_block(model) is Some(OutcomeUnknown) &&
+        model.latest_task_execution_proof is Some(proof) {
+        div(class="evidence-strip", [
+          key_value("Latest Task", proof.latest_task_id),
+          key_value("Latest Snapshot", proof.latest_snapshot_id),
+          key_value("Execution Proof", proof.latest_status),
+          p(
+            class="detail-copy",
+            "Operator review required. Match the receipt to physical feedback before any retry.",
+          ),
+        ])
+      } else {
+        span("")
+      },
       ..render_task_message_ledger(dispatch, model),
       disclosure(
         "Run details",

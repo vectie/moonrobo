@@ -60,15 +60,12 @@ fn render_cockpit_header(
     }
   } else if model.robot_context == "g1-simulation" {
     ("read-only", "Recorded simulation")
+  } else if sample_frame(snapshot) {
+    ("read-only", "Sample workspace")
+  } else if operator_flow_blocked(model) {
+    ("read-only", read_only_label(true))
   } else {
-    (
-      if snapshot.read_only {
-        "read-only"
-      } else {
-        "live"
-      },
-      read_only_label(snapshot.read_only),
-    )
+    ("live", read_only_label(false))
   }
   header(class="cockpit-header", [
     div(class="cockpit-header-inner", [
@@ -249,6 +246,18 @@ fn render_active_cockpit_view(
   let section = cockpit_section(model)
   if model.active_view == "robot" && section == "simulator" {
     return [
+      div(class="simulation-scope", [
+        span("Workspace"),
+        @html.strong(
+          if model.robot_context == "g1-simulation" {
+            "Unitree G1"
+          } else {
+            snapshot.robot.robot_id
+          },
+        ),
+        span("Offline simulator"),
+        @html.strong(id="simulation-target", "Vectie T1"),
+      ]),
       @html.iframe(
         id="robot-console-simulator",
         class="robot-console-simulator",

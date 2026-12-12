@@ -1365,7 +1365,7 @@ test "update handles loaded and failed snapshots" {
   )
   let (_, continue_evaluating) = update(
     _ => @rabbita.none,
-    TaskMessageStatusLoaded(Ok(status_result)),
+    TaskStepChecked(Ok(status_result)),
     continue_pending,
   )
   inspect(continue_evaluating.evaluating, content="true")
@@ -1437,24 +1437,43 @@ test "update handles loaded and failed snapshots" {
     executed: "false",
     runtime_required: "false",
   }
-  inspect(
-    should_auto_dispatch_task_message(evaluating_reviewed, ready_status),
-    content="true",
-  )
-  let (_, auto_dispatching) = update(
+  let live = verified_operator(evaluating_reviewed)
+  let pending = {
+    ..live,
+    pending_task_message_task_id: ready_status.task_id,
+    pending_task_message_stage: ready_status.stage,
+  }
+  let (passive, refreshed) = update(
     _ => @rabbita.none,
     TaskMessageStatusLoaded(Ok(ready_status)),
-    evaluating_reviewed,
+    pending,
   )
-  inspect(auto_dispatching.executing, content="true")
-  inspect(
-    auto_dispatching.intent_status,
-    content="Dispatching reviewed task through healthy runtime",
+  assert_true(same_command(passive, @rabbita.none))
+  assert_false(refreshed.executing)
+  let (changed, ignored) = update(
+    _ => @rabbita.none,
+    TaskStepChecked(Ok(ready_status)),
+    { ..pending, pending_task_message_stage: "needs-approval", },
   )
+  assert_true(same_command(changed, @rabbita.none))
+  assert_false(ignored.executing)
+  let (_, explicit) = update(
+    _ => @rabbita.none,
+    TaskStepChecked(Ok(ready_status)),
+    pending,
+  )
+  assert_true(explicit.executing)
+  let (_, cancelled) = update(_ => @rabbita.none, RefreshSnapshot, pending)
+  let (late, _) = update(
+    _ => @rabbita.none,
+    TaskStepChecked(Ok(ready_status)),
+    cancelled,
+  )
+  assert_true(same_command(late, @rabbita.none))
   let (_, failed) = update(
     _ => @rabbita.none,
     SnapshotLoaded(Err("boom")),
-    auto_dispatching,
+    refreshed,
   )
   inspect(failed.loading, content="false")
   inspect(failed.error is Some("boom"), content="true")
@@ -1542,7 +1561,13 @@ test "update tracks intent evaluation lifecycle" {
   )
   inspect(approved.approving, content="false")
   inspect(approved.approval_id, content="approval-cockpit")
-  let (_, executing) = update(_ => @rabbita.none, ExecuteWalk, approved)
+  let (blocked, _) = update(_ => @rabbita.none, ExecuteWalk, approved)
+  assert_true(same_command(blocked, @rabbita.none))
+  let (_, executing) = update(
+    _ => @rabbita.none,
+    ExecuteWalk,
+    verified_operator(approved),
+  )
   inspect(executing.executing, content="true")
   let (_, executed) = update(
     _ => @rabbita.none,
@@ -4208,7 +4233,7 @@ test "rendered cockpit exposes focused operator navigation" {
   inspect(html.contains("receipt-cli-plan-walk"), content="false")
   inspect(html.contains("Platform Queue"), content="false")
   inspect(html.contains("Suite Status"), content="false")
-  inspect(html.contains("Connect to begin"), content="true")
+  inspect(html.contains("Sample workspace"), content="true")
   assert_true(html.contains(">Connecting<"))
   assert_false(html.contains(">Offline<"))
   assert_false(html.contains(">Connected<"))
@@ -4279,16 +4304,33 @@ test "connection never presents an absent telemetry frame as fresh" {
 
 ///|
 test "operator flow progresses only through evidence dry-run and approval" {
-  let initial = init_model()
-  let blank = {
-    ..initial,
-    loading: false,
-    snapshot: {
-      ..initial.snapshot,
-      read_only: false,
-      bridge: { ..initial.snapshot.bridge, telemetry_stale: false, },
-    },
-  }
+  let blank = verified_operator(init_model())
+  let snap = blank.snapshot
+  assert_true(
+    operator_block({
+      ..blank,
+      snapshot: { ..snap, bridge: { ..snap.bridge, telemetry_stale: true, }, },
+    })
+    is Some(StaleFrame),
+  )
+  assert_true(
+    operator_block({ ..blank, snapshot: { ..snap, read_only: true, }, })
+    is Some(ReadOnly),
+  )
+  assert_true(
+    operator_block({ ..blank, latest_platform_readiness: None, })
+    is Some(Unverified),
+  )
+  assert_true(
+    operator_block({
+      ..blank,
+      latest_task_execution_proof: Some({
+        ..blank.latest_task_execution_proof.unwrap(),
+        latest_status: "bridge-accepted",
+      }),
+    })
+    is Some(OutcomeUnknown),
+  )
   inspect(operator_flow_stage(blank), content="2")
   let evaluated = { ..blank, intent_status: "Intent accepted", }
   inspect(operator_flow_stage(evaluated), content="3")
@@ -4462,4 +4504,89 @@ test "MoonData parser and model preserve canonical inventory status" {
   )
   inspect(loaded.loading_moondata, content="false")
   inspect(loaded.latest_moondata is Some(_), content="true")
+}
+
+///|
+fn verified_operator(initial : AppModel) -> AppModel {
+  let snap = initial.snapshot
+  let report : @readiness.PlatformReadinessReport = {
+    report_id: "moonrobo-readiness-noetix-e1-lab-01",
+    root: "examples/noetix-e1",
+    robot_id: snap.robot.robot_id,
+    ready: true,
+    status: "ready",
+    check_count: 6,
+    pass_count: 6,
+    fail_count: 0,
+    conversation_turn_count: 1,
+    memory_card_count: 1,
+    registered_capability_count: 13,
+    task_execution_count: 0,
+    latest_runtime_status: "healthy",
+    checks: [],
+  }
+  let live_readiness : MoonroboLiveReadinessResult = {
+    message: "Live SDK readiness is proven.",
+    status: "verified",
+    ready_for_live_sdk: "true",
+    can_run_proof_session: "true",
+    can_submit_gateway_command: "true",
+    physical_execution_allowed: "true",
+    robot_id: snap.robot.robot_id,
+    bridge_id: snap.bridge.bridge_id,
+    runtime_status: "healthy",
+    runtime_bridge_base_url: "http://127.0.0.1:5391",
+    runtime_health_path: ".moonsuite/products/moonrobo/runtime-health/latest.json",
+    runtime_validation_session_path: ".moonsuite/products/moonrobo/runtime-validation/latest-session.json",
+    calibration_status: "clear",
+    calibration_path: ".moonsuite/products/moonrobo/runtime-calibration/latest.json",
+    calibration_pending_revalidation: "false",
+    proof_session_count: "1",
+    latest_proof_session_path: ".moonsuite/products/moonrobo/proof-sessions/proof-session-ready.json",
+    proof_session_feedback_binding_required_count: "2",
+    proof_session_feedback_binding_success_count: "1",
+    proof_session_feedback_closed: "true",
+    proof_session_latest_feedback_status: "200",
+    proof_session_latest_feedback_message: "Physical feedback verified.",
+    next_method: "POST",
+    next_route: "/api/moonrobo/proof-session",
+    next_title: "Run a bounded proof session against the live-ready runtime",
+  }
+  {
+    ..initial,
+    loading: false,
+    error: None,
+    last_source: "/api/cockpit",
+    robot_context: "workspace",
+    latest_platform_readiness: Some(report),
+    latest_moonrobo_live_readiness: Some(live_readiness),
+    latest_task_execution_proof: Some(
+      task_execution_proof_result(0, 0, "", "-", "-", "-", "-", "false"),
+    ),
+    runtime_supervisor_status: {
+      ..initial.runtime_supervisor_status,
+      ready: true,
+    },
+    snapshot: {
+      ..snap,
+      read_only: false,
+      telemetry: {
+        ..snap.telemetry,
+        frame_id: "frame-1",
+        captured_at_ms: 1L,
+        errors: 0,
+      },
+      sidecar: {
+        ..snap.sidecar,
+        command_available: true,
+        ready_for_execution: true,
+      },
+      bridge: {
+        ..snap.bridge,
+        status: "ok",
+        telemetry_age_ms: Some(1),
+        telemetry_stale: false,
+      },
+    },
+  }
 }

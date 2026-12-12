@@ -9,9 +9,7 @@ fn robo_glyph(name : String) -> Html {
 
 ///|
 fn operator_flow_blocked(model : AppModel) -> Bool {
-  model.error is Some(_) ||
-  model.snapshot.bridge.telemetry_stale ||
-  model.snapshot.read_only
+  operator_block(model) is Some(_)
 }
 
 ///|
@@ -76,19 +74,23 @@ fn operator_flow_action(
     model.collecting_dry_run ||
     model.approving ||
     model.executing
-  let (label, glyph, message, danger) = if model.error is Some(_) ||
-    model.snapshot.bridge.telemetry_stale {
-    ("Reconnect", "refresh", RefreshSnapshot, false)
-  } else if model.snapshot.read_only {
-    ("Check connection", "connection", SelectCockpitView("diagnostics"), false)
-  } else {
-    match stage {
-      2 => ("Check command", "shield", EvaluateWalk, false)
-      3 => ("Dry run", "flask", CollectDryRun, false)
-      4 => ("Approve command", "approve", ApproveWalk, false)
-      5 => ("Execute command", "execute", ExecuteWalk, true)
-      _ => ("Check next command", "refresh", EvaluateWalk, false)
-    }
+  let (label, glyph, message, danger) = match operator_block(model) {
+    Some(HostUnavailable | StaleFrame | LoadingEvidence) =>
+      ("Refresh evidence", "refresh", RefreshSnapshot, false)
+    Some(OutcomeUnknown) =>
+      ("Review attempt", "history", OpenInspection("history"), false)
+    Some(MissingBridge | SampleOnly) =>
+      ("Open simulator", "operate", OpenInspection("simulator"), false)
+    Some(ReadOnly | Unverified) =>
+      ("Check readiness", "shield", OpenInspection("readiness"), false)
+    None =>
+      match stage {
+        2 => ("Check command", "shield", EvaluateWalk, false)
+        3 => ("Dry run", "flask", CollectDryRun, false)
+        4 => ("Approve command", "approve", ApproveWalk, false)
+        5 => ("Execute command", "execute", ExecuteWalk, true)
+        _ => ("Check next command", "refresh", EvaluateWalk, false)
+      }
   }
   @html.button(
     class=if danger {
@@ -107,20 +109,16 @@ fn operator_flow_action(
 
 ///|
 fn operator_flow_copy(model : AppModel, stage : Int32) -> String {
-  if model.error is Some(_) {
-    "Connection unavailable. Reconnect to continue."
-  } else if model.snapshot.bridge.telemetry_stale {
-    "Telemetry is out of date. Refresh before continuing."
-  } else if model.snapshot.read_only {
-    "Read-only mode. Check the connection to enable control."
-  } else {
-    match stage {
-      2 => "Set your motion, then check the command."
-      3 => "Preview the command with a dry run."
-      4 => "Review the dry run, then approve this command."
-      5 => "Ready to execute. This will move the robot."
-      _ => "Command recorded. Edit the motion to start again."
-    }
+  match operator_block(model) {
+    Some(reason) => reason.guidance()
+    None =>
+      match stage {
+        2 => "Set your motion, then check the command."
+        3 => "Preview the command with a dry run."
+        4 => "Review the dry run, then approve this command."
+        5 => "Ready to execute. This will move the robot."
+        _ => "Command recorded. Edit the motion to start again."
+      }
   }
 }
 
@@ -143,7 +141,11 @@ fn render_operator_flow(
         @html.div([
           @html.h2(
             if blocked {
-              "Connect to begin"
+              if sample_frame(model.snapshot) {
+                "Sample workspace"
+              } else {
+                "Control unavailable"
+              }
             } else if model.walk_executed {
               "Command complete"
             } else {
@@ -154,6 +156,16 @@ fn render_operator_flow(
         ]),
         @html.div(class="operator-flow-next", [
           operator_flow_action(dispatch, model, stage),
+          if operator_block(model) is Some(MissingBridge | SampleOnly) {
+            @html.button(
+              class="header-action",
+              type_="button",
+              on_click=dispatch(OpenInspection("connection")),
+              "Check connection",
+            )
+          } else {
+            @html.span("")
+          },
         ]),
       ]),
       @html.div(class="operator-flow-rail", [

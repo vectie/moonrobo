@@ -979,6 +979,7 @@ struct AppModel {
 enum Msg {
   SelectRobotContext(String)
   OpenRobotReplay
+  OpenInspection(String)
   SelectCockpitView(String)
   SelectCockpitSection(String)
   RefreshSnapshot
@@ -1041,6 +1042,7 @@ enum Msg {
   OpenTaskMessageReviewRoute(String)
   ContinueTaskMessage(String, String)
   TaskMessageReviewLoaded(Result[TaskMessageReviewResult, String])
+  TaskStepChecked(Result[TaskMessageStatusResult, String])
   TaskMessageStatusLoaded(Result[TaskMessageStatusResult, String])
   EvaluateReviewedIntent
   EvaluateWalk
@@ -2103,17 +2105,21 @@ fn update(
   match msg {
     SelectRobotContext(robot_context) =>
       if ["workspace", "g1-simulation"].contains(robot_context) {
-        (remember_robot_context(robot_context), { ..model, robot_context, })
+        (
+          remember_robot_context(robot_context),
+          { ..clear_pending_task_message(model), robot_context, },
+        )
       } else {
         (@rabbita.none, model)
       }
     OpenRobotReplay =>
       (@rabbita.none, { ..model, active_view: "data", data_section: "replay", })
+    OpenInspection(section) => (@rabbita.none, open_inspection(model, section))
     SelectCockpitView(active_view) =>
       if ["operate", "robot", "tasks", "data", "diagnostics"].contains(
           active_view,
         ) {
-        (@rabbita.none, { ..model, active_view, })
+        (@rabbita.none, { ..clear_pending_task_message(model), active_view, })
       } else {
         (@rabbita.none, model)
       }
@@ -2126,14 +2132,20 @@ fn update(
           "diagnostics" => { ..model, diagnostics_section: value, }
           _ => { ..model, operate_section: value, }
         }
-        (@rabbita.none, selected)
+        (@rabbita.none, clear_pending_task_message(selected))
       } else {
         (@rabbita.none, model)
       }
     RefreshSnapshot =>
       (
         fetch_snapshot(dispatch, model.source_url),
-        { ..model, loading: true, error: None, },
+        {
+          ..clear_pending_task_message(model),
+          loading: true,
+          error: None,
+          latest_moonrobo_live_readiness: None,
+          latest_platform_readiness: None,
+        },
       )
     RefreshMoonData =>
       (
@@ -2176,52 +2188,12 @@ fn update(
       )
     RuntimeSupervisorLoaded(Ok(status)) =>
       (
-        @rabbita.batch([
-          fetch_moongate_status(dispatch, model.moongate_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
-          fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
-          fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
-        ]),
+        read_workspace_evidence(dispatch, model),
         { ..model, runtime_supervisor_status: status, },
       )
     RuntimeSupervisorLoaded(Err(error)) =>
       (
-        @rabbita.batch([
-          fetch_moongate_status(dispatch, model.moongate_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
-          fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
-          fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
-        ]),
+        read_workspace_evidence(dispatch, model),
         {
           ..model,
           runtime_supervisor_status: {
@@ -3314,6 +3286,7 @@ fn update(
             (
               fetch_task_message_status(
                 dispatch,
+                step=true,
                 task_message_status_route(task_id),
               ),
               {
@@ -3341,6 +3314,7 @@ fn update(
         fetch_task_message_status(
           dispatch,
           task_message_status_route(result.task_id),
+          step=model.pending_task_message_task_id == result.task_id,
         ),
         {
           ..model,
@@ -3354,42 +3328,38 @@ fn update(
       (
         @rabbita.none,
         {
-          ..model,
+          ..clear_pending_task_message(model),
           loading_task_message_review: false,
           task_message_review_status: "Task-message review rejected: \{error}",
         },
       )
-    TaskMessageStatusLoaded(Ok(result)) => {
+    TaskMessageStatusLoaded(Ok(result)) =>
+      (
+        @rabbita.none,
+        {
+          ..model,
+          latest_task_message_status: Some(result),
+          task_message_review_status: result.message,
+        },
+      )
+    TaskStepChecked(Ok(result)) => {
       let next_model = {
         ..model,
         latest_task_message_status: Some(result),
         task_message_review_status: result.message,
       }
-      if model.pending_task_message_task_id == result.task_id {
+      if model.pending_task_message_task_id != "" &&
+        model.pending_task_message_task_id == result.task_id {
         continue_task_message_step(dispatch, next_model, result)
-      } else if should_auto_dispatch_task_message(model, result) {
-        (
-          submit_intent(
-            dispatch,
-            active_intent_route(next_model, model.execute_url, "execute"),
-            next_model,
-            receipt_id=active_receipt_id(next_model, "executed"),
-          ),
-          {
-            ..next_model,
-            executing: true,
-            intent_status: "Dispatching reviewed task through healthy runtime",
-          },
-        )
       } else {
         (@rabbita.none, next_model)
       }
     }
-    TaskMessageStatusLoaded(Err(error)) =>
+    TaskStepChecked(Err(error)) | TaskMessageStatusLoaded(Err(error)) =>
       (
         @rabbita.none,
         {
-          ..model,
+          ..clear_pending_task_message(model),
           task_message_review_status: "Task-message status rejected: \{error}",
         },
       )
@@ -3533,15 +3503,28 @@ fn update(
         },
       )
     ExecuteWalk =>
-      (
-        submit_intent(
-          dispatch,
-          active_intent_route(model, model.execute_url, "execute"),
-          model,
-          receipt_id=active_receipt_id(model, "executed"),
-        ),
-        { ..model, executing: true, intent_status: "Executing bridge intent", },
-      )
+      if operator_block(model) is Some(_) ||
+        model.robot_context != "workspace" ||
+        model.executing ||
+        model.walk_executed ||
+        model.approval_id == "" ||
+        model.dry_run_receipt_id == "" {
+        (@rabbita.none, model)
+      } else {
+        (
+          submit_intent(
+            dispatch,
+            active_intent_route(model, model.execute_url, "execute"),
+            model,
+            receipt_id=active_receipt_id(model, "executed"),
+          ),
+          {
+            ..model,
+            executing: true,
+            intent_status: "Executing bridge intent",
+          },
+        )
+      }
     ExecutionRecorded(Ok(message)) =>
       (
         reviewed_status_or_snapshot(dispatch, model),
@@ -4636,11 +4619,12 @@ fn runtime_health_task_status_command(
 }
 
 ///|
-fn should_auto_dispatch_task_message(
+fn reviewed_dispatch_allowed(
   model : AppModel,
   status : TaskMessageStatusResult,
 ) -> Bool {
-  model.active_reviewed_intent is Some(_) &&
+  operator_block(model) is None &&
+  model.robot_context == "workspace" &&
   !model.executing &&
   status.stage == "ready-to-dispatch" &&
   status.evaluated == "true" &&
@@ -4697,6 +4681,20 @@ fn continue_task_message_step(
   status : TaskMessageStatusResult,
 ) -> (@rabbita.Cmd, AppModel) {
   let cleared = clear_pending_task_message(model)
+  guard model.robot_context == "workspace" &&
+    status.stage == model.pending_task_message_stage &&
+    (
+      status.stage != "ready-to-dispatch" ||
+      reviewed_dispatch_allowed(model, status)
+    ) else {
+    return (
+      @rabbita.none,
+      {
+        ..cleared,
+        task_message_review_status: "Task state changed or blocked. Review the current evidence.",
+      },
+    )
+  }
   match (status.stage, model.latest_task_message_review) {
     ("runtime-required", _) =>
       (
@@ -4877,4 +4875,26 @@ fn active_intent_route(
     Some(task_id) => task_message_action_route(task_id, action)
     None => fallback
   }
+}
+
+///|
+fn read_workspace_evidence(
+  dispatch : (Msg) -> @rabbita.Cmd,
+  model : AppModel,
+) -> @rabbita.Cmd {
+  @rabbita.batch([
+    fetch_moongate_status(dispatch, model.moongate_url),
+    fetch_platform_readiness(dispatch, model.platform_readiness_url),
+    fetch_moonrobo_live_readiness(dispatch, model.moonrobo_live_readiness_url),
+    fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
+    fetch_platform_proof_sessions(dispatch, model.platform_proof_sessions_url),
+    fetch_live_closure(dispatch, model.live_closure_url),
+    fetch_live_exercises(dispatch, model.live_exercises_url),
+    fetch_task_execution_proof(dispatch, model.task_executions_url),
+    fetch_robo_session(dispatch, model.robo_session_url),
+    fetch_robo_loop_history(dispatch, model.robo_loops_url),
+    fetch_robo_turn_history(dispatch, model.robo_turns_url),
+    fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
+    fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
+  ])
 }

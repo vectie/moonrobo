@@ -1,0 +1,118 @@
+///|
+// A presentation decision only. The native gateway authorizes each request.
+enum OperatorBlock {
+  LoadingEvidence
+  HostUnavailable
+  OutcomeUnknown
+  MissingBridge
+  SampleOnly
+  StaleFrame
+  ReadOnly
+  Unverified
+}
+
+///|
+fn sample_frame(snapshot : @cockpit.CockpitSnapshot) -> Bool {
+  snapshot.telemetry.frame_id.has_prefix("mock-")
+}
+
+///|
+fn operator_block(model : AppModel) -> OperatorBlock? {
+  let s = model.snapshot
+  if model.error is Some(_) {
+    return Some(HostUnavailable)
+  }
+  if model.loading {
+    return Some(LoadingEvidence)
+  }
+  if model.last_source == "sample fallback" {
+    return Some(HostUnavailable)
+  }
+  if model.latest_task_execution_proof is Some(proof) &&
+    [
+      "unknown", "unknown-outcome", "attempt-outcome-unknown", "incomplete", "runtime-healthy",
+      "bridge-accepted",
+    ].contains(proof.latest_status) {
+    return Some(OutcomeUnknown)
+  }
+  if !s.sidecar.command_available {
+    return Some(MissingBridge)
+  }
+  if sample_frame(s) {
+    return Some(SampleOnly)
+  }
+  if s.bridge.telemetry_stale ||
+    s.bridge.telemetry_age_ms is None ||
+    s.telemetry.captured_at_ms <= 0L ||
+    s.telemetry.errors > 0 {
+    return Some(StaleFrame)
+  }
+  if s.read_only {
+    return Some(ReadOnly)
+  }
+  guard model.latest_moonrobo_live_readiness is Some(live) &&
+    live.robot_id == s.robot.robot_id &&
+    live.bridge_id == s.bridge.bridge_id &&
+    live.physical_execution_allowed == "true" &&
+    live.can_submit_gateway_command == "true" &&
+    live.ready_for_live_sdk == "true" &&
+    s.sidecar.ready_for_execution &&
+    model.runtime_supervisor_status.ready &&
+    s.bridge.status == "ok" &&
+    live.status == "verified" &&
+    live.calibration_pending_revalidation == "false" &&
+    model.latest_task_execution_proof is Some(proof) &&
+    proof.latest_status != "error" &&
+    model.latest_platform_readiness is Some(report) &&
+    report.ready &&
+    report.robot_id == s.robot.robot_id else {
+    return Some(Unverified)
+  }
+  None
+}
+
+///|
+fn OperatorBlock::guidance(self : OperatorBlock) -> String {
+  match self {
+    LoadingEvidence => "Checking workspace evidence…"
+    HostUnavailable => "Workspace unavailable. Refresh to check the connection."
+    OutcomeUnknown =>
+      "Execution outcome unknown. Reconcile the existing attempt before retrying."
+    MissingBridge =>
+      "Robot bridge unavailable. Check the installation or use the offline simulator."
+    SampleOnly => "Sample data only. No live robot telemetry."
+    StaleFrame => "No fresh telemetry. Refresh before continuing."
+    ReadOnly =>
+      "Read-only workspace. Inspect readiness before requesting control."
+    Unverified =>
+      "Live readiness is unverified. Check this robot’s runtime and calibration."
+  }
+}
+
+///|
+fn current_restriction(model : AppModel) -> Html {
+  match operator_block(model) {
+    None => @html.span("")
+    Some(reason) =>
+      @html.p(
+        class="detail-copy current-restriction",
+        attrs=@html.Attrs::build().role("status"),
+        reason.guidance(),
+      )
+  }
+}
+
+///|
+fn open_inspection(model : AppModel, section : String) -> AppModel {
+  match section {
+    "simulator" => { ..model, active_view: "robot", robot_section: section, }
+    "history" => { ..model, active_view: "tasks", tasks_section: section, }
+    "connection" | "readiness" =>
+      { ..model, active_view: "diagnostics", diagnostics_section: section, }
+    _ => model
+  }
+}
+
+///|
+extern "js" fn recorded_time(ms : String) -> String =
+  #| ms => Number(ms)>0 && Number(ms)<8640000000000000 ? new Date(Number(ms)).toLocaleString() : "Unavailable"

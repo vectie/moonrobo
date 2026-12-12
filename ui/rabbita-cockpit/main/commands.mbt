@@ -2319,11 +2319,21 @@ fn parse_task_message_status_payload(
 }
 
 ///|
-fn fetch_task_message_status(dispatch : (Msg) -> Cmd, url : String) -> Cmd {
+fn fetch_task_message_status(
+  dispatch : (Msg) -> Cmd,
+  url : String,
+  step~ : Bool = false,
+) -> Cmd {
   http_get_json(
     url,
     dispatch,
-    result => TaskMessageStatusLoaded(result),
+    result => {
+      if step {
+        TaskStepChecked(result)
+      } else {
+        TaskMessageStatusLoaded(result)
+      }
+    },
     parse_task_message_status_payload,
   )
 }
