@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-12 · Interpreting the cockpit
+
+- The example snapshot builds a mock bridge with age zero. Verify the source
+  before interpreting freshness. The gateway loop and product capability
+  percentages have different denominators. A saved approval message can
+  coexist with a blocked live runtime.
+- Check both the outer workspace and the embedded simulator target. The E1
+  example can open a T1 simulation. A packaged G1 results export can also
+  coexist with an empty workspace registry. See the
+  [read-only reproduction](../qualification/READ_ONLY_COCKPIT_20261212.md).
+
 ## General Robot Console R01
 
 - `src/robot_console_sim` shares the R2 simulated input path and separates the
