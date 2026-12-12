@@ -14,12 +14,23 @@ fn bench_inventory() -> Inventory {
 }
 
 ///|
-test "console receipts reopen checked raw samples and link independent panel observations" {
-  let root = "target/test-console-checks"
-  if !@fs.path_exists(root) {
-    @fs.create_dir(root)
+fn bench_test_book(name : String) -> String raise {
+  let root = "target/" + name
+  for path in ["target", root] {
+    if !@fs.path_exists(path) {
+      // Another package can create the shared parent in parallel.
+      @fs.create_dir(path) catch {
+        err => if !@fs.is_dir(path) { raise err }
+      }
+    }
   }
   @fs.write_string_to_file(root + "/robot.json", "{}")
+  root
+}
+
+///|
+test "console receipts reopen checked raw samples and link independent panel observations" {
+  let root = bench_test_book("test-console-checks")
   let events : Array[Json] = [
     {
       "event": "sample",

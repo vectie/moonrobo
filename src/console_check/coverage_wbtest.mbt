@@ -95,11 +95,7 @@ test "a held button is not a press and wire errors cannot complete coverage" {
 
 ///|
 test "derive old coverage without rewriting receipts and keep panel send time" {
-  let root = "target/test-legacy-console-check"
-  if !@fs.path_exists(root) {
-    @fs.create_dir(root)
-  }
-  @fs.write_string_to_file(root + "/robot.json", "{}")
+  let root = bench_test_book("test-legacy-console-check")
   let id = save(root, bench_inventory(), 1500L, "closed", [
     {
       "event": "sample",
