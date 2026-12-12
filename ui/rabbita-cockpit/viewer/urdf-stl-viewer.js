@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { loadStlGeometry } from './stl-geometry.js'
+import { loadMeshGeometry, primitiveGeometry } from './urdf-geometry.js'
 import { createUrdfTransformEditor } from './urdf-transform-controls.js'
 
 const viewerRegistry = new WeakMap()
@@ -86,16 +86,6 @@ function parseScale(value) {
   return new THREE.Vector3(1, 1, 1)
 }
 
-function parseVector(value, fallback) {
-  const parts = String(value || '')
-    .trim()
-    .split(/\s+/)
-    .map((part) => Number(part))
-    .filter((part) => Number.isFinite(part) && part > 0)
-  if (parts.length >= fallback.length) return parts.slice(0, fallback.length)
-  return fallback
-}
-
 const moonToThreeMatrix = new THREE.Matrix4().set(
   1, 0, 0, 0,
   0, 0, 1, 0,
@@ -164,10 +154,10 @@ function buildVisuals(viewport) {
     .map((visual) => ({
       visual,
       instance: instances.get(Number(visual.index)),
-      url: meshAssetPath(viewport, visual),
+      url: visual.geometry_kind === 'mesh' ? meshAssetPath(viewport, visual) : '',
     }))
     .filter(({ visual, instance, url }) => {
-      return visual.geometry_kind === 'mesh' && visual.asset_status === 'resolved' && instance && url
+      return instance && (visual.geometry_kind === 'mesh' ? visual.asset_status === 'resolved' && url : visual.asset_status === 'primitive')
     })
 }
 
@@ -481,24 +471,6 @@ function collisionMaterialFor(index) {
   return material
 }
 
-function collisionPrimitiveGeometry(collision) {
-  if (collision.geometry_kind === 'box') {
-    const [x, y, z] = parseVector(collision.size, [0.1, 0.1, 0.1])
-    return new THREE.BoxGeometry(x, y, z)
-  }
-  if (collision.geometry_kind === 'sphere') {
-    return new THREE.SphereGeometry(Math.max(Number(collision.radius || 0), 0.05), 20, 12)
-  }
-  if (collision.geometry_kind === 'cylinder') {
-    const radius = Math.max(Number(collision.radius || 0), 0.05)
-    const length = Math.max(Number(collision.length || 0), 0.1)
-    const geometry = new THREE.CylinderGeometry(radius, radius, length, 24)
-    geometry.rotateX(Math.PI / 2)
-    return geometry
-  }
-  return null
-}
-
 function makeRenderer(mount) {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -667,115 +639,60 @@ function dispose(viewer) {
 async function loadMeshes(mount, robotGroup, viewport, runId, layerControls) {
   const visuals = buildVisuals(viewport)
   const collisions = buildCollisions(viewport)
-  const collisionMeshes = collisions.filter(({ collision }) => collision.geometry_kind === 'mesh')
-  const collisionPrimitives = collisions.filter(({ collision }) => collision.geometry_kind !== 'mesh')
+  const items = [...visuals, ...collisions]
   state.loadedMeshes = 0
   state.failedMeshes = 0
   state.collisionObjects = 0
   state.removedTriangles = 0
-  state.totalMeshes = visuals.length + collisionMeshes.length
+  state.totalMeshes = items.length
   state.error = ''
   mount.dataset.meshViewerRevealed = '0'
   mount.dataset.meshViewerCollisionObjects = '0'
 
-  for (const { visual, instance, url } of visuals) {
+  for (const { visual, instance, collision, link, url } of items) {
     if (runId !== activeRunId) return
-    setStatus(mount, `Loading STL ${state.loadedMeshes}/${visuals.length}`)
+    const item = visual || collision
+    setStatus(mount, `Loading geometry ${state.loadedMeshes}/${items.length}`)
     try {
-      const { geometry, removedTriangles } = await loadStlGeometry(url)
-      if (runId !== activeRunId) return
+      const { geometry, removedTriangles } = url
+        ? await loadMeshGeometry(url)
+        : { geometry: primitiveGeometry(item), removedTriangles: 0 }
+      if (runId !== activeRunId) { geometry.dispose(); return }
       state.removedTriangles += removedTriangles
-
-      const mesh = new THREE.Mesh(geometry, materialFor(Number(visual.index)))
-      mesh.castShadow = true
-      mesh.receiveShadow = true
-      tagVisualObject(mesh, visual)
-      for (const material of materialList(mesh.material)) {
-        setMaterialSelected(material, visualEditorNodeId(visual) === state.selectedNodeId)
-      }
-
+      const material = (visual ? materialFor : collisionMaterialFor)(Number(item.index))
+      const mesh = new THREE.Mesh(geometry, material)
       const group = new THREE.Group()
       group.matrixAutoUpdate = false
-      group.matrix.copy(visualTransformMatrix(instance, parseScale(visual.mesh_scale)))
-      tagVisualObject(group, visual)
+      const tag = visual ? tagVisualObject : tagCollisionObject
+      tag(mesh, item)
+      tag(group, item)
+      const nodeId = visual ? visualEditorNodeId(visual) : collisionEditorNodeId(collision)
+      setMaterialSelected(material, nodeId === state.selectedNodeId)
+      const scale = parseScale(item.mesh_scale)
+      if (visual) {
+        mesh.castShadow = mesh.receiveShadow = true
+        group.matrix.copy(visualTransformMatrix(instance, scale))
+      } else {
+        group.renderOrder = 8
+        group.matrix.copy(collisionTransformMatrix(link, collision, scale))
+        state.collisionObjects++
+      }
       group.add(mesh)
       layerControls?.applyObject(group)
       robotGroup.add(group)
-      state.loadedMeshes += 1
-      mount.dataset.meshViewerRevealed = String(state.loadedMeshes)
-      mount.dataset.meshViewerLoaded = String(state.loadedMeshes)
-      mount.dataset.meshViewerRepaired = String(state.removedTriangles)
-      setStatus(mount, `Rendering STL ${state.loadedMeshes}/${visuals.length}`)
-    } catch (error) {
-      state.failedMeshes += 1
-      state.error = error instanceof Error ? error.message : String(error)
-    }
-  }
-
-  for (const { collision, link } of collisionPrimitives) {
-    if (runId !== activeRunId) return
-    const geometry = collisionPrimitiveGeometry(collision)
-    if (!geometry) continue
-    const mesh = new THREE.Mesh(geometry, collisionMaterialFor(Number(collision.index)))
-    tagCollisionObject(mesh, collision)
-    for (const material of materialList(mesh.material)) {
-      setMaterialSelected(material, collisionEditorNodeId(collision) === state.selectedNodeId)
-    }
-    const group = new THREE.Group()
-    group.matrixAutoUpdate = false
-    group.renderOrder = 8
-    group.matrix.copy(collisionTransformMatrix(link, collision))
-    tagCollisionObject(group, collision)
-    group.add(mesh)
-    layerControls?.applyObject(group)
-    robotGroup.add(group)
-    state.collisionObjects += 1
-    mount.dataset.meshViewerCollisionObjects = String(state.collisionObjects)
-  }
-
-  let loadedCollisionMeshes = 0
-  for (const { collision, link, url } of collisionMeshes) {
-    if (runId !== activeRunId) return
-    setStatus(mount, `Loading collision STL ${loadedCollisionMeshes}/${collisionMeshes.length}`)
-    try {
-      const { geometry, removedTriangles } = await loadStlGeometry(url)
-      if (runId !== activeRunId) return
-      state.removedTriangles += removedTriangles
-
-      const mesh = new THREE.Mesh(geometry, collisionMaterialFor(Number(collision.index)))
-      tagCollisionObject(mesh, collision)
-      for (const material of materialList(mesh.material)) {
-        setMaterialSelected(material, collisionEditorNodeId(collision) === state.selectedNodeId)
-      }
-
-      const group = new THREE.Group()
-      group.matrixAutoUpdate = false
-      group.renderOrder = 8
-      group.matrix.copy(collisionTransformMatrix(link, collision, parseScale(collision.mesh_scale)))
-      tagCollisionObject(group, collision)
-      group.add(mesh)
-      layerControls?.applyObject(group)
-      robotGroup.add(group)
-      state.loadedMeshes += 1
-      loadedCollisionMeshes += 1
-      state.collisionObjects += 1
+      state.loadedMeshes++
       mount.dataset.meshViewerRevealed = String(state.loadedMeshes)
       mount.dataset.meshViewerLoaded = String(state.loadedMeshes)
       mount.dataset.meshViewerCollisionObjects = String(state.collisionObjects)
       mount.dataset.meshViewerRepaired = String(state.removedTriangles)
-      setStatus(mount, `Rendering collision STL ${loadedCollisionMeshes}/${collisionMeshes.length}`)
     } catch (error) {
-      state.failedMeshes += 1
+      if (runId !== activeRunId) return
+      state.failedMeshes++
       state.error = error instanceof Error ? error.message : String(error)
     }
   }
-
-  setStatus(
-    mount,
-    `${viewport.root_link || 'robot'}: ${state.loadedMeshes}/${state.totalMeshes} STL meshes, ${state.collisionObjects} collision overlays${
-      state.removedTriangles > 0 ? `, ${state.removedTriangles} repaired triangles` : ''
-    }`,
-  )
+  if (!state.loadedMeshes) throw new Error(state.error || 'No renderable geometry')
+  setStatus(mount, `Geometry ${state.loadedMeshes}/${state.totalMeshes} · collisions ${state.collisionObjects}`)
   layerControls?.refresh()
   mount.dataset.loadState = state.failedMeshes ? 'partial' : 'ready'
 }

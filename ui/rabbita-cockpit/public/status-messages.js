@@ -120,6 +120,8 @@ export const statusMessages = {
 }
 
 export const statusTemplates = [
+  ['Geometry {loaded}/{total} · collisions {collisions}', '几何体 {loaded}/{total} · 碰撞体 {collisions}'],
+  ['Loading geometry {loaded}/{total}', '正在加载几何体 {loaded}/{total}'],
   ['Loading STL {loaded}/{total}', '正在读取模型 {loaded}/{total}'],
   ['Rendering STL {loaded}/{total}', '正在显示模型 {loaded}/{total}'],
   ['Loading collision STL {loaded}/{total}', '正在读取碰撞模型 {loaded}/{total}'],

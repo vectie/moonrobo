@@ -1802,7 +1802,7 @@ fn render_twin(model : AppModel) -> Html {
     "twin-panel",
     "URDF Viewport",
     "Robot preview",
-    if model.last_source == "sample fallback" {
+    if model.last_source == "sample fallback" || sample_frame(snapshot) {
       badge("Preview", "neutral")
     } else {
       badge(viewport.status, status_tone(viewport.status))

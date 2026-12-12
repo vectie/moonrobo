@@ -31,11 +31,11 @@ function finiteAttributeArray(attribute, itemSize) {
   return { array: new Float32Array(clean), removed }
 }
 
-function sanitizeStlGeometry(geometry) {
+function sanitizeGeometry(geometry) {
   const position = finiteAttributeArray(geometry.getAttribute('position'), 3)
   if (!position || position.array.length === 0) {
     geometry.dispose()
-    throw new Error('STL contains no finite triangles')
+    throw new Error('Mesh contains no finite triangles')
   }
 
   const normal = finiteAttributeArray(geometry.getAttribute('normal'), 3)
@@ -55,22 +55,22 @@ function sanitizeStlGeometry(geometry) {
   }
 }
 
-async function fetchStlArrayBuffer(url) {
+async function fetchMesh(url) {
   const prefix = import.meta.env.BASE_URL.replace(/\/$/, '')
   const routedUrl = prefix && url.startsWith('/api/') ? `${prefix}${url}` : url
   const response = await fetch(routedUrl, { cache: 'no-store' })
   if (!response.ok) {
-    throw new Error(`STL fetch failed ${response.status}`)
+    throw new Error(`Mesh fetch failed ${response.status}`)
   }
   return await response.arrayBuffer()
 }
 
-async function loadStlGeometryData(url) {
+async function loadMeshGeometryData(url) {
   if (geometryCache.has(url)) return geometryCache.get(url)
   if (pendingLoads.has(url)) return await pendingLoads.get(url)
 
-  const pending = fetchStlArrayBuffer(url)
-    .then((arrayBuffer) => sanitizeStlGeometry(loader.parse(arrayBuffer)))
+  const pending = fetchMesh(url)
+    .then(bytes => parseMesh(url, bytes))
     .then((data) => {
       geometryCache.set(url, data)
       return data
@@ -82,8 +82,8 @@ async function loadStlGeometryData(url) {
   return await pending
 }
 
-export async function loadStlGeometry(url) {
-  const data = await loadStlGeometryData(url)
+export async function loadMeshGeometry(url) {
+  const data = await loadMeshGeometryData(url)
   const geometry = data.geometry.clone()
   geometry.computeBoundingBox()
   geometry.computeBoundingSphere()
@@ -91,4 +91,39 @@ export async function loadStlGeometry(url) {
     geometry,
     removedTriangles: data.removedTriangles,
   }
+}
+
+// OBJLoader parses geometry locally. Ignore material libraries and never
+// follow paths embedded in a model.
+export async function parseMesh(url, bytes) {
+  if (!/\.obj$/i.test(url)) return sanitizeGeometry(loader.parse(bytes))
+  const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js')
+  const objects = new OBJLoader().parse(new TextDecoder().decode(bytes))
+  const parts = []
+  objects.traverse(object => {
+    if (object.isMesh) parts.push(object.geometry.getAttribute('position').array)
+    object.geometry?.dispose()
+    for (const material of [object.material].flat()) material?.dispose()
+  })
+  const positions = new Float32Array(parts.reduce((count, part) => count + part.length, 0))
+  let offset = 0
+  for (const part of parts) { positions.set(part, offset); offset += part.length }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  return sanitizeGeometry(geometry)
+}
+
+export function primitiveGeometry(item) {
+  const positive = value => Number.isFinite(value) && value > 0
+  if (item.geometry_kind === 'box') {
+    const size = item.size.trim().split(/\s+/).map(Number)
+    if (size.length === 3 && size.every(positive)) return new THREE.BoxGeometry(...size)
+  }
+  if (item.geometry_kind === 'sphere' && positive(item.radius)) {
+    return new THREE.SphereGeometry(item.radius, 20, 12)
+  }
+  if (item.geometry_kind === 'cylinder' && positive(item.radius) && positive(item.length)) {
+    return new THREE.CylinderGeometry(item.radius, item.radius, item.length, 24).rotateX(Math.PI / 2)
+  }
+  throw new Error('Missing or unsupported URDF dimensions')
 }
