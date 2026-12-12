@@ -331,7 +331,7 @@ function workspace(t, responses, search = '', generated = false) {
       requests.push({ url, ...options })
       const result = responses.shift()
       if (result instanceof Error) throw result
-      return { ok: true, json: async () => result }
+      return { ok: true, json: async () => typeof result === 'function' ? result() : result }
     },
     loadViewer: async () => ({ createPoseReplayViewer: () => ({
       dispose() {}, setModel() {}, fitCamera() {}, clearTracks() {}, setFrame(_, frame) { frames.push(frame.time_s) },
@@ -458,4 +458,71 @@ test('Operate validates against the current G1 registry and does not poll after 
   await h.idle()
   assert.equal(h.el('lw-experiment').value, 'warm')
   assert.equal(h.requests.length, 2)
+})
+
+test('G1 resumes a non-default candidate and evaluation only while its exact physics report is available', async t => {
+  const registry = structuredClone(recorded)
+  const actor = { uri: 'moondata://blobs/sha256/ab/abc007', checksum: 'sha256:abc007' }
+  const warm = registry.experiments.find(row => row.experiment_id === 'warm')
+  warm.candidates.push({ ...candidate, seed: 7, checkpoint_ref: actor })
+  const report = {
+    ...physics('warm'), seed: 7, evaluation_mode: 'fresh-ten-second',
+    followup: { format: 'moonrobo.g1-candidate-followup.v1', physical_execution_allowed: false, original_duration_s: 2,
+      candidates: [{ seed: 7, evaluations: [{ mode: 'fresh-ten-second', summary: stats }] }] },
+  }
+  const replaced = { ...report, data_ref: { uri: 'moondata://blobs/sha256/de/def123', checksum: 'sha256:def123' } }
+  const h = workspace(t, [registry, report, registry, replaced])
+  const saved = { kind: 'g1', experimentId: 'warm', section: 'results', seed: 7, mode: 'fresh-ten-second',
+    checkpointChecksum: actor.checksum, physicsChecksum: reference.checksum, trialKey: '["stand",20,null]', timeS: .06 }
+  await h.reopen(saved)
+  assert.equal(h.requests.length, 2)
+  assert.match(h.requests[1].url, /\/warm\/physics\/7\/fresh-ten-second$/)
+  assert.equal(h.el('le-inspector').hidden, false)
+  assert.equal(h.el('le-evaluation').value, saved.mode)
+  assert.equal(h.el('le-cursor').value, '2')
+  h.el('le-prev').click()
+  assert.deepEqual(h.views.at(-1), { ...saved, timeS: .04 })
+
+  // The actor, trial and sample still match, but the evidence has been replaced.
+  await h.reopen(h.views.at(-1))
+  assert.equal(h.el('le-inspector').hidden, true)
+  assert.match(h.el('le-status').textContent, /changed or is missing/)
+  assert.equal(h.requests.length, 4)
+})
+
+test('a late G1 recording cannot overwrite a newer reopen of another clip in the same experiment', async t => {
+  const started = Promise.withResolvers(), delayed = Promise.withResolvers()
+  const h = workspace(t, [recorded, () => { started.resolve(); return delayed.promise }, recorded, replay])
+  const saved = { kind: 'g1', experimentId: 'warm', section: 'replay', modelChecksum: replay.model.sha256 }
+  const first = h.reopen({ ...saved, clipId: 'walk', clipTimeS: .25 })
+  await started.promise
+  const latest = { ...saved, clipId: 'step', clipTimeS: .75 }
+  await h.reopen(latest)
+  assert.equal(h.requests[1].signal.aborted, true)
+  const updates = h.views.length
+  delayed.resolve(replay)
+  await first
+  assert.equal(h.views.length, updates)
+  assert.deepEqual(h.views.at(-1), latest)
+  assert.deepEqual(h.frames, [.75])
+  assert.equal(h.el('lr-action').value, 'step')
+  assert.equal(h.el('lr-time').value, '0.75')
+})
+
+test('G1 checks the recording source, model and timeline before drawing a saved frame', async t => {
+  const foreign = { ...replay, source: { model_ref: 'another_robot/scene.xml' } }
+  const changed = { ...replay, model: { ...replay.model, sha256: 'b'.repeat(64) } }
+  const h = workspace(t, [recorded, foreign, recorded, changed, recorded, replay, recorded, replay])
+  const saved = { kind: 'g1', experimentId: 'warm', section: 'replay', clipId: 'step', clipTimeS: 0, modelChecksum: replay.model.sha256 }
+  await h.reopen(saved)
+  assert.match(h.el('lr-status').textContent, /different robot/)
+  await h.reopen(saved)
+  assert.match(h.el('lr-status').textContent, /unavailable/)
+  await h.reopen({ ...saved, clipTimeS: 1.1 })
+  assert.equal(h.el('lr-player').hidden, true)
+  assert.deepEqual(h.frames, [])
+  await h.reopen(saved)
+  assert.deepEqual(h.frames, [0])
+  assert.equal(h.el('lr-action').value, 'step')
+  assert.equal(h.el('lr-play').getAttribute('aria-pressed'), 'false')
 })
