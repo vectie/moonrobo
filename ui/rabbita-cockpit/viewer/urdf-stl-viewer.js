@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { loadMeshGeometry, primitiveGeometry } from './urdf-geometry.js'
+import { loadMeshGeometry, meshAssetPath, primitiveGeometry } from './urdf-geometry.js'
 import { createUrdfTransformEditor } from './urdf-transform-controls.js'
 
 const viewerRegistry = new WeakMap()
@@ -37,42 +37,6 @@ function setStatus(mount, text) {
     mount.appendChild(node)
   }
   node.textContent = text
-}
-
-function encodePath(path) {
-  return path
-    .split('/')
-    .filter((segment) => segment && segment !== '.')
-    .map((segment) => encodeURIComponent(segment))
-    .join('/')
-}
-
-function normalizePath(path) {
-  const parts = []
-  for (const raw of String(path || '').split('/')) {
-    if (!raw || raw === '.') continue
-    if (raw === '..') {
-      parts.pop()
-      continue
-    }
-    parts.push(raw)
-  }
-  return parts.join('/')
-}
-
-function dirname(path) {
-  const index = path.lastIndexOf('/')
-  return index < 0 ? '' : path.slice(0, index)
-}
-
-function meshAssetPath(viewport, item) {
-  const resolved = normalizePath(String(item.resolved_mesh_path || ''))
-  if (resolved) return `/api/robobook/assets/${encodePath(resolved)}`
-  const filename = String(item.mesh_filename || '')
-  if (!filename || /^(https?:|file:|package:)/i.test(filename)) return ''
-  return `/api/robobook/assets/${encodePath(
-    normalizePath(`${dirname(String(viewport.source_path || ''))}/${filename}`),
-  )}`
 }
 
 function parseScale(value) {

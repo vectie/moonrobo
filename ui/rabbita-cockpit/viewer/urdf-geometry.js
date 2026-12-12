@@ -127,3 +127,46 @@ export function primitiveGeometry(item) {
   }
   throw new Error('Missing or unsupported URDF dimensions')
 }
+
+function encodePath(path) {
+  return path
+    .split('/')
+    .filter((segment) => segment && segment !== '.')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')
+}
+
+function normalizePath(path) {
+  const parts = []
+  for (const raw of String(path || '').split('/')) {
+    if (!raw || raw === '.') continue
+    if (raw === '..') {
+      parts.pop()
+      continue
+    }
+    parts.push(raw)
+  }
+  return parts.join('/')
+}
+
+function dirname(path) {
+  const index = path.lastIndexOf('/')
+  return index < 0 ? '' : path.slice(0, index)
+}
+
+// The asset route is already rooted at the selected book. In particular,
+// a macOS Application Support path must never become a URL segment.
+export function meshAssetPath(viewport, item) {
+  const resolved = normalizePath(String(item.resolved_mesh_path || ''))
+  const source = normalizePath(viewport.source_path)
+  const documentPath = normalizePath(viewport.resolved_path)
+  const root = source && documentPath.endsWith('/' + source) ? documentPath.slice(0, -source.length) : ''
+  if (resolved && (!root || resolved.startsWith(root))) {
+    return '/api/robobook/assets/' + encodePath(resolved.slice(root.length))
+  }
+  const filename = String(item.mesh_filename || '')
+  if (!filename || /^(https?:|file:|package:)/i.test(filename)) return ''
+  return `/api/robobook/assets/${encodePath(
+    normalizePath(`${dirname(String(viewport.source_path || ''))}/${filename}`),
+  )}`
+}

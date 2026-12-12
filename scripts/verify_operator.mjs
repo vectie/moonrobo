@@ -1,0 +1,105 @@
+// Smoke test the existing host with a disposable E1 example. Refuse to send
+// any write request, including when a regression would otherwise submit one.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { performance } from 'node:perf_hooks'
+const { chromium } = createRequire(import.meta.url)('playwright')
+const host = new URL(process.argv[2])
+assert.equal(host.hostname, '127.0.0.1')
+assert.equal(host.protocol, 'http:')
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true })
+try {
+  const page = await browser.newPage({ viewport: { width: 1360, height: 890 }, serviceWorkers: 'block' })
+  page.setDefaultTimeout(20000)
+  const writes = [], errors = [], external = []
+  let scenario = 'example'
+  page.on('pageerror', error => errors.push(String(error)))
+  await page.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (!['GET', 'HEAD'].includes(request.method())) {
+      writes.push(url.pathname)
+      return route.abort()
+    }
+    if (['data:', 'blob:'].includes(url.protocol)) return route.continue()
+    if (url.origin !== host.origin) { external.push(url.origin); return route.abort() }
+    if (url.pathname === '/api/cockpit/snapshot') {
+      if (scenario === 'missing') return route.fulfill({ status: 503, json: { message: 'unavailable' } })
+      if (scenario === 'stale') {
+        const snapshot = await (await route.fetch()).json()
+        snapshot.sidecar.command_available = true
+        snapshot.telemetry.frame_id = 'stale-fixture'
+        snapshot.bridge.telemetry_stale = true
+        return route.fulfill({ json: snapshot })
+      }
+    }
+    if (scenario === 'uncertain' && url.pathname === '/api/moonrobo/executions') {
+      return route.fulfill({ json: { execution_count: 1, verified_count: 0, latest_snapshot_id: 'open-1',
+        latest: { status: 'bridge-accepted', snapshot: { task_id: 'example-attempt', bridge_status: 'Accepted',
+          runtime_status: 'unknown', runtime_health_persisted: false } } } })
+    }
+    return route.continue()
+  })
+  const click = selector => page.locator(selector).first().click()
+  const enter = name => click('[data-workspace="' + name + '"]')
+  const wait = text => page.getByText(text, { exact: false }).first().waitFor()
+  const fits = async () => assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
+  await page.goto(host.href, { waitUntil: 'domcontentloaded' })
+  const languages = page.locator('#moonsuite-language select')
+  await languages.selectOption('en-US')
+  await wait('Sample workspace')
+  await wait('Open simulator')
+  const preview = page.locator('[data-mesh-viewer-loaded]').first()
+  await preview.waitFor()
+  await page.waitForFunction(() => document.querySelector('[data-load-state="ready"]'))
+  const objects = Number(await preview.getAttribute('data-mesh-viewer-loaded'))
+  assert.ok(objects > 0)
+  if (process.env.MOONROBO_SEED === '1') assert.equal(objects, 6)
+  const started = performance.now()
+  await click('.operator-next-action')
+  await click('.console-check > summary')
+  await wait('Expected timeout and repeated nonce rejection confirmed.')
+  await page.locator('[data-refresh]:enabled').first().waitFor()
+  const elapsedMs = Math.round(performance.now() - started)
+  await page.frameLocator('#robot-console-simulator').locator('#e1').click()
+  await page.waitForFunction(() => document.getElementById('simulation-target')?.textContent === 'Noetix E1')
+  assert.equal(await page.locator('#workspace-robot').inputValue(), 'workspace')
+  await languages.selectOption('zh-Hans')
+  await wait('两次仿真步进')
+  await click('[data-theme-toggle]')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fits()
+  await enter('data')
+  await click('[data-job] summary')
+  await wait('三种预期结果')
+  await click('[data-hold] summary')
+  await wait('影子测试通过')
+  await fits()
+  await page.locator('#workspace-robot').selectOption('g1-simulation')
+  await wait('此 RoboBook 暂无 G1 实验')
+  assert.equal(await page.locator('.review-panel').count(), 0)
+  await click('#section-replay')
+  assert.equal(await page.locator('#lw-show-recordings').isHidden(), true)
+  await page.locator('#workspace-robot').selectOption('workspace')
+  await languages.selectOption('en-US')
+  await enter('tasks')
+  await click('#section-history')
+  await enter('diagnostics')
+  await click('#section-readiness')
+  await enter('operate')
+  for (const [mode, text] of [['stale', 'No fresh telemetry'], ['missing', 'Workspace unavailable'],
+    ['example', 'Open simulator'], ['uncertain', 'Review attempt']]) {
+    scenario = mode
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await wait(text)
+    assert.equal(await page.locator('.operator-next-action.is-danger').count(), 0)
+  }
+  await click('.operator-next-action')
+  await wait('example-attempt')
+  assert.deepEqual(errors, [])
+  assert.deepEqual(writes, [])
+  assert.deepEqual(external, [])
+  console.log(JSON.stringify({ objects, elapsedMs, cockpitClicks: 2, writes, external, errors }))
+} finally {
+  await browser.close()
+}
