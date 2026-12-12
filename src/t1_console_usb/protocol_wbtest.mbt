@@ -62,6 +62,7 @@ test "pause, broken axes, interrupted enable and reboot are distinct faults" {
 }
 
 ///|
+#cfg(target="native")
 test "native entropy and explicit port restriction" {
   let candidate = random_nonce()
   assert_true(valid_id(@utf8.decode_lossy(candidate[:])[:]))
