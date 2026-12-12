@@ -41,6 +41,8 @@ identifiers. Pair every consequential status with words.
 
 ## Evidence on hand
 
-The [software checks](docs/qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification)
-cover synthetic attempts, workload fixtures and recorded simulations.
+The [cockpit checks](docs/qualification/COCKPIT_RETURN_20261213.md) cover
+returning to an interrupted task, a saved comparison and a recorded trial.
+The [earlier checks](docs/qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification)
+cover the underlying execution, workload and replay evidence.
 Physical results require independent evidence for the named device.

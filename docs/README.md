@@ -11,9 +11,9 @@ durable robot data artifacts.
 
 ## Reading Map
 
-- [Cockpit redesign proposal](project/COCKPIT_REDESIGN.md) shows how a
-  returning operator could resume work and find a specific receipt on
-  desktop and phone.
+- [Cockpit redesign](project/COCKPIT_REDESIGN.md) and its
+  [verification results](qualification/COCKPIT_RETURN_20261213.md) show
+  how to resume work and find a specific receipt on desktop and phone.
 - [Operator guide](OPERATOR_WORKFLOW.md) covers the current decision flow,
   console records, failure comparisons and workload reports.
 - The [five-phase follow-up](project/MOONROBO_NEXT_DECISIONS.md#next-decisions)

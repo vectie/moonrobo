@@ -1,6 +1,10 @@
 # Return to the selected robot
 
-**MoonRobo UI/UX proposal · 12 December 2026 · Design only**
+**MoonRobo cockpit · Designed 12 December 2026 · Implemented 13 December 2026**
+
+See [the implemented screens and verification results](../qualification/COCKPIT_RETURN_20261213.md)
+and the [operator guide](../OPERATOR_WORKFLOW.md). The sketches below
+record the design intent. The proposed operator study remains open.
 
 Open **Operate** on the work that needs attention. An operator returning
 tomorrow should see the selected robot, the source of the evidence, what
@@ -11,7 +15,7 @@ desktop and browser. Give the phone the same decisions in a shorter layout.
 navigation, status, history and recovery agree. It also works with the
 robot disconnected.
 
-## Where the current flow loses the operator
+## What the original flow made difficult
 
 The review used the built cockpit in Chrome with the checkout at `bcb0c030`.
 It used a disposable E1 book and the [four-attempt fixture](../../scripts/verify_operator.mjs)
@@ -29,7 +33,7 @@ Operator performance still needs a usability test.
 
 ## The first screen
 
-The sketches show the proposed hierarchy using the synthetic example.
+The sketches show the intended hierarchy using the synthetic example.
 The workspace identifies E1. The example receipt lacks a confirmed robot
 identity, so the two facts stay separate.
 
@@ -63,8 +67,10 @@ previous selection, scroll and keyboard focus.
 
 When the operator selects **Prepare a command**, the model and editor
 become the main content. Keep offline preview available where supported.
-Show the actual command stage, parameter units and the existing review
-steps here. Keep any restriction beside the action it affects.
+Show the actual command stage, duration in milliseconds and the existing
+review steps here. X and yaw follow the selected bridge. The current
+snapshot supplies no unit metadata for these axes. Keep any restriction
+beside the action it affects.
 
 ### Phone · 390 × 844
 
@@ -157,7 +163,13 @@ second history store. Load the 3D preview when the task needs it. Keep an
 operator's draft intact during inspection and make unsaved changes visible
 before a book switch.
 
-## Delivery plan
+## Delivery plan and acceptance criteria
+
+The five phases use the same browser and desktop entry point. The shared
+navigation landed in phase 2. The T1 and G1 view references landed with
+their respective readers in phase 4 so each could be checked against its
+own records. Phase 5 covered automated software checks. The operator study
+below is the remaining measure of human performance.
 
 | Phase | Deliverable | Exit check |
 |---|---|---|

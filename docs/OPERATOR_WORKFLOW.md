@@ -12,6 +12,8 @@ flowchart LR
     Book[RoboBook and selected robot] --> Host[Native host]
     Health[Bridge and runtime reports] --> Host
     Host -->|snapshot, readiness, proofs| View[Operate]
+    Bookmark[Local view reference] -->|book and robot| View
+    View -->|check saved plan or trial| Host
     View -->|inspect| Checks[System]
     View -->|past attempt| History[Tasks]
     View -->|offline| Sim[Robot / Simulator]
@@ -28,6 +30,26 @@ flowchart LR
 ```
 
 **Operate** shows the current restriction and one primary next action.
+The robot selector stays visible as you move between workspaces. On a
+phone the five workspace buttons sit at the bottom. **Overview** keeps
+the source and next decision together. **Command** opens the model,
+parameters and review steps. Duration is in milliseconds. Check the
+selected bridge for X and yaw units.
+
+Choose **Review attempt** to see its receipt and feedback together.
+For several possible matches, compare the task, time and receipt before
+opening one. **Back** returns to the originating view and search. An
+interrupted read keeps known open attempts visible until the same book
+can be checked again. A later success on a different task cannot settle
+those attempts.
+
+When there is no more urgent review, **Continue comparison** or
+**Reopen experiment** can return you to saved work. This browser stores
+a reference for the current book and robot. On return the cockpit checks
+the record again. Missing records link back to the appropriate list.
+Opening a view cannot restore approval, send a command or submit a draft.
+The reference is local to this browser profile and host address.
+
 The example host supplies a mock frame. Even a zero telemetry age and a
 working bridge executable cannot establish live control. A missing bridge
 makes offline simulation useful. Verify the installation in **System**.
@@ -47,9 +69,10 @@ closed attempts. **Show more attempts** reveals the next ten. Search covers
 the entire report. Check **Unknown capture time** for undated failures.
 They cannot displace a known latest capture.
 
-In **System → Readiness**, expand **Evidence references** for the receipt,
-bridge request and file paths. Choose **Find in History** for that snapshot
-or **View all attempts** for the full list. Missing or mismatched feedback
+In **System → Readiness**, start with the first failed check. Choose
+**Inspect connection** for a missing bridge, or follow the action for
+the reported check. Select an open receipt to inspect its feedback and
+bridge request. Expand **Source files** for paths. Missing or mismatched feedback
 can change the assessment since execution. If a read fails, refresh and
 inspect the records. Reading a receipt never replays the command.
 
@@ -93,7 +116,10 @@ leg-drift issue, with input hashes, owner and condition for reconsideration.
 It rechecks the recorded summaries, without recreating the physical trial.
 
 For **Unitree G1**, choose a research RoboBook containing registered
-experiments. A bundled archive is a separate example. Filter for unqualified
+experiments. A shared link opens its requested experiment directly.
+Returning through Overview restores the recorded candidate, trial and
+cursor after their identifiers and evidence have been checked. A 3D clip
+has its own paused position. A bundled archive is a separate example. Filter for unqualified
 candidates and open an experiment in **Results**. Select a candidate, then
 use **Inspect first failure**. A failed trial opens at the start of its
 last two recorded seconds. **Earlier tracking error** appears when five
@@ -127,7 +153,12 @@ candidates or investigating multiple failures.
 
 ## How much work did the job take?
 
-**Data → Library → T1** runs three independent tabletop simulations. The
+**Data → Library → T1** starts with saved coverage. Choose the missing
+reference to fill in its conditions. Drafts survive inspection in other
+workspaces. Save or discard them before switching robots. If another
+operator has reported all jobs, Overview offers **View completed comparison**.
+
+Expand **Offline tabletop simulation** to run three independent examples. The
 same closing command lifts an object within reach and closes on empty space
 for the offset object. Check the object position, lift and final support.
 The interrupted case stops while the gripper still holds the load, so

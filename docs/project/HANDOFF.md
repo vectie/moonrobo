@@ -30,6 +30,20 @@
   visibility before any test helper scrolls. The [redesign proposal](COCKPIT_REDESIGN.md)
   records both layouts and the exact fixture.
 
+## 2026-12-13 · Resuming cockpit work
+
+- A recorded G1 research book may have a MoonData root and no workspace
+  robot snapshot. Requesting that snapshot returned HTTP 500 and labelled
+  valid experiments offline. Use the MoonData root for recorded views.
+  Keep explicit links separate from URLs generated while browsing.
+- A snapshot ID can occur on several attempts. Keep receipt, bridge,
+  task and capture identity together. A failed refresh may retain pending
+  rows for inspection. Clear them on book or robot changes and never
+  carry forward a verified count or command authority from an old read.
+- The default X value of 0.10 failed native number-input validation with
+  the integer step. Check fractional axes and keyboard tab focus in the
+  [operator smoke test](../../scripts/verify_operator.mjs).
+
 ## 2026-12-12 · Comparing evidence across attempts
 
 - Reuse the host execution report for display. Saved flags can outlive the
