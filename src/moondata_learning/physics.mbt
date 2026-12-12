@@ -72,7 +72,7 @@ fn read_registered_physics(
         seed,
         data_ref: payload.data_ref,
         report,
-        reference_context: reference_context(root, experiment, report),
+        reference_context: reference_context(root, experiment, report, seed),
         evaluation_mode: Some(mode),
         original_duration_s,
         followup,

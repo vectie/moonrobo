@@ -5,9 +5,10 @@ fn reference_context(
   root : String,
   experiment : LearningExperiment,
   report : Json,
+  seed : Int32,
 ) -> Json? {
   guard report is { "tracking_quality_target": target, .. } else { return None }
-  let context = read_reference_context(root, experiment, report, target) catch {
+  let context = read_reference_context(root, experiment, report, target, seed) catch {
     _ => { "status": "unavailable" }
   }
   Some(context)
@@ -19,6 +20,7 @@ fn read_reference_context(
   experiment : LearningExperiment,
   report : Json,
   target : Json,
+  seed : Int32,
 ) -> Json raise {
   let registered = fn(path : String, kind : String) -> @data.DataRef raise {
     guard experiment.payloads.filter(p => p.relative_path == path) is [entry] &&
@@ -33,10 +35,10 @@ fn read_reference_context(
   let study = registered(
     "policy/reference-study.json", "learning-reference-study",
   )
+  let source = read_payload_json(root, study)
   guard target is { "reference_manifest_sha256": String(digest), .. } &&
     manifest.checksum == "sha256:" + digest &&
-    read_payload_json(root, study)
-    is { "reference_manifest_sha256": String(parent), .. } &&
+    source is { "reference_manifest_sha256": String(parent), .. } &&
     parent == digest else {
     fail("reference manifest does not match the report and study")
   }
@@ -45,6 +47,9 @@ fn read_reference_context(
       study.checksum == "sha256:" + bound else {
       fail("physics report refers to another study")
     }
+  } else if report is { "source_study_sha256": bound, .. } &&
+    !(bound is String(hash) && study.checksum == "sha256:" + hash) {
+    fail("initialization physics refers to another study")
   }
   guard read_payload_json(root, manifest)
     is {
@@ -97,6 +102,7 @@ fn read_reference_context(
     "study_sha256": Json(study.checksum),
     "reference_manifest_sha256": Json(manifest.checksum),
     "scene_sha256": Json(scene),
+    "models": reference_models(report, source, seed),
     "simulator_version": Json("MuJoCo " + version),
     "joints_sha256": Json(@data.text_checksum(mapping.stringify())),
     "dt_s": Json(dt),
