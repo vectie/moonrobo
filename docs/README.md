@@ -11,6 +11,8 @@ durable robot data artifacts.
 
 ## Reading Map
 
+- [Operator guide](OPERATOR_WORKFLOW.md) covers the current decision flow,
+  console records, failure comparisons and workload reports.
 - [Operator workflow review](project/OPERATOR_WORKFLOW_REVIEW.md) and
   [read-only cockpit observations](qualification/READ_ONLY_COCKPIT_20261212.md)
   cover proposed improvements to readiness, console checks, replay and training.

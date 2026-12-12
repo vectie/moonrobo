@@ -1,5 +1,21 @@
 # MoonRobo handoff
 
+## 2026-12-12 · Operator workflow verification
+
+- A status fetch used to dispatch a ready task. Keep passive responses
+  separate from explicit steps. Ignore outdated approvals after draft edits.
+  The host serializes Int64 times as decimal strings. A second stringify
+  loses their display value. Zero means the turn has no usable timestamp.
+- Rabbita can reuse adjacent divs across tabs. Use separate mount points
+  for external UI and test switching from the library to G1 with both
+  outcome reviews open. Recheck that an empty registry has no replay action.
+- Test the shipped six-piece URDF in a real packaged application-data path.
+  The local E1 assembly uses STL, while the seed uses OBJ and primitives.
+  Asset URLs must be relative to the RoboBook, even under Application Support.
+- A T1B2 hello cannot distinguish R2 TFT from R01 input-only. The status
+  sent for poll N precedes sample N. Never use the simulated response as
+  independent panel evidence. See the [operator guide](../OPERATOR_WORKFLOW.md).
+
 ## 2026-12-12 · Interpreting the cockpit
 
 - The example snapshot builds a mock bridge with age zero. Verify the source

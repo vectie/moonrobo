@@ -51,8 +51,12 @@ Operate, Robot, Tasks, Data, and System are available from the cockpit
 navigation. The [packaged desktop app](docs/DESKTOP_BUNDLE.md) opens this same
 cockpit inside its window.
 
-Open **Robot → Simulator** for the offline T1/E1 console. The E1 **Operate →
-Telemetry** section links to the local camera and headset viewers.
+Open **Robot → Simulator → Check console** to replay the bundled T1 fixture
+or inspect a [saved bench check](examples/t1-console/README.md). Use
+**Data → Library** for the E1 and T1 outcome reviews. For recorded G1
+experiments, use **Data → Results** to inspect failed trials. See the
+[operator guide](docs/OPERATOR_WORKFLOW.md) for evidence and handoff details.
+The E1 **Operate → Telemetry** section links to the local camera and headset viewers.
 
 Pass a RoboBook path after `serve` to open a different workspace. Use
 `moon run cmd/main --target native -- help` for the command reference.

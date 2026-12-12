@@ -1,6 +1,6 @@
 # MoonRobo from the operator's point of view
 
-2026-12-12 · Product proposal · [Observed baseline](../qualification/READ_ONLY_COCKPIT_20261212.md)
+2026-12-12 · Product proposal · [Implementation and limits](../OPERATOR_WORKFLOW.md) · [Observed baseline](../qualification/READ_ONLY_COCKPIT_20261212.md)
 
 **What can this particular robot do, under which conditions, and what is
 the cheapest safe way to find out more?** MoonRobo should make that question

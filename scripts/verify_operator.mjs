@@ -51,7 +51,10 @@ try {
   await wait('Open simulator')
   const preview = page.locator('[data-mesh-viewer-loaded]').first()
   await preview.waitFor()
-  await page.waitForFunction(() => document.querySelector('[data-load-state="ready"]'))
+  // The optional E1 assembly has 50 geometry instances. Wait for the
+  // terminal state rather than confusing partial geometry with a slow load.
+  await page.waitForFunction(() => document.querySelector('[data-load-state="ready"], [data-load-state="partial"]'), null, { timeout: 120000 })
+  assert.equal(await preview.getAttribute('data-load-state'), 'ready', await preview.getAttribute('data-mesh-viewer-status'))
   const objects = Number(await preview.getAttribute('data-mesh-viewer-loaded'))
   assert.ok(objects > 0)
   if (process.env.MOONROBO_SEED === '1') assert.equal(objects, 6)
