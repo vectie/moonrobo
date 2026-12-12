@@ -316,7 +316,10 @@ fn render_task_message_row(
         class="command-button secondary",
         type_="button",
         disabled=model.loading_task_message_review,
-        attrs=@html.Attrs::build().data_set("work-link", "message-\{item.message_path}"),
+        attrs=@html.Attrs::build().data_set(
+          "work-link",
+          "message-\{item.message_path}",
+        ),
         on_click=dispatch(
           OpenTaskMessageReviewRoute(task_message_detail_route(item.task_id)),
         ),
