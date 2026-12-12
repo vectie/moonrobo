@@ -200,3 +200,53 @@ test "a matching echo cannot verify a different frame, request, receipt or robot
   assert_eq(outcome(), "receipt-missing")
   assert_false(loop_feedback(root).ready)
 }
+
+///|
+test "a fresh session reopens linked evidence after each read even if the attempt count never changes" {
+  let root = execution_test_book("projection-freshness")
+  write_verified_execution_snapshot(root, "first", 1000L)
+  let get = fn(path) { @host_api.route(root, "GET", path) }
+  let read_session = fn() -> @host_api.RoboSessionResponse raise {
+    let response = get(@host_api.robo_session_path())
+    assert_eq(response.status, 200)
+    @json.from_json(@json.parse(response.body))
+  }
+  let original = read_session()
+  let first = original.execution_proof.latest.unwrap()
+  let feedback_path = first.snapshot.physical_feedback_path
+  let feedback = @fsx.read_file_to_string(feedback_path)
+  assert_true(first.verified)
+  assert_eq(original.resident.verified_execution_count, 1)
+  assert_eq(get(@host_api.snapshot_path()).status, 200)
+  @fsx.remove_file(feedback_path)
+  let missing = read_session()
+  assert_eq(missing.execution_proof.execution_count, 1)
+  assert_eq(missing.execution_proof.verified_count, 0)
+  assert_eq(missing.resident.verified_execution_count, 0)
+  assert_eq(
+    missing.resident.latest_execution.unwrap().status,
+    "outcome-unconfirmed",
+  )
+  assert_eq(
+    missing.execution_proof.latest.unwrap().command_outcome_status,
+    "feedback-missing",
+  )
+  assert_false(missing.handoff.loop_ready)
+  assert_false(loop_feedback(root).ready)
+  @fsx.write_string_to_file(feedback_path, feedback)
+  let restored = read_session()
+  assert_true(restored.execution_proof == original.execution_proof)
+  assert_eq(restored.resident.verified_execution_count, 1)
+  assert_true(loop_feedback(root).ready)
+  @fsx.write_string_to_file(first.snapshot_path, "{")
+  for
+    path in [
+      @host_api.robo_session_path(),
+      @host_api.moonrobo_gateway_status_path(),
+      @host_api.platform_loop_proof_path(),
+    ] {
+    let response = get(path)
+    assert_eq(response.status, 500)
+    assert_true(response.body.contains("parse-task-execution"))
+  }
+}

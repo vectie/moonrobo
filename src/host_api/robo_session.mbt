@@ -157,35 +157,43 @@ fn session_from_state(
 
 ///|
 pub fn robo_session_response(root : String) -> HostApiResponse {
-  let book = match @runtime.load_robobook(root) {
-    Ok(book) => book
-    Err(issue) =>
-      return error_response(500, issue.code, issue.path, issue.message)
+  let view = match read_queue(root, 0L) {
+    Ok(view) => view
+    Err(response) => return response
   }
+  match view.session() {
+    Ok(session) => json_response(200, Json(session))
+    Err(response) => response
+  }
+}
+
+///|
+fn QueueProjection::session(
+  self : QueueProjection,
+) -> Result[RoboSessionResponse, HostApiResponse] {
+  let book = self.platform.book
+  let root = book.root
+  let resident = self.resident
+  let proof = self.platform.executions
   let (runtime_status, runtime_bridge_base_url) = latest_runtime_context(root)
   let conversation = match
     robo_session_conversation(root, runtime_status, runtime_bridge_base_url) {
     Ok(conversation) => conversation
-    Err(response) => return response
+    Err(response) => return Err(response)
   }
-  let resident = resident_after_task(root, book)
   let mapping = @resident.digital_physical_mapping(
     book,
     resident,
     runtime_status~,
     runtime_bridge_base_url~,
   )
-  let proof = match task_execution_proof_report(root) {
-    Ok(proof) => proof
-    Err(response) => return response
-  }
   let (latest_turn, turn_count) = match latest_robo_turn(root) {
     Ok(result) => result
-    Err(response) => return response
+    Err(response) => return Err(response)
   }
   let (latest_loop, loop_count) = match latest_robo_loop(root) {
     Ok(result) => result
-    Err(response) => return response
+    Err(response) => return Err(response)
   }
   let has_task = conversation.latest_task_id != ""
   let status = if has_task {
@@ -197,48 +205,35 @@ pub fn robo_session_response(root : String) -> HostApiResponse {
         runtime_bridge_base_url,
       ) {
       Ok(record) => record.status
-      Err(response) => return response
+      Err(response) => return Err(response)
     }
   } else {
     empty_task_status(runtime_status, runtime_bridge_base_url)
   }
-  let memory = match moonbook_memory_pack(root, 0L) {
-    Ok(memory) => memory
-    Err(response) => return response
-  }
-  let handoff_response = robo_handoff_response(root)
-  if handoff_response.status < 200 || handoff_response.status >= 300 {
-    return handoff_response
-  }
-  let handoff = match decode_handoff(handoff_response) {
-    Ok(value) => value
-    Err(response) => return response
-  }
+  let handoff = self.handoff()
+  let memory = self.memory_pack()
   let session = session_from_state(
     status, false, conversation, resident, mapping, proof, latest_turn,
   )
-  json_response(
-    200,
-    Json(RoboSessionResponse::{
-      status: session_status(has_task, mapping, session.execution_verified),
-      has_task_message: has_task,
-      session,
-      conversation,
-      resident,
-      mapping,
-      execution_proof: {
-        execution_count: proof.execution_count,
-        verified_count: proof.verified_count,
-        latest_snapshot_id: proof.latest_snapshot_id,
-        latest: proof.latest,
-      },
-      handoff,
-      latest_loop,
-      loop_count,
-      latest_turn,
-      turn_count,
-      memory,
-      message: "Robo session is projected from MoonBook task messages, RoboBook evidence, MoonRobo loop/turn artifacts, and the current MoonClaw handoff state.",
-    }),
-  )
+  Ok({
+    status: session_status(has_task, mapping, session.execution_verified),
+    has_task_message: has_task,
+    session,
+    conversation,
+    resident,
+    mapping,
+    execution_proof: {
+      execution_count: proof.execution_count,
+      verified_count: proof.verified_count,
+      latest_snapshot_id: proof.latest_snapshot_id,
+      latest: proof.latest,
+    },
+    handoff,
+    latest_loop,
+    loop_count,
+    latest_turn,
+    turn_count,
+    memory,
+    message: "Robo session is projected from MoonBook task messages, RoboBook evidence, MoonRobo loop/turn artifacts, and the current MoonClaw handoff state.",
+  })
 }

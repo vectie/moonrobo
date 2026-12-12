@@ -211,15 +211,28 @@ fn live_readiness_message(status : String, next_route : String) -> String {
 
 ///|
 pub fn moonrobo_live_readiness_response(root : String) -> HostApiResponse {
-  let book = match @runtime.load_robobook(root) {
-    Ok(book) => book
-    Err(issue) =>
-      return error_response(500, issue.code, issue.path, issue.message)
+  match read_live_readiness(root) {
+    Ok(live) => json_response(200, Json(live))
+    Err(response) => response
   }
-  let loop_proof = match platform_loop_proof(root) {
-    Ok(proof) => proof
-    Err(response) => return response
+}
+
+///|
+fn read_live_readiness(
+  root : String,
+) -> Result[MoonroboLiveReadinessResponse, HostApiResponse] {
+  match read_platform_evidence(root) {
+    Ok(evidence) => evidence.live_readiness()
+    Err(response) => Err(response)
   }
+}
+
+///|
+fn PlatformEvidence::live_readiness(
+  self : PlatformEvidence,
+) -> Result[MoonroboLiveReadinessResponse, HostApiResponse] {
+  let { book, loop_proof, .. } = self
+  let root = book.root
   let runtime_session = latest_runtime_validation_session_evidence(root)
   let ready_for_live_sdk = match runtime_session {
     Some(session) => session.ready_for_live_sdk
@@ -237,7 +250,7 @@ pub fn moonrobo_live_readiness_response(root : String) -> HostApiResponse {
   )
   let (latest_session, proof_session_count) = match latest_proof_session(root) {
     Ok(result) => result
-    Err(response) => return response
+    Err(response) => return Err(response)
   }
   let proof_session_feedback_binding_required_count = live_readiness_proof_feedback_attempted_count(
     latest_session,
@@ -259,45 +272,42 @@ pub fn moonrobo_live_readiness_response(root : String) -> HostApiResponse {
     status == "verified"
   let can_submit_gateway_command = status == "ready-for-proof-session" ||
     status == "verified"
-  json_response(
-    200,
-    Json(MoonroboLiveReadinessResponse::{
-      status,
-      ready_for_live_sdk,
-      can_run_proof_session,
-      can_submit_gateway_command,
-      physical_execution_allowed: status == "verified",
-      robot_id: book.profile.id,
-      bridge_id: book.profile.bridge.id,
-      runtime_status,
-      runtime_bridge_base_url,
-      runtime_health_path: @runtime.latest_runtime_health_path(root),
-      runtime_validation_session_path: @runtime.latest_runtime_validation_session_path(
-        root,
-      ),
-      runtime_validation_session: runtime_session,
-      calibration_status,
-      calibration_path: @runtime.latest_runtime_calibration_plan_path(root),
-      calibration_pending_revalidation: pending_revalidation,
-      calibration,
-      calibration_resolution,
-      loop_proof,
-      proof_session_count,
-      latest_proof_session_path: match latest_session {
-        Some(session) => session.session_path
-        None => ""
-      },
-      proof_session_feedback_binding_required_count,
-      proof_session_feedback_binding_success_count,
-      proof_session_feedback_closed: proof_session_feedback_binding_success_count >
-      0,
-      proof_session_latest_feedback_status,
-      proof_session_latest_feedback_message,
-      latest_proof_session: latest_session,
-      next_method,
-      next_route,
-      next_title,
-      message: live_readiness_message(status, next_route),
-    }),
-  )
+  Ok({
+    status,
+    ready_for_live_sdk,
+    can_run_proof_session,
+    can_submit_gateway_command,
+    physical_execution_allowed: status == "verified",
+    robot_id: book.profile.id,
+    bridge_id: book.profile.bridge.id,
+    runtime_status,
+    runtime_bridge_base_url,
+    runtime_health_path: @runtime.latest_runtime_health_path(root),
+    runtime_validation_session_path: @runtime.latest_runtime_validation_session_path(
+      root,
+    ),
+    runtime_validation_session: runtime_session,
+    calibration_status,
+    calibration_path: @runtime.latest_runtime_calibration_plan_path(root),
+    calibration_pending_revalidation: pending_revalidation,
+    calibration,
+    calibration_resolution,
+    loop_proof,
+    proof_session_count,
+    latest_proof_session_path: match latest_session {
+      Some(session) => session.session_path
+      None => ""
+    },
+    proof_session_feedback_binding_required_count,
+    proof_session_feedback_binding_success_count,
+    proof_session_feedback_closed: proof_session_feedback_binding_success_count >
+    0,
+    proof_session_latest_feedback_status,
+    proof_session_latest_feedback_message,
+    latest_proof_session: latest_session,
+    next_method,
+    next_route,
+    next_title,
+    message: live_readiness_message(status, next_route),
+  })
 }

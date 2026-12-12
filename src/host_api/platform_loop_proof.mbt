@@ -132,6 +132,24 @@ fn first_blocked_route(
 pub fn platform_loop_proof(
   root : String,
 ) -> Result[PlatformLoopProofResponse, HostApiResponse] {
+  read_platform_evidence(root).map(evidence => evidence.loop_proof)
+}
+
+///|
+// One read of the book and its linked execution records per projection.
+// Nothing survives the request. A write or a new read must reopen the
+// receipts, dispatch records and feedback even if the filenames did not change.
+priv struct PlatformEvidence {
+  book : @runtime.LoadedRoboBook
+  readiness : @readiness.PlatformReadinessReport
+  executions : TaskExecutionProofReport
+  loop_proof : PlatformLoopProofResponse
+}
+
+///|
+fn read_platform_evidence(
+  root : String,
+) -> Result[PlatformEvidence, HostApiResponse] {
   let book = match @runtime.load_robobook(root) {
     Ok(book) => book
     Err(issue) =>
@@ -230,7 +248,7 @@ pub fn platform_loop_proof(
   } else {
     "MoonRobo loop is \{completed}/\{total} proven; continue with \{next_route}."
   }
-  Ok({
+  let loop_proof : PlatformLoopProofResponse = {
     status,
     ready,
     completed_count: completed,
@@ -247,7 +265,8 @@ pub fn platform_loop_proof(
     next_route,
     checks,
     message,
-  })
+  }
+  Ok({ book, readiness, executions, loop_proof, })
 }
 
 ///|

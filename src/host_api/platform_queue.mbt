@@ -341,63 +341,41 @@ fn latest_runtime_running(root : String) -> Bool {
 }
 
 ///|
-fn latest_proof_session_work(
-  root : String,
-) -> Result[@platform_queue.ProofSessionWorkEvidence?, HostApiResponse] {
-  let proof = match platform_loop_proof(root) {
-    Ok(proof) => proof
-    Err(response) => return Err(response)
-  }
-  if proof.ready {
-    Ok(None)
-  } else {
-    Ok(
-      Some(
-        @platform_queue.proof_session_work_evidence(
-          proof.status,
-          proof.ready,
-          proof.completed_count,
-          proof.total_count,
-          proof.percent,
-          proof.next_route,
-          proof.message,
-        ),
-      ),
-    )
-  }
+fn proof_session_work(
+  proof : PlatformLoopProofResponse,
+) -> @platform_queue.ProofSessionWorkEvidence? {
+  guard !proof.ready else { return None }
+  Some(
+    @platform_queue.proof_session_work_evidence(
+      proof.status,
+      proof.ready,
+      proof.completed_count,
+      proof.total_count,
+      proof.percent,
+      proof.next_route,
+      proof.message,
+    ),
+  )
 }
 
 ///|
-fn latest_gateway_command_work(
-  root : String,
+fn gateway_command_work(
+  current : MoonroboLiveReadinessResponse?,
 ) -> @platform_queue.GatewayCommandWorkEvidence? {
-  let live : MoonroboLiveReadinessResponse = match
-    decode_gateway_response(
-      moonrobo_live_readiness_response(root),
-      moonrobo_live_readiness_path(),
-      "agent-gateway-command-readiness",
-      "live readiness",
-    ) {
-    Ok(value) => value
-    Err(_) => return None
+  guard current is Some(live) &&
+    live.can_submit_gateway_command &&
+    !live.loop_proof.ready else {
+    return None
   }
-  let proof = match platform_loop_proof(root) {
-    Ok(value) => value
-    Err(_) => return None
-  }
-  if live.can_submit_gateway_command && !proof.ready {
-    Some(
-      @platform_queue.gateway_command_work_evidence(
-        "ready-for-command",
-        true,
-        moonrobo_gateway_command_path(),
-        "MoonRobo live readiness is \{live.status}; MoonClaw should submit the next robot command through the gateway.",
-        latest_gateway_command_path=proof.latest_gateway_command_path,
-      ),
-    )
-  } else {
-    None
-  }
+  Some(
+    @platform_queue.gateway_command_work_evidence(
+      "ready-for-command",
+      true,
+      moonrobo_gateway_command_path(),
+      "MoonRobo live readiness is \{live.status}; MoonClaw should submit the next robot command through the gateway.",
+      latest_gateway_command_path=live.loop_proof.latest_gateway_command_path,
+    ),
+  )
 }
 
 ///|
@@ -626,21 +604,49 @@ fn task_message_work_evidence(
 }
 
 ///|
+priv struct QueueProjection {
+  platform : PlatformEvidence
+  generated_at_ms : Int64
+  resident : @resident.ResidentRobotAgent
+  reviews : Array[@review.ProcessReview]
+  queue : @platform_queue.RobotPlatformQueue
+  live : Result[MoonroboLiveReadinessResponse, HostApiResponse]
+}
+
+///|
+fn read_queue(
+  root : String,
+  generated_at_ms : Int64,
+) -> Result[QueueProjection, HostApiResponse] {
+  match read_platform_evidence(root) {
+    Ok(platform) => platform.project_queue(generated_at_ms)
+    Err(response) => Err(response)
+  }
+}
+
+///|
 fn project_robot_platform_queue(
   root : String,
   generated_at_ms : Int64,
 ) -> Result[@platform_queue.RobotPlatformQueue, HostApiResponse] {
-  let book = match @runtime.load_robobook(root) {
-    Ok(book) => book
-    Err(issue) =>
-      return Err(error_response(500, issue.code, issue.path, issue.message))
-  }
+  read_queue(root, generated_at_ms).map(projection => projection.queue)
+}
+
+///|
+fn PlatformEvidence::project_queue(
+  self : PlatformEvidence,
+  generated_at_ms : Int64,
+) -> Result[QueueProjection, HostApiResponse] {
+  let book = self.book
+  let root = book.root
   let observations = observation_sessions_or_empty(root)
   let reviews = reviews_or_empty(root)
-  let resident = resident_projection(
+  let resident = resident_with_evidence(
     book,
     sidecar_status(book.profile, root),
-    root,
+    observations,
+    reviews,
+    Some(self.executions),
   )
   let queue_resident = if latest_runtime_running(root) &&
     resident.availability == "bridge-missing" {
@@ -664,24 +670,19 @@ fn project_robot_platform_queue(
     Some(_) => runtime_calibration
     None => bridge_contract_validation_work(root, book, resident)
   }
-  let proof_session = match latest_proof_session_work(root) {
-    Ok(value) => value
-    Err(response) => return Err(response)
-  }
-  let gateway_command = latest_gateway_command_work(root)
-  Ok(
-    @platform_queue.project(
-      book.profile.id,
-      queue_resident,
-      reviews,
-      task_messages,
-      evidence,
-      generated_at_ms,
-      runtime_calibration=runtime_readiness,
-      gateway_command~,
-      proof_session~,
-    ),
+  let live = self.live_readiness()
+  let queue = @platform_queue.project(
+    book.profile.id,
+    queue_resident,
+    reviews,
+    task_messages,
+    evidence,
+    generated_at_ms,
+    runtime_calibration=runtime_readiness,
+    gateway_command=gateway_command_work(live.to_option()),
+    proof_session=proof_session_work(self.loop_proof),
   )
+  Ok({ platform: self, generated_at_ms, resident, reviews, queue, live, })
 }
 
 ///|

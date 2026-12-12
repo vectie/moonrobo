@@ -22,21 +22,17 @@ fn moonbook_memory_pack(
   generated_at_ms : Int64,
   extra_cards~ : Array[@moonbook.MoonBookMemoryCard] = [],
 ) -> Result[@moonbook.MoonBookMemoryPack, HostApiResponse] {
-  let book = match @runtime.load_robobook(root) {
-    Ok(book) => book
-    Err(issue) =>
-      return Err(error_response(500, issue.code, issue.path, issue.message))
-  }
-  let reviews = reviews_or_empty(root)
-  let resident = resident_projection(
-    book,
-    sidecar_status(book.profile, root),
-    root,
-  )
-  let queue = match project_robot_platform_queue(root, generated_at_ms) {
-    Ok(queue) => queue
-    Err(response) => return Err(response)
-  }
+  read_queue(root, generated_at_ms).map(view => view.memory_pack(extra_cards~))
+}
+
+///|
+fn QueueProjection::memory_pack(
+  self : QueueProjection,
+  extra_cards~ : Array[@moonbook.MoonBookMemoryCard] = [],
+) -> @moonbook.MoonBookMemoryPack {
+  let { generated_at_ms, resident, queue, reviews, .. } = self
+  let book = self.platform.book
+  let root = book.root
   let latest_runtime_health = match @runtime.read_latest_runtime_health(root) {
     Ok(record) => Some(record)
     Err(_) => None
@@ -46,7 +42,12 @@ fn moonbook_memory_pack(
     all_extra_cards.push(card)
   }
   match
-    latest_live_exercise_memory_card(root, book, resident, generated_at_ms) {
+    latest_live_exercise_memory_card(
+      book,
+      resident,
+      generated_at_ms,
+      self.live.to_option(),
+    ) {
     Some(memory) => all_extra_cards.push(memory)
     None => ()
   }
@@ -54,27 +55,25 @@ fn moonbook_memory_pack(
     Some(memory) => all_extra_cards.push(memory)
     None => ()
   }
-  Ok(
-    match latest_runtime_health {
-      Some(record) =>
-        @moonbook.project(
-          resident,
-          reviews,
-          queue,
-          generated_at_ms,
-          latest_runtime_health=record,
-          extra_cards=all_extra_cards,
-        )
-      None =>
-        @moonbook.project(
-          resident,
-          reviews,
-          queue,
-          generated_at_ms,
-          extra_cards=all_extra_cards,
-        )
-    },
-  )
+  match latest_runtime_health {
+    Some(record) =>
+      @moonbook.project(
+        resident,
+        reviews,
+        queue,
+        generated_at_ms,
+        latest_runtime_health=record,
+        extra_cards=all_extra_cards,
+      )
+    None =>
+      @moonbook.project(
+        resident,
+        reviews,
+        queue,
+        generated_at_ms,
+        extra_cards=all_extra_cards,
+      )
+  }
 }
 
 ///|
@@ -91,12 +90,12 @@ fn live_exercise_closure_memory_summary(
 
 ///|
 fn latest_live_exercise_memory_card(
-  root : String,
   book : @runtime.LoadedRoboBook,
   resident : @resident.ResidentRobotAgent,
   generated_at_ms : Int64,
+  current : MoonroboLiveReadinessResponse?,
 ) -> @moonbook.MoonBookMemoryCard? {
-  match latest_live_exercise_for_product(root) {
+  match latest_live_exercise_for_product(book.root, current) {
     Some(exercise) =>
       Some(
         @moonbook.memory_card(

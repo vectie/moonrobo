@@ -164,26 +164,33 @@ fn work_handoff(
 
 ///|
 pub fn robo_handoff_response(root : String) -> HostApiResponse {
-  let proof = match platform_loop_proof(root) {
-    Ok(proof) => proof
+  let evidence = match read_platform_evidence(root) {
+    Ok(value) => value
     Err(response) => return response
   }
-  let book = match @runtime.load_robobook(root) {
-    Ok(book) => book
-    Err(issue) =>
-      return error_response(500, issue.code, issue.path, issue.message)
+  if evidence.loop_proof.ready && evidence.readiness.ready {
+    return json_response(
+      200,
+      Json(
+        ready_handoff(evidence.loop_proof, @readiness.plan(evidence.readiness)),
+      ),
+    )
   }
-  let readiness_report = @readiness.report(root, book)
-  let readiness = @readiness.plan(readiness_report)
+  match evidence.project_queue(0L) {
+    Ok(projection) => json_response(200, Json(projection.handoff()))
+    Err(response) => response
+  }
+}
+
+///|
+fn QueueProjection::handoff(self : QueueProjection) -> RoboHandoffResponse {
+  let proof = self.platform.loop_proof
+  let readiness = @readiness.plan(self.platform.readiness)
   if proof.ready && readiness.ready {
-    return json_response(200, Json(ready_handoff(proof, readiness)))
+    ready_handoff(proof, readiness)
+  } else if self.queue.item_count == 0 {
+    empty_handoff_action(proof, readiness)
+  } else {
+    work_handoff(proof, readiness, self.queue)
   }
-  let queue = match project_robot_platform_queue(root, 0L) {
-    Ok(queue) => queue
-    Err(response) => return response
-  }
-  if queue.item_count == 0 {
-    return json_response(200, Json(empty_handoff_action(proof, readiness)))
-  }
-  json_response(200, Json(work_handoff(proof, readiness, queue)))
 }

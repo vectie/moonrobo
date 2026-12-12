@@ -35,6 +35,7 @@ fn product_status_from_gateway(
 ///|
 fn latest_live_exercise_for_product(
   root : String,
+  current : MoonroboLiveReadinessResponse?,
 ) -> MoonroboLiveExerciseResponse? {
   let paths = match list_live_exercise_paths(root) {
     Ok(paths) => paths
@@ -44,7 +45,7 @@ fn latest_live_exercise_for_product(
     return None
   }
   match read_live_exercise_file(paths[paths.length() - 1]) {
-    Ok(exercise) => Some(refreshed_live_exercise_for_read(root, exercise))
+    Ok(exercise) => Some(refreshed_live_exercise_for_read(exercise, current))
     Err(_) => None
   }
 }

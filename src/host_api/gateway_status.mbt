@@ -4,57 +4,22 @@ pub fn moonrobo_gateway_status_path() -> String {
 }
 
 ///|
-fn[T : @json.FromJson] decode_gateway_response(
-  response : HostApiResponse,
-  path : String,
-  code : String,
-  label : String,
-) -> Result[T, HostApiResponse] {
-  if response.status < 200 || response.status >= 300 {
-    return Err(response)
-  }
-  let json = @json.parse(response.body) catch {
-    _ =>
-      return Err(
-        error_response(500, code + "-parse", path, "failed to parse \{label}"),
-      )
-  }
-  Ok(@json.from_json(json)) catch {
-    _ =>
-      Err(
-        error_response(500, code + "-decode", path, "failed to decode \{label}"),
-      )
-  }
-}
-
-///|
 fn moonrobo_gateway_status(
   root : String,
 ) -> Result[@gateway.MoonroboGatewayStatus, HostApiResponse] {
-  let session_result : Result[RoboSessionResponse, HostApiResponse] = decode_gateway_response(
-    robo_session_response(root),
-    robo_session_path(),
-    "gateway-session",
-    "Robo session",
-  )
-  let session = match session_result {
+  let view = match read_queue(root, 0L) {
+    Ok(view) => view
+    Err(response) => return Err(response)
+  }
+  let session = match view.session() {
     Ok(value) => value
     Err(response) => return Err(response)
   }
-  let live_result : Result[MoonroboLiveReadinessResponse, HostApiResponse] = decode_gateway_response(
-    moonrobo_live_readiness_response(root),
-    moonrobo_live_readiness_path(),
-    "gateway-live-readiness",
-    "live readiness",
-  )
-  let live = match live_result {
+  let live = match view.live {
     Ok(value) => value
     Err(response) => return Err(response)
   }
-  let proof = match platform_loop_proof(root) {
-    Ok(value) => value
-    Err(response) => return Err(response)
-  }
+  let proof = view.platform.loop_proof
   Ok(
     @gateway.project({
       root,

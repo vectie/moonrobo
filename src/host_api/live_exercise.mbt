@@ -161,50 +161,6 @@ fn read_live_exercise_file(
 }
 
 ///|
-fn decode_response_json(
-  response : HostApiResponse,
-  code : String,
-  path : String,
-) -> Result[Json, HostApiResponse] {
-  let json = @json.parse(response.body) catch {
-    _ =>
-      return Err(
-        error_response(
-          500, code, path, "failed to parse downstream live exercise response",
-        ),
-      )
-  }
-  Ok(json)
-}
-
-///|
-fn decode_live_readiness_response(
-  response : HostApiResponse,
-) -> Result[MoonroboLiveReadinessResponse, HostApiResponse] {
-  let json = match
-    decode_response_json(
-      response,
-      "parse-live-exercise-readiness",
-      moonrobo_live_readiness_path(),
-    ) {
-    Ok(json) => json
-    Err(response) => return Err(response)
-  }
-  let readiness : MoonroboLiveReadinessResponse = @json.from_json(json) catch {
-    _ =>
-      return Err(
-        error_response(
-          500,
-          "decode-live-exercise-readiness",
-          moonrobo_live_readiness_path(),
-          "failed to decode downstream MoonRobo live readiness response",
-        ),
-      )
-  }
-  Ok(readiness)
-}
-
-///|
 fn live_exercise_status(
   command : MoonroboGatewayCommandResponse,
   proof : PlatformProofSessionResponse,
@@ -309,19 +265,10 @@ fn refreshed_live_exercise_closure(
 
 ///|
 fn refreshed_live_exercise_for_read(
-  root : String,
   exercise : MoonroboLiveExerciseResponse,
+  current : MoonroboLiveReadinessResponse?,
 ) -> MoonroboLiveExerciseResponse {
-  let readiness_response = moonrobo_live_readiness_response(root)
-  let readiness = if readiness_response.status >= 200 &&
-    readiness_response.status < 300 {
-    match decode_live_readiness_response(readiness_response) {
-      Ok(value) => value
-      Err(_) => exercise.readiness
-    }
-  } else {
-    exercise.readiness
-  }
+  let readiness = current.unwrap_or(exercise.readiness)
   let status = live_exercise_status(
     exercise.gateway_command,
     exercise.proof_session,
@@ -356,10 +303,15 @@ pub fn moonrobo_live_exercises_response(root : String) -> HostApiResponse {
     Err(response) => return response
   }
   let exercises : Array[MoonroboLiveExerciseResponse] = []
+  let current = if paths.is_empty() {
+    None
+  } else {
+    read_live_readiness(root).to_option()
+  }
   for path in paths {
     match read_live_exercise_file(path) {
       Ok(exercise) =>
-        exercises.push(refreshed_live_exercise_for_read(root, exercise))
+        exercises.push(refreshed_live_exercise_for_read(exercise, current))
       Err(response) => return response
     }
   }
@@ -415,7 +367,11 @@ pub fn moonrobo_live_exercise_closure_response(
     )
   }
   let exercise = match read_live_exercise_file(paths[paths.length() - 1]) {
-    Ok(exercise) => refreshed_live_exercise_for_read(root, exercise)
+    Ok(exercise) =>
+      refreshed_live_exercise_for_read(
+        exercise,
+        read_live_readiness(root).to_option(),
+      )
     Err(response) => return response
   }
   json_response(
@@ -450,7 +406,15 @@ pub fn moonrobo_live_exercise_detail_response(
   )
   match read_live_exercise_file(file_path) {
     Ok(exercise) =>
-      json_response(200, Json(refreshed_live_exercise_for_read(root, exercise)))
+      json_response(
+        200,
+        Json(
+          refreshed_live_exercise_for_read(
+            exercise,
+            read_live_readiness(root).to_option(),
+          ),
+        ),
+      )
     Err(response) => response
   }
 }

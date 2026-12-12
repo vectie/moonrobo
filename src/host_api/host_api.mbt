@@ -1103,23 +1103,40 @@ fn resident_projection(
   sidecar : @bridge_sidecar.BridgeSidecarStatus,
   root : String,
 ) -> @resident.ResidentRobotAgent {
+  resident_with_evidence(
+    book,
+    sidecar,
+    observation_sessions_or_empty(root),
+    reviews_or_empty(root),
+    task_execution_proof_report(root).to_option(),
+  )
+}
+
+///|
+fn resident_with_evidence(
+  book : @runtime.LoadedRoboBook,
+  sidecar : @bridge_sidecar.BridgeSidecarStatus,
+  observations : Array[@core.ObservationSession],
+  reviews : Array[@review.ProcessReview],
+  executions : TaskExecutionProofReport?,
+) -> @resident.ResidentRobotAgent {
   let resident = @resident.project(
     book,
     sidecar,
-    receipts_or_empty(root),
-    observation_sessions_or_empty(root),
-    reviews_or_empty(root),
-    proof_sessions=proof_session_summaries_or_empty(root),
+    receipts_or_empty(book.root),
+    observations,
+    reviews,
+    proof_sessions=proof_session_summaries_or_empty(book.root),
   )
-  match task_execution_proof_report(root) {
-    Ok(report) =>
+  match executions {
+    Some(report) =>
       {
         ..resident,
         execution_count: report.execution_count,
         verified_execution_count: report.verified_count,
         latest_execution: report.latest.map(resident_execution),
       }
-    Err(_) => resident
+    None => resident
   }
 }
 
