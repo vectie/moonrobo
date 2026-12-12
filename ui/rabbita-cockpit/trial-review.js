@@ -18,7 +18,7 @@ const uniqueList = values => Array.isArray(values) && values.length > 0 &&
 // shared reference metadata. Older payloads still support trace inspection.
 function referenceContext(report, source) {
   const target = report.tracking_quality_target
-  const study = report.training?.source_study_sha256
+  const study = report.training?.source_study_sha256 ?? report.source_study_sha256
   if (source?.status !== 'bound' || !digest(source.reference_manifest_sha256) ||
       bare(source.reference_manifest_sha256) !== bare(target?.reference_manifest_sha256) ||
       !digest(source.study_sha256) || (study && bare(source.study_sha256) !== bare(study)) ||

@@ -133,6 +133,11 @@ test('only the bound per-side model can supply missing body evidence', () => {
   assert.equal(read().recorded.candidate.body_sha256, model.body_sha256)
   source.models.baseline = { ...model, body_sha256: 'sha256:' + model.body_sha256 }
   assert.equal(read().comparison, 'matched')
+  data.report.source_study_sha256 = 'c'.repeat(64)
+  assert.equal(read().comparison, 'provisional')
+  assert.equal(read().recorded.baseline.body_sha256, '')
+  data.report.source_study_sha256 = digest
+  assert.equal(read().comparison, 'matched')
   for (const [key, value] of Object.entries({ body_sha256: digest, scene_sha256: 'c'.repeat(64), simulator_version: 'MuJoCo 4.0.1' })) {
     source.models.baseline = { ...model, [key]: value }
     assert.ok(read().mismatch.includes(key))
