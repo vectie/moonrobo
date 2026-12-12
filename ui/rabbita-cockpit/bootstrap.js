@@ -1,6 +1,7 @@
 import '/styles.css'
 import { mountConsoleChecks } from './console-checks.js'
 import { reviewPanels } from './evidence-review.js'
+import { installInspectionFocus } from './inspection.js'
 import frames from '../../examples/t1-console/r2-wire-replay.json'
 import '/workspace.css'
 import { installToolTabs } from './tool-tabs.js'
@@ -15,6 +16,7 @@ import './learning-replay.css'
 import './workbench.css'
 import './replay-stage.css'
 import './moonvis.css'
+import './attempt-review.css'
 
 mountTelemetryReview({
   root: document.getElementById('telemetry-review-panel'),
@@ -46,6 +48,7 @@ mountDesignWorkbench({
 })
 
 const app = document.getElementById('app')
+installInspectionFocus(app)
 
 async function startCockpit() {
   const hostUrl = globalThis.__MOONROBO_HOST_URL

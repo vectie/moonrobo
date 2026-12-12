@@ -23,6 +23,8 @@ priv struct ExecutionAttempt {
   robot_id : String?
   bridge_id : String?
   command_outcome_status : String?
+  command_outcome_verified : Bool?
+  command_outcome_message : String?
   verified : Bool?
   unresolved : Bool?
 }
@@ -53,6 +55,8 @@ struct TaskExecutionProofResult {
 priv struct HistoryFilter {
   query : String
   exact_snapshot : Bool
+  selected_key : String?
+  unresolved_only : Bool
   limit : Int32
 }
 
@@ -61,7 +65,13 @@ const HISTORY_PAGE_SIZE : Int32 = 10
 
 ///|
 fn empty_history_filter() -> HistoryFilter {
-  { query: "", exact_snapshot: false, limit: HISTORY_PAGE_SIZE, }
+  {
+    query: "",
+    exact_snapshot: false,
+    selected_key: None,
+    unresolved_only: false,
+    limit: HISTORY_PAGE_SIZE,
+  }
 }
 
 ///|
@@ -73,20 +83,21 @@ fn ExecutionAttempt::needs_review(self : ExecutionAttempt) -> Bool {
 }
 
 ///|
+fn ExecutionAttempt::relevant(self : ExecutionAttempt, robot : String) -> Bool {
+  match (self.command_outcome_status, self.robot_id) {
+    (Some("identity-unconfirmed" | "receipt-mismatch" | "dispatch-mismatch"), _) =>
+      true
+    (_, None | Some("")) => true
+    (_, Some(id)) => id == robot
+  }
+}
+
+///|
 fn TaskExecutionProofResult::needs_review(
   self : TaskExecutionProofResult,
   robot : String,
 ) -> Bool {
-  self.open_attempts.any(attempt => {
-    match (attempt.command_outcome_status, attempt.robot_id) {
-      (
-        Some("identity-unconfirmed" | "receipt-mismatch" | "dispatch-mismatch"),
-        _,
-      ) => true
-      (_, None | Some("")) => true
-      (_, Some(id)) => id == robot
-    }
-  })
+  self.open_attempts.any(attempt => attempt.relevant(robot))
 }
 
 ///|
@@ -151,6 +162,12 @@ fn HistoryFilter::matches(
   self : HistoryFilter,
   rows : Array[ExecutionAttempt],
 ) -> Array[ExecutionAttempt] {
+  if self.selected_key is Some(key) {
+    return rows.filter(row => {
+      row.snapshot.snapshot_id.unwrap_or("") == self.query &&
+      row.record_key() == key
+    })
+  }
   if self.exact_snapshot {
     return rows.filter(row => row.snapshot.snapshot_id == Some(self.query))
   }
@@ -176,54 +193,6 @@ fn attempt_filter(s : AttemptSnapshot) -> HistoryFilter {
 }
 
 ///|
-fn render_attempt(
-  dispatch : @rabbita.Emit[Msg],
-  attempt : ExecutionAttempt,
-  summary~ : Bool,
-) -> Html {
-  let s = attempt.snapshot
-  let fields = [
-    attempt_reference("Task ID", Some(s.task_id)),
-    key_value("Execution Proof", attempt.status),
-    key_value("Captured", recorded_time(s.captured_at_ms.unwrap_or(""))),
-    attempt_reference("Snapshot", s.snapshot_id),
-  ]
-  let references = [
-    attempt_reference("Receipt", s.receipt_id),
-    attempt_reference("Bridge request", s.bridge_request_id),
-    attempt_reference("Robot", attempt.robot_id),
-    attempt_reference("Bridge", attempt.bridge_id),
-    attempt_reference("Snapshot file", attempt.snapshot_path),
-    attempt_reference("Receipt file", s.receipt_path),
-    attempt_reference("Dispatch file", s.dispatch_path),
-    attempt_reference("Physical feedback", s.physical_feedback_path),
-  ]
-  if attempt.message is Some(message) {
-    references.push(p(class="detail-copy", message))
-  }
-  if summary {
-    references.push(
-      button(
-        class="command-button history-jump",
-        type_="button",
-        on_click=dispatch(FilterHistory(attempt_filter(s))),
-        "Find in History",
-      ),
-    )
-  }
-  if !attempt.needs_review() && !summary {
-    return @html.details(class="workspace-details execution-attempt", [
-      @html.summary([div(class="evidence-strip", fields)]),
-      div(class="workspace-details-body", references),
-    ])
-  }
-  div(class="execution-attempt", [
-    div(class="evidence-strip", fields),
-    disclosure("Evidence references", references),
-  ])
-}
-
-///|
 fn history_search(
   dispatch : @rabbita.Emit[Msg],
   filter : HistoryFilter,
@@ -237,7 +206,9 @@ fn history_search(
     button(
       class="command-button history-clear",
       type_="button",
-      disabled=filter.query == "",
+      disabled=filter.query == "" &&
+        !filter.unresolved_only &&
+        !filter.exact_snapshot,
       on_click=dispatch(FilterHistory(empty_history_filter())),
       "Clear filter",
     ),
@@ -248,70 +219,121 @@ fn history_search(
 }
 
 ///|
-// A native <details> keeps its open flag when reused. Key by the actual
-// record so filtering or reordering cannot open an unrelated receipt.
-fn attempt_cards(
+fn history_row(
+  dispatch : @rabbita.Emit[Msg],
+  row : ExecutionAttempt,
+  summary~ : Bool,
+  ambiguous~ : Bool,
+) -> Html {
+  let s = row.snapshot
+  let key = row.record_key()
+  let attrs = @html.Attrs::build().data_set("attempt-key", key)
+  if !summary && !ambiguous && row.needs_review() {
+    return div(class="execution-attempt", [
+      button(
+        class="attempt-link",
+        type_="button",
+        attrs~,
+        on_click=dispatch(FilterHistory(row.selection())),
+        [attempt_line(row, task=false)],
+      ),
+    ])
+  }
+  let fields = [
+    attempt_field("Feedback", span(class="attempt-feedback", row.feedback())),
+    attempt_field("Bridge request", attempt_value(s.bridge_request_id)),
+    attempt_field("Robot on record", attempt_value(row.robot_id)),
+  ]
+  if row.reason() is Some(reason) {
+    fields.push(p(class="attempt-reason", reason))
+  }
+  if ambiguous {
+    fields.push(attempt_reference("Snapshot file", row.snapshot_path))
+    fields.push(attempt_reference("Receipt file", s.receipt_path))
+  } else {
+    fields.push(
+      button(
+        class="command-button history-jump",
+        type_="button",
+        attrs~,
+        on_click=dispatch(FilterHistory(row.selection())),
+        if summary {
+          "Find in History"
+        } else {
+          "Open attempt"
+        },
+      ),
+    )
+  }
+  @html.details(class="workspace-details execution-attempt", [
+    @html.summary([attempt_line(row, task=summary)]),
+    div(class="workspace-details-body", fields),
+  ])
+}
+
+///|
+// Preserve native expansion by identity when the list changes. Legacy
+// duplicates remain separate and can be inspected without choosing for the user.
+fn history_rows(
   dispatch : @rabbita.Emit[Msg],
   attempts : Array[ExecutionAttempt],
   summary~ : Bool,
+  ambiguous~ : Bool = false,
 ) -> Html {
   let cards : Map[String, Html] = Map([])
-  for i, attempt in attempts {
-    let s = attempt.snapshot
-    let key = attempt.snapshot_path.unwrap_or(
-      s.snapshot_id.unwrap_or(s.receipt_id.unwrap_or(s.task_id)),
-    )
-    // Keep every legacy row, including rows with no unique snapshot ID.
-    let mut id = key
-    while cards.contains(id) {
-      id = "\{id}-\{i}"
+  for i, row in attempts {
+    let mut key = row.record_key()
+    while cards.contains(key) {
+      key = "\{key}-\{i}"
     }
-    cards[id] = render_attempt(dispatch, attempt, summary~)
+    let item = history_row(dispatch, row, summary~, ambiguous~)
+    let entry = if recorded_time(row.snapshot.captured_at_ms.unwrap_or("")) ==
+      "Unavailable" {
+      div(class="history-undated", [
+        p(class="attempt-label", "Unknown capture time"),
+        item,
+      ])
+    } else {
+      item
+    }
+    cards[key] = if !row.needs_review() {
+      div(class="history-closed", [entry])
+    } else {
+      entry
+    }
   }
   div(cards)
 }
 
 ///|
-fn render_closed_attempts(
+fn history_groups(
   dispatch : @rabbita.Emit[Msg],
+  pending : Array[ExecutionAttempt],
+  closed : Array[ExecutionAttempt],
   filter : HistoryFilter,
-  attempts : Array[ExecutionAttempt],
 ) -> Html {
-  let known = []
-  let undated = []
-  for attempt in attempts.iter().take(filter.limit) {
-    let time = attempt.snapshot.captured_at_ms.unwrap_or("")
-    if recorded_time(time) == "Unavailable" {
-      undated.push(attempt)
+  let by_task : Map[String, Array[ExecutionAttempt]] = Map([])
+  for row in [..pending, ..closed.iter().take(filter.limit)] {
+    let id = row.snapshot.task_id
+    if by_task.get(id) is Some(records) {
+      records.push(row)
     } else {
-      known.push(attempt)
+      by_task[id] = [row]
     }
   }
-  let rows = [h2("Closed attempts")]
-  if !known.is_empty() {
-    rows.push(attempt_cards(dispatch, known, summary=false))
-  }
-  if !undated.is_empty() {
-    rows.push(
-      div(class="history-undated", [
-        p(class="detail-copy", "Unknown capture time"),
-        attempt_cards(dispatch, undated, summary=false),
-      ]),
-    )
-  }
-  if attempts.length() > filter.limit {
-    rows.push(
-      button(
-        class="command-button history-more",
-        type_="button",
-        on_click=dispatch(
-          FilterHistory({ ..filter, limit: filter.limit + HISTORY_PAGE_SIZE, }),
-        ),
-        "Show more attempts",
+  let groups : Map[String, Html] = Map([])
+  for id, records in by_task {
+    groups[id] = div(class="history-task", [
+      h2(class="attempt-title", [attempt_value(Some(id))]),
+      history_rows(
+        dispatch,
+        records,
+        summary=false,
+        ambiguous=filter.exact_snapshot,
       ),
-    )
+    ])
   }
-  div(class="history-closed", rows)
+  div(class="history-groups", groups)
 }
 
 ///|
@@ -330,13 +352,29 @@ fn render_execution_history(
       },
     )
   }
-  if proof.error is Some(_) {
-    return p(
-      class="detail-copy",
-      "Execution history unavailable. Refresh to check again.",
-    )
-  }
   let rows : Array[Html] = []
+  if proof.error is Some(_) {
+    rows.push(
+      p(
+        class="detail-copy",
+        "Execution history unavailable. Refresh to check again.",
+      ),
+    )
+    if proof.open_attempts.is_empty() {
+      return div(class="execution-history", rows)
+    }
+  } else if !proof.complete {
+    rows.push(
+      p(
+        class="detail-copy",
+        "Execution history is incomplete. Refresh before continuing.",
+      ),
+    )
+  } else if proof.execution_count == 0 && !model.history_filter.exact_snapshot {
+    return div(class="execution-history", [
+      p(class="detail-copy", "No executions recorded."),
+    ])
+  }
   if summary {
     rows.push(
       div(class="evidence-strip work-metrics", [
@@ -348,61 +386,20 @@ fn render_execution_history(
         key_value(
           "Execution Proof",
           match proof.latest {
-            Some(latest) => latest.status
+            Some(latest) => latest.assessment()
             None => "Unavailable"
           },
         ),
       ]),
     )
-  }
-  if !proof.complete {
-    rows.push(
-      p(
-        class="detail-copy",
-        "Execution history is incomplete. Refresh before continuing.",
-      ),
-    )
-  } else if proof.execution_count == 0 {
-    rows.push(p(class="detail-copy", "No executions recorded."))
-    return div(class="execution-history", rows)
-  }
-  let filter = if summary {
-    empty_history_filter()
-  } else {
-    model.history_filter
-  }
-  let pending = filter.matches(proof.open_attempts)
-  let closed = filter.matches(proof.closed_attempts)
-  if !summary {
-    rows.push(
-      history_search(
-        dispatch,
-        filter,
-        pending.length() + closed.length(),
-        proof.execution_count,
-      ),
-    )
-  }
-  if !proof.open_attempts.is_empty() {
-    rows.push(
-      h2([
-        span("Unresolved attempts"),
-        span(" (\{proof.open_attempts.length()})"),
-      ]),
-    )
-    rows.push(
-      p(
-        class="detail-copy",
-        "Operator review required. Match the receipt to physical feedback before any retry.",
-      ),
-    )
-    rows.push(attempt_cards(dispatch, pending, summary~))
-  }
-  if summary {
+    if !proof.open_attempts.is_empty() {
+      rows.push(h2("Unresolved attempts"))
+      rows.push(history_rows(dispatch, proof.open_attempts, summary=true))
+    }
     if proof.latest is Some(latest) && !latest.needs_review() {
       rows.push(
         disclosure("Latest execution", [
-          render_attempt(dispatch, latest, summary~),
+          history_rows(dispatch, [latest], summary=true),
         ]),
       )
     }
@@ -414,10 +411,75 @@ fn render_execution_history(
         "View all attempts",
       ),
     )
-  } else if !closed.is_empty() {
-    rows.push(render_closed_attempts(dispatch, filter, closed))
-  } else if pending.is_empty() && filter.query != "" {
-    rows.push(p(class="detail-copy", "No matching attempts."))
+    return div(class="execution-history", rows)
+  }
+  let filter = model.history_filter
+  let pending = if filter.unresolved_only {
+    proof.open_attempts.filter(row => {
+      row.relevant(model.snapshot.robot.robot_id)
+    })
+  } else {
+    filter.matches(proof.open_attempts)
+  }
+  let closed = if filter.unresolved_only {
+    []
+  } else {
+    filter.matches(proof.closed_attempts)
+  }
+  let count = pending.length() + closed.length()
+  let search = history_search(dispatch, filter, count, proof.execution_count)
+  if filter.exact_snapshot && count == 1 {
+    let selected = if pending.is_empty() { closed[0] } else { pending[0] }
+    rows.push(attempt_detail(selected))
+    rows.push(search)
+    return div(class="execution-history", rows)
+  }
+  if filter.exact_snapshot || filter.unresolved_only {
+    rows.push(
+      p(
+        class="attempt-reason",
+        if count == 0 {
+          "This selection is no longer available. Clear the filter to review the current records."
+        } else if filter.exact_snapshot {
+          "These records share an identifier. Check each receipt before proceeding."
+        } else {
+          "Select an attempt to inspect its feedback."
+        },
+      ),
+    )
+  }
+  rows.push(search)
+  if count == 0 {
+    if !filter.exact_snapshot && !filter.unresolved_only && filter.query != "" {
+      rows.push(p(class="detail-copy", "No matching attempts."))
+    }
+    return div(class="execution-history", rows)
+  }
+  let counts = []
+  if !pending.is_empty() {
+    counts.push(
+      span(class="needs-review", [
+        span("Unresolved attempts"),
+        span(" (\{pending.length()})"),
+      ]),
+    )
+  }
+  if !closed.is_empty() {
+    counts.push(span([span("Closed attempts"), span(" (\{closed.length()})")]))
+  }
+  rows.push(div(class="history-counts", counts))
+  rows.push(history_groups(dispatch, pending, closed, filter))
+  if closed.length() > filter.limit {
+    rows.push(
+      button(
+        class="command-button history-more",
+        type_="button",
+        on_click=dispatch(
+          FilterHistory({ ..filter, limit: filter.limit + HISTORY_PAGE_SIZE, }),
+        ),
+        "Show more attempts",
+      ),
+    )
   }
   div(class="execution-history", rows)
 }

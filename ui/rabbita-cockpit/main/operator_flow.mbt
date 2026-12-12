@@ -78,7 +78,7 @@ fn operator_flow_action(
     Some(HostUnavailable | StaleFrame | LoadingEvidence) =>
       ("Refresh evidence", "refresh", RefreshSnapshot, false)
     Some(OutcomeUnknown) =>
-      ("Review attempt", "history", OpenInspection("history"), false)
+      ("Review attempt", "history", FilterHistory(review_filter(model)), false)
     Some(MissingBridge | SampleOnly | RecordedOnly) =>
       ("Open simulator", "operate", OpenInspection("simulator"), false)
     Some(ReadOnly | Unverified) =>

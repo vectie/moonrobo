@@ -329,7 +329,15 @@ fn render_active_cockpit_view(
       ]
     ("tasks", "review") => [render_platform_queue(dispatch, model)]
     ("tasks", "history") =>
-      [render_task_history(dispatch, model), render_receipt(snapshot)]
+      if model.history_filter.exact_snapshot ||
+        model.history_filter.unresolved_only {
+        [render_task_history(dispatch, model)]
+      } else {
+        [
+          render_task_history(dispatch, model),
+          disclosure("Latest receipt", [render_receipt(snapshot)]),
+        ]
+      }
     ("tasks", "observe") => [render_observation(dispatch, model)]
     ("tasks", _) => [render_task_message(dispatch, model)]
     ("data", "experiments") | ("data", "results") | ("data", "replay") =>
@@ -377,6 +385,7 @@ fn render_active_cockpit_view(
     _ =>
       [
         render_operator_flow(dispatch, model),
+        render_attempt_overview(dispatch, model),
         render_twin(model),
         render_safety(dispatch, model),
       ]
@@ -433,7 +442,14 @@ fn render_cockpit_shell(
             .role("tabpanel")
             .aria_labelledby("section-\{cockpit_section(model)}")
             .tabindex(0),
-          render_active_cockpit_view(dispatch, model),
+          if model.inspection_path.is_empty() {
+            render_active_cockpit_view(dispatch, model)
+          } else {
+            [
+              inspection_back_button(dispatch),
+              ..render_active_cockpit_view(dispatch, model),
+            ]
+          },
         ),
       ]),
     ],

@@ -109,11 +109,28 @@ try {
     await wait(text)
     assert.equal(await page.locator('.operator-next-action.is-danger').count(), 0)
   }
-  await click('.operator-next-action')
-  await wait('example-attempt')
-  await click('.execution-attempt summary')
-  await wait('receipt-1')
-  await wait('bridge-1')
+  const inView = async selector => {
+    const element = page.locator(selector).first()
+    await element.waitFor()
+    assert.ok(await element.evaluate(node => {
+      const { left, right, top, bottom } = node.getBoundingClientRect()
+      const header = document.querySelector('.cockpit-header').getBoundingClientRect()
+      const nav = document.querySelector('.cockpit-nav').getBoundingClientRect()
+      return left >= 0 && right <= innerWidth && top >= header.bottom &&
+        bottom <= (nav.top > innerHeight / 2 ? nav.top : innerHeight)
+    }), selector + ' must be visible before scrolling')
+  }
+  for (const [width, height] of [[1280,720],[390,844]]) {
+    await page.setViewportSize({ width, height })
+    await click('.operator-next-action')
+    await inView('.attempt-detail .attempt-receipt')
+    await inView('.attempt-detail .attempt-feedback')
+    assert.equal(await page.locator('.attempt-detail .attempt-receipt').textContent(), 'receipt-1')
+    await wait('bridge-1')
+    await click('.inspection-back')
+    await page.locator('.operator-next-action:focus').waitFor()
+  }
+  await click('.attempt-all')
   const cards = page.locator('.execution-history .execution-attempt')
   assert.equal(await cards.count(), 4)
   for (const id of ['receipt-1', 'receipt-old', 'receipt-failed', 'receipt-latest']) {
@@ -130,7 +147,7 @@ try {
   await click('#section-readiness')
   await click('.execution-attempt summary')
   await click('.history-jump')
-  await page.locator('.history-filter input').waitFor()
+  await page.locator('.attempt-detail').waitFor()
   assert.equal(await cards.count(), 1)
   assert.equal(await cards.getByText('receipt-1', { exact: true }).count(), 1)
   await click('.history-clear')

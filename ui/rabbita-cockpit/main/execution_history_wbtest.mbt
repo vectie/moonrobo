@@ -47,10 +47,12 @@ test "History exposes each receipt once and System links back to one snapshot" {
   let model = { ..init_model(), latest_task_execution_proof: Some(report), }
   let html = history_test_html(model)
   for id in 1..<=4 {
-    assert_eq(html.split("receipt-\{id}").count(), 2)
+    // Ignore the stable focus key, which also contains the receipt ID.
+    assert_eq(html.split(">receipt-\{id}<").count(), 2)
   }
   assert_true(html.contains("Unresolved attempts"))
   assert_true(html.contains("Closed attempts"))
+  assert_eq(html.split("class=\"history-task\"").count(), 3)
   assert_eq(report.closed_attempts[0].snapshot.snapshot_id, Some("try-4"))
   let filter = empty_history_filter()
   let jobs = { ..filter, query: " JOB-A ", }

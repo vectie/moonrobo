@@ -1,4 +1,9 @@
+import { attemptMessages } from './attempt-messages.js'
+
 export const workspaceMessages = {
+  ...attemptMessages,
+  'Back': '返回',
+  'Latest receipt': '最近回执',
   'Task, receipt or snapshot ID': '任务、回执或快照 ID',
   'Clear filter': '清除筛选条件',
   'No executions recorded.': '暂无执行记录。',

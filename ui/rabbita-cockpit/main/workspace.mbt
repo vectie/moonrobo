@@ -114,6 +114,9 @@ fn workspace_tool(
 
 ///|
 fn render_task_history(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
+  if model.history_filter.exact_snapshot || model.history_filter.unresolved_only {
+    return render_execution_history(dispatch, model)
+  }
   panel(
     "task-history-panel",
     "",

@@ -1,0 +1,114 @@
+/* Operate, History and System read the same receipt. Keep identifiers copyable. */
+.attempt-overview, .execution-history {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.attempt-overview:empty { display: none; }
+.attempt-title, .attempt-overview > h2, .attempt-title h2 {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.4;
+  margin: 0;
+}
+.attempt-title, .history-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.attempt-title { justify-content: space-between; }
+.attempt-id {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .96em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.attempt-time, .attempt-label, .history-counts {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.attempt-status { font-size: 14px; font-weight: 550; color: var(--ink); }
+:is(.attempt-overview,.execution-history) .needs-review { color: var(--route); font-weight: 600; }
+.attempt-facts {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px 24px;
+  margin-block: 12px;
+}
+.attempt-field {
+  display: grid;
+  grid-template-columns: min(44%, 8rem) minmax(0,1fr);
+  gap: 12px;
+  align-items: baseline;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.attempt-reason {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 68ch;
+  margin: 12px 0 16px;
+}
+.recent-heading { align-items: center; margin-top: 20px; }
+.attempt-link, .attempt-all {
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0;
+}
+.attempt-all { font-size: 14px; font-weight: 500; }
+.attempt-overview > .attempt-link { border-top: 1px solid var(--line); }
+.attempt-link { width: 100%; }
+.attempt-link:hover, .execution-attempt > summary:hover { background-color: var(--glass-control); }
+.attempt-all:hover { text-decoration: underline; text-underline-offset: 4px; }
+:is(.attempt-overview, .execution-history) :is(button,summary,input):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.execution-history :is(.history-clear,.history-more,.history-all,.history-jump,.history-filter input) {
+  min-height: 44px;
+}
+.execution-history .execution-attempt { padding-block: 0; }
+.execution-history .attempt-detail { border: 0; }
+.attempt-line {
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(7rem,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding-block: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.attempt-line .attempt-time { text-align: end; }
+.execution-attempt > summary { padding: 0; min-height: 44px; }
+.history-task > .attempt-title { margin-block: 20px 8px; }
+.history-undated > p { margin-block: 12px 4px; }
+.execution-history .history-more { margin-top: 12px; }
+@container (max-width: 680px) {
+  .attempt-facts { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .attempt-line { grid-template-columns: minmax(0,1fr) minmax(0,.9fr); gap: 4px 12px; }
+  .attempt-line .attempt-status { text-align: end; }
+  .attempt-line .attempt-time { font-size: 12px; }
+}
+@container (max-width: 250px) {
+  .attempt-field, .attempt-line { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .attempt-line :is(.attempt-status,.attempt-time) { text-align: start; }
+}

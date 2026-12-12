@@ -737,6 +737,7 @@ struct AppModel {
   evidence_revision : Int32
   ledger_revision : Int32
   history_filter : HistoryFilter
+  inspection_path : Array[InspectionOrigin]
   pending_reports : Int32
   polling_health : Bool
   robot_context : String
@@ -975,6 +976,7 @@ enum Msg {
   OpenRobotReplay
   OpenInspection(String)
   FilterHistory(HistoryFilter)
+  ReturnFromInspection
   SelectCockpitView(String)
   SelectCockpitSection(String)
   RefreshSnapshot
@@ -1428,6 +1430,7 @@ fn init_model() -> AppModel {
     evidence_revision: 0,
     ledger_revision: 0,
     history_filter: empty_history_filter(),
+    inspection_path: [],
     pending_reports: 0,
     polling_health: false,
     robot_context: initial_robot_context(),
@@ -2123,6 +2126,7 @@ fn update(
           ..reset_command(model),
           robot_context,
           history_filter: empty_history_filter(),
+          inspection_path: [],
           data_section: if robot_context == "workspace" {
             "library"
           } else if model.data_section == "library" {
@@ -2154,18 +2158,9 @@ fn update(
     OpenRobotReplay =>
       (@rabbita.none, { ..model, active_view: "data", data_section: "replay", })
     OpenInspection(section) =>
-      (
-        @rabbita.none,
-        open_inspection(clear_pending_task_message(model), section),
-      )
-    FilterHistory(filter) =>
-      (
-        @rabbita.none,
-        {
-          ..open_inspection(clear_pending_task_message(model), "history"),
-          history_filter: filter,
-        },
-      )
+      inspect_section(model, section, empty_history_filter())
+    FilterHistory(filter) => inspect_section(model, "history", filter)
+    ReturnFromInspection => return_from_inspection(model)
     SelectCockpitView(active_view) =>
       if ["operate", "robot", "tasks", "data", "diagnostics"].contains(
           active_view,
@@ -2175,6 +2170,7 @@ fn update(
           {
             ..clear_pending_task_message(model),
             active_view,
+            inspection_path: [],
             data_section: if active_view == "data" &&
               model.active_view != "data" &&
               model.robot_context == "workspace" {
@@ -2196,7 +2192,10 @@ fn update(
           "diagnostics" => { ..model, diagnostics_section: value, }
           _ => { ..model, operate_section: value, }
         }
-        (@rabbita.none, clear_pending_task_message(selected))
+        (
+          @rabbita.none,
+          clear_pending_task_message({ ..selected, inspection_path: [], }),
+        )
       } else {
         (@rabbita.none, model)
       }
@@ -2256,23 +2255,29 @@ fn update(
           moondata_status: "MoonData status unavailable: \{error}",
         },
       )
-    SnapshotLoaded(Ok(snapshot)) =>
-      (
-        read_workspace_evidence(dispatch, model),
+    SnapshotLoaded(Ok(snapshot)) => {
+      let switched = snapshot.robot.root != model.snapshot.robot.root ||
+        snapshot.robot.robot_id != model.snapshot.robot.robot_id
+      let workspace = if switched {
         {
-          ..model,
-          history_filter: if snapshot.robot.root != model.snapshot.robot.root ||
-            snapshot.robot.robot_id != model.snapshot.robot.robot_id {
-            empty_history_filter()
-          } else {
-            model.history_filter
-          },
+          ..reset_command(model),
+          history_filter: empty_history_filter(),
+          inspection_path: [],
+        }
+      } else {
+        model
+      }
+      (
+        read_workspace_evidence(dispatch, workspace),
+        {
+          ..workspace,
           snapshot,
           loading: false,
           error: None,
           last_source: model.source_url,
         },
       )
+    }
     RuntimeSupervisorLoaded(Ok(status)) =>
       (@rabbita.none, { ..model, runtime_supervisor_status: status, })
     RuntimeSupervisorLoaded(Err(error)) =>
