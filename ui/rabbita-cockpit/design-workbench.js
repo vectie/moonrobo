@@ -1,5 +1,5 @@
 import { REHEARSAL_PANEL, mountMissionRehearsal } from './mission-rehearsal.js'
-import { toolTabs } from './tool-tabs.js'
+import { toolTabs, selectToolTab } from './tool-tabs.js'
 // Digital artifact authoring only. No gateway, bridge, SDK or provider route.
 const API = '/api/moonrobo/design-workbench/'
 const SLUG = /^[a-z0-9_-]{1,64}$/
@@ -205,7 +205,7 @@ const PANEL = `
     <label for="dw-fork-source">Fork inspected revision</label><select id="dw-fork-source"><option value="left">Revision A</option><option value="right">Revision B</option></select>
     <label for="dw-fork-revision">New revision name</label><input id="dw-fork-revision" autocomplete="off" placeholder="r2" />
     <button id="dw-fork" type="button">Fork into editable fields</button>
-    <p>Forking only fills the editor below. Save, build and download are separate actions. Originals stay immutable.</p>
+    <p>Forking opens a copy in Design. Save the new revision separately.</p>
     </details>
   </section>
   <div id="dw-panel-design" class="design-workbench-grid" role="tabpanel" aria-labelledby="dw-tab-design" tabindex="0">
@@ -217,7 +217,7 @@ const PANEL = `
       <label for="dw-steps">Task loop · 4–24 steps, one per line</label><textarea id="dw-steps" rows="5"></textarea>
       <label for="dw-mechanisms">Mechanisms · 3–12 lines: ID | kind</label><textarea id="dw-mechanisms" rows="4" spellcheck="false"></textarea>
       <label for="dw-scenarios">Validation scenarios · 3–12 lines: ID | expected outcome</label><textarea id="dw-scenarios" rows="5"></textarea>
-      <div class="design-speed"><div><label for="dw-min">Minimum speed (m/s)</label><input id="dw-min" type="number" min="0.001" max="0.5" step="0.01" /></div><div><label for="dw-max">Maximum speed (m/s)</label><input id="dw-max" type="number" min="0.001" max="0.5" step="0.01" /></div></div>
+      <div class="design-speed"><div><label for="dw-min">Minimum speed (m/s)</label><input id="dw-min" type="number" min="0.001" max="0.5" step="0.001" /></div><div><label for="dw-max">Maximum speed (m/s)</label><input id="dw-max" type="number" min="0.001" max="0.5" step="0.001" /></div></div>
       <p>Changes need a new revision. Saved drafts and builds are immutable; earlier revisions stay available.</p>
       <button id="dw-save" type="button">Save draft revision</button>
     </section>
@@ -322,6 +322,13 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
     for (const [id, value] of Object.entries(values)) fields[id].value = value
   }
   const invalidate = () => { clearReuse(); clearPortablePreview(); rehearsal?.invalidate(); saved = null; dirty = true; el('state').textContent = 'Unsaved or unconfirmed selection'; el('preview').textContent = 'Re-open or save this draft before building.'; el('export-status').textContent = 'No export for this selection.' }
+  const showEditableCopy = design => {
+    populate(design)
+    invalidate()
+    selectToolTab(root, 'dw-panel-design')
+    el('tab-design').focus?.({ preventScroll: true })
+    dialog.scrollTop = 0
+  }
   const display = async (view, id, revision, token) => {
     const { design, packet } = await verifyView(view, id, revision)
     if (token !== generation) return false
@@ -410,7 +417,7 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
       if (JSON.stringify(design) !== JSON.stringify(preview.design)) throw new Error('The replacement design changed. Inspect and preview again.')
       if (!permitReplace()) { clearPortablePreview('Replacement canceled. Your editor was kept. Preview again when ready.'); update(); return }
       ++generation
-      populate(design); invalidate()
+      showEditableCopy(design)
       el('portable-status').textContent = `Applied declarations from ${portable.source.design_id}/${portable.source.revision} (${portable.source.design_digest}) to editable ${design.design_id}/${design.revision}. Save and build a fresh local revision separately; imported validation acceptance was not transferred.`
       message('Portable concept copied into the editor. Review and explicitly save the new revision. Nothing was saved or built.')
     } catch (error) { el('portable-status').textContent = `Portable concept not applied: ${error.message}` }
@@ -494,7 +501,7 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
       if (preview.source !== reuseSource() || preview.values !== JSON.stringify(readFields()) || preview.selection !== JSON.stringify(reuseSelection())) throw new Error('Source selection or editable fields changed. Preview selected reuse again.')
       const combined = reuseDesignItems(parseDesignFields(readFields()), fresh.design, JSON.parse(preview.selection))
       if (JSON.stringify(combined) !== JSON.stringify(preview.combined)) throw new Error('Combined concept changed since preview. Inspect and preview again.')
-      populate(combined); invalidate()
+      showEditableCopy(combined)
       el('reuse-status').textContent = `Applied selected declarations from ${libraryKey(fresh.entry)} (${fresh.entry.design_digest}) to editable ${combined.design_id}/${combined.revision}. Review and save a new revision; no build or hardware action occurred.`
       message('Selected concept items added to the current editor. Nothing was saved or built.')
     } catch (error) {
@@ -511,7 +518,7 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
     if (!permitReplace()) return
     const fresh = await inspectEntry(source.entry)
     if (token !== generation) return
-    populate({ ...fresh.design, revision }); invalidate()
+    showEditableCopy({ ...fresh.design, revision })
     message(`Forked ${libraryKey(source.entry)} into editable ${source.entry.design_id}/${revision}. Review and explicitly save; nothing was written or built.`)
   }))
   el('template').addEventListener('click', () => { if (busy || !permitReplace()) return; ++generation; populate(excavationDraft()); invalidate(); message('Edit this starting concept, give it a design ID and save a revision.'); update() })

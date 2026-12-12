@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash, webcrypto } from 'node:crypto'
+import { JSDOM } from 'jsdom'
+import { installToolTabs } from './tool-tabs.js'
 import { mountDesignWorkbench, parseDesignFields, excavationDraft, inspectSimulationInput, downloadSimulationInput, reuseDesignItems, inspectPortableConcept } from './design-workbench.js'
 
 globalThis.crypto ||= webcrypto
@@ -76,6 +78,43 @@ test('R8 full editor save build export path consumes actual producer responses',
   assert.deepEqual(h.downloads, [{ payload: envelope, id: 'excavation-haul', revision: 'r1' }])
   assert.match(h.el('export-status').textContent, /no simulation was run/)
   assert.deepEqual(h.requests.map((r) => r.url), ['save', 'build', 'export'].map((op) => `https://host.invalid/moonrobo/api/moonrobo/design-workbench/${op}`))
+})
+
+test('the starter speeds are valid and a successful fork reveals the unsaved editable revision', async () => {
+  const { window } = new JSDOM('<button></button><dialog open><main></main></dialog>')
+  const { document } = window
+  const root = document.querySelector('main'), dialog = document.querySelector('dialog')
+  const el = id => document.getElementById('dw-' + id)
+  const responses = [library.catalogue, library.left, library.left]
+  const requests = []
+  installToolTabs(document)
+  const api = mountDesignWorkbench({
+    root, dialog, launcher: document.querySelector('button'), confirmReplace: () => true,
+    fetchImpl: async url => { requests.push(url.split('/').at(-1)); return response(responses.shift()) },
+  })
+  el('template').click()
+  for (const key of ['min', 'max']) assert.ok(el(key).checkValidity(), el(key).validationMessage)
+  el('tab-library').click()
+  el('catalogue').click(); await api.whenIdle()
+  for (const key of ['left', 'right']) {
+    el(key).value = 'excavation-haul/r1'
+    el(key).dispatchEvent(new window.Event('change'))
+  }
+  el('compare').click(); await api.whenIdle()
+  dialog.scrollTop = 1100
+  el('fork-revision').value = 'r1'
+  el('fork').click(); await api.whenIdle()
+  assert.equal(el('panel-library').hidden, false)
+  el('fork-revision').value = 'r3'
+  el('fork').click(); await api.whenIdle()
+  assert.equal(el('panel-library').hidden, true)
+  assert.equal(el('panel-design').hidden, false)
+  assert.equal(document.activeElement, el('tab-design'))
+  assert.equal(dialog.scrollTop, 0)
+  assert.equal(el('revision').value, 'r3')
+  assert.equal(el('build').disabled, true)
+  assert.deepEqual(requests, ['catalogue', 'open', 'open'])
+  window.close()
 })
 
 test('R8 editing saved revision disables build and export until a fresh save', async () => {

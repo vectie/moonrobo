@@ -183,12 +183,16 @@ button, input, select, textarea { font: inherit; }
 #lw-player .lr-details { border-color: var(--line); }
 body #moonsuite-language { background: var(--panel) !important; border-color: var(--line) !important; }
 .lw-overview-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; color: var(--signal); }
-.digital-trials-dialog :is(input,select,textarea,button,.design-library,#dw-preview,pre) { color: var(--ink); background: var(--bg); border-color: var(--line); }
+.digital-trials-dialog #dw-preview,
+.digital-trials-dialog :is(input,select,textarea,button,.design-library,pre) { color: var(--ink); background: var(--bg); border-color: var(--line); }
 .digital-trials-dialog :is(.digital-trials-boundary,.digital-trials-warning) { color: var(--route); background: #d8b56a0d; }
-.digital-trials-dialog .workspace-tabs { background: var(--bg); }
-.digital-trials-dialog .workspace-tab.active { background: var(--smoke); color: var(--ink); }
+.digital-trials-dialog .workspace-tabs { background: var(--bg); border-radius: 12px; }
+.digital-trials-dialog button.tool-tab { background: transparent; color: var(--muted); border: 0; font-weight: 500; }
+.digital-trials-dialog button.tool-tab.active { background: var(--smoke); color: var(--ink); box-shadow: inset 0 -2px var(--signal); font-weight: 600; }
+.digital-trials-dialog .retained-trials input[type=file] { display: block; max-width: 100%; }
 
 @media(max-width:760px) {
+  .digital-trials-dialog button.tool-tab { flex: 1 0 auto; padding-inline: 4px; }
   .app-shell .panel-body { padding: 16px; }
   .app-shell .panel-heading { padding: 16px; }
   #learning-workspace .lw-filters { flex-wrap: wrap; gap: 8px; }
