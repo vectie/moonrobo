@@ -898,6 +898,8 @@ struct AppModel {
   observation_frame_count : String
   dry_run_receipt_id : String
   approval_id : String
+  command_revision : Int32
+  walk_evaluated : Bool
   walk_executed : Bool
   latest_observation_run : ObservationRunResult?
   latest_task_message : TaskMessageResult?
@@ -1052,6 +1054,7 @@ enum Msg {
   ApproveWalk
   ApprovalRecorded(Result[CommandResult, String])
   ExecuteWalk
+  CommandReply(Int32, Msg)
   ExecutionRecorded(Result[CommandResult, String])
   SubmitTaskMessage
   TaskMessageSubmitted(Result[TaskMessageResult, String])
@@ -1576,6 +1579,8 @@ fn init_model() -> AppModel {
     observation_frame_count: "3",
     dry_run_receipt_id: "",
     approval_id: "",
+    command_revision: 0,
+    walk_evaluated: false,
     walk_executed: false,
     latest_observation_run: None,
     latest_task_message: None,
@@ -2103,12 +2108,18 @@ fn update(
   model : AppModel,
 ) -> (@rabbita.Cmd, AppModel) {
   match msg {
+    CommandReply(revision, reply) =>
+      if revision == model.command_revision {
+        update(dispatch, reply, model)
+      } else {
+        (@rabbita.none, model)
+      }
     SelectRobotContext(robot_context) =>
       if ["workspace", "g1-simulation"].contains(robot_context) {
         (
           remember_robot_context(robot_context),
           {
-            ..clear_pending_task_message(model),
+            ..reset_command(model),
             robot_context,
             data_section: if robot_context == "workspace" {
               "library"
@@ -2124,7 +2135,11 @@ fn update(
       }
     OpenRobotReplay =>
       (@rabbita.none, { ..model, active_view: "data", data_section: "replay", })
-    OpenInspection(section) => (@rabbita.none, open_inspection(model, section))
+    OpenInspection(section) =>
+      (
+        @rabbita.none,
+        open_inspection(clear_pending_task_message(model), section),
+      )
     SelectCockpitView(active_view) =>
       if ["operate", "robot", "tasks", "data", "diagnostics"].contains(
           active_view,
@@ -3314,7 +3329,6 @@ fn update(
               ),
               {
                 ..next_model,
-                active_reviewed_intent: review.intent_draft,
                 task_message_review_status: "Checking task-message next step",
               },
             )
@@ -3344,7 +3358,6 @@ fn update(
           loading_task_message_review: false,
           task_message_review_status: result.message,
           latest_task_message_review: Some(result),
-          active_reviewed_intent: result.intent_draft,
         },
       )
     TaskMessageReviewLoaded(Err(error)) =>
@@ -3389,7 +3402,10 @@ fn update(
     EvaluateReviewedIntent =>
       match model.latest_task_message_review {
         Some({ intent_draft: Some(draft), task_id, .. }) => {
-          let active_model = { ..model, active_reviewed_intent: Some(draft), }
+          let active_model = {
+            ..reset_command(model),
+            active_reviewed_intent: Some(draft),
+          }
           (
             submit_intent(
               dispatch,
@@ -3418,25 +3434,19 @@ fn update(
             { ..model, intent_status: "No reviewed task intent is selected", },
           )
       }
-    EvaluateWalk =>
+    EvaluateWalk => {
+      let fresh = reset_command(model)
       (
-        submit_intent(dispatch, model.intent_url, {
-          ..model,
-          active_reviewed_intent: None,
-        }),
-        {
-          ..model,
-          active_reviewed_intent: None,
-          evaluating: true,
-          walk_executed: false,
-          intent_status: "Evaluating walk intent",
-        },
+        submit_intent(dispatch, model.intent_url, fresh),
+        { ..fresh, evaluating: true, intent_status: "Evaluating walk intent", },
       )
+    }
     IntentEvaluated(Ok(message)) => {
       let next_model = {
         ..model,
         loading: active_task_message_id(model) is None,
         evaluating: false,
+        walk_evaluated: model.active_reviewed_intent is None,
         intent_status: message.message,
         dry_run_receipt_id: if message.dry_run_receipt_id == "" {
           model.dry_run_receipt_id
@@ -3460,20 +3470,26 @@ fn update(
           intent_status: "Intent rejected: \{error}",
         },
       )
-    CollectDryRun =>
+    CollectDryRun => {
+      guard model.active_reviewed_intent is None else {
+        return (@rabbita.none, model)
+      }
       (
         submit_intent(
           dispatch,
-          active_intent_route(model, model.dry_run_url, "dry-run"),
+          model.dry_run_url,
           model,
           receipt_id=active_receipt_id(model, "dry-run"),
         ),
         {
           ..model,
           collecting_dry_run: true,
+          dry_run_receipt_id: "",
+          approval_id: "",
           intent_status: "Collecting dry-run evidence",
         },
       )
+    }
     DryRunCollected(Ok(message)) =>
       (
         reviewed_status_or_snapshot(dispatch, model),
@@ -3483,6 +3499,7 @@ fn update(
           collecting_dry_run: false,
           intent_status: message.message,
           dry_run_receipt_id: message.dry_run_receipt_id,
+          approval_id: "",
         },
       )
     DryRunCollected(Err(error)) =>
@@ -3494,16 +3511,21 @@ fn update(
           intent_status: "Dry run rejected: \{error}",
         },
       )
-    ApproveWalk =>
+    ApproveWalk => {
+      guard model.active_reviewed_intent is None &&
+        model.dry_run_receipt_id != "" else {
+        return (@rabbita.none, model)
+      }
       (
         submit_intent(
           dispatch,
-          active_intent_route(model, model.approval_url, "approve"),
+          model.approval_url,
           model,
           receipt_id=active_receipt_id(model, "approval"),
         ),
         { ..model, approving: true, intent_status: "Recording approval", },
       )
+    }
     ApprovalRecorded(Ok(message)) =>
       (
         reviewed_status_or_snapshot(dispatch, model),
@@ -3528,6 +3550,11 @@ fn update(
     ExecuteWalk =>
       if operator_block(model) is Some(_) ||
         model.robot_context != "workspace" ||
+        model.active_reviewed_intent is Some(_) ||
+        !model.walk_evaluated ||
+        model.collecting_dry_run ||
+        model.approving ||
+        model.evaluating ||
         model.executing ||
         model.walk_executed ||
         model.approval_id == "" ||
@@ -3537,7 +3564,7 @@ fn update(
         (
           submit_intent(
             dispatch,
-            active_intent_route(model, model.execute_url, "execute"),
+            model.execute_url,
             model,
             receipt_id=active_receipt_id(model, "executed"),
           ),
@@ -3565,7 +3592,10 @@ fn update(
         {
           ..model,
           executing: false,
-          intent_status: "Execution rejected: \{error}",
+          approval_id: "",
+          dry_run_receipt_id: "",
+          walk_evaluated: false,
+          intent_status: "Execution not confirmed: \{error}",
         },
       )
     SubmitTaskMessage =>
@@ -3961,38 +3991,11 @@ fn update(
         },
       )
     UpdateWalkX(value) =>
-      (
-        @rabbita.none,
-        {
-          ..model,
-          walk_x: value,
-          dry_run_receipt_id: "",
-          approval_id: "",
-          walk_executed: false,
-        },
-      )
+      (@rabbita.none, { ..reset_command(model), walk_x: value, })
     UpdateWalkYaw(value) =>
-      (
-        @rabbita.none,
-        {
-          ..model,
-          walk_yaw: value,
-          dry_run_receipt_id: "",
-          approval_id: "",
-          walk_executed: false,
-        },
-      )
+      (@rabbita.none, { ..reset_command(model), walk_yaw: value, })
     UpdateWalkDuration(value) =>
-      (
-        @rabbita.none,
-        {
-          ..model,
-          walk_duration_ms: value,
-          dry_run_receipt_id: "",
-          approval_id: "",
-          walk_executed: false,
-        },
-      )
+      (@rabbita.none, { ..reset_command(model), walk_duration_ms: value, })
     UpdateTaskMessage(value) =>
       (@rabbita.none, { ..model, task_message: value, })
     UpdateObservationTaskId(value) =>
@@ -4650,6 +4653,8 @@ fn reviewed_dispatch_allowed(
   model.robot_context == "workspace" &&
   !model.executing &&
   status.stage == "ready-to-dispatch" &&
+  model.latest_task_message_review is Some({ intent_draft: Some(draft), .. }) &&
+  draft.robot_id == model.snapshot.robot.robot_id &&
   status.evaluated == "true" &&
   status.dry_run_collected == "true" &&
   status.approved == "true" &&
@@ -4738,7 +4743,10 @@ fn continue_task_message_step(
       )
     (_, Some({ task_id, intent_draft: Some(draft), .. })) if task_id ==
       status.task_id => {
-      let active_model = { ..cleared, active_reviewed_intent: Some(draft), }
+      let active_model = {
+        ..reset_command(cleared),
+        active_reviewed_intent: Some(draft),
+      }
       match status.stage {
         "needs-evaluation" =>
           (
@@ -4889,18 +4897,6 @@ fn task_message_action_route(task_id : String, action : String) -> String {
 }
 
 ///|
-fn active_intent_route(
-  model : AppModel,
-  fallback : String,
-  action : String,
-) -> String {
-  match active_task_message_id(model) {
-    Some(task_id) => task_message_action_route(task_id, action)
-    None => fallback
-  }
-}
-
-///|
 fn read_workspace_evidence(
   dispatch : (Msg) -> @rabbita.Cmd,
   model : AppModel,
@@ -4920,4 +4916,23 @@ fn read_workspace_evidence(
     fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
     fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
   ])
+}
+
+///|
+// A pending evaluation, dry run or approval belongs to one draft. Its late
+// reply must never restore evidence after edits or a switch of robot or task.
+fn reset_command(model : AppModel) -> AppModel {
+  {
+    ..clear_pending_task_message(model),
+    command_revision: model.command_revision + 1,
+    active_reviewed_intent: None,
+    walk_evaluated: false,
+    walk_executed: false,
+    evaluating: false,
+    collecting_dry_run: false,
+    approving: false,
+    dry_run_receipt_id: "",
+    approval_id: "",
+    intent_status: "No command submitted",
+  }
 }

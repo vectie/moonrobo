@@ -1387,15 +1387,24 @@ test "update handles loaded and failed snapshots" {
     content="Evaluating reviewed task intent",
   )
   inspect(
-    active_intent_route(evaluating_reviewed, default_dry_run_url(), "dry-run"),
+    task_message_action_route(
+      active_task_message_id(evaluating_reviewed).unwrap(),
+      "dry-run",
+    ),
     content="/api/moonbook/task-messages/message-walk-now/dry-run",
   )
   inspect(
-    active_intent_route(evaluating_reviewed, default_approval_url(), "approve"),
+    task_message_action_route(
+      active_task_message_id(evaluating_reviewed).unwrap(),
+      "approve",
+    ),
     content="/api/moonbook/task-messages/message-walk-now/approve",
   )
   inspect(
-    active_intent_route(evaluating_reviewed, default_execute_url(), "execute"),
+    task_message_action_route(
+      active_task_message_id(evaluating_reviewed).unwrap(),
+      "execute",
+    ),
     content="/api/moonbook/task-messages/message-walk-now/execute-sidecar",
   )
   let status_fixture =
@@ -2383,7 +2392,7 @@ test "task conversation parser extracts persisted user and robo turns" {
     #|        "turn_id": "operator-3000",
     #|        "message_id": "operator-3000",
     #|        "task_id": "message-walk",
-    #|        "created_at_ms": 3000,
+    #|        "created_at_ms": "3000",
     #|        "user_text": "walk forward",
     #|        "robo_text": "needs-evaluation: Evaluate the message-derived intent through the safety pipeline.",
     #|        "classification": "command-intent-review",
@@ -2405,6 +2414,7 @@ test "task conversation parser extracts persisted user and robo turns" {
   inspect(parsed.turn_count, content="1")
   inspect(parsed.latest_task_id, content="message-walk")
   inspect(parsed.turns.length(), content="1")
+  assert_eq(parsed.turns[0].created_at_ms, "3000")
   inspect(parsed.turns[0].user_text, content="walk forward")
   inspect(parsed.turns[0].stage, content="needs-evaluation")
   inspect(parsed.turns[0].requires_review, content="true")
@@ -4332,7 +4342,11 @@ test "operator flow progresses only through evidence dry-run and approval" {
     is Some(OutcomeUnknown),
   )
   inspect(operator_flow_stage(blank), content="2")
-  let evaluated = { ..blank, intent_status: "Intent accepted", }
+  let evaluated = {
+    ..blank,
+    walk_evaluated: true,
+    intent_status: "Intent accepted",
+  }
   inspect(operator_flow_stage(evaluated), content="3")
   let dry = { ..evaluated, dry_run_receipt_id: "dry-1", }
   inspect(operator_flow_stage(dry), content="4")
@@ -4610,4 +4624,41 @@ test "data opens the selected workspace library and hides it when changing to re
     recorded,
   )
   assert_eq(back.data_section, "library")
+}
+
+///|
+test "an approval for an older draft cannot advance the edited motion" {
+  let pending = {
+    ..verified_operator(init_model()),
+    walk_evaluated: true,
+    approving: true,
+    dry_run_receipt_id: "old",
+  }
+  let (_, edited) = update(
+    _ => @rabbita.none,
+    UpdateWalkDuration("500"),
+    pending,
+  )
+  let (_, late) = update(
+    _ => @rabbita.none,
+    CommandReply(
+      pending.command_revision,
+      ApprovalRecorded(
+        Ok({
+          message: "accepted",
+          dry_run_receipt_id: "old",
+          approval_id: "late",
+        }),
+      ),
+    ),
+    edited,
+  )
+  assert_eq(late.approval_id, "")
+  assert_eq(operator_flow_stage(late), 2)
+  let (_, rejected) = update(
+    _ => @rabbita.none,
+    IntentEvaluated(Err("rejected")),
+    edited,
+  )
+  assert_eq(operator_flow_stage(rejected), 2)
 }

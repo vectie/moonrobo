@@ -18,7 +18,7 @@ fn operator_flow_stage(model : AppModel) -> Int32 {
     1
   } else if model.walk_executed {
     6
-  } else if model.intent_status == "No command submitted" {
+  } else if !model.walk_evaluated {
     2
   } else if model.dry_run_receipt_id == "" {
     3

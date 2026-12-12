@@ -2218,7 +2218,12 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           button(
             class="command-button",
             type_="button",
-            disabled=model.collecting_dry_run || model.loading,
+            disabled=model.collecting_dry_run ||
+              model.approving ||
+              model.executing ||
+              model.evaluating ||
+              model.active_reviewed_intent is Some(_) ||
+              model.loading,
             on_click=dispatch(CollectDryRun),
             dry_run_button_label(model),
           ),
@@ -2226,6 +2231,9 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
             class="command-button",
             type_="button",
             disabled=model.approving ||
+              model.active_reviewed_intent is Some(_) ||
+              model.executing ||
+              model.collecting_dry_run ||
               model.loading ||
               model.dry_run_receipt_id == "",
             on_click=dispatch(ApproveWalk),
@@ -2234,7 +2242,11 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           button(
             class="command-button danger",
             type_="button",
-            disabled=operator_flow_blocked(model) ||
+            disabled=operator_flow_stage(model) != 5 ||
+              model.active_reviewed_intent is Some(_) ||
+              model.evaluating ||
+              model.collecting_dry_run ||
+              model.approving ||
               model.executing ||
               model.walk_executed ||
               model.dry_run_receipt_id == "" ||
@@ -2300,6 +2312,7 @@ fn render_task_conversation_turn(turn : TaskConversationTurn) -> Array[Html] {
       span(class="task-turn-label", "Robo"),
       div(class="saved-assessment", [
         span("Saved reply"),
+        span(turn.stage),
         span(recorded_time(turn.created_at_ms)),
       ]),
       p(class="task-turn-copy", turn.robo_text),

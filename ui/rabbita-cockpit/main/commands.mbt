@@ -2934,7 +2934,10 @@ fn parse_task_conversation_turn(
         task_conversation_turn(
           turn_id,
           task_id,
-          created_at_ms.stringify(),
+          match created_at_ms {
+            String(value) => value
+            _ => created_at_ms.stringify()
+          },
           user_text,
           robo_text,
           classification,
@@ -3446,7 +3449,7 @@ fn submit_intent(
         url,
         active_intent_body(model, receipt_id~),
         dispatch,
-        result => DryRunCollected(result),
+        result => CommandReply(model.command_revision, DryRunCollected(result)),
         parse_dry_run_result_payload,
       )
     "approve" =>
@@ -3454,7 +3457,7 @@ fn submit_intent(
         url,
         active_intent_body(model, receipt_id~),
         dispatch,
-        result => ApprovalRecorded(result),
+        result => CommandReply(model.command_revision, ApprovalRecorded(result)),
         parse_approval_result_payload,
       )
     "execute" =>
@@ -3470,7 +3473,7 @@ fn submit_intent(
         url,
         active_intent_body(model, receipt_id~),
         dispatch,
-        result => IntentEvaluated(result),
+        result => CommandReply(model.command_revision, IntentEvaluated(result)),
         parse_intent_result_payload,
       )
   }
