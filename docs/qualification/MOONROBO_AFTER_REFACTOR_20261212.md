@@ -1,12 +1,16 @@
 # What can MoonRobo decide with less work?
 
-12 December 2026 · Software at `2f2917fc` · [Priorities](../project/MOONROBO_NEXT_DECISIONS.md#next-decisions)
+12 December 2026 · [Follow-up verification](#follow-up-verification) · [Plan](../project/MOONROBO_NEXT_DECISIONS.md#next-decisions)
+
+## Baseline at `2f2917fc`
 
 The previous [five phases](../project/MOONROBO_NEXT_DECISIONS.md#verification)
 passed 504 targeted tests and the production browser checks. This follow-up
 asks what work an operator or experiment still repeats. It uses synthetic
 execution records, synthetic workload observations and existing G1 simulation
-reports. No hardware, training or new physics run was involved.
+reports. The baseline used no hardware, training or new physics runs.
+The final section records the subsequent software checks, including new
+native replays.
 
 ## Which attempt failed?
 
@@ -200,3 +204,124 @@ equal, changed and absent body digests in a synthetic comparison. Record the
 body and referenced assets at the simulator load boundary for each new run.
 The source tree identifies the intended model. It cannot establish the bytes
 loaded by an old process. All 486 archived pair comparisons remain provisional.
+
+## Follow-up verification
+
+12 December 2026 · Code and tests through `781b38bc` · [Operator workflow](../OPERATOR_WORKFLOW.md)
+
+### Can a second operator find the receipt?
+
+The [browser check](../../scripts/verify_operator.mjs) found all four receipts
+from the [original example](#which-attempt-failed) exactly once. It reached
+the matching snapshot from System and found the single undated failure.
+Filtering did not transfer an expanded receipt to another attempt. The
+production E1 book and the packaged macOS seed showed 50 and 6 mesh
+instances respectively. Both reached the console check in two clicks,
+with zero writes, off-origin requests or page errors. Chrome exercised
+the bundled host and UI. The native WKWebView and human diagnosis time
+were outside this check.
+
+With a simulated live source, hold the executions response across a
+five-second tick. Runtime health continued and no duplicate executions
+request started. Releasing the response displayed all three attempts.
+Hold the next response, refresh into a different book with empty history
+and then release it. The old attempts stayed out of the new book.
+
+### What does a large book cost now?
+
+Use the [closed-attempt fixture](#cost-of-reopening-a-book) in a temporary
+E1 copy without optional assembly meshes. Measure from browser navigation
+through opening Tasks → History to the empty state or first card. Each row
+is a single run in production Chrome at 390 × 844 on a shared machine.
+
+| Attempts | Time to History | Closed cards initially | GETs in the next 10.8 s |
+|---:|---:|---:|---|
+| 0 | 1.619 s | 0 | 2 health |
+| 100 | 0.887 s | 10 | 2 health |
+| 1,000 | 1.079 s | 10 | 2 health |
+
+Both populated cases expanded to 20 cards and found the oldest receipt
+by search. All three made zero writes. Opening and refreshing still read
+the complete execution report. The UI limits the number of closed cards
+it renders and avoids repeatedly downloading the report while idle in a
+sample workspace. The measurements do not predict startup on other books.
+
+The native host now shares parsed evidence within one request. The next
+request reads current files again. In a separate warm debug comparison at
+1,000 attempts, median snapshot time fell from 4,090 to 133 ms and session
+time from 3,473 to 287 ms over three alternating requests per version.
+Nine route bodies compared byte for byte were unchanged.
+
+### Can a missing job distort the comparison?
+
+In a disposable book at 390 px, save the [six-job plan](#can-t1-save-human-time),
+then four observations, then the last two. Reload after each save. These
+three explicit saves were the only POSTs. With two missing reports the
+T1 row showed 1/3 and the plan withheld minutes per completion. The finished
+plan showed manual 3/3, six active minutes, no interventions and two minutes
+per completion. T1 showed 1/3, five minutes, two interventions and five
+minutes per completion. The interrupted carry and the non-start were
+distinct. The entries survived switching to Simplified Chinese. Inputs
+were synthetic. No physical productivity claim follows.
+
+### When can a simulation stop?
+
+Changing only the included mass from 3.813 to 12.345 in a temporary model
+changed the measured body identity and the mass loaded by MuJoCo. The root
+scene, joint names and already open runtime stayed unchanged. The six
+archived studies still lack independent load records for their 486 pairs.
+They remain provisional. No old records were rewritten.
+
+The [frozen checkpoint command](../G1_REFERENCE_PLATFORM.md#check-a-frozen-checkpoint)
+ran on native MuJoCo 3.3.7. Each time below is one run of the Release
+executable, excluding compilation. The checkpoints were existing seed 0
+actors selected to exercise both decisions.
+
+| Actor digest prefix | Mode | Evaluated | Failed | Unevaluated | Elapsed |
+|---|---|---:|---:|---:|---:|
+| Joint `3091f58a` | First failure | 1 | 1 | 26 | 1.92 s |
+| Joint `3091f58a` | Full | 27 | 15 | 0 | 27.58 s |
+| Feedforward `8f3447b7` | First failure | 27 | 0 | 0 | 31.4 s |
+
+Both joint runs missed the target on the same first stand replay from
+origin zero at step 212 (4.24 s), replay digest `b41a1406…`. A full run
+revealed 14 more failures. The passing actor required all 27,000 steps.
+A later first failure is covered by a test fixture. Debug reproduced its
+own replay digest but differed from Release. Compare like build profiles.
+These runs evaluate frozen inputs only. They do not requalify the archive,
+train an actor or change fixed study budgets.
+
+### Repeat the checks
+
+All 551 targeted tests passed across 281 native MoonBit tests, 96 cockpit
+MoonBit tests and 174 JavaScript tests with integrations enabled and no
+skips. A clean export reproduced the native and cockpit results with the
+workspace dependencies installed. Install the cockpit's locked dependencies
+with `npm ci --prefix ui/rabbita-cockpit` on a fresh checkout, including
+`jsdom`. Use the [browser and integration setup](OPERATOR_WORKFLOW_20261212.md#reproduce).
+For the real model check, set `CPATH` and `MOONROBO_MUJOCO_LIBRARY` as in the
+frozen checkpoint instructions and point `MOONROBO_G1_SCENE` at the same
+`scene_mjx.xml`.
+
+```sh
+moon test --target native src/learning_physics src/learning_physics/mjcf \
+  src/learning_aligned/assets src/learning_balance/reference_study \
+  src/learning_reference src/moondata_learning src/host_api src/desktop_host \
+  src/cockpit src/product_status src/gateway src/runtime src/resident \
+  src/t1_console_sim src/console_check src/t1_console_usb cmd/t1_console_bench \
+  src/desktop_bundle src/robot_console_sim cmd/reference_diagnostics \
+  cmd/reference_initialize cmd/reference_scripts cmd/reference_registry_export \
+  cmd/reference_train
+(cd ui/rabbita-cockpit && moon test --target js main)
+moon test --target js src/t1_console_usb
+```
+
+The last command also ran seven portable USB tests on JavaScript. The
+eighth checks native entropy and port restrictions and ran in the native
+suite. An unscoped `moon test --target js` in the cockpit includes other
+workspace modules. It still fails to compile checkpoint streaming,
+tensor probes and the LunaKine ONNX exporter for JavaScript.
+
+No Feather appeared in host USB inventory. USB enumeration on the intended
+board and independent OLED/TFT observations still require a connected
+device. These checks issued no physical command.

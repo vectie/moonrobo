@@ -19,7 +19,7 @@ flowchart LR
     Bench -->|receipt and panel observation| Book
     Book -->|read only| Sim
     Data -->|recorded trials| Review[Data]
-    Review -->|explicit save of observed work| Book
+    Review -->|save plan, then observed work| Book
     Review -->|handoff and next test| Operator[Operator]
     History --> Operator
     Operator -->|explicit reviewed request| Gate[Existing authority and execution gates]
@@ -41,13 +41,22 @@ operator must reconcile the receipt with feedback before any retry. A
 refresh only reads status. A changed stage requires another explicit
 decision. Editing a motion invalidates preceding command evidence.
 
-**History** and **System → Readiness** show unresolved attempts separately
-from the latest known capture. Expand **Evidence references** for the receipt,
-bridge request and file paths. An older unresolved attempt remains visible
-when a later one succeeds. With missing or mismatched feedback, the current
-assessment can differ from what was recorded at execution. Unknown times
-do not compete for latest. A failed read calls for a refresh and inspection
-of the underlying records. It never triggers an automatic retry.
+In **Tasks → History**, search by task, receipt or snapshot. Open attempts
+stay prominent even after a later success. History initially shows ten
+closed attempts. **Show more attempts** reveals the next ten. Search covers
+the entire report. Check **Unknown capture time** for undated failures.
+They cannot displace a known latest capture.
+
+In **System → Readiness**, expand **Evidence references** for the receipt,
+bridge request and file paths. Choose **Find in History** for that snapshot
+or **View all attempts** for the full list. Missing or mismatched feedback
+can change the assessment since execution. If a read fails, refresh and
+inspect the records. Reading a receipt never replays the command.
+
+Use **Refresh** to see records added by another session. In a sample or
+recorded workspace the five-second timer checks runtime health only.
+A live workspace also checks the supervisor, readiness and executions.
+Each group finishes before the timer requests it again.
 
 The producer labels sample, recorded and live telemetry explicitly. A legacy
 snapshot with no source cannot establish live readiness. The cockpit ignores
@@ -112,6 +121,10 @@ generalization or reclassifies a provider's earlier result. Missing evidence
 keeps the decision open. A changed body, reference or clock requires new
 measurements. Retain the failed trial and original requested horizon.
 
+For a saved actor, the [native frozen checkpoint diagnostic](G1_REFERENCE_PLATFORM.md#check-a-frozen-checkpoint)
+can return the first failed replay. Run the full schedule when comparing
+candidates or investigating multiple failures.
+
 ## How much work did the job take?
 
 **Data → Library → T1** runs three independent tabletop simulations. The
@@ -121,20 +134,30 @@ The interrupted case stops while the gripper still holds the load, so
 recovery remains necessary. The model uses simple geometry. The three
 scenarios test behavior and provide no physical success-rate estimate.
 
-Record observed comparison attempts individually, including jobs that never
-started. Count setup and recovery in active minutes. Give each a unique
-reference. Use identical object, route and finish descriptions to compare
-manual, simpler-platform and physical T1 attempts under the same conditions.
-Simulation stays separate. A dash means unmeasured.
+1. Before starting, choose **Entry → Plan a comparison**. Name the plan
+   and enter the common object, route and finish condition. List unique
+   references separated by commas for each source you intend to compare.
+   Leave unused sources blank. Choose **Add plan**, then **Save plan to RoboBook**.
+2. Select a planned reference under **Entry** to fill in its conditions
+   and source. Enter the outcome, interventions and all active minutes,
+   including setup and recovery. Use **Did not start** only when you know
+   that happened. Unreported jobs remain under **Missing reports**.
+3. Choose **Add attempt** for each result, then **Save attempts to RoboBook**.
+   **Undo last entry** affects drafts only. After an interrupted save,
+   use **Refresh attempts** to check the active book. Identical retries
+   leave totals unchanged. Conflicts cannot overwrite saved records in
+   `runs/job-observations/`.
 
-**Add attempt** stages a local draft. **Undo last entry** affects drafts
-only. **Save attempts to RoboBook** writes observed rows to
-`runs/job-observations/` in the active book. **Refresh attempts** reopens
-them. A matching retry is idempotent. Conflicting references are rejected
-without replacing prior observations. After an interrupted save, refresh
-to check for a matching record. **Save handoff** exports observations,
-simulation traces and the workload comparison. Operator entries never
-serve as execution receipts.
+The plan shows completions against scheduled jobs. Once every job has a
+report, **Minutes per completion** divides each source's total active minutes
+by its successful deliveries. A dash means the plan is incomplete or the
+source has no completions. For example, one success, a failed carry and
+a non-start taking five minutes in total cost five minutes per delivery.
+
+Use **Unplanned observation** for work outside a plan. Existing observations
+count toward recorded attempts only. Simulation remains separate. **Save
+handoff** exports the comparison, observations and traces. Operator entries
+never serve as execution receipts.
 
 ## Verification
 

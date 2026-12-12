@@ -1,6 +1,8 @@
 # Full-Body References And Policies In MoonData
 
-Updated: 2026-10-23. Both [reference-initialization studies](G1_REFERENCE_INITIALIZATION.md)
+For a new evaluation, see [Check a frozen checkpoint](#check-a-frozen-checkpoint).
+The registration results below describe the archive as of 2026-10-23.
+Both [reference-initialization studies](G1_REFERENCE_INITIALIZATION.md)
 now register their original motion clips, all compact physical trajectories,
 checkpoints, quality targets, source and verification reports in the research
 RoboBook. The actual cockpit reads both experiments through the existing API.
@@ -115,6 +117,45 @@ also preserves the visible post-fall reference. The research book has no robot
 profile. Unrelated main cockpit controls show their existing unavailable-profile
 state. This read-only experiment workflow does not configure a device or grant
 physical authority.
+
+## Check a frozen checkpoint
+
+Use this optional check to decide whether one required case already rules
+out a saved actor. Run from the repository root with the actor, original
+references, matching Menagerie scene and MuJoCo installation available.
+Set `CPATH` to the MuJoCo include directory and `MOONROBO_MUJOCO_LIBRARY`
+to its shared library. This example uses the joint initialization study.
+
+```sh
+out="$(mktemp -d)"
+moon run --release --target native cmd/reference_diagnostics -- frozen \
+  target/learning/g1-reference-initialization/policy/actor-seed-0.pt \
+  examples/learning/g1-full-body-reference-quality.json \
+  target/learning/g1-full-body-reference \
+  "$MOONROBO_MUJOCO_LIBRARY" \
+  target/mujoco_menagerie/unitree_g1/scene_mjx.xml \
+  "$out/diagnostic"
+```
+
+Open `$out/diagnostic/report.json`. The decision records the build profile,
+evaluated and unevaluated counts and the first failed replay when present.
+For all failures, repeat with a fresh output path and append `--full` after
+that path. Compare runs built with the same profile. Debug and Release
+can produce different numeric results for the same inputs.
+
+The diagnostic follows the original trial order. A single failed requirement
+can establish `target-missed`. Only complete coverage can establish
+`target-met`. Both results concern these known references. Fixed studies
+still run their entire schedules. This command neither trains a policy nor
+qualifies one for physical use.
+
+For supported Menagerie scenes the native loader records the root XML hash
+and a `body_sha256` over the names and hashes of the scene, sibling includes
+and STL meshes used to compile the model. Candidate and baseline retain
+their own identities. A changed input invalidates a match. Other scene
+layouts can use the ordinary loader without an identity. This diagnostic
+requires a measured identity. Reopening today's files cannot establish what
+an older run loaded. See the [measured checks](qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification).
 
 ## Reproduce
 
