@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-12 · Reopening recorded work
+
+- A timer advances the same revision as an explicit report refresh.
+  Returning every executions reply just after the next poll kept History
+  waiting. The UI also drops closed attempts other than the latest. Include
+  a single undated failure when testing an empty history.
+- T1 counts entered observations in `scheduled`. Missing reports cannot be
+  inferred from those rows. Keep explicit non-starts in the workload totals.
+- All 15 failed G1 candidates in the six archived studies fell on their first
+  trial. Preserve the fixed study budgets and full coverage for a pass.
+  See the [reproductions](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md).
+
 ## 2026-12-12 · Comparing evidence across attempts
 
 - Reuse the host execution report for display. Saved flags can outlive the
