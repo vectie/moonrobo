@@ -3947,7 +3947,7 @@ fn render_platform_readiness(
           render_loop_proof(model),
           render_proof_session(model),
           render_proof_session_history(model),
-          render_execution_history(model, summary=true),
+          render_execution_history(dispatch, model, summary=true),
           div(class="command-actions", [
             button(
               class="command-button",

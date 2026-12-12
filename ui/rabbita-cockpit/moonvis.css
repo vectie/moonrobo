@@ -297,6 +297,11 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
 #console-checks { grid-column: 1 / -1; min-width: 0; }
 .execution-history { min-width: 0; overflow-wrap: anywhere; }
 .execution-history:empty { display: none; }
+.history-filter { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.history-filter .command-field { flex: 1; min-width: min(100%, 220px); }
+.history-filter input { width: 100%; min-width: 0; }
+.history-closed, .history-undated { min-width: 0; }
+.history-more, .history-jump { margin-block-start: 8px; }
 .execution-attempt { padding-block: 12px; border-top: 1px solid var(--line); }
 .execution-attempt .evidence-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .console-check { border-block: 1px solid var(--smoke); padding-block: 8px; }

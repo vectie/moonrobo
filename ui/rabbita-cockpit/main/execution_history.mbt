@@ -45,7 +45,31 @@ struct TaskExecutionProofResult {
   latest_snapshot_id : String
   latest : ExecutionAttempt?
   open_attempts : Array[ExecutionAttempt]
+  closed_attempts : Array[ExecutionAttempt]
   complete : Bool
+}
+
+///|
+priv struct HistoryFilter {
+  query : String
+  exact_snapshot : Bool
+  limit : Int32
+}
+
+///|
+const HISTORY_PAGE_SIZE : Int32 = 10
+
+///|
+fn empty_history_filter() -> HistoryFilter {
+  { query: "", exact_snapshot: false, limit: HISTORY_PAGE_SIZE, }
+}
+
+///|
+fn ExecutionAttempt::needs_review(self : ExecutionAttempt) -> Bool {
+  self.unresolved.unwrap_or(
+    self.status != "failed" &&
+    !(self.status == "verified" && self.verified == Some(true)),
+  )
 }
 
 ///|
@@ -80,12 +104,17 @@ fn parse_task_execution_proof_payload(
         None => []
       }
   }
-  let open_attempts = rows.filter(row => {
-    row.unresolved.unwrap_or(
-      row.status != "failed" &&
-      !(row.status == "verified" && row.verified == Some(true)),
-    )
-  })
+  // The host orders by numeric time, with unknown times first. Keep all
+  // receipts newest first and never infer a latest record from array position.
+  let open_attempts = []
+  let closed_attempts = []
+  for row in rows.rev_iter() {
+    if row.needs_review() {
+      open_attempts.push(row)
+    } else {
+      closed_attempts.push(row)
+    }
+  }
   Ok({
     error: None,
     execution_count: report.execution_count,
@@ -93,6 +122,7 @@ fn parse_task_execution_proof_payload(
     latest_snapshot_id: report.latest_snapshot_id,
     latest: report.latest,
     open_attempts,
+    closed_attempts,
     complete: report.execution_count == rows.length() &&
     (report.executions is Some(_) || report.execution_count == 0),
   })
@@ -117,35 +147,153 @@ fn attempt_reference(label : String, value : String?) -> Html {
 }
 
 ///|
-fn render_attempt(attempt : ExecutionAttempt) -> Html {
+fn HistoryFilter::matches(
+  self : HistoryFilter,
+  rows : Array[ExecutionAttempt],
+) -> Array[ExecutionAttempt] {
+  if self.exact_snapshot {
+    return rows.filter(row => row.snapshot.snapshot_id == Some(self.query))
+  }
+  let query = self.query.trim().to_lower().to_owned()
+  if query == "" {
+    return rows
+  }
+  rows.filter(row => {
+    let s = row.snapshot
+    s.task_id.to_lower().contains(query) ||
+    s.receipt_id.unwrap_or("").to_lower().contains(query) ||
+    s.snapshot_id.unwrap_or("").to_lower().contains(query)
+  })
+}
+
+///|
+fn attempt_filter(s : AttemptSnapshot) -> HistoryFilter {
+  match s.snapshot_id {
+    Some(id) if id != "" =>
+      { ..empty_history_filter(), query: id, exact_snapshot: true, }
+    _ => { ..empty_history_filter(), query: s.task_id, }
+  }
+}
+
+///|
+fn render_attempt(
+  dispatch : @rabbita.Emit[Msg],
+  attempt : ExecutionAttempt,
+  summary~ : Bool,
+) -> Html {
   let s = attempt.snapshot
+  let fields = [
+    attempt_reference("Task ID", Some(s.task_id)),
+    key_value("Execution Proof", attempt.status),
+    key_value("Captured", recorded_time(s.captured_at_ms.unwrap_or(""))),
+    attempt_reference("Snapshot", s.snapshot_id),
+  ]
+  let references = [
+    attempt_reference("Receipt", s.receipt_id),
+    attempt_reference("Bridge request", s.bridge_request_id),
+    attempt_reference("Robot", attempt.robot_id),
+    attempt_reference("Bridge", attempt.bridge_id),
+    attempt_reference("Snapshot file", attempt.snapshot_path),
+    attempt_reference("Receipt file", s.receipt_path),
+    attempt_reference("Dispatch file", s.dispatch_path),
+    attempt_reference("Physical feedback", s.physical_feedback_path),
+  ]
+  if attempt.message is Some(message) {
+    references.push(p(class="detail-copy", message))
+  }
+  if summary {
+    references.push(
+      button(
+        class="command-button history-jump",
+        type_="button",
+        on_click=dispatch(FilterHistory(attempt_filter(s))),
+        "Find in History",
+      ),
+    )
+  }
+  if !attempt.needs_review() && !summary {
+    return @html.details(class="workspace-details execution-attempt", [
+      @html.summary([div(class="evidence-strip", fields)]),
+      div(class="workspace-details-body", references),
+    ])
+  }
   div(class="execution-attempt", [
-    div(class="evidence-strip", [
-      attempt_reference("Task ID", Some(s.task_id)),
-      key_value("Execution Proof", attempt.status),
-      attempt_reference("Snapshot", s.snapshot_id),
-      key_value("Captured", recorded_time(s.captured_at_ms.unwrap_or(""))),
-      attempt_reference("Robot", attempt.robot_id),
-      attempt_reference("Bridge", attempt.bridge_id),
-    ]),
-    if attempt.message is Some(message) {
-      p(class="detail-copy", message)
-    } else {
-      span("")
-    },
-    disclosure("Evidence references", [
-      attempt_reference("Receipt", s.receipt_id),
-      attempt_reference("Bridge request", s.bridge_request_id),
-      attempt_reference("Snapshot file", attempt.snapshot_path),
-      attempt_reference("Receipt file", s.receipt_path),
-      attempt_reference("Dispatch file", s.dispatch_path),
-      attempt_reference("Physical feedback", s.physical_feedback_path),
+    div(class="evidence-strip", fields),
+    disclosure("Evidence references", references),
+  ])
+}
+
+///|
+fn history_search(
+  dispatch : @rabbita.Emit[Msg],
+  filter : HistoryFilter,
+  count : Int32,
+  total : Int32,
+) -> Html {
+  div(class="history-filter", [
+    text_field("Task, receipt or snapshot ID", filter.query, query => {
+      dispatch(FilterHistory({ ..empty_history_filter(), query, }))
+    }),
+    button(
+      class="command-button history-clear",
+      type_="button",
+      disabled=filter.query == "",
+      on_click=dispatch(FilterHistory(empty_history_filter())),
+      "Clear filter",
+    ),
+    div(attrs=@html.Attrs::build().role("status"), [
+      key_value("Matching attempts", "\{count} / \{total}"),
     ]),
   ])
 }
 
 ///|
-fn render_execution_history(model : AppModel, summary~ : Bool = false) -> Html {
+fn render_closed_attempts(
+  dispatch : @rabbita.Emit[Msg],
+  filter : HistoryFilter,
+  attempts : Array[ExecutionAttempt],
+) -> Html {
+  let known = []
+  let undated = []
+  for attempt in attempts.iter().take(filter.limit) {
+    let time = attempt.snapshot.captured_at_ms.unwrap_or("")
+    let row = render_attempt(dispatch, attempt, summary=false)
+    if recorded_time(time) == "Unavailable" {
+      undated.push(row)
+    } else {
+      known.push(row)
+    }
+  }
+  let rows = [h2("Closed attempts"), ..known]
+  if !undated.is_empty() {
+    rows.push(
+      div(
+        class="history-undated",
+        [p(class="detail-copy", "Unknown capture time"), ..undated],
+      ),
+    )
+  }
+  if attempts.length() > filter.limit {
+    rows.push(
+      button(
+        class="command-button history-more",
+        type_="button",
+        on_click=dispatch(
+          FilterHistory({ ..filter, limit: filter.limit + HISTORY_PAGE_SIZE, }),
+        ),
+        "Show more attempts",
+      ),
+    )
+  }
+  div(class="history-closed", rows)
+}
+
+///|
+fn render_execution_history(
+  dispatch : @rabbita.Emit[Msg],
+  model : AppModel,
+  summary~ : Bool = false,
+) -> Html {
   guard model.latest_task_execution_proof is Some(proof) else {
     return p(
       class="detail-copy",
@@ -188,24 +336,64 @@ fn render_execution_history(model : AppModel, summary~ : Bool = false) -> Html {
         "Execution history is incomplete. Refresh before continuing.",
       ),
     )
+  } else if proof.execution_count == 0 {
+    rows.push(p(class="detail-copy", "No executions recorded."))
+    return div(class="execution-history", rows)
+  }
+  let filter = if summary {
+    empty_history_filter()
+  } else {
+    model.history_filter
+  }
+  let pending = filter.matches(proof.open_attempts)
+  let closed = filter.matches(proof.closed_attempts)
+  if !summary {
+    rows.push(
+      history_search(
+        dispatch,
+        filter,
+        pending.length() + closed.length(),
+        proof.execution_count,
+      ),
+    )
   }
   if !proof.open_attempts.is_empty() {
-    rows.push(h2("Unresolved attempts"))
+    rows.push(
+      h2([
+        span("Unresolved attempts"),
+        span(" (\{proof.open_attempts.length()})"),
+      ]),
+    )
     rows.push(
       p(
         class="detail-copy",
         "Operator review required. Match the receipt to physical feedback before any retry.",
       ),
     )
-    for attempt in proof.open_attempts {
-      rows.push(render_attempt(attempt))
+    for attempt in pending {
+      rows.push(render_attempt(dispatch, attempt, summary~))
     }
   }
-  if proof.latest is Some(latest) &&
-    !proof.open_attempts.any(a => {
-      a.snapshot.snapshot_id == Some(proof.latest_snapshot_id)
-    }) {
-    rows.push(disclosure("Latest execution", [render_attempt(latest)]))
+  if summary {
+    if proof.latest is Some(latest) && !latest.needs_review() {
+      rows.push(
+        disclosure("Latest execution", [
+          render_attempt(dispatch, latest, summary~),
+        ]),
+      )
+    }
+    rows.push(
+      button(
+        class="command-button history-all",
+        type_="button",
+        on_click=dispatch(OpenInspection("history")),
+        "View all attempts",
+      ),
+    )
+  } else if !closed.is_empty() {
+    rows.push(render_closed_attempts(dispatch, filter, closed))
+  } else if pending.is_empty() && filter.query != "" {
+    rows.push(p(class="detail-copy", "No matching attempts."))
   }
   div(class="execution-history", rows)
 }

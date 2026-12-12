@@ -121,7 +121,7 @@ fn render_task_history(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html 
     badge("Saved", "neutral"),
     [
       current_restriction(model),
-      render_execution_history(model),
+      render_execution_history(dispatch, model),
       ..render_task_message_ledger(dispatch, model),
       disclosure(
         "Run details",

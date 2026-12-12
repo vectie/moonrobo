@@ -735,6 +735,7 @@ struct UrdfEditorTransformCommit {
 struct AppModel {
   snapshot : @cockpit.CockpitSnapshot
   evidence_revision : Int32
+  history_filter : HistoryFilter
   pending_reports : Int32
   robot_context : String
   active_view : String
@@ -971,6 +972,7 @@ enum Msg {
   SelectRobotContext(String)
   OpenRobotReplay
   OpenInspection(String)
+  FilterHistory(HistoryFilter)
   SelectCockpitView(String)
   SelectCockpitSection(String)
   RefreshSnapshot
@@ -1421,6 +1423,7 @@ fn init_model() -> AppModel {
   {
     snapshot: sample_snapshot(),
     evidence_revision: 0,
+    history_filter: empty_history_filter(),
     pending_reports: 0,
     robot_context: initial_robot_context(),
     active_view: "operate",
@@ -2134,6 +2137,14 @@ fn update(
         @rabbita.none,
         open_inspection(clear_pending_task_message(model), section),
       )
+    FilterHistory(filter) =>
+      (
+        @rabbita.none,
+        {
+          ..open_inspection(clear_pending_task_message(model), "history"),
+          history_filter: filter,
+        },
+      )
     SelectCockpitView(active_view) =>
       if ["operate", "robot", "tasks", "data", "diagnostics"].contains(
           active_view,
@@ -2219,6 +2230,12 @@ fn update(
         read_workspace_evidence(dispatch, model),
         {
           ..model,
+          history_filter: if snapshot.robot.root != model.snapshot.robot.root ||
+            snapshot.robot.robot_id != model.snapshot.robot.robot_id {
+            empty_history_filter()
+          } else {
+            model.history_filter
+          },
           snapshot,
           loading: false,
           error: None,
@@ -2567,6 +2584,7 @@ fn update(
             latest_snapshot_id: "",
             latest: None,
             open_attempts: [],
+            closed_attempts: [],
             complete: false,
           }),
         },
