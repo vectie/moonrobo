@@ -13,10 +13,10 @@ same receipt, and export a reviewed incident for MoonBook.
   result is accepted. It describes a bounded digital result, never hardware
 - `binding_state` compares current local profile, URDF, design validation and
   declared calibration source bytes with the frozen study. Missing evidence or
-  unqualified calibration is `unknown`; changed bytes are `blocked`
+  unqualified calibration is `unknown`. Changed bytes are `blocked`
 - `state` also retains simulation blockers and unresolved receipt uncertainty
 - `acknowledgement_state` concerns only this local digital import. The
-  `lost-ack` exercise records uncertainty; `reconcile` requires the original
+  `lost-ack` exercise records uncertainty. `reconcile` requires the original
   exact result bytes and a named review on the same attempt. It cannot reconcile
   a physical command, make telemetry appear, or grant another command attempt
 - Physical execution and automatic retry are always false. The existing grant,
@@ -40,8 +40,8 @@ rechecks current local bindings.
 expected_revision, event_id, kind, proof_text, reviewer, note, now_ms}`. `now_ms`
 uses the MoonBit Int64 JSON string form. Kind is `lost-ack`, `reconcile`, or
 `review`. Reconcile requires exact result bytes, reviewer and note. Review does
-not clear an unknown acknowledgement. Events append to the existing record;
-exact event replays return that event's existing identity. Changed replay,
+not clear an unknown acknowledgement. Events append to the existing record.
+Exact event replays return that event's existing identity. Changed replay,
 stale revision, corrupt or partial files require inspection and never silently
 overwrite prior evidence.
 
@@ -60,7 +60,7 @@ The export envelope contains the existing
 dossier, attempt-history and named-review evidence bytes. Robo's reviewer name
 is an attribution, not an authenticated Book acceptance. Receipt absence is
 represented by `book_receipt: null` and `retention_state: pending-book-review`.
-The candidate guidance is the review note; producer gap statements are bounded
+The candidate guidance is the review note. Producer gap statements are bounded
 claims for Book review, not independently reviewed findings.
 
 Import the submission through Book's existing governed product-outcome flow.
@@ -73,10 +73,10 @@ or activate capability changes. It does not contact Book or claim delivery.
 ## Qualification limits
 
 This is single-writer local-file persistence. Readback and immutable replay
-detect partial/conflicting bytes; fsync, power-loss, multiple writers, browser
+detect partial/conflicting bytes. Fsync, power-loss, multiple writers, browser
 deployment, physical telemetry, authentic operator identity and hardware
 safety are not qualified. Integrity hashes identify bytes, not trusted origin.
-Receiver validation checks digital contract bindings; scientific recomputation
+Receiver validation checks digital contract bindings. Scientific recomputation
 remains MoonMoon's native study inspection operation. Inputs have the existing
-8 MiB dossier and 1 MiB result/source bounds; files may be read before checking
+8 MiB dossier and 1 MiB result/source bounds. Files may be read before checking
 size. No source paths are executed. MoonProp and Mooncake are outside this work.

@@ -40,14 +40,14 @@ The active importer defaults to 23 joints and fixes waist roll in the supplied
 24-axis MJCF. It selects retained source joint columns without compensating
 upper-body motion. The source waist-roll amplitude reaches approximately 30°.
 Recomputing FK makes the new references internally consistent with the new
-kinematic body; it does not show that they preserve the source's task, contacts
+kinematic body. It does not show that they preserve the source's task, contacts
 or balance relationships.
 
 Source-body pose reconstruction against the original NPZ body positions and
 orientations has not been measured independently. Synthetic joint-index tests
 confirm our declared permutation, not the source asset/version compatibility.
-The official local sim2sim joint-name list agrees with our declared order;
-that is useful evidence but does not replace numerical reconstruction.
+The official local sim2sim joint-name list agrees with our declared order.
+That is useful evidence but does not replace numerical reconstruction.
 
 Evidence: [profile](../src/learning_e1_training/profile.mbt),
 [conversion](../src/learning_e1_training/motion.mbt),
@@ -57,7 +57,7 @@ Evidence: [profile](../src/learning_e1_training/profile.mbt),
 Correction: use the unmodified 24-axis vendor embodiment as a source-control
 experiment. Independently verify source FK and coordinate conventions, and
 bind each target dataset to an explicit 23- or 24-axis robot identity. A
-23-axis fit must solve for that constrained body; selection of columns is not
+23-axis fit must solve for that constrained body. Selection of columns is not
 a validated morphology conversion. The physical variant remains unconfirmed.
 
 ### P0: Artifact validity was used in place of motion admission
@@ -91,7 +91,7 @@ Correction: separate diagnostic imports from admitted training references.
 Admission must bind the scene/profile, transform, per-clip measurements, rules,
 accept/reject reasons and accepted IDs. For paper-style feasibility screening,
 measure actual foot collision geometry against the floor and preserve the
-temporal/standing conditions. E1 thresholds require validation; copying G1
+temporal/standing conditions. E1 thresholds require validation. Copying G1
 thresholds or treating ankle-origin height as sole clearance is insufficient.
 
 ### P0: Training/data balance changed without an experimental justification
@@ -113,7 +113,7 @@ Thus nominal world-window sampling per new transition is 32× higher and policy
 imagination per new transition 16× higher. These are schedule calculations,
 not measured unique samples. Initial warm-up, world-only iterations and extra
 actor-readiness collection are excluded. This changes data reuse, correlation
-and optimizer exposure; it is not evidence by itself that learning must fail.
+and optimizer exposure. It is not evidence by itself that learning must fail.
 
 The launch's actual configuration hash was verified before calculating these
 values. `Config::validate` also caps environments at 128 and global batches at
@@ -134,11 +134,11 @@ by different factors.
 
 The active experiment trains on two vendor E1 files, with two separate files
 reserved for validation. It does not exercise the G1-to-E1 candidate retargeter
-or a broad transferred library. These four clips are valid integration material;
-success on them would establish only their declared scope.
+or a broad transferred library. These four clips are valid integration material.
+Success on them would establish only their declared scope.
 
 The prior G1 BONES catalog was also explicitly paper-partial: 137,289 accepted
-clips rather than the paper's 129,514. Its recorded filter lacked a name list
+clips instead of the paper's 129,514. Its recorded filter lacked a name list
 and the floating-feet rule. Transferring that catalog would require a new E1
 filtering pass and a clear source-set definition, not inheritance of a generic
 "paper data" label. See the existing
@@ -147,7 +147,7 @@ filtering pass and a clear source-set definition, not inheritance of a generic
 The 14,000-iteration stopping point is not a demonstrated E1 convergence budget.
 With the unchanged 250,000-iteration cosine schedule, its learning rate would
 still be about 99.25% of the starting rate at that point. The end time predicts
-when a job stops; it does not predict that the robot will have learned the task.
+when a job stops. It does not predict that the robot will have learned the task.
 
 ### P1: Evaluation currently misses the primary coverage question
 
@@ -168,7 +168,7 @@ Evidence: [evaluation implementation](../src/learning_e1_training/inference.mbt)
 ### P1: Physics/observation adaptations need their own evidence
 
 Current learning uses CPU native MuJoCo physics and CUDA FP32 learning. The
-E1 environment randomizes friction and encoder offsets; it leaves the torso-COM
+E1 environment randomizes friction and encoder offsets. It leaves the torso-COM
 context zero. The actor uses the 99-wide public-code-style observation with a
 masked 29-axis internal embedding. These are explicit implementation choices,
 not proof of exact paper physics, observation semantics or deployment readiness.
@@ -185,17 +185,17 @@ FK, reset, observation, action and physical-step checks.
 - Data/code/runtime identities, immutable generations and optimizer artifacts
   are useful and should remain. Hashes prove which experiment ran.
 - The display labels its animations as references. They are not policy results.
-- Spark 178/179 separation is appropriate; the identified errors concern the
+- Spark 178/179 separation is appropriate. The identified errors concern the
   experiment definition and admission workflow.
 
 ## Corrected sequence
 
 1. **Robot/source contract:** establish variant, names, frames, zero/sign
-   conventions, collision geometry and actuator scope; verify native FK against
+   conventions, collision geometry and actuator scope. Verify native FK against
    source records before morphology conversion.
 2. **Small controlled data experiment on 178:** use an unchanged source-body
    control, then fit the intended target. Prefer original human motion when
-   available; treat G1-to-E1 conversion as an additional transformation whose
+   available. Treat G1-to-E1 conversion as an additional transformation whose
    losses must be measured.
 3. **Reference admission on 178:** record source/task preservation, contact and
    geometry screening and target-range diagnostics. Freeze a versioned accepted
@@ -205,17 +205,17 @@ FK, reset, observation, action and physical-step checks.
    expanding the accepted catalog or the run length.
 5. **Joint training and checkpoint evaluation:** keep collecting real simulated
    data while fitting dynamics and improving the policy. Evaluate coverage and
-   held-out scope separately; expand based on measured behavior.
+   held-out scope separately. Expand based on measured behavior.
 6. **Deployment qualification later:** simulator training does not settle the
    hardware contract. Avoid treating physical calibration as already measured.
 
 Do not require a fully trained tracker as a prerequisite to admitting every
-reference; that would create a circular validation workflow. Kinematic and
+reference. That would create a circular validation workflow. Kinematic and
 geometric screening precedes learning. Closed-loop physical tracking then
 provides separate evidence, including evidence for refining the dataset.
 Our earlier recommendation for complete dynamic qualification before training
 was stronger than the paper's protocol. Collision, orientation and actuator
-checks are useful E1 engineering additions; they should not be represented as
+checks are useful E1 engineering additions. They should not be represented as
 requirements that the paper itself establishes.
 
 This review describes the original baseline. The subsequent authorized workflow
@@ -224,7 +224,7 @@ its data, logs and checkpoints. The replacement workflow is implemented in
 `learning_e1_training` and `scripts/e1_qualified_training.mbtx`:
 
 - Independent URDF/MJCF/recorded-pose and native FK checks precede admission.
-  The simulator kinematics agree to numerical precision; vendor `dance1` has
+  The simulator kinematics agree to numerical precision. Vendor `dance1` has
   inconsistent source body records and is quarantined.
 - All four vendor candidates and the pinned 40-file G1 panel are accounted for.
   The new fitter handles anatomical offsets, joint and velocity bounds using
@@ -262,7 +262,7 @@ remain preserved.
 
 Spark 178 completed all **44 candidate decisions**: **6 admitted, 38 excluded**.
 The admitted catalog has 51,385 training frames and 1,210 validation frames at
-50 Hz. Every retained clip is complete; the G1 candidates retain their source
+50 Hz. Every retained clip is complete. The G1 candidates retain their source
 tempo. The validation boxing clip has an explicitly recorded 3.1486× duration
 scale to accommodate its source joint speeds.
 
@@ -278,15 +278,15 @@ scale to accommodate its source joint speeds.
 All admitted references have zero joint-range and joint-speed violations within
 numerical tolerance and pass the versioned complete-motion geometry/contact
 rules. Admission is conservative: only 6/44 candidates pass. Full G1 wrist
-orientation preservation is not established; the fitter reports those losses.
-This is a small simulator curriculum, rather than a full BONES benchmark.
+orientation preservation is not established. The fitter reports those losses.
+This is a small simulator curriculum, instead of a full BONES benchmark.
 
 **11/11 E1 tests and 20/20 scoped G1 regressions passed.** The qualified gate
 used the production architecture and data ratios with actor/critic warm-up
 disabled for two iterations: 20 world updates, 2 actor updates, 40 critic
 updates, and 32,768 imagined transitions. Both checkpoints evaluated all five
 training motions and the validation motion from frame zero. Protocol coverage
-was complete; early termination retained each full-duration denominator.
+was complete. Early termination retained each full-duration denominator.
 At gate iteration 2, completion was **0/5 training and 0/1 validation**. The
 equal-motion mean normalized returns were 0.029778 and 0.010484, respectively.
 Those are early policy baselines, not convergence evidence.
@@ -296,13 +296,13 @@ W8/H32, UTD 0.1, a 14,000-iteration cosine decay, and 500 world-only iterations.
 It saves every 100 iterations and evaluates the entire admitted train and
 validation catalogs every 500 iterations and at the end. The first scheduled
 evaluation at checkpoint **500** completed with full protocol coverage across
-all six motions. Completion remained **0/6** at the end of world-only warm-up;
-mean normalized returns were 0.029698 for training and 0.010473 for validation.
+all six motions. Completion remained **0/6** at the end of world-only warm-up.
+Mean normalized returns were 0.029698 for training and 0.010473 for validation.
 At iteration **520**, production actor/critic updates were active, reporting
 16,384 imagined steps and 20 critic updates per iteration, with zero extra
 actor-readiness collection steps. No OOM was reported. Its observed container
 footprint was approximately 55 GiB under a 100 GiB cap. The eager estimate is
-not a measurement of the full replicated MuJoCo/container footprint; use the
+not a measurement of the full replicated MuJoCo/container footprint. Use the
 observed memory figure when assessing this configuration.
 
 Compact evidence lives in `output/e1-qualified-workflow-20261111/`:

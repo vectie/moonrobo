@@ -33,8 +33,8 @@ durable robot data artifacts.
   all 49 prior failures addressed, 1,890 framework passes and unchanged optional skips.
 
 - [Complete workspace integration](WORKSPACE_INTEGRATION_20261119.md): grouped
-  commits for training, native physics, actor/SDK integration, UI and workflows;
-  validation results, deferred gates and retained artifacts.
+  commits for training, native physics, actor/SDK integration, UI and workflows.
+  Validation results, deferred gates and retained artifacts.
 
 - [E1 commissioning findings](E1_COMMISSIONING_FINDINGS.md): hardware preparation,
   January SDK/decoder fixes, ankle diagnostics, failed attempts, successful
@@ -96,13 +96,13 @@ durable robot data artifacts.
   inputs and simulation evaluation through E1 qualification and feedback.
 - [SuperMimic Method-Aligned Baseline](G1_SUPERMIMIC_ALIGNED_BASELINE.md): real
   40-motion LAFAN1 data, paper reward/action/termination, imagined GAE critic,
-  restartable training and full-clip evaluation; separates smoke from trained quality.
+  restartable training and full-clip evaluation. Separates smoke from trained quality.
 - [Aligned GPU Backend](G1_ALIGNED_GPU.md): optional Isaac/Newton/MuJoCo-Warp
   worker, matched-asset requirements and explicitly unverified GPU execution.
 - [LunaKine actor deployment and LunaFlux LLM integration](LUNAKINE_DEPLOYMENT_PLAN.md):
   selected architecture with a separate `lunakine` Ascend actor runtime repo,
   LunaFlux/MiniCPM on DGX Spark, and LunaKine plus E1 control on a separate
-  dual-Ethernet Atlas 300V host; MoonRobo retains LibTorch/CUDA training.
+  dual-Ethernet Atlas 300V host. MoonRobo retains LibTorch/CUDA training.
 - [LunaKine implementation phases](LUNAKINE_IMPLEMENTATION_PLAN.md): software
   deliverables, current test evidence, and hardware acceptance deferred until
   the Spark/300V/E1 setup is available.
@@ -125,7 +125,7 @@ durable robot data artifacts.
   recording and no SDK publication callback.
 - [Explicit E1 SDK mapping](../src/sdk_e1_policy/README.mbt.md): supplied joint
   names, signs, zeros, IDs/gains, IMU frames, saved-contract observations and
-  complete24-slot commands; physical
+  complete24-slot commands. Physical
   calibration and control authority remain unqualified.
 - [Deferred LunaFlux based GPU training backend](LUNAFLUX_TRAINING_BACKEND_PLAN.md):
   optional shared infrastructure and LibTorch replacement research, outside
@@ -305,9 +305,9 @@ is convenient.
 ## Maintenance
 
 When a feature lands, update the owning design doc in the same change. Avoid
-duplicating long command inventories across docs; point to the owning doc
+duplicating long command inventories across docs. Point to the owning doc
 instead. New data-plane behavior belongs in [MoonData](MOONDATA.md) first, then
-other docs should cite the resulting boundary rather than restating storage
+other docs should cite the resulting boundary instead of restating storage
 rules.
 
 ## Future Plan

@@ -1,12 +1,12 @@
 # G1 Reference Model Replay Retention
 
 Updated: 2026-10-23. Status: three-seed training and independent native verification
-completed. Three thirty-second trials qualify individually; no complete policy qualifies.
+completed. Three thirty-second trials qualify individually. No complete policy qualifies.
 
 The [six-cycle duration study](G1_REFERENCE_EXTENDED_TRAINING.md) improves two
 seeds but regresses in the third. That seed's held-out initial-policy H32 model
 error increases while its 20,000-window FIFO replaces older training data.
-This study tests initial-data retention as one controlled response; it does
+This study tests initial-data retention as one controlled response. It does
 not assume that forgetting is already the established cause.
 
 ## Frozen comparison
@@ -22,7 +22,7 @@ cap. Neither actor objective calls its value model.
 
 The new arm rebuilds the original first three cycles from archived batches,
 checking actor/model/value weights against the corresponding baseline after
-each cycle. Original optimizer snapshots are unavailable; their moments are
+each cycle. Original optimizer snapshots are unavailable. Their moments are
 reconstructed by repeating the original operations, not independently compared
 against a saved optimizer snapshot. The live optimizers and RNG streams then
 continue through the three intervention cycles.
@@ -30,10 +30,10 @@ continue through the three intervention cycles.
 From cycle 4, the model fitting pool preserves **all eight-step windows from
 the shared first noisy collection**. Its remaining capacity retains the newest
 windows from collections 2 onward. The anchor cannot also enter that recent
-pool. The fitting pool remains at most 20,000 windows; original source archives
+pool. The fitting pool remains at most 20,000 windows. Original source archives
 and temporary reconstruction buffers are separate from that capacity. Windows
 do not cross episode boundaries. Initial anchor size varies with each seed's
-original survival; no ratio search or additional model updates are introduced.
+original survival. No ratio search or additional model updates are introduced.
 
 Model fitting samples uniformly from the combined pool using the original
 seeded generator. Actor updates still sample only the current cycle's actual
@@ -64,8 +64,8 @@ digest from the archived episode lengths and seeded random stream. Actor origin
 draws, checkpoint tensors, physical arrays, actions and quality undergo the
 existing independent numeric/native checks.
 
-New provider wall time on local CPU includes first-three-cycle reconstruction;
-standalone learner costs retain the original collection charges. This is a
+New provider wall time on local CPU includes first-three-cycle reconstruction.
+Standalone learner costs retain the original collection charges. This is a
 matched-budget comparison within the model-based learner, not a successful
 model/PPO cost-to-target comparison or GPU-hours claim.
 
@@ -112,8 +112,8 @@ the complete quality target or establishing consistent survival improvement.
 The first-collection anchors contain 6,341/6,199/6,308 windows by seed, leaving
 13,659/13,801/13,692 recent windows within the 20,000-window fitting pool. Their
 population shares are approximately 31.7/31.0/31.5%. Actual later actor states
-and transition counts can diverge as each policy responds to the intervention;
-only the actor's sampling rule, not its realized data, is held fixed.
+and transition counts can diverge as each policy responds to the intervention.
+Only the actor's sampling rule, not its realized data, is held fixed.
 
 Provider elapsed time on local CPU is 519.50 s, including reconstruction and
 new collection/fitting/evaluation. Every cost-to-target remains `not-reached`.
@@ -132,7 +132,7 @@ normalized prediction errors are:
 | 1 | 0.05896 | 0.03114 | 0.08048 | 0.04704 |
 | 2 | 0.06369 | 0.05551 | 0.09114 | 0.11598 |
 
-All H8 errors improve; H32 improves in two seeds and worsens in seed 2. The
+All H8 errors improve. H32 improves in two seeds and worsens in seed 2. The
 strongest survival recovery therefore occurs with *worse* H32 error on this
 fixed old-policy diagnostic. Conversely, seed 0's much better prediction error
 does not prevent more falls. Retention changes learning, but these results do
@@ -150,26 +150,26 @@ and 81 final evaluations /49,914 transitions. Every archive passes source and
 behavior hashes, causal feature/action/noise/reward reconstruction, scalar
 quality reconstruction and native MotionDataset reading. Maximum feature error
 is 1.43e-6, actor mean error 2.98e-7 and applied-control error 0.00001681 rad.
-Reward reconstruction is exact; rebuilt quality differs from original float64
+Reward reconstruction is exact. Rebuilt quality differs from original float64
 MuJoCo scalars by at most 4.49e-9. Stored arrays remain float32.
 
 Independent reloads confirm identical actor/model/value tensors at all nine
 reconstructed cycles. Pool counts and model-minibatch index digests verify
 across all 18 fitting cycles of the new arm: 1,036,800 window draws in total,
 including 518,400 draws in the intervention cycles. Exactly 162,948 of those
-later draws select initial-anchor windows; draws can repeat windows. Actor
+later draws select initial-anchor windows. Draws can repeat windows. Actor
 origin indices and causal phase/history are verified separately for both arms.
 
 The six-cycle candidate's one-second-state float64 directional gradient check
 uses the actual cycle 6 actor/model/value artifacts. Finite-difference error is
-9.77e-9 with unchanged frozen model/value and no critic tail; the frozen FIFO
+9.77e-9 with unchanged frozen model/value and no critic tail. The frozen FIFO
 baseline's check passes too. These establish autodiff consistency, not physical
 simulator Jacobian accuracy.
 
 The [compact results](../output/research/g1-reference-replay-anchor-summary.json)
 preserve every completed cell, failed full-policy status, per-cycle diagnostics,
 sampling and cost components. Seventeen reference numerical tests and five
-native MotionDataset tests pass; changed MoonBit scripts check and format.
+native MotionDataset tests pass. Changed MoonBit scripts check and format.
 `moon info` reports no errors or new public API changes, with existing toolchain
 warnings retained. The subsequent [platform integration](G1_REFERENCE_REPLAY_PLATFORM.md)
 registers both six-cycle arms, their complete paired archives and trained-policy
@@ -177,8 +177,8 @@ baseline comparison. Research results remain separate from skill qualification.
 
 ## Reproduce
 
-Use the existing verified study, reference assets and numerical environment;
-the output directory must be new.
+Use the existing verified study, reference assets and numerical environment.
+The output directory must be new.
 
 ```sh
 moon run --target native scripts/fit_g1_reference_learning.mbtx /Users/kq/Workspace/moonrobo /Users/kq/Workspace/moonrobo/target/learning/g1-full-body-reference /Users/kq/Workspace/moonrobo/target/learning/g1-reference-extended-training/initial/actor-zero-output.pt /Users/kq/Workspace/moonrobo/target/learning/g1-reference-replay-anchor /Users/kq/Workspace/moonrobo/examples/learning/g1-reference-replay-anchor.json /Users/kq/Workspace/moonrobo/target/learning/g1-reference-extended-training
@@ -193,5 +193,5 @@ E1/hardware qualification, remains active.
 
 The subsequent [last-cycle comparison](G1_REFERENCE_LAST_CYCLE.md) evaluates
 actual saved cycle-5/6 actors without new training. It identifies short-term
-model/physics return disagreement across both replay arms and all seeds; this
+model/physics return disagreement across both replay arms and all seeds. This
 does not alter the original final-suite results or select another checkpoint.

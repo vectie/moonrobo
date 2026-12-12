@@ -4,7 +4,7 @@ The operator explicitly allowed **all joints to operate within a five-degree
 envelope**. The new, separate v2 profile completed an initial real E1 commissioning
 gesture from `.191` and an explicitly requested repeat. Raw telemetry from the
 initial run confirms a 4.655566221307411° left-elbow
-fold. All 12 leg position targets stayed fixed; maximum accepted measured leg
+fold. All 12 leg position targets stayed fixed. Maximum accepted measured leg
 deviation was 3.125549205711195°, within the requested envelope. The operator
 did not notice the first gesture and requested a repeat, then reported
 “没问题”. The repeat also completed, with a 4.611853010619329° measured fold and
@@ -33,8 +33,8 @@ outer transport limit. Ankle jump detection and 6 ms recovery remain independent
 of the larger drift envelope. The default hold/actor guards were not changed.
 SDK slot 23 remains reserved with zero position/gain/feedforward.
 
-The v1 profile remains available as a historical artifact for Python audits;
-the new supported owner requires v2's explicit fields. Its fresh shadow proof
+The v1 profile remains available as a historical artifact for Python audits.
+The new supported owner requires v2's explicit fields. Its fresh shadow proof
 is bound to profile SHA-256
 `739579e0d822a954cce3fa5713dcd8bf0ad10964b4fd299e1f504ba1ddd1afb9`.
 Changing a profile cannot reuse a prior differently configured shadow receipt.
@@ -75,17 +75,17 @@ Actual run: `supported-elbow-5deg-powered-20261123-1`.
 | Endpoint cleanup | Sender reports participant deleted |
 
 The proposal/raw-input audit passed. All 8,925 captured command frames matched
-identical fresh admitted proposals. Only left-elbow position references moved;
-all positions returned exactly as **targets**. Actual elbow return was not
+identical fresh admitted proposals. Only left-elbow position references moved.
+All positions returned exactly as **targets**. Actual elbow return was not
 exact when the sender closed: the 1.33° residual reduced to approximately 0.04°
 over the following three seconds. Therefore do not describe this as exact
 controller tracking at disconnect. Likewise, fixed leg targets did not mean
 the legs were physically motionless: approximately 3.13° settling occurred.
 
 The leg correction reached its configured command cap. These records establish
-this bounded gesture's transmission and measured motion; they do not identify
+this bounded gesture's transmission and measured motion. They do not identify
 the firmware's effort scaling or prove the preload/precision-holding issue
-resolved. A second gesture was explicitly requested by the operator; no
+resolved. A second gesture was explicitly requested by the operator. No
 automatic repeat occurred. The native profile
 continues to say `power_qualified:false`, and this stage does not issue the
 ordinary hold receipt required for actor takeover.
@@ -99,7 +99,7 @@ preflight, with no parameter change. It completed in 18,501 ms: 1,592 proposals,
 frame and every input/calculation passed the independent audits.
 
 The measured left-elbow fold was 4.611853010619329°. Its residual at sender close
-was 1.2895943568117674°; the last raw reading in the three-second post-disconnect
+was 1.2895943568117674°. The last raw reading in the three-second post-disconnect
 window exactly matched the initial reading. Maximum accepted leg deviation was
 2.9288397576148277°, with leg position references still fixed. All process exits
 and feed diagnostics were clean. The operator's “没问题” is retained as their

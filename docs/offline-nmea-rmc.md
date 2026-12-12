@@ -10,7 +10,7 @@ This is an offline data-format bridge. It does not connect a receiver, alter
 device configuration, establish receiver accuracy or datum, fuse measurements,
 infer a travelled route, or grant control or physical readiness. Latitude and
 longitude are geographic degrees: never pass them as Cartesian metres to the
-trajectory, planar or path tools. A checksum detects some corruption; it does
+trajectory, planar or path tools. A checksum detects some corruption. It does
 not authenticate the source or prove that a receiver observed a real position.
 
 ## Run the complete synthetic journey
@@ -30,7 +30,7 @@ moon run /absolute/source/scripts/verify_nmea_rmc_workflow.mbtx --target-dir /ab
 ```
 
 For manual use, substitute the actual executable paths. Run from the source
-directory and send outputs to distinct new files; verify exit status before
+directory and send outputs to distinct new files. Verify exit status before
 consuming output. No command sends data to a provider.
 
 ```sh
@@ -62,7 +62,7 @@ turn. No unwrap or interpolation is performed by the importer.
 
 All three fields are required. Missing, duplicate, unknown fields and incorrect
 types fail. `year_century` must have the exact mathematical decimal value 1900
-or 2000; equivalent JSON spellings such as `2000.0` and `2e3` are accepted.
+or 2000. Equivalent JSON spellings such as `2000.0` and `2e3` are accepted.
 The original numeric token is checked before binary64 decoding can erase a
 fractional tail, so `2000.00000000000001` is rejected. The chosen century adds
 to the recorded two-digit year. There is no pivot-year rule, host-clock inference,
@@ -88,7 +88,7 @@ Void (`V`) and empty statuses are retained and excluded. Missing measurements
 are optional values, never zero-filled or copied forward. An absent unselected
 channel does not prevent export. Every provided field is validated even if the
 row or channel will be excluded. All-excluded input still produces an
-inspectable JSON report; CSV export fails because no numeric observation exists.
+inspectable JSON report. CSV export fails because no numeric observation exists.
 
 ## Deliberately narrow accepted format
 
@@ -108,32 +108,32 @@ of the printable ASCII body between `$` and `*`, including commas, before
 parsing. The implementation accepts up to 256 ASCII characters per sentence
 as an explicit local bound, not an assertion of standard message-length
 compliance. Unknown fields/layouts or checksums fail the entire import, including
-late failures; the CLI never emits a partial JSON/CSV recording.
+late failures. The CLI never emits a partial JSON/CSV recording.
 
 Latitude uses `ddmm[.fraction]`, longitude `dddmm[.fraction]`, with the appropriate
-hemisphere. Minutes are below 60; the maxima ±90° and ±180° require zero minutes.
+hemisphere. Minutes are below 60. The maxima ±90° and ±180° require zero minutes.
 Nonempty decimal fields are unsigned, have 1–9 integer digits and optional 1–9
 fractional digits, and accept no exponent, sign, `NaN`, or infinity. Coordinates
 have their stricter fixed integer widths. Degree/minute conversion uses binary64
-and may round. A missing coordinate requires both number and hemisphere empty;
-partial pairs are malformed. Magnetic variation is retained as an optional
+and may round. A missing coordinate requires both number and hemisphere empty.
+Partial pairs are malformed. Magnetic variation is retained as an optional
 east-positive value bounded to ±180°, without changing true course.
 
 UTC time is `hhmmss` with an optional 1–3 fractional digits. Date is `ddmmyy`
-under the explicit century. Gregorian calendar validation covers 1970–2099;
-timestamps before the Unix epoch are outside the numeric telemetry contract.
+under the explicit century. Gregorian calendar validation covers 1970–2099.
+Timestamps before the Unix epoch are outside the numeric telemetry contract.
 Convert calendar days and milliseconds with integer arithmetic and emit exact
 Int64 decimal strings in JSON and decimal integers in CSV. Leap seconds,
 `24:00`, and precision beyond milliseconds are rejected without truncation.
-Missing date or time is retained and excludes a row; a supplied malformed
+Missing date or time is retained and excludes a row. A supplied malformed
 date/time fails. The clock is interpreted as recorded UTC, not independently
 verified UTC or receiver freshness.
 
 Exported timestamps must strictly increase. Never sort, merge duplicate fixes
 or invent time from arrival order. Excluded sentences can repeat or move
-backward in time and remain visible; they cannot become numeric observations.
+backward in time and remain visible. They cannot become numeric observations.
 The full recording is parsed before success. CLI limits are 4 MiB input and
-64 KiB recipe, checked after local file read; processing is in memory rather
+64 KiB recipe, checked after local file read. Processing is in memory rather
 than streaming, so this is not a large-log service.
 
 ## Retain the inspection report
@@ -142,13 +142,13 @@ The native JSON envelope carries exact-byte SHA-256 for both input and recipe,
 their paths, full raw text, the interpreted recipe, every original sentence,
 source line numbers, nullable timestamp/measurements, recorded status/mode,
 exclusion reasons, and the exported-row mapping. The pure API retains text and
-structured lineage; file-byte hashes belong to the native envelope.
+structured lineage. File-byte hashes belong to the native envelope.
 
 CSV deliberately contains only timestamp and selected numeric channels. Keep
 raw input, recipe and JSON together so a filtered-out void interval cannot be
 mistaken for continuous reception. A plot's gap cutoff must be chosen for the
-recording; CSV alone does not carry an invalidity mask. Existing exploration
-labels its timebase generically; the import report is the UTC interpretation.
+recording. CSV alone does not carry an invalidity mask. Existing exploration
+labels its timebase generically. The import report is the UTC interpretation.
 Neither hashes nor imported observations substitute for MoonData ingestion,
 robot/session/command identity, human review, physical proof or release gates.
 
@@ -168,10 +168,10 @@ were inspected on 2026-10-13:
   `*6A` example used as an independent checksum/coordinate test vector.
 - [Trimble message overview](https://help.fieldsystems.trimble.com/r780/nmea0183-messages-overview.htm)
   documents ASCII framing, null fields and XOR checksum coverage. Local text-file
-  newline acceptance is an importer choice rather than a receiver wire protocol.
+  newline acceptance is an importer choice instead of a receiver wire protocol.
 - [Trimble port configuration](https://help.fieldsystems.trimble.com/r980/help-io-config-configuration.htm)
   explains that a receiver can report an old position and time with appropriate
-  status. The importer consequently keeps status and exclusions rather than
+  status. The importer consequently keeps status and exclusions instead of
   interpreting every numeric coordinate as a current fix.
 - [u-blox F9 HPS 1.30 interface description, UBX-22010984 R03](https://content.u-blox.com/sites/default/files/documents/u-blox-F9-HPS-1.30_InterfaceDescription_UBX-22010984.pdf)
   sections 2.5.3–2.5.6 (pages 24–26) and 2.7.17 (page 37) document degree/minute

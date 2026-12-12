@@ -1,7 +1,7 @@
 # Supported elbow commissioning, 23 November 2026
 
 This page preserves the earlier v1/3° leg-only trial. The operator subsequently
-allowed 5° for all joints; the separate
+allowed 5° for all joints. The separate
 [v2 supported gesture](E1_SUPPORTED_ELBOW_5DEG_20261123.md) completed and its
 measured left-elbow fold was approximately 4.66°.
 
@@ -10,7 +10,7 @@ had accepted approximately three degrees of temporary leg settling while the
 crane bore weight. That attempt stopped in its initial hold because left
 shoulder roll exceeded the unchanged non-leg one-degree bound. The scope
 question raised at that point was subsequently resolved by the operator's
-explicit five-degree instruction; the v2 results linked above supersede that
+explicit five-degree instruction. The v2 results linked above supersede that
 pending operational status without changing this v1 trial's failed result.
 
 ## Explicit scope
@@ -41,7 +41,7 @@ behavior and sustained drift above the explicit supported bound.
 
 ## Qualification before the actual attempt
 
-63 relevant native tests passed locally with `--deny-warn --warn-list +73`;
+63 relevant native tests passed locally with `--deny-warn --warn-list +73`.
 38 owner/adapter/control native tests, release builds and 38 Python tests passed
 on `.191`.
 
@@ -79,12 +79,12 @@ gap evidence from saved status without opening a connection.
 
 `supported-elbow-powered-20261123-2` sent mode 2 once, action 11 and zero axes,
 with 61 motor frames / 1,464 records over 123.564 ms. Every captured frame
-matched an identical fresh admitted proposal; all 24 position targets were
+matched an identical fresh admitted proposal. All 24 position targets were
 still unchanged because the initial hold had not finished. No elbow fold
 target was sent. Maximum proposed leg bias was 0.06193973375320434 Nm.
 
 The native guard stopped at SDK 1, left shoulder roll. Its active-window raw
-offset reached 1.0491170565139585 degrees; the subsequent three-second raw peak
+offset reached 1.0491170565139585 degrees. The subsequent three-second raw peak
 was 1.682958611491142 degrees and its last offset was 0.021856605344040804
 degrees. The active left-hip offset was 1.7048152168351827 degrees, within the
 explicit leg allowance. The sender deleted its participant, and no retry
@@ -93,7 +93,7 @@ proof of successful holding or factory ownership.
 
 `measure_trial.mbtx` now accepts an optional fresh output path and reports
 per-slot active, post-disconnect peak and last offsets. Raw ankle maxima may
-contain spikes; reserved slot 23 is not a joint. The
+contain spikes. Reserved slot 23 is not a joint. The
 [compact evidence](evidence/e1-supported-elbow-20261123.json) pins the raw
 artifacts and preserves the incomplete result.
 

@@ -20,7 +20,7 @@ provider, device, network, Moon build or browser is used by this command.
 ## Complete local workflow
 
 Run with Node from the repository root. Only Node built-in modules and the
-existing numeric CSV module are used; there are no packages to install.
+existing numeric CSV module are used. There are no packages to install.
 
 ```sh
 node scripts/telemetry-stitch.mjs --input examples/telemetry/rotated-part-a.csv --input examples/telemetry/rotated-part-b.csv --input examples/telemetry/rotated-part-c.csv --clock same-recorded-clock --overlap require-equal --max-gap-ms 100 > session.json
@@ -39,21 +39,21 @@ with loads 5, 6 and 7. It can be examined separately without bridging that gap.
 
 Use distinct output paths: shell redirection to an input would truncate it before
 the command starts. Check every exit status before consuming outputs. Success is
-0; errors are 2, with one JSON `error` on stderr and no stdout. There is no partial
+0. Errors are 2, with one JSON `error` on stderr and no stdout. There is no partial
 CSV before a late conflict. `--help` prints usage. The command reads sources and
 writes stdout only. It never updates product state or source files. An SVG can be
-opened with a viewer of your choice; the commands do not launch a browser.
+opened with a viewer of your choice. The commands do not launch a browser.
 
 ## Explicit decisions and their limits
 
-- `--input PATH` repeats for each fragment. Input order may be arbitrary; first
+- `--input PATH` repeats for each fragment. Input order may be arbitrary. First
   input determines output column order, while chronological order determines rows.
   Names must be unique, nonblank and printable. No directory scan or glob expansion
   happens inside the command. Use `./` before a filename starting with `--`.
 - `--clock same-recorded-clock` is required. This is your assertion that fragments
   share one unchanged recorded clock, robot/session, units and calibration. It is
   not verified by names or hashes. A recorder restart that resets timestamps must
-  be handled separately; the tool does not detect every reset across files, infer
+  be handled separately. The tool does not detect every reset across files, infer
   offsets, repair drift, or distinguish two unrelated recordings with disjoint
   timestamps. Never stitch such files just to make their timestamps monotonic.
 - `--overlap reject` fails whenever two fragments contain the same timestamp.
@@ -63,10 +63,10 @@ opened with a viewer of your choice; the commands do not launch a browser.
   alignment. Different numeric spellings can agree, and positive/negative zero
   compare equal. There is no tolerance or first/last-file preference. Any conflict
   stops the operation and identifies its timestamp, channel and source. Distinct
-  source decimals that round to the same binary64 number cannot be distinguished;
-  this is not byte-equality verification.
+  source decimals that round to the same binary64 number cannot be distinguished.
+  This is not byte-equality verification.
 - `--max-gap-ms MS` is required, a positive Int64 decimal millisecond value. An
-  adjacent interval strictly greater than it splits a segment; equality does not.
+  adjacent interval strictly greater than it splits a segment. Equality does not.
   The combined timeline determines gaps: another fragment's real observation may
   fill a gap present in one file. The reported interval is between observations,
   not proven recorder downtime, sensor staleness, missing sample count or physical
@@ -74,13 +74,13 @@ opened with a viewer of your choice; the commands do not launch a browser.
 - `--format json|csv` defaults to JSON. JSON always describes the complete stitch.
   `--segment INDEX` is permitted only with CSV, using the zero-based chronological
   segment indices from that JSON report. Missing segments are errors. The whole
-  CSV retains gaps in timestamps but has no segment marker; use a suitable gap
+  CSV retains gaps in timestamps but has no segment marker. Use a suitable gap
   cutoff in downstream plotting or export one segment at a time.
 
 All channels must be present in every fragment, with exactly matching names.
 Column order may differ. Schema changes, unit changes or separate sensor streams
 need explicit preparation elsewhere. A channel label does not certify its units.
-All rows in all inputs are parsed before overlap processing; malformed rows are
+All rows in all inputs are parsed before overlap processing. Malformed rows are
 not silently dropped. Within each fragment, timestamps must strictly increase.
 
 ## Source and output contract
@@ -101,7 +101,7 @@ JSON format `moonrobo.telemetry-stitch.v1` includes:
 - `samples`: timestamp, values in output channel order, zero-based output sample
   and segment indices, and all contributing `sources` references
 - Each reference has `source_index`, zero-based `source_sample_index` and one-based
-  physical `source_line`; blank lines do not consume sample indices
+  physical `source_line`. Blank lines do not consume sample indices
 - Total input/output counts, collapsed extra overlap row count, and count of
   timestamps with overlap (these differ for a three-way overlap)
 - Chronological segments with inclusive endpoints and sample counts, and gaps
@@ -119,7 +119,7 @@ The reusable API is `stitch([{ name, text }, ...], { clock, overlap, maxGapMs })
 with `maxGapMs` supplied as decimal text, and `stitchCsv(report, segmentIndex)`.
 The latter expects an unmodified successful report and exports all samples when
 the segment index is omitted. The API does not read files or contact anything.
-Everything is held in memory and sorting is by unique observations; no streaming
+Everything is held in memory and sorting is by unique observations. No streaming
 or large-file performance guarantee is claimed. Numeric values use binary64, so
 exact decimal spelling, very small values and negative zero may change on export.
 

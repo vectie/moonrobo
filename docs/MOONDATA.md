@@ -65,7 +65,7 @@ repair evidence, and exports. Runtime, memory, and agent layers may cache
 projections or store accepted summaries, but they must be able to resolve the
 underlying artifact back to a MoonData id and `DataRef`. A filesystem path,
 RoboBook selection, runtime route, or agent note is never the canonical handle
-for robot data; the MoonData artifact id and payload refs are.
+for robot data. The MoonData artifact id and payload refs are.
 
 ## Product Role
 
@@ -169,7 +169,7 @@ MoonRobo, MoonClaw, MoonTown, Rabbita, and MoonGate can consume bounded refs
 without parsing raw directories or duplicating data identity in RoboBook.
 MoonData can rebuild this catalog from manifests stored under its own root, so
 the suite-facing catalog is a recoverable index over MoonData-owned artifacts
-rather than a second ledger maintained by external tools. Annotation target
+instead of a second ledger maintained by external tools. Annotation target
 indexes are also recoverable projections: MoonData can clear and rewrite them
 from annotation set manifests, then rebuild the catalog so review queues do not
 own a separate reverse-index ledger.
@@ -180,10 +180,10 @@ present, every cataloged manifest path is the canonical MoonData-owned path for
 that artifact identity, every local manifest path exists, and every local
 `moondata://...` input or export output ref still resolves under the selected
 MoonData root with the recorded byte count and checksum. `DataRef.uri` values
-must be `moondata://` payload refs; external routes such as `file://` and
+must be `moondata://` payload refs. External routes such as `file://` and
 `sidecar://` may appear as source provenance or import inputs, but not as
-durable payload refs. Every payload checksum is SHA-256 over its stored bytes;
-text producers hash the UTF-8 representation they write. Integrity validation
+durable payload refs. Every payload checksum is SHA-256 over its stored bytes.
+Text producers hash the UTF-8 representation they write. Integrity validation
 therefore never depends on lossy text decoding. Local `moondata://` refs must be relative paths
 without absolute, empty, backslash, or parent-directory segments, so a manifest
 cannot escape the MoonData root.
@@ -198,20 +198,20 @@ unique. Repeating the same payload URI inside one array is blocked because it
 inflates counts and obscures whether the manifest is describing one payload or
 multiple payloads.
 When multiple manifests cite the same local `moondata://` payload URI, their
-recorded byte counts and checksums must agree; otherwise the root has split
+recorded byte counts and checksums must agree. Otherwise the root has split
 payload identity and validation blocks handoff.
 Files under MoonData-owned payload roots such as `media/imports/`,
 `media/robot_models/`, `media/replays/`, and export outputs under `exports/`
 must also be reachable from cataloged manifest `DataRef`s. Undeclared payload
 files are unmanaged data and block validation before handoff.
 Conversely, a local `DataRef` must not point at a cataloged manifest, catalog,
-index, validation report, or other control-plane JSON file; manifests describe
+index, validation report, or other control-plane JSON file. Manifests describe
 payloads, they are not payloads.
 It should also verify
 that manifest references still form a closed MoonData graph: datasets point to
-cataloged sources, captures, episodes, and lineage; episodes point to cataloged
-frames; versions point to accepted episodes and quality gates; exports point to
-cataloged versions, datasets, and quality runs; and ready exports have a
+cataloged sources, captures, episodes, and lineage. Episodes point to cataloged
+frames. Versions point to accepted episodes and quality gates. Exports point to
+cataloged versions, datasets, and quality runs, and ready exports have a
 matching replay artifact with generated payload refs covering the exported
 version. Referenced episodes, quality runs, versions, signals, replays, and
 exports must also stay inside the same dataset graph, so a handoff cannot
@@ -221,7 +221,7 @@ cataloged target index, and that index must match its source annotation set
 targets, labels, reviewer, status, and timestamp, so review queues cannot rely
 on a missing, duplicated, or stale projection. Handoff dossiers must also carry
 a repair-pressure snapshot that matches the current cataloged repair runs,
-repair receipts, and joined repair worklist; if cleanup evidence changes, the
+repair receipts, and joined repair worklist. If cleanup evidence changes, the
 old dossier becomes stale and must be republished from the data plane. The
 validation result is itself a MoonData artifact under `validations/`, so a
 suite handoff can cite the exact integrity report it used.
@@ -524,7 +524,7 @@ dataset, episode, or frame manifest is written.
 with valid opening and closing magic, stores the exact bytes once under a
 sharded `blobs/sha256/` path, and registers a raw dataset graph whose MCAP
 `DataRef` carries the digest, byte count, and media type. Repeated sealing of
-the same bytes reuses the blob; a blob whose content no longer matches its
+the same bytes reuses the blob. A blob whose content no longer matches its
 address is rejected as corruption. File hashing, range inspection, staged
 copy, sync, and post-copy verification use bounded buffers, so sealing memory
 does not grow with recording size.
@@ -535,12 +535,12 @@ size, retained file count, and minimum free space explicit policy. Start fails
 closed below the disk reserve. `recorder-status` refreshes process and disk
 state and identifies finalized chunks or interrupted chunks that require MCAP
 recovery. `recorder-stop` requests clean finalization. ROS 2 message-loss
-statistics are represented in the session contract; until MoonData owns the
+statistics are represented in the session contract. Until MoonData owns the
 loss-topic subscriber, producers report the observed count with
 `recorder-loss`. After the process stops, `recorder-seal` promotes every
 finalized chunk into its own immutable raw source, capture, dataset, episode,
 and frame graph. Promotion ids derive from the session and chunk name, so the
-operation is idempotent; interrupted chunks remain listed as recovery work.
+operation is idempotent. Interrupted chunks remain listed as recovery work.
 `recorder-recover` preserves each damaged input in SHA-256-addressed blob
 storage with a cataloged recovery-evidence source, invokes `mcap recover` into
 a staged file, validates complete MCAP magic before replacement, and records
@@ -551,7 +551,7 @@ MoonData graph passes root validation.
 durable pipeline run, imports raw payloads, normalizes them into a canonical
 dataset, evaluates quality, curates an immutable version, creates review
 annotation and replay artifacts, materializes export output, and completes only
-after validation passes. Completed stages remain checkpoints; `pipeline-status`,
+after validation passes. Completed stages remain checkpoints. `pipeline-status`,
 `pipeline-resume`, `pipeline-retry`, `pipeline-cancel`, and `pipeline-runs`
 provide the operational control surface. `import-files` is the raw intake lane:
 it copies local
@@ -621,14 +621,14 @@ payload generation, export, and validation into one local-file data-product
 path. Run manifests under `runs/pipelines/` persist stage status, attempts,
 timestamps, cancellation, failure evidence, the validation report id, and the
 deterministic artifact request. A failed run retries from its first incomplete
-stage; successful checkpoints are not repeated.
+stage. Successful checkpoints are not repeated.
 `status` and `context` read the catalog plus the latest durable validation
 report metadata, then return compact suite-facing projections. They expose
 counts for source, capture, dataset, episode, frame, signal, quality,
 transform, version, curation, annotation, annotation-target-index, replay,
 export, lineage, validation-report, handoff-dossier, repair-run, and
 repair-receipt artifacts plus the newest validation status by report
-timestamp; `context` is `ready` only when that durable validation report passed,
+timestamp. `context` is `ready` only when that durable validation report passed,
 its generated timestamp and covered catalog-entry count match the current
 catalog, and repair pressure is clear. The catalog-entry coverage allows for
 the report entry appended after validation. This lets suite consumers
@@ -646,7 +646,7 @@ readiness without loading the durable validation report.
 dataset-version slice, deduplicated MoonData refs, and an explicit top-level
 readiness gate into one bounded dossier for downstream agents and tools. The
 handoff is `ready` only when the current root validation passed, repair
-pressure is clear, and any requested slice is also ready; stale, missing,
+pressure is clear, and any requested slice is also ready. Stale, missing,
 blocked, unvalidated, or uncleared repair data fails closed at the dossier
 boundary. It also repeats the validation report id,
 validation status, validation timestamp, covered catalog-entry count, coverage
@@ -700,7 +700,7 @@ substring without exposing raw storage folders.
 `sources` lists cataloged data-source manifests by id, kind, robot, bridge,
 origin URI, label, or source-ref kind, with matched source-ref counts, byte
 totals, checksums, and latest-source evidence, so raw robot/simulator/import
-origins are queryable through MoonData rather than external ledgers.
+origins are queryable through MoonData instead of external ledgers.
 `data-refs` projects embedded payload, signal, media, storage, generated,
 export output, and handoff output refs from cataloged manifests into one typed
 inventory, so suite consumers can find concrete data blobs without knowing
@@ -745,7 +745,7 @@ operation kind and target ref from the original repair action, so receipts
 cannot silently drift from the plan they claim to execute. When an `applied`
 receipt cites a post-repair validation report, that report must be cataloged,
 generated after the receipt application time, passed, and cover the current
-catalog, allowing for the validation report entry itself; otherwise the receipt
+catalog, allowing for the validation report entry itself. Otherwise the receipt
 does not close cleanup.
 `repair-receipts` lists recorded repair execution evidence by repair run,
 action, operation kind, target ref, status, actor, or post-repair validation
@@ -762,7 +762,7 @@ can inspect capture inventory without parsing storage folders.
 `episodes` and `frames` list cataloged episode and frame manifests by robot,
 bridge, dataset, session, task, episode, and data-ref kind. Episode listings
 also report matched frame, receipt, data-ref, byte-count, stopped-episode, and
-latest-episode evidence; frame listings report matched payload, signal, media,
+latest-episode evidence. Frame listings report matched payload, signal, media,
 data-ref, byte-count, and latest-frame evidence, preserving bounded read paths
 from dataset id to individual frame refs.
 `lineage` reads cataloged lineage manifests and returns bounded nodes, edges,
@@ -773,7 +773,7 @@ rewrites them from annotation set manifests, and rebuilds the catalog, keeping
 review lookup projections recoverable from MoonData-owned state.
 `review` is the producer path for durable review state: it writes annotation
 sets and target indexes directly from accepted versions, making curation
-decisions reproducible from MoonData refs rather than review-queue side state.
+decisions reproducible from MoonData refs instead of review-queue side state.
 `annotations` lists annotation sets from the catalog by dataset, episode,
 frame, task id, reviewer, status, or label, with aggregate label, target-ref,
 evidence-ref, and latest-annotation evidence, without scanning raw storage
@@ -811,7 +811,7 @@ physics traces and binary weights through `moondata_learning` and
 payload references. The [experiment registry guide](LEARNING_EXPERIMENT_REGISTRY.md)
 describes commands, validation and the platform's read-only projection. Storage
 integrity, reported simulator qualification and physical authority remain
-separate; these registered candidates still fail the control criterion.
+separate. These registered candidates still fail the control criterion.
 
 ## Data Flow
 
@@ -837,7 +837,7 @@ dataset.
 ## Phase Plan
 
 Phases 1 through 8 below have an implemented local baseline. Production
-hardening is tracked separately in `MOONDATA_PIPELINE.md`; the active work is
+hardening is tracked separately in `MOONDATA_PIPELINE.md`. The active work is
 Phase B capture automation, followed by canonical multimodal decoding.
 
 ### Phase 1: Contract And Storage Skeleton
@@ -874,7 +874,7 @@ First implementation:
   rebuilds the catalog without importing runtime, bridge, memory, or agent
   packages
 - `cmd/moondata register-capture` exercises the durable capture entrypoint for
-  robot or sidecar producers; its CLI envelope includes a validation report for
+  robot or sidecar producers. Its CLI envelope includes a validation report for
   the produced root
 
 ### Phase 3: Canonical Robot Data Schema
@@ -931,7 +931,7 @@ First implementation:
   evaluates referenced episodes and frames, writes quality runs, and refreshes
   the catalog
 - `cmd/moondata quality` exercises the durable quality authority without
-  touching runtime, memory, or agent packages; its CLI envelope includes a
+  touching runtime, memory, or agent packages. Its CLI envelope includes a
   validation report for the produced root
 - `src/moondata_api` and `cmd/moondata quality-runs` expose filtered quality
   run inventory by dataset, episode, status, finding severity, or rule id, with
@@ -959,7 +959,7 @@ First implementation:
   versions under `versions/`, transforms under `transforms/`, and lineage under
   `lineage/`
 - `cmd/moondata curate` exercises this path without touching runtime, memory,
-  or agent packages; its CLI envelope includes a validation report for the
+  or agent packages. Its CLI envelope includes a validation report for the
   produced root
 - `src/moondata_api` and `cmd/moondata versions` expose immutable dataset
   version inventory by dataset, status, parent version, accepted episode,
@@ -1063,8 +1063,8 @@ First implementation:
   runs, repair receipts, and handoff dossiers
 - `src/moondata_api` exposes read-only status and context projections from that
   catalog, including first-class artifact counts, current validation-report
-  status, finding counts, and repair work pressure for handoff readiness;
-  readiness requires the latest durable validation report to cover the current
+  status, finding counts, and repair work pressure for handoff readiness.
+  Readiness requires the latest durable validation report to cover the current
   catalog by report timestamp and catalog-entry count, and requires open,
   applied-unvalidated, failed, and pending repair work counts to be clear
 - `cmd/moondata status` and `cmd/moondata context` prove suite consumers can
@@ -1086,7 +1086,7 @@ First implementation:
   handoff with accepted episode ids, quality gates, annotation sets, annotation
   target indexes, replay artifacts, export output refs, aggregate output
   verification evidence, manifest refs, and current validation readiness for
-  downstream evaluation or training consumers; local slice readiness fails
+  downstream evaluation or training consumers. Local slice readiness fails
   closed as `pending-replay` until replay artifacts with generated payload refs
   are present for the accepted version
 - `src/moondata_api` and `cmd/moondata artifacts` expose catalog discovery by
@@ -1106,7 +1106,7 @@ First implementation:
 - `src/moondata_api` and `cmd/moondata payloads` expose a deduplicated payload
   inventory by URI with owner refs, payload roots, local status counts, and
   metadata conflict counts so data repair and cleaning tools work from unique
-  payload identity rather than duplicated manifest references
+  payload identity instead of duplicated manifest references
 - `src/moondata_repair` and `cmd/moondata repair-plan` expose a read-only
   repair plan from validation findings, categorizing routeable repair actions
   by operation kind and target ref for missing payloads, unmanaged payloads,
@@ -1124,17 +1124,17 @@ First implementation:
   action and category totals
 - `src/moondata_api` and `cmd/moondata repair-work` expose the joined cleanup
   worklist across repair runs and latest receipts, with open, applied,
-  applied-unvalidated, failed, and pending action counts; applied receipts only
+  applied-unvalidated, failed, and pending action counts. Applied receipts only
   become closed applied work when their post-repair validation reports passed
-  and cover the current catalog; the same pressure is also projected through
+  and cover the current catalog. The same pressure is also projected through
   `status`, `context`, and `handoff` so MoonRobo, MoonClaw, MoonTown, Rabbita,
   and MoonGate can see cleanup pressure without issuing a repair-specific query
-  first; uncleared repair pressure makes readiness `repair-pressure`
+  first. Uncleared repair pressure makes readiness `repair-pressure`
 - `src/moondata_core`, `src/moondata_store`, `src/moondata_index`,
   `src/moondata_validate`, `src/moondata_repair`, `src/moondata_api`, and
   `cmd/moondata record-repair`/`repair-receipts` persist, validate, and list
   cataloged `repair-receipt` manifests under `repair_receipts/`, preserving
-  append-only execution evidence for each routeable repair action; applied
+  append-only execution evidence for each routeable repair action. Applied
   receipts that cite validation reports must cite a passed post-repair report
   that covers the current catalog
 - `src/moondata_api` and `cmd/moondata datasets` expose filtered dataset
@@ -1163,7 +1163,7 @@ First implementation:
   review tools
 - `src/moondata_api` and `cmd/moondata signals` expose filtered signal-series
   listings so telemetry, command-feedback, and imported raw streams are
-  discoverable and verifiable through MoonData refs rather than storage-folder
+  discoverable and verifiable through MoonData refs instead of storage-folder
   scans
 - `src/moondata_api` and `cmd/moondata robot-models` expose filtered
   robot-model listings so URDF, mesh/material, and derived kinematic evidence
@@ -1177,7 +1177,7 @@ First implementation:
 - `src/moondata_api` and `cmd/moondata quality-runs` expose filtered quality
   run listings with aggregate finding counts and latest quality status so
   curation, handoff, and review tools can resolve quality status and findings
-  through MoonData rather than a side ledger
+  through MoonData instead of a side ledger
 - `src/moondata_api` and `cmd/moondata annotations` expose filtered annotation
   listings with aggregate label, target-ref, evidence-ref, and
   latest-annotation evidence so review queues and dataset curation tools read
@@ -1194,10 +1194,10 @@ First implementation:
   replay artifacts directly
 - `src/moondata_index` and `cmd/moondata rebuild-catalog` regenerate the
   catalog directly from MoonData-owned manifests, making the catalog a
-  recoverable index rather than hand-written state
+  recoverable index instead of hand-written state
 - `src/moondata_index` and `cmd/moondata rebuild-annotation-targets` regenerate
   annotation target indexes directly from annotation set manifests, making
-  target lookup a recoverable MoonData projection rather than a side ledger
+  target lookup a recoverable MoonData projection instead of a side ledger
 - `src/moondata_capture` and `cmd/moondata register-capture` persist
   sidecar-style source, capture, dataset, episode, and frame manifests with a
   refreshed catalog and validation-backed CLI envelope, rejecting path-unsafe
@@ -1228,7 +1228,7 @@ First implementation:
 - `src/moondata_pipeline` and `cmd/moondata pipeline-submit` compose the local
   file path into checkpointed review annotation, rebuilt annotation target
   index, replay payload, replay artifact, quality-gated export manifest, and a
-  durable passed validation report; status, resume, retry, cancel, and list
+  durable passed validation report. Status, resume, retry, cancel, and list
   commands operate on the persisted run contract
 - `src/moondata_validate` and `cmd/moondata validate` provide a hard integrity
   gate over catalog rebuild equivalence, catalog counts, duplicate artifact

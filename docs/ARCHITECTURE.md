@@ -1,8 +1,8 @@
 # MoonRobo Architecture
 
-> **Architecture correction — 2026-07-30:** MoonClaw may reason and invoke
+> **Architecture correction, 2026-07-30:** MoonClaw may reason and invoke
 > tools, but it does not own robot routine policy or a robot-specific runtime
-> endpoint. MoonRobo owns the adapter, safety policy and physical effects;
+> endpoint. MoonRobo owns the adapter, safety policy and physical effects.
 > MoonFlow owns durable orchestration. See
 > [Product contract](PRODUCT_CONTRACT.md).
 
@@ -253,7 +253,7 @@ the next action can be based on durable memory.
 The first user-facing request surface does not need to be a separate chat
 platform. A message like "ask the robot to inspect the desk" should enter
 MoonTown or Rabbita as a task intent, then be normalized into MoonRobo
-contracts. MoonTown owns conversation, scheduling, and resident routing;
+contracts. MoonTown owns conversation, scheduling, and resident routing.
 MoonRobo owns the physical boundary, safety gate, bridge protocol, and evidence
 record. For accepted non-review tasks, Rabbita hands the refreshed MoonRobo
 context to MoonClaw's robot routine gateway so MoonClaw owns policy and route
@@ -295,12 +295,12 @@ Task-message progress now uses only explicit
 `/api/moonbook/task-messages/{task_id}/{gate}` routes selected from the
 MoonRobo platform queue and tool registry. MoonRobo no longer hosts an
 aggregate `/api/moonrobo/advance` selector. Evaluation, dry-run, and approval
-remain operator-visible gates; the explicit execute gate requires healthy live
+remain operator-visible gates. The explicit execute gate requires healthy live
 runtime evidence before dispatching to the sidecar.
 
 The first task ingress is implemented in `src/task` and exposed at
 `POST /api/moontown/tasks/observe`. A town standing goal submits an observation
-task; MoonRobo compiles it into the existing read-only observation session flow,
+task. MoonRobo compiles it into the existing read-only observation session flow,
 runs the safety gate, writes RoboBook evidence, and returns the updated
 resident projection. MoonTown owns scheduling, while MoonRobo owns robot
 execution boundaries and receipts.
@@ -324,11 +324,11 @@ deterministic diagnosis records from replay and receipt state, and
 context pack.
 `src/runtime` persists reviews under `runs/reviews/`. `src/host_api`
 is the thin route facade for these engines. The first process-level route is
-`POST /api/moontown/tasks/observe-run`; it calls the pipeline engine and returns
+`POST /api/moontown/tasks/observe-run`. It calls the pipeline engine and returns
 resident state for MoonTown. `GET /api/reviews` exposes the durable review
 queue, and `GET /api/moonclaw/context` exposes the agent-facing context and
 gateway next-route hint. MoonClaw owns routine selection outside MoonRobo. This
-is the initial agentic robot process pipeline surface; the deterministic frame
+is the initial agentic robot process pipeline surface. The deterministic frame
 source is the replaceable part when the
 supervised bridge polls live hardware.
 MoonClaw owns robot routine analysis and selection. MoonRobo projects the
@@ -348,14 +348,14 @@ routine selector or giving it direct bridge/file-write authority.
 the next queued work item into MoonBook memory cards. This is the memory path
 that prevents MoonClaw, MoonTown, and tool agents from forgetting robot
 observations between runs. `GET /api/moonbook/memory` returns the current memory
-pack; `POST /api/moonbook/remember` persists it under
+pack. `POST /api/moonbook/remember` persists it under
 `moonbook/memory/{pack_id}.json` so MoonClaw and MoonTown can recall what the
 robot observed and what remains to do. RoboBook is the robot view over this
 MoonBook substrate, not a competing memory store.
 `GET /api/moonrobo/platform-queue` exposes the top evidence pressure item, target
 route, target id, priority, and supporting artifacts. `GET /api/tools/registry`
 exposes the bounded MoonRobo capabilities available to MoonClaw. MoonRobo does
-not run MoonClaw's routine policy; MoonClaw owns routine selection and calls
+not run MoonClaw's routine policy. MoonClaw owns routine selection and calls
 explicit MoonRobo routes through the gateway/tool boundary.
 `GET /api/tools/registry` and `POST /api/tools/register` persist the matching
 bounded provider registry under RoboBook. The registry advertises MoonRobo host,

@@ -34,34 +34,34 @@ Goal:
 Acceptance:
 
 - project scope, owners, budget envelope, dependencies, risks, and evidence are
-  reviewable;
-- the spatial model retains editable and engineering lineage;
+  reviewable.
+- the spatial model retains editable and engineering lineage.
 - MoonRobo imports only the reviewed engineering child of the accepted editable
-  parent;
+  parent.
 - physical readiness proves bridge identity, authority, telemetry, emergency
-  stop, and repeated validation;
-- command and feedback receipts close the loop;
+  stop, and repeated validation.
+- command and feedback receipts close the loop.
 - failure at any gate prevents the later effect.
 
 ## Phase 1 — MoonProj plan
 
 The plan request should define at least:
 
-- `survey-cell` — collect floor, obstacle, robot, and safety-boundary evidence;
-- `model-cell` — produce editable and engineering representations;
-- `review-spatial-model` — named review of dimensions, coordinate frame, and
-  unresolved gaps;
-- `validate-runtime` — repeated MoonRobo runtime validation;
-- `review-command` — named review of the bounded movement;
-- `observe-feedback` — post-command telemetry and outcome.
+- `survey-cell`, collect floor, obstacle, robot, and safety-boundary evidence.
+- `model-cell`, produce editable and engineering representations.
+- `review-spatial-model`, named review of dimensions, coordinate frame, and
+  unresolved gaps.
+- `validate-runtime`, repeated MoonRobo runtime validation.
+- `review-command`, named review of the bounded movement.
+- `observe-feedback`, post-command telemetry and outcome.
 
 Required acceptance gates:
 
-- source-evidence integrity;
-- budget and owner review;
-- spatial lineage and known-loss review;
-- robot/bridge identity match;
-- physical runtime and emergency-stop readiness;
+- source-evidence integrity.
+- budget and owner review.
+- spatial lineage and known-loss review.
+- robot/bridge identity match.
+- physical runtime and emergency-stop readiness.
 - command receipt and feedback closure.
 
 The `moonproj/project.plan.prepare@0.1.0` result must remain
@@ -92,12 +92,12 @@ may silently replace engineering truth.
 
 MoonRobo must verify:
 
-- exact accepted editable-parent digest;
-- lossless engineering transform;
-- units, coordinate system, up axis, and handedness;
-- MoonRobo is an intended consumer and not forbidden;
-- digital-artifact claim ceiling;
-- authority reference integrity;
+- exact accepted editable-parent digest.
+- lossless engineering transform.
+- units, coordinate system, up axis, and handedness.
+- MoonRobo is an intended consumer and not forbidden.
+- digital-artifact claim ceiling.
+- authority reference integrity.
 - unresolved assumptions remain visible.
 
 After import, the engineering artifact is still only a digital candidate. The
@@ -164,11 +164,11 @@ Because the two middle UI handoffs are missing, the complete physical job is
 **designed but not UI-to-UI qualified**. Tests may prove each existing
 contract, but must not describe the whole chain as operational until:
 
-1. `/projects` renders and reviews the exact MoonProj plan artifact;
+1. `/projects` renders and reviews the exact MoonProj plan artifact.
 2. MoonMold and MoonRobo share one versioned portable engineering envelope or
    a reviewed pack-owned exporter/translator that preserves exact parent/child
    identity and digest, spatial conventions, authority, consumer policy,
-   assumptions, unresolved gaps, and declared losses;
+   assumptions, unresolved gaps, and declared losses.
 3. the MoonRobo cockpit exposes that ingestion with evidence and denial state.
 
 ## Consolidated qualification evidence
@@ -178,7 +178,7 @@ physical effect:
 
 - MoonProj published the single
   `moonproj/project.plan.prepare@0.1.0` capability over
-  `moonflow.adapter.v2`; targeted execute/reconcile and project-plan tests
+  `moonflow.adapter.v2`. Targeted execute/reconcile and project-plan tests
   passed. Its Rabbita production bundle also built, but the plan artifact is
   not projected in the UI.
 - MoonMold created a governed digital model, exported `editable-source` and
@@ -203,22 +203,22 @@ gap, not an end-to-end physical-job acceptance.
 
 The consolidated browser pass also verified each available edge honestly:
 MoonProj rendered its portfolio/Gate projections and denied an unavailable
-formal-task gateway; MoonMold recovered, reconciled, and attached named review
-while exposing its digital-only authority; MoonRobo restored the task ledger
+formal-task gateway. MoonMold recovered, reconciled, and attached named review
+while exposing its digital-only authority. MoonRobo restored the task ledger
 and denied command progress at MoonClaw/runtime/calibration. No browser could
 exercise the missing plan-artifact review or portable spatial-ingestion edges,
 and no physical execution occurred.
 
 ## Operator checklist after those gaps close
 
-1. Open MoonProj `/projects`; inspect and accept the exact plan.
-2. Follow the MoonFlow handoff to MoonMold; create/export/review geometry.
-3. Follow the receipt-bound handoff to MoonRobo; import engineering artifact.
+1. Open MoonProj `/projects`. Inspect and accept the exact plan.
+2. Follow the MoonFlow handoff to MoonMold. Create/export/review geometry.
+3. Follow the receipt-bound handoff to MoonRobo. Import engineering artifact.
 4. Confirm parent digest and spatial conventions.
 5. Bootstrap only non-physical readiness.
 6. Qualify runtime, bridge contract, telemetry, and emergency stop.
 7. Ask MoonClaw to prepare the bounded command.
 8. Review the command and dispatch once.
 9. Bind physical feedback and inspect the execution proof.
-10. Let MoonBook Bookkeeper accept the outcome and propose Three-Gap learning;
-    it must not self-update policy or physical authority.
+10. Let MoonBook Bookkeeper accept the outcome and propose Three-Gap learning.
+    It must not self-update policy or physical authority.

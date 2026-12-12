@@ -32,13 +32,13 @@ B=/tmp/moonrobo-periodic-build/native/debug/build/cmd
 The eight observations form two four-sample segments, separated by an 1100 ms
 gap. Within the first segment the shoulder becomes 170, 179, 188, 197 degrees
 and the encoder becomes 10, −6, −22, −38 counts. The second segment starts afresh
-at −170 degrees and 4080 counts; its next values are −179/4096, −188/4112 and
+at −170 degrees and 4080 counts. Its next values are −179/4096, −188/4112 and
 −197/4128. The temperature channel and all timestamps remain unchanged.
 
 The downstream rate report contains six estimates: shoulder +90 then −90 deg/s,
 encoder −160 then +160 count/s. The four supported acceleration estimates are
 zero. No derivative crosses the outage. The SVG has two segments and one gap.
-Keep the same 100 ms gap cutoff in every downstream command; CSV does not carry
+Keep the same 100 ms gap cutoff in every downstream command. CSV does not carry
 an explicit segment marker, and a larger downstream cutoff could reconnect a
 boundary at which unwrapping deliberately reset.
 
@@ -81,7 +81,7 @@ A recipe is a nonempty JSON array. Each entry requires exactly four fields:
   timestamps must strictly increase and are preserved exactly.
 
 The command writes only stdout, never an input path. Redirect to a different
-file. Success exits 0; bad input/options, unreadable files or nonfinite arithmetic
+file. Success exits 0. Bad input/options, unreadable files or nonfinite arithmetic
 exit 2 with one JSON `error` object, including in CSV mode. No partial result is
 emitted after a late error. Check the exit status before consuming redirected
 output. `--help`/`-h` alone prints usage.
@@ -92,20 +92,20 @@ For each selected channel and connected pair:
 
 1. Compute the signed raw difference `d = current_raw - previous_raw`.
 2. Compute signed remainder `r = d % period`, retaining `d`'s sign.
-3. If `r > period/2`, subtract a period; if `r < -period/2`, add a period.
+3. If `r > period/2`, subtract a period. If `r < -period/2`, add a period.
    Otherwise keep `r`. The result is the shortest signed periodic delta `s`.
-4. Accumulate `offset += s - d`; output `current_raw + offset`.
+4. Accumulate `offset += s - d`. Output `current_raw + offset`.
 
 Every segment begins with offset zero and its first raw value. Resetting after a
 gap intentionally loses continuity and turn-count information between segments.
 
 At an exact half-period, both directions have equal length. The tool keeps the
-raw difference's sign and marks that sample/channel in `half_period_ties`; it
+raw difference's sign and marks that sample/channel in `half_period_ties`. It
 does not invent an unambiguous direction. For a difference of +540 degrees with
 period 360, the estimate is +180 degrees and is also marked as a tie. Adjacent
 values differing by a full period reduce to zero, but that is not proof of no
 movement. A recorded +300° difference becomes −60° under the explicit shortest-
-displacement assumption; a genuine +300° movement would be misinterpreted.
+displacement assumption. A genuine +300° movement would be misinterpreted.
 
 Arithmetic uses ordinary Double precision, including the user-supplied period.
 Nonfinite differences, corrections, cumulative offsets or outputs fail the
@@ -122,13 +122,13 @@ order, algorithm/assumption/tie descriptions, gap cutoff, segment count and:
 - `recording`: all output columns and rows in original CSV order
 - `points`: one entry per source row, with source index, exact timestamp, segment,
   segment-start flag, selected raw values, local step adjustments, cumulative
-  offsets and half-period tie flags; these arrays follow recipe order
+  offsets and half-period tie flags. These arrays follow recipe order
 - `gaps`: neighboring source indices/timestamps and the exact missing interval
 
 Selected source values plus the output recording let you inspect every
 correction. Untouched columns are passed through unchanged. Timestamps and
 other Int64 fields are decimal strings in JSON and exact decimal text in CSV.
-Numeric formatting can change; raw lexical formatting is not retained.
+Numeric formatting can change. Raw lexical formatting is not retained.
 
 `--csv` emits a reusable numeric recording, retaining every source row. It drops
 unit labels, original selected values, corrections, tie flags and segment IDs.
@@ -139,5 +139,5 @@ Import those files through the existing MoonData workflow separately if needed.
 Pure API entry points in `src/telemetry_csv` are `parse_unwrap_recipe(text)`,
 `unwrap_csv(text, channels, max_gap_ms=...)` and `TelemetryUnwrap::to_csv()`.
 They return `Result[..., String]` and perform no filesystem or network I/O.
-Use successful unmodified results for exports; public result arrays are mutable.
+Use successful unmodified results for exports. Public result arrays are mutable.
 No ROS runtime, bridge, hardware, physical control or readiness test is involved.

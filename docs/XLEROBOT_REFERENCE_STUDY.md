@@ -14,9 +14,9 @@ does not authorize clearing a fault, increasing a limit or replaying old startup
 
 ## Source identity and scope
 
-The runtime reference is the software on `elf@192.168.2.192`, rather than today's
+The runtime reference is the software on `elf@192.168.2.192`, instead of today's
 [upstream XLeRobot](https://github.com/Vector-Wangel/XLeRobot). Upstream documentation
-provides project context; the following installed files establish this setup's behavior.
+provides project context. The following installed files establish this setup's behavior.
 
 | Source | Revision / qualification |
 | --- | --- |
@@ -36,7 +36,7 @@ availability is not proof that every variant ran on this robot.
 Read-only source copies are in `_build/xlerobot-study/` and
 `_build/neck-control-elf/legacy-*`. The retained
 [source manifest](evidence/xlerobot-reference-20261125.json) records hashes and original
-paths; ignored build copies are a local inspection cache, not a permanent vendor tree.
+paths. Ignored build copies are a local inspection cache, not a permanent vendor tree.
 The study covers regular and smooth Joy-Con examples, keyboard/Xbox/VR alternatives,
 both robot variants, arm IK, camera/network paths, Joy-Con library, motor bus, SDK,
 saved calibration and our actual trial audits. It does not claim hardware qualification
@@ -63,14 +63,14 @@ flowchart TD
 Two independent serial buses run at 1 Mbaud. Bus 1 contains left arm IDs 1–6
 and head IDs 7–8. Bus 2 contains right arm IDs 1–6 and three omniwheel IDs 7–9.
 Repeated IDs on different buses are intentional. The archived two-wheel variant
-uses wheel IDs 9–10 on bus 2; it does not move the head to that bus. Default serial
+uses wheel IDs 9–10 on bus 2. It does not move the head to that bus. Default serial
 names `/dev/ttyACM0` and `/dev/ttyACM1` are not reliable identities after USB changes.
 Our transferred neck uses only its commissioned adapter and IDs 7–8.
 
 ## Exact head input semantics
 
 The regular example's `SimpleHeadControl` is at lines 280–325. Executable
-assignments, rather than the contradictory adjacent comments, establish:
+assignments, instead of the contradictory adjacent comments, establish:
 
 | Left Joy-Con input | Target change per main-loop iteration |
 | --- | --- |
@@ -115,7 +115,7 @@ Both drive modes are zero. A +2 increment therefore usually produces **21 or
 It is not exactly 2°. One tick is approximately 0.0879°.
 
 Even the optional DEGREES conversion uses the calibrated range midpoint and
-4095 as its scale denominator; it does not make raw 2048 a universal neutral.
+4095 as its scale denominator. It does not make raw 2048 a universal neutral.
 The old normalized-zero goals 1988/2122 are outside our current commissioned
 bounds 1870–1984 / 1990–2104. Never reuse that startup zero on the E1.
 
@@ -131,11 +131,11 @@ slew bound is not a guarantee of instantaneous physical shaft speed.
 ## Startup, calibration and shutdown
 
 1. `connect()` opens and handshakes both full robot buses. It offers saved calibration
-   restoration or manual calibration; this is not a neck-only inspection command.
+   restoration or manual calibration. This is not a neck-only inspection command.
 2. Restoration writes homing offset and min/max limits to each motor, then caches
-   the calibration. It is not merely loading a host-side JSON transform.
+   the calibration. It is not only loading a host-side JSON transform.
 3. Cameras connect, then `configure()` disables torque on both buses. Feetech torque
-   disable also unlocks EEPROM; enable writes torque on and locks it again.
+   disable also unlocks EEPROM. Enable writes torque on and locks it again.
 4. In this snapshot `configure()` calls **bus2.configure_motors() twice** and omits
    bus 1. It explicitly sets head position mode and hardware PID P/I/D=16/0/43,
    then enables both buses. Therefore generic Feetech acceleration defaults cannot
@@ -145,10 +145,10 @@ slew bound is not a guarantee of instantaneous physical shaft speed.
    zeroing. Initializing targets from feedback does not make this startup hold still.
 6. The example's `finally` calls `joycon_right.disconnect()`, then left and robot.
    The installed outer `JoyconRobotics` defines **`disconnnect`**, with an extra n,
-   rather than `disconnect`. Its inner wrapper's disconnect alias does not supply
+   instead of `disconnect`. Its inner wrapper's disconnect alias does not supply
    that missing outer method. Static inspection therefore finds a path that can
    raise before robot cleanup runs.
-7. If reached, `robot.disconnect()` stops the base and disconnects buses; the bus
+7. If reached, `robot.disconnect()` stops the base and disconnects buses. The bus
    default disables torque on all joints before closing. Loaded neck joints can
    fall when released. This cleanup is not copied into the new controller.
 
@@ -168,18 +168,18 @@ than inferred from the name of a helper elsewhere in the code.
 Feetech normalization precedes sign encoding and low-byte-first serialization.
 Goal writes use broadcast Sync Write (instruction `0x83`), register 42, two bytes per
 motor. The SDK's `syncWriteTxOnly` reports host transmission status, not an individual
-servo ACK. Observations read head position; the old head loop does not enforce our
+servo ACK. Observations read head position. The old head loop does not enforce our
 feedback velocity, load, current, temperature, freshness or persistent fault policy.
 
 The current MoonBit path uses acknowledged writes, fresh full feedback, one-tick
 targets, audit persistence and an expiring execution gate. Those checks intentionally
-add work to the loop. Its 37 passing regressions validate policies and packet handling;
-the simulator immediately copies goals into position with velocity zero and does not
+add work to the loop. Its 37 passing regressions validate policies and packet handling.
+The simulator immediately copies goals into position with velocity zero and does not
 model stiction, backlash, motor deadband or quantized velocity feedback.
 
 Measured phase is 12 and factory bytes 80–86 are `[1,20,50,1,65,50,1]` on both
 motors. The vendor describes fine speed units and a physical minimum increment of
-50 fine units, about 4.4°/s; fine values 1–49 do not create a smaller physical speed
+50 fine units, about 4.4°/s. Fine values 1–49 do not create a smaller physical speed
 increment. See [FEETECH's STS memory table](https://ftservo.github.io/ftservo-wiki/reference/parameter/memory-sts/).
 This explains why setting 20 was unsuitable, but **does not prove it was the sole
 cause of the failed visible-motion tests**. Profile 50 also produced a velocity fault.
@@ -190,8 +190,8 @@ The installed outer controller opens three HID objects: plain `JoyCon`,
 `GyroTrackingJoyCon` and `ButtonEventJoyCon`. They keep reader handles alive, initialize
 IMU/full `0x30` reporting, and cache full reports. The low-level constructor passes
 `serial=None` to device open even when discovery returned a serial, so it can select
-the first matching VID/PID. The local package patches the accepted serial prefix;
-the archived library is not an interchangeable runtime reference.
+the first matching VID/PID. The local package patches the accepted serial prefix.
+The archived library is not an interchangeable runtime reference.
 
 The example's FixedAxes subclass hardcodes left stick centers horizontal 2000,
 vertical 2300 and thresholds 300. Stick SPI calibration loading is commented out in
@@ -205,10 +205,10 @@ serve as the new neck's disconnect policy.
 
 Our UHID path passed one finite five-minute input-only recording, then later
 connections again stopped producing reports despite BlueZ saying connected. A
-temporary input-only evdev holder was also tried; it did not establish a permanent
+temporary input-only evdev holder was also tried. It did not establish a permanent
 fix and no keeper service was installed. Source inspection alone does not prove
 the old triple-handle arrangement fixes Bluetooth. Preserve MAC identity and raw
-report freshness checks; never reconnect physical actuation automatically.
+report freshness checks. Never reconnect physical actuation automatically.
 
 ## Arms, base, camera and alternative inputs
 
@@ -230,7 +230,7 @@ four trials. Both profile-1 trials failed visible qualification. The operator th
 approved speed 50 with the existing ±5° envelope, torque 300 and velocity guard 60.
 
 Profile-2 trial 1 completed holding after about 24 seconds, consistent with Minus
-ending the session early. Pan feedback changed 1898→1908; the operator saw no visible
+ending the session early. Pan feedback changed 1898→1908. The operator saw no visible
 motion. A subsequent requested five-second hold happened after that session had
 ended and is not valid movement-test evidence. That timing mistake was acknowledged.
 
@@ -243,7 +243,7 @@ requested hold could finish. At its last two pan feedback samples:
 | 10214254 | 1920 | 1924 | 100 |
 
 The last raw reply contains little-endian velocity bytes `64 00`, so +100 is not
-a sign-decoding mistake. Position changed two ticks in 62 ms; that sampled average
+a sign-decoding mistake. Position changed two ticks in 62 ms. That sampled average
 does not equal the motor's instantaneous velocity register. A short internal velocity
 pulse or quantization is plausible, **not established harmless**. The unchanged guard
 60 correctly stopped execution under its current policy, with no later write record.
@@ -259,7 +259,7 @@ The next implementation work should replay retained hardware telemetry against a
 realistic motor model, make units and session state explicit, and separate transport,
 target, shaft feedback and bracket observation in diagnostics. A D-pad compatibility
 mode can reproduce old logical input signs while retaining bounded targets. Any
-change to velocity policy needs evidence and review; do not silently increase 60.
+change to velocity policy needs evidence and review. Do not silently increase 60.
 Keep checked startup, fresh feedback, deadman, bounded deltas, durable faults,
 one-use receipts and write-before-send audit. Never copy whole-robot startup zeroing,
 cached-input continuation, blind broadcast success assumptions or torque cleanup.

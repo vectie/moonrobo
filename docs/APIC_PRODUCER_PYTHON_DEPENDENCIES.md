@@ -1,6 +1,6 @@
 # APIC 离线 producer 的 Python 边界
 
-这次继续沿用 **MoonBit → C ABI → 上游原生库** 的方式拆分。新增原生模型描述、OpenUSD 检查、Warp APIC 写入和 NVRTC 编译接口；完整 G1 场景构造及上游物理 kernel 捕获仍需要嵌入式 CPython。生产回放与离线生产工件是两个独立依赖范围。
+这次继续沿用 **MoonBit → C ABI → 上游原生库** 的方式拆分。新增原生模型描述、OpenUSD 检查、Warp APIC 写入和 NVRTC 编译接口，完整 G1 场景构造及上游物理 kernel 捕获仍需要嵌入式 CPython。生产回放与离线生产工件是两个独立依赖范围。
 
 当前只做源码迁移、类型检查和原生源码语法检查。**未执行测试、Python、SDK 初始化、模型编译、CUDA/NVRTC 编译、APIC 导出或物理回放，尚无数值及学习结果等价性结论。**
 
@@ -25,11 +25,11 @@
 | G1 物理场景和四类操作捕获 | IsaacLab/Newton/Warp 的 Python 对象和方法 | `producer_native/hybrid` 复用真实上游 scene/solver，接入可替换的原生阶段 | 仍依赖 CPython、上游 SDK 以及其传递依赖；此路径应明确称为 hybrid |
 | 生产环境 APIC 回放 | 原生 Warp/CUDA 加载已保存工件 | 现有 `learning_aligned/gpu_native` | 回放本身不链接离线 producer 或 CPython；工件仍需在匹配 SDK/GPU 上实际生产和验证 |
 
-OpenUSD 和部分 SDK 提供 C++ 接口，仓库用小型 C++ 包装导出稳定 C ABI，再由 MoonBit `extern "c"` 连接；MuJoCo、Warp 和 NVRTC 的原生入口也通过 C ABI。新模型、Warp writer 的 CMake 没有 Python 查找或链接步骤。原有 `producer/native/CMakeLists.txt` 中 CPython 3.12 `Development.Embed` 则继续用于保留的参考实现及 hybrid SDK 对象桥。
+OpenUSD 和部分 SDK 提供 C++ 接口，仓库用小型 C++ 包装导出稳定 C ABI，再由 MoonBit `extern "c"` 连接，MuJoCo、Warp 和 NVRTC 的原生入口也通过 C ABI。新模型、Warp writer 的 CMake 没有 Python 查找或链接步骤。原有 `producer/native/CMakeLists.txt` 中 CPython 3.12 `Development.Embed` 则继续用于保留的参考代码及 hybrid SDK 对象桥。
 
 ## 原 producer 实际用了哪些 Python 能力
 
-原实现源码位于 `src/learning_aligned/producer`，其中第一方编排已经是 MoonBit；`native/python_objects.cpp` 负责引用计数、GIL、导入、属性和方法调用，没有新增 `.py` 算法、Python 子进程或源字符串 `exec`。
+原代码源码位于 `src/learning_aligned/producer`，其中第一方编排已经是 MoonBit，`native/python_objects.cpp` 负责引用计数、GIL、导入、属性和方法调用，没有新增 `.py` 算法、Python 子进程或源字符串 `exec`。
 
 直接模块与用途如下：
 
@@ -42,19 +42,19 @@ OpenUSD 和部分 SDK 提供 C++ 接口，仓库用小型 C++ 包装导出稳定
 | `warp`、`warp._src.types` | GPU typed arrays、所有权、shape/stride、primitive dtype 以及 capture begin/end | 已增加原生 APIC writer；SDK 数组和类型的取得、真实 kernel 生成/调度仍由现有 SDK 提供 |
 | `warp._src.context` 与 Python capture 元数据 | APIC 状态、typed region registry、module/kernel、mesh ID、官方保存流程 | hybrid 可把已取得的真实状态交给原生 writer；必须保留句柄生命周期和 pointer relocation |
 
-`mujoco`、`mujoco_warp`、`numpy`、`sys` 出现在桥接模块允许列表，但允许导入不代表第一方源码直接调用。NumPy 也会被原实现 `Warp array.numpy().tolist()` 间接使用；`scene.env_origins` 来自 Torch tensor，原 host 读取使用 `detach().cpu().tolist()`。这些是 **producer 的实际传递依赖**，不能因为没有 `import torch` 就写成无 Torch，也不能把 Python wheel 中原生库的路径本身算作解释器依赖。
+`mujoco`、`mujoco_warp`、`numpy`、`sys` 出现在桥接模块允许列表，但允许导入并未说明第一方源码直接调用。NumPy 也会被原实现 `Warp array.numpy().tolist()` 间接使用，`scene.env_origins` 来自 Torch tensor，原 host 读取使用 `detach().cpu().tolist()`。这些是 **producer 的实际传递依赖**，不能因为没有 `import torch` 就写成无 Torch，也不能将 Python wheel 中原生库的路径本身算作解释器依赖。
 
-原 producer 捕获的 `step`、`reset`、`context`、`refresh` 继续要求真实 upstream 操作；禁止以空 graph、CPU 近似模型或伪造 `.wrp` 替代。numeric union 不能包含未知指针/opaque handle；mesh 需要官方序列化与 relocation。原生 serializer 和 NVRTC 接口都不单独证明这条闭环已经完成。
+原 producer 捕获的 `step`、`reset`、`context`、`refresh` 继续要求真实 upstream 操作，禁止以空 graph、CPU 近似模型或伪造 `.wrp` 替代。numeric union 不能包含未知指针/opaque handle，mesh 需要官方序列化与 relocation。原生 serializer 和 NVRTC 接口都不单独证明这条闭环已经完成。
 
 ## 原实现与来源保全
 
 `APIC_PRODUCER_BASELINE.json` 记录迁移前工作区的 **13 个文件**：原 producer 的 9 个文件、旧 CLI 的 3 个文件及旧 launcher。它描述原始源码字节，不表示干净 Git 提交或已执行的二进制基线。
 
 - 原 producer 的 9 个文件继续留在原路径，并保持原 SHA256。
-- 旧 CLI 的 `main.mbt`、`moon.pkg` 保存在 `cmd/reference_apic_export_legacy`；旧接口字节保存为该目录的 `original.pkg.generated.mbti`，避免被 `moon info` 更新覆盖。
-- 旧 launcher 保存在 `scripts/python_reference/export_g1_aligned_apic.mbtx`，其 SHA256 也登记在 `apic-producer-sources.json`。旧正文仍调用 `cmd/reference_apic_export -- export`；活动 CLI 保留 `export` 为原实现语义（等同 `export-reference`），因此归档不会误入新后端。
+- 旧 CLI 的 `main.mbt`、`moon.pkg` 保存在 `cmd/reference_apic_export_legacy`，旧接口字节保存为该目录的 `original.pkg.generated.mbti`，避免被 `moon info` 更新覆盖。
+- 旧 launcher 保存在 `scripts/python_reference/export_g1_aligned_apic.mbtx`，其 SHA256 也登记在 `apic-producer-sources.json`。旧正文仍调用 `cmd/reference_apic_export -- export`，活动 CLI 保留 `export` 为原代码语义（等同 `export-reference`），因此归档不会误入新后端。
 - 全部 13 份原始字节另存于 `docs/migration-baselines/apic-producer/original/`，后缀统一为 `.source`，避免 `moon.pkg` 或脚本被工具意外识别为活动包或入口。
-- `scripts/capture_apic_producer_baseline.mbtx` 只消费既有基线，校验原目录/迁移位置和 `.source` 副本；`--preserve` 只创建缺失的完全相同副本，拒绝覆盖已有副本。它不提供刷新 SHA 来接受修改的功能。
+- `scripts/capture_apic_producer_baseline.mbtx` 只消费既有基线，校验原目录/迁移位置和 `.source` 副本，`--preserve` 只创建缺失的完全相同副本，拒绝覆盖已有副本。它不给出刷新 SHA 来接受修改的功能。
 
 只读 SHA 校验命令（不会调用 SDK 或生成物理工件）：
 
@@ -62,20 +62,20 @@ OpenUSD 和部分 SDK 提供 C++ 接口，仓库用小型 C++ 包装导出稳定
 moon run --target native scripts/capture_apic_producer_baseline.mbtx . --verify docs/APIC_PRODUCER_BASELINE.json
 ```
 
-入口现在显式区分：`export` / `export-reference` 使用原 producer，`export-native-io` 使用接入原生阶段的 hybrid producer；活动 `scripts/export_g1_aligned_apic.mbtx` 默认选择后者。没有遇到错误后悄悄回落到 Python 的行为。由于原 producer 的 README 也被原样保留，其中展示的是历史命令；新配置以活动 CLI 和 `producer_native` 的接口说明为准，原 README 不会为了描述新实现而被改写。
+入口现在显式区分：`export` / `export-reference` 使用原 producer，`export-native-io` 使用接入原生阶段的 hybrid producer，活动 `scripts/export_g1_aligned_apic.mbtx` 默认选择后者。没有遇到错误后悄悄回落到 Python 的行为。由于原 producer 的 README 也被原样保留，其中展示的是历史命令，新配置以活动 CLI 和 `producer_native` 的接口说明为准，原 README 不会为了描述新代码而被改写。
 
-新增显式命令为 `prepare-scene`、`compile-kernels`、`capture-kernel` 和 `export-native-schedule`；wrapper 的 `--native-schedule` 选择最后一个命令，配置是 `{config: 原 hybrid 配置, dispatch_adapter: 原生 dispatch 插件路径}`。这些命令本轮均未运行。原 `export-native-io` 仍走实际 SDK manager 方法，未被悄悄替换为新调度。
+新增显式命令为 `prepare-scene`、`compile-kernels`、`capture-kernel` 和 `export-native-schedule`，wrapper 的 `--native-schedule` 选择最后一个命令，配置是 `{config: 原 hybrid 配置, dispatch_adapter: 原生 dispatch 插件路径}`。这些命令本轮均未运行。原 `export-native-io` 仍走实际 SDK manager 方法，未被悄悄替换为新调度。
 
-进一步新增 `prepare-builder`、`prepare-constants`、`prepare-mass-layout`、`compile-physics-kernels` 与 `export-native-physics-host`。wrapper 的 `--native-physics-host` 使用同一 nested scheduled config；普通 `--native-schedule` 保留此前调用真实 solver.step/notify 的语义。新模式要求实际 implicitfast、internal contacts、update interval 1、无 sleeping/speculative，并校验实际 imported Newton/MJWarp 源码 SHA。具体请求结构见 [native producer](../src/learning_aligned/producer_native/README.md)；细分缺口见 [物理程序拆分](APIC_PHYSICS_NATIVE_DECOMPOSITION.md)。所有新计算、编译、捕获入口仍未执行。
+进一步新增 `prepare-builder`、`prepare-constants`、`prepare-mass-layout`、`compile-physics-kernels` 与 `export-native-physics-host`。wrapper 的 `--native-physics-host` 使用同一 nested scheduled config，普通 `--native-schedule` 保留此前调用真实 solver.step/notify 的语义。新模式要求实际 implicitfast、internal contacts、update interval 1、无 sleeping/speculative，并校验实际 imported Newton/MJWarp 源码 SHA。具体请求结构见 [native producer](../src/learning_aligned/producer_native/README.md)，细分缺口见 [物理程序拆分](APIC_PHYSICS_NATIVE_DECOMPOSITION.md)。所有新计算、编译、捕获入口仍未执行。
 
-后续又增加 `prepare-finalize`、`compile-narrowphase`、`prepare-factorization`、`prepare-convergence`、`prepare-set-constants` 和 `export-native-constants-host`。独立算法/存储端口不依赖解释器；host 导出模式继续使用真实 SDK 的物理 kernel、factor/solve 和 Python APIC registry。它迁移的是完整 reference-constant 宿主顺序，并明确保留 `uses_cpython=true`。请求、能力及未完成的完整模型/接触/求解闭包见 [进一步迁移](APIC_FINALIZE_SOLVER_MIGRATION.md)；默认和原参考模式未被静默改成新后端。
+后续又增加 `prepare-finalize`、`compile-narrowphase`、`prepare-factorization`、`prepare-convergence`、`prepare-set-constants` 和 `export-native-constants-host`。独立算法/存储端口不依赖解释器，host 导出模式继续使用真实 SDK 的物理 kernel、factor/solve 和 Python APIC registry。它迁移的是完整 reference-constant 宿主顺序，并明确保留 `uses_cpython=true`。请求、能力及未完成的完整模型/接触/求解闭包见 [进一步迁移](APIC_FINALIZE_SOLVER_MIGRATION.md)，默认和原参考模式未被静默改成新后端。
 
-原生 APIC 加载从 recording 读取 entry/shared-memory 元数据并直接装载实际 image，不要求 Python cache 的 `.meta`；新保存器仅在真实 companion 存在时一并保全。APIC-only 捕获会执行内核，单 kernel runner 在 begin 前保存初始 buffer 快照，避免把 post-state 错当 initial state。完整调用链和直接源码证据见 [剩余迁移梳理](APIC_REMAINING_NATIVE_MIGRATION.md)。
+原生 APIC 加载从 recording 读取 entry/shared-memory 元数据并直接装载实际 image，不要求 Python cache 的 `.meta`，新保存器仅在真实 companion 存在时一并保全。APIC-only 捕获会执行内核，单 kernel runner 在 begin 前保存初始 buffer 快照，避免将 post-state 错当 initial state。完整调用链和直接源码证据见 [剩余迁移梳理](APIC_REMAINING_NATIVE_MIGRATION.md)。
 
 ## 留待机器空闲后验证
 
-继续新增 `prepare-mesh`、`cook-host-mesh`、`prepare-schema`、`prepare-equalities`、`compile-convex-gjk`、`compile-mathdx-tile`、`compile-device-convergence`。原生 GPU runner 已接入 GJK、MathDx 和真实设备收敛多次 WHILE，各自结果门槛独立校验。上述执行/编译入口本轮均未运行；host Mesh ID 不可当 GPU mesh，GJK witness 不可当完整 contact stream，tile 不等于完整 mixed solver。详见 [当前拆分与证据](APIC_COOKING_DEVICE_MIGRATION.md)。
+继续新增 `prepare-mesh`、`cook-host-mesh`、`prepare-schema`、`prepare-equalities`、`compile-convex-gjk`、`compile-mathdx-tile`、`compile-device-convergence`。原生 GPU runner 已接入 GJK、MathDx 和真实设备收敛多次 WHILE，各自结果门槛独立校验。上述执行/编译入口本轮均未运行，host Mesh ID 不可当 GPU mesh，GJK witness 不可当完整 contact stream，tile 不同于完整 mixed solver。详见 [当前拆分与证据](APIC_COOKING_DEVICE_MIGRATION.md)。
 
-本轮再增加 `prepare-collision-finalize`、`collide-native`、`run-gpu-pipeline`，并通过既有 `prepare-factorization` 暴露混合块/稀疏分解操作。它们是独立、显式的原生入口，未改变原 `export` 或 hybrid 路由；具体算法、版本、工件和不支持的闭包见 [模型与 GPU 链路](APIC_MODEL_GPU_MIGRATION.md)。其中 MuJoCo CPU 碰撞读取已有 MJB，不能等同于 Newton 或 MuJoCo-Warp GPU 接触等价。
+本轮再增加 `prepare-collision-finalize`、`collide-native`、`run-gpu-pipeline`，并通过既有 `prepare-factorization` 暴露混合块/稀疏分解操作。它们是独立、显式的原生入口，未改变原 `export` 或 hybrid 路由，具体算法、版本、工件和不支持的闭包见 [模型与 GPU 链路](APIC_MODEL_GPU_MIGRATION.md)。其中 MuJoCo CPU 碰撞读取已有 MJB，不能等同于 Newton 或 MuJoCo-Warp GPU 接触等价。
 
 当前保留 `runtime_validated=false`。后续需在匹配版本的 SDK/GPU 上实际验证 OpenUSD 选择和依赖、MuJoCo 描述一致性、真实 kernel/module 闭包、四种操作的 capture/save/load、跨图持久状态同步、masked reset 隔离与物理差分。新 CPU/Double 训练后端的数值及学习结果等价性仍单独等待复测。

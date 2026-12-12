@@ -3,8 +3,8 @@
 This integration includes all outstanding MoonRobo source, documentation,
 automation, examples, retained reference implementations and intentionally
 published UI assets present at the start of the review. It extends the earlier
-four E1-only commits rather than replacing or reverting them. LunaFlux,
-LunaKine, MoonNum and Moonphys remain separate repositories; their source is
+four E1-only commits instead of replacing or reverting them. LunaFlux,
+LunaKine, MoonNum and Moonphys remain separate repositories. Their source is
 not silently copied into MoonRobo.
 
 Native-test follow-up: the subsequent correction pass reports **1,890 passed,
@@ -36,14 +36,14 @@ claim equivalence.
 
 One-off authoring and migration scripts are retained as source history. They
 can require the original benchmark archives, SDKs, compiler revisions or host
-paths; they were not all executed during this integration.
+paths. They were not all executed during this integration.
 
 ## Validation and corrections
 
 The full native type check completed with zero errors. `moon info` and
 `moon fmt` were run across the workspace, and generated interfaces were
 reviewed alongside their source. Existing compiler/dependency deprecation,
-target-declaration and implicit-method warnings remain; this is not a
+target-declaration and implicit-method warnings remain. This is not a
 warnings-free result. Python reference/provider files pass syntax compilation,
 which does not execute or qualify their numerical behavior.
 
@@ -56,7 +56,7 @@ standalone E1 live-view scripts from the earlier series remain available.
 The initial full native sweep exposed local issues that were corrected:
 
 - Replay root-body decoding now accepts explicit JSON `null` as well as an
-  omitted parent. Non-string parent values still fail; a regression covers
+  omitted parent. Non-string parent values still fail. A regression covers
   these cases. Replay registration now retains the existing root representation.
 - Late-window comparison MSE is serialized as a scalar or JSON `null`, rather
   than the language's optional-value array encoding. Existing independent
@@ -125,4 +125,4 @@ Useful entry points:
 
 `scripts/archive_workspace_validation.mbtx NATIVE_LOG UI_LOG NEW_REPORT`
 regenerates the sanitized test manifest from completed logs. This utility only
-reads files and hashes; it does not start a runtime, simulator or DDS session.
+reads files and hashes. It does not start a runtime, simulator or DDS session.

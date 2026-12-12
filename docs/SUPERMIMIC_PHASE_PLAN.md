@@ -1,16 +1,16 @@
 # SuperMimic Phase-by-Phase Delivery Plan
 
-Status: in progress; data, physics, dynamics, actor/critic and a feedback round run.
+Status: in progress. Data, physics, dynamics, actor/critic and a feedback round run.
 Updated: 2026-10-23. Baseline: `22ef620c`.
 
 Current priority: [method alignment](G1_SUPERMIMIC_ALIGNED_BASELINE.md), before
 extending legacy CPU ablations. The real 40-clip LAFAN1 catalog and matching
-robot assets are available; reward, action, relative termination, differentiable
+robot assets are available. Reward, action, relative termination, differentiable
 survival, imagined GAE critic, adaptive reset, network-size profiles and full-clip
 evaluation have a separate runnable provider. Its two-update smoke tests data
 and learning integration, not control acceptance (40/40 motions fail). An exact
 CPU split/resume test checks learner, Adam, replay, observation history and RNG.
-Large-budget GPU training and the 129,514-motion benchmark remain unexecuted;
+Large-budget GPU training and the 129,514-motion benchmark remain unexecuted.
 SM-0 through SM-7 are not marked complete by these changes.
 
 This plan implements the [integration design](SUPERMIMIC_INTEGRATION.md).
@@ -26,7 +26,7 @@ licensed model source, frozen procedural experiment, scoring and actual failed
 control trials. SM-2.1-SM-2.3 have partial local implementation. These position
 and unpowered controls are plumbing baselines. A [PPO baseline](G1_PPO_BASELINE.md)
 now trains and is compared with model-based checkpoints on a shared physics
-suite; its initial candidates still fall. The later sustained initializer below
+suite. Its initial candidates still fall. The later sustained initializer below
 now passes the bounded thirty-second suites. Broader learned control and a
 matched efficiency comparison remain outstanding. The model/data implementation route
 in SM-0 is partially resolved by that source inventory, not fully qualified.
@@ -39,7 +39,7 @@ completed SM-3 learning system. The subsequent [policy workflow](G1_POLICY_LEARN
 implements local actor/critic updates, independent physics selection and
 train-family recollection followed by dynamics refitting. Initial candidates
 fail the control qualification. [Physical model diagnostics](G1_MODEL_DIAGNOSTICS.md)
-and selected-weight warm starts now run; later survival improves to approximately
+and selected-weight warm starts now run. Later survival improves to approximately
 1.45-1.48 s, with no fall-free trials. The [experiment registry](LEARNING_EXPERIMENT_REGISTRY.md)
 now stores reports, data and weights in MoonData and exposes a read-only host
 API plus a cockpit comparison and failed-trial viewer. Continuous training,
@@ -49,13 +49,13 @@ training seeds per method, with different training histories explicitly retained
 A three-seed PPO action-range ablation also ran under fixed maximum budgets:
 ±0.3 rad candidates survive about 1.51–1.73 s on shared fresh conditions, with
 all final trials still falling. Exploration amplitude and actual sample counts
-change with the bound; no isolated action-capacity effect is claimed.
+change with the bound. No isolated action-capacity effect is claimed.
 
 The [goal-coverage study](G1_GOAL_COVERAGE.md) adds independent per-episode pose
 targets and 72 new training episodes, refits dynamics, and warm-starts three
 model-based actors from PPO. One candidate passes the original and fresh
 two-second suites but falls in every ten-second extension. It is registered
-with both pass and failure evidence; the cockpit can switch evaluation scope.
+with both pass and failure evidence. The cockpit can switch evaluation scope.
 Stable long-duration control and the full phase gates remain incomplete.
 
 The [ten-second development study](G1_LONG_DURATION_STUDY.md) extends PPO and
@@ -68,10 +68,10 @@ preserves the ten-second scope. This adds evidence, not a completed phase gate.
 The [diagnostic ablations](G1_DIAGNOSTIC_ABLATIONS.md) exercise the planned
 8/32-step actor-horizon and terminal-critic-value comparison over three seeds
 per cell. All retain update zero. A measured horizontal-origin dependency is
-then removed from dynamics; physical action-ascent probes improve and one
+then removed from dynamics. Physical action-ascent probes improve and one
 policy seed gains survival, but all candidates still fall. These experiments
-are registered with their failures. SM-3.4's local ablation now has evidence;
-stable quality, matched efficiency and complete phase acceptance remain open.
+are registered with their failures. SM-3.4's local ablation now has evidence.
+Stable quality, matched efficiency and complete phase acceptance remain open.
 
 The [counterfactual study](G1_COUNTERFACTUAL_STUDY.md) adds 4306 actual physical
 transitions from 108 pre-fall action branches and independently fixes measured
@@ -79,25 +79,25 @@ critic horizontal-origin dependence. All held-out arrays remain unchanged.
 The 2×2 replay/model and critic-encoding comparison selects one updated seed,
 but every final candidate still falls and that update worsens joint tracking.
 Its four cells are registered. Physical return calibration remains an active
-SM-3 research issue; no control or full phase gate is marked complete.
+SM-3 research issue. No control or full phase gate is marked complete.
 
 The [physics-return critic comparison](G1_PHYSICS_CRITIC.md) now grounds an
 optional critic method in 180 fresh training-only physical episodes. Independent
 value errors improve on paired physical trajectories, while all three actors
 retain update zero and fail their final trials. MoonData preserves the complete
 compressed training records as well as both methods' weights and traces. Correct
-scalar values are not evidence of correct policy gradients or stable control;
+scalar values are not evidence of correct policy gradients or stable control.
 SM-3 and the complete phase acceptance remain unfinished.
 
 The [actor-update study](G1_ACTOR_UPDATE_STUDY.md) tests actual parameter
 directions in restored closed-loop physics and compares learning rates with
 earlier validation checkpoints. Recent-state sampling and smaller steps show
 no consistent advantage. Seed zero selects updates 5/50 for standard/small
-steps with longer survival but worse tracking; all final trials still fall.
+steps with longer survival but worse tracking. All final trials still fall.
 Both methods are registered. The [short-cycle comparison](G1_SHORT_CYCLE_STUDY.md)
 now recollects physical training episodes every five actor updates and optionally
 updates a separate world model per seed. Actor/critic/model snapshots are selected
-together. Only one adaptive seed gains survival with worse tracking; every final
+together. Only one adaptive seed gains survival with worse tracking. Every final
 trial still falls. This adds an executable alternation loop, not a completed
 control or phase gate.
 
@@ -106,13 +106,13 @@ selected models against actual physical returns through fall. A seed's harmful
 local direction improves when removing the critic boundary, but the follow-up
 three-seed on/off training comparison with fixed model/critic selects update
 zero throughout. Both methods retain failed trials in MoonData. This rules out
-adopting that local result as an established stable-controller fix; successful
+adopting that local result as an established stable-controller fix. Successful
 training-state coverage and basic balance remain active research work.
 
 The [teacher-initialization study](G1_TEACHER_INITIALIZATION.md) now supplies
 sustained physics states. A privileged handcrafted controller completes 9/9
 canonical ten-second trials while retaining separate pose-goal failures.
-Twenty-four teacher episodes include fifteen ten-second completions; subsequent
+Twenty-four teacher episodes include fifteen ten-second completions. Subsequent
 student-state labeling adds 360 train-only episodes. Supervised initialization
 improves the best neural actor to six ten-second completions in nine final
 trials, with all three wave trials still falling. No learned actor passes the
@@ -133,16 +133,16 @@ ten-observation histories, ten planned joint-goal previews and changing-goal
 imagined rollouts. Three input variants use shared dynamic teacher conditions,
 student-state supervision and subsequent actual frozen-model updates over
 three training seeds each. One frame-only candidate completes seven of nine
-ten-second trials, including one wave trial; no candidate passes all nine.
+ten-second trials, including one wave trial. No candidate passes all nine.
 History/preview do not consistently improve control. The three model-refinement
-cells register with their failed outcomes; supervised parents retain separate
+cells register with their failed outcomes. Supervised parents retain separate
 research artifacts. This adds SM-3 evidence, without completing any phase gate
 or establishing matched PPO efficiency.
 
 The [dynamic-state gradient study](G1_TEMPORAL_GRADIENT_STUDY.md) now restores
 causal history and changing-reference phase at 111 training origins, verifying
 zero baseline trajectory error. Four of five nonzero selected parameter changes
-reduce remaining physical return despite positive predicted changes; smaller
+reduce remaining physical return despite positive predicted changes. Smaller
 perturbations can differ from the full update. Open-loop dynamic prediction
 error exceeds standing. The subsequent [dynamic refit](G1_DYNAMIC_REFIT_STUDY.md)
 uses all 1332 temporal episodes, 390,235 actual transitions and 49,379 windows
@@ -153,8 +153,8 @@ prediction but its fresh directions improve remaining physical return in only
 The [temporal-value comparison](G1_TEMPORAL_VALUE_STUDY.md) now fits a finite-task
 critic using state, causal history, planned reference and remaining time. Both
 tail arms receive the same initial calibration and matched refresh budgets.
-Independent value MAE improves 62–93%, but all 12 final actors fail qualification;
-five of six tail-enabled actors retain update zero. Four failed cells and their
+Independent value MAE improves 62–93%, but all 12 final actors fail qualification.
+Five of six tail-enabled actors retain update zero. Four failed cells and their
 training/audit physics are registered. The [replay-distribution study](G1_REPLAY_DISTRIBUTION_STUDY.md)
 now tests 108 frozen parameter directions and reconstructs three saved one-step
 actors exactly. Teacher-only directions improve remaining return more often,
@@ -162,8 +162,8 @@ but its six subsequent full-training actors still fail every wave trial, with
 four retaining update zero. Both failed training cells are registered. The subsequent
 bounded SM-2/SM-3 comparison, [temporal PPO](G1_TEMPORAL_PPO_STUDY.md), now trains
 from those same policy/value interfaces and incoming weights. Three seeds use
-31,446 actual transitions and 84 actor steps across 270 failed training episodes;
-none qualifies on the final nine trials. Prior model policies are re-scored
+31,446 actual transitions and 84 actor steps across 270 failed training episodes.
+None qualifies on the final nine trials. Prior model policies are re-scored
 under the same fresh conditions. A separate 108-episode train-only noise
 calibration finds both exploration sensitivity and poor initial train-family
 coverage. The subsequent [disturbance initialization](G1_DISTURBANCE_INITIALIZATION.md)
@@ -175,7 +175,7 @@ disturbed versus 18/27 clean, while large-noise trials still all fall. It adds 4
 actual training episodes, 110,140 transitions and independent noise audits.
 The [balance intervention](G1_BALANCE_INTERVENTION.md) then freezes those actors
 and probes eight joint/memory variants across 360 recorded episodes. Replacing
-four ankle channels removes canonical diagnostic falls; removing teacher velocity
+four ankle channels removes canonical diagnostic falls. Removing teacher velocity
 memory makes all canonical conditions fail, while ten error frames suffice for
 that privileged teacher. Full teacher modes repeat six unique canonical physical
 conditions across actor parents, so those repeats are not independent trials.
@@ -183,7 +183,7 @@ The subsequent [observation-derived balance features](G1_OBSERVATION_BALANCE_FEA
 verify exported differentiable FK on 512 poses and 34,953 recorded states.
 Causal gyro/gravity transport approximates the teacher's filtered derivative,
 with rare large errors preserved. In 81 new control episodes, derived fixed
-ankle feedback closely matches privileged H10 feedback; both retain six falls
+ankle feedback closely matches privileged H10 feedback. Both retain six falls
 in 27 canonical actor-condition cells. No weights are fit or qualified. These
 features support the subsequent [learned-feedback comparison](G1_LEARNED_BALANCE_FEEDBACK.md).
 Two shared sixteen-coefficient heads fit only 54 train-role episodes (19,390
@@ -194,8 +194,8 @@ independent-joint-sine audit cells. This meets the observed small canonical
 numeric threshold for three composite parents, not a full phase or release gate.
 The [platform/duration study](G1_BALANCE_PLATFORM_AND_DURATION.md) then registers
 four ten/thirty-second memory-arm records with exact labeled training exports.
-All full-memory wave extensions fall after ten seconds, averaging 11.88 s;
-stand/sway complete thirty seconds. The [long balance diagnosis](G1_LONG_BALANCE_DIAGNOSIS.md)
+All full-memory wave extensions fall after ten seconds, averaging 11.88 s.
+Stand/sway complete thirty seconds. The [long balance diagnosis](G1_LONG_BALANCE_DIAGNOSIS.md)
 then records 86 channel/feature interventions: the original complete teacher
 also fails. A predeclared eight-cell search on training families selects a
 larger-range pose/rate teacher that completes all 36 fresh thirty-second
@@ -204,22 +204,22 @@ canonical/audit checks. No learned weights change in that teacher study. The
 two shared representations on eighteen fresh train episodes and selects one of
 five variants on separate training conditions. The selected four-ankle 0.45-rad
 law completes all 54 thirty-second final learner cells. All 243 episodes pass
-the native reader; recorded train data reproduce fifteen checkpoints exactly.
+the native reader. Recorded train data reproduce fifteen checkpoints exactly.
 Three parent contexts share one law, so independent learning-seed, broader
 reference/motion and release gates remain open. The subsequent
 [full-body reference slice](G1_FULL_BODY_REFERENCE.md) supplies nine new successful
 training-family clips, root/body motion and a 338-channel actor-goal representation.
-Twenty-seven source-control reapplications reproduce every state component;
-all twenty-seven reference-position baselines fall. Native validation covers
+Twenty-seven source-control reapplications reproduce every state component.
+All twenty-seven reference-position baselines fall. Native validation covers
 63 episodes / 42,095 actual transitions and independently recomputes state/joint
 errors. A local per-trial quality target and common policy scoring callback are
 defined before learned reference-tracker development. The subsequent
 [reference initialization study](G1_REFERENCE_INITIALIZATION.md) adds the full-body
 goal encoder and control mapping with learned relative feedback. Joint-input
-supervision fails all three seed gates; the same fixed budget with the learned
+supervision fails all three seed gates. The same fixed budget with the learned
 observation decoder path masked during fitting passes all 81 final reference
 coverage trials across three independent neural fits. Both studies retain their
-108 physical episodes each; all 145,963 actual transitions validate natively.
+108 physical episodes each. All 145,963 actual transitions validate natively.
 The subsequent [reference platform integration](G1_REFERENCE_PLATFORM.md) registers
 both new actor/data groups, including nine original motion clips and all108
 numeric records per study, with their source/configuration/quality/native proof.
@@ -240,11 +240,11 @@ feedback/normalization and no source-control actor labels. Both learners use
 new own-policy physics, the same reference reward and a physical-return critic
 with complete causal controller memory. Two frozen three-seed protocols collect
 from 5/15/25 and 0/10/20 seconds respectively. All 666 episodes / 167,996
-transitions pass native reading; imagined gradient checks pass. All twelve
+transitions pass native reading. Imagined gradient checks pass. All twelve
 final actors still fail the fixed 27-cell quality gate. Startup coverage alone
 does not solve learning. Root integration consistency and meaningful training
-coverage/budgets are next research targets. Cost-to-target is not reached;
-these new studies are not yet registered, and no full phase is completed.
+coverage/budgets are next research targets. Cost-to-target is not reached.
+These new studies are not yet registered, and no full phase is completed.
 
 The subsequent [reference root integration diagnostic](G1_REFERENCE_ROOT_INTEGRATION.md)
 fits paired models from identical first-collection data and initial tensors,
@@ -252,31 +252,31 @@ then tests both signs at two fixed parameter amplitudes. All 75 new episodes /
 26,217 transitions pass native reading. Root H8 prediction improves across
 three seeds, but the integrated positive directions reduce return in every
 tested clip. Critic tails reverse otherwise negative prefix derivatives in
-two seeds; another seed has an incorrect prefix sign too. This supports a
+two seeds. Another seed has an incorrect prefix sign too. This supports a
 controlled prefix-only gradient test, not adopting root integration as a
 successful learning fix. Matched successful quality/cost and full gates remain
-open; no new study is registered or granted physical execution authority.
+open. No new study is registered or granted physical execution authority.
 
 The [reference tail direction comparison](G1_REFERENCE_TAIL_DIRECTIONS.md)
 then tests six new prefix-only directions against the existing with-tail
 directions on identical models, priors and known physical reset conditions.
-Only 72 episodes / 25,176 transitions are new; the paired 147-record report
+Only 72 episodes / 25,176 transitions are new. The paired 147-record report
 explicitly reuses 75 older records. All pass native reading. Prefix-only
 directions improve every model/seed mean at both fixed amplitudes, with nine
 of nine individual full-return improvements for free models and eight for
 integrated models. All trajectories still fall. Proceed to an actual training
-ablation under the same quality gate; no policy-training or full phase
+ablation under the same quality gate. No policy-training or full phase
 acceptance follows from this local direction result.
 
 The subsequent [reference tail training comparison](G1_REFERENCE_TAIL_TRAINING.md)
 now performs actual collection/refitting and 36 actor steps per method/seed,
 mixing 0/10/20-second starts in every cycle and capping local logit RMS changes.
-All 603 episodes / 141,351 transitions pass native reading; common first model/
+All 603 episodes / 141,351 transitions pass native reading. Common first model/
 value fits match exactly and both actor objectives pass gradient checks. All
 six final actors still fall in all 27 cells. Prefix-only has mixed paired
 survival results, so the useful local probe direction does not establish a
-trained-controller improvement. Actor imagination still begins only at resets;
-mid-trajectory actor coverage is a next test, not a demonstrated fix. New
+trained-controller improvement. Actor imagination still begins only at resets.
+Mid-trajectory actor coverage is a next test, not a demonstrated fix. New
 experiments remain research artifacts pending platform registration. Successful
 matched quality/cost, complete workbench and full phase gates remain open.
 
@@ -284,9 +284,9 @@ The [actor-state origin comparison](G1_REFERENCE_STATE_ORIGINS.md) now tests
 that coverage hypothesis while reusing the verified reset baseline. Uniform
 current-cycle transition sampling preserves causal history/EMA and phase, with
 all 6,912 origin draws independently reconstructed. All three new seed means
-improve; seed 2 completes three remaining-ten-second pose trials and passes two
+improve. Seed 2 completes three remaining-ten-second pose trials and passes two
 individual quality cells, while its full 27-cell gate still fails. New physics
-is 243 episodes / 66,414 transitions; the paired 603 / 152,776 report clearly
+is 243 episodes / 66,414 transitions. The paired 603 / 152,776 report clearly
 separates 360 inherited records. Native reading, exact shared first fits and a
 mid-trajectory gradient check pass. The [learning platform slice](G1_REFERENCE_LEARNING_PLATFORM.md)
 now registers both origin arms, preserving all 603 records and cycle weights.
@@ -300,11 +300,11 @@ continues the trajectory-state recipe to six cycles after deterministic replay
 matches all three original actor/model/value checkpoints in every seed. Across
 684 native-validated records /200,394 transitions (324 /104,169 new), two final
 seed means improve to 12.004/10.219 s while the third regresses to 4.930 s. Five
-individual seed-1 cells pass, including two twenty-second remainders; all full
+individual seed-1 cells pass, including two twenty-second remainders. All full
 policies fail. Its fixed initial-policy model diagnostic worsens in the
 regressing seed. Test replay composition and physical update quality rather
 than treating more training as a verified fix. Its six-cycle FIFO arm is now
-included in the replay comparison's platform integration; the full duration
+included in the replay comparison's platform integration. The full duration
 comparison has no separate entry. No full phase or physical authority is completed.
 
 The [initial-anchor model-replay comparison](G1_REFERENCE_REPLAY_ANCHOR.md) now
@@ -312,7 +312,7 @@ tests a fixed retained early-data component without increasing the six-cycle
 episode/update budget or fitting-pool capacity. All 927 episodes /284,781
 transitions validate, with 324 /110,797 explicitly new. The new seed 1 policy
 passes nine known pose cells, including three full 30 s trials, while its other
-eighteen conditions fall. Other seeds show survival/accuracy tradeoffs; none
+eighteen conditions fall. Other seeds show survival/accuracy tradeoffs. None
 passes the full 27-cell gate. First-three-cycle weights and seeded model/actor
 draws verify independently. Prediction MSE is not a sufficient control-quality
 proxy. The [replay platform integration](G1_REFERENCE_REPLAY_PLATFORM.md) now
@@ -325,7 +325,7 @@ and an unseen-motion evaluation set.
 The [last-cycle alignment diagnostic](G1_REFERENCE_LAST_CYCLE.md) now compares
 the actual saved cycle-5/6 actors under the frozen cycle-6 models, across both
 replay arms, all three seeds and three representative reference starts. All
-36 episodes /21,184 transitions validate; 18 /8,246 are new. H32 imagined change
+36 episodes /21,184 transitions validate. 18 /8,246 are new. H32 imagined change
 matches actual H32 reward-change signs in only 8/18 cases, while full-return
 signs match in 13/18 and have a different horizon. Five of six fixed training-state
 samples gain imagined return. This supports measuring local physical action
@@ -348,18 +348,18 @@ The [whole-tape/feedback comparison](G1_REFERENCE_FEEDBACK_RESPONSE.md) now
 crosses both H32 direction sources with both execution modes at all 36 states.
 All 648 archives /20,736 transitions validate, including 576 new perturbation
 branches /18,432 transitions. Fixed-tape own directions improve 35/36 physical
-states at both amplitudes; feedback own directions improve 26/36. Feedback
+states at both amplitudes. Feedback own directions improve 26/36. Feedback
 amplifies realized control changes and model response is overestimated. Two of
 144 model derivative projections remain unverified at the smallest tested scale
 and are retained explicitly. Test the backward observation/EMA path with an
-unchanged forward controller next; no complete policy, phase or motion-library
+unchanged forward controller next. No complete policy, phase or motion-library
 requirement is satisfied by this diagnostic alone.
 
 The [actor-gradient route study](G1_REFERENCE_GRADIENT_ROUTE.md) now checks
 parameter directions with exactly equal forward objectives and origin batches.
 All 162 episodes /74,888 transitions validate, with 144 /66,642 new. At the
 larger positive step, anchor full-return gains rise from 3/9 to 9/9 when policy
-input gradients are stopped; all still fall. FIFO has no uniform improvement
+input gradients are stopped. All still fall. FIFO has no uniform improvement
 over full gradients. Test only the final training cycle's route next, replaying
 saved actor operations/models to establish a matched starting state and evaluating
 all 27 conditions for both methods and all seeds. This is not a completed
@@ -403,12 +403,12 @@ flowchart LR
 First research milestone: SM-0 through SM-3 on one body and flat ground.
 First operator-facing release: SM-4, explicitly simulation-qualified.
 First E1 physical release: SM-6, limited to named skills and operating bounds.
-SM-7 closes the improvement loop; it does not authorize unattended deployment.
+SM-7 closes the improvement loop. It does not authorize unattended deployment.
 
 Plan work by these dependencies. Calendar estimates follow input availability,
 an SM-2 throughput measurement, assigned owners, and a compute budget. The
 paper's training time is not a project delivery estimate. A blocked dependency
-holds only the dependent work; contract fixtures and evidence inspection can
+holds only the dependent work. Contract fixtures and evidence inspection can
 continue when they do not require that dependency.
 
 ## SM-0: Inputs And Experiment Charter
@@ -422,18 +422,18 @@ Tasks and deliverables:
   asset sources with their allowed research, redistribution, and commercial uses.
 - [ ] **SM-0.2** Select one reference body, simulator version, motion source,
   initial skill set, and automatic differentiation runtime. Prefer G1 if usable
-  assets are available to isolate algorithm validation from E1 adaptation;
-  explicitly record any different choice and its effect on comparisons.
+  assets are available to isolate algorithm validation from E1 adaptation.
+  Explicitly record any different choice and its effect on comparisons.
 - [ ] **SM-0.3** Freeze an experiment charter with owners, hypotheses, baseline,
   data split policy, metrics, units, seeds, evaluation procedure, target quality,
   acceptable regression margins, compute/storage ceilings, and stop conditions.
-  Use simulator-trained PPO as the default learning-efficiency baseline; a
+  Use simulator-trained PPO as the default learning-efficiency baseline. A
   scripted controller is useful for plumbing checks but cannot establish a
   learning-speed comparison.
 
 Exit evidence: a reviewed source inventory and versioned charter identify the
 exact usable inputs and numeric acceptance criteria. Initial skills are bounded
-flat-ground standing, walking, and turning; other skills require a new charter.
+flat-ground standing, walking, and turning. Other skills require a new charter.
 No input is inferred to be available merely because it appears in the Demo.
 
 Hold: missing input rights or unavailable robot assets block dependent ingestion
@@ -455,13 +455,13 @@ Tasks and deliverables:
   applied actions, context, reset, termination, truncation, and unavailable data.
 - [ ] **SM-1.2** Materialize a small dataset into trainer-readable numeric arrays
   plus MoonData manifests. Add an actual loader, shape/dtype checks, checksums,
-  and lineage. Preserve source bytes; retargeting/resampling creates new versions.
+  and lineage. Preserve source bytes. Retargeting/resampling creates new versions.
 - [ ] **SM-1.3** Enforce split and quality rules: group related clips by source
   before splitting, fit normalization on training data, reject incompatible
   orders/units, and keep windows inside episodes and permitted continuous spans.
 - [ ] **SM-1.4** Define checkpoint/policy/report artifact storage and registration
-  using MoonData-owned payload refs. Reuse catalog rebuild and validation;
-  extend their contracts only when concrete consumers require it. Retain
+  using MoonData-owned payload refs. Reuse catalog rebuild and validation.
+  Extend their contracts only when concrete consumers require it. Retain
   compatibility with existing datasets/exports.
 
 SM-1.4 has a first implementation through the existing source catalog and
@@ -470,20 +470,20 @@ Complete training lineage and specialized checkpoint/version contracts remain
 partial. General retention, migration and recovery extensions stay deferred.
 
 Exit evidence: a version can be loaded by the trainer and reconstructed for
-replay with declared tolerances; importing the same inputs is idempotent. Tests
+replay with declared tolerances. Importing the same inputs is idempotent. Tests
 cover shuffled joints, wrong units, nonfinite values, missing actions, time gaps,
 reset crossings, split leakage, corrupt payloads, and absent required state.
 Catalog rebuild resolves all new artifact refs. Existing export consumers pass.
 
 Hold: do not call an export training-ready while it contains only frame metadata
-and payload URIs. Unknown physical quantities stay unknown rather than becoming
+and payload URIs. Unknown physical quantities stay unknown instead of becoming
 fabricated simulator state. Schema examples may proceed without GPU access.
 
 ## SM-2: Physics Collection And Evaluation Baseline
 
 Entry: SM-1 data/loader checks pass and the experiment charter is frozen.
-Owners: training provider for simulation; MoonData for batch registration;
-evaluation engineer for independent scoring. The existing digital-trial importer
+Owners: training provider for simulation. MoonData for batch registration.
+Evaluation engineer for independent scoring. The existing digital-trial importer
 remains a result-binding surface, not the simulator implementation.
 
 Tasks and deliverables:
@@ -498,13 +498,13 @@ Tasks and deliverables:
   comparisons. Score in the physics simulator, not only in a learned model.
 - [ ] **SM-2.3** Produce reference/baseline replay and measured throughput/memory
   costs. Check coordinate alignment, timing, joints, contacts, and unavailable
-  metrics against source evidence; freeze the comparison budget before SM-3.
+  metrics against source evidence. Freeze the comparison budget before SM-3.
 
 Exit evidence: a baseline report and traces are reproducible on the declared
-environment within stated tolerances; missing/corrupt/incomplete trials remain
+environment within stated tolerances. Missing/corrupt/incomplete trials remain
 visible. Distinct seeds, changed friction, malformed inputs, interrupted capture,
 and duplicate import have exercised outcomes. Every aggregate has a denominator
-and source trials. A fixture is labelled synthetic rather than physical evidence.
+and source trials. A fixture is labelled synthetic instead of physical evidence.
 
 Hold: unresolved model/actuator configuration, untrustworthy scoring, or a
 baseline that cannot be repeated blocks learning comparisons. Report failures
@@ -512,9 +512,9 @@ without redefining thresholds after viewing candidate results.
 
 ## SM-3: World-Model And Policy Learning
 
-Entry: SM-2 provides valid transitions, an evaluator, and a matched baseline;
-the declared resource budget is available.
-Owners: learning engineer and training provider; MoonFlow handles job lifecycle.
+Entry: SM-2 provides valid transitions, an evaluator, and a matched baseline.
+The declared resource budget is available.
+Owners: learning engineer and training provider. MoonFlow handles job lifecycle.
 
 Tasks and deliverables:
 
@@ -531,8 +531,8 @@ Tasks and deliverables:
   Reconcile duplicate submissions and unknown worker outcomes before launching
   another job. Keep in-memory replay and per-step execution local to the worker.
 - [ ] **SM-3.4** Evaluate at least three declared training seeds with the SM-2
-  harness. Compare cost-to-target and final quality against the matched baseline;
-  inspect model-exploitation cases and include a critic/horizon ablation within
+  harness. Compare cost-to-target and final quality against the matched baseline.
+  Inspect model-exploitation cases and include a critic/horizon ablation within
   the frozen budget. Save failed experiments and configuration changes.
 
 Exit evidence: gradient checks show action/state sensitivity and no unintended
@@ -545,7 +545,7 @@ not an unqualified success claim.
 
 Hold: NaNs, privileged-input leakage, low model loss with poor simulator control,
 or quality below the frozen target blocks promotion. A working but non-improving
-method can remain a research artifact; revise the charter explicitly before
+method can remain a research artifact. Revise the charter explicitly before
 claiming a different objective. Do not claim a speedup unless measured at matched
 quality. Passing quality alone may justify a workbench experiment, labelled with
 the measured efficiency result.
@@ -562,7 +562,7 @@ payload/checkpoint references and `GET /api/moondata/learning-experiments` run
 against actual failed candidates. The cockpit now compares selected candidates
 and opens registered baseline/candidate height, upright and contact observations,
 with case/seed pairing and a shared recorded-time cursor. Full compatibility,
-reference/model tracks and review/adoption remain unimplemented; no SM-4 release
+reference/model tracks and review/adoption remain unimplemented. No SM-4 release
 gate is satisfied yet.
 
 Tasks and deliverables:
@@ -574,14 +574,14 @@ Tasks and deliverables:
 - [ ] **SM-4.2** Add an experiment workflow: select model/data, submit work,
   inspect progress, compare policies, review failed clips, and select a qualified
   simulation skill. Display reference, simulator, and world-model tracks with
-  explicit origin and aligned timeline; missing tracks remain missing.
-- [ ] **SM-4.3** Record review outcomes and data refs in RoboBook/MoonBook;
-  propagate invalidated or stale evidence after a model/configuration change.
+  explicit origin and aligned timeline. Missing tracks remain missing.
+- [ ] **SM-4.3** Record review outcomes and data refs in RoboBook/MoonBook.
+  Propagate invalidated or stale evidence after a model/configuration change.
   Keep browser experiment output outside hardware actuation paths.
 
 Exit evidence: an operator can trace a displayed metric to its trial, policy,
-inputs, and payloads; reopen the experiment after restart; compare success and
-failure; and see why a candidate is unavailable. UI/API checks cover stale refs,
+inputs, and payloads. Reopen the experiment after restart. Compare success and
+failure, and see why a candidate is unavailable. UI/API checks cover stale refs,
 missing evidence, duplicate requests, cancellation, and disabled physical actions.
 The demo uses our authorized inputs, not extracted official Demo materials.
 
@@ -593,13 +593,13 @@ inspectable while excluding them from qualified selection.
 
 Entry: SM-4 is usable, and E1 model/configuration and supported device interfaces
 are available. Hardware control permissions are not implied by this phase.
-Owners: E1 controls/bridge engineer; learning engineer for target adaptation.
+Owners: E1 controls/bridge engineer. Learning engineer for target adaptation.
 
 Tasks and deliverables:
 
 - [ ] **SM-5.1** Establish E1's model, inertial/contact/actuator parameters,
   joint ordering, estimator, calibration, timing, and retargeting. Create an E1
-  dataset and simulation version; train or adapt and re-evaluate on that body.
+  dataset and simulation version. Train or adapt and re-evaluate on that body.
 - [ ] **SM-5.2** Implement a local policy runner and a declared bridge capability
   for bounded skill requests. Validate weights, observations/history, previous
   action initialization, goal interface, normalization, setpoints, and gains.
@@ -609,16 +609,16 @@ Tasks and deliverables:
   Test stale input, overruns, malformed output, process failure, disconnect,
   stop, takeover, and exclusive device-control ownership without physical motion.
 
-Exit evidence: target-specific simulation meets its predeclared gates; exported
+Exit evidence: target-specific simulation meets its predeclared gates. Exported
 runtime actions agree with the training implementation within declared numeric
 tolerances. Compatibility reports bind exact model, firmware/interface,
 calibration, policy, control period, and actuator configuration. A dry-run runner
-cannot write to hardware; fault exercises expose a deterministic stop/reject
+cannot write to hardware. Fault exercises expose a deterministic stop/reject
 outcome and retain evidence. Device stop semantics are verified as supported.
 
 Hold: missing low-level control support, calibration, deadline compliance, or
-stop semantics leaves E1 deployment unavailable. Simulation remains available;
-do not transfer G1 qualification or reinterpret a high-control bridge as an
+stop semantics leaves E1 deployment unavailable. Simulation remains available.
+Do not transfer G1 qualification or reinterpret a high-control bridge as an
 already qualified learned-policy runner.
 
 ## SM-6: Bounded Physical Qualification
@@ -626,7 +626,7 @@ already qualified learned-policy runner.
 Entry: SM-5 evidence passes, with named hardware, firmware, operator, environment,
 allowed skills, initial conditions, current readiness/calibration, and the
 separate authority envelope required by the product contract.
-Owners: hardware qualification owner and operator; MoonRobo owns dispatch.
+Owners: hardware qualification owner and operator. MoonRobo owns dispatch.
 
 Tasks and deliverables:
 
@@ -643,7 +643,7 @@ Tasks and deliverables:
 
 Exit evidence: named physical reports meet the frozen task and negative-path
 criteria and bind telemetry to actual dispatch. Any qualification names its
-operating bounds; no data/model or simulator report can grant physical authority.
+operating bounds. No data/model or simulator report can grant physical authority.
 Missing feedback remains unknown, even if a command was acknowledged.
 
 Hold: a failed stop/takeover test, unresolved command outcome, stale binding, or
@@ -653,13 +653,13 @@ procedure, never an automatic motion retry.
 
 ## SM-7: Feedback And Controlled Expansion
 
-Entry: SM-4 supplies an operational simulation lifecycle; physical inputs also
+Entry: SM-4 supplies an operational simulation lifecycle. Physical inputs also
 require SM-6. Owners: MoonData, evaluation, and MoonBook integration maintainers.
 
 Tasks and deliverables:
 
 - [ ] **SM-7.1** Link failures and interventions to exact skill/data/body versions.
-  Publish bounded diagnosis and recollection work from accepted outcomes; retain
+  Publish bounded diagnosis and recollection work from accepted outcomes. Retain
   missing-state and estimated-value labels in real telemetry.
 - [ ] **SM-7.2** Demonstrate one complete improvement cycle: failure review,
   selected new data, derived dataset version, new training run, fixed-set
@@ -670,11 +670,11 @@ Tasks and deliverables:
   pressure, and regression coverage. Propose separate studies for terrain,
   objects, new embodiments, or using real data to refine dynamics.
 
-Exit evidence: the complete improvement chain is traversable in both directions;
-the candidate's improvements and regressions are measured on fixed evaluation
+Exit evidence: the complete improvement chain is traversable in both directions.
+The candidate's improvements and regressions are measured on fixed evaluation
 versions. Adoption is explicit, old results remain inspectable, and any physical
 use passes compatibility and authority gates again. A larger library has its own
-measured cost/quality results, rather than an assumed paper scaling law.
+measured cost/quality results, instead of an assumed paper scaling law.
 
 Hold: uncertain data provenance, new distribution outside the charter, test-set
 contamination, or worsened required behavior blocks promotion. Accepted lessons
@@ -688,8 +688,8 @@ artifact refs, metric results, limitations, and remaining blockers. Store durabl
 data in MoonData and work/review state with its existing owner. A completion
 record is a reference bundle, not another raw-data store.
 
-Freeze numeric thresholds and compute ceilings before the dependent experiment;
-an unset required threshold means not ready. Record pass, fail, blocked, and not
+Freeze numeric thresholds and compute ceilings before the dependent experiment.
+An unset required threshold means not ready. Record pass, fail, blocked, and not
 run separately. A failed scientific hypothesis is a valid research result, but
 does not satisfy a release gate requiring improved or non-regressing behavior.
 
@@ -697,7 +697,7 @@ For MoonBit changes, run `moon check`, focused `moon test` coverage, and require
 project checks. Finish with `moon info` and `moon fmt`, reviewing `.mbti` changes.
 Use `.mbtx` for agent-authored automation. Run provider numerical/gradient tests
 and UI/bridge checks when those boundaries change. Digital tests cannot qualify
-hardware; hardware evidence must identify the exact platform and conditions.
+hardware. Hardware evidence must identify the exact platform and conditions.
 
 ## Initial Work Queue And Open Decisions
 
@@ -712,9 +712,9 @@ Start in this order, keeping each change independently reviewable:
 4. **Learning loop (SM-3.1-SM-3.4):** dynamics, policy/critic optimization,
    recovery, and measured comparison before expanding to the workbench.
 
-Unresolved decisions at plan creation: authorized implementation/data source;
-reference body and simulator/runtime versions; assigned people; available GPU
-and storage budget; numerical acceptance thresholds; and E1 device-local
+Unresolved decisions at plan creation: authorized implementation/data source.
+Reference body and simulator/runtime versions. Assigned people. Available GPU
+and storage budget. Numerical acceptance thresholds, and E1 device-local
 control/stop interfaces. These are implementation dependencies, not missing
 sections of this plan. No infrastructure purchase, upstream contact, training
 launch, or physical operation is performed by publishing this document.

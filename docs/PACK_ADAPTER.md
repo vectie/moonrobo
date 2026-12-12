@@ -61,10 +61,10 @@ without a terminal result cannot execute again.
 
 `reconcile` checks evidence in this order:
 
-1. terminal adapter result;
-2. immutable operation receipt;
-3. matching digital-design build/validation evidence;
-4. matching gateway-command evidence;
+1. terminal adapter result.
+2. immutable operation receipt.
+3. matching digital-design build/validation evidence.
+4. matching gateway-command evidence.
 5. partial-effect evidence.
 
 It returns `recovered-succeeded`, `recovered-failed`, `not-applied`, or

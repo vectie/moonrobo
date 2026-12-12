@@ -32,7 +32,7 @@ pointing to the target's `native/debug/build/cmd` directory:
 
 There are eight irregularly spaced source observations in two segments, separated
 by a 2500 ms gap. Order 1 produces six rate estimates: shoulder rates are
-0.25, 1.25 and 2.5 rad/s in each segment; slider rate is 2 m/s throughout.
+0.25, 1.25 and 2.5 rad/s in each segment. Slider rate is 2 m/s throughout.
 Order 2 produces four estimates at 10250, 11000, 14250 and 15000 ms. Shoulder
 acceleration is 2 rad/s² and slider acceleration is 0 m/s² at each supported
 stencil. Both plots remain split across the gap when using the same cutoff.
@@ -53,17 +53,17 @@ telemetry_motion INPUT.csv CHANNEL[,CHANNEL]
   channel names, finite numeric values, nonnegative strictly increasing Int64
   integer timestamps in milliseconds. Every row and every channel is validated,
   including values not selected for differentiation. Input and output fit in memory.
-- Select at least one channel. Selection is by exact name, in the requested order;
-  missing names and duplicates are errors. Output names append `.rate` for order 1
+- Select at least one channel. Selection is by exact name, in the requested order.
+  Missing names and duplicates are errors. Output names append `.rate` for order 1
   or `.acceleration` for order 2.
 - `--units` is required and supplies one source-position label per channel in the
   same order. JSON output records `(UNIT)/s` or `(UNIT)/s^2`. The labels do not
   convert values, check calibration or prove that a channel measures position.
 - `--max-gap-ms` is required and positive. An adjacent interval exactly at the
-  cutoff is included; a longer interval starts a new source segment. Choose a
+  cutoff is included. A longer interval starts a new source segment. Choose a
   cutoff appropriate to the cadence. There is no smoothing, interpolation,
   extrapolation or gap filling.
-- Default output is JSON; `--csv` outputs only supported estimates. `--help`
+- Default output is JSON. `--csv` outputs only supported estimates. `--help`
   describes the command. Unknown/duplicate options, missing values, bad input
   and arithmetic overflow emit one JSON error and exit 2, including in CSV mode.
   No partial data precedes an error. Success exits 0.
@@ -75,7 +75,7 @@ timestamp differences converted from milliseconds to seconds.
 
 Order 1 uses `(q[i] - q[i-1]) / h_left`. This is the average signed rate over
 that interval. It is assigned to the interval's right source timestamp for CSV
-compatibility; it is not an instantaneous measurement at that timestamp. No
+compatibility. It is not an instantaneous measurement at that timestamp. No
 rate is emitted at the start of a recording or after a gap.
 
 Order 2 uses:
@@ -96,7 +96,7 @@ either recording boundary or where either adjacent interval crosses a gap.
 Timestamp subtraction happens in Int64 before Double conversion, preserving
 short intervals even for epoch values beyond 2^53. Numerical differentiation
 amplifies noise, particularly acceleration. Finite input or intermediate
-subtraction/rate overflow can make an estimate unrepresentable; the whole operation
+subtraction/rate overflow can make an estimate unrepresentable. The whole operation
 then fails. No clamping or silent zero replacement is used. Ordinary floating-point
 rounding and underflow remain possible.
 
@@ -121,8 +121,8 @@ disconnected recording succeeds as a JSON report with no estimates. CSV export
 then fails explicitly instead of producing a recording that appears to contain
 zero motion.
 
-CSV has the standard timestamp/channel layout and omits unknown estimates;
-it does not contain unit labels, method, stencils or gap markers. Keep the JSON
+CSV has the standard timestamp/channel layout and omits unknown estimates.
+It does not contain unit labels, method, stencils or gap markers. Keep the JSON
 and raw input together. Use the same gap cutoff when plotting to avoid connecting
 unrelated segments. Derived samples can also feed the existing threshold-event
 tool, but any chosen threshold is an analysis criterion, not a safety qualification.
@@ -130,7 +130,7 @@ tool, but any chosen threshold is an analysis criterion, not a safety qualificat
 The pure API is `src/telemetry_csv.motion_csv(text, channels, unit_labels~,
 order~, max_gap_ms~)` returning `TelemetryMotion`. `TelemetryMotion::to_csv`
 exports its supported estimates. Export is intended for results returned by the
-API; hand-built inconsistent public records are outside its contract. Neither
+API. Hand-built inconsistent public records are outside its contract. Neither
 operation accesses files, networks or devices. File paths and source stencils are
 context, not authenticated robot/session identity or a sealed MoonData capture.
 

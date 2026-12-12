@@ -1,8 +1,8 @@
 # Vectie T1 development, resources and release plan
 
-Date: 2026-10-29. Planning proposal; no purchases, recruitment, training or physical
+Date: 2026-10-29. Planning proposal. No purchases, recruitment, training or physical
 operations are authorized by this document. Requirements and tests are in the
-[V0 specification](SPECIFICATION_V0.md); provenance is in the
+[V0 specification](SPECIFICATION_V0.md). Provenance is in the
 [resource audit](RESOURCE_AUDIT.md).
 
 ## 1. Build sequence and gates
@@ -53,7 +53,7 @@ needs a named accountable owner and an independent review of critical work.
 Add part-time functional-safety/electrical review, battery and EMC laboratories,
 licensing counsel, industrial design and manufacturing technicians as needed.
 At early physical trials, provide trained operators and a separate stop observer
-according to the approved procedure; do not assume one developer can safely fill
+according to the approved procedure. Do not assume one developer can safely fill
 every role during a moving-robot test.
 
 ## 3. Procurement packages and quantities
@@ -88,7 +88,7 @@ inspection/report requirements, firmware/support access, lead time, warranty,
 repair/spares, permitted substitutes and shipping documentation. Request tooling/NRE
 separately from unit price. No supplier messages were sent during this task.
 
-Use a bottom-up cost model rather than an invented whole-robot price:
+Use a bottom-up cost model instead of an invented whole-robot price:
 
 `program cost = people + prototype parts + rigs/instruments + compute/storage +`
 `external testing/licensing + pilot builds + rework/spares + facilities`.
@@ -117,7 +117,7 @@ repeats visible. User flexibility on budget is not evidence of available funds.
 Size storage from measured streams. For example, three compressed cameras at
 10 Mbit/s each produce `30/8 ×3600 =13,500 MB`, about 13.5 GB per hour before
 telemetry and container overhead. A 100 h collection is about 1.35 TB for those
-streams; retaining raw, derivatives and an independent backup requires more.
+streams. Retaining raw, derivatives and an independent backup requires more.
 These are sizing assumptions, not measured MoonRobo capture rates.
 
 The official GO-1 reference reports roughly 7 GB for inference, 24 GB for an
@@ -154,7 +154,7 @@ follows the existing `.mbtx` convention.
 
 Start with calibration and identification, then a small controlled stationary
 manipulation dataset, then payload/carry transitions. Record success, empty grasps,
-slip, aborted attempts and recovery; do not train only from curated successes.
+slip, aborted attempts and recovery. Do not train only from curated successes.
 Preserve camera intrinsics/extrinsics, joint names, action cadence, contact/load and
 operator actions. Separate capture sessions/operators/objects between training and
 held-out evaluation to reduce leakage. Choose dataset size from learning curves and
@@ -185,21 +185,21 @@ Secure suitable permission or use an owned/licensed alternative before that gate
 The next implementation cycle should remain non-actuating and use recorded data,
 stubs and bounded smoke checks. It can deliver the following before hardware is ready:
 
-1. Freeze the current source/artifact manifest and exact robot variants; resolve
+1. Freeze the current source/artifact manifest and exact robot variants. Resolve
    the E1 SDK3.1 interface mismatch in a device-stub build.
 2. Create the owned 28+2 robot-package schema and model identity validation across
    experiments, results and replay. A schematic body is explicitly provisional.
-3. Reconcile RP1 28-joint CAD, description, BOM, PCB and harness revision choices;
-   produce the mass/load spreadsheet and RFQ packet, with unresolved items visible.
-4. Add focused fixtures for SuperMimic clip-end padding and resume/replay behavior;
-   preserve the old baseline and existing sampler fix. Do not launch training.
+3. Reconcile RP1 28-joint CAD, description, BOM, PCB and harness revision choices.
+   Produce the mass/load spreadsheet and RFQ packet, with unresolved items visible.
+4. Add focused fixtures for SuperMimic clip-end padding and resume/replay behavior.
+   Preserve the old baseline and existing sampler fix. Do not launch training.
 5. Replace the RKNN random-feature export experiment with a written complete
-   graph/interface plan, strict checkpoint validation and recorded-input test plan;
-   establish actual board/weights availability before claiming deployment.
+   graph/interface plan, strict checkpoint validation and recorded-input test plan.
+   Establish actual board/weights availability before claiming deployment.
 6. Prepare the hazard log, bench/leg-rig drawings, test instrumentation list and
    T01–T05 procedures for engineering review.
 
 Each work item should produce a reviewable artifact and a test/evidence receipt.
 The first engineering decision is to freeze the V0 operating envelope and body
-architecture; the first hardware investment should buy information about actuators
+architecture. The first hardware investment should buy information about actuators
 and loads, before committing to a complete batch of robots.

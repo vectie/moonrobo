@@ -31,7 +31,7 @@ receipts. Old revisions remain byte-identical.
 
 Builds reserve their own directory atomically and write the package commit marker
 last. An interrupted build, incomplete manifest, missing source or changed source
-is **unconfirmed**. Re-opening is read-only; it neither repairs nor reruns a build.
+is **unconfirmed**. Re-opening is read-only. It neither repairs nor reruns a build.
 Preserve that revision and use a new revision after review. Failed requests keep
 the editable fields and require an explicit re-open before another mutation.
 Closing the dialog suppresses stale callbacks and delayed downloads.
@@ -47,7 +47,7 @@ replacing unsaved fields. Browsing and comparing never replace those fields.
 1. **Refresh saved designs** reads at most 40 revision summaries, considering at
    most 40 design directories and 40 revision entries per design, in sorted name
    order. A visible truncation warning means more work may exist. Directory name
-   enumeration occurs before this bound; this is not a streaming filesystem index.
+   enumeration occurs before this bound. This is not a streaming filesystem index.
 2. Choose **Revision A** and **Revision B**, then **Inspect and compare**. Each
    selection is re-read through the existing revision inspector and verified
    against its catalogue digest. Task-loop positions, mechanisms keyed by ID,
@@ -62,8 +62,8 @@ replacing unsaved fields. Browsing and comparing never replace those fields.
    **Download** remain separate explicit actions. The normal immutable save route
    rejects existing revisions even if the catalogue was truncated or became stale.
 
-Refresh retains still-present selected IDs but clears old comparison details;
-inspection is required again. Changing a selection, closing the panel or Escape
+Refresh retains still-present selected IDs but clears old comparison details.
+Inspection is required again. Changing a selection, closing the panel or Escape
 suppresses late comparison/fork callbacks. Closing a read-only request never
 marks the editable draft's save outcome uncertain. A reload starts with empty
 editor fields and requires a fresh catalogue read.
@@ -72,12 +72,12 @@ Missing drafts, corrupt/unreadable drafts, invalid names and unreadable design
 directories are labeled and non-selectable. Unconfirmed/partial build evidence is
 explicit: its verified draft may be compared or forked, but its old build is never
 repaired, retried or exported. A failed refresh clears actionable comparison data
-and reports that the library is unavailable; it does not claim the library is empty.
+and reports that the library is unavailable. It does not claim the library is empty.
 All stored names and concept text render as text, not HTML. The existing local
-workbench filesystem and revision inspector remain the trust boundary; this is
+workbench filesystem and revision inspector remain the trust boundary. This is
 not a sandbox for hostile filesystem trees or a byte-size-bounded filesystem scan.
 Sources with embedded newlines or delimiters that cannot be copied losslessly
-into the line-based editor can still be compared; opening/forking them fails
+into the line-based editor can still be compared. Opening/forking them fails
 without replacing fields or changing saved evidence.
 
 ## Portable concept intake from another workspace
@@ -98,13 +98,13 @@ saved-design catalogue: intake copies the complete supported design declarations
    eight verified source references/digests and all editable design fields. These
    hashes establish internal byte consistency, not source authenticity or author
    trust. Imported profiles, URDF and receipts are
-   inspected as package contents only; none is installed or adopted as local
+   inspected as package contents only. None is installed or adopted as local
    build, validation, mission or hardware readiness.
 3. Choose a **New local design ID** and **New local revision**, both lowercase
    slugs of 1–64 characters. Their pair must differ from the source pair. Either a
    different ID or a different revision can satisfy that condition. Known existing
    or unconfirmed local revisions reject. An unrefreshed or truncated catalogue
-   cannot establish availability; the existing immutable native save remains the
+   cannot establish availability. The existing immutable native save remains the
    final conflict check and never silently renames or overwrites a saved revision.
 4. **Preview local concept replacement** displays the source identity/digests,
    all eight verified source references/digests, and the complete replacement
@@ -112,10 +112,10 @@ saved-design catalogue: intake copies the complete supported design declarations
    task loop, mechanisms, scenarios and speed limits. Every
    source design field must round-trip through the ordinary editor without loss.
    Unknown fields at any design nesting level, trimmed values, multiline display
-   names, unsupported delimiters/newlines and invalid bounds reject rather than
+   names, unsupported delimiters/newlines and invalid bounds reject instead of
    silently dropping or changing declarations. The check models textarea CR/CRLF
    normalization to LF, so carriage returns cannot silently alter imported text.
-   JSON object member ordering and formatting are not design semantics; original file text is not rewritten.
+   JSON object member ordering and formatting are not design semantics. Original file text is not rewritten.
 5. **Replace editor with previewed concept** checks the current file selection,
    target identity and exact editable field values again. The ordinary unsaved-work
    confirmation can cancel replacement. Applying replaces all editor fields and
@@ -126,8 +126,8 @@ saved-design catalogue: intake copies the complete supported design declarations
 
 Changing the selected file clears its inspection and preview. Editing the local
 identity or current editor, refreshing the catalogue, closing or Escape clears
-replacement actionability. Delayed file reads cannot populate a newer selection;
-repeat clicks are single-flight. Invalid, unreadable, empty or oversized files
+replacement actionability. Delayed file reads cannot populate a newer selection.
+Repeat clicks are single-flight. Invalid, unreadable, empty or oversized files
 clear prior import actionability while keeping editor fields. Apply consumes its
 preview, including cancellation or failure, so repeating it requires a new preview.
 A reload starts with no imported state. All imported names/declarations render as
@@ -148,7 +148,7 @@ After **Inspect and compare**, choose inspected A or B under **Reuse selected
 concept items**. To inspect one saved revision, select it in both comparison slots.
 Choose mechanisms, scenarios or both groups, then explicitly select individual
 items (Ctrl/Command for multiple choices). Start or fill a valid current editor
-before previewing; reuse adds declarations to that current design.
+before previewing. Reuse adds declarations to that current design.
 
 1. **Preview selected reuse** shows the inspected source identity/digest, selected
    IDs and the complete combined native design fields. It writes nothing and leaves
@@ -170,11 +170,11 @@ Changing a target field, source, group, item or comparison invalidates the previ
 Refreshing the library, closing or Escape does too. Repeated or late Apply cannot
 replace newer fields, and a failed source re-read keeps them intact. Names and
 source declarations are rendered as text. A verified draft whose old build is
-unconfirmed may supply declarations; none of that old build's readiness transfers.
+unconfirmed may supply declarations. None of that old build's readiness transfers.
 
 This is digital concept composition, not mechanical compatibility analysis,
 calibration inheritance, scenario execution or physical authorization. Source
-provenance is displayed in the session preview/apply status; no new persisted
+provenance is displayed in the session preview/apply status. No new persisted
 lineage schema is added to the native design contract. Once applied, the normal
 save/build/export workflow owns the new revision and validation identity. No
 hardware adapter, bridge, RoboBook, provider or execution route was changed.
@@ -218,12 +218,12 @@ The integration receipt uses the existing
 `moonrobo.digital-model-integration-receipt.v1` contract and
 `robot.integrate-digital-model` operation. Its source digest binds the saved
 concept, and its references bind the actual produced model and receipts. The
-workbench calls the existing builder and validator directly; it does not dispatch
+workbench calls the existing builder and validator directly. It does not dispatch
 through the generic adapter runtime or grant MoonFlow any physical authority.
 
 MoonMoon must separately supply its site, terrain, mission payload, route,
 constraints, verification criteria and calibration evidence. Importing a changed
-robot binding establishes a new robot baseline; it must not silently compare as
+robot binding establishes a new robot baseline. It must not silently compare as
 the previous robot revision.
 
 ## Host surface
@@ -233,7 +233,7 @@ POST `.../catalogue` accepts `{}` and returns `moonrobo.design-catalogue.v1`:
 `entries`, `limit: 40`, `truncated`, and `physical_execution_allowed: false`.
 Entries include identity, name, state, verified source digest, timestamp,
 selectability and a diagnostic. The route is read-only and uses `inspect_revision`
-(which calls `load_draft`); it does not add a second persistence or build path.
+(which calls `load_draft`). It does not add a second persistence or build path.
 POST `.../open` accepts `{ design_id, revision }`.
 POST `.../build` and `.../export` additionally require `expected_digest`.
 The save/open/build responses contain `{ draft, state, package,
@@ -242,6 +242,6 @@ Export returns the exact envelope after checking every persisted source.
 
 ## Verification boundary
 
-Native producer and direct host-route tests exercise actual local file outputs;
-the JavaScript DOM fixtures consume those outputs and exercise listener/state
+Native producer and direct host-route tests exercise actual local file outputs.
+The JavaScript DOM fixtures consume those outputs and exercise listener/state
 behavior. No browser/live UI, hardware, provider, or local-Mac validation is claimed.

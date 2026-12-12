@@ -21,7 +21,7 @@ contains full commit identities, repository URLs and recent commit sequences.
 These counts are separate, potentially overlapping software scopes. Optional
 asset/device notices do not qualify physical GPU/NPU/FPGA execution or model
 quality. LunaFlux's warning-denied native check still reports compiler migration
-diagnostics; LunaRein's warning-denied check also remains open. Their ordinary
+diagnostics. LunaRein's warning-denied check also remains open. Their ordinary
 native test passes are recorded separately, without disabling warning flags.
 LunaFlex retains compiler deprecation warnings as documented in its publication.
 
@@ -37,10 +37,10 @@ published separately: the 120/300/200 MHz board measurement records, source
 clock handling in bank-map preparation, and the latest routed mapping status.
 Three small measurement reports were retained byte for byte with SHA256
 inventory under LunaChip's `docs/evidence/`. Their physical claims belong to
-that recorded FPGA work; this publication pass did not rerun hardware.
+that recorded FPGA work. This publication pass did not rerun hardware.
 
 Ordinary pushes were used throughout. LunaChip's oversized historical object
-was outside `main`; the main-only audit found no blobs over 100 MiB, so its
+was outside `main`. The main-only audit found no blobs over 100 MiB, so its
 history was pushed unchanged. Original refs and a verified local Git bundle
 remain available. No force push or historical archive rewrite was performed.
 Ignored weights, deployment captures, generated caches and raw output trees

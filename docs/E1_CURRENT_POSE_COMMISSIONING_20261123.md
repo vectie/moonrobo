@@ -27,10 +27,10 @@ transport requires the actor and its successful hold/handback receipt to use
 the same profile. A handback receipt cannot be issued for this aborted hold.
 
 For actor operation, SDK elbows 3 and 14 are the only moving targets. The
-right-elbow exemption applies only to the relative stationary guard; the actor
+right-elbow exemption applies only to the relative stationary guard. The actor
 still checks both elbows' position, slew and following limits. Hold mode keeps
 all 24 command records unchanged. The SDK's record 23 remains reserved with
-zero position gain, rather than being treated as a physical waist-roll joint.
+zero position gain, instead of being treated as a physical waist-roll joint.
 
 ## Completed software and shadow checks
 
@@ -69,7 +69,7 @@ qualification for the actor stage.
 The subsequent [holding-effort investigation](E1_HOLDING_EFFORT_20261123.md)
 exposed intermittent nonzero torque that the earlier single-frame snapshots and
 shadow JSON did not reveal. It records the remaining prerequisites for an
-effort-preserving transition; the powered hold here remains an aborted trial.
+effort-preserving transition. The powered hold here remains an aborted trial.
 
 The saved telemetry gives a different signature from the isolated ankle
 glitches:
@@ -83,14 +83,14 @@ glitches:
 | Integrated reported velocity at that peak | -2.7343139°, differing from measured displacement by 0.0896646° |
 | Left hip at roughly 3 s | About -0.131° relative to baseline |
 
-These times use the first proposal's host receipt timestamp; the sender's
+These times use the first proposal's host receipt timestamp. The sender's
 93 ms active duration starts at actual first transmission. The peak occurred
 after transmission stopped. Velocity agreement is evidence consistent with
 physical settling, not independent external proof of motion: both signals come
 from the robot's status stream. This event must not be discarded by extending
 the one-packet ankle filter. The right hip also changed during the transition.
 
-The operator reported **steady; handheld responds; no visible leg movement**
+The operator reported **steady. Handheld responds. No visible leg movement**
 after disconnect. A subsequent receive-only preflight collected 690 complete,
 error-free samples, with the same robot participant and no competing motor or
 mode publisher discovered. No further powered trial was performed during this
@@ -135,14 +135,14 @@ Remote artifacts are under
 
 Local report copies are in the ignored
 `output/e1-current-pose-commissioning-20261123/` directory. The reproducible
-offline analysis is `scripts/audit_e1_hold_stop.mbtx`; it reads saved reports
+offline analysis is `scripts/audit_e1_hold_stop.mbtx`. It reads saved reports
 and telemetry only and creates a new diagnostic report. The captured-wire
 auditor now also supports strict actor-proposal matching and freshness checks
 through `--actor-profile`.
 
 Validation after the stop: 24 native tests passed on both macOS and `.191`
-with `--deny-warn --warn-list +73`; 21 network-free transport/audit tests passed
-on `.191`; scoped native checks passed. The hip regression verifies that the
+with `--deny-warn --warn-list +73`. 21 network-free transport/audit tests passed
+on `.191`. Scoped native checks passed. The hip regression verifies that the
 first over-limit hip sample still stops even with both elbows enabled. Scoped
 interfaces and formatting were refreshed without changing unrelated training
 or website work. The additional 23 native ankle-detector regression tests also

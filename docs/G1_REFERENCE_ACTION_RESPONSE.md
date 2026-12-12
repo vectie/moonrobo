@@ -22,14 +22,14 @@ steps (0 and 1 s) give **36 conditions**. None is missing.
 The original controls are replayed from the unchanged reference integration
 snapshot. All 1,476 source transitions needed to reach and check these windows
 match the source float32 state arrays exactly. Full `mjSTATE_INTEGRATION`,
-including solver warm starts, is captured at each state; branch restoration
+including solver warm starts, is captured at each state. Branch restoration
 does not approximate a solver state with qpos/qvel alone. Unperturbed branches
 again match the original float32 next-state windows exactly.
 
-At each state, the H8 and H32 return gradients are computed with respect to
+At each state, the H8 and H32 return gradients are computed relative to
 the first setpoint's 29 joint coordinates. Each gradient direction has unit
-joint RMS. Both signs are physically tested at **0.0001 and 0.001 rad RMS**;
-all subsequent recorded controls stay fixed. Every branch lasts 32 steps
+joint RMS. Both signs are physically tested at **0.0001 and 0.001 rad RMS**.
+All subsequent recorded controls stay fixed. Every branch lasts 32 steps
 (0.64 s), or ends at a physical fall, and its H8/H32 rewards are kept separately.
 All measured branches complete 32 steps. There is no critic tail.
 
@@ -68,7 +68,7 @@ matching horizon. These are different measurements.
 Directional responses are change in discounted return per rad of the signed
 RMS amplitude parameter along each condition's own model-selected direction.
 They are not the same direction across states or horizons. Both amplitudes are
-reported; the larger-amplitude H32 result is not selected as an adopted setting.
+reported. The larger-amplitude H32 result is not selected as an adopted setting.
 The physical response changes with finite-difference scale, so these numbers
 must not be presented as a converged infinitesimal physical derivative.
 
@@ -97,13 +97,13 @@ replays and source-control reconstruction are not counted as new independent
 collection. This adds action-response data at known states, not new motions.
 
 All 72 model directions pass float64 central finite-difference checks at
-epsilon 1e-6; maximum absolute error is 4.67e-9. This establishes model autodiff
+epsilon 1e-6. Maximum absolute error is 4.67e-9. This establishes model autodiff
 consistency separately from the physical agreement measurements above.
 Independent export reconstructs the one-control perturbation, fixed remaining
 controls, state continuity, previous-action observation history, reward and fall
 semantics. MoonBit recomputes discounted returns and every archive passes its
-native MotionDataset reader. Maximum reward reconstruction error is 2.09e-17;
-observation reconstruction error is 2.23e-15.
+native MotionDataset reader. Maximum reward reconstruction error is 2.09e-17.
+Observation reconstruction error is 2.23e-15.
 
 The raw report SHA-256 is
 `88c753f4485773ab66629cc868875255a0a1cbffbbdc2e760f8135abbae88404`.
@@ -113,7 +113,7 @@ a successful cost-to-target measurement. Four focused numerical tests pass for
 first-control isolation/clipping, feasible directions, deterministic full-solver
 restoration and model action-gradient finite differences.
 All five native motion-learning tests pass. `moon info` and scoped script
-formatting complete with no new public MoonBit interface changes; existing
+formatting complete with no new public MoonBit interface changes. Existing
 toolchain warnings remain.
 
 ## Reproduce
@@ -135,4 +135,4 @@ now crosses both direction sources under both execution modes at the same 36
 states. It finds substantial feedback amplification and weaker own-feedback
 directions, while retaining two unverified small-scale derivative checks. The
 next ablation should keep forward control fixed and test the backward feedback
-path; these results do not justify removing the physical controller's feedback.
+path. These results do not justify removing the physical controller's feedback.

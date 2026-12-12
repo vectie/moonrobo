@@ -55,7 +55,7 @@ approximately 0.1 rad. Small decimal rounding differences are normal.
   `--channels`, common names are selected in baseline order. An explicit list
   preserves its requested order and fails if either file lacks a name.
 - All deltas are candidate minus baseline. Bias (`mean_delta`) preserves the
-  sign; mean absolute difference, RMS difference, and peak absolute difference
+  sign. Mean absolute difference, RMS difference, and peak absolute difference
   describe magnitude. Peak time is the earliest compared time attaining the peak.
 - Each compared baseline sample has equal weight. These are sample-weighted
   statistics, not duration-weighted integrals. Gaps are excluded from statistics
@@ -75,7 +75,7 @@ approximately 0.1 rad. Small decimal rounding differences are normal.
 The [numeric CSV contract](offline-telemetry-csv.md#csv-contract) applies to both
 files. Both entire recordings are validated before any window filtering. Files
 must fit in memory. `--help` describes options. Invalid input or options emit a
-JSON `error` object and exit 2, including in CSV mode; success exits 0.
+JSON `error` object and exit 2, including in CSV mode. Success exits 0.
 
 JSON output contains `baseline_file`, `candidate_file`, and `comparison`.
 The comparison format is `moonrobo.telemetry-comparison.v1`. It retains both
@@ -89,7 +89,7 @@ per unmatched baseline time. Columns are `elapsed_ms`, `baseline_timestamp_ms`,
 `candidate_left_timestamp_ms`, `candidate_right_timestamp_ms`, `status`,
 `channel`, `baseline`, `candidate`, `delta`. Rows stay in elapsed order.
 `status` is `exact`, `interpolated`, `candidate-gap-exceeds-limit`, or
-`outside-candidate-range`. Gap values stay empty. JSON is the complete report;
+`outside-candidate-range`. Gap values stay empty. JSON is the complete report.
 CSV omits summaries and configuration metadata and is for plotting/tabular work.
 
 The reusable `src/telemetry_csv.compare_csv` function takes CSV text and optional

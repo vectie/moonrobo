@@ -40,33 +40,33 @@ telemetry_plot INPUT.csv --channel NAME [--channel NAME ...]
 ```
 
 - Select at least one existing channel by exact name. Repeat `--channel` in the
-  desired panel order. Duplicate selected names are errors; there is no inferred
+  desired panel order. Duplicate selected names are errors. There is no inferred
   channel selection or renaming.
 - Optional `--unit` labels are in selected-channel order, regardless of where
   options appear. Supply exactly one per channel, or omit all for `unspecified`.
   Labels are descriptive text only. They do not convert or validate units.
 - The existing [numeric CSV contract](offline-telemetry-csv.md#csv-contract)
-  applies: unquoted rectangular CSV; header `timestamp_ms` followed by unique
-  named channels; finite Double values; nonnegative, strictly increasing Int64
+  applies: unquoted rectangular CSV. Header `timestamp_ms` followed by unique
+  named channels. Finite Double values. Nonnegative, strictly increasing Int64
   timestamps. Blank lines and CRLF are supported. All rows and channels are
   validated before selection, including excluded channels and out-of-window rows.
 - `--window` uses inclusive absolute recorded milliseconds, defaulting to the
   whole recording. It does not insert observations at boundaries. A window with
   no observations is an error. Single observations and constant channels work.
 - `--max-gap-ms` is a positive integer, default 1000. Consecutive selected rows
-  with a larger interval start another segment; equality remains connected.
+  with a larger interval start another segment. Equality remains connected.
   Amber bands and disconnected paths mark those gaps. Choose this value for your
   recording cadence. It is not a health threshold or proof of continuity.
 - Names and unit labels used in the SVG must be nonblank, single-line text without
   unsupported XML controls. XML metacharacters are escaped, including repeated
   characters. Long combined panel labels are shortened after 60 Unicode
-  characters; the complete label remains in tooltips and JSON.
+  characters. The complete label remains in tooltips and JSON.
 
 ## Reading the plot
 
 Every selected channel has its own Y scale from its observed minimum to maximum.
 Panel heights therefore do not compare magnitudes across channels. Constant
-channels are centered and explicitly labeled `constant`; a single timestamp is
+channels are centered and explicitly labeled `constant`. A single timestamp is
 centered on X. The axes do not force a zero baseline.
 
 The shared X axis shows elapsed milliseconds from the first selected sample.
@@ -76,7 +76,7 @@ happens in Int64 before conversion to display coordinates, so nearby times above
 make distinct observations overlap at screen resolution. Hover each dot for the
 exact recorded timestamp, value, source sample position and segment number.
 
-Dots are observations. Straight connecting lines are visual guides only; they
+Dots are observations. Straight connecting lines are visual guides only. They
 are not interpolated measurements or evidence of what happened between samples.
 There is no smoothing, downsampling, resampling or extrapolation. Finite opposite
 numeric extremes are supported without overflowing the display coordinates.
@@ -95,7 +95,7 @@ Default JSON format is `moonrobo.telemetry-plot.v1`. It contains:
 
 The first selected sample has `connected=false`, even when an earlier observation
 exists outside the window. JSON Int64 fields are strings, preserving exact
-integer timestamps. CSV line numbers are not sample positions; blank lines do
+integer timestamps. CSV line numbers are not sample positions. Blank lines do
 not consume sample positions. Keep raw input and JSON beside the SVG: the SVG is
 a visual export, and neither output establishes immutable source identity.
 
@@ -108,8 +108,8 @@ is outside this contract. The library performs no I/O.
 Both input and output are whole-file, in-memory operations. Every observation
 produces a marker in every selected panel, so large files or many panels can
 make large/slow SVGs. Select fewer channels or a narrower time window as needed.
-Normalized or merged CSV exports work as input under their existing contracts;
-this tool does not restore omitted rows or infer missing values.
+Normalized or merged CSV exports work as input under their existing contracts.
+This tool does not restore omitted rows or infer missing values.
 
 Success exits 0. Bad files, empty windows, missing channels, mismatched unit
 counts and invalid/unknown/duplicate options emit a JSON `error` on stdout and

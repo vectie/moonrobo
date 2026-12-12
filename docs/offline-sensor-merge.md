@@ -4,7 +4,7 @@ Use `telemetry_merge` when pose and sensor channels are in separate numeric CSV
 recordings and you need one recording for plotting, comparison or a spreadsheet.
 It combines every input channel on the primary file's timestamps. Unlike the
 two-run comparison, channels need not have the same names and values are joined,
-not subtracted. This is local, in-memory data preparation; no bridge is opened.
+not subtracted. This is local, in-memory data preparation. No bridge is opened.
 
 ## Try the synthetic pose and sensor recordings
 
@@ -51,7 +51,7 @@ For clean redirected output from those tools, build and invoke their executables
 as described in the [explorer](offline-telemetry-csv.md) and
 [trajectory](offline-trajectory.md) guides. The sample merged route has 15 m of
 observed chord distance. Original primary rows omitted during merging are not
-restored by downstream tools; retain the original pose file for full-path work.
+restored by downstream tools. Retain the original pose file for full-path work.
 
 ## Alignment contract
 
@@ -82,7 +82,7 @@ telemetry_merge PRIMARY.csv SECONDARY.csv
   sensor data is never zero-filled. Gaps can therefore remain in its timestamp
   grid. Inspect the report before using the CSV in downstream analysis.
 - Channel order is primary columns followed by secondary columns. Default names
-  are `primary.ORIGINAL` and `secondary.ORIGINAL`; prefixes distinguish same-name
+  are `primary.ORIGINAL` and `secondary.ORIGINAL`. Prefixes distinguish same-name
   sensors. Use `--primary-prefix ""` or `--secondary-prefix ""` to keep original
   names where they remain unique. Resulting name collisions are errors. Prefixes
   cannot contain commas, double quotes, line breaks or surrounding whitespace.
@@ -95,14 +95,14 @@ JSON is the default. It wraps `primary_file`, `secondary_file` and `merge`.
 The merge format is `moonrobo.telemetry-merge.v1`. It records alignment options,
 counts, the combined `recording`, one `matches` entry per output row, and
 `unmatched` primary rows with the nearest source timestamp and rejection reason.
-`delta_ms` always means aligned secondary timestamp minus primary timestamp;
-both original and shifted secondary timestamps are retained. Int64 fields are
+`delta_ms` always means aligned secondary timestamp minus primary timestamp.
+Both original and shifted secondary timestamps are retained. Int64 fields are
 JSON strings so large timestamps remain exact. Paths label inputs but do not
 prove immutable content identity. Preserve the original files separately.
 
 `--csv` emits only the reusable numeric recording. It omits alignment metadata,
 source times and unmatched rows, so retain the JSON report alongside the CSV.
-Zero matches is a successful JSON report with an empty recording; CSV mode
+Zero matches is a successful JSON report with an empty recording. CSV mode
 instead fails because an empty recording is not valid input to existing tools.
 All errors emit a JSON `error` object and exit 2, including in CSV mode. Success
 exits 0. Check the exit code before consuming redirected output.
@@ -111,5 +111,5 @@ The reusable `src/telemetry_csv.merge_csv` function has the same options and
 returns `TelemetryMerge`. `TelemetryMerge::to_csv` returns `Result[String, String]`
 and rejects an empty result. Exporting hand-constructed invalid public records
 is outside its contract. The package performs no I/O. Use MoonData `import-files`
-separately if the raw inputs and derived exports need dataset retention; this
+separately if the raw inputs and derived exports need dataset retention. This
 command does not create MoonData artifacts or mutate input files.

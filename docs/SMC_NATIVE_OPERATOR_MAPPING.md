@@ -1,10 +1,10 @@
 # SMC / native six: operator mapping and comparison contract
 
-Status: local source audit, 2026-10-25. This document records **what to compare**;
-it is not a completed operator benchmark or a measured bottleneck attribution.
+Status: local source audit, 2026-10-25. This document records **what to compare**.
+It is not a completed operator benchmark or a measured bottleneck attribution.
 No remote operation, build, GPU execution, or training-source change was performed
 for this audit. Native instrumentation is owned by the separate
-[diagnostic implementation](NATIVE_OPERATOR_DIAGNOSTIC.md); the original SMC tree
+[diagnostic implementation](NATIVE_OPERATOR_DIAGNOSTIC.md). The original SMC tree
 and the accepted G2 throughput executable/plugin remain comparison artifacts.
 
 The audited case is FP32/TF32, Smc99 observations, history/preview 10, horizon 32,
@@ -39,7 +39,7 @@ Source anchors: [SMC MLPs/normalizers](/Users/kq/Workspace/smc/supermimic/networ
 [SMC imagined step / compile boundaries](/Users/kq/Workspace/smc/supermimic/train.py:111),
 [native chunk rollout](/Users/kq/Workspace/moonrobo/src/learning_aligned_gpu/actor_microbatch.mbt:50).
 Native `normalize_xi` uses scale/bias arithmetic where SMC uses subtraction and
-division; noise distributions agree in intent, not in generated samples.
+division. Noise distributions agree in intent, not in generated samples.
 
 ## 2. FK, reward and reference work are not interchangeable scopes
 
@@ -50,7 +50,7 @@ cache contains `flat71` state and goals, **not body FK**
 ([cache fields](/Users/kq/Workspace/moonrobo/src/learning_aligned_gpu/runtime/resident_references.mbt:58)).
 Native six still computes reference FK for each reward batch and the initial
 critic state. Conversely, it reuses predicted/reference FK for the tail and
-detached critic features; SMC calls robot FK separately in reward, tail and the
+detached critic features. SMC calls robot FK separately in reward, tail and the
 full critic-feature batch.
 
 For `H=32`, logical `B=4096`, the source work accounting is:
@@ -64,7 +64,7 @@ For `H=32`, logical `B=4096`, the source work accounting is:
 These row counts do not establish equal computational cost: reference inputs
 have no gradient graph, bodies/layouts differ, and compiler dead-code elimination
 may remove unused FK outputs. Native's generic FK supports fixed joints, joint
-reference offsets and pivots; SMC's FK uses its G1 moving-body tree and simpler
+reference offsets and pivots. SMC's FK uses its G1 moving-body tree and simpler
 zero-pivot/reference equations. A same-input FK test must first verify the actual
 kinematic metadata and body/joint order. It must not assume these special cases
 from the robot name alone.
@@ -82,7 +82,7 @@ from the robot name alone.
 | `reward.total` | Sum scores and penalties, multiply by control `dt=0.02` | Preserve the original reduction tree when measuring an existing route. |
 | `reward.soft_failure` | Height deviation threshold 0.25, tilt deviation 0.8; sigmoid temperatures 0.02/0.04; `1-(1-a)(1-b)` | Native scale/bias versus SMC subtract/divide; separate from native reward event but included in SMC `reward_term`. |
 
-The orientation difference is not merely an implementation of identical finite
+The orientation difference is not only an implementation of identical finite
 arithmetic: SMC clamps cosine to `[-1+1e-6, 1-1e-6]`, producing a positive error
 floor at identical rotations and clipped gradients near endpoints. Treat the two
 functions as separate mathematical variants. An isolated timing comparison is
@@ -138,8 +138,8 @@ must be no policy/critic LN label.
 The separately prepared SMC diagnostic uses `diag.actor.step.{t:02d}` around the unchanged
 compiled call, `diag.reward.batched`, `diag.critic.tail`, critic
 `features/norm/bootstrap/gae`, and `diag.critic.fit.{forward_loss,zero_grad,
-backward,clip_norm,adam}.{epoch}.{mb}`. These labels map to the logical keys above;
-literal spelling need not match. Its final
+backward,clip_norm,adam}.{epoch}.{mb}`. These labels map to the logical keys above.
+Literal spelling need not match. Its final
 [41-iteration source](/Users/kq/Workspace/moonrobo/output/spark-runtime-20261024/fine-grained-trace4096-20261025/smc/generated41-window/diagnostic/supermimic/train.py)
 has SHA-256 `329f721080a98f0139e8f3d560e877f03bb39e2709fdadcc12500569ebd12b20`.
 Its [preparation record](/Users/kq/Workspace/moonrobo/output/spark-runtime-20261024/fine-grained-trace4096-20261025/smc/README.md)
@@ -152,19 +152,19 @@ Required trace checks:
 1. Pin source, executable/plugin, image, config, precision/TF32, capture bounds and
    source-to-label map. Verify clean start/close, no dropped/truncated trace and
    the actual presence of ATen, autograd and CUDA kernels/API correlations.
-2. Native: eight unique contiguous 512-row chunk ranges, each with 32 steps;
-   eight actor backward ranges, **one actor Adam**; one full-trajectory normalizer,
-   bootstrap and GAE; exactly 5×4 critic backward/Adam pairs. SMC: 32 full-4096
-   steps, one actor backward/Adam and 20 critic updates. Counts validate coverage;
-   they do not attribute time or demonstrate numerical equivalence.
+2. Native: eight unique contiguous 512-row chunk ranges, each with 32 steps.
+   Eight actor backward ranges, **one actor Adam**. One full-trajectory normalizer,
+   bootstrap and GAE. Exactly 5×4 critic backward/Adam pairs. SMC: 32 full-4096
+   steps, one actor backward/Adam and 20 critic updates. Counts validate coverage.
+   They do not attribute time or demonstrate numerical equivalence.
 3. Match backward `stashed seq` to observed forward sequence/thread context where
    supplied by the actual profiler. Constants, views, detached work and compiler
    fusion need not have one-to-one backward counterparts. Unmatched nodes stay
-   explicitly unassigned; do not fabricate a sequence match.
+   explicitly unassigned. Do not fabricate a sequence match.
 4. SMC compile boundaries are `_wm_rollout`, `_wm_err`, `_imag_step`,
-   `_reward_term`, `_critic_input`; tail and critic fitting are eager. Do not add
+   `_reward_term`, `_critic_input`. Tail and critic fitting are eager. Do not add
    diagnostic calls inside compiled bodies. A fused kernel belongs to its
-   observed group; do not split its duration into invented per-layer times or
+   observed group. Do not split its duration into invented per-layer times or
    force an eager ATen tree onto it.
 5. Use CUDA API/correlation records to associate actual kernels with launch
    scopes. Report host submission, synchronization/waiting, kernel activity and
@@ -176,9 +176,9 @@ Required trace checks:
    the accepted uninstrumented ABBA throughput result.
 
 For the unchanged six-switch production dimensions, the finer native structural
-expectations are 256 encoder, 256 decoder and 256 world-MLP calls; 29 critic-MLP
-calls (8 tails + 1 bootstrap + 20 fits); 3,671 linear, 768 expanded-LN and 2,874
-hidden-activation ranges; 16 robot-FK and 16 reference-FK ranges. These are
+expectations are 256 encoder, 256 decoder and 256 world-MLP calls. 29 critic-MLP
+calls (8 tails + 1 bootstrap + 20 fits). 3,671 linear, 768 expanded-LN and 2,874
+hidden-activation ranges. 16 robot-FK and 16 reference-FK ranges. These are
 forward source-range counts, not ATen/autograd/kernel counts. Reward body-loop
 ranges also contain unlabelled reduction/alignment work in their parent, and
 `actor.critic_features` excludes the caller's later goal concatenation/reshape.
@@ -188,7 +188,7 @@ ranges also contain unlabelled reduction/alignment work in their parent, and
 The source map and profiler instrumentation do **not** freeze cross-runtime inputs.
 The following gates require a new fixture/runner and have not been executed by
 this audit. They are the smallest useful follow-up after trace evidence selects
-a suspect group; do not implement all groups merely because they are listed.
+a suspect group. Do not implement all groups merely because they are listed.
 
 | Independent case | Frozen input and boundary | Required output / gradient / update checks |
 | --- | --- | --- |
@@ -206,13 +206,13 @@ noise, 32 step-noise arrays and five critic permutations when a coupled rollout
 is tested. A shared seed is insufficient. Import reusable SMC modules, not
 `train.py`, whose module-level code initializes training and simulation.
 
-Run correctness outside timed regions. Declare tolerances before measuring;
-report max absolute/relative error, mismatches, finiteness and exact identity
+Run correctness outside timed regions. Declare tolerances before measuring.
+Report max absolute/relative error, mismatches, finiteness and exact identity
 where required. Reset weights, gradients, norms and Adam state between paired
-trials; include cold optimizer-state allocation only when both cases include it.
+trials. Include cold optimizer-state allocation only when both cases include it.
 Native exposes parameters and Adam moments through `audit_tensor(kind=0/1/2)`
 and step/hyperparameters through `audit_metadata`. Existing accessors support the
-proposed gate; a cross-runtime fixture exporter/loader and comparator are still
+proposed gate. A cross-runtime fixture exporter/loader and comparator are still
 missing.
 
 For timing, pre-upload identical inputs, warm up each route and compile outside
@@ -230,7 +230,7 @@ Cross-layout numerical equivalence is already known to need care: the historical
 has exact input/initial-state identity but `passed=false`, 27 mismatches at
 absolute tolerance `2e-6` / relative tolerance `2e-4`. That was logical batch 4,
 full 4 versus split 2, not a 512/256 or cross-runtime gate. Do not generalize it to
-a measured 4096 error; equally, do not mark any of the new comparisons
+a measured 4096 error. Equally, do not mark any of the new comparisons
 `numerical_equivalence_verified=true` from common counts, same seed or previous
 within-route optimization gates.
 
@@ -249,7 +249,7 @@ This requires a separate command. Merely setting the existing training loop to
 unconditionally publishes checkpoints after its loop segments and has a final
 fallback publication. Its training report also unwraps a checkpoint receipt.
 By contrast, [TrainingRunner.run](/Users/kq/Workspace/moonrobo/src/learning_aligned_gpu/runtime/train.mbt:566)
-only emits bounded metrics at iteration completion; it does not serialize state.
+only emits bounded metrics at iteration completion. It does not serialize state.
 The new driver must bypass snapshot, optimizer/archive serialization, replay
 sidecars, current-pointer publication and the checkpoint-dependent report. The
 diagnostic receipt must explicitly say `checkpoint_created=false`,
@@ -265,10 +265,10 @@ before projection, and leaves the source plan unchanged. The integration order i
 `plan_paper_stream → for_operator_diagnostic → with_execution_reserve(all existing optimization reserves + one 4 GiB diagnostic reserve) → unchanged assess`
 
 Ordinary `train` and ordinary preflight must never take this projection. The
-checkpoint-size and replacement-restore fields remain source-plan provenance;
-they are not admitted operations in the diagnostic. Retained allocator caches,
+checkpoint-size and replacement-restore fields remain source-plan provenance.
+They are not admitted operations in the diagnostic. Retained allocator caches,
 parameters, moments, full replay, reference catalog and physics remain budgeted
-through reporting and teardown; there is no assumed early GPU release.
+through reporting and teardown. There is no assumed early GPU release.
 
 For the audited six-switch, logical-4096/micro-512 configuration:
 
@@ -281,7 +281,7 @@ For the audited six-switch, logical-4096/micro-512 configuration:
 | Required with retained 16 GiB free reserve | **77,635,354,512** |
 | Original save-inclusive plan plus the same diagnostic reserve and free reserve | 83,115,694,736 |
 
-This reduction removes work the separate driver genuinely does not execute; it
+This reduction removes work the separate driver genuinely does not execute. It
 does not claim a measured capacity improvement or change either guard. The
 admission decision still compares both host/cgroup remaining bytes and CUDA free
 bytes. The 100 GiB/no-swap/12-CPU outer limits remain in force.
@@ -293,9 +293,9 @@ storage. The 4 GiB reserve is a conservative allowance, **not a proven bound** o
 CUPTI/Nsight buffers, serialization RSS or physical-SDK shutdown. It must cover
 the combined supplemental lifetime, not be independently spent on each item.
 Keep trace disk/time bounds and external memory guards active through profiler
-drain, environment close, process exit and trace export; no tensor-value or
+drain, environment close, process exit and trace export. No tensor-value or
 optimizer-state dump belongs in the compact receipt. If coarse CUDA-event
-profiling is also enabled, retain its separately calculated reserve rather than
+profiling is also enabled, retain its separately calculated reserve instead of
 silently absorbing it. Existing allocator telemetry explicitly excludes report
 serialization/environment teardown, so it does not certify those peaks.
 

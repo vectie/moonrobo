@@ -17,11 +17,11 @@ There were no missing packet sequences near the stop. Maximum robot-source and
 kernel-arrival gaps in the 300 ms window were 3.0943 and 3.1190 ms. The last
 neural inference took 2 ms and used a 2 ms-old input. The last proposal was
 emitted 42.2 ms before sender deletion, consistent with the watchdog expiring
-after proposals ceased, rather than a network outage.
+after proposals ceased, instead of a network outage.
 
 ## State-machine cause
 
-SDK ankle slots are ordered 9, 10, 20, 21 below; values are degrees.
+SDK ankle slots are ordered 9, 10, 20, 21 below. Values are degrees.
 
 | Packet | Left pitch | Left roll | Right pitch | Right roll |
 | --- | ---: | ---: | ---: | ---: |
@@ -43,7 +43,7 @@ two healthy samples. The second spike therefore bypassed provisional detection,
 became `good`, and caused the real recovery to be classified as a new anomaly.
 The fixed state machine keeps the retained good reference and confirmed recovery
 as two validated samples for the explicit supported path. Abrupt supported steps
-are detected even before sufficient initial history, then rejected rather than
+are detected even before sufficient initial history, then rejected instead of
 silently admitted. Suspect packets still return `Wait`, never `Use`.
 
 The default one-degree path retains its conservative rearming behavior. The
@@ -52,7 +52,7 @@ packet/health requirements, 40 ms freshness and motor parameters are unchanged.
 Consecutive anomalous packets and sustained gradual leg drift still stop.
 No zero adjustment or sensor-value substitution was added.
 
-Local warning-denied tests passed 71 cases; `.191` passed 69 relevant native
+Local warning-denied tests passed 71 cases. `.191` passed 69 relevant native
 cases and rebuilt both controller binaries. Regressions cover multiple isolated
 spikes with one recovery between them, bad initial history, persistence, and
 gradual drift beyond five degrees after recovery. Commit: `8cbe34cb`.
@@ -65,7 +65,7 @@ The interrupted trial's largest raw leg excursion was 2.9507°.
 The operator confirmed **“平稳，手柄正常”** after this stop.
 
 The failed run remains a failed completion test. Its strict completion audit
-was not relaxed; the passing partial wire audit establishes frame consistency,
+was not relaxed. The passing partial wire audit establishes frame consistency,
 not successful execution of the whole gesture. Raw archives and timing/packet
 reports remain on `.191` under the run directory. Read-only recorded-input
 inference and the subsequent requested powered retry are recorded below.
@@ -74,7 +74,7 @@ inference and the subsequent requested powered retry are recorded below.
 
 `large-wave-close-spike-recorded-shadow-20261123-5` starts at the same first
 fresh source packet, 7587574, as the original real controller. Only one constant
-translation is applied to recorded host/source clocks; joint positions,
+translation is applied to recorded host/source clocks. Joint positions,
 velocities, errors and IMU values are preserved. Initial source emission waits
 for NPU preparation. Neither active freshness nor confirmation deadlines change.
 
@@ -116,7 +116,7 @@ another repeat. `large-wave-powered-20261123-5` reports full completion after
 sender participant was deleted. Its complete independent capture audit is
 retained with the final evidence record: all 307,320 motor records matched fresh
 validated proposals. Measured elbow excursions were −64.5873° left / −53.2872°
-right; both returned to their starting readings within three seconds of
+right. Both returned to their starting readings within three seconds of
 disconnect. Accepted leg displacement peaked at 3.1474°, with all leg position
 references fixed. This is measured settling, not physically motionless legs.
 
@@ -138,7 +138,7 @@ The next-session scope is an explicit shoulder-and-elbow adapter for the same
 trained actor, with fixed leg position targets. Verify all shoulder-axis SDK
 IDs, directions, current raw pose and allowed ranges against the delivered E1
 docs before extending the moving-joint whitelist. Commission bilateral shoulder
-pitch first; add shoulder roll/yaw after their raw-range/zero questions are
+pitch first. Add shoulder roll/yaw after their raw-range/zero questions are
 resolved. The current actor configuration still authorizes only elbows 3/14.
 
 Extend the owner, per-axis range/slew/following checks, raw-packet moving-joint

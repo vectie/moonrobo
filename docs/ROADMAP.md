@@ -1,6 +1,6 @@
 # MoonRobo Roadmap
 
-> **Roadmap correction — 2026-07-30:** Items that describe a
+> **Roadmap correction, 2026-07-30:** Items that describe a
 > MoonClaw-hosted `/v1/robot/routine/run` path are superseded. The remaining
 > milestone is an installable MoonRobo adapter and a real
 > MoonDesk/MoonFlow/MoonClaw/MoonRobo proof loop. See
@@ -342,7 +342,7 @@ Deliverables:
 - user-facing ask wrapper through `POST /api/moonrobo/ask`, joining task-message
   persistence, MoonBook conversation, refreshed memory, loop proof, live
   readiness, and the current Robo handoff without creating a separate chat
-  platform; Rabbita's primary Ask action then calls MoonClaw's
+  platform. Rabbita's primary Ask action then calls MoonClaw's
   `POST /v1/robot/routine/run` endpoint for accepted non-review tasks
 - explicit repair/proof routes for bootstrap, one-gate task advancement,
   runtime proof, loop proof, and bounded proof-session attempts
@@ -390,7 +390,7 @@ Exit criteria:
   gateway remediation for runtime validation, and remember the result in
   MoonBook before the next turn
 - MoonRobo gates and records the run
-- MoonBook receives durable evidence and memory; RoboBook exposes the robot
+- MoonBook receives durable evidence and memory. RoboBook exposes the robot
   projection over that evidence
 - MoonGate can read one compact status document without controlling the robot
 - Rabbita and MoonTown can read one prioritized platform queue without owning bridge
@@ -398,7 +398,7 @@ Exit criteria:
 - a user can submit a task message through Rabbita or MoonTown and have it
   become either a safe observation session or a durable review-classified
   MoonBook task-message plan that appears in the platform queue without a separate
-  durable chat platform; command-review plans now carry an intent draft that
+  durable chat platform. Command-review plans now carry an intent draft that
   Rabbita advances through shared MoonBook task-message safety routes
 - MoonClaw can call MoonRobo through typed tool capabilities, and meaningful
   observations, review holds, and runtime validation remediations are remembered
@@ -408,8 +408,8 @@ Exit criteria:
   bridge, written runtime-health evidence, and produced a task-execution
   snapshot
 - The practical distance to the desired first loop is: MoonBook task-message
-  conversation and RoboBook memory are present; reviewed user commands can
-  dispatch when runtime proof and explicit operator dispatch are present; the
+  conversation and RoboBook memory are present. Reviewed user commands can
+  dispatch when runtime proof and explicit operator dispatch are present. The
   dispatch now writes the task-execution snapshot used by readiness, MoonBook
   memory, MoonTown resident state, MoonClaw context, and Rabbita. The remaining
   work is repeated live hardware validation, calibration, and stronger physical
@@ -425,12 +425,12 @@ lane into a motion-skill training, evaluation, and deployment lifecycle. Its
 [delivery plan](SUPERMIMIC_PHASE_PLAN.md) uses separate SM-0 through SM-7
 identifiers: usable inputs, learning data, simulation baseline, training,
 workbench, E1 adaptation, physical qualification, and feedback. All SM phases
-remain incomplete; an initial [numeric data slice](MOTION_LEARNING_DATA.md)
+remain incomplete. An initial [numeric data slice](MOTION_LEARNING_DATA.md)
 implements part of SM-1, and [G1 CPU physics](G1_CPU_PHYSICS.md) provides partial
 SM-2 collection and scoring. The [dynamics fit](G1_DYNAMICS.md) adds an initial
-SM-3.1 predictor and input-gradient checks. Begin with the simulation research milestone;
-later physical work retains the existing authority and hardware release gates.
-This track reuses the MoonData pipeline rather than introducing another engine.
+SM-3.1 predictor and input-gradient checks. Begin with the simulation research milestone.
+Later physical work retains the existing authority and hardware release gates.
+This track reuses the MoonData pipeline instead of introducing another engine.
 
 Deliverables:
 
@@ -478,11 +478,11 @@ Rules:
 - MoonData is the only authority for URDF/model artifacts, raw robot data,
   cleaned datasets, quality reports, replay artifacts, annotations, curated
   versions, and exports
-- URDF packages and mesh/material assets are MoonData robot-model payloads;
+- URDF packages and mesh/material assets are MoonData robot-model payloads.
   RoboBook selections, runtime paths, and editor sessions are projections over
   those refs, not durable model ownership
 - URDF-embedded `moondata://` mesh/material refs must be declared by the
-  owning MoonData robot-model manifest; hidden refs route to repair work before
+  owning MoonData robot-model manifest. Hidden refs route to repair work before
   handoff
 - RoboBook can reference MoonData artifacts and store accepted robot-domain
   summaries, but it must not become a URDF, raw, or cleaned dataset store
@@ -510,10 +510,10 @@ Exit criteria:
   frame refs, payload refs, and a rebuilt catalog without touching RoboBook
 - one raw imported dataset can be normalized into a canonical dataset with
   transform and lineage manifests
-- RoboBook memory cards contain accepted MoonData refs rather than raw dataset
+- RoboBook memory cards contain accepted MoonData refs instead of raw dataset
   ownership
 - robot model consumers resolve URDF and mesh/material assets through MoonData
-  refs rather than runtime-local or RoboBook-owned paths
+  refs instead of runtime-local or RoboBook-owned paths
 - MoonRobo readiness and platform queue can surface MoonData quality pressure
 - a curated dataset version can be exported from MoonData with lineage and a
   verification report
@@ -522,7 +522,7 @@ Exit criteria:
   data storage
 - MoonData status/context projections expose validation coverage and repair
   pressure, including open cleanup actions and applied repairs that still need
-  passed post-repair validation covering the current catalog; the same pressure
+  passed post-repair validation covering the current catalog. The same pressure
   blocks handoff readiness until cleanup is closed
 - MoonData can rebuild the compact catalog from manifests already persisted
   under its root
@@ -557,8 +557,8 @@ The selected architecture is
 [LunaKine actor deployment and LunaFlux LLM integration](LUNAKINE_DEPLOYMENT_PLAN.md).
 Create a separate `lunakine` actor runtime repository for native Ascend
 inference. MoonRobo retains LibTorch/CUDA training, actor export, observations,
-skill/reference supervision, and E1 SDK control. LunaFlux retains LLM inference;
-the task coordinator uses its output to propose typed skills for MoonRobo.
+skill/reference supervision, and E1 SDK control. LunaFlux retains LLM inference.
+The task coordinator uses its output to propose typed skills for MoonRobo.
 Run LunaFlux/MiniCPM and task coordination on DGX Spark. Run LunaKine and
 MoonRobo's E1 control loop on a separate Atlas 300V host, with one Ethernet
 port facing the Spark/task network and the other facing the E1. Bind the SDK
@@ -568,9 +568,9 @@ Start with portable actor export and an exact-card 300V probe, alongside
 MiniCPM qualification on the Spark's GB10 target. Implement
 LunaKine's prepare/run/close API, integrate simulation evaluation, qualify the
 E1 control runner, then connect language-driven skill selection and outcome
-feedback over the task link; validate network loss/reconnect and stale request
+feedback over the task link. Validate network loss/reconnect and stale request
 handling without blocking control. Runtime repositories do not import each
-other; extract shared
+other. Extract shared
 utilities only for demonstrated common needs. Repository creation and runtime
 execution are future implementation milestones.
 

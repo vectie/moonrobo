@@ -12,8 +12,8 @@ The [probe](../providers/motion_learning/paired_model_probe.py) holds each
 selected `cycle-adaptive` actor/critic fixed while comparing the shared initial
 world model against that actor's paired selected adapted model. The adapted
 file digest must match the actor checkpoint's recorded pairing. This compares
-the models on identical actors, critics, replay samples and physical states;
-it does not compare different controllers' trajectories as if they were paired.
+the models on identical actors, critics, replay samples and physical states.
+It does not compare different controllers' trajectories as if they were paired.
 
 The [frozen configuration](../examples/learning/g1-paired-model-probe.json)
 uses six constant-goal training cases, reset seeds 1950/1951 and requested
@@ -41,7 +41,7 @@ state/action restoration error zero. The probe reports three separate scores:
   critic tail. Every baseline and perturbation in this run ends in a fall,
   so none of these full-rollout returns is cut off by the ten-second cap.
 
-The last score exposes effects beyond the 0.64-second window; it remains
+The last score exposes effects beyond the 0.64-second window. It remains
 the existing discounted soft-continuation reward, not an undiscounted survival
 metric. Model predictions use those same physical origins even though the
 direction is fitted on replay. All parameter deltas, integration origins,
@@ -76,7 +76,7 @@ but all 52 perturbed full rollouts still fall.
 The [centered report](../output/research/g1-paired-model-centered.json) computes
 `(score(+s) - score(-s))/(2*s)` for s=0.01/0.1/1. These are directional finite
 differences along the saved Adam parameter delta, not a complete physical
-gradient; s is not an action angle. For adapted seed two, full-return slopes
+gradient. S is not an action angle. For adapted seed two, full-return slopes
 are negative at all three scales with the tail (-8.1974/-1.4469/-0.8950),
 positive without it (+11.7145/+3.7659/+2.7867). The same critic-bootstrapped
 physical window score without a direction tail is negative at the smallest
@@ -98,19 +98,19 @@ contribution to actor optimization differs. There are 200 actor updates per
 seed with the same replay, batch 64, learning rate 0.0003 and 32-step horizon.
 The new optional `critic_training_source: "frozen"` fits neither critic nor
 world model and performs no extra physical training collection. Actual checks
-confirm that both networks' weights remain unchanged throughout training;
-the actor still differentiates through them. Existing imagined-GAE and
+confirm that both networks' weights remain unchanged throughout training.
+The actor still differentiates through them. Existing imagined-GAE and
 physics-return modes retain their update paths.
 
 Each seed runs against its own paired world model. The aggregate policy
-report records initial model digests by seed rather than claiming a shared
+report records initial model digests by seed instead of claiming a shared
 model digest. Per-seed trainer reports retain their provider digest locally.
-The inherited dynamics report describes the incoming fit; it does not claim
+The inherited dynamics report describes the incoming fit. It does not claim
 new model fitting. Selected and latest incoming model weights remain sealed.
 
 Validation seeds 30–32 select at updates 0/1/5/10/20/50/100/150/200. Every one
 of the six runs selects update zero. Fresh final seeds 8200–8202 are unused
-for selection; both methods therefore evaluate the same incoming actors:
+for selection. Both methods therefore evaluate the same incoming actors:
 
 | Seed | Mean survival (s) | Joint RMSE (rad) | Falls / trials |
 | --- | ---: | ---: | ---: |
@@ -139,13 +139,13 @@ moon run scripts/score_g1_paired_tail.mbtx /absolute/path/to/moonrobo /absolute/
 Both training IDs above use the existing MoonData experiment import and
 read-only cockpit, preserving selected/latest actors, paired model weights,
 incoming dataset, reports and failures. The physical direction probe remains
-a separate local research artifact with training-batch/checkpoint digests; no new
+a separate local research artifact with training-batch/checkpoint digests. No new
 registry type, job service or UI flow is added. All physical execution flags
 remain false. Nineteen numerical tests pass, including a synthetic example
 whose actor direction reverses when the critic boundary is removed and whose
 window/tail prediction decomposition stays separate.
 All 885 native tests pass. Both imported experiments pass complete MoonData
-validation with zero findings; checksums bind each frozen model to its per-seed
+validation with zero findings. Checksums bind each frozen model to its per-seed
 trainer report. No public MoonBit API changes are introduced.
 
 The [teacher-initialization study](G1_TEACHER_INITIALIZATION.md) now adds

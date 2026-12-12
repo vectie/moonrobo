@@ -6,7 +6,7 @@ It includes a repeatable scoring harness and traces. A [PPO baseline](G1_PPO_BAS
 now trains directly in MuJoCo and is scored alongside model-based policies.
 A stable balance controller and paper-level efficiency comparisons remain
 outstanding. The subsequent [dynamics fit](G1_DYNAMICS.md) adds exploratory
-collection and a trainable state predictor; it does not change these control
+collection and a trainable state predictor. It does not change these control
 baseline results.
 
 Completed feedback runs now register their datasets and physics reports through
@@ -24,8 +24,8 @@ The G1 model comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mu
 revision `cda5236f98383f6fbaa4820c6b18dba892cd087f`, using
 `unitree_g1/scene_mjx.xml`. Its [README](https://github.com/google-deepmind/mujoco_menagerie/blob/cda5236f98383f6fbaa4820c6b18dba892cd087f/unitree_g1/README.md)
 identifies the Unitree-derived model and BSD-3-Clause license. Keep the upstream
-license alongside the model checkout. Assets are fetched into ignored `target/`;
-no SuperMimic Demo assets are used.
+license alongside the model checkout. Assets are fetched into ignored `target/`.
+No SuperMimic Demo assets are used.
 
 References are original procedural standing, waist sway, and arm-wave commands,
 not human motion capture. Distinct reference families are assigned to train,
@@ -36,7 +36,7 @@ establish broad motion generalization. NumPy and MuJoCo versions are pinned in
 ## Setup And Run
 
 From the repository root, using Python 3.12 (replace `python3.12` below with
-the path to that interpreter if it is not on PATH; the verified environment
+the path to that interpreter if it is not on PATH. The verified environment
 uses Codex's bundled Python 3.12):
 
 ```sh
@@ -77,26 +77,26 @@ root angular velocity, and previous actuator setpoints. This initial observation
 layout is not the paper's normalized history encoder.
 
 Each 20 ms control interval consists of an integer number of physics steps.
-State is copied before action and after stepping; observation and goal belong
+State is copied before action and after stepping. Observation and goal belong
 to the interval start. The action is the actual setpoint after exploration noise
 and actuator control-range clipping. The next observation carries that applied
 setpoint as previous action. No interpolation or invented feedback is used.
 
 Context contains sliding friction and whether actuation is enabled. Friction is
 set on geometry and explicit contact pairs because the latter override geometry
-values in this scene. The `unpowered` control disables actuation; a zero setpoint
+values in this scene. The `unpowered` control disables actuation. A zero setpoint
 on an enabled position servo would still exert force and is a different test.
 
-Use `action_noise_std_rad` for dynamics collection; zero is used by the checked-in
+Use `action_noise_std_rad` for dynamics collection. Zero is used by the checked-in
 evaluation configuration. Noise is seeded per trial and is recorded in the
 applied input. The configuration also freezes reference cases, seeds, duration,
 cadence, friction, and the root-height/upright termination thresholds.
 
 ## Outputs And Metrics
 
-`dataset.json` uses `moonrobo.motion-dataset.v1`; `report.json` contains simulator
+`dataset.json` uses `moonrobo.motion-dataset.v1`. `report.json` contains simulator
 and provider versions/digests, configuration, summaries, and per-trial replay.
-Scene hashes cover the entry XML only; the declared upstream revision identifies
+Scene hashes cover the entry XML only. The declared upstream revision identifies
 the remaining assets and is not an authenticated seal of an arbitrary local
 checkout. The provider does not register these files as MoonData artifacts yet.
 
@@ -108,9 +108,9 @@ Joint RMSE uses post-step joint positions against the interval's reference
 target. Pooled RMSE weights squared per-trial RMSE by observed step count.
 Different fall times mean different observation spans, so RMSE alone must not
 rank control quality. Falls and completed duration are reported alongside it.
-Reward is `exp(-joint_MSE / 0.09)`; it is a plumbing objective, not the paper's
+Reward is `exp(-joint_MSE / 0.09)`. It is a plumbing objective, not the paper's
 whole-body tracking reward. Root height below 0.35 m or upright Z below 0.5
-terminates the episode; reaching the configured duration truncates it instead.
+terminates the episode. Reaching the configured duration truncates it instead.
 
 ## Measured Result
 
@@ -124,12 +124,12 @@ three seeds, up to two simulated seconds per trial:
 
 The actual MoonBit reader accepted 198 train, 198 validation, and 200 test
 eight-step windows. Repeated datasets were byte-identical. The one-step test
-produced time-limit truncations; exploratory collection preserved noisy applied
+produced time-limit truncations. Exploratory collection preserved noisy applied
 actions. Full reports and traces are generated under
-`target/learning/g1-verification/` rather than checked into source control.
+`target/learning/g1-verification/` instead of checked into source control.
 
 Both simple controls fail the balance task. The experiment verifies physics
-sampling, scoring, and data integration; it does not pass SM-2's learned-policy
+sampling, scoring, and data integration. It does not pass SM-2's learned-policy
 baseline gate. Next work is an exploratory transition collection for world-model
 fitting and the CPU training/evaluation adapter, now implemented as the separate
 dynamics slice. Policy optimization and independent control evaluation follow.

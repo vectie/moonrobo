@@ -1,8 +1,8 @@
 # Interface Plan
 
-> **Integration migration — 2026-07-30:** The MoonClaw-specific robot routine
+> **Integration migration, 2026-07-30:** The MoonClaw-specific robot routine
 > endpoint described in earlier phases is retired. Current executable
-> integration uses a MoonRobo-owned capability adapter selected by MoonFlow;
+> integration uses a MoonRobo-owned capability adapter selected by MoonFlow.
 > MoonClaw remains the generic agent runtime. See
 > [Product contract](PRODUCT_CONTRACT.md).
 
@@ -125,7 +125,7 @@ controls inside the execution panels. See [`URDF_EDITOR.md`](URDF_EDITOR.md).
 The editor should provide a model tree, component inspector, validation panel,
 source diff, viewport picking, and transform controls for editable origins. It
 updates the MoonData robot-model artifact, writes RoboBook edit evidence, and
-refreshes the viewport; it does not execute robot commands.
+refreshes the viewport. It does not execute robot commands.
 
 ### Telemetry
 
@@ -291,7 +291,7 @@ routes, exposes `/api/moondata/status` as a read-only data-plane projection,
 and emits the Lepus project metadata. The first command control edits a
 high-level walk proposal, collects dry-run evidence, records approval, and
 re-evaluates to `ready-for-execution`. The execution control now hits the bridge
-execution boundary and records a completion receipt; the portable local host
+execution boundary and records a completion receipt. The portable local host
 uses deterministic completion, while native sidecar execution records the actual
 SDK sidecar response into the receipt and dispatch ledgers. The latest receipt
 and MoonRobo Loop product progress are both available from the cockpit snapshot,
@@ -312,7 +312,7 @@ context URL, making MoonClaw the normal route-decision host. The canonical Run
 Loop control remains as a secondary
 diagnostic over the same persisted MoonBook conversation and Robo loop
 artifacts. The cockpit no longer authors MoonClaw gateway-command request
-bodies; MoonClaw reads `/api/moonclaw/context`, selects the routine, and calls
+bodies. MoonClaw reads `/api/moonclaw/context`, selects the routine, and calls
 `POST /api/moonrobo/gateway/command` itself. The panel renders the accepted
 task, session, RoboBook memory path, MoonBook card count, loop proof, readiness,
 and handoff from the ask response, so the persisted task-message plans become
@@ -368,7 +368,7 @@ opens the persisted MoonBook task-message plan and renders the classification,
 gated route, suggested capability, review requirement, and physical execution
 flag as read-only evidence.
 When a command-review plan includes an intent draft, the rail can evaluate that
-draft through `POST /api/moonbook/task-messages/{task_id}/evaluate`; the
+draft through `POST /api/moonbook/task-messages/{task_id}/evaluate`. The
 dry-run, approval, and execute controls then call the matching `/dry-run`,
 `/approve`, and `/execute-sidecar` task-message routes so they stay bound to the
 reviewed message-derived intent and native sidecar response. The task-message
@@ -378,11 +378,11 @@ continuation verifies the latest status before evaluate, dry-run, approval,
 runtime start/health check, or sidecar execution. The MoonClaw platform queue reflects
 this same progression: it moves the command task from evaluate to dry-run to
 approve to execute as persisted evidence appears, but these command-message
-gates are explicit product routes rather than MoonRobo-owned agent actions.
+gates are explicit product routes instead of MoonRobo-owned agent actions.
 The same rail opens explicit product routes for selected work instead of
 submitting a generic runner request. For `bind-execution-feedback`, the rail
 uses `POST /api/moonrobo/executions/feedback` with a concrete feedback request
-from latest runtime-health telemetry; the desktop host refreshes that telemetry
+from latest runtime-health telemetry. The desktop host refreshes that telemetry
 from the active bridge immediately before dispatch.
 The message box does not store a parallel chat memory. It submits through the
 task route, renders the current user/Robo turn from the submitted task and

@@ -8,7 +8,7 @@ executable conformance tests and missing execution inputs.
 The final full native workspace result is **1,890 passed, zero failed**. All 49
 prior failures are addressed and three regression tests were added. The 120
 existing optional-device skip notices match the baseline exactly, including
-their messages; no new skip was introduced. The
+their messages. No new skip was introduced. The
 [sanitized execution report](evidence/native-tests-fixed-20261119.json) records
 the tested source revision, log hash, dependency identities and precision scope.
 
@@ -30,7 +30,7 @@ The independent learner reference now has explicitly named `native64` operations
 They use the scalar backend's Double arithmetic and corrected heading/rotation
 semantics, while original unprefixed operations retain their upstream semantics.
 Tests compare complete outputs, normalizer buffers, raw/applied gradients, Adam
-moments and steps, not just losses. Negative cases cover missing/extra keys,
+moments and steps, not only losses. Negative cases cover missing/extra keys,
 changed moments, shape/dtype mismatches and precision-state isolation after a
 failed oracle call. The rotation-fix test compares independently computed
 candidate corrections separately from the upstream bug measurements.
@@ -38,7 +38,7 @@ candidate corrections separately from the upstream bug measurements.
 The new [native test runner](../scripts/test_native.mbtx) requires an explicit
 dependency profile. It pins `moonc` and fingerprints the MuJoCo headers/runtime
 into the native build directory. This prevents cached headerless stubs when a
-caller changes only `CPATH`. Missing prerequisites still fail; none of these 49
+caller changes only `CPATH`. Missing prerequisites still fail. None of these 49
 cases was converted into a skip.
 
 The first full Linux run exposed six additional aligned-physics path failures
@@ -56,7 +56,7 @@ and no unrelated workspace language migration was performed.
 
 ## Evidence boundaries
 
-The independent Float64 conformance suite passed all 33 tests locally; the E1
+The independent Float64 conformance suite passed all 33 tests locally. The E1
 package passed all 25 tests with the qualified dataset/runtime on Spark. Native
 API checking completed with zero errors, formatting passed and generated public
 interfaces did not change. Existing deprecation and target-declaration warnings
@@ -66,7 +66,7 @@ Strict source-bound upstream Float32 qualification retains exact dtype, weight
 and optimizer comparisons and requires actual executed-upstream provenance.
 This task did not produce that Python execution evidence. Native conformance
 does not qualify bitwise Float32 paper parity, GPU physics or real-robot control.
-Existing optional device tests can print explicit skips; those are distinct
+Existing optional device tests can print explicit skips. Those are distinct
 from resolving the 49 failures. All remote execution used an isolated software
 test workspace, with no DDS, SDK takeover or robot motion.
 

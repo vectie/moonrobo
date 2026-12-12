@@ -30,7 +30,7 @@ For each saved cycle-5 actor and its frozen cycle-6 world model:
   previous-action reward derivative. No physical feedback is disabled.
 - Require exactly equal forward objective values and active imagined-step
   counts at the same base weights. This holds in all six pairs. Normalize each
-  raw parameter direction to unit L2; no Adam step or momentum is used here.
+  raw parameter direction to unit L2. No Adam step or momentum is used here.
 - Calibrate each sign on the fixed calibration inputs to raw latent-mean
   **logit RMS 0.001 or 0.005**, within 0.1% relative tolerance. These are
   dimensionless policy-output changes, not the radian action-tape amplitudes
@@ -71,13 +71,13 @@ full return in all three seeds at both amplitudes. At 0.005, per-seed mean
 changes are +0.07742/+0.12427/+0.19642, versus
 −0.01672/−0.00448/−0.04480 for full gradients. All anchor trials still fall.
 For FIFO, full gradients have larger pooled mean full-return gains at both
-amplitudes; the stopped-input route is not a uniformly better recipe.
+amplitudes. The stopped-input route is not a uniformly better recipe.
 
 Short-horizon reward and full return also differ. At 0.005, anchor stopped-input
 directions improve the actual H32 prefix in 7/9 trials and full return in 9/9,
 while full directions improve 3/9 in each. Negative directions mostly lose
 full return, but anchor full-gradient negative steps can improve the pooled
-full return slightly; the complete evidence is not reduced to a selected sign.
+full return slightly. The complete evidence is not reduced to a selected sign.
 
 The forward-equal gradient cosine similarities show substantial route changes:
 
@@ -87,7 +87,7 @@ The forward-equal gradient cosine similarities show substantial route changes:
 | Initial anchor | −0.26566 | 0.20859 | 0.11592 |
 
 An opposite or weakly aligned semi-gradient is expected to differ from the full
-controller derivative; that alone is not an autodiff failure. The physical
+controller derivative. That alone is not an autodiff failure. The physical
 results support a controlled training comparison, not adoption of the surrogate.
 The cohort contains only three known origin-zero conditions. It does not test
 the complete 27-cell quality gate, unseen motions, or sustained improvement over
@@ -107,7 +107,7 @@ described as independently verified exact restart state.
 
 Retain both replay methods and all seeds, and evaluate the complete unchanged
 27-cell suite. No new model/value fit is needed to isolate the actor-route
-intervention; neither no-tail objective calls its value model. This moves from
+intervention. Neither no-tail objective calls its value model. This moves from
 local directions to a measured learning result without adding an unrelated
 scheduler, storage migration or recovery framework. Broader motion acquisition
 and independent evaluation remain required parts of the full plan.
@@ -127,7 +127,7 @@ MotionDataset reading. MoonBit recomputes prefix/full returns, checks calibratio
 and verifies paired forward values, active counts and both origin batches.
 Maximum feature error is 1.61e-6, mean-logit error 2.98e-7, control error
 0.00001419 rad and quality reconstruction difference 4.77e-9. Reward
-reconstruction is exact. Arrays remain float32; original quality scalars are
+reconstruction is exact. Arrays remain float32. Original quality scalars are
 from float64 physics.
 
 The raw report SHA-256 is
@@ -136,7 +136,7 @@ Numerical provider wall time is 238.80 s on local CPU, excluding native
 verification and inherited data/model learning. No cost-to-target or GPU-hours
 claim follows.
 
-`imagined_objective` adds the optional `actor_feedback_gradient` route; its
+`imagined_objective` adds the optional `actor_feedback_gradient` route. Its
 default remains `full`. The physical controller is unchanged. The existing
 numeric exporter now reconstructs parameter-direction behavior and caches
 distinct coefficients separately. Eleven focused learning tests and four

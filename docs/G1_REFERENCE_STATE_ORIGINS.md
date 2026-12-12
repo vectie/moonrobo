@@ -1,7 +1,7 @@
 # G1 Reference Actor-State Origin Comparison
 
 Updated: 2026-10-23. Status: three-seed training and independent verification
-completed. All three new seed means improve; no policy passes the full gate.
+completed. All three new seed means improve. No policy passes the full gate.
 
 The [tail-training study](G1_REFERENCE_TAIL_TRAINING.md) found no consistently
 better final policy. Its prefix actor directly optimized only the first
@@ -31,9 +31,9 @@ step cap. Neither actor objective calls its critic.
 The reset arm samples episode starts uniformly. The trajectory arm samples
 uniformly with replacement from **all pre-action states of the current
 cycle's collection**. Longer surviving episodes therefore get more weight.
-The intervention includes that changed weighting; it does not isolate elapsed
+The intervention includes that changed weighting. It does not isolate elapsed
 time while holding the origin distribution otherwise fixed. Older model replay
-still serves dynamics fitting; it is not the actor-origin pool.
+still serves dynamics fitting. It is not the actor-origin pool.
 
 Every sampled state carries its exact H10 observation history, actual causal
 velocity EMA, reference observer state, reset origin, current phase and preview
@@ -75,8 +75,8 @@ continues to check every individual trial and its full duration.
 
 Seed 2 completes three pose-offset conditions at origin 20 seconds, each
 running the remaining **ten seconds**. They are not three full-thirty-second
-completions. The medium/low-friction cells pass all individual tracking limits;
-the standard-friction completion does not:
+completions. The medium/low-friction cells pass all individual tracking limits.
+The standard-friction completion does not:
 
 | Completed cell, seed 2 | Joint RMSE rad | Body RMSE m | Root position RMSE m | Root angle RMSE rad | Per-trial gate |
 | --- | --- | --- | --- | --- | --- |
@@ -91,12 +91,12 @@ coverage evidence, not release qualification or a model-based/PPO speedup.
 
 ## Verified sampling, memory and cost
 
-The new arms make 6,912 actor-origin draws; 6,874 are beyond reset. Draws can
+The new arms make 6,912 actor-origin draws. 6,874 are beyond reset. Draws can
 repeat the same state. Per-seed mean age is 2.45–2.67 seconds after the original
 reset and maximum age is 7.66 seconds. Independent reconstruction matches every
 draw to its seeded uniform sampling law and verifies ages against the correct
-episode. The old baseline did not record per-step indices; compact summaries
-mark those fields unavailable rather than reporting zero sampled origins.
+episode. The old baseline did not record per-step indices. Compact summaries
+mark those fields unavailable instead of reporting zero sampled origins.
 
 Common first model and value tensors match the inherited baseline exactly
 for all three seeds. A float64 gradient check at an archived one-second offset
@@ -114,16 +114,16 @@ bound does not establish a bound on accumulated policy drift or future actions.
 New physics totals **243 episodes / 66,414 transitions**. The paired report
 contains **603 episodes / 152,776 transitions**, including 360 / 86,362 inherited
 records. Every record passes numerical reconstruction and native MotionDataset
-reading. Episode budgets match; transition counts differ because survival
+reading. Episode budgets match. Transition counts differ because survival
 changes. Larger transition totals are not evidence of equal sample cost.
 
-Maximum causal feature reconstruction error is 1.97e-6; raw mean error is
+Maximum causal feature reconstruction error is 1.97e-6. Raw mean error is
 2.69e-7 and applied-control error 0.00001681 rad. Reward reconstruction is exact
 and quality reconstruction differs from original scalars by at most 5.23e-9.
 Archives are float32, with original quality scalars from float64 MuJoCo.
 
 New provider time is 306.39 local CPU seconds, preceded by 1.16 seconds of
-setup; it includes restoring archives and training/evaluating only the new
+setup. It includes restoring archives and training/evaluating only the new
 arms. It excludes inherited baseline/common-collection work and native
 verification. Standalone learner costs separately retain the original common
 collection charge. Reusing results saves repeated computation without proving
@@ -135,7 +135,7 @@ a learning-efficiency gain.
 - [Causal batch restoration and origin sampling](../providers/motion_learning/reference_learning.py)
 - [Native verification](../scripts/report_g1_reference_learning.mbtx)
 
-Artifacts are in `target/learning/g1-reference-state-origin`; inherited files
+Artifacts are in `target/learning/g1-reference-state-origin`. Inherited files
 remain at their original paths. The source report hash is
 `c9713dd0cdc6118d83c598a05120fbda15f7e29e946c57387704217d34c95387`.
 The [learning platform integration](G1_REFERENCE_LEARNING_PLATFORM.md) now registers
@@ -143,12 +143,12 @@ both arms with all 603 numeric records, cycle weights and verified provenance.
 The actual cockpit compares against the trained reset baseline and separates
 the two qualified individual cells from the unqualified full policy. Next
 validate whether trajectory-state updates support sustained learning over the
-full reference coverage. No default algorithm or physical authority changes;
-the complete [phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active.
+full reference coverage. No default algorithm or physical authority changes.
+The complete [phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active.
 
 The subsequent [training-duration comparison](G1_REFERENCE_EXTENDED_TRAINING.md)
 reconstructs these three cycles exactly before running three further cycles.
 Seed 0/1 survival improves to 12.004/10.219 s, but seed 2 regresses to 4.930 s.
-Only seed 1 gains five individual passes, including two twenty-second remainders;
-no full policy qualifies. All 684 paired records validate. Larger training budget
+Only seed 1 gains five individual passes, including two twenty-second remainders.
+No full policy qualifies. All 684 paired records validate. Larger training budget
 alone does not preserve this study's consistent three-seed improvement.

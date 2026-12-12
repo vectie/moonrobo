@@ -2,7 +2,7 @@
 
 Updated: 2026-10-23. This follows the [actor-update study](G1_ACTOR_UPDATE_STUDY.md).
 Online physical recollection and world-model correction now run between short
-actor segments. One seed gains survival with worse tracking; every final trial
+actor segments. One seed gains survival with worse tracking. Every final trial
 still falls. This implements another part of SM-3's learning loop without
 satisfying its stable-control gate.
 
@@ -10,7 +10,7 @@ satisfying its stable-control gate.
 
 Both cells start from the three selected `actor-lr-standard` actors/critics,
 the augmented counterfactual replay and its invariant world-model seed zero.
-The initial actor/critic weights are identical across cells; optimizers restart.
+The initial actor/critic weights are identical across cells. Optimizers restart.
 Actors use 200 updates, batch 64, learning rate 0.0003, 32 imagined steps and
 the same reward, bounded residual and terminal critic bootstrap as before.
 Actor starting states continue to come from the initial replay: the earlier
@@ -34,8 +34,8 @@ The adaptive model is cloned separately for each policy seed. Its input/output
 normalization remains exactly the initial training normalization, enabling
 comparison on a common scale. Model minibatch sampling uses its own seeded
 generator, so extra model fitting does not itself consume the actor/critic
-random stream. World-model weights are frozen during each actor update;
-action derivatives still pass through the model. Optimizer state persists
+random stream. World-model weights are frozen during each actor update.
+Action derivatives still pass through the model. Optimizer state persists
 within this process, without claiming exact restart support.
 
 Validation seeds 30–32 select actor/critic/model triples at updates
@@ -48,7 +48,7 @@ and latest model digests explicitly.
 Fresh final seeds 8100–8102 never select weights. The gate remains zero falls
 in all nine ten-second-maximum stand/sway/wave trials and mean joint RMSE
 at most 0.15 rad. These conditions differ from the preceding study's final
-seeds; comparisons below independently re-score incoming actors on the same
+seeds. Comparisons below independently re-score incoming actors on the same
 new conditions.
 
 ## Actual Control Results
@@ -81,7 +81,7 @@ The extra model optimizer work and changed collected trajectories also prevent
 a matched-cost efficiency claim.
 
 Each cell collects 720 actual training episodes across its three policy seeds.
-Fixed records 45,675 transitions; adaptive records 51,883. All 1440 episodes
+Fixed records 45,675 transitions. Adaptive records 51,883. All 1440 episodes
 end in falls, with no time-limit bootstrap tails in this run. These are
 training data, separate from the 54 final control trials, and remain preserved
 in the compressed per-seed physical records.
@@ -103,8 +103,8 @@ All selected models beat state persistence, reload identically and pass the
 frozen-weight autodiff/finite-difference check. Seed two improves average
 held-out prediction while still failing control. Its after-two-second test
 MSE worsens from 0.18211 to 0.19609 on only three overlapping windows. There
-are just eight late validation windows; neither sparse tail set establishes
-robust coverage. Numerical derivative consistency is not agreement with
+are just eight late validation windows. Neither sparse tail set establishes
+reliable coverage. Numerical derivative consistency is not agreement with
 physical derivatives, and eight-step prediction is not a 32-step closed-loop
 control guarantee. No held-out episodes enter online fitting.
 
@@ -115,11 +115,11 @@ moon run scripts/fit_g1_short_cycle.mbtx /absolute/path/to/moonrobo /absolute/pa
 moon run scripts/score_g1_short_cycle.mbtx /absolute/path/to/moonrobo /absolute/path/to/moonrobo/target/learning/g1-short-cycle-study /absolute/path/to/moonrobo/target/learning/g1-actor-step-study/actor-lr-standard/policy /absolute/path/to/moonrobo/target/learning/experiment-book/moondata /absolute/path/to/moonrobo/output/research/g1-short-cycle-study.json
 ```
 
-The charter and both configurations are frozen before training; numerical
+The charter and both configurations are frozen before training. Numerical
 provider sources are copied into the study directory before execution. The
 two IDs above register through the existing MoonData experiment path and
-read-only cockpit. Adaptive runs add optional latest-world-model payloads;
-selected models and full compressed physical training datasets remain ordinary
+read-only cockpit. Adaptive runs add optional latest-world-model payloads.
+Selected models and full compressed physical training datasets remain ordinary
 checksummed payloads. The policy report distinguishes the shared initial-model
 digest from each seed's selected/latest adapted model digests. No new service,
 workbench flow or physical permission is introduced.
@@ -130,13 +130,13 @@ and preserved action derivatives. All 885 native tests pass. The existing
 binary registry regression also checks that optional latest model bytes remain
 readable after removing the original run. General hardening remains deferred.
 Both imported sources pass complete MoonData validation with zero findings.
-`moon check` and `moon info` complete with zero errors; scoped `moon fmt` passes.
+`moon check` and `moon info` complete with zero errors. Scoped `moon fmt` passes.
 No public MoonBit interface changes are introduced by the optional payloads.
 
 Local disk pressure was reduced by losslessly archiving the old generated
 `g1-policy-round-3/train-batch.json` as `train-batch.json.gz`. Its source dataset,
 weights and reports remain intact. The active augmented input stays available
-as JSON; use `gzip -d` before an older workflow requiring the archived path.
+as JSON. Use `gzip -d` before an older workflow requiring the archived path.
 
 The [paired gradient study](G1_PAIRED_GRADIENT_STUDY.md) now compares these
 selected model/critic snapshots in restored physical origins through actual
@@ -145,6 +145,6 @@ one seed's local direction, while a fixed model/critic training comparison
 selects no new actors. More frequent fitting alone has not yielded stable
 control. Motion/history representation, successful-state coverage,
 long-horizon derivative error and critic boundary gradients remain open
-explanations; these results do not isolate one cause. Stable control, matched
+explanations. These results do not isolate one cause. Stable control, matched
 PPO efficiency, complete phase acceptance and E1/hardware qualification remain
 unfinished.

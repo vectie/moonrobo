@@ -141,23 +141,23 @@ moon run cmd/sdk_e1_bridge --target native -- serve [robobook-root] [host] [port
 It serves the bridge protocol routes for `contract`, `health`, `metadata`,
 `capabilities`, latest telemetry, and read-only observation session lifecycle.
 Without a
-snapshot file it uses generated SDK-shaped snapshots; with a `snapshot-json`
+snapshot file it uses generated SDK-shaped snapshots. With a `snapshot-json`
 argument it reads the latest `SdkE1Snapshot` file produced by an SDK collector.
 That collector maps the reference SDK `get_joint_state()`, `get_imu_data()`,
 `from_dds_get_joydata()`, and `get_mode()` calls into MoonRobo telemetry. The
 execute route parses and validates `ExecuteIntent` envelopes. It rejects by
-default in read-only mode; when launched as `control-gated`, it translates only
+default in read-only mode. When launched as `control-gated`, it translates only
 allowlisted high-control walk/run intents into SDK E1 command envelopes using
 the reference `HighController::publish_cmd(vertical, horizontal, action, data)`
 shape, writes that envelope to the configured command JSON outbox, and includes
 both the logical command URI and outbox path in the accepted receipt. Accepted
 command responses also include a telemetry frame whose `operator_input` echoes
 the command capability, intent id, bridge request id, receipt id, and persisted
-motion parameters; the host persists that frame as task-execution feedback.
+motion parameters. The host persists that frame as task-execution feedback.
 The supervised writer process
 watches that outbox and publishes through the SDK binding. Low-control and
 unsupported capabilities remain rejected at the bridge boundary. The same
-control-gated bridge exposes `POST /emergency/stop`; it requires the command
+control-gated bridge exposes `POST /emergency/stop`. It requires the command
 outbox, writes a zero-motion SDK `DEFAULT` envelope, and returns an
 `EmergencyStop` receipt plus command feedback telemetry without requiring a
 task-message dry-run or approval.
@@ -174,8 +174,8 @@ writes the high-control command outbox.
 `src/bridge_execution` closes the native ledger loop for reviewed task messages:
 it reloads the MoonBook task plan, verifies dry-run and approval evidence,
 posts the matching `ExecuteIntent` through `src/bridge_client`, and persists
-the actual sidecar response. Accepted responses become `Executed` receipts;
-rejected or error responses become `Failed` receipts with `bridge_error`, while
+the actual sidecar response. Accepted responses become `Executed` receipts.
+Rejected or error responses become `Failed` receipts with `bridge_error`, while
 the dispatch record still captures request id, route, status, message, and
 receipt id. If the accepted response includes telemetry, bridge execution writes
 it to `runs/telemetry/sidecar-execution/`, records a healthy runtime snapshot

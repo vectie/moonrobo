@@ -13,7 +13,7 @@ an explicitly unqualified preload candidate to both hold and genuine actor
 IPv4/UDP, RTPS DATA and January XCDR1 motor records without the SDK or C decoder.
 It checks 24 ordered IDs/errors and compares position, velocity and torque
 doubles bit-for-bit to decoded status. Duplicate sequences must have identical
-complete payloads; decoded sequences must occur exactly once. Tests cover a
+complete payloads. Decoded sequences must occur exactly once. Tests cover a
 known torque value, both endiannesses and signed zero.
 
 | Saved capture | Unique samples | Exactly matching motor fields |
@@ -26,8 +26,8 @@ Motor 7 at sequence `3141516` contains torque bytes `0000000068900640`, encoding
 `2.8205108642578125`. Sequence `3141517` contains eight zero bytes, with identical
 position `-0.10357093811035156`, velocity `-0.013187408447265625` and temperature
 `-5`. This is an exact transmitted zero, not display rounding or a field-offset
-error. In the 40-second capture, all torque fields are zero in 13,336 packets;
-other packets contain various subsets, including 180 with all 24 nonzero.
+error. In the 40-second capture, all torque fields are zero in 13,336 packets.
+Other packets contain various subsets, including 180 with all 24 nonzero.
 Temperature does not distinguish torque presence. This suggests source-side
 population/refresh behavior, but does not identify a firmware race or prove
 that every literal zero is invalid.
@@ -39,7 +39,7 @@ zero, without a validity flag, individual age or active PD command fields.
 The `lowcontroller.cpp` callback forwards `state.tau()` unchanged, and
 `get_joint_state()` copies that same buffer. The command buffer contains the
 local SDK application's commands, not factory controller output. Vendor
-`LowController::init` requests low mode and starts sending threads; it was not
+`LowController::init` requests low mode and starts sending threads. It was not
 used as a diagnostic.
 
 Receive-only discovery found publications `Robot_Status_Topic`, `T_NLP_Msg`
@@ -74,7 +74,7 @@ tau_ff_shadow = reported_tau_at_seed + kd * measured_velocity_at_seed
 
 This preserves the reported instantaneous effort under that model. The
 feedforward is then frozen. Only elbow positions 3/14 receive constrained actor
-changes; arm feedforward remains zero. Freshness, scheduling, model checks,
+changes. Arm feedforward remains zero. Freshness, scheduling, model checks,
 leg-drift and isolated-ankle handling retain their original limits.
 
 The launcher rejects this mode before creating live endpoints. The owners
@@ -105,7 +105,7 @@ unarmed. It cannot manufacture a successful powered hold or handback receipt.
 `reported-effort-hold-shadow-20261123-1` completed 1,000 ms with 87 proposal
 heartbeats and 902 observed packets. The independent audit matched its seed to
 the saved telemetry and verified all 24 complete records stayed fixed. Maximum
-accepted leg variation was 0.0218566°; one left and one right-only ankle event
+accepted leg variation was 0.0218566°. One left and one right-only ankle event
 cleared under the existing guard. The left-hip seed reported 2.7472534 Nm and
 the initial damping-compensated feedforward candidate was 2.7252712 Nm. These
 are proposed counterfactual efforts, not forces applied to the E1.
@@ -121,10 +121,10 @@ sequence `3692647` matched saved q/qd/tau exactly. The model identity remained
 Both sessions recorded `command_writers_created:false`, successful planner,
 decoder and sink exits, expected capture timeout 124, and no status/command
 feed error. NPU preparation took 2,913 ms and teardown 1,818 ms. The session's
-2,812 ms aggregate pipe-write maximum includes preparation, not a control tick;
-the owner drained 127 startup packets before establishing fresh telemetry.
+2,812 ms aggregate pipe-write maximum includes preparation, not a control tick.
+The owner drained 127 startup packets before establishing fresh telemetry.
 
-50 relevant native tests passed locally with warning denial; 27 owner/control
+50 relevant native tests passed locally with warning denial. 27 owner/control
 tests passed on `.191`, and both deployed owners and launchers built in native
 release with warning denial. The raw-reader unit test passed. All 28
 network-free Python admission/inventory/audit tests passed, including forged
@@ -136,19 +136,19 @@ Raw captures, target/status traces and audits remain in the named directories
 under `/home/jiaanguo/lunakine-deployment-20261117/actor-elbows-20261121`.
 Local report copies are in ignored `output/e1-torque-source-20261123/`.
 `reported-effort-trial-preparation-20261123-1.json` retains
-`ready_for_powered_takeover:false`. The software counterfactual is exercised;
-the requested reliable holding-effort source and physical takeover fix remain
+`ready_for_powered_takeover:false`. The software counterfactual is exercised.
+The requested reliable holding-effort source and physical takeover fix remain
 unresolved under the read-only constraint.
 
 ## Official online documentation and SDK search
 
 The old SDK-guide URL is obsolete. Noetix's document-center link now leads to
-the current [E1 comprehensive guide](https://web.noetixrobotics.com/docs/通用人形机器人/E1%20综合使用文档/),
+the current [E1 complete guide](https://web.noetixrobotics.com/docs/通用人形机器人/E1%20综合使用文档/),
 which was accessible during this follow-up. Its motor-state definition still
 contains position, velocity, reported torque, ID, error and temperature, without
 a torque-validity flag or individual field age. The generic status overview
 mentions gains, but the concrete state structure exposes no active gain/target
-snapshot. The documented error codes describe motor faults; no rule was found
+snapshot. The documented error codes describe motor faults. No rule was found
 making an error-free zero a qualified holding-effort measurement.
 
 The official SDK repository was fetched independently of the existing `vectie/sdk`
@@ -165,7 +165,7 @@ commands. The September callback migration `77c52e0` replaced the earlier
 getter interface without adding torque validity or a new effort source. The
 January callback/getter both copy the same reported `tau`. Inspection of the
 installed static archives found DDS serialization, callbacks, controller send
-methods and peripheral drivers; no callable alternate motor-effort readback
+methods and peripheral drivers. No callable alternate motor-effort readback
 was found. No SDK initializer was executed during that inspection.
 
 The legacy Feishu SDK link was not accessible through the search tool. It was
@@ -179,7 +179,7 @@ pins the official commit and header blob identities. The precise remaining
 vendor question is whether these zeros mean measured zero or absent updates,
 how torque validity/age is represented, and how to read current factory
 holding effort before takeover. The evidence package is prepared for that
-clarification; no message was sent to Noetix.
+clarification. No message was sent to Noetix.
 
 A fresh `.191` hold shadow (`official-source-hold-shadow-20261123-1`)
 completed 1,002 ms, 87 proposal heartbeats and 1,136 observed packets. Its
@@ -195,5 +195,5 @@ this official-source review.
 
 The review receipt and fresh hold evidence were attached to
 `.191`'s `official-source-trial-preparation-20261123-1.json`, with readiness
-still false. A reliable source and the physical takeover fix remain unresolved;
-the public search did not supply the missing protocol information.
+still false. A reliable source and the physical takeover fix remain unresolved.
+The public search did not supply the missing protocol information.

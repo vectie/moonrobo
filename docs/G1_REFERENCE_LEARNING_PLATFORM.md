@@ -3,7 +3,7 @@
 Updated: 2026-10-23. The [actor-state origin comparison](G1_REFERENCE_STATE_ORIGINS.md)
 now has two registered experiment entries and a verified cockpit comparison.
 All six final policies remain unqualified. Two individual trials in trajectory
-seed 2 meet the fixed limits; completing a trial alone does not establish this.
+seed 2 meet the fixed limits. Completing a trial alone does not establish this.
 
 The counts below describe this three-cycle integration. The subsequent
 [six-cycle replay integration](G1_REFERENCE_REPLAY_PLATFORM.md) adds the FIFO
@@ -18,22 +18,22 @@ and initial-anchor comparison without replacing these historical entries.
 
 Each entry exposes three final actors after 36 actor steps each. No intermediate
 checkpoint is newly selected. The trajectory entry compares against the actual
-trained reset baseline, rather than comparing both methods only to their incoming
+trained reset baseline, instead of comparing both methods only to their incoming
 prior. The original paired study and its independent verification remain bound
 to SHA-256 `c9713dd0cdc6118d83c598a05120fbda15f7e29e946c57387704217d34c95387`.
 
 Both entries preserve the same complete paired corpus of 603 numeric episodes /
 152,776 transitions: 243 new episodes / 66,414 transitions and 360 reused episodes /
 86,362 transitions. Registering the same bytes twice does not create independent
-physical evidence; the existing content-addressed BlobStore shares them.
+physical evidence. The existing content-addressed BlobStore shares them.
 
 The [reset registration](../output/research/g1-reference-reset-registration.json)
 and [trajectory registration](../output/research/g1-reference-trajectory-registration.json)
 retain import, idempotent reimport, API round-trip and whole-store validation
 evidence. No physical execution authority is granted.
 Final whole-MoonData validation passes with zero findings, blockers or warnings
-and 64 catalog entries. The book now has 44 registered learning experiments;
-catalog entries also include their stored source/summary records.
+and 64 catalog entries. The book now has 44 registered learning experiments.
+Catalog entries also include their stored source/summary records.
 
 ## Evidence and producer
 
@@ -62,7 +62,7 @@ assets are not RL actor or dynamics supervision labels in this study.
 The evidence retains cycle weights, not a complete optimizer, replay-buffer and
 simulator snapshot for exact training restart. Simulator assets are not newly
 archived. Export/registration use independent APFS clones on this local host to
-preserve existing bytes/paths without duplicating every extent; this is not a
+preserve existing bytes/paths without duplicating every extent. This is not a
 portable copy utility or a BlobStore change.
 
 ## Actual cockpit behavior
@@ -73,18 +73,18 @@ Open **MoonData → Learning experiments**, then inspect
 - The same-seed trained reset-only baseline and the 30/20/10-second remainders.
 - **2/27 individual trials meet all fixed tracking limits**, separately from
   **Full recorded suite: not qualified**.
-- A shortcut to the first trial meeting every limit; it is hidden when none do.
+- A shortcut to the first trial meeting every limit. It is hidden when none do.
 - Per-trial completion, joint/body/root position and root angle limits, with
   textual failure reasons. A completed trial with excessive error stays failed.
 - Dashed baseline physics, solid candidate physics and dotted full planned
-  reference. Physics ends at its actual termination; the reference continues.
+  reference. Physics ends at its actual termination. The reference continues.
 - Root angle error curves as well as root height, upright and position errors.
 
 The medium-friction pose trial starts at reference20 s and completes its
 remaining10 s, while its trained reset baseline falls at6.10 s. Joint/body/root
 position/root angle RMSE are 0.02290 rad /0.02293 m /0.02597 m /0.03787 rad.
 The standard-friction completion lasts the same10 s but exceeds all four limits
-(root angle0.15008 rad); it is visibly marked outside the tracking limits.
+(root angle0.15008 rad). It is visibly marked outside the tracking limits.
 The origin0 stand trial falls at7.24 s, while its planned trace still spans30 s.
 
 ![Individual pass with the full policy still unqualified](/Users/kq/Workspace/moonrobo/output/research/g1-reference-origin-platform.png)

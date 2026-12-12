@@ -2,7 +2,7 @@
 
 The operator found the first live-inference gesture too small and requested a
 larger upper-body action. The trial retains the explicit elbows-only scope:
-motor IDs 3 and 14 may change position; all other 22 position records are fixed.
+motor IDs 3 and 14 may change position. All other 22 position records are fixed.
 The operator confirmed normal handheld response, Walk mode, crane support and
 emergency-disable attendance before this larger trial.
 
@@ -13,9 +13,9 @@ The frozen actor remains
 The new reference is `bones-240327__wave_two_hands_R_001__A533_M`, 200 frames
 at 20 ms, exported using training's existing reference/goal encoder. This is a
 validation-split reference, not a claim that this exact gesture was in training.
-It supplies goals to real live Ascend inference; no joint trajectory is replayed
+It supplies goals to real live Ascend inference. No joint trajectory is replayed
 as a robot command. The shoulders remain fixed, so this is the elbow component
-of the conditioned action rather than a complete two-hand wave.
+of the conditioned action instead of a complete two-hand wave.
 
 The previous small trial clipped elbow targets to [−6°, 0°] and used 25% actor
 authority. `prepare_large_actor.mbtx` prepares a separate config with [−90°, 0°]
@@ -39,8 +39,8 @@ Artifact identities:
 
 `large-wave-shadow-20261123-1` completed 1,177 real Ascend inferences, 700 policy
 updates and 2,032 heartbeats over 23.525 seconds. Maximum inference, original
-input age and lateness were 3, 4 and 5 ms. All processes completed successfully;
-capture timeout 124 was expected. No motor/mode writers were created. Every
+input age and lateness were 3, 4 and 5 ms. All processes completed successfully.
+Capture timeout 124 was expected. No motor/mode writers were created. Every
 proposed target and holding-integral input passed the independent raw-status
 audit, with all 24 IDs checked and exact final elbow-target return.
 
@@ -55,7 +55,7 @@ elbow feedback was being evaluated as physical following. The corrected sender
 omits that physical assertion only in its existing loopback-only network
 namespace mode. It still validates actual model/adapter mathematics, clocks,
 fixed positions and holding effort. Live admission explicitly reconstructs the
-default strict following validator; the 5° powered bound is unchanged. Regression
+default strict following validator. The 5° powered bound is unchanged. Regression
 tests show the same large unsent sample fails powered following and that invalid
 leg effort still fails isolated replay.
 
@@ -71,11 +71,11 @@ labels remain: this preview tape is not a claim that the physical run exactly
 reproduced shadow targets. The policy and fresh-pose endpoints returned HTTP 200.
 The existing read-only mirror receiver in the older `typing-transfer-20261120`
 deployment was retained. An attempted additional subscriber exited on a shared
-temporary-file collision; no duplicate subscriber was left running. The web
+temporary-file collision. No duplicate subscriber was left running. The web
 relay uses prebuilt native follow/relay binaries so compiler diagnostics cannot
 enter its JSON stream. Stop the existing read-only receiver before a subsequent
 commissioning capture so that it has only one status subscription. The capture
-decoder's existing byte-exact retransmission deduplication was active; both real
+decoder's existing byte-exact retransmission deduplication was active. Both real
 trials passed complete input/continuity audits. No automatic control service was
 installed by this work.
 
@@ -97,14 +97,14 @@ return, mode 2 once / action 11 / zero axes, and participant deletion.
 | Measured residual three seconds later | 0° | −0.4808° |
 
 The maximum accepted leg displacement was 2.9288°, with leg position references
-unchanged. Raw maxima include brief ankle spikes; their largest leg excursion
+unchanged. Raw maxima include brief ankle spikes. Their largest leg excursion
 in the complete stream was 3.1320°. Leg integral effort reached its 7.5 Nm cap,
 so this does not solve precision holding or establish preload continuity.
 
 Live inference differed from stationary shadow. The larger observed fold is
 not a substituted preset: the model consumes the changing physical observation
 and previous applied action. During the first real trial, nominal neural elbow
-targets briefly passed −90°; the adapter clipped 18 left and 8 right policy
+targets briefly passed −90°. The adapter clipped 18 left and 8 right policy
 updates while retaining the same filter, slew and physical-following checks.
 The actual sent targets stayed within the explicit bounds.
 
@@ -116,8 +116,8 @@ returned exactly and the participant was deleted. The repeat's independent
 proposal/raw-input and wire audits passed all 307,608 motor records. Measured
 left/right changes were −64.5873° / −53.6588°, versus commanded changes of
 −67.5116° / −56.1511°. Residuals at disconnect were −1.2677° / −1.4207°, and
-three seconds later 0° / −0.0219°. Maximum accepted leg displacement was 2.9507°;
-all non-elbow position references remained fixed. The same 7.5 Nm holding cap
+three seconds later 0° / −0.0219°. Maximum accepted leg displacement was 2.9507°.
+All non-elbow position references remained fixed. The same 7.5 Nm holding cap
 was reached. Seventeen left and eight right policy ticks were position-clipped.
 
 Both real runs completed without a fault and retained the original 5° following
@@ -133,4 +133,4 @@ bug, which was fixed without changing the protection thresholds. Two further
 real elbow gestures completed and the operator confirmed seeing stable motion
 and normal handheld response. See the [failure, fix and further trials](E1_CLOSE_ANKLE_SPIKES_20261123.md).
 The operator then said they were shutting down for charging and requested shoulders for the next
-session; current powered authorization remains elbow-only.
+session. Current powered authorization remains elbow-only.

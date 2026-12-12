@@ -21,7 +21,7 @@ moon build cmd/telemetry_normalize cmd/telemetry_compare cmd/telemetry_path --ta
 The three rows describe a synthetic 10 m route. The comparator finds three exact
 elapsed-time pairs with zero position deltas and temperature rounding error near
 machine precision. The CSV's original timestamps exceed JavaScript's exact
-Number range; they remain exact Int64 values in the library and decimal text in
+Number range. They remain exact Int64 values in the library and decimal text in
 CSV. JSON encodes them as strings. The comparator separately aligns each run's
 first sample to elapsed zero according to its existing contract.
 
@@ -36,19 +36,19 @@ The recipe is a JSON array. Every object requires exactly six fields:
 - `source` matches an input name exactly, after the existing CSV parser trims
   surrounding header whitespace. No guessed aliases or suffix interpretation.
 - `target` is a nonempty unique final CSV name. No surrounding whitespace, comma,
-  quote, CR or LF; `timestamp_ms` is reserved. Unicode names are supported.
+  quote, CR or LF. `timestamp_ms` is reserved. Unicode names are supported.
 - `scale` and `offset` are required finite numbers. The formula is
   `output = input * scale + offset`, using Double arithmetic. Negative and zero
   scales are allowed. Nonfinite inputs, coefficients and results are rejected.
   Finite rounding, underflow or lost precision are not calibration checks.
 - `source_unit` and `target_unit` are required nonblank strings, retained exactly
   as supplied, including whitespace/escapes. Use an explicit label such as
-  `unspecified` when needed. They are metadata only; misleading labels are not
+  `unspecified` when needed. They are metadata only. Misleading labels are not
   detected and no conversion is derived from them.
 - Each source may be mapped once. Renames happen simultaneously, so swaps work.
   Collisions with either mapped or untouched columns fail. Unknown sources fail.
 - All input columns and rows remain in original order. Unlisted columns retain
-  their values and names; their unknown unit-label fields are omitted in JSON
+  their values and names. Their unknown unit-label fields are omitted in JSON
   (`None` in the library). An empty recipe is
   explicit identity. There is no channel drop, reordering, resampling or time
   shift. Applying a recipe twice is a new transformation, not automatically
@@ -63,10 +63,10 @@ Paths are context labels, not content hashes or immutable evidence identities.
 The report does not duplicate raw numeric values or raw CSV lexical formatting.
 
 `--csv` emits a reusable numeric CSV for the existing explorer, comparator, merge
-and trajectory APIs. Numeric spelling can change; integer timestamps cannot.
+and trajectory APIs. Numeric spelling can change. Integer timestamps cannot.
 The existing unquoted CSV contract applies. Unknown/duplicate options, invalid
-recipes or input produce a JSON error on stdout and exit 2, even in CSV mode;
-success exits 0. Check exit status before treating redirected output as CSV.
+recipes or input produce a JSON error on stdout and exit 2, even in CSV mode.
+Success exits 0. Check exit status before treating redirected output as CSV.
 The command writes only stdout and never overwrites inputs itself.
 
 Library entry points are `parse_normalization_recipe`, `normalize_csv` and

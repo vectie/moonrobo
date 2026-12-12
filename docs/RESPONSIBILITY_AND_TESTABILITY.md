@@ -15,7 +15,7 @@ dry-run → named approval → explicit execution.
 | Human authority and emergency takeover | Operator / host | Never delegated to an agent. |
 
 `ui/rabbita-cockpit/main/operator_flow.mbt` is a presentation component over
-the existing safety messages; it does not bypass backend policy. Editing a
+the existing safety messages. It does not bypass backend policy. Editing a
 command clears its prior dry-run receipt and approval in the UI model so stale
 authority is never presented as reusable.
 

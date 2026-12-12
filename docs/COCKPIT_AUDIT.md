@@ -58,7 +58,7 @@ also left excessive empty scene around the robot.
 
 The editor already supported source-preserving edits, model-tree selection,
 diagnostics, source diff, history, plugin parameters, and many geometry and
-joint fields. Its weakness was not feature coverage; it was progressive
+joint fields. Its weakness was not feature coverage. It was progressive
 disclosure. Every field family and inspection list appeared in one continuous
 surface regardless of the selected node or current edit task.
 
@@ -82,7 +82,7 @@ Three response-shape mismatches produced visible invalid-response errors:
 - empty Robo session execution proof used the same omitted optional field and
   failed for the same reason
 
-The backend state was valid; the UI parser rejected the serialized shape.
+The backend state was valid. The UI parser rejected the serialized shape.
 
 ### 7. Mobile layout was responsive in width, not in task priority
 
@@ -264,7 +264,7 @@ compaction.
 
 The example workspace currently has no initialized
 `moondata/indexes/catalog.json`. The new view correctly reports
-`not-initialized`; it does not invent sample records. The active example URDF
+`not-initialized`. It does not invent sample records. The active example URDF
 is still resolved through the existing RoboBook-selected runtime path. The
 unique-source design is complete only when the URDF and related mesh/material
 payloads are imported into MoonData, the RoboBook stores the selected MoonData

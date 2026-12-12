@@ -5,8 +5,8 @@ elbow sequence on Atlas `.191`. Its wire capture contains **83,745 full
 24-record command frames**, two drops per elbow from −90° to −60°, and exact
 return of the commanded targets. All 22 non-elbow command records stayed
 unchanged. Measured stroke bends were **58.96–86.80° left** and
-**59.44–86.67° right**. This establishes the recorded supervised elbow trial;
-it does not establish physically motionless legs, balanced standing, physical
+**59.44–86.67° right**. This establishes the recorded supervised elbow trial.
+It does not establish physically motionless legs, balanced standing, physical
 handback or autonomous actor-driven robot operation.
 
 This record supersedes earlier session notes saying that mode 2 or real elbow
@@ -30,7 +30,7 @@ mapping. LunaFlux's attention, tokenizer, KV cache and LLM scheduler do not
 implement this actor. Reusable ideas include resource ownership, explicit
 completion, artifact/version contracts and bounded requests. CUDA kernels
 cannot execute on Ascend unchanged. vLLM-Ascend can inform integration and
-serving patterns; it is not a drop-in robot actor engine. No measured percentage
+serving patterns. It is not a drop-in robot actor engine. No measured percentage
 of reusable LunaFlux code was established.
 
 Replacing LibTorch for training would additionally need differentiation,
@@ -48,7 +48,7 @@ The earlier RTX 2080 proposal was replaced by the separate DGX Spark. Recorded
 17 November inspection identified Spark's GB10, AArch64, Ubuntu 24.04.2,
 driver 580.178.04 and CUDA compiler 13.0.88. The selected model's 16 shards and
 nine native CUDA modules were prepared. Four native text requests matched
-upstream greedy choices across 34 sampled steps including EOS; measured maximum
+upstream greedy choices across 34 sampled steps including EOS. Measured maximum
 logit difference was 1.53125, so this is not numerical equivalence. Red/blue
 image probes, subsequent text reuse, JSON/SSE serving and two-host task planning
 to a recorded NPU shadow actor passed. Broader quality and sustained serving
@@ -56,14 +56,14 @@ remain separate work. Those checks did not drive the real E1.
 
 Atlas 300V was identified as **Ascend 310P3**, PCI `19e5:d500`, health OK.
 HDK 25.5.2 failed to build against the host kernel because of a `MIN` macro
-redefinition; it was uninstalled. Driver 26.1.1, matching firmware 9.0.0.9.220
+redefinition. It was uninstalled. Driver 26.1.1, matching firmware 9.0.0.9.220
 and CANN 9.1.0/310P operators were installed and verified after reboot on kernel
 6.8.0-149. These are dated installation observations, not a claim that no later
 administrator change occurred.
 
 The actual FP32 actor passed 1,000 post-reboot NPU calls / 29,000 action
 comparisons. Maximum absolute error against LibTorch was
-`2.86102294921875e-6`; transfer-inclusive latency was 2.333 ms mean,
+`2.86102294921875e-6`. Transfer-inclusive latency was 2.333 ms mean,
 2.392 ms p99 and 2.445 ms maximum. The session closed and NPU resources returned
 to idle. These sampled inference results do not qualify the complete physical
 control loop or long-term scheduling behavior.
@@ -72,12 +72,12 @@ The host later failed during PCI initialization with the RTX 2080, Ascend and
 FPGA installed: D2 resource-allocation errors and a B6 stall were reported.
 The operator increased the BIOS MMIO aperture from 1 GB to 16 GB and reported
 that all three cards then booted together. This supports a PCI resource-window
-explanation; an OS driver conflict was not established. Above-4G decoding and
+explanation. An OS driver conflict was not established. Above-4G decoding and
 MMIO settings are firmware/platform settings, not extra VRAM. Firmware rollback
-to 7.1.0.3.220 and VM passthrough were discussed; neither was established as the
+to 7.1.0.3.220 and VM passthrough were discussed. Neither was established as the
 successful fix. Keep this resolved BIOS configuration in the machine inventory.
 
-Management uses `enp4s0` on `192.168.2.191`; E1 uses the other port, `eno1`.
+Management uses `enp4s0` on `192.168.2.191`. E1 uses the other port, `eno1`.
 The operator confirmed `.191` is the only development computer, so `eno1` was
 persistently assigned `192.168.55.101/24`, without robot-side gateway/DNS.
 The discovered E1 is `192.168.55.102`. Keep the two networks separate and bind
@@ -89,26 +89,26 @@ DDS to the robot interface. The working cluster gateway port was 32123, not
 The purchase date `4/1/2026` is **4 January 2026**, using the Australian date
 format. The 5 January and 29 January guides describe an older interface than
 the supplied 3.1 SDK. The requested January `dds_demo_release_e1.tar.gz` was
-not obtained; no missing archive was reconstructed or represented as official.
+not obtained. No missing archive was reconstructed or represented as official.
 Saved discovery and wire captures, not the filename alone, establish compatibility.
 
 The robot status contains **24 motor records, IDs 0–23**. There are 23 modeled
-physical joints; slot 23 is reserved and its raw numeric value must not be
-interpreted as a joint angle. Left elbow pitch is ID 3, right is ID 14; leg
+physical joints. Slot 23 is reserved and its raw numeric value must not be
+interpreted as a joint angle. Left elbow pitch is ID 3, right is ID 14. Leg
 IDs are 5–10 and 16–21. The supplied joint map is versioned in
 [`deploy/e1/e1-joints.json`](../deploy/e1/e1-joints.json).
 
 The legacy getter copied only records 0–20. The fixed adapter/raw decoder reads
 all 24, retaining right-ankle, waist and reserved fields. The captured status
-layout is 1,156 bytes in plain little-endian XCDR1. Its count is at byte 372;
-the newer 3.1 variant has work mode there and count at 376. Both begin motor
+layout is 1,156 bytes in plain little-endian XCDR1. Its count is at byte 372.
+The newer 3.1 variant has work mode there and count at 376. Both begin motor
 records at byte 380. Schema selection uses the complete advertised DDS type ID,
 not a scan for any integer equal to 24. The captured old schema does not report
 firmware version, active command owner or active work mode.
 
 The SDK shutdown crash came from its background activity outliving the DDS
 writer during destruction. The wrapper retains callback state for process
-lifetime; the low-control plugin runs the vendor singleton inside a supervised
+lifetime. The low-control plugin runs the vendor singleton inside a supervised
 Linux worker. Close, normal exit, blocked initialization, stalled input and
 client death were exercised in loopback isolation. One installed explicit-close
 test checked all 751 targets × 24 fields/records over 15 seconds, then observed
@@ -132,7 +132,7 @@ shoulder roll was −4.5134° left and +3.3550° right. The SDK guide lists
 ranges. Its CSV has blank calibration/soft-limit fields. URDF origin rotations
 are geometry, not proof of this unit's encoder zeros. No unit-specific
 commissioning record was supplied. Clamping those readings to zero would change
-the requested pose; no such correction was applied.
+the requested pose. No such correction was applied.
 
 The first 9.2157° left ankle-roll jump exists in raw received bytes. It reverses
 one packet later, around 2.86 ms, implying roughly 3,220°/s while reported speed
@@ -140,7 +140,7 @@ remains around half a degree per second. Capture sequence/checksum checks did
 not show corruption there. Later captures contain single-packet 1.263° pitch
 steps and other posture-dependent combinations. Thus the 21-record copying bug
 was real, but fixing it did **not** remove every ankle spike. Reporting artifacts
-are strongly suggested by the immediate reversals and velocity mismatch; one
+are strongly suggested by the immediate reversals and velocity mismatch. One
 telemetry channel cannot prove that the hardware did not move.
 
 The standing guard no longer relies only on a list of known spike amplitudes.
@@ -152,7 +152,7 @@ waits for confirmation. Sustained abrupt drift can therefore take one additional
 packet to stop. Gradual over-limit drift, knee/other joint movement, velocity
 corroboration, partial recovery, missing recovery, invalid data and sequence
 problems still stop. `begin_hold()` preserves healthy history when capturing the
-hold; resetting that history had caused the first post-transition spike to fail.
+hold. Resetting that history had caused the first post-transition spike to fail.
 
 The original standing 1° stationary-joint criterion was our commissioning
 setting, not a vendor specification. Once the operator explicitly selected
@@ -160,7 +160,7 @@ crane-supported operation, a separate suspended profile accepted measured
 settling at non-elbow joints within SDK leg travel while preserving their
 command records. This is a different acceptance condition, not evidence that
 legs remained physically motionless. The latest raw report includes a maximum
-17.27° ankle excursion including spikes; it must not be presented as either
+17.27° ankle excursion including spikes. It must not be presented as either
 verified real travel or verified zero motion.
 
 ## Why the first elbow commands did not move
@@ -172,12 +172,12 @@ prediction can differ from the measured posture and affect legs. A 0.1° input
 therefore does not constrain output to 0.1° or isolate one joint. The observed
 approximately −13° proposal and leg changes were shadow outputs, not evidence
 of those physical motions. A deterministic elbow-only path was introduced for
-commissioning; it copies the hold frame and changes only selected elbow positions.
+commissioning. It copies the hold frame and changes only selected elbow positions.
 The successful trials below use this path, not the learned NPU actor.
 
 The first powered 5° trial sent 1,571 valid January-shaped frames, but requested
-**DDS mode 1**. The 29 January guide specifies 1 = highmode, 2 = lowmode;
-the 5 January guide says low control was not yet open. The C++ enum ordinal,
+**DDS mode 1**. The 29 January guide specifies 1 = highmode, 2 = lowmode.
+The 5 January guide says low control was not yet open. The C++ enum ordinal,
 handheld Walk mode and DDS mode field are different concepts. The elbow stayed
 at −1.89065° and the 1° following guard stopped after 3.242 seconds. A steady
 hold plus a working handheld could occur while factory control retained authority.
@@ -193,7 +193,7 @@ Motor payloads include embedded `controlcmd`, **action 11 and axes [0, 0]**,
 all 24 motor records and timestamp. The newer vendor writer omits `controlcmd`
 and has a different type ID, so restoring that writer would reintroduce the
 known mismatch. January documents describe action 11 inconsistently across
-interfaces; the newer enum uses another DEFAULT value. The implementation
+interfaces. The newer enum uses another DEFAULT value. The implementation
 preserves the exact tested combination, requests mode 2 once, and does not
 infer a firmware-mode ACK from sent packets. The successful later measured
 elbow motion establishes useful acceptance for that tested setup.
@@ -202,14 +202,14 @@ Robot source time was approximately **1,437.903 seconds ahead of host time**.
 Payload microseconds and DDS nanoseconds are handled coherently without changing
 either operating-system clock. Successful trials used host-domain timestamps.
 A robot-domain timestamp probe stopped on freshness after 0.729 seconds, before
-the stroke. Clock skew is real; its role in earlier failures was not proved,
+the stroke. Clock skew is real. Its role in earlier failures was not proved,
 and changing clocks is not the demonstrated fix.
 
 ## Pipeline and timing fixes
 
 A standalone mirror subscription and a trial observer running together produced
 duplicate RTPS DATA that tripped continuity checks. Use a single status observer
-during a trial; the packet decoder can refresh the mirror itself. Optional
+during a trial. The packet decoder can refresh the mirror itself. Optional
 mirror writes were moved to a bounded background worker, and planner heartbeats
 are emitted every 10 ms. The independent sender publishes at 2 ms and retains
 40 ms freshness and 10 ms publication-lateness checks. The final pipeline runs
@@ -218,14 +218,14 @@ for every prior following-error stop.
 
 Initial raised-arm shadow replay captured a real 15.6477 ms robot-source pause
 with consecutive sequences and a matching arrival gap. Suspended cadence now
-uses the existing 40 ms freshness budget; the separate standing spike-recovery
+uses the existing 40 ms freshness budget. The separate standing spike-recovery
 window remains 6 ms. Missing/duplicate sequences, reversed time, stale samples
 and motor errors remain failures. Raised target ticks schedule 20–40 ms from
 their actual prior tick, avoiding burst catch-up after a pause. Reference
 progress can wait when advancement would violate the existing 5° following
 check. The two powered raised runs recorded zero reference-wait ticks.
 
-Candidate modeled-joint gains remain kp 50; kd is 1 on ankles 9, 10, 20, 21 and
+Candidate modeled-joint gains remain kp 50. Kd is 1 on ankles 9, 10, 20, 21 and
 5 elsewhere. Reserved slot 23 remains position 0, kp 0, kd 5. Velocity and
 feedforward torque stay zero. No gain or torque-limit increase was used to
 make an unresponsive elbow move.
@@ -234,7 +234,7 @@ make an unresponsive elbow move.
 
 All rows below describe the archived 19 November trials. Durations include
 lead-in/tail holds. A completed command sequence and measured displacement are
-reported separately; stopped trials are retained rather than counted as passes.
+reported separately. Stopped trials are retained instead of counted as passes.
 
 | Evidence label | Active seconds / outbound frames | Outcome |
 | --- | ---: | --- |
@@ -254,7 +254,7 @@ reported separately; stopped trials are retained rather than counted as passes.
 
 The latest raised run started at −11.3984° left / −13.1470° right. Three seconds
 after disconnection, feedback was approximately −12.6443° / −13.8027°. Target
-return was exact; measured return was not identical. During each stroke the
+return was exact. Measured return was not identical. During each stroke the
 inactive elbow remained raised near 86.8° left or 86.7° right. These are measured
 bends, not exact attainment of both nominal endpoints.
 
@@ -262,28 +262,28 @@ The raised reference has 8,551 samples and a nominal 171-second trajectory:
 60 seconds raise, two seconds hold, four 16-second down/up strokes, 45 seconds
 return. Each drop/lift takes eight seconds. Peak angular stroke speed is about
 5.89°/s, compared with 2.62°/s for the earlier 10°/12-second cycle. Angular motion
-is faster; beat frequency is not higher. Startup holds and actual scheduling
+is faster. Beat frequency is not higher. Startup holds and actual scheduling
 explain the longer observed duration. This timing is also shown by the website.
 
 Before powered raised execution, `raised-shadow-fixed` completed all 8,551
-frames using live non-elbow telemetry with explicitly simulated elbow tracking;
-it created no command publisher. It validated the candidate and fixed target
+frames using live non-elbow telemetry with explicitly simulated elbow tracking.
+It created no command publisher. It validated the candidate and fixed target
 records, not the robot's ability to track them.
 
 ## Live website and reproducibility
 
 Host SDK/runtime installation, source changes, the static `eno1` address and
-BIOS MMIO settings persist. A trajectory is a per-session reference; the
+BIOS MMIO settings persist. A trajectory is a per-session reference. The
 preserved commissioning path does not flash E1 firmware or write a taught
 action slot. No automatic control startup service was installed. Session end
 does not itself guarantee restoration of a physical pose or factory authority.
 
 The [standalone live view](../ui/rabbita-cockpit/e1/README.md) shows measured
 23-joint pose plus IMU on the left and a labeled reference on the right. The
-root position is fixed; camera rotation is synchronized. Both elbow angles,
+root position is fixed. Camera rotation is synchronized. Both elbow angles,
 the 90° pose, individual 60° drops, playback and scrubbing are available. These
 controls do not publish motor commands. A stale source stops refreshing the
-private pose file; the local endpoint returns 503 after expiry.
+private pose file. The local endpoint returns 503 after expiry.
 
 ![Measured pane beside the planned raised-elbow preview](images/e1-live-preview-20261119.jpg)
 
@@ -294,20 +294,20 @@ per-asset hashes are retained. Training datasets and checkpoints are excluded.
 The clean-checkout validation for this archival change passed:
 
 - 42 native tests across the selected SDK/motion/filter/replay packages
-  (including the 40-test motion/low-control subset); optional vendor SDK ABI test explicitly
+  (including the 40-test motion/low-control subset). Optional vendor SDK ABI test explicitly
   skipped where proprietary dependencies were absent.
-- Two SDK-free C++ decoder/guard tests via CMake/CTest on `.191`; the same tests
+- Two SDK-free C++ decoder/guard tests via CMake/CTest on `.191`. The same tests
   passed Clang AddressSanitizer/UndefinedBehaviorSanitizer locally.
 - Full isolated raised replay: 87,333 DDS frames / 2,095,992 motor records,
   both −90° targets, two 30° drops each, zero change to other targets and
   disconnected endpoints. This fixture ran about 181 seconds with simulated
-  feedback; it is not another physical trial.
+  feedback. It is not another physical trial.
 - Six loopback-only scenarios: hold, suspended settling, full 5° elbow,
   motor fault, stale input and independent sender watchdog. The watchdog
   fixture recorded about 35 ms active publication before expiry. Namespace
   checks require `lo` only, so these tests cannot reach the robot network.
 - Four frontend checks covering all model hashes/geometry, reference poses,
-  complete smooth preview and read-only endpoint/staleness behavior; standalone
+  complete smooth preview and read-only endpoint/staleness behavior. Standalone
   Vite production build. Vite reports the normal >500 kB Three.js bundle warning.
 - Five pure transport-validation tests passed on `.191` without creating a
   DDS participant or opening the robot link.
@@ -316,15 +316,15 @@ The clean-checkout validation for this archival change passed:
 
 The first back-to-back portable fixture run revealed that async 0.20.2's
 recursive `mkdir` still failed on an existing `runs` directory. The harness
-now checks for existence before creating it; the complete default suite passed
+now checks for existence before creating it. The complete default suite passed
 on the subsequent run. This changes test setup, not live control semantics.
 
 Build/launch and archive-analysis instructions are in
 [`deploy/e1/README.md`](../deploy/e1/README.md). The sanitized report can be
-regenerated with `scripts/archive_e1_findings.mbtx ARCHIVE_PARENT NEW_REPORT`;
-it reads files and hashes only, never opens DDS or commands the robot. The
+regenerated with `scripts/archive_e1_findings.mbtx ARCHIVE_PARENT NEW_REPORT`.
+It reads files and hashes only, never opens DDS or commands the robot. The
 maintained commissioner was moved from a deployment-only shadow command name
-to `cmd/e1_commission`; transport paths are explicit arguments. Original run
+to `cmd/e1_commission`. Transport paths are explicit arguments. Original run
 hashes identify the exact deployed captures separately from that portable copy.
 
 ## What remains unverified

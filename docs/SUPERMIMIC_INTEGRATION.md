@@ -9,7 +9,7 @@ reproduction of the paper. A separate provider now uses 40 real LAFAN1 retargets
 matching G1 assets, default-pose scaled actions, Appendix A rewards and relative
 termination, soft survival, and imagined GAE critic/tail updates. Full-clip
 normalized returns are distinct from the legacy strict RMSE gate. CPU smoke
-and exact checkpoint continuation are verified; trained control quality,
+and exact checkpoint continuation are verified. Trained control quality,
 large-scale GPU execution, BONES-SEED and hardware qualification remain open.
 
 Use SuperMimic's learning approach to add a motion-skill development lifecycle:
@@ -26,13 +26,13 @@ actuation or change the existing bridge's capabilities.
 
 The [numeric data slice](MOTION_LEARNING_DATA.md) now supplies a MoonBit reader,
 split-aware window materializer, and CLI with a synthetic example. It is partial
-SM-1 progress; the gaps in the baseline table below remain until explicitly
+SM-1 progress. The gaps in the baseline table below remain until explicitly
 implemented and evaluated.
 
 The [G1 CPU physics slice](G1_CPU_PHYSICS.md) now supplies actual simulator
 transitions, procedural reference trials, scoring and replay. Simple controls
 still fall. A [PPO baseline](G1_PPO_BASELINE.md) now trains in that simulator
-and provides a shared-suite final-checkpoint comparison; it still falls too.
+and provides a shared-suite final-checkpoint comparison. It still falls too.
 
 The [differentiable dynamics slice](G1_DYNAMICS.md) now fits a residual model
 from noisy simulation windows and verifies held-out errors and eight-step input
@@ -53,12 +53,12 @@ The [disturbance initialization comparison](G1_DISTURBANCE_INITIALIZATION.md)
 now adds 432 actual clean/noisy student episodes with separate teacher labels,
 fixed supervised update budgets and independent noise audits. More noisy-arm
 seeds select updated weights, but all six final actors remain unqualified.
-Both supervised cells register with their complete training and audit records;
-more collected states alone have not solved the closed-loop control gap.
+Both supervised cells register with their complete training and audit records.
+More collected states alone have not solved the closed-loop control gap.
 
 The [balance-channel diagnostic](G1_BALANCE_INTERVENTION.md) then freezes these
 actors and substitutes selected teacher outputs. Four-ankle replacement removes
-the observed canonical falls; teacher velocity memory matters, but ten error
+the observed canonical falls. Teacher velocity memory matters, but ten error
 frames suffice for those conditions. These privileged oracle results are not
 learned-policy qualification. Next verify observation-derived COM/support and
 causal velocity features before training a new balance-feedback representation.
@@ -66,7 +66,7 @@ causal velocity features before training a new balance-feedback representation.
 The [observation-feature study](G1_OBSERVATION_BALANCE_FEATURES.md) now verifies
 that nominal root-relative geometry can be reconstructed from joint/gravity
 observations, with a differentiable implementation. A causal gyro/gravity
-filter approximates teacher velocity; rare large errors remain. Fixed-gain
+filter approximates teacher velocity. Rare large errors remain. Fixed-gain
 ankle feedback from those inputs closely matches the privileged H10 comparison
 in new physics trials, while both still fail some wave trials. The next step
 is learned feedback on verified features, not registering this fixed controller
@@ -77,15 +77,15 @@ shared heads on 54 training episodes only. Full causal memory completes all 27
 new ten-second canonical actor-condition cells, versus three H10 falls and
 twelve unchanged-parent falls. All nine independent-joint-sine audit cells
 still fall with either head. Full composite policies meet the observed small
-suite numeric threshold; development-set reuse, shared fitting and incomplete
+suite numeric threshold. Development-set reuse, shared fitting and incomplete
 motion coverage prevent release qualification. The subsequent
 [platform/duration study](G1_BALANCE_PLATFORM_AND_DURATION.md) registers both
 memory arms at ten/thirty seconds. All six full-memory wave extensions fall
 after ten seconds (mean 11.88 s), while stand/sway complete thirty seconds.
 The subsequent [long balance diagnosis](G1_LONG_BALANCE_DIAGNOSIS.md) finds
 that even the original complete teacher fails these conditions. An eight-cell
-training-only search increases its residual range and uses pose/rate feedback;
-the selected privileged teacher completes all 36 new thirty-second checks.
+training-only search increases its residual range and uses pose/rate feedback.
+The selected privileged teacher completes all 36 new thirty-second checks.
 The [sustained distillation](G1_SUSTAINED_BALANCE_DISTILLATION.md) then collects
 fresh teacher data and selects among five representations on training families.
 A shared sixteen-coefficient four-ankle law at 0.45 rad completes all 27
@@ -99,7 +99,7 @@ learning efficiency or physical qualification.
 The [full-body reference slice](G1_FULL_BODY_REFERENCE.md) now collects nine new
 successful training-family trajectories with complete root/body motion and a
 338-channel reference-only goal. Original controls reproduce all states exactly
-at 27 restored origins; commanding reference joint positions falls in all 27
+at 27 restored origins. Commanding reference joint positions falls in all 27
 trials. All 63 source/replay episodes pass the native reader. Feasible reference
 data and a common physical scoring interface now exist. The subsequent
 [reference initialization study](G1_REFERENCE_INITIALIZATION.md) trains a current/
@@ -120,10 +120,10 @@ starts both learners from an identical nonpassing zero-output checkpoint, with
 inherited feedback and normalization declared. Full causal controller memory,
 shared body/root reward, own-policy dynamics/physical-return critic fitting and
 H32 model/PPO updates now run. Two frozen three-seed protocols retain 666
-episodes / 167,996 native-validated transitions; all twelve final policies fail
+episodes / 167,996 native-validated transitions. All twelve final policies fail
 the unchanged quality gate. Including startup collection does not resolve the
-failures. Root position/velocity consistency is a measured next hypothesis;
-successful matched cost-to-target, physical gradient accuracy and full phase
+failures. Root position/velocity consistency is a measured next hypothesis.
+Successful matched cost-to-target, physical gradient accuracy and full phase
 acceptance remain unproven. These new study artifacts are not yet registered.
 
 A [paired root integration diagnostic](G1_REFERENCE_ROOT_INTEGRATION.md) now
@@ -132,12 +132,12 @@ but positive policy directions worsen all tested integrated-arm physical
 returns. All 75 probes validate natively. Prefix/tail decomposition points to
 critic-tail gradient sign reversal in two seeds, with model-prefix error also
 remaining. Test that distinction before adopting a model change or scaling
-training; no successful learning-efficiency or phase gate follows yet.
+training. No successful learning-efficiency or phase gate follows yet.
 
 The subsequent [tail direction comparison](G1_REFERENCE_TAIL_DIRECTIONS.md)
 now tests new prefix-only gradients physically using the same six frozen
-models. All six model/seed means improve at both fixed small amplitudes;
-free-model directions improve all nine full-return cells, integrated models
+models. All six model/seed means improve at both fixed small amplitudes.
+Free-model directions improve all nine full-return cells, integrated models
 eight. All 72 new episodes still fall. The paired native-validated report
 reuses older with-tail records explicitly. This establishes a useful local
 training hypothesis, not successful policy learning or cost-to-target.
@@ -145,19 +145,19 @@ training hypothesis, not successful policy learning or cost-to-target.
 The [actual tail training comparison](G1_REFERENCE_TAIL_TRAINING.md) subsequently
 tests that hypothesis with equal fitting/update budgets, all reset phases each
 cycle and bounded local steps. Its 603 episodes / 141,351 transitions validate
-natively; all six final policies fail every qualification trial. Prefix-only
+natively. All six final policies fail every qualification trial. Prefix-only
 does not consistently improve survival. Shared first fits and both objective
 gradients verify correctly, which does not substitute for physical quality.
-Actor rollout origins still cover resets rather than later physical states;
-test that distribution and expose these failures in the workbench before
+Actor rollout origins still cover resets instead of later physical states.
+Test that distribution and expose these failures in the workbench before
 adopting a new learning recipe or making efficiency claims.
 
 The [actor-state origin experiment](G1_REFERENCE_STATE_ORIGINS.md) subsequently
 trains from current-cycle physical transitions using their complete causal
 controller inputs. All three seeds improve paired survival and tracking, with
 two individual remaining-ten-second cells meeting quality in seed 2. No
-policy meets the complete 27-cell target. All 603 paired records validate;
-only 243 are new collection. This supports further sustained learning and
+policy meets the complete 27-cell target. All 603 paired records validate.
+Only 243 are new collection. This supports further sustained learning and
 inspection of failures, without granting a skill release or efficiency claim.
 The [learning result integration](G1_REFERENCE_LEARNING_PLATFORM.md) now registers
 both origin arms with all paired physical archives and cycle actor/model/value
@@ -170,12 +170,12 @@ The subsequent [reference training-duration study](G1_REFERENCE_EXTENDED_TRAININ
 rebuilds the first three trajectory-state cycles with identical weights before
 continuing to six. Two seeds improve survival, while the third regresses and
 loses its prior individual passes. Five seed-1 cells qualify, including two
-twenty-second remainders; no full policy qualifies. All 684 records /200,394
+twenty-second remainders. No full policy qualifies. All 684 records /200,394
 transitions verify natively, with 324 explicitly new. Fixed old-policy model
 diagnostics worsen in the regressing seed. Replay composition and physical
-update directions now warrant a controlled check; another budget increase
+update directions now warrant a controlled check. Another budget increase
 alone is not supported as a reliable fix. The six-cycle FIFO arm is subsequently
-registered with the initial-anchor comparison below; the complete duration
+registered with the initial-anchor comparison below. The complete duration
 comparison is not a separate registered experiment.
 
 The [initial-anchor replay comparison](G1_REFERENCE_REPLAY_ANCHOR.md) now tests
@@ -183,7 +183,7 @@ retention within the same six-cycle episode/update budget. Its fitting pool
 retains the original first collection from cycle 4 while remaining at 20,000
 windows. Seed 1 qualifies all nine known pose cells, including three full 30 s
 trials, but still falls in stand/sine conditions. Seed 2 survives longer without
-any individually qualified trial; seed 0 has more falls. All 927 records and
+any individually qualified trial. Seed 0 has more falls. All 927 records and
 model fitting draws validate. Old-policy H32 prediction error and control quality
 do not move consistently together. These remain unreleased research results,
 with full workbench and sustained complete-reference qualification open.
@@ -191,23 +191,23 @@ The [replay platform integration](G1_REFERENCE_REPLAY_PLATFORM.md) registers bot
 six-cycle arms and their full paired corpus. The cockpit compares the anchor
 candidate against the same-seed trained FIFO policy, retains all failures and
 separates thirty-second quality passes from completed-but-inaccurate trials.
-The usable nine-reference development dataset is complete for this study;
-large motion-library acquisition, unseen-motion evaluation and real-robot
+The usable nine-reference development dataset is complete for this study.
+Large motion-library acquisition, unseen-motion evaluation and real-robot
 training data remain outstanding.
 
 The subsequent [last-cycle alignment diagnostic](G1_REFERENCE_LAST_CYCLE.md)
 checks actual saved cycle-5/6 policy changes under the frozen cycle-6 models.
 Eighteen new and eighteen reused physical episodes validate independently.
 Predicted H32 reward-change signs agree with physical H32 changes in 8/18
-conditions; full-return signs agree in 13/18 with a different horizon. There is
+conditions. Full-return signs agree in 13/18 with a different horizon. There is
 no consistent short-term model/physics alignment or new policy adoption. Local
 physical action-response measurements are the next controlled model-quality
-check; larger motion coverage remains a separate unfinished requirement.
+check. Larger motion coverage remains a separate unfinished requirement.
 
 That [action-response measurement](G1_REFERENCE_ACTION_RESPONSE.md) now completes
 all 36 planned states with full solver snapshots and 288 new physical branches.
 H8 positive first-control directions improve return in every measured state at
-both amplitudes; H32 improves 27/36 and 32/36 and overstates mean response.
+both amplitudes. H32 improves 27/36 and 32/36 and overstates mean response.
 All 324 baseline/branch archives validate. These open-loop local results narrow
 the interpretation of the earlier saved-update disagreement: full control-tape
 changes and closed-loop feedback need a separate measured comparison before
@@ -215,7 +215,7 @@ changing model fitting. Complete policy quality and broader data remain open.
 
 The [complete-tape/feedback comparison](G1_REFERENCE_FEEDBACK_RESPONSE.md) now
 tests both direction sources under both execution modes. Its 648 records
-validate; fixed-tape own directions improve 35/36 states at both amplitudes,
+validate. Fixed-tape own directions improve 35/36 states at both amplitudes,
 while feedback own directions improve 26/36. Realized controls amplify small
 injections substantially in feedback execution. Two small-scale model derivative
 checks remain unresolved and explicitly flagged. The next useful ablation keeps
@@ -239,7 +239,7 @@ candidates. The complete workbench and qualified skill lifecycle remain planned.
 The [goal-coverage/model-refinement study](G1_GOAL_COVERAGE.md) now closes a
 PPO-assisted data/model/actor loop and registers its first bounded two-second
 pass, together with the extended ten-second failures. The inspector exposes
-both scopes; neither result grants hardware authority or proves stable control.
+both scopes. Neither result grants hardware authority or proves stable control.
 The [ten-second study](G1_LONG_DURATION_STUDY.md) now tests longer PPO and a
 tail-data refit: model predictions beat persistence on sparse late windows, while
 all selected actors still fail the long-duration control gate. That failed
@@ -251,7 +251,7 @@ experiment is also registered and inspectable as `long-refinement`.
 collection, differentiable dynamics fitting, and policy improvement through
 imagined rollouts. Its default fitting window is 8 steps and imagination horizon
 is 32, with a critic estimating later return. World-model parameters are frozen
-inside policy updates; gradients through its state/action inputs remain enabled.
+inside policy updates. Gradients through its state/action inputs remain enabled.
 The dynamics model is shared across motions of the same body. See sections 3
 and 4 and appendices A-D of the [paper](https://arxiv.org/pdf/2610.28480v1).
 
@@ -260,7 +260,7 @@ one H100. Zero failures after 9.8 hours on two GPUs concerns 129,514 training
 motions under specified simulation conditions. Hardware and training data differ
 between the compared systems. This is coverage evidence, not a guarantee for
 unseen motions or E1 hardware. Training uses simulator transitions and flat
-ground; terrain and object interaction remain outside the demonstrated scope.
+ground. Terrain and object interaction remain outside the demonstrated scope.
 See sections 4 and 6 and appendix F.
 
 Our inference is that shared dynamics could make a growing motion library more
@@ -341,9 +341,9 @@ flowchart TD
 
 The training provider is an external compute boundary, not a world model inside
 MoonRobo or a robot-specific MoonClaw runtime. Start with a suitable automatic
-differentiation runtime; keep MoonBit responsible for product contracts,
+differentiation runtime. Keep MoonBit responsible for product contracts,
 validation, and adapters. Provider orchestration belongs at the training
-provider boundary; robot execution remains a MoonRobo adapter operation.
+provider boundary. Robot execution remains a MoonRobo adapter operation.
 
 Keep per-step simulation, replay sampling, and inference in their worker/local
 runtime. Persist batches and checkpoints through canonical artifact interfaces.
@@ -354,7 +354,7 @@ training or actuator control loop.
 
 These are design names, not implemented types, endpoints, or CLI commands.
 Choose package locations and wire formats in SM-1, reusing MoonData identities
-and validation rather than introducing parallel catalogs.
+and validation instead of introducing parallel catalogs.
 
 | Contract | Required information |
 | --- | --- |
@@ -384,8 +384,8 @@ use the same conventions in training and deployment.
 Checkpoint payloads and their durable manifests are a proposed MoonData artifact
 extension. Add owned payload locations, catalog/rebuild behavior, integrity and
 lineage validation, and retention rules before claiming registration support.
-MoonFlow job records hold lifecycle state and refs; RoboBook holds summaries
-and selections rather than another checkpoint store.
+MoonFlow job records hold lifecycle state and refs. RoboBook holds summaries
+and selections instead of another checkpoint store.
 
 ## Evaluation And Qualification
 
@@ -401,9 +401,9 @@ of training motions separately from held-out generalization.
 
 Measure tracking, task completion, falls, joint violations, contact/slip,
 action smoothness, world-model rollout error, and runtime timing where observable.
-Record unavailable metrics rather than zero-filling them. Compare cost at the
-same target quality under matched body, data, simulator, hardware, and protocol;
-include seed variation and separate training, preprocessing, and evaluation cost.
+Record unavailable metrics instead of zero-filling them. Compare cost at the
+same target quality under matched body, data, simulator, hardware, and protocol.
+Include seed variation and separate training, preprocessing, and evaluation cost.
 The phase plan defines when thresholds and budgets must be frozen.
 
 Resume claims must distinguish exact continuation, tolerance-bounded numerical
@@ -429,7 +429,7 @@ Physical release follows the existing authority and evidence requirements in
 the product contract. Lost acknowledgement is an unknown outcome requiring
 reconciliation, not permission to repeat motion. Rollback deactivates the
 candidate and selects a previously qualified recovery behavior appropriate to
-the robot state; it is not an automatic in-motion policy swap.
+the robot state. It is not an automatic in-motion policy swap.
 
 Simulation evidence remains usable if hardware work is blocked. Deployment data
 can initiate diagnosis or recollection, but cannot silently retrain and activate

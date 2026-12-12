@@ -29,7 +29,7 @@ B=/tmp/moonrobo-joint-state-build/native/debug/build/cmd
 Use the executable locations reported by your Moon version. Build once, then run
 the binaries for clean stdout. Check the exit status before using output and
 redirect to a path distinct from both input files. `--help` prints usage. Input
-or option errors exit 2 with one JSON `error` object even with `--csv`; successful
+or option errors exit 2 with one JSON `error` object even with `--csv`. Successful
 imports exit 0. No partial recording is emitted after a late error.
 
 The synthetic fixture has four messages on physical lines 1, 3, 5 and 7. Its
@@ -44,7 +44,7 @@ timestamp_ms,shoulder.rad,elbow.rad_s,shoulder.nm
 ```
 
 Numeric spelling can differ. The output plot has two segments separated by a
-1500 ms recorded gap; no intermediate movement is reconstructed.
+1500 ms recorded gap. No intermediate movement is reconstructed.
 
 ## Explicit recipe
 
@@ -60,10 +60,10 @@ Numeric spelling can differ. The output plot has two segments separated by a
 
 Exactly these recipe keys and channel keys are required. Unknown, duplicate,
 missing or mistyped fields fail. At least one channel is required. Joint names
-match literally, including Unicode and punctuation; no aliases or suffixes are
+match literally, including Unicode and punctuation. No aliases or suffixes are
 inferred. Only `position`, `velocity` and `effort` are supported. Each joint/field
 pair and each target may be selected once. Targets must be nonblank, unique,
-unquoted CSV labels without surrounding whitespace, commas, quotes, CR or LF;
+unquoted CSV labels without surrounding whitespace, commas, quotes, CR or LF.
 `timestamp_ms` is reserved. Unit labels must be nonblank and are retained as
 metadata, never used to convert or infer revolute/prismatic units.
 
@@ -75,9 +75,9 @@ The timestamp policy is mandatory:
   nanosecond values and the discarded remainder (0–999999 nanoseconds).
 
 The result must be strictly increasing in milliseconds under either policy.
-Two messages that round down to one millisecond fail; no sample is silently
+Two messages that round down to one millisecond fail. No sample is silently
 merged or discarded. Clock reversal/reset also fails. Choose an appropriate
-recording or another higher-resolution analysis tool for these inputs; this
+recording or another higher-resolution analysis tool for these inputs. This
 importer does not resample them. No time zone, wall/simulation clock domain,
 clock synchronization or rebasing is inferred from the ROS stamp.
 
@@ -96,12 +96,12 @@ Each nonblank line must be one JSON object with:
 A selected joint must exist in every message and its selected field must be
 nonempty. Missing data is never replaced by zero, copied forward or dropped.
 Additional object fields are ignored, but duplicate JSON object keys are
-rejected anywhere in each line. Blank lines, CRLF and no final newline work;
-multiline pretty JSON does not. Empty recordings fail. Negative ROS seconds are
-valid in ROS but unsupported by MoonRobo's nonnegative recorded-time pipeline;
-they are explicitly rejected here. Numeric spellings use the JSON parser's
+rejected anywhere in each line. Blank lines, CRLF and no final newline work.
+Multiline pretty JSON does not. Empty recordings fail. Negative ROS seconds are
+valid in ROS but unsupported by MoonRobo's nonnegative recorded-time pipeline.
+They are explicitly rejected here. Numeric spellings use the JSON parser's
 Double representation and must resolve to in-range whole numbers. These stamp
-ranges are exactly representable; sensor values retain normal Double rounding.
+ranges are exactly representable. Sensor values retain normal Double rounding.
 
 This follows the official ROS 2
 [JointState field contract](https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/JointState.msg)
@@ -125,7 +125,7 @@ precision choices, unit labels and frames. These are traceability metadata,
 not content hashes, authenticated identity or immutable MoonData lineage.
 
 Pure API: `parse_joint_state_recipe(text)` and
-`import_joint_state_jsonl(text, recipe)` return `Result[..., String]`;
+`import_joint_state_jsonl(text, recipe)` return `Result[..., String]`.
 `JointStateImport::to_csv()` returns reusable CSV. Input and output are held in
-memory, not streamed. Public result arrays are mutable; use unmodified successful
+memory, not streamed. Public result arrays are mutable. Use unmodified successful
 results for exports. No robot, SDK, provider or physical system was exercised.

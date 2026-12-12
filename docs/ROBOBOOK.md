@@ -9,7 +9,7 @@ bridge.
 MoonRobo reads and writes durable RoboBook decorator files through the selected
 MoonBook path, while runtime ledgers and service state live in the MoonRobo
 product home under `.moonsuite/products/moonrobo`. The important boundary is
-simple: MoonBook is the durable substrate; RoboBook is the robot view, schema,
+simple: MoonBook is the durable substrate. RoboBook is the robot view, schema,
 and evidence projection.
 
 RoboBook should stay small. It is not a second durable knowledge system and it
@@ -206,7 +206,7 @@ and exposes each visual entry with link name, local visual origin, geometry
 parameters, resolved asset path, and asset status. The cockpit renderer uses
 that projection directly: it fetches scoped model asset bytes, loads resolved
 STL meshes, applies each visual instance transform, and fits the camera to the
-rendered body. Physics simulation is still a later layer; the current runtime
+rendered body. Physics simulation is still a later layer. The current runtime
 focuses on one-to-one model inspection, telemetry playback, and asset
 diagnostics.
 
@@ -223,7 +223,7 @@ file-storage change. A source folder that contains a `.urdf` file and a sibling
 `media/robot_models/`, rewritten into durable `DataRef`s, parsed, validated,
 and cataloged as a robot-model manifest. When `activate` is true, MoonRobo then
 updates RoboBook `model.primary` to the new MoonData model ref and writes a
-model-edit receipt. Archives should be extracted before import; the platform
+model-edit receipt. Archives should be extracted before import. The platform
 API imports folders so the same contract works from Lepus, Rabbita, MoonClaw,
 or a gateway command without giving the host route shell-extraction authority.
 

@@ -2,7 +2,7 @@
 
 Class: domain pack
 Visible surface: governed robot cockpit
-Maturity: experimental; bounded hardware validation
+Maturity: experimental (bounded hardware validation)
 Last reviewed: 2026-07-30
 
 ## Outcome

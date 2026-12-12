@@ -30,7 +30,7 @@ directly from its serialized bytes.
 
 The SDK exposes `MotorState.pos` as a double, and our decoder copies that double
 without a zero correction. The January development guide lists knee travel as
-0°–135°; it supplies no measured zero/allowed raw-feedback interval for this
+0°–135°. It supplies no measured zero/allowed raw-feedback interval for this
 individual unit. Candidate calibration currently uses zero offsets of zero and
 is explicitly unqualified.
 
@@ -43,7 +43,7 @@ alone. No claim that the real knee is exactly at mechanical zero is made.
 The completed new shadow capture was audited independently again: all 76,640
 unique samples over 224,977 ms contain the same knee-position bit pattern and
 match the live decoder exactly. The unchanged reading remains in the successful
-run rather than being replaced with zero.
+run instead of being replaced with zero.
 
 ## Software correction and retained checks
 
@@ -51,7 +51,7 @@ The shadow owner now calls `Detector::begin_hold()` on the already validated
 stationary history. This preserves the current raw pose, continuity, healthy
 streak and isolated-ankle confirmation behavior instead of switching to an
 absolute SDK-range gate. Nominal-range discrepancies remain visible in every
-proposal and in the final report; motor 19 is still listed. Previous applied
+proposal and in the final report. Motor 19 is still listed. Previous applied
 actions use the unchanged raw held targets, including this knee reading.
 
 The change is restricted to `--shadow`, whose only command sink is a file.
@@ -100,6 +100,6 @@ on Atlas. The raw-byte audit is reproducible with
 `scripts/audit_e1_knee_capture.mbtx PCAP DECODED_STATUS WRITER_GUID NEW_REPORT`.
 
 The passive session, decoder and observer all exited successfully. The observer
-received 73,736 status samples and discovered no command owner; a final
+received 73,736 status samples and discovered no command owner. A final
 receive-only discovery check passed with another 680 samples and no command
 publisher. The actor has exited. No motion or mode commands were sent.

@@ -9,7 +9,7 @@ Independent `telemetry_compare` channel deltas do not express coupled spatial
 separation. `telemetry_path` plots one recording. This command produces paired
 XY positions, Euclidean separation, aggregate separation and an overlaid route
 without changing either source. Existing bounded comparison machinery supplies
-alignment and interpolation; no new dependency or alternate parser is used.
+alignment and interpolation. No new dependency or alternate parser is used.
 
 ## Explicit recipe
 
@@ -35,7 +35,7 @@ columns, even outside the selected window.
 `first-sample` subtracts each full recording's first timestamp before selecting
 an inclusive `--window START_MS END_MS`. It is useful for comparable starts of
 separate runs, but does not detect whether those starts describe the same event.
-`absolute-timestamp` uses the clocks as recorded, with zero origins; the caller
+`absolute-timestamp` uses the clocks as recorded, with zero origins. The caller
 must already know those clocks are comparable. Default window is all times.
 
 Every selected baseline observation yields one row. A candidate observation at
@@ -49,7 +49,7 @@ nearest-route distance, dynamic time warping or a geometric Hausdorff metric.
 `candidate-gap-exceeds-limit` and `outside-candidate-range` rows retain baseline
 coordinates and available candidate bracket indices/timestamps, with null
 candidate/separation. Zero separation means an actual matching pair, never a
-missing observation. An empty baseline window is an error; a window with only
+missing observation. An empty baseline window is an error. A window with only
 unmatched baseline observations is valid and has no summary.
 
 ## Separation and summaries
@@ -89,7 +89,7 @@ matches on either side of an outage do not hide the outage. A gap row breaks
 both drawn routes. Zero cutoff produces points only. Lines are visual guides,
 not evidence of a continuous physically traversed path. Full candidate raw
 sample paths are not drawn. Large finite coordinate extents that cannot be
-represented safely in SVG return an error rather than invalid coordinates.
+represented safely in SVG return an error instead of invalid coordinates.
 
 ## Example
 
@@ -107,8 +107,8 @@ telemetry_planar examples/telemetry/planar-baseline.csv examples/telemetry/plana
 `--csv` and `--svg` are mutually exclusive. Invalid options, recipes, files or
 numeric operations emit JSON errors and exit 2 even in export modes. Help exits
 0. Inputs are only read. Choose new destination paths: shell redirection can
-truncate a file before the program opens it. All inputs/outputs fit in memory;
-there is no streaming, real-time ROS, hardware or provider integration. Double
-precision may lose small offsets at very large coordinates; choose sensible
+truncate a file before the program opens it. All inputs/outputs fit in memory.
+There is no streaming, real-time ROS, hardware or provider integration. Double
+precision may lose small offsets at very large coordinates. Choose sensible
 origins and units. Browser rendering and external consumers are separate from
 the native CLI and structural SVG checks.

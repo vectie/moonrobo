@@ -8,7 +8,7 @@ spreadsheet columns. It does not measure physical latency or calibrate a clock.
 This is a new offline inspection step after numeric CSV import or
 [rotated-capture stitching](offline-telemetry-stitch.md). Existing
 [event-aligned comparison](offline-event-comparison.md) compares different runs
-around explicitly chosen events; it does not scan offsets between two channels.
+around explicitly chosen events. It does not scan offsets between two channels.
 MoonData's [pipeline Phase D](MOONDATA_PIPELINE.md#phase-d-quality-and-review)
 identifies action/state lag as a review need. This command supports the recorded
 inspection slice of PRD MR-W04/B06 and carries B07-oriented processing/source
@@ -22,7 +22,7 @@ lineage. It does not create a MoonData capture, quality verdict or physical proo
 unrelated warm-up values. The extra temperature channel is retained in JSON.
 No part of this file is observed robot telemetry.
 
-Run from the repository root with Node; only built-in modules are needed:
+Run from the repository root with Node. Only built-in modules are needed:
 
 ```sh
 node scripts/telemetry-lag.mjs examples/telemetry/delayed-response.csv --reference command.n --response measured.n --reference-unit N --response-unit N --max-lag-samples 4 --min-pairs 6 > lag-scan.json
@@ -30,8 +30,8 @@ node scripts/telemetry-lag.mjs examples/telemetry/delayed-response.csv --referen
 ```
 
 The strongest positive association is at **+2 samples**: reference observation
-0 (1000 ms, 0 N) pairs with response observation 2 (1200 ms, 1 N); reference 1
-(1100 ms, 3 N) pairs with response 3 (1300 ms, 7 N); the final pair is reference
+0 (1000 ms, 0 N) pairs with response observation 2 (1200 ms, 1 N). Reference 1
+(1100 ms, 3 N) pairs with response 3 (1300 ms, 7 N). The final pair is reference
 9 (1900 ms, 4 N) and response 11 (2100 ms, 9 N). There are ten real pairs and
 correlation is approximately 1. The exact recorded timestamp difference is
 +200 ms. Swapping reference and response selects -2 samples / -200 recorded ms.
@@ -68,7 +68,7 @@ consumption has not been exercised for this feature.
 
 Use new output paths and check exit status: shell redirection to the input would
 truncate it before the process starts. The command itself reads files and writes
-stdout only. Success/help exit 0; errors exit 2 with one JSON `error` on stderr
+stdout only. Success/help exit 0. Errors exit 2 with one JSON `error` on stderr
 and no stdout. Complete validation and calculation happen before output.
 
 ## Selection and sampling contract
@@ -84,7 +84,7 @@ Required options are `--reference`, `--response`, `--reference-unit`,
   outside the selected window. Window selection retains original sample indices.
 - The selected window must contain 3 through 8192 observations and have exactly
   one positive integer-millisecond sampling interval. An irregular interval or
-  gap fails; choose an uninterrupted window instead. No jitter tolerance,
+  gap fails. Choose an uninterrupted window instead. No jitter tolerance,
   resampling, imputation or gap-spanning estimate is performed. Regular recorded
   timestamps do not prove complete acquisition or absence of dropped data.
 - `--max-lag-samples` is an integer from 0 through 256, smaller than selected
@@ -95,7 +95,7 @@ Required options are `--reference`, `--response`, `--reference-unit`,
   Lags with fewer pairs remain in JSON/SVG as `insufficient-pairs`, correlation
   null. They cannot be selected for CSV. A high pair count alone does not prove
   significance, independence, enough excitation or a representative window.
-- `--format json|svg|csv` defaults to JSON. JSON always includes the full scan;
+- `--format json|svg|csv` defaults to JSON. JSON always includes the full scan.
   `--lag-samples SIGNED_INTEGER` adds a detailed explicit selection. CSV requires
   that selection. SVG shows the complete scan and rejects a selection option.
   Selection is allowed for constant channels when enough pairs exist, even
@@ -104,8 +104,8 @@ Required options are `--reference`, `--response`, `--reference-unit`,
 The established unquoted numeric CSV contract applies: UTF-8, `timestamp_ms`
 first, unique printable channel labels, finite numeric cells, and strictly
 increasing nonnegative Int64 timestamp integers. The CLI decodes UTF-8 strictly.
-Int64 timestamps, intervals, requested bounds and signed offsets are JSON strings;
-none passes through Number. Channel values use finite binary64 precision.
+Int64 timestamps, intervals, requested bounds and signed offsets are JSON strings.
+None passes through Number. Channel values use finite binary64 precision.
 
 ## Calculation and interpretation
 
@@ -122,7 +122,7 @@ means, so pair counts and endpoints must be considered when comparing scores.
 Channels are scaled by their maximum absolute overlapping value before centering,
 with compensated sums and separately computed square roots to limit overflow.
 Rounding outside [-1,1] is clamped to that range. This is not exact-decimal
-arithmetic; small differences near large offsets can lose precision.
+arithmetic. Small differences near large offsets can lose precision.
 
 Constant reference/response subsets produce `reference-constant`,
 `response-constant` or `both-constant` and null correlation. Arithmetic that
@@ -132,7 +132,7 @@ retained as negative associations, not ranked as positive peaks.
 
 `highest_positive_association` lists positive candidate lags within 1e-12 of the
 computed maximum. This fixed absolute-coefficient tolerance groups numerical
-near-ties; it is not statistical uncertainty, a confidence interval or an
+near-ties. It is not statistical uncertainty, a confidence interval or an
 application threshold. No positive coefficient yields null. Repeated periodic
 patterns can yield several equal peaks, and nonperiodic/noisy recordings can
 have several nearly equal peaks. Always inspect the whole curve and raw pairs.
@@ -145,19 +145,19 @@ JSON format `moonrobo.telemetry-lag.v1` includes method version, raw UTF-8 sourc
 SHA-256, selected channels/units, window, original and selected sample counts,
 exact sampling interval, policies, complete lag curve, original selected rows
 (including unselected channels), and optional paired selection. Sample indices
-are zero-based original nonblank data rows; source lines are one-based physical
+are zero-based original nonblank data rows. Source lines are one-based physical
 lines. A hash binds bytes, not authorship, calibration, robot/session identity,
 command execution or source truth. Reports are not authenticated or immutable.
 
 The standalone SVG labels the sign convention and plots correlation on [-1,1].
 Undefined lags appear as crosses below the plot and interrupt the line. Marker
 labels include exact lag, recorded offset and pair count. Long channel names can
-overrun the fixed canvas; the full JSON remains complete. The SVG contains no
-external resources. Its XML structure and escaping are tested; graphical browser
+overrun the fixed canvas. The full JSON remains complete. The SVG contains no
+external resources. Its XML structure and escaping are tested. Graphical browser
 rendering and cockpit integration are not qualified.
 
 All source parsing and output live in memory. Only selected samples/lag range
-are bounded; very large complete inputs are not streamed. Runtime work is
+are bounded. Very large complete inputs are not streamed. Runtime work is
 proportional to selected samples times scanned lags. CSV normalizes number
 spellings, may lose negative zero, and omits source identity and lag metadata.
 No Moon command, dependency install, network, provider, bridge or hardware
@@ -166,7 +166,7 @@ MoonData storage, complete PRD B07 acceptance or cumulative qualification follow
 
 Reusable exports are `scanLag(text, options)`, `selectLag(report, lagSamples)`,
 `lagCsv(report, lagSamples)` and `lagSvg(report)`. Export helpers expect an
-unmodified successful report; they do not revalidate arbitrary hand-built objects.
+unmodified successful report. They do not revalidate arbitrary hand-built objects.
 They do not perform file I/O. The CLI supplies paths and explicitly selected
 output formats. Inputs and earlier outputs remain unchanged.
 

@@ -10,7 +10,7 @@ The implementation does support a more precise, reviewable graph ledger: one chu
 
 ## Scope and notation
 
-This review covers the explicit microbatch paths in [microbatch.mbt](../src/learning_aligned_gpu/microbatch.mbt) and [actor_microbatch.mbt](../src/learning_aligned_gpu/actor_microbatch.mbt), with FP32 tensors, no AMP, and the current eager C++ adapter. Both zero microbatch and microbatch equal to the logical batch select a different full-batch path (`learning.mbt:186,359`); the reduced lifecycle ledger must not silently apply to that path. In particular, the subsequent WM2048/actor512 trial uses the full world path and chunked actor path. Optional diagnostic traces, distributed collectives, alternate geometry, and other dtypes require their own allowances.
+This review covers the explicit microbatch paths in [microbatch.mbt](../src/learning_aligned_gpu/microbatch.mbt) and [actor_microbatch.mbt](../src/learning_aligned_gpu/actor_microbatch.mbt), with FP32 tensors, no AMP, and the current eager C++ adapter. Both zero microbatch and microbatch equal to the logical batch select a different full-batch path (`learning.mbt:186,359`). The reduced lifecycle ledger must not silently apply to that path. In particular, the subsequent WM2048/actor512 trial uses the full world path and chunked actor path. Optional diagnostic traces, distributed collectives, alternate geometry, and other dtypes require their own allowances.
 
 | Symbol | Meaning | Reviewed paper configuration |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ This review covers the explicit microbatch paths in [microbatch.mbt](../src/lear
 
 Unless stated otherwise, formulas count payload bytes with FP32 = 4, Int64 = 8 and Bool = 1. They do not include tensor/graph object headers, allocator size classes, CUDA alignment, fragmentation, library workspaces, or simulator memory. A narrow view keeps its entire underlying allocation alive: accounting must deduplicate by storage, not sum view `numel()` or tensor handles.
 
-The preserved model state floor is `16P` for parameters, parameter gradients, and two Adam moments. Frozen networks do not add another copy of parameters. Normalizers, immutable geometry tensors, optimizer bookkeeping, and temporary gradients are separate. The current planner adds 0.5 GiB to `16P`; this review does not remove that allowance.
+The preserved model state floor is `16P` for parameters, parameter gradients, and two Adam moments. Frozen networks do not add another copy of parameters. Normalizers, immutable geometry tensors, optimizer bookkeeping, and temporary gradients are separate. The current planner adds 0.5 GiB to `16P`. This review does not remove that allowance.
 
 ## Current rejection mechanism
 
@@ -61,9 +61,9 @@ save_optimizer_archives
   = common retained costs + replay capacity + archive_work + archive file cache
 ```
 
-`Learner::save_optimizers` calls the three saves sequentially; `mr_adam_checkpoint` destroys its local archive objects before returning. Thus three serializers are not simultaneously active. It does **not** follow that process memory returns to its previous level: the C++ allocator may retain memory, serialization can make internal copies, and file cache remains a different cost. The 6× estimate cannot be replaced with 2× merely from this call ordering. The 24 GiB physics floor, 4 GiB reference reserve, and CUDA cache retention also remain independent of actor host staging.
+`Learner::save_optimizers` calls the three saves sequentially. `mr_adam_checkpoint` destroys its local archive objects before returning. Thus three serializers are not simultaneously active. It does **not** follow that process memory returns to its previous level: the C++ allocator may retain memory, serialization can make internal copies, and file cache remains a different cost. The 6× estimate cannot be replaced with 2× merely from this call ordering. The 24 GiB physics floor, 4 GiB reference reserve, and CUDA cache retention also remain independent of actor host staging.
 
-The actor CPU change visible in the reviewed tree changes the compatibility-object term from `Bp × (k+1) × 128 KiB` to at most `256 × (k+1) × 128 KiB`, plus compact selected indices and existing block staging. At `Bp=4096,k=10`, that term falls from 5.5 GiB to 0.34375 GiB. It is a real host bound improvement, but `save_optimizer_archives` is still the largest phase; its peak above is unchanged.
+The actor CPU change visible in the reviewed tree changes the compatibility-object term from `Bp × (k+1) × 128 KiB` to at most `256 × (k+1) × 128 KiB`, plus compact selected indices and existing block staging. At `Bp=4096,k=10`, that term falls from 5.5 GiB to 0.34375 GiB. It is a real host bound improvement, but `save_optimizer_archives` is still the largest phase. Its peak above is unchanged.
 
 ## Proven storage and lifetime facts
 
@@ -82,13 +82,13 @@ The actor CPU change visible in the reviewed tree changes the compatibility-obje
 | Critic backward/Adam runs once per minibatch; only detached losses accumulate | Do not multiply one critic activation graph by 20 updates; retained metric scalars are capped at 256 before readback | `actor_microbatch.mbt:343` |
 | World/actor metrics retain three detached scalars per chunk | Count small scalar allocations and one stack/readback; not an entire retained graph | both microbatch files |
 
-The absence of retained saved variables is narrower than “everything from the graph is freed.” `states`, `actions`, concatenated states, rewards and failures still own result storage while in scope. Detaching a scalar shares its scalar storage; it does not alias optimizer parameter storage because these losses are newly produced arithmetic results. Parameter in-place updates therefore do not change those saved scalar values in the reviewed paths.
+The absence of retained saved variables is narrower than “everything from the graph is freed.” `states`, `actions`, concatenated states, rewards and failures still own result storage while in scope. Detaching a scalar shares its scalar storage. It does not alias optimizer parameter storage because these losses are newly produced arithmetic results. Parameter in-place updates therefore do not change those saved scalar values in the reviewed paths.
 
 ## Storage sets for the MLPs
 
 These formulas describe the main **saved activation payload**, under the reviewed operator implementation and conditional autograd saving. They are not complete memory caps. Final outputs, explicit caller-owned tensors, geometry, gradients and kernel temporaries must be added or storage-deduplicated separately.
 
-The upstream PyTorch 2.11 derivative definitions support the following rules: matrix multiplication keeps the operand needed for each requested gradient; out-of-place ELU and SiLU keep their input; tanh/sigmoid/sqrt use their result; arithmetic retains the operands needed for its derivative; `where` keeps its condition. Shape-only operations do not generally require a second payload. The deployed report says `2.11.0`, but the exact upstream build commit is not established; a refined admissible ledger must pin or validate the actual build. [PyTorch derivative definitions](https://github.com/pytorch/pytorch/blob/v2.11.0/tools/autograd/derivatives.yaml)
+The upstream PyTorch 2.11 derivative definitions support the following rules: matrix multiplication keeps the operand needed for each requested gradient. Out-of-place ELU and SiLU keep their input. Tanh/sigmoid/sqrt use their result. Arithmetic retains the operands needed for its derivative. `where` keeps its condition. Shape-only operations do not generally require a second payload. The deployed report says `2.11.0`, but the exact upstream build commit is not established. A refined admissible ledger must pin or validate the actual build. [PyTorch derivative definitions](https://github.com/pytorch/pytorch/blob/v2.11.0/tools/autograd/derivatives.yaml)
 
 | Network path | Candidate saved FP32 elements for `m` rows | Required storage interpretation |
 | --- | ---: | --- |
@@ -101,9 +101,9 @@ The upstream PyTorch 2.11 derivative definitions support the following rules: ma
 
 For the reviewed widths, the trainable world candidate is `24712m` floats, the frozen world candidate is `12291m`, both policy networks and tanh are `17084m`, and the tail critic is `384m`.
 
-LayerNorm here is **not** an opaque fused LayerNorm operator. [Network::forward](../src/learning_aligned_gpu/networks.mbt) explicitly computes mean, subtraction, square, mean, epsilon addition, square root, division, scale, bias, and SiLU. A saved tensor used by several of these operators is one storage allocation. Conversely, the normalized tensor required for trainable scale gradients is a distinct allocation. The arithmetic must follow this implementation rather than a generic “MLP activation factor.”
+LayerNorm here is **not** an opaque fused LayerNorm operator. [Network::forward](../src/learning_aligned_gpu/networks.mbt) explicitly computes mean, subtraction, square, mean, epsilon addition, square root, division, scale, bias, and SiLU. A saved tensor used by several of these operators is one storage allocation. Conversely, the normalized tensor required for trainable scale gradients is a distinct allocation. The arithmetic must follow this implementation instead of a generic “MLP activation factor.”
 
-The frozen formula requires actual conditional saving for frozen weights/scales to be verified against the built autograd operations. A conservative intermediate implementation may keep the trainable storage set for frozen calls; it must not quietly rely on an unverified smaller set. World input/output normalization also creates standard deviation vectors of widths 133 and 70; these can be retained for input gradients and output scaling. The world error standard deviation is shared across the `W` steps of one chunk. Policy history normalization adds a width-`d` vector per call when input gradients are required. These small vectors are distinct from the row-scaled terms above.
+The frozen formula requires actual conditional saving for frozen weights/scales to be verified against the built autograd operations. A conservative intermediate implementation may keep the trainable storage set for frozen calls. It must not quietly rely on an unverified smaller set. World input/output normalization also creates standard deviation vectors of widths 133 and 70. These can be retained for input gradients and output scaling. The world error standard deviation is shared across the `W` steps of one chunk. Policy history normalization adds a width-`d` vector per call when input gradients are required. These small vectors are distinct from the row-scaled terms above.
 
 One useful cross-check is the volume of all explicit forward operation results, **not their simultaneous peak**. Counting the local adapter's unfused `affine` as multiply plus add gives:
 
@@ -117,7 +117,7 @@ policy forward results, in FP32 elements:
   = 27476m + 2469
 ```
 
-The world expression includes both normalizations; the policy expression includes both MLPs, goal/history normalization, latent tanh and decoder concat. Its `4×32` comprises the encoder linear's two results, tanh, and the latent contribution to the decoder concat.
+The world expression includes both normalizations. The policy expression includes both MLPs, goal/history normalization, latent tanh and decoder concat. Its `4×32` comprises the encoder linear's two results, tanh, and the latent contribution to the decoder concat.
 
 These counts are suitable as operation-ledger cross-checks. They omit internal ATen packing, algorithm workspaces and backward operations, so they must never be presented as total allocation or peak bounds.
 
@@ -125,7 +125,7 @@ These counts are suitable as operation-ledger cross-checks. They omit internal A
 
 `Context::forward` loops over **every** kinematic body before selecting tracked bodies (`context.mbt:122`, then `:171`). Both the reward and critic feature builder call it twice, for state and reference. Even though critic features only consume body positions, the current implementation also computes rotations and velocities. Counting only 14 tracked bodies underestimates this work.
 
-The existing planner accepts the G1 dimensions and bounded network widths but has no `U` or `J` term. `Context::new` validates parent ordering, joint indices, and tracked indices; it does not cap total bodies. A future tighter geometry formula must bind verified `U,J,T`, topology/geometry identity, supported strides, dtype and observation mode. An unknown geometry must not acquire the refined admission path. Either retain an explicitly conservative supported-profile path with its own validated bounds or reject the unsupported refinement; the old heuristic is not a proof for arbitrary kinematics.
+The existing planner accepts the G1 dimensions and bounded network widths but has no `U` or `J` term. `Context::new` validates parent ordering, joint indices, and tracked indices. It does not cap total bodies. A future tighter geometry formula must bind verified `U,J,T`, topology/geometry identity, supported strides, dtype and observation mode. An unknown geometry must not acquire the refined admission path. Either retain an explicitly conservative supported-profile path with its own validated bounds or reject the unsupported refinement. The old heuristic is not a proof for arbitrary kinematics.
 
 For each FK call with `R` rows, a directly checkable forward-result tally is:
 
@@ -134,7 +134,7 @@ F_fk(U,J) = 66 × (U-1-J) + 159 × J   FP32 elements per row
 explicit FK result volume = 4R × F_fk(U,J)
 ```
 
-This sum counts every explicit forward result, even ones already dead, and therefore overcounts simultaneous explicit result storage. It excludes internal matmul copies/workspaces and all backward outputs. The root aliases the input state. A fixed child contributes position 6, offset rotation 9, pivot 6, zero joint velocity 6, linear velocity construction 36, and angular velocity 3 elements. A jointed child additionally builds its axis-angle matrix and pivot correction; the actual source tally is 159. Immutable per-body constants contain 15 floats, plus the shared 87 default/limit values.
+This sum counts every explicit forward result, even ones already dead, and therefore overcounts simultaneous explicit result storage. It excludes internal matmul copies/workspaces and all backward outputs. The root aliases the input state. A fixed child contributes position 6, offset rotation 9, pivot 6, zero joint velocity 6, linear velocity construction 36, and angular velocity 3 elements. A jointed child additionally builds its axis-angle matrix and pivot correction. The actual source tally is 159. Immutable per-body constants contain 15 floats, plus the shared 87 default/limit values.
 
 The geometry ledger must also cover, separately:
 
@@ -150,10 +150,10 @@ The geometry ledger must also cover, separately:
 
 Two concrete aliasing traps prevent a blanket “reshape/view is free” rule:
 
-1. `mat_to_6d` narrows a contiguous `[R,3,3]` tensor to its first two columns and reshapes to `[R,6]`. The row gaps make the six entries non-viewable as one flat dimension; the ordinary contiguous-input case allocates `6R` floats. Other reshape calls require stride-specific treatment, particularly `entry` on a matrix that may be transposed.
+1. `mat_to_6d` narrows a contiguous `[R,3,3]` tensor to its first two columns and reshapes to `[R,6]`. The row gaps make the six entries non-viewable as one flat dimension. The ordinary contiguous-input case allocates `6R` floats. Other reshape calls require stride-specific treatment, particularly `entry` on a matrix that may be transposed.
 2. Batched matmul can expand or pack broadcast/noncontiguous inputs internally. Public result dimensions alone do not bound this internal storage. The implementation must pin the supported dispatch/layout or retain an independent workspace allowance. [PyTorch matmul implementation](https://github.com/pytorch/pytorch/blob/v2.11.0/aten/src/ATen/native/LinearAlgebra.cpp)
 
-The adapter's `affine(x,a,b)` evaluates `x*a+b`, producing two results even when a scalar is zero or one; it is not an allocation-free fill or fused kernel. `select_where` arguments are computed before selection: both small-angle and general branches of the rotation functions incur work. Their branch predicates and saved arithmetic operands belong in the geometry graph ledger. Transcendental and matrix backward implementations, including gradient accumulation, remain a distinct unresolved part of the complete peak bound. [PyTorch manual backward implementations](https://github.com/pytorch/pytorch/blob/v2.11.0/torch/csrc/autograd/FunctionsManual.cpp)
+The adapter's `affine(x,a,b)` evaluates `x*a+b`, producing two results even when a scalar is zero or one. It is not an allocation-free fill or fused kernel. `select_where` arguments are computed before selection: both small-angle and general branches of the rotation functions incur work. Their branch predicates and saved arithmetic operands belong in the geometry graph ledger. Transcendental and matrix backward implementations, including gradient accumulation, remain a distinct unresolved part of the complete peak bound. [PyTorch manual backward implementations](https://github.com/pytorch/pytorch/blob/v2.11.0/torch/csrc/autograd/FunctionsManual.cpp)
 
 ## Phase equations for a replacement ledger
 
@@ -166,7 +166,7 @@ F(x) = 2 × 4 × H × x            # detached rewards and failures
 I(Bp) = 494174208 bytes
 ```
 
-`L` includes full references, goals, noise, start data and critic permutations. It remains resident while chunks run. The five epoch orders have `5HBp` Int64 entries; they are not regenerated by actor chunks.
+`L` includes full references, goals, noise, start data and critic permutations. It remains resident while chunks run. The five epoch orders have `5HBp` Int64 entries. They are not regenerated by actor chunks.
 
 For chunk `j`, with `p_j` already completed rows and `m_j` active rows:
 
@@ -189,11 +189,11 @@ critic phases:
   + max(normalizer/whole-input bootstrap, one trainable minibatch and GAE live data)
 ```
 
-Take the maximum of these phases, accounting for each phase's actual overlapping roots. In particular, do not add the maximum actor saved graph to detached feature building and two whole critic inputs if they occur at different times. On the other hand, `loss.backward()` does not kill explicit `states`, `actions` or reward tensors before detached feature construction; those must remain in the second phase.
+Take the maximum of these phases, accounting for each phase's actual overlapping roots. In particular, do not add the maximum actor saved graph to detached feature building and two whole critic inputs if they occur at different times. On the other hand, `loss.backward()` does not kill explicit `states`, `actions` or reward tensors before detached feature construction. Those must remain in the second phase.
 
-The six state outputs have total width 76 (`p3,R9,v3,w3,q29,qd29`). The initial flat state is width 71 and its views retain their original backing allocation; rotation is a separate width-9 result. `concat_states` allocates all six fields. History updates concatenate a new `k×d` row, and earlier policy inputs can retain earlier histories. Actions and `previous_actions` frequently alias the same action storages; do not charge two independent action arrays without checking the reference relation.
+The six state outputs have total width 76 (`p3,R9,v3,w3,q29,qd29`). The initial flat state is width 71 and its views retain their original backing allocation. Rotation is a separate width-9 result. `concat_states` allocates all six fields. History updates concatenate a new `k×d` row, and earlier policy inputs can retain earlier histories. Actions and `previous_actions` frequently alias the same action storages. Do not charge two independent action arrays without checking the reference relation.
 
-Critic normalizer update and frozen bootstrap operate on `R=(H+1)Bp` rows. With detached input and detached parameters, the bootstrap has no differentiable graph, but normalization and hidden layer results still allocate. The trainable minibatch is `ceil(HBp / critic_minibatches)=32768` rows here, independent of actor `m`. The 5×4 update schedule repeats that working set; it does not keep 20 simultaneous graphs. GAE tensors, targets, index-selected copies, optimizer/clip temporaries and pending metric scalars remain explicit items.
+Critic normalizer update and frozen bootstrap operate on `R=(H+1)Bp` rows. With detached input and detached parameters, the bootstrap has no differentiable graph, but normalization and hidden layer results still allocate. The trainable minibatch is `ceil(HBp / critic_minibatches)=32768` rows here, independent of actor `m`. The 5×4 update schedule repeats that working set. It does not keep 20 simultaneous graphs. GAE tensors, targets, index-selected copies, optimizer/clip temporaries and pending metric scalars remain explicit items.
 
 For world fitting, use a full logical world payload plus **one** `W`-step chunk graph, target/error geometry, backward temporaries, and scalar metrics from earlier chunks. Accumulated parameter gradients persist between chunks. Ten world updates are sequential, so their graphs are not tenfold resident.
 
@@ -213,23 +213,23 @@ After computing payload live sets, retain separate allowances for CUDA allocator
 
 ## Minimal reviewable follow-up
 
-1. Add a pure, versioned graph-ledger helper alongside admission. Inputs should include verified geometry dimensions/identity, actual execution path, dtype, widths, horizons and supported layout/backend identity. Use checked integer arithmetic and reject unsupported refinements. Produce named terms and phase maxima in the report; leave the existing formula active until the residual terms are justified.
+1. Add a pure, versioned graph-ledger helper alongside admission. Inputs should include verified geometry dimensions/identity, actual execution path, dtype, widths, horizons and supported layout/backend identity. Use checked integer arithmetic and reject unsupported refinements. Produce named terms and phase maxima in the report. Leave the existing formula active until the residual terms are justified.
 2. Separate actor graph, post-backward detached feature construction, reassembly, critic normalization/bootstrap and critic minibatch phases. Keep full logical payloads and original math/order. Give tail features/critic their own once-per-chunk term. Do not modify batch sizes, GAE, Adam or loss normalization as part of accounting.
 3. Add narrow structural CPU tests for storage aliasing versus copies, the non-view reshape, ragged final chunks, frozen parameter sharing, one-tail scaling, graph release between chunks, and unknown geometry rejection. These validate structural claims, not GPU workspace bounds or training equivalence.
-4. If additional instrumentation is needed, record tensor storage identity, allocation bytes, offset, strides, dtype and requires-grad status at adapter boundaries. Use non-owning/weak bookkeeping so the diagnostic does not itself retain graphs. Internal `affine` intermediates and ATen internal allocations require separate observation; recording only returned tensors is incomplete. Do not read tensor payloads for this accounting task.
-5. Preserve independent allocator/library/physics/archive allowances until their own implementation or allocator constraints justify a change. A revised graph ledger can reduce unjustified activation duplication without implying that all remaining coefficients are proven caps. Re-run fresh actual-free admission before any larger candidate; boundary telemetry and the 16 GiB reserve are safeguards, not continuous monitoring or an absolute OOM guarantee.
+4. If additional instrumentation is needed, record tensor storage identity, allocation bytes, offset, strides, dtype and requires-grad status at adapter boundaries. Use non-owning/weak bookkeeping so the diagnostic does not itself retain graphs. Internal `affine` intermediates and ATen internal allocations require separate observation. Recording only returned tensors is incomplete. Do not read tensor payloads for this accounting task.
+5. Preserve independent allocator/library/physics/archive allowances until their own implementation or allocator constraints justify a change. A revised graph ledger can reduce unjustified activation duplication without implying that all remaining coefficients are proven caps. Re-run fresh actual-free admission before any larger candidate. Boundary telemetry and the 16 GiB reserve are safeguards, not continuous monitoring or an absolute OOM guarantee.
 
 ## Measured evidence and throughput implications
 
-The local [micro256 training report](../output/spark-runtime-20261024/paper-batch-sweep-evidence-20261024-a/cases/micro256/train/report.json) and [phase report](../output/spark-runtime-20261024/paper-batch-sweep-evidence-20261024-a/phase-report-micro256.json) record 10 completed iterations and checkpoint publication; Docker exit was 0 with `OOMKilled=false`. The reported Torch allocated window peak is 2,337,255,936 bytes, reserved peak 4,009,754,624 bytes, and minimum boundary-observed CUDA free is 83,150,860,288 bytes. These counters are not the complete external physics memory peak, nor a continuous CUDA-free minimum. The report's cgroup observations must not be added to Torch-reserved or subtracted again from CUDA free.
+The local [micro256 training report](../output/spark-runtime-20261024/paper-batch-sweep-evidence-20261024-a/cases/micro256/train/report.json) and [phase report](../output/spark-runtime-20261024/paper-batch-sweep-evidence-20261024-a/phase-report-micro256.json) record 10 completed iterations and checkpoint publication. Docker exit was 0 with `OOMKilled=false`. The reported Torch allocated window peak is 2,337,255,936 bytes, reserved peak 4,009,754,624 bytes, and minimum boundary-observed CUDA free is 83,150,860,288 bytes. These counters are not the complete external physics memory peak, nor a continuous CUDA-free minimum. The report's cgroup observations must not be added to Torch-reserved or subtracted again from CUDA free.
 
 Excluding the first iteration, mean synchronized wall times are 3,887 ms for ten world updates, 6,348 ms for actor plus twenty critic updates, and 539 ms for collection/other inter-iteration work. They correspond to roughly 36%, 59% and 5% of those measured stages. Thus the useful next throughput question is how larger admitted chunks change model/geometry work and launch overhead. This evidence does not identify CPU collection as the main bottleneck.
 
-The adapter still performs a finite-gradient `.item<bool>()` synchronization at each optimizer step, and clipping may introduce further synchronization. Eager scalar geometry also launches many small tensor operations; increasing `m` reduces chunk call count but does not remove the per-step operator count or the 20 critic optimizer updates. GEMM utilization, kernel launch gaps and host dispatch need their own profiler evidence before promising speedups. Keeping memory occupied is not itself a throughput metric.
+The adapter still performs a finite-gradient `.item<bool>()` synchronization at each optimizer step, and clipping may introduce further synchronization. Eager scalar geometry also launches many small tensor operations. Increasing `m` reduces chunk call count but does not remove the per-step operator count or the 20 critic optimizer updates. GEMM utilization, kernel launch gaps and host dispatch need their own profiler evidence before promising speedups. Keeping memory occupied is not itself a throughput metric.
 
 ## Reviewed source identities
 
-The tree is shared and work continues in adjacent runtime/admission files. These hashes identify the reviewed source snapshot; the micro256 report identifies its own earlier executable and tensor library. No equivalence between those source snapshots is implied.
+The tree is shared and work continues in adjacent runtime/admission files. These hashes identify the reviewed source snapshot. The micro256 report identifies its own earlier executable and tensor library. No equivalence between those source snapshots is implied.
 
 ```text
 9c3d9f64b4f27292ec17a0f5ea9addbf6bd8b3776c9eae538ae86bbdbd40d90e  src/learning_native_admission/plan.mbt

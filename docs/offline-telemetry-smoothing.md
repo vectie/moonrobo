@@ -4,7 +4,7 @@
 time-weighted moving means at supported original timestamps. This is useful for
 inspecting a noisy joint-position trend before using the existing motion or plot
 commands. It is an offline transformation of a chosen mathematical model.
-Original observations remain in JSON; the output channels have `.mean` suffixes.
+Original observations remain in JSON. The output channels have `.mean` suffixes.
 
 ## Complete example
 
@@ -38,7 +38,7 @@ With the explicit 150 ms half-window (300 ms full width), six source timestamps
 have complete support. The first segment's output is 2.25, 2.75 and 3.25 rad at
 250, 400 and 550 ms. Six centers stay unsupported. The two connected output
 segments must be exported separately. A rate computed from the first export is
-approximately 3.333333 rad/s; it describes the smoothed model, not measured
+approximately 3.333333 rad/s. It describes the smoothed model, not measured
 velocity. Neither filtering nor a plausible rate proves anything about hardware.
 
 ## Model and gaps
@@ -56,27 +56,27 @@ Window endpoints inside source intervals use linear endpoint interpolation.
   The existing [numeric CSV contract](offline-telemetry-csv.md#csv-contract) applies.
 - Timestamps are nonnegative, strictly increasing Int64 milliseconds. Units,
   clocks, calibration, coordinate frames and timing jitter are not inferred.
-- Source intervals longer than `--max-gap-ms` split connected segments; equality
+- Source intervals longer than `--max-gap-ms` split connected segments. Equality
   is allowed. The full centered window must fit within one segment. The program
   never shortens a window, extrapolates, carries a value through a gap, or inserts
   artificial zero values. A source observation is not automatically a supported
   filtered estimate.
 - Unsupported centers are `recording-boundary` when the window extends past the
   overall recording, otherwise `source-gap-overlaps-window`. The recording-boundary
-  reason has precedence if both apply; all source gaps are still present in JSON.
+  reason has precedence if both apply. All source gaps are still present in JSON.
 - The integration includes only intervals with positive overlap. An exact left
-  endpoint excludes the preceding interval; an exact right endpoint excludes
+  endpoint excludes the preceding interval. An exact right endpoint excludes
   the following one. Merely touching a gap does not cross it.
 - Centered filtering uses future observations and is unsuitable for a causal
   live control loop. Smoothing can hide peaks, attenuate fast movement and alter
   event timing. This box filter is not a guarantee of anti-aliasing or noise
-  removal; choose the window deliberately and keep the raw data for inspection.
+  removal. Choose the window deliberately and keep the raw data for inspection.
 - This numeric method is unsuitable for wrapped angles, categorical channels,
   discontinuities or quaternions without domain-specific processing. For periodic
   positions, consider the existing [unwrapping](offline-periodic-unwrapping.md)
   workflow first, while retaining its ambiguity assumptions and segment choices.
 - Floating point calculations use normalized endpoints and compensated summation
-  to avoid avoidable overflow; rounding and underflow still apply. The normalized
+  to avoid avoidable overflow. Rounding and underflow still apply. The normalized
   result is clamped to [-1, 1] before restoring the per-window magnitude scale,
   enforcing the mathematical convex-mean bound against rounding overshoot.
 
@@ -85,12 +85,12 @@ Window endpoints inside source intervals use linear endpoint interpolation.
 Success exits 0. Invalid options/input, unsupported CSV selection and bounded-work
 limits emit a JSON `error` and exit 2, including in CSV mode. `--help` lists flags.
 All flags may occur once. Both `--half-window-ms` and `--max-gap-ms` are required.
-The half-width is 1 through 4611686018427387903 ms; gap cutoff is positive.
+The half-width is 1 through 4611686018427387903 ms. Gap cutoff is positive.
 Everything fits in memory. There is a 100000-source-row cap and at most 1000000
 interval-channel contributions across all supported windows. Reduce the window,
 selected channels or recording length if the contribution limit is exceeded.
-Split records with enough overlapping input to support the wanted edge windows;
-a split without overlap loses filtered edge values.
+Split records with enough overlapping input to support the wanted edge windows.
+A split without overlap loses filtered edge values.
 
 JSON has `input_file` and `smooth`, with format `moonrobo.telemetry-smooth.v1`:
 
@@ -110,7 +110,7 @@ JSON has `input_file` and `smooth`, with format `moonrobo.telemetry-smooth.v1`:
 CSV contains `timestamp_ms` and suffixed numeric channels. Without `--segment`,
 it succeeds only when the output is nonempty and all means belong to one source
 segment. With multiple output segments, select an ID shown in JSON. Empty or
-nonexistent segments fail. `--segment` requires `--csv`; JSON always retains the
+nonexistent segments fail. `--segment` requires `--csv`. JSON always retains the
 complete analysis. Keep JSON and the original input beside exports: CSV alone
 omits the model, missing centers and lineage. Do not concatenate disconnected
 segments for a downstream operation that would reconnect across their gap.
@@ -118,9 +118,9 @@ segments for a downstream operation that would reconnect across their gap.
 The reusable API is `src/telemetry_csv.smooth_csv(text, channels,
 half_window_ms=..., max_gap_ms=...) -> Result[TelemetrySmooth, String]`.
 `TelemetrySmooth::to_csv(segment?)` exports one connected subset. Like the
-existing resampling API, source gaps use the public `ResampleSourceGap` record;
-no redefinition or altered existing behavior is required. API inputs are CSV
-text; there is no file mutation, network access, provider, device or dispatch.
+existing resampling API, source gaps use the public `ResampleSourceGap` record.
+No redefinition or altered existing behavior is required. API inputs are CSV
+text. There is no file mutation, network access, provider, device or dispatch.
 Input paths are context, not content hashes or durable MoonData evidence IDs.
 This contributes to inspectable processing, not full PRD acceptance or durable
 proof retention.

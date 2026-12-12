@@ -1,7 +1,7 @@
 # G1 Full-Reference Learning Comparison
 
-Updated: 2026-10-23. Status: two bounded, matched-prior studies completed;
-all twelve final policies fail the unchanged reference quality gate.
+Updated: 2026-10-23. Status: two bounded, matched-prior studies completed.
+All twelve final policies fail the unchanged reference quality gate.
 
 This extends the [reference initialization](G1_REFERENCE_INITIALIZATION.md)
 and [platform integration](G1_REFERENCE_PLATFORM.md) with actual full-body
@@ -16,9 +16,9 @@ Both methods start from the same pre-supervision zero-output actor checkpoint:
 Its learned residual is zero, but its previously fitted relative balance head,
 reference-derived normalization and static body geometry remain active. This
 is a shared inherited prior, not learning from scratch. The three seeds govern
-new collection and optimization; their incoming neural weights are identical.
+new collection and optimization. Their incoming neural weights are identical.
 The initial mean policy falls in all 27 cells, averaging 5.62815 seconds.
-The separately reported supervised initializer already passes; its history
+The separately reported supervised initializer already passes. Its history
 and development cost are not assigned to either new learner as zero-cost work.
 
 The nine reference clips and manifest are unchanged:
@@ -29,10 +29,10 @@ studies. Models and critics fit only newly collected learner trajectories.
 
 Each method/seed receives three collection/update cycles, with nine physical
 episodes per cycle and a maximum of twelve actor steps per cycle. The first
-noisy collection is shared within a seed and charged to each standalone method;
-subsequent collections use each method's own policy. Three additional episodes
+noisy collection is shared within a seed and charged to each standalone method.
+Subsequent collections use each method's own policy. Three additional episodes
 per seed are held out from fitting for model diagnostics. Every final-cycle
-checkpoint is evaluated; there is no seed or checkpoint selection.
+checkpoint is evaluated. There is no seed or checkpoint selection.
 
 | Setting | Shared or method-specific behavior |
 | --- | --- |
@@ -55,8 +55,8 @@ actual previous controls, reference phase and finite-end semantics.
 
 The reward is a local design, with a smooth orientation surrogate, not an exact
 implementation of the paper's reward or quality metric. This critic fits
-physical returns rather than the paper's imagined-GAE recipe. PPO has stochastic
-physical exploration; model optimization uses deterministic imagined means.
+physical returns instead of the paper's imagined-GAE recipe. PPO has stochastic
+physical exploration. Model optimization uses deterministic imagined means.
 Equal maximum steps and episode counts do not imply equal actual optimizer
 steps, transitions, arithmetic or wall time.
 
@@ -82,7 +82,7 @@ Both evaluate all nine clips at 0/10/20 seconds, running their remaining
 | 0/10/20 s | Model-based | 2 | 27 | 5.999 | 0.05682 | 36 |
 | 0/10/20 s | PPO | 2 | 27 | 5.896 | 0.05357 | 7 |
 
-Pooled RMSE is weighted by recorded steps, including early falls; qualification
+Pooled RMSE is weighted by recorded steps, including early falls. Qualification
 uses every individual trial and completion, not this pooled number. The first
 model seed 2 completes only three remaining-ten-second cells. It does not
 complete any remaining-thirty/twenty-second cell or pass the quality gate.
@@ -90,7 +90,7 @@ complete any remaining-thirty/twenty-second cell or pass the quality gate.
 The follow-up removes the omitted first-five-second collection region, but
 does not solve qualification. Reset states and remaining collection horizons
 both change, so it does not isolate a duration effect. Each cycle still uses
-one origin across all clips; actor updates target current-cycle origins. The
+one origin across all clips. Actor updates target current-cycle origins. The
 small sequential curriculum may forget earlier origins. These results do not
 show that coverage is irrelevant, nor that either algorithm cannot learn with
 a more suitable model, exploration or budget.
@@ -114,12 +114,12 @@ charged to each method. Repeated baselines across studies are not independent
 evidence of new motion coverage.
 
 Numerical archives store state/observation/action tensors in float32. Original
-MuJoCo quality scalars use float64; these archives do not retain bit-exact
+MuJoCo quality scalars use float64. These archives do not retain bit-exact
 float64 trajectories. Independent reconstruction checks causal histories,
 reference features, saved actor logits, seeded exploration, applied actions,
 reward, termination, continuity and quality. Across both studies the largest
 action reconstruction error is 0.00002379 rad, below the frozen 0.00008-rad
-tolerance; shared reward reconstruction is exact. Reconstructed quality metrics
+tolerance. Shared reward reconstruction is exact. Reconstructed quality metrics
 differ from original scalars by at most 5.71e-9 on these records.
 
 A directional finite-difference check through the complete 32-step imagined
@@ -162,7 +162,7 @@ report and `model-consistency.json`. Source report hashes are respectively
 and `8f95fdad0f0d0b0b7f20bee654f0ceaae13093230ee32ae5e5bccbe3ab973ada`.
 
 These new studies are research artifacts and have not yet been registered in
-MoonData; the previously registered reference initialization studies remain
+MoonData. The previously registered reference initialization studies remain
 available. Next freeze a measured model-consistency intervention, evaluate its
 physical return directions, and compare learning with adequate exploration,
 coverage and budgets. Keep the same physical quality target. Full body/model
@@ -174,4 +174,4 @@ now tests that measured hypothesis with paired fits and 75 new physical probes.
 Short root prediction improves, but every integrated positive-direction probe
 reduces physical return. A post-hoc decomposition identifies critic-tail sign
 reversal in two seeds, alongside other model-prefix errors. A controlled
-prefix-only direction test is next; no new policy or default model is adopted.
+prefix-only direction test is next. No new policy or default model is adopted.

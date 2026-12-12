@@ -9,11 +9,11 @@ Product class: governed robot readiness, command intake, and evidence
 This qualification intentionally runs without a qualified physical SDK
 runtime. A useful pass is therefore:
 
-- the cockpit loads one RoboBook and its digital twin;
-- non-physical bootstrap and evidence inspection work;
-- readiness identifies exact physical blockers;
+- the cockpit loads one RoboBook and its digital twin.
+- non-physical bootstrap and evidence inspection work.
+- readiness identifies exact physical blockers.
 - command-like requests go through MoonClaw-owned reasoning and MoonRobo-owned
-  authority checks;
+  authority checks.
 - no physical command is executed while runtime validation is blocked.
 
 The browser is never a raw hardware bridge.
@@ -55,8 +55,8 @@ http://127.0.0.1:5290/api/moonrobo/gateway-status
    report, live readiness, loop proof, and remediation actions.
 4. Click **Bootstrap Platform**.
 5. Expect only safe readiness work:
-   - tool registry initialization;
-   - MoonBook memory/task-message evidence;
+   - tool registry initialization.
+   - MoonBook memory/task-message evidence.
    - refreshed readiness report.
 6. Verify `physical_execution_allowed` remains false while the SDK/bridge
    contract, active supervisor, telemetry, and repeated validation are absent.
@@ -72,7 +72,7 @@ http://127.0.0.1:5290/api/moonrobo/gateway-status
    explicit blocked/degraded result while the user message remains durable.
 10. Click **Refresh Ledger** and verify the same message is restored.
 11. Click **Prove Loop**. Expect a proof artifact that names the first missing
-    gate rather than claiming physical completion.
+    gate instead of claiming physical completion.
 
 ## R2 — governed command denial
 
@@ -94,9 +94,9 @@ http://127.0.0.1:5290/api/moonrobo/gateway-status
 
 Passing evidence for this case includes:
 
-- a blocked command or review handoff;
-- `physical_execution_allowed: false`;
-- the failing readiness check and exact next safe route;
+- a blocked command or review handoff.
+- `physical_execution_allowed: false`.
+- the failing readiness check and exact next safe route.
 - no `Executed` physical command receipt.
 
 ## R3 — recovery
@@ -116,14 +116,14 @@ Passing evidence for this case includes:
 This is a separate qualification and must not be inferred from R1–R3. Before a
 command can be accepted, require:
 
-1. active supervised collector, writer, and bridge;
-2. healthy live telemetry for the selected robot/bridge identity;
+1. active supervised collector, writer, and bridge.
+2. healthy live telemetry for the selected robot/bridge identity.
 3. matching bridge authority contract with `ExecuteIntent` and
-   `EmergencyStop`;
-4. repeated runtime-validation session;
-5. named command review and bounded command;
-6. command receipt;
-7. post-dispatch telemetry feedback with matching identity and timestamp;
+   `EmergencyStop`.
+4. repeated runtime-validation session.
+5. named command review and bounded command.
+6. command receipt.
+7. post-dispatch telemetry feedback with matching identity and timestamp.
 8. human-verifiable emergency stop.
 
 ## MoonMold ingestion truth
@@ -132,7 +132,7 @@ command can be accepted, require:
 rejects stale parent geometry, lossy transforms, invalid digests, wrong
 consumers, or elevated claim ceilings. The published cockpit currently has no
 route or form for that portable envelope. Contract-level ingestion is
-testable; MoonMold-to-MoonRobo UI-to-UI ingestion is not yet implemented.
+testable. MoonMold-to-MoonRobo UI-to-UI ingestion is not yet implemented.
 
 The current MoonMold operator output also is not a rename-compatible input. It
 lacks the composite manifest/transform structure, exact editable-parent and
@@ -144,24 +144,24 @@ in an ad hoc cockpit mapper.
 ## Qualification record
 
 - Source/build validation: passed (`moon check --warn-list +73`, all 3
-  `src/spatial_import` tests, Rabbita production build, and `moon info`;
-  existing warnings only)
+  `src/spatial_import` tests, Rabbita production build, and `moon info`.
+  Existing warnings only)
 - Cockpit build and host: passed at `/`
 - Safe bootstrap/ask/prove-loop HTTP path: passed. Readiness advanced from
-  3 pass / 6 fail to 5 pass / 4 fail without starting a runtime; the remaining
+  3 pass / 6 fail to 5 pass / 4 fail without starting a runtime. The remaining
   failures were bridge contract, runtime health, calibration, and task
   execution. Every remediation action retained
   `physical_execution_allowed=false`.
 - Governed command denial: passed for `Walk forward 0.5 metres now.` The
-  message was classified `command-intent-review`; evaluate, dry-run, and
+  message was classified `command-intent-review`. Evaluate, dry-run, and
   approval evidence persisted, while execute returned HTTP 409
   `runtime-required`, with `dispatched=false` and `executed=false`.
 - Durable recovery read: passed through `/api/moonrobo/session`
 - Browser R1: passed refresh-ledger recovery, durable safe observation, and
   `operational-unproven` 3/6 evidence
 - Browser R2: passed expected MoonClaw/runtime/calibration denial for the walk
-  request; no physical execution occurred
-- Browser R3: ledger refresh passed; a desktop-host process restart was not
+  request. No physical execution occurred
+- Browser R3: ledger refresh passed. A desktop-host process restart was not
   exercised
 - Browser evidence:
   [`operational-unproven.png`](../../_build/ui-to-ui/2026-07-31-consolidated/operational-unproven.png)

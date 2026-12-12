@@ -9,14 +9,14 @@ them into qualified skills.
 
 Run from the repository root. `RUN_DIR` is a completed output directory from
 `scripts/fit_g1_policy.mbtx`, with `policy/`, `fit/` and `collection/` outputs.
-`MOONDATA_ROOT` is the selected RoboBook's `moondata` directory; the local
+`MOONDATA_ROOT` is the selected RoboBook's `moondata` directory. The local
 research example uses `target/learning/experiment-book/moondata`.
 
 The [temporal PPO producer](G1_TEMPORAL_PPO_STUDY.md) is also supported with
 `moonrobo.g1-temporal-ppo-fit.v1`: it has `policy/` and `collection/`, without
 a `fit/` directory. Each seed must supply its complete
 `policy/ppo-physics-seed-N.jsonl.gz` training record. These are sealed as
-`learning-ppo-physics`; no dynamics report or weights are fabricated. Existing
+`learning-ppo-physics`. No dynamics report or weights are fabricated. Existing
 model-based producers continue to require `moonrobo.dynamics-fit.v1`.
 Selected/latest PPO checkpoints contain their paired finite-task value network.
 
@@ -26,7 +26,7 @@ It requires each seed's `disturbance-physics-seed-N.jsonl.gz` and
 `disturbance-audit-seed-N.jsonl.gz` under `policy/`, sealed respectively as
 `learning-supervised-physics` and `learning-disturbance-audit`. Teacher labels
 remain separate from actual noisy applied actions. The audit records are
-independent evidence; they are not included as fitted transitions. No critic
+independent evidence. They are not included as fitted transitions. No critic
 or dynamics payload is fabricated to register these supervised actors.
 
 The [learned-balance producer](G1_BALANCE_PLATFORM_AND_DURATION.md) adds
@@ -39,7 +39,7 @@ as `learning-balance-training`, `learning-training-sources`,
 collection dataset is only the first training chunk. Each seed identifies an
 inherited frozen parent, while one fitted head is shared across the arm.
 Ten-second numeric passes and thirty-second failures register as separate
-duration-scoped experiments; neither permits physical execution.
+duration-scoped experiments. Neither permits physical execution.
 
 The [sustained distillation](G1_SUSTAINED_BALANCE_DISTILLATION.md) uses the same
 producer contract with v2 composite checkpoint bytes. Optional
@@ -48,7 +48,7 @@ preserving architecture-selection trajectories separately from fitted labels
 and final evaluation. The `balance-sustained` source stores three selected
 parents with one shared ankle law, all passing its thirty-second canonical
 criterion. Its reported baseline is explicitly the privileged teacher, not the
-old parent policy; nine unique teacher trials are reused for three comparisons.
+old parent policy. Nine unique teacher trials are reused for three comparisons.
 Complete training-family audit records remain in the evaluation archive.
 All three stored physics reports reopen through the unchanged API with the
 declared thirty-second duration and physical execution false.
@@ -62,7 +62,7 @@ three failed seed gates, while `reference-feedforward-initialization` records
 three passing neural fits. Both retain the same 27-condition zero-output
 baseline. Each source includes nine shared reference clips and108 numeric
 physical episodes, linked by reference checksum and origin. The cockpit pairs
-case/seed/origin and labels the remaining30/20/10-second scopes; reference root
+case/seed/origin and labels the remaining30/20/10-second scopes. Reference root
 curves continue through the planned end after a fall. All six stored reports
 reopen through the same API. No released skill or hardware authority is added.
 
@@ -75,7 +75,7 @@ moon run cmd/moondata --target native -- validate MOONDATA_ROOT
 
 Experiment IDs contain ASCII letters, digits, hyphens and underscores. Repeating
 an import checks the original input bytes and returns the same summary and
-import time. Changed bytes under the same ID are rejected; a new experiment
+import time. Changed bytes under the same ID are rejected. A new experiment
 uses a new ID. Listing and inspection use stored MoonData references, so the
 original run directory is no longer required for those reads.
 
@@ -97,7 +97,7 @@ and SHA-256 BlobStore. Each experiment is a source with kind
 - Optional latest world-model weights from alternating training, alongside
   selected model snapshots and their actor/model digest pairing in the report.
 
-Files are copied as bytes through the BlobStore; `.pt` files never pass through
+Files are copied as bytes through the BlobStore. `.pt` files never pass through
 a text importer. Identical content shares a blob. The source references cover
 the stored payloads, allowing the existing root validator to check byte counts
 and checksums without a new artifact catalog implementation.
@@ -110,7 +110,7 @@ The representative dataset must not be reported as the full PPO collection.
 When `collection/dataset.json` is absent, imports accept the fixed
 `collection/dataset.json.gz` path as the same transition-dataset payload kind.
 The original archive bytes and filename are retained. Registration does not
-decompress or validate its dataset schema; the native materialization workflow
+decompress or validate its dataset schema. The native materialization workflow
 does that before training. Existing uncompressed runs are unchanged.
 
 The ordering depends on the workflow: early feedback runs refit `fit/` after
@@ -135,9 +135,9 @@ provider source, optimizer state or materialized training batches.
 ```
 
 The real `experiments` array contains the registered summaries and their payload
-references. Before initialization it is empty and `initialized` is false;
-the read creates no files. An unreadable or corrupt registered summary returns
-an error. The endpoint checks summary checksums; it does not rehash every large
+references. Before initialization it is empty and `initialized` is false.
+The read creates no files. An unreadable or corrupt registered summary returns
+an error. The endpoint checks summary checksums. It does not rehash every large
 payload on each request. Use MoonData validation for a complete payload check.
 
 `producer_qualified` records the training provider's reported simulator result.
@@ -155,7 +155,7 @@ repeat/fresh/extended physics files beneath `candidate-followup/`. These remain
 SHA-256 payloads owned by the same source. The physics envelope adds optional
 `followup` and `evaluation_mode` fields. The route
 `GET /api/moondata/learning-experiments/{experiment}/physics/{seed}/{mode}`
-selects `repeat-two-second`, `fresh-two-second` or `fresh-ten-second`; the
+selects `repeat-two-second`, `fresh-two-second` or `fresh-ten-second`. The
 three-segment physics route still selects the original report. Only registered
 mode payloads can be read.
 
@@ -176,18 +176,18 @@ Choose **Inspect trials** to load that candidate's registered physics report.
 Select a case/evaluation seed, then use the observation slider, previous/next
 buttons or **Last sample** to inspect the recorded trajectory. Root height and
 root upright Z overlay the baseline and candidate on the same simulated-time
-axis. The cursor reports their height, upright Z and contact count; the baseline
+axis. The cursor reports their height, upright Z and contact count. The baseline
 is matched by case, evaluation seed and optional reference origin, not report
 array order. Its curve ends
 at its own final observation. When no matching timestamp exists, the cursor
-shows no baseline observation rather than interpolating one.
+shows no baseline observation instead of interpolating one.
 
 The evidence disclosure links the selected checkpoint and physics payload via
 their MoonData URIs and checksums. The browser reads only these two registered
-API surfaces; it does not start training or control a robot. Existing reports
+API surfaces. It does not start training or control a robot. Existing reports
 do not all declare joint/target index mapping or include world-model rollouts, so
 this viewer does not invent missing tracks. New reference reports include their
-full planned root-height/upright curves and body/root-position errors; the
+full planned root-height/upright curves and body/root-position errors. The
 inspector displays those with per-trial tracking metrics. It is a simulator trajectory inspection
 tool, not a 3D animation or qualified skill selector.
 
@@ -195,7 +195,7 @@ When a follow-up is registered, **Recorded evaluation** switches its trace and
 displays the original qualification duration plus follow-up outcomes. The
 [goal-coverage experiment](G1_GOAL_COVERAGE.md) is registered as `goal-refinement`:
 seed 1 passes two-second trials but fails every ten-second extension. Both
-results stay visible; the original `producer_qualified` flag refers only to its
+results stay visible. The original `producer_qualified` flag refers only to its
 reported two-second criterion. Old sources need no migration.
 
 The [ten-second study](G1_LONG_DURATION_STUDY.md) is registered as
@@ -207,12 +207,12 @@ The [diagnostic ablations](G1_DIAGNOSTIC_ABLATIONS.md) add four sources named
 `h8-no-bootstrap`, `h8-bootstrap`, `h32-no-bootstrap`, and `h32-bootstrap`, plus
 `invariant-refinement`. All preserve three failed candidates. The last source
 stores the explicitly encoded v2 dynamics weights through the same byte-based
-payload path; the registry does not interpret tensor encodings or grant release
+payload path. The registry does not interpret tensor encodings or grant release
 approval.
 
 The [counterfactual study](G1_COUNTERFACTUAL_STUDY.md) registers `branch-old-xy`,
 `branch-old-invariant`, `branch-new-xy`, and `branch-new-invariant`. All four
-retain three unqualified candidates; the augmented data and both model/critic
+retain three unqualified candidates. The augmented data and both model/critic
 encoding settings stay in their original reports. The ten-second scope and
 actual early falls are read through the same original-physics API.
 
@@ -223,10 +223,10 @@ weights and traces. Existing runs without those logs are unchanged.
 
 The [actor-update study](G1_ACTOR_UPDATE_STUDY.md) adds `actor-lr-standard` and
 `actor-lr-small`. Their earlier checkpoint selection is retained in the source
-reports; both remain unqualified and use the existing physical-critic log payloads.
+reports. Both remain unqualified and use the existing physical-critic log payloads.
 
 The [short-cycle study](G1_SHORT_CYCLE_STUDY.md) adds `cycle-fixed` and
-`cycle-adaptive`. Its adapted models are saved per policy seed; the source report
+`cycle-adaptive`. Its adapted models are saved per policy seed. The source report
 records selected and latest model digests. Optional `learning-latest-dynamics-checkpoint`
 payloads preserve rejected later models. Both methods retain all failures and
 remain unqualified. Full compressed physical training records are also sealed.
@@ -235,44 +235,44 @@ The [paired-gradient study](G1_PAIRED_GRADIENT_STUDY.md) adds `paired-tail-on`
 and `paired-tail-off`, holding each incoming model and critic fixed. Their
 aggregate reports bind initial model digests per seed and retain unchanged
 selected actors with all final falls. The incoming dynamics reports are
-preserved as incoming diagnostics, alongside their selected/latest weights;
-these runs do not claim new model fitting. The raw parameter-direction probe
+preserved as incoming diagnostics, alongside their selected/latest weights.
+These runs do not claim new model fitting. The raw parameter-direction probe
 remains a separate local research artifact, outside this registry slice.
 
 The [sustained-model study](G1_SUSTAINED_MODEL_STUDY.md) registers
 `sustained-old-model` and `sustained-new-model`, preserving the merged compressed
 dataset and all three unqualified candidates in each cell. Policy reports
 distinguish the verified model-training input from a shared actor replay and
-retain the replay source/shard digests. No updated new-model actor is selected;
-the old-model seed-zero update worsens fresh results slightly. Both failures
+retain the replay source/shard digests. No updated new-model actor is selected.
+The old-model seed-zero update worsens fresh results slightly. Both failures
 and retained incoming actors remain inspectable.
 
 The [temporal-input study](G1_TEMPORAL_INPUT_STUDY.md) adds `temporal-frame`,
 `temporal-history` and `temporal-preview`. These are actual finite-horizon
 world-model policy updates, with the incoming supervised temporal actor as
 each physics baseline. They reuse one declared world-model checkpoint and
-retain its original fitting report; no dynamic-data refit is implied. Actor
+retain its original fitting report. No dynamic-data refit is implied. Actor
 replay and world-model training digests remain separate. Checkpoints use
-`moonrobo.g1-temporal-actor.v1` and require the causal temporal runner; the
+`moonrobo.g1-temporal-actor.v1` and require the causal temporal runner. The
 legacy loader rejects that format. All nine selected candidates remain
 unqualified. The standalone supervised parents and student-label logs are
-linked local research inputs rather than registered world-model runs.
+linked local research inputs instead of registered world-model runs.
 
 The [temporal-value study](G1_TEMPORAL_VALUE_STUDY.md) adds
 `temporal-frame-value-off`, `temporal-frame-value-on`,
 `temporal-preview-value-off`, and `temporal-preview-value-on`.
 The temporal actor checkpoint optionally embeds a declared finite-task value
-network and its normalization/input spec; actor inference stays on its temporal
+network and its normalization/input spec. Actor inference stays on its temporal
 runner. Both arms retain calibrated values even when the tail is disabled.
 Compressed `learning-critic-physics` records distinguish training and independent
-value-audit roles. All candidates remain unqualified; update-zero actor selection
+value-audit roles. All candidates remain unqualified. Update-zero actor selection
 does not turn value calibration into a new control success.
 
 The [replay-distribution study](G1_REPLAY_DISTRIBUTION_STUDY.md) adds
 `temporal-teacher-value-frame` and `temporal-teacher-value-preview`. These
 teacher-only actor-start refinements retain the same physical value-calibration
 budgets and initial weights as the prior mixed-tail cells. Every candidate is
-unqualified; two selected one-step preview actors are verified against the
+unqualified. Two selected one-step preview actors are verified against the
 saved diagnostic directions. Re-scored prior policies use the same new final
 seeds, with their original training history retained. Frozen-direction probes
 remain local diagnostics outside the training registry slice.
@@ -292,7 +292,7 @@ three selected candidates. All six remain unqualified:
 
 Survival increased, tracking error worsened, and every trial still fell. The
 registry preserves all three observations. Catalog validation passed with zero
-findings; this result concerns stored evidence, not controller performance.
+findings. This result concerns stored evidence, not controller performance.
 
 To repeat registration and validation against those existing local runs:
 
@@ -307,18 +307,18 @@ and a registered summary without changing the catalog.
 
 The cockpit adds four interaction/numerical tests for case/seed pairing,
 missing observations, evidence binding, stale requests and read failure. All
-118 active cockpit JavaScript tests and 76 Rabbita package tests passed;
-one existing JavaScript test is skipped. The release build completed.
+118 active cockpit JavaScript tests and 76 Rabbita package tests passed.
+One existing JavaScript test is skipped. The release build completed.
 Browser checks used the actual `first`/`warm` records at desktop, 375 × 812
 and 812 × 375 viewports. Keyboard cursor movement and Esc focus restoration
-passed. The cockpit currently declares a light color scheme; this change adds
+passed. The cockpit currently declares a light color scheme. This change adds
 no animation. The research data-only RoboBook has no `robot.json`, so its
-underlying cockpit uses the existing sample/error fallback; that header is not
+underlying cockpit uses the existing sample/error fallback. That header is not
 G1 readiness evidence. The learning dialog reads the actual registered records.
 
 Initial registry-slice verification on 2026-10-23: all 884 native repository tests passed. `moon info`
-completed with zero errors and the new package/script formatting completed;
-existing repository/toolchain warnings remain.
+completed with zero errors and the new package/script formatting completed.
+Existing repository/toolchain warnings remain.
 
 The comparison and failed-trial viewer now uses those references. Job submission,
 review/adoption, complete model/body compatibility, aligned reference/model

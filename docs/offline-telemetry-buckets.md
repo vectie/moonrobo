@@ -39,10 +39,10 @@ telemetry_bucket INPUT.csv --channel NAME [--channel NAME ...] --width-ms MS --a
 All four selection options are required. Channel names must exist and cannot
 repeat. Width is 1 through 9223372036854775807 ms. Window bounds are inclusive
 nonnegative Int64 milliseconds, with START <= END. `--help` prints usage.
-Unknown, missing or repeated singleton options fail. Success exits 0; errors
+Unknown, missing or repeated singleton options fail. Success exits 0. Errors
 exit 2 and emit one JSON `error` on stdout, including in CSV mode. Check status
 before consuming a redirected output. No partial report is emitted on error.
-The program only reads its input and writes stdout; choose a distinct output
+The program only reads its input and writes stdout. Choose a distinct output
 path when using shell redirection.
 
 ## Exact selection and alignment
@@ -62,7 +62,7 @@ path when using shell redirection.
   10,14,15 together. Window alignment groups 5,9,10,14 together and 15 alone.
 - Every source row and every channel is validated before selection. The
   existing strict numeric CSV contract applies: unique headers, finite numeric
-  values and nonnegative strictly increasing timestamps; no quoted CSV input.
+  values and nonnegative strictly increasing timestamps. No quoted CSV input.
   Blank lines and CRLF are accepted. Late errors outside the window still fail.
   Empty/header-only source recordings fail. A valid recording with no samples
   in the selected window succeeds with one compressed empty span.
@@ -70,7 +70,7 @@ path when using shell redirection.
 No continuous-time claim is made. Three values 4,10,4 at times 0,1,99 have mean
 6 even though their time spacing is unequal. All selected samples have equal
 weight. The mean uses scaled compensated Double summation to avoid overflow
-for finite extremes; normal floating-point rounding, loss of small terms and
+for finite extremes. Normal floating-point rounding, loss of small terms and
 underflow remain possible. It is not exact decimal or arbitrary-precision math.
 
 ## JSON, CSV and empty spans
@@ -91,8 +91,8 @@ buckets. A multi-billion-bucket empty span costs one gap record.
 CSV is a long-form report, with one `observed` row per occupied bucket/channel
 and one `empty-span` row per contiguous empty run, in chronological order.
 Selection metadata repeats on every row. Membership lists use semicolons.
-Empty statistics are blank and count is 0 on empty spans; no zero-valued sample
-is invented. Header labels specify `sample_weighted_mean`; all bounds are
+Empty statistics are blank and count is 0 on empty spans. No zero-valued sample
+is invented. Header labels specify `sample_weighted_mean`. All bounds are
 inclusive. The CSV is a summary report, not input for the numeric recording
 parser or plotter. JSON additionally retains full grid bounds, total and
 selected counts and explicit weighting/timebase strings.
@@ -102,7 +102,7 @@ before window selection. They are not physical CSV line numbers. Blank lines
 do not consume sample indices. Selected timestamp lists preserve exact order.
 These labels are traceability aids, not source hashes or immutable identities.
 Keep the exact raw recording and report together. Arrays in exported public
-types are mutable; `to_csv()` expects the unmodified successful result.
+types are mutable. `to_csv()` expects the unmodified successful result.
 
 ## Structured recorder to buckets
 
@@ -117,7 +117,7 @@ The R213 importer composes directly with the new workflow:
 The first bucket contains sample indices 0,1,2 (physical JSONL lines 1,3,4), and
 the final occupied bucket contains index 3 (line 5). Empty buckets 1–3 are one
 gap. The retained importer report maps each sample index to its physical source
-line. CSV itself has no recipe, original line numbers or unit labels; retain
+line. CSV itself has no recipe, original line numbers or unit labels. Retain
 the raw JSONL, recipe and import report to make that join. The importer and
 bucketter do not write a MoonData capture or establish robot/session identity.
 

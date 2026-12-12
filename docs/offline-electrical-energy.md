@@ -59,7 +59,7 @@ Use the SAME gap cutoff when plotting. The example has seven markers, two
 observed line paths and one gap band. Cumulative values carry forward across
 an excluded gap only as sums over supported intervals. That flat step is not
 an estimate of zero consumption during the missing time. JSON retains this
-important distinction; CSV alone does not retain gap metadata.
+important distinction. CSV alone does not retain gap metadata.
 
 ## Input and sign contract
 
@@ -70,25 +70,25 @@ telemetry_energy INPUT.csv VOLTAGE_CHANNEL CURRENT_CHANNEL
 ```
 
 The existing unquoted numeric CSV contract applies: nonnegative, strictly
-increasing integer millisecond timestamps; unique channel names; finite numeric
-values; at least one sample. Both selected channels must exist and differ.
+increasing integer millisecond timestamps. Unique channel names. Finite numeric
+values. At least one sample. Both selected channels must exist and differ.
 Every row and every channel is validated, including unused columns.
 
 - Supply voltage in volts and current in amperes, from a common timestamped
   recording. Channel names are labels and do not prove units or synchronized
   measurement. Normalize mV/mA or other units with the explicit normalization
   tool first. The tool neither converts nor infers units.
-- Voltage must be a nonnegative terminal magnitude. Negative voltage fails;
-  this is not a general signed-circuit or three-phase power analyzer.
+- Voltage must be a nonnegative terminal magnitude. Negative voltage fails.
+  This is not a general signed-circuit or three-phase power analyzer.
 - With `discharge-positive`, positive recorded current means outward/drawn
   flow. With `charge-positive`, positive recorded current means inward/recovered
   flow, so the current sign is reversed when computing power.
 - Power is voltage × normalized current. Positive power means draw and negative
   power means recovery at the measurement point. “Recovered” describes estimated
-  inward electrical energy; it does not assert stored battery charge,
+  inward electrical energy. It does not assert stored battery charge,
   electrochemical efficiency, regenerative braking or a valid charging regime.
 - `max-gap-ms` is mandatory and positive. Intervals equal to the cutoff are
-  included; longer intervals are excluded entirely and start a new segment.
+  included. Longer intervals are excluded entirely and start a new segment.
   No interpolation or energy estimate crosses such a gap. Choose the cutoff
   based on your recording cadence, not on a supposed safety threshold.
 
@@ -102,17 +102,17 @@ to avoid unnecessary overflow and zero-fraction cancellation.
 
 This models LINEAR POWER between sample points. It is not multiplication of
 linearly interpolated voltage and current, and does not assert that actual
-power was linear. Sample power is a derived point value; every interval energy
+power was linear. Sample power is a derived point value. Every interval energy
 is a modeled estimate. Missed transients, aliasing, calibration errors, sensor
 phase lag and intra-interval sign reversals are not discovered. There is no
 extrapolation before the first sample or after the last.
 
-Draw and recovery totals are nonnegative sums over supported intervals; net is
+Draw and recovery totals are nonnegative sums over supported intervals. Net is
 draw minus recovery. Sampling intervals are duration-weighted, not row-weighted.
 The durations are computed as exact Int64 timestamp differences before Double
 conversion. Disjoint duration totals cannot exceed the recording's Int64 span.
-Floating-point rounding, cancellation and underflow can still affect results;
-nonfinite power or accumulated energy fails the entire operation. Very small
+Floating-point rounding, cancellation and underflow can still affect results.
+Nonfinite power or accumulated energy fails the entire operation. Very small
 opposite-sign fractions can round at the displayed crossing, even though both
 triangle fractions are computed independently.
 
@@ -138,7 +138,7 @@ Successful JSON wraps `input_file` and `energy`. Format is
 All Int64 fields are JSON strings to preserve large timestamp precision. Source
 sample indices are zero-based nonblank data-row positions, not physical CSV
 line numbers. File paths label inputs but do not authenticate robot, session or
-capture identity. Keep the raw recording and JSON alongside the CSV; use the
+capture identity. Keep the raw recording and JSON alongside the CSV. Use the
 separate MoonData retention workflow if durable capture identity is needed.
 
 `src/telemetry_csv.energy_csv(text, voltage_channel, current_channel,

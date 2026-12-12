@@ -23,20 +23,20 @@ owned training family. The original validation/test episodes remain unchanged.
 Re-exported arrays for all 934 validation and 916 test windows match the
 previous arrays column by column, including window refs, inputs, goals,
 rewards and termination/truncation flags. Dataset ID/provenance headers name
-the new derived version; full-file hashes consequently differ.
+the new derived version. Full-file hashes consequently differ.
 
 The old one-step-overlapping window export would repeat most of this larger
 dataset eight times. `MotionDataset::windows` now accepts optional positive
 `stride`, default one. Coarse export retains the last complete window of each
 episode even when it is off the stride grid, preserving valid episode-end
-labels. Gaps and episode boundaries remain unfilled; episodes shorter than
+labels. Gaps and episode boundaries remain unfilled. Episodes shorter than
 the requested window remain in raw data without fabricated windows. Default
 stride-one output is unchanged.
 
 The new train export uses eight-step windows, stride eight and endpoint
 retention. It yields 15,002 windows: 6744 starting before two seconds and 8258
-at or after two seconds. All source episodes remain in the raw dataset;
-window extraction is explicit and reconstructible rather than silently
+at or after two seconds. All source episodes remain in the raw dataset.
+Window extraction is explicit and reconstructible instead of silently
 dropping failed trajectories.
 
 ## An Observed Export Limit And The Working Data Path
@@ -69,7 +69,7 @@ The complete merged dataset is retained as `collection/dataset.json.gz`
 remain available. The experiment importer now accepts that fixed compressed
 dataset path when the existing uncompressed path is absent, using the same
 byte-preserving `learning-transition-dataset` payload kind. Registration does
-not parse the archive; dataset validation belongs to the builder. Existing
+not parse the archive. Dataset validation belongs to the builder. Existing
 raw-dataset imports retain their behavior.
 
 ## World-Model Fit And Common-Scale Prediction
@@ -81,7 +81,7 @@ Normalization uses only the new train tensors. Selection uses the original
 validation arrays, weighting global and late validation MSE equally. All
 three select update 1000, beat state persistence, pass frozen-parameter input
 gradient checks and reload identically. Late held-out coverage is still just
-eight validation and three test windows; these are sparse overlapping windows.
+eight validation and three test windows. These are sparse overlapping windows.
 
 Because normalization changes, each model's own normalized error cannot be
 compared directly with the old fit. A separate post-selection diagnostic scores
@@ -97,20 +97,20 @@ both models using the **old model's state scale** on the same held-out arrays:
 Global error improves, while every refit worsens the sparse late sets. These
 scores establish neither physical derivative agreement nor stable control.
 The new fit also changes data, window sampling, normalization and fitting
-budget relative to the old 400-update, batch-64 checkpoint; there is no isolated
+budget relative to the old 400-update, batch-64 checkpoint. There is no isolated
 data-only effect or matched-efficiency claim.
 
 ## Same Policy Replay And Physical Critic Supervision
 
 The frozen comparison uses three selected dataset-aggregation actors in both
-cells. `sustained-old-model` uses the old world-model seed zero;
+cells. `sustained-old-model` uses the old world-model seed zero.
 `sustained-new-model` uses new fit seed zero, fixed in advance. Both actors
 sample from the same new 15,002-window replay and retain their incoming
 normalization. Model parameters remain frozen throughout policy training.
 
 The explicit `--policy-replay` argument allows a compatible derived actor
 replay while still verifying the separate model-training input against its
-checkpoint. Body/model, cadence, frame and axes must agree; source dataset ID
+checkpoint. Body/model, cadence, frame and axes must agree. Source dataset ID
 may differ. Policy reports retain both model-training and actor-replay digests.
 Without this optional argument, the old strict same-input path is unchanged.
 The old compressed train batch is loaded and logically hash-checked rather
@@ -144,8 +144,8 @@ final conditions:
 New-model refinement selects no updated actor. The old model selects one
 update that slightly worsens fresh survival and tracking. Unchanged actors'
 physical traces match their independently re-scored incoming traces exactly.
-Seed two still completes stand/sway 3/3 each and falls in every wave case;
-no candidate meets zero falls over all nine ten-second trials with mean
+Seed two still completes stand/sway 3/3 each and falls in every wave case.
+No candidate meets zero falls over all nine ten-second trials with mean
 RMSE at most 0.15 rad. Repeated incoming actors are not new learned successes.
 
 ## Reproduction, Evidence And Remaining Work
@@ -170,12 +170,12 @@ exercise strided endpoint/gap behavior, gzip/logical identity, shard tensor
 equivalence and tampering, explicit cross-dataset body compatibility, common
 prediction scaling and compressed dataset byte preservation after removing its
 source. The expected public MoonBit API addition is optional `stride` on
-`MotionDataset::windows`; the experiment API is unchanged.
+`MotionDataset::windows`. The experiment API is unchanged.
 
 The subsequent [temporal-input study](G1_TEMPORAL_INPUT_STUDY.md) implements
 causal histories, future commands and changing-goal imagined rollouts. Its
 best frame-only model-refined run completes one wave trial while still failing
-the other two; histories and preview do not consistently improve results.
+the other two. Histories and preview do not consistently improve results.
 Those comparisons do not establish temporal input as the sole cause of these
 failures. Stable all-case learned control, matched PPO efficiency,
 complete workbench/E1 phases and physical qualification remain unfinished.
@@ -187,4 +187,4 @@ and two paired-tail study cells were losslessly archived as `.json.gz`.
 Original weights, reports and registered BlobStore payloads remain intact.
 Restore those old JSON paths with `gzip -d` before workflows or repeated imports
 requiring them. The new source logs, shard manifest and compressed dataset are
-retained; the large failed export artifacts were removed after terminal errors.
+retained. The large failed export artifacts were removed after terminal errors.

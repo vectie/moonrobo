@@ -5,8 +5,8 @@ Root-relative COM/support geometry can now be reconstructed from the existing
 joint positions, projected gravity and nominal static model. A causal gyro/
 gravity estimate supplies its filtered derivative. New fixed-gain ankle
 feedback uses these observation-derived quantities and closely matches the
-privileged H10 control comparator. This validates a feature path for learning;
-it does not train or qualify a new learned policy.
+privileged H10 control comparator. This validates a feature path for learning.
+It does not train or qualify a new learned policy.
 
 ## Inputs And Differentiable Geometry
 
@@ -16,7 +16,7 @@ exports compiled static joint/body/site parameters into
 observation layout: 29 absolute joint angles, 29 joint velocities, projected
 gravity, root-local angular velocity and previous actions. It reads no global
 root pose, simulator COM, foot positions, contacts or future physical state.
-`make_spec` reads nominal model constants; subsequent feature computation uses
+`make_spec` reads nominal model constants. Subsequent feature computation uses
 the serialized specification and Torch operations without a live MuJoCo model.
 
 The forward-kinematics layer accounts for fixed body rotations/translations,
@@ -24,7 +24,7 @@ hinge axes, off-center joint anchors and compiled reference angles. It follows
 the conventions in the [MuJoCo 3.3.7 kinematics implementation](https://github.com/google-deepmind/mujoco/blob/3.3.7/src/engine/engine_core_smooth.c#L32)
 and the [joint definition reference](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#body-joint).
 Root position and heading are absent from its inputs. Body COM positions are
-weighted by nominal masses; the support proxy is the mean of two foot sites,
+weighted by nominal masses. The support proxy is the mean of two foot sites,
 as in the existing teacher. It is not a measured center of pressure or a
 contact-aware terrain estimate.
 
@@ -45,7 +45,7 @@ orientation, so they do not reproduce that target.
 For a transport `T` from the previous root frame to the current one, the causal
 recurrence is `v_t = 0.8 * T * v_previous + 0.2 * (e_t - T * e_previous) / dt`.
 The first actual frame starts with zero velocity. H10 retains nine real
-differences; a full-episode recurrence is also evaluated offline. Histories
+differences. A full-episode recurrence is also evaluated offline. Histories
 never cross episode boundaries or use future observations.
 
 Three estimators are compared: body differences with identity transport,
@@ -73,7 +73,7 @@ records two checks:
   ankle actions from exact reference features gives zero error.
 
 Recorded velocity/action comparisons use both feature precisions. The table
-below shows H10 FP32 features; actions are compared using the FP64 fixed-gain
+below shows H10 FP32 features. Actions are compared using the FP64 fixed-gain
 formula to isolate feature error. The closed-loop controller below runs fully
 in FP32.
 
@@ -89,7 +89,7 @@ in FP32.
 Gravity correction reduces velocity error, but not every action metric improves
 over gyro-only transport. For gravity-plus-gyro H10, maximum ankle setpoint
 errors reach 0.2702 rad on training states and 0.2134 rad on canonical states.
-Those maxima are retained alongside pooled errors; this is not a bounded-error
+Those maxima are retained alongside pooled errors. This is not a bounded-error
 state estimator. Whole-episode results and individual episodes remain in the
 report. Correlated states and teacher-only repeated conditions are not treated
 as independent reliability samples.
@@ -115,18 +115,18 @@ learned actor's outputs on each actual resulting trajectory.
 | Observation-derived H10 ankle feedback | 6 | 9.9348 | 0.03830 |
 
 Both feedback variants remove the three sway falls and retain six wave falls.
-Seed one completes all nine trials with either variant; seeds zero and two
+Seed one completes all nine trials with either variant. Seeds zero and two
 still fall near the time cap. The close aggregate results show that current
 observation-derived features can support this fixed-feedback behavior. They
 do not establish universal equivalence to privileged feedback or long-duration
 control. This also differs from the preceding full-memory four-ankle experiment
-in memory length and reset conditions; its zero falls are not a paired baseline
+in memory length and reset conditions. Its zero falls are not a paired baseline
 for these new trials.
 
 All 81 new control episodes retain complete state/action datasets. Online and
 offline FP32 feature reconstruction agree within approximately 1e-6 on these
 trajectories, with exact episode reset and actual previous-action histories.
-Actor weights/normalization remain unchanged; no policy checkpoint or optimizer
+Actor weights/normalization remain unchanged. No policy checkpoint or optimizer
 is produced. Fixed gains and geometry are not relabeled as learned ankle control,
 and `learned_policy_qualified`/`physical_execution_allowed` remain false.
 
@@ -146,8 +146,8 @@ workbench, E1 and hardware phases remain incomplete.
 
 The completed directory is `target/learning/g1-balance-features`. Its charter
 freezes providers, configuration, source intervention, parent actors and teacher.
-`kinematics.json` contains portable nominal constants; `feature-verification.json`
-retains per-episode estimates; `feature-feedback-physics.jsonl.gz` retains all
+`kinematics.json` contains portable nominal constants. `feature-verification.json`
+retains per-episode estimates. `feature-feedback-physics.jsonl.gz` retains all
 new physical-simulation trajectories. SHA-256 binds each artifact. These are
 local research diagnostics, with no new candidate registration or hardware path.
 

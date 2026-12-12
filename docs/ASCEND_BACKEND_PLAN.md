@@ -8,8 +8,8 @@ the [19 November findings](E1_COMMISSIONING_FINDINGS.md).
 
 The selected E1 architecture is
 [LunaKine actor deployment and LunaFlux LLM integration](LUNAKINE_DEPLOYMENT_PLAN.md):
-MoonRobo retains LibTorch/CUDA training and E1 control; the separate `lunakine`
-repository supplies Ascend actor inference; LunaFlux supplies LLM inference.
+MoonRobo retains LibTorch/CUDA training and E1 control. The separate `lunakine`
+repository supplies Ascend actor inference. LunaFlux supplies LLM inference.
 The Ascend training backend described below is deferred and is not a prerequisite
 for LunaKine. Its LibTorch/TorchNPU inference alternative is not the selected
 deployment route.
@@ -65,7 +65,7 @@ Use separate plugin builds for CUDA and Ascend. Keep device discovery, allocatio
 transfers, synchronization, telemetry, and collective implementation inside the
 selected plugin. Version or extend the ABI as needed: the current required NCCL
 symbol family must not force an Ascend plugin to load NVIDIA libraries.
-Unsupported capabilities must fail explicitly when requested; there must be no
+Unsupported capabilities must fail explicitly when requested. There must be no
 silent transfer to CPU or CUDA.
 
 The first Ascend path should use ordinary supported tensor operations and
@@ -74,7 +74,7 @@ correct and profiling shows a benefit. Huawei supplies
 [`libtorch_npu`](https://www.hiascend.com/document/detail/en/Pytorch/2610/installguide/swinstall/docs/en/installation_guide/building_libtorch_npu.md)
 for C++ integration, but its documented example demonstrates inference. Treat
 C++ backward, optimizer, and checkpoint execution for our workload as the first
-feasibility gate, rather than assuming Python training support proves that path.
+feasibility gate, instead of assuming Python training support proves that path.
 
 ## Reuse and device specific work
 
@@ -99,7 +99,7 @@ memory layouts, synchronization, profiling, custom-operator integration, and
 hardware-specific testing. Its
 [documented stack](https://docs.vllm.ai/projects/ascend/en/main/getting_started/installation.html)
 uses PyTorch and TorchNPU beneath the inference plugin. Pin a compatible
-driver, CANN, PyTorch, TorchNPU, compiler, and host ABI combination for MoonRobo;
+driver, CANN, PyTorch, TorchNPU, compiler, and host ABI combination for MoonRobo.
 MoonRobo does not need to install vLLM to use those lower layers.
 
 Direct reuse of its Transformer execution code is limited. Attention, KV caches,
@@ -114,7 +114,7 @@ matching semantics and verified training derivatives. Local examples are
 LunaFlux offers useful patterns for checked layouts, explicit resource ownership,
 execution planning, and capability selection. Its CUDA kernels and CUDA native
 ABI cannot run on Ascend. Keep the Ascend effort focused on a second device
-backend rather than making LunaFlux a prerequisite.
+backend instead of making LunaFlux a prerequisite.
 
 ## Delivery milestones
 
@@ -138,8 +138,8 @@ receive gradients while frozen network weights remain unchanged.
 
 Fix initial weights, data, sensor noise, permutations, and precision policy for
 paired comparisons. Define per-operation and complete-update tolerances before
-comparing results. Check geometry derivatives independently on small fixtures;
-do not require cross-device bitwise identity from different reduction programs.
+comparing results. Check geometry derivatives independently on small fixtures.
+Do not require cross-device bitwise identity from different reduction programs.
 Test missing and nonfinite gradients, checkpoint failures, cleanup, memory
 growth, and unsupported-feature rejection.
 

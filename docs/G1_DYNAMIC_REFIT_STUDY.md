@@ -5,7 +5,7 @@ The comparison replaces half of a fixed fitting budget's old-data samples
 with already collected temporal teacher/student actual-action samples. Both
 arms start from the same sustained-world-model seed zero and preserve its
 normalization. This separates the replay-mixture change from additional
-optimization and changed units; it does not establish policy efficiency or
+optimization and changed units. It does not establish policy efficiency or
 qualified control.
 
 All six runs select updated models. Mixed replay substantially reduces dynamic
@@ -23,7 +23,7 @@ student JSONL record, validates its dataset with the canonical native MoonBit
 reader, checks common physical axes/model/cadence, global unique episode IDs
 and train-family ownership, then removes the temporary chunk. All 73 source
 datasets are checked. Native validation samples endpoint output only after
-parsing/checking every transition, rather than treating samples as full-data
+parsing/checking every transition, instead of treating samples as full-data
 validation. Declared train families exclude canonical sway/wave generators.
 
 The small `moonrobo.g1-actual-action-streams.v1` manifest binds the ten complete
@@ -36,16 +36,16 @@ The numerical reader verifies those exact source bytes and native counts,
 extracts only `state`, `applied_action`, `next_state`, time and context, and
 materializes tensors in memory. `teacher_action_targets` never enter model
 fitting. Eight-step windows use stride eight with the final complete window
-retained; gaps and reset boundaries remain excluded. Short failed episodes
+retained. Gaps and reset boundaries remain excluded. Short failed episodes
 remain in the source/counts even when they produce no complete window.
-The parent layout describes physical channel bindings; the new stream manifest
+The parent layout describes physical channel bindings. The new stream manifest
 and per-arm training-input digest identify the actual composite training input.
 This is a local fitting-provider input, not a new generic MoonData export API.
 
 ## Controlled Further Fitting
 
 Each arm has three sampling seeds, the same 2000 Adam updates, batch 128 and
-learning rate 0.0003. `old-only` samples entirely from the old replay; `mixed`
+learning rate 0.0003. `old-only` samples entirely from the old replay. `mixed`
 uses 64 old and 64 new windows per update. The old index draws are coupled
 between arms, with a separate generator for new indices. Both use the same
 incoming network weights and architecture. All six models retain identical
@@ -55,7 +55,7 @@ Canonical validation physics data selects the dynamics checkpoint every 200
 updates, including the incoming model at update zero. The score retains the
 previous 50/50 global/after-two-seconds validation MSE weighting. Canonical test
 arrays remain unchanged and never select weights. These existing late held-out
-sets remain sparse; the experiment does not turn them into a broad dynamic
+sets remain sparse. The experiment does not turn them into a broad dynamic
 validation library. Selected and latest checkpoints are retained separately.
 
 Each checkpoint keeps the standard residual-dynamics inference format and a
@@ -72,7 +72,7 @@ all 1332 episodes and all failures. The original replay remains separate.
 These scores all use the incoming sustained model's **own frozen state scale**.
 They differ from the older study's common-scale table, which used an earlier
 model's scale. Cross-table raw normalized scores must not be mixed. Canonical
-validation has 934 windows, test 916; late test has only three.
+validation has 934 windows, test 916. Late test has only three.
 
 | Arm / sampling seed | Selected update | Validation MSE | Test MSE | Late test MSE |
 | --- | ---: | ---: | ---: | ---: |
@@ -102,8 +102,8 @@ On the same saved dynamic origins, replaying actual recorded controls gives:
 
 Mixed replay improves this dynamic MSE for every sampling seed versus its
 old-only control. Endpoint errors exclude absolute root X/Y, consistently with
-the preceding diagnostics. Only actual complete physical prefixes contribute;
-early falls do not get invented H32 targets. All one/eight/32-step values and
+the preceding diagnostics. Only actual complete physical prefixes contribute.
+Early falls do not get invented H32 targets. All one/eight/32-step values and
 root-height errors remain in the report. Not every physical coordinate improves:
 preview seed-two root-height MAE slightly worsens despite its lower overall MSE.
 Unselected final-update predictions are retained separately as diagnostics and
@@ -142,7 +142,7 @@ but positive remaining returns in only 8/18 versus 9/18 old-only. Dynamic-only
 subsets, excluding stand, have 8/18 versus 11/18 positive remaining means.
 These correlated combinations are diagnostic counts, not independent success
 trials or a significance test. Mixed improves some mean magnitudes without
-making every direction useful; a positive aggregate conceals regressions.
+making every direction useful. A positive aggregate conceals regressions.
 
 ## Reproduction
 
@@ -172,7 +172,7 @@ The subsequent [temporal-value study](G1_TEMPORAL_VALUE_STUDY.md) adds physicall
 calibrated finite-task value with history, planned reference and remaining time.
 Initial independent value MAE improves, and the tail changes some restored
 directions favorably. The full matched tail/no-tail training comparison still
-fails every wave trial; five of six tail-enabled actors retain update zero.
+fails every wave trial. Five of six tail-enabled actors retain update zero.
 The next comparison isolates teacher/current replay directions before another
 sweep. Stable all-case learned control, matched PPO efficiency and full phase
 acceptance remain incomplete.

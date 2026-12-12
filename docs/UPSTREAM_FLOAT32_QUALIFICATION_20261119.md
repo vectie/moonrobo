@@ -16,7 +16,7 @@ the reproducible [qualification command](../qualification/upstream_float32/READM
 The 327 strict outputs include actual Float32 network values, all raw and
 clipped parameter gradients, post-update weights/normalizers, Adam moments and
 steps, metrics and RNG state. Shapes, dtypes and complete keysets pass the
-existing verifier. Gradient/weight/moment checks retain zero tolerance; the
+existing verifier. Gradient/weight/moment checks retain zero tolerance. The
 original scalar metric tolerances were not widened. Even the scalar metrics
 have zero difference in this recorded run.
 
@@ -29,7 +29,7 @@ The executed reference uses unmodified SMC network/train function bodies and
 real Python Adam. The candidate uses the production MoonBit/LibTorch learner
 with the same cheap differentiable FixtureMDP heads and original fixed inputs.
 The independent native oracle supplies only actual ATen RNG replay. Candidate
-values are persisted to NPZ, reloaded and checked; no expected values are used
+values are persisted to NPZ, reloaded and checked. No expected values are used
 as candidate outputs.
 
 The investigation resolved four distinct issues:
@@ -37,7 +37,7 @@ The investigation resolved four distinct issues:
 1. Three stale Python setups lacked the current motion `body_state` callback
    or resume manifest field. Setup was repaired without changing assertions.
 2. NPZ serialization always widened tensors to Float64. It now preserves the
-   declared numeric dtype and rejects silent narrowing; mixed-dtype regression
+   declared numeric dtype and rejects silent narrowing. Mixed-dtype regression
    coverage includes signed zero and integer/range failures.
 3. Mathematically equivalent rotation/scalar expressions built different ATen
    autograd graphs and produced one-ULP gradient differences. The explicit

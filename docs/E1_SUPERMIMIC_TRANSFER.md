@@ -23,9 +23,9 @@ An original onboard development board is therefore not a prerequisite for this
 offline software or, per that documented route, the only compute-host option.
 Actual firmware/network/stop behavior still requires hardware validation.
 
-**Revision note — 2026-10-29:** the source-level SDK findings below describe the
+**Revision note, 2026-10-29:** the source-level SDK findings below describe the
 older SDK used by this integration. The current sibling `../sdk` is SDK 3.1.0,
-with a different namespace, callback/status API and prebuilt-library layout;
+with a different namespace, callback/status API and prebuilt-library layout.
 `DEFAULT` is 14 and 12 is `DANCE`. MoonRobo's existing adapter/build still targets
 the older interface. The old 21-of-24 read finding is not verified against the
 current vendor binary. The sibling `../lab` also supplies E1 URDF/MJCF assets,
@@ -35,7 +35,7 @@ before using this historical implementation description for new integration work
 
 The 29-DoF G1 checkpoint and its 40 LAFAN1 retargeted clips cannot be loaded as a
 24-DoF E1 controller. The learning algorithm can be reused after creating an E1
-articulation and motion catalog; the G1 action weights, default pose, actuators,
+articulation and motion catalog. The G1 action weights, default pose, actuators,
 kinematics and reward body list cannot.
 
 ## Historical integration interfaces
@@ -51,18 +51,18 @@ from a SuperMimic actor.
 The SDK contains a separate `LowController::set_joint` interface with 24
 position/velocity/torque/stiffness/damping commands. That source is not a
 qualified policy runner. In the older source-based SDK audited for this integration, `get_joint_state()`
-copies only motor slots 0–20 into a 24-element result; slots 21–23 are not
+copies only motor slots 0–20 into a 24-element result. Slots 21–23 are not
 copied. `send_thread_func()` republishes the most recently buffered command
 every 2 ms without a local command-age timeout or explicit buffer clearing.
 These source-level findings must be resolved and checked on the target SDK
 revision before a low-control bridge is considered. A disabled, repository-owned
 [source candidate](../src/sdk_e1_native/lowcontrol_candidate/README.md) now
 copies all 24 states, rejects malformed/stale status and stops republishing
-stale setpoints; it does not establish motor stop semantics or enable actuation.
+stale setpoints. It does not establish motor stop semantics or enable actuation.
 Neither low-control interface is called by the new adaptation code.
 
 The repository E1 URDF is an example model: its `base.obj` explicitly says
-"placeholder"; there is no accompanying E1 MJCF/USD, actuator identification,
+"placeholder". There is no accompanying E1 MJCF/USD, actuator identification,
 contact calibration, or verified inertial model. Its kinematics and limits are
 not evidence for physics-equivalent training. The IMU quaternion order/frame
 and the location of the IMU relative to the policy root are likewise not
@@ -82,8 +82,8 @@ paper-style structure for **24**, not 29, joints:
 | E1 SMC-style extension | preceding plus relative reference orientation in 6D | 84 |
 | E1 observable extension | preceding plus body-frame reference-root displacement | 87 |
 
-The caller must supply *calibrated* body-frame angular velocity and gravity;
-this code does not assume the SDK IMU quaternion or gyro frame. The 6D/3D
+The caller must supply *calibrated* body-frame angular velocity and gravity.
+This code does not assume the SDK IMU quaternion or gyro frame. The 6D/3D
 extensions require a separate reference alignment and root pose estimate.
 Without them, E1 has the same unobservable XY/yaw reward issue identified for
 the G1 paper-style proprioceptive observation. The action helper computes
@@ -119,7 +119,7 @@ and 50 Hz control are training/runtime requirements, not yet an E1 runner.
 5. Build a robot-local inference process and low-control interface with exclusive
    ownership, bounded setpoints/gains, deadline and stale-state handling,
    watchdog/stop/takeover semantics. Verify complete 24-motor reads and command-age
-   behavior against the selected SDK revision; the historical 21-of-24 bug and
+   behavior against the selected SDK revision. The historical 21-of-24 bug and
    repeated-command findings do not characterize the current prebuilt SDK.
    Exercise recorded telemetry, simulation and
    device stubs before any physical-motion decision.

@@ -49,7 +49,7 @@ leg movement under gravity, compliance or load.
 
 ## Explicit experimental controller
 
-The actor is constrained, rather than represented as an unchanged whole-body
+The actor is constrained, instead of represented as an unchanged whole-body
 policy. The profile uses these settings:
 
 | Setting | Value / basis |
@@ -68,37 +68,37 @@ Full-authority simulation exposed persistent slew limiting and, with a longer
 approach, position-envelope saturation. Those results did not qualify the raw
 whole-body actor. The selected reduced-authority controller completed the
 experiment without position clipping. Slew limiting remains active and is
-counted in the evidence, rather than hidden or called model output.
+counted in the evidence, instead of hidden or called model output.
 
 The next observation uses the inverse of the filtered, held-joint **applied**
 command, not the unconstrained neural output. Shadow applies the same command
 calculation without executing it. It retains motor errors, ranges, source age,
 leg continuity and the validated isolated-ankle-glitch guard. No thresholds were
 relaxed for this deployment. Whole-body sign/zero and IMU calibration remain
-diagnostic; this record does not qualify whole-body actuation.
+diagnostic. This record does not qualify whole-body actuation.
 
 ## Evidence and limits
 
 The compact [evidence manifest](evidence/e1-actor-control-20261121.json) identifies
-the artifacts and qualification results; raw traces stay outside Git under
+the artifacts and qualification results. Raw traces stay outside Git under
 `output/e1-actor-elbows-20261121` locally and
 `/home/jiaanguo/lunakine-deployment-20261117/actor-elbows-20261121` on `.191`.
 
 - Native warning-denied checks include the actor owner and simulation owner.
   Actor, mapping, adapter, old shadow and elbow-control tests pass with the real
-  frozen bundle; no fixture-dependent actor tests were skipped.
+  frozen bundle. No fixture-dependent actor tests were skipped.
 - MuJoCo 3.3.7 closes the sensor loop for 1,542 ticks, including 1,177 policy
   updates. Both raw inference and filtered commands respond to a changed elbow
   observation. Other 22 targets stay fixed and the commanded return is exact.
   Simulated leg displacement still reaches about 2.17°. A root weld approximates
-  crane support; supplied inertia/force bounds do not identify physical hardware.
+  crane support. Supplied inertia/force bounds do not identify physical hardware.
 - Actual 310P3 runs use the saved E1 sensor stream, with only clocks rebased.
   They are **recorded-input inference**, not fresh live telemetry. Every proposed
   record is audited independently against the affine model mapping, filter,
   authority, slew, action feedback, clocks and held-joint invariants.
 - Eight exact recorded model input histories, including advancing-reference
   phases, are executed independently by ONNX Runtime CPU FP32. The unchanged
-  maximum absolute-error threshold is `1e-4`; this is sampled numerical parity,
+  maximum absolute-error threshold is `1e-4`. This is sampled numerical parity,
   not task-quality or bit-exact qualification.
 - A loopback-only Linux network namespace replays the real Ascend proposals
   through the actual January DDS sender/receiver. All 22 other targets stay
@@ -113,9 +113,9 @@ the artifacts and qualification results; raw traces stay outside Git under
 
 ## Next physical sequence
 
-1. Restore the E1 link to `eno1`; verify carrier, the persistent
+1. Restore the E1 link to `eno1`. Verify carrier, the persistent
    `192.168.55.101` address and receive-only discovery. Rediscover the actual
-   status GUID and January reader type identifiers; do not reuse yesterday's GUID.
+   status GUID and January reader type identifiers. Do not reuse yesterday's GUID.
 2. With **no command writer**, run the new owner against fresh E1 status in
    shadow. Audit all 24 records, live timing, original inference-input freshness,
    isolated spikes, fixed other targets and exact return. Historical replay does
@@ -126,7 +126,7 @@ the artifacts and qualification results; raw traces stay outside Git under
    already commissioned owner, disconnect and observe actual factory handback.
 4. Record the operator's real observation through `confirm_handback.mbtx`.
    A successful, recent hold/handback receipt is required for `live actor-elbows`.
-   Run the constrained controller once; on a fault stop and inspect its archive.
+   Run the constrained controller once. On a fault stop and inspect its archive.
 5. Audit the independently captured wire commands and actual tracking, and
    observe handback after disconnect. Only this step can establish physical
    policy execution. Additional arm or leg axes require separate qualification.

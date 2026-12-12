@@ -8,7 +8,7 @@ hardware qualification claim follows from these results.
 The later [temporal PPO study](G1_TEMPORAL_PPO_STUDY.md) uses supervised H10/F10
 incoming actors, calibrated finite-task values and ten-second episodes. It
 retains a different report format and objective/boundary semantics from this
-original GAE baseline. Its candidates also fail qualification; the two runs'
+original GAE baseline. Its candidates also fail qualification. The two runs'
 sample counts and returns must not be merged as one training curve.
 
 ## Run
@@ -22,8 +22,8 @@ moon run --target native scripts/score_g1_ppo.mbtx /absolute/path/to/moonrobo/ta
 moon run --target native scripts/compare_g1_learning.mbtx /absolute/path/to/moonrobo /absolute/path/to/moonrobo/target/learning/g1-ppo-new /absolute/path/to/moonrobo/target/learning/g1-policy-warm-native /absolute/path/to/moonrobo/target/learning/g1-quality-new
 ```
 
-The numerical provider is [`ppo.py`](../providers/motion_learning/ppo.py);
-the fixed budget/configuration is
+The numerical provider is [`ppo.py`](../providers/motion_learning/ppo.py).
+The fixed budget/configuration is
 [`g1-ppo-fit.json`](../examples/learning/g1-ppo-fit.json). MoonBit scripts own
 invocation, checks and derived reports. Large local results stay in `target/`.
 
@@ -47,17 +47,17 @@ deviation 0.5. PPO stores those exact latent samples and computes their
 likelihood ratios before tanh/actuator clipping. Rewards use the same tracking,
 uprightness, height and action-smoothness function as model-based learning,
 evaluated on actual simulator next states. PPO does not use learned transition
-predictions or imagined gradients. Physical falls remove value bootstrap;
-time limits preserve bootstrap but stop GAE recurrence before the next reset.
+predictions or imagined gradients. Physical falls remove value bootstrap.
+Time limits preserve bootstrap but stop GAE recurrence before the next reset.
 
 Normalization uses only the initial training windows. That reuses logged data
-statistics, not dynamics weights; its data collection/loading cost is excluded
+statistics, not dynamics weights. Its data collection/loading cost is excluded
 from the reported optimization time. Overlapping windows weight those statistics
 as in the existing model-based actor. This is not a claim of training without
 offline inputs.
 
 Training uses standing references at friction 1.0, 0.8 and 0.6. Each update
-collects 12 complete episodes; validation uses waist sway and seeds 10–12,
+collects 12 complete episodes. Validation uses waist sway and seeds 10–12,
 every 20 updates. Selection ranks fewer falls, longer survival, then lower
 tracking error. The frozen budget is three training seeds, 160 updates,
 at most 160000 control transitions per seed, and 180 seconds checked at update
@@ -65,12 +65,12 @@ boundaries. A full update's worst-case transitions are reserved before collectio
 The final evaluation uses seeds 100–102, newly chosen for this comparison,
 with stand, sway and arm wave: nine two-second trials per candidate. It uses
 no added action noise and the existing fall thresholds. All training and final
-evaluation are on CPU; no GPU, purchase or physical dispatch is involved.
+evaluation are on CPU. No GPU, purchase or physical dispatch is involved.
 
 ## Measured Results
 
 Recorded PPO run: `target/learning/g1-ppo-baseline`. Each seed completed all
-160 updates and 1920 training episodes; every training episode ended in a fall.
+160 updates and 1920 training episodes. Every training episode ended in a fall.
 The three seeds used 123877/124371/125331 training transitions and
 45.15/47.35/47.51 seconds respectively. Time includes collection, updates and
 in-training validation, but excludes initial data loading, final scoring,
@@ -102,7 +102,7 @@ The warm-start actors generally survive longer here but track less accurately.
 Every candidate still falls. Training histories, normalization data, warm starts,
 and simulation budgets differ, so this is final checkpoint quality on a shared
 suite, not a matched sample-efficiency comparison or reproduction of the paper's
-speedup. These evaluation conditions have now been inspected; future tuning
+speedup. These evaluation conditions have now been inspected. Future tuning
 needs another declared evaluation set for fresh generalization claims.
 
 ## Standing Diagnostic And Verification
@@ -111,8 +111,8 @@ needs another declared evaluation set for fresh generalization claims.
 position controller. The largest RMS errors are left/right ankle pitch,
 approximately 0.350 rad. Each ankle's position-servo gain is 20, so the current
 ±0.08 rad residual changes its pre-saturation setpoint-force term by at most
-1.6 N·m. This identifies a useful action-range/contact-control hypothesis;
-it does not establish that actuator range alone causes the fall. The diagnostic
+1.6 N·m. This identifies a useful action-range/contact-control hypothesis.
+It does not establish that actuator range alone causes the fall. The diagnostic
 retains all joint errors and the actual final height/uprightness.
 
 Four return tests pass, including terminal bootstrap removal and time-limit
@@ -122,12 +122,12 @@ warm-start actors and matched their baseline and candidate trajectories exactly
 over 54 trials, excluding wall-clock time. Selected PPO checkpoint reloads
 match inference exactly. `verify_g1_ppo.mbtx` exercises collection, optimization,
 checkpointing and the explicitly separate nine-trial evaluator with a short run.
-The 883 native repository tests also pass; `moon check` and `moon info` finish
+The 883 native repository tests also pass. `moon check` and `moon info` finish
 with zero errors. New MoonBit scripts are formatted. Existing toolchain warnings
 remain.
 
 The initial run archives its executed numerical source files beside the results.
-Its `ppo.py` SHA-256 matches `report.json`; current source additionally separates
+Its `ppo.py` SHA-256 matches `report.json`. Current source additionally separates
 collection/evaluation inputs. Checkpoints retain actor, critic, normalization,
 body layout and configuration. Optimizer/RNG restoration is not implemented.
 
@@ -145,7 +145,7 @@ with the same three seeds, initial train-only normalization, architecture,
 training cases, reward, optimizer and maximum step/time budgets. Selection still
 uses validation seeds 10–12. Final scoring switches to seeds 200–202, shared by
 the saved narrow and wide actors. Fixed latent standard deviation means the
-physical exploration amplitude also increases; this does not isolate action
+physical exploration amplitude also increases. This does not isolate action
 capacity from exploration effects.
 
 ```sh
@@ -155,11 +155,11 @@ moon run --target native scripts/compare_g1_learning.mbtx /absolute/path/to/moon
 
 New fit invocations archive the executed numerical source files before launch.
 The comparison records actual steps, updates, elapsed training time and selection
-for each checkpoint; equal maximum budgets do not mean equal collected samples.
+for each checkpoint. Equal maximum budgets do not mean equal collected samples.
 Raw reports and final physics traces remain available for failed candidates.
 
 Recorded wide run: `target/learning/g1-ppo-wide`. The three seeds selected
-updates 100/140/80. Seeds 0 and 1 completed 160 updates; seed 2 stopped at 159
+updates 100/140/80. Seeds 0 and 1 completed 160 updates. Seed 2 stopped at 159
 because another complete collection update would exceed the transition budget.
 Actual training transitions were 156225/157169/158943 and elapsed training times
 53.83/54.85/55.97 seconds. The same-script shared evaluation is stored under
@@ -182,7 +182,7 @@ changed to obtain the result.
 
 During stochastic training, 386/470/472 episodes reached the two-second limit
 for seeds 0/1/2, out of 1920/1920/1908 episodes. This is distinct from deterministic
-selected-policy qualification; none of its final trials passed. The results
+selected-policy qualification. None of its final trials passed. The results
 motivate a controlled exploration/noise study and more varied training goals,
 as well as collecting the newer upright/contact trajectories for dynamics.
 Seeds 200–202 are now inspected development conditions too.

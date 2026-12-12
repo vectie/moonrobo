@@ -11,7 +11,7 @@ durations and both memory arms through the existing MoonData comparison API.
 [`g1-learned-balance-long.json`](../examples/learning/g1-learned-balance-long.json)
 fixes the three parent seeds, unchanged/H10/full modes, stand/sway/wave cases,
 thirty-second cap and reset seeds 9900/10000 before running. Reset 9900 repeats
-an original condition; 10000 is a new condition. There is no new fitting,
+an original condition. 10000 is a new condition. There is no new fitting,
 checkpoint selection, exploration noise or parameter tuning.
 
 The 54 new physical episodes contain 59,295 actual transitions. Across 27
@@ -31,7 +31,7 @@ Both learned arms complete all six stand and six sway trials, but fail all
 six wave trials. Full-memory wave failures occur after ten seconds. Each
 parent with either learned arm has two falls in six trials. The earlier
 independent-joint-sine failures also remain unresolved. Full memory improves
-short-horizon behavior and delays falls; it does not establish sustained
+short-horizon behavior and delays falls. It does not establish sustained
 whole-body control. No learned arm passes the thirty-second suite.
 
 The numerical provider takes 81.96 s for the longer rollouts and serialization,
@@ -74,7 +74,7 @@ are inspectable with the existing comparison table and per-seed trace route:
 
 `producer_qualified` means zero falls and mean joint RMSE ≤0.15 rad within the
 declared development duration. It is not release qualification. `seed` names
-the frozen parent training seed; each arm shares one deterministic fitted head.
+the frozen parent training seed. Each arm shares one deterministic fitted head.
 Twelve registered evaluation contexts represent six distinct composite weights
 and two fitted heads, not twelve independent training runs. Shared archive and
 checkpoint bytes deduplicate in the existing BlobStore. Physical execution is
@@ -84,7 +84,7 @@ false for every record, including numeric passes.
 
 The [platform/duration report](../output/research/g1-learned-balance-platform-study.json)
 binds the fit, export, long evaluation, native validation and registered payloads.
-The full long-study directory is `target/learning/g1-learned-balance-long`;
+The full long-study directory is `target/learning/g1-learned-balance-long`.
 `target/learning/g1-learned-balance-registration` contains four producer folders
 and the shared train archive. Original fitted weights remain unchanged.
 
@@ -101,7 +101,7 @@ The [API readback record](../output/research/g1-balance-platform-views.json)
 opens all four actual registered experiments through the existing native
 `api-route` entry point. All twelve stored physics envelopes match their
 exported reports, declare the correct ten/thirty-second duration and keep
-physical execution false. This checks the data consumed by the viewer; it
+physical execution false. This checks the data consumed by the viewer. It
 does not claim a new browser interaction test.
 
 ```sh
@@ -112,8 +112,8 @@ moon run --target native scripts/verify_g1_balance_views.mbtx REPO EXPORTED ROBO
 ```
 
 Older completed-study JSON inputs/reports were losslessly archived as `.json.gz`
-to make room for new evidence. Their sealed MoonData bytes remain unchanged;
-restore the original filename before rerunning older scripts that require JSON.
+to make room for new evidence. Their sealed MoonData bytes remain unchanged.
+Restore the original filename before rerunning older scripts that require JSON.
 
 The subsequent [long balance diagnosis](G1_LONG_BALANCE_DIAGNOSIS.md) performs
 those oracle/channel comparisons: the original full teacher still fails. A

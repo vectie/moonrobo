@@ -42,7 +42,7 @@ one body's aligned state/action data, reuses this engine, and adds learning
 quality checks and materialized numeric exports. Its checkpoint/policy artifact
 extensions remain proposed. A first [experiment registry](LEARNING_EXPERIMENT_REGISTRY.md)
 now reuses source manifests and the BlobStore for actual feedback datasets,
-reports and binary weights; current JSONL/CSV export alone does not establish
+reports and binary weights. Current JSONL/CSV export alone does not establish
 trainer compatibility or the complete training lineage.
 
 ## Pipeline Contract
@@ -151,7 +151,7 @@ repeating successful stages.
 
 ### Phase B: Capture And Sealing
 
-Status: active. Recorder supervision and local sealing are implemented; chunk
+Status: active. Recorder supervision and local sealing are implemented. Chunk
 recovery automation and remote transfer are not.
 
 Deliver:
@@ -171,13 +171,13 @@ Current implementation:
   and stops the recorder process, gates start and refresh on disk reserve,
   discovers MCAP chunks, and distinguishes finalized chunks from chunks that
   require recovery
-- rotation is bounded by `--max-bag-size` and `--max-bag-duration`; retention
-  is bounded by `--max-bag-files`; cache memory is bounded by
+- rotation is bounded by `--max-bag-size` and `--max-bag-duration`. Retention
+  is bounded by `--max-bag-files`. Cache memory is bounded by
   `--max-cache-size`
-- ROS 2 publishes loss statistics on `events/rosbag2_messages_lost`; today an
+- ROS 2 publishes loss statistics on `events/rosbag2_messages_lost`. Today an
   external subscriber reports the observed count through `recorder-loss`
 - interrupted chunks are preserved by digest and declared by a cataloged
-  recovery-evidence source before `mcap recover` runs; complete and lossy
+  recovery-evidence source before `mcap recover` runs. Complete and lossy
   recovery are distinct durable receipts, and only a finalized staged output
   can replace the incoming chunk
 - `src/moondata_blob` stores immutable payloads under sharded
@@ -190,7 +190,7 @@ Current implementation:
   capture, dataset, episode, and frame graph, then runs root validation
 - `cmd/moondata recorder-plan`, `recorder-start`, `recorder-status`,
   `recorder-stop`, `recorder-recover`, `recorder-seal`, `recorder-finalize`,
-  and `recorder-sessions` expose the operator lifecycle; finalization recovers
+  and `recorder-sessions` expose the operator lifecycle. Finalization recovers
   eligible chunks, promotes them idempotently, and validates the resulting root
 
 ### Phase C: Canonical Multimodal Data

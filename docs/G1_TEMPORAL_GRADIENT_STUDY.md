@@ -6,7 +6,7 @@ direction in restored MuJoCo physics. Five nonzero selected changes all improve
 the learned-model objective, while four reduce mean remaining-episode physical
 return on the new training origins. Dynamic-state prediction error is also
 substantially higher than the standing control. This identifies a concrete
-model/data and finite-update problem; it does not establish that every local
+model/data and finite-update problem. It does not establish that every local
 model derivative is wrong or that temporal conditioning is ineffective.
 
 ## What Is Paired
@@ -20,8 +20,8 @@ model-training input. No weights, normalizations or deployment state change.
 The probe uses only training-family cases: stand at friction 1.0 and independent
 joint sinusoids at friction 1.0/0.8/0.6. Reset seeds are 4500/4501. Planned
 snapshots occur at control steps 0/100/250. Frame actors reach 18/18/21 origins
-out of 24 requested per seed; preview reaches 18/18/18. The 33 missing origins
-follow earlier falls and remain explicit rather than becoming synthetic states.
+out of 24 requested per seed. Preview reaches 18/18/18. The 33 missing origins
+follow earlier falls and remain explicit instead of becoming synthetic states.
 There are 111 captured origins from 48 original physical episodes. Origins
 within each episode overlap and are correlated, not independent trials.
 
@@ -30,7 +30,7 @@ previous applied action, reference nominal pose, sine schedule and absolute
 reference phase. Restored branches retain all of them. Initial and restored
 baseline trajectories have exactly zero maximum state/action error over the
 local window, and identical remaining episode lengths. This includes the
-history-dependent preview policy; it is not a reset with an empty memory.
+history-dependent preview policy. It is not a reset with an empty memory.
 
 Two parameter directions are compared:
 
@@ -42,8 +42,8 @@ Two parameter directions are compared:
 
 Multipliers are −0.1/0/0.1/1. They scale a saved parameter delta, not action
 radians or a complete physical gradient. Zero branches reuse the verified
-baseline. World-model evaluation rolls the history and reference forward;
-physical branches do the same using actual next observations. Model weights
+baseline. World-model evaluation rolls the history and reference forward.
+Physical branches do the same using actual next observations. Model weights
 remain unchanged and receive no parameter gradients.
 
 Both returns use the same tracking/balance/height/action-smoothness reward,
@@ -88,8 +88,8 @@ improve mean remaining-episode return. The changes are:
 | Preview / 2 | +0.6847 | +0.0099 | +2.6689 |
 
 Thus even on-policy, short-horizon improvement does not reliably imply a
-longer physical improvement. This remains true with bootstrap already disabled;
-it cannot be attributed only to a bad terminal critic.
+longer physical improvement. This remains true with bootstrap already disabled.
+It cannot be attributed only to a bad terminal critic.
 
 ## Smaller Steps And Open-Loop Prediction
 
@@ -101,7 +101,7 @@ have opposite effects. For selected preview seeds zero and two, local physical
 slopes already oppose the model, while the full physical slopes are positive
 at this smaller scale. These nonlinear, contact-dependent results do not justify
 treating the multiplier-one changes as exact derivatives. The report retains
-every origin's slope and separate local/full sign denominators; near-flat pairs
+every origin's slope and separate local/full sign denominators. Near-flat pairs
 are excluded from sign agreement counts.
 
 Independently of policy-gradient tests, the same model predicts forward under
@@ -119,12 +119,12 @@ at the named prediction endpoint, not the average of earlier endpoints:
 | Preview / 2 | 0.05954 / 6 | 0.76076 / 9 | 0.03422 |
 
 Only actual complete prefixes contribute to each endpoint. In particular,
-preview seed-one/two dynamic H32 scores have 7/9 windows rather than the 12
-origins available at one step; early falls do not receive fabricated targets.
+preview seed-one/two dynamic H32 scores have 7/9 windows instead of the 12
+origins available at one step. Early falls do not receive fabricated targets.
 One- and eight-step scores are also retained. Dynamic error already exceeds
 standing at one step, so this is not solely a long-rollout accumulation issue.
 Different physical states/actions and sparse surviving prefixes limit causal
-interpretation; these scores are neither a new held-out motion benchmark nor
+interpretation. These scores are neither a new held-out motion benchmark nor
 proof of derivative correctness.
 
 ## Evidence, Reproduction And Next Action
@@ -145,17 +145,17 @@ before workers launch. All 31 numerical tests pass. The two new regressions
 exercise restoring a nonzero, history-dependent actor during a changing
 reference, previous-action memory, original episode end, rejection of test
 origins, per-origin imagined returns and finite Adam ascent. All ten relevant
-MoonBit data/registry tests pass. No public MoonBit API changes are introduced;
-the prior full native suite passed all 887 tests in the preceding slice.
+MoonBit data/registry tests pass. No public MoonBit API changes are introduced.
+The prior full native suite passed all 887 tests in the preceding slice.
 
 The subsequent [dynamic refit](G1_DYNAMIC_REFIT_STUDY.md) consumes all 1332 new
 temporal teacher/student episodes through native-validated actual-action streams.
 Frozen-normalization, equal-budget old-only and mixed-data controls both improve
 canonical prediction. Mixed replay improves dynamic H32 prediction for all three
 sampling seeds but does not consistently improve remaining physical return.
-The current temporal policy still lacks a calibrated temporal value model;
-testing that longer-return estimate is the next bounded SM-3 comparison.
+The current temporal policy still lacks a calibrated temporal value model.
+Testing that longer-return estimate is the next bounded SM-3 comparison.
 Smaller displacement and full-physics scoring remain relevant because small/full
 updates can disagree even with an improved model. Stable all-case learned control
-and the overall SM phase gates remain unfinished; no hardware operation or
+and the overall SM phase gates remain unfinished. No hardware operation or
 general hardening is part of this slice.

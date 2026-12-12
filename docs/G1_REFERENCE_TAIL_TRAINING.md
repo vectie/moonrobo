@@ -7,7 +7,7 @@ The [physical direction comparison](G1_REFERENCE_TAIL_DIRECTIONS.md) found usefu
 small prefix-only directions but no qualified controller. This experiment
 tests actual collection, model/value fitting and repeated actor optimization,
 followed by the original full-reference quality gate. It is an SM-3 learning
-experiment; successful quality/cost and the complete platform gates remain open.
+experiment. Successful quality/cost and the complete platform gates remain open.
 
 ## Frozen protocol
 
@@ -23,8 +23,8 @@ producing 27 episodes per cycle. This removes the preceding sequential-origin
 curriculum. The first collection is shared within a seed and charged to each
 standalone learner. Later collections follow each arm's own policy. Noise has
 the same raw-logit standard deviation 0.03, with a distinct seeded stream per
-origin. All state transitions for fitting come from new own-policy physics;
-source controls are not learning labels. Reference motion and integration
+origin. All state transitions for fitting come from new own-policy physics.
+Source controls are not learning labels. Reference motion and integration
 snapshots remain commands/reset setup.
 
 Both arms fit the same eight-step world model for 900 updates and the same
@@ -35,7 +35,7 @@ fitting budget controlled. Actor history, causal EMA memory, reference phase,
 fall handling and finite-end semantics are otherwise identical.
 
 Actor imagination samples uniformly with replacement from those 27 reset
-states, rather than from every collected physical state. The prefix arm
+states, instead of from every collected physical state. The prefix arm
 therefore directly optimizes at most 0.64 seconds after each reset. Later
 physical states train dynamics/value, but are not direct actor rollout origins.
 This coverage limit remains relevant even when the scalar model fit improves.
@@ -61,7 +61,7 @@ PPO-specific fields retained in the base configuration are unused here.
 
 The 603 new physical records are 27 initial, 81 shared first collection,
 9 held-out model diagnostics, 324 exclusive later training and 162 final tests.
-Each standalone learner is charged 81 training episodes; actual common data
+Each standalone learner is charged 81 training episodes. Actual common data
 are collected/stored once. Known training-family coverage does not establish
 unseen-motion generalization, hardware qualification or complete SuperMimic
 reproduction.
@@ -85,11 +85,11 @@ Prefix-only wins the paired survival comparison for seed 1, loses for seed 0
 and is close for seed 2. Its local direction advantage has not become
 consistent trained control. All 162 final trials fall, so every quality gate
 and successful cost-to-target remains unachieved. Pooled errors are weighted
-by recorded steps through fall; qualification still checks each trial's
+by recorded steps through fall. Qualification still checks each trial's
 completion and limits separately.
 
 The step cap activates on 19 of 216 actor steps, all in with-tail seed 1.
-The largest proposed RMS is 0.0349992; the largest applied RMS over all arms
+The largest proposed RMS is 0.0349992. The largest applied RMS over all arms
 is 0.00498476. Other arms never hit the cap. These bounded individual steps
 do not establish bounded accumulated policy error or physical stability.
 
@@ -101,7 +101,7 @@ The new results therefore do not isolate why that local advantage fails to
 persist. Nor do they prove that the 0.64-second actor coverage limit alone
 causes the failures. A next actor-state distribution experiment should test
 recorded mid-trajectory origins while preserving causal history/EMA and the
-same quality gate, rather than assuming tail removal is sufficient.
+same quality gate, instead of assuming tail removal is sufficient.
 
 ## Verification and cost
 
@@ -109,7 +109,7 @@ All **603 episodes / 141,351 actual transitions** pass numerical reconstruction
 and the native MotionDataset reader. There are 405 unique training episodes /
 93,164 transitions, with the first 81 / 19,415 shared across arms. Charging
 those shared records to each standalone learner yields 486 logical training
-episodes / 112,579 transitions; they are not independent extra collection.
+episodes / 112,579 transitions. They are not independent extra collection.
 Initial, diagnostic and final physics are kept separate.
 
 Independent checkpoint loading confirms bit-identical first model and value
@@ -121,9 +121,9 @@ unchanged during the checks.
 
 Maximum reconstruction errors are 1.97e-6 for causal features, 5.37e-7 for raw
 actor means and 0.00003055 rad for applied controls, below the declared limits.
-Reward reconstruction is exact; reconstructed quality differs from original
+Reward reconstruction is exact. Reconstructed quality differs from original
 scalar metrics by at most 5.23e-9. Archives are float32 and original quality
-scalars use float64 MuJoCo; bit-exact float64 trajectory storage is not claimed.
+scalars use float64 MuJoCo. Bit-exact float64 trajectory storage is not claimed.
 
 Provider time is 668.04 local CPU seconds, preceded by 1.31 seconds of setup.
 Native verification and historical reference/feedback/normalization development
@@ -150,9 +150,9 @@ broader motion coverage, successful matched learning efficiency and remaining
 The subsequent [actor-state origin comparison](G1_REFERENCE_STATE_ORIGINS.md)
 now reuses this prefix baseline and changes only the actor's sampling pool to
 current-cycle physical states. All three new seed means improve. Seed 2
-completes three remaining-ten-second pose conditions; two pass per-trial
+completes three remaining-ten-second pose conditions. Two pass per-trial
 quality limits, but its other 25 cells fail. All 603 paired records validate,
 with 243 explicitly new. The [learning platform integration](G1_REFERENCE_LEARNING_PLATFORM.md)
-now registers that paired study and this study's reused prefix baseline; the
+now registers that paired study and this study's reused prefix baseline. The
 with-tail arm remains separate research evidence. No full-policy quality gate
 is completed.

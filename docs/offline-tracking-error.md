@@ -29,7 +29,7 @@ The four errors are **1, -2, 0, 3 N**, with bias **0.5 N**, MAE **1.5 N**,
 RMSE **sqrt(3.5), approximately 1.870828693 N**, and maximum absolute error
 **3 N**. The reopened distribution has bin counts **[1, 2, 1]** for [-3,0),
 [0,2), and [2,4]. Its SVG is a sample-count histogram, not a time-series or a
-qualification verdict. Open that SVG in a viewer; this command launches no browser.
+qualification verdict. Open that SVG in a viewer. This command launches no browser.
 
 Use distinct output paths and check the exit status before consuming files.
 Shell redirection to the input would truncate it before Node starts. The command
@@ -50,7 +50,7 @@ needed. Existing native CSV consumers have not been exercised for this feature.
   recorded timestamps. Without it every row is selected. Exact timestamp and
   window strings never pass through JavaScript Number.
 - `--format json|csv` defaults to JSON. JSON contains the summary and selected
-  original observations; CSV contains only `timestamp_ms,tracking_error`.
+  original observations. CSV contains only `timestamp_ms,tracking_error`.
   The fixed error-channel name avoids injecting source labels or units into CSV.
 
 The full UTF-8 source must fit within 4 MiB. Its established unquoted numeric CSV
@@ -77,7 +77,7 @@ max_abs_error = max(abs(error))
 Each row has equal weight. Irregular cadence and large gaps neither add samples
 nor change weights. There is no interpolation, hold, lag selection, clock shift
 or continuity claim. Same-row membership does not prove simultaneous physical
-acquisition. Bias is signed; MAE and RMSE cannot cancel opposing errors. Swapping
+acquisition. Bias is signed. MAE and RMSE cannot cancel opposing errors. Swapping
 channel roles reverses error and bias while preserving the absolute metrics.
 These sample statistics do not establish uncertainty, confidence, a tolerance
 pass/fail rule, representativeness or a physical failure diagnosis.
@@ -92,7 +92,7 @@ Calculations use finite binary64 values, not exact decimal arithmetic. Statistic
 scale by maximum absolute error before compensated summation and squaring,
 preventing avoidable large-value sum/square overflow. Results are clamped only
 to known mathematical normalized bounds before restoring scale. Extremely small
-relative contributions can underflow; precision already lost in large input
+relative contributions can underflow. Precision already lost in large input
 values is not recovered. No arbitrary-precision or error-bound claim is made.
 
 ## Preserve the evidence beside the exported error channel

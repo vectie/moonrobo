@@ -12,7 +12,7 @@ many training cases. Neither algorithm has established stable all-case control.
 
 The original supervised H10/F10 preview actors come from
 `target/learning/g1-temporal-input-study/preview/policy`. The value networks
-come from `g1-temporal-value-study/preview-value-on/policy`; only the critic
+come from `g1-temporal-value-study/preview-value-on/policy`. Only the critic
 fitted at actor update zero is used, alongside the original supervised actor.
 Its stored parent hash and `critic_actor_update=0` are checked. A value
 checkpoint's selected actor is not substituted for that incoming actor.
@@ -22,26 +22,26 @@ and known future joint commands, without privileged state or friction. The
 critic uses the existing privileged physical state, H10 observations, eleven
 current/future references, context and remaining original task time. No new
 world model is loaded or queried to produce transitions, rewards, returns or
-policy gradients. Value normalization inherits earlier world-model statistics;
-this is not training from scratch without previous data or models.
+policy gradients. Value normalization inherits earlier world-model statistics.
+This is not training from scratch without previous data or models.
 
 The actor samples a Gaussian with fixed standard deviation 0.05 in pre-tanh
 latent space. The same bounded residual/servo transform yields actual applied
-joint setpoints. PPO uses the saved latent sample's likelihood rather than
+joint setpoints. PPO uses the saved latent sample's likelihood instead of
 assigning a Gaussian density to the clipped actuator target. Deterministic
 evaluation uses the latent mean. The refactored `latent_mean` adds no parameters
 and preserves existing checkpoint/action conventions.
 
 Rewards are recomputed from actual simulator states using the existing joint
 tracking, uprightness, height and smoothness objective. Canonical dataset
-`reward` remains its original tracking-only quantity; the logs separately retain
+`reward` remains its original tracking-only quantity. The logs separately retain
 the full objective rewards. Targets are actual finite Monte Carlo returns,
 with zero tail at a real fall or the original ten-second task end. There is
 no continuing-task time-limit bootstrap or imagined-value target.
 
 The clipped PPO surrogate weights each point by gamma to its episode step and
 the product of preceding soft-continuation factors. This matches the model
-study's finite objective rather than silently dropping its survival weighting.
+study's finite objective instead of silently dropping its survival weighting.
 An analytic two-step test verifies that the weighted score gradient equals
 the exact expected-return gradient, including action-dependent continuation.
 Advantages use the pre-update value baseline and positive scalar rescaling,
@@ -50,14 +50,14 @@ without centering. Simulator states and histories are detached inputs.
 Each collection runs all nine train cases: stand, independent pose offsets
 and independently phased joint sinusoids at friction 1.0/0.8/0.6. Canonical
 sway/wave are not sampled for training. Reset seed is
-`5600 + 10000 * policy_seed + collection_index`; ten collections yield 90
+`5600 + 10000 * policy_seed + collection_index`. Ten collections yield 90
 episodes per seed and at most 45,000 new control transitions. Failed episodes
 remain included. These are simulation episodes, not physical robot trials.
 
 Each iteration allows four shuffled minibatch epochs of size 256, actor Adam
 learning rate 0.00001 and value Adam 0.001. Full-batch exact fixed-variance
 Gaussian mean KL is checked after every actor step. Exceeding 0.02 ends actor
-updates for that collection; the crossing step is retained. This is a stopping
+updates for that collection. The crossing step is retained. This is a stopping
 criterion, not a strict trust-region cap or rollback. Value training still
 completes its four epochs. Actual actor steps and KL overshoots remain visible.
 
@@ -82,7 +82,7 @@ Critic steps are 204/176/164 and measured training seconds are
 All 270 stochastic training episodes fall before the ten-second cap. No
 selected policy meets zero falls and mean RMSE ≤0.15 rad, so none receives
 a longer-duration qualification follow-up. Selected and latest actor/value
-pairs are both retained; the seed-two selected checkpoint is not its final one.
+pairs are both retained. The seed-two selected checkpoint is not its final one.
 
 | Seed | Incoming survival (s) / falls | PPO survival (s) / falls | Prior teacher-model survival (s) / falls |
 | --- | --- | --- | --- |
@@ -91,14 +91,14 @@ pairs are both retained; the seed-two selected checkpoint is not its final one.
 | 2 | 7.3356 / 3 | 7.3400 / 3 | 7.3356 / 3 |
 
 Every cell has nine final trials. All three PPO candidates fail every wave
-trial; seed one also loses standing and two sway trials. PPO does not show a
+trial. Seed one also loses standing and two sway trials. PPO does not show a
 consistent improvement over its incoming actors or prior model-based policies.
 
 The comparison report preserves incoming-policy and prior model-policy scores,
 per-case failures, complete selection history, value errors and actual actor/
 critic update counts. The methods have different training histories, sample
 budgets and optimizer schedules. These results compare final behavior under
-the same evaluation conditions; they do not estimate matched learning efficiency.
+the same evaluation conditions. They do not estimate matched learning efficiency.
 Shared teacher/supervised/value initialization costs remain inherited costs,
 not newly collected PPO samples. Training seconds include collection, target
 construction, updates, log writes and in-training validation, but exclude
@@ -111,7 +111,7 @@ the incoming actors and first PPO training reset conditions. Each of three
 actors receives standard deviations 0/0.005/0.01/0.05 on the same nine train
 cases. Per-case random streams are coupled across amplitudes so a different
 fall time cannot shift noise for the next case. These streams differ from the
-full PPO run's single continuous stream; the calibration is not an exact replay
+full PPO run's single continuous stream. The calibration is not an exact replay
 of its first collection. No validation/test results select an amplitude.
 
 | Latent standard deviation | Episodes | Falls | Mean survival (s) |
@@ -121,7 +121,7 @@ of its first collection. No validation/test results select an amplitude.
 | 0.01 | 27 | 24 | 4.0770 |
 | 0.05 | 27 | 26 | 2.7007 |
 
-The 0.005 noise corresponds to about 0.00142–0.00146 rad setpoint RMS; 0.05
+The 0.005 noise corresponds to about 0.00142–0.00146 rad setpoint RMS. 0.05
 gives about 0.01398–0.01432 rad. These measure noisy versus mean actions at
 the same visited observation, after actor tanh/clipping. They are not trajectory
 distances from a separate deterministic rollout. Latent saturation is recorded
@@ -149,10 +149,10 @@ audits and all actual student controls remain separate from teacher labels.
 
 ## Stored Evidence And Reproduction
 
-The completed run is `target/learning/g1-temporal-ppo-v3`; two earlier
+The completed run is `target/learning/g1-temporal-ppo-v3`. Two earlier
 preflight attempts stop before any updates because an absolute latent-output
-tolerance was too strict. Every captured causal input agrees bit for bit;
-single-row versus batched float32 matrix multiplication explains the small
+tolerance was too strict. Every captured causal input agrees bit for bit.
+Single-row versus batched float32 matrix multiplication explains the small
 latent differences. The final collector checks exact inputs and scale-aware
 latent agreement, retaining the maximum numerical difference separately.
 The preflight attempts do not contribute to the completed run's sample count.
@@ -162,7 +162,7 @@ compressed training records by SHA-256. Numerical verification recomputes every
 saved episode's actual latent-to-setpoint mapping, causal previous action,
 full objective rewards, finite returns and survival weights. Applied-action
 reconstruction error is zero. The native MoonBit reader checks the complete
-first-seed/first-batch representative dataset; it does not claim to parse all
+first-seed/first-batch representative dataset. It does not claim to parse all
 three training logs. The collection's representative role is explicit.
 
 MoonData registers `temporal-ppo-preview` with the distinct report format
@@ -181,16 +181,16 @@ moon run --target native scripts/report_g1_temporal_ppo.mbtx /absolute/path/to/m
 ```
 
 Use fresh training/calibration directories and a fresh MoonData root when
-repeating the study with changed training inputs; the reporter's local example
+repeating the study with changed training inputs. The reporter's local example
 ID is fixed. The registry CLI can separately import a run under a new ID.
 The pinned CPU environment, G1 model and existing native dataset/registry
 executables are prerequisites. Providers and charters are archived before
-workers start. This adds SM-2/SM-3 and experiment-inspection evidence; complete
+workers start. This adds SM-2/SM-3 and experiment-inspection evidence. Complete
 phase gates, matched efficiency, the full workbench, E1 and hardware release
 remain unfinished.
 
 Verification: 39 numerical tests, six MoonData registration tests and three
 host-projection tests pass. The standalone-PPO regression proves binary training
 logs and physics remain readable after removing the producer directory, without
-any dynamics payload. `moon info`, scoped formatting and interface review pass;
-this importer extension adds no public MoonBit API.
+any dynamics payload. `moon info`, scoped formatting and interface review pass.
+This importer extension adds no public MoonBit API.
