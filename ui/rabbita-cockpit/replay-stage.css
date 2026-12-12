@@ -20,7 +20,7 @@
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%);
 }
 #lw-player .learning-replay[data-error="true"] .lr-status { color: #a14030; }
-#lw-player .lr-stage { position: relative; height: var(--replay-stage-height, calc(100svh - 290px)); min-height: 160px; background: #fff; }
+#lw-player .lr-stage { position: relative; height: calc(var(--replay-stage-height, 100svh - 290px) - var(--nav-height, 0px)); min-height: 160px; background: #fff; }
 #lw-player .lr-viewport { position: absolute; inset: 0; height: 100%; min-height: 0; border: 0; border-radius: 16px; background: #fff; }
 #lw-player .lr-reference-toggle { position: absolute; top: 10px; right: 12px; display: inline-flex; gap: 7px; min-height: 36px; padding: 4px 12px; font-size: 12px; border-radius: 18px; background: #f5f5f7e6; color: #686970; cursor: pointer; }
 #lw-player .lr-reference-toggle input { width: 15px; height: 15px; min-height: 15px; accent-color: #2867d8; }

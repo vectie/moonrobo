@@ -9,6 +9,22 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', 
 const number = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : '未记录'
 const integer = value => Number.isFinite(value) ? value.toLocaleString('zh-CN') : '未记录'
 let data, activeEvaluation, experiments = [], replayIds = [], replayController, focusedOpener
+const archive = new URLSearchParams(location.search).get('archive') === '1'
+
+// The exported example contains motion results, but its source pose tracks
+// live in the research RoboBook. Keep the active book out of this snapshot.
+if (archive) {
+  document.querySelector('.wordmark').href = '#overview'
+  el('replay').hidden = true
+  el('refresh-library').hidden = true
+  el('experiment-filter').querySelector('[value="replay"]').remove()
+  el('experiments').querySelector('.section-intro').hidden = true
+  for (const link of document.querySelectorAll('a[href="#replay"]')) {
+    link.href = '#motions'
+    if (link.querySelector('img')) link.setAttribute('aria-label', 'Motions & failures')
+    else link.textContent = 'Motions & failures'
+  }
+}
 
 function activate(group, selected) {
   for (const tab of group.querySelectorAll('[role="tab"]')) {
@@ -29,7 +45,7 @@ function navigate(hash = location.hash) {
     const section = ['motions', 'experiments', 'method'].includes(name) ? name : 'overview'
     activate(document.querySelector('.section-tabs'), el(`tab-${section}`))
   }
-  const showingReplay = !paper && !el('overview').hidden
+  const showingReplay = !archive && !paper && !el('overview').hidden
   el('replay-shell').open = showingReplay
   if (!showingReplay) replayController?.pause()
   if (name === 'replay') el('replay').scrollIntoView({ block: 'start' })
@@ -101,7 +117,7 @@ function renderExperiments() {
   el('experiment-list').innerHTML = filtered.map(value => {
     const candidates = value.candidates, passing = candidates.filter(c => c.producer_qualified).length
     const hasReplay = replayIds.includes(value.experiment_id)
-    return `<article class="experiment-card"><h2>${escape(value.experiment_id)}</h2><p>${candidates.length ? `${candidates.length} 个候选 · ${passing} 个记录达标` : '完整动作评测 · 独立协议'}${hasReplay ? ' · 含 3D 回放' : ''}</p><div class="card-bottom"><span class="record-badge">${candidates.length ? passing ? '含达标记录' : '未达标' : '方法验证'}</span><button data-experiment="${escape(value.experiment_id)}">查看结果 ↗</button></div></article>`
+    return `<article class="experiment-card"><h2>${escape(value.experiment_id)}</h2><p>${candidates.length ? `${candidates.length} 个候选 · ${passing} 个记录达标` : '完整动作评测 · 独立协议'}${hasReplay ? ' · 含 3D 回放' : ''}</p><div class="card-bottom"><span class="record-badge">${candidates.length ? passing ? '含达标记录' : '未达标' : '方法验证'}</span><button data-experiment="${escape(value.experiment_id)}">Review results <span aria-hidden="true">↗</span></button></div></article>`
   }).join('') || '<p class="muted">没有匹配的实验。</p>'
 }
 
@@ -139,7 +155,7 @@ async function init() {
     if (!response.ok) throw new Error('请先运行结果页 smoke，生成本地结果包。')
     data = inspectResults(await response.json())
     const report = data.recorded_training, evaluation = data.evaluation
-    el('page-status').textContent = '本地实验记录 · 只读验证'
+    el('page-status').textContent = archive ? 'Archived G1 example · Recorded results only' : '本地实验记录 · 只读验证'
     el('checked-at').textContent = new Date(data.checked_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     el('highlights').innerHTML = [[data.experiments.length, '个', '已登记实验'], [evaluation.n_clips, '条', '完整协议 smoke 评测'], [data.checks.filter(c => c.status === 'passed').length, '项', '本轮只读检查通过']].map(([value, unit, label]) => `<article><strong>${integer(value)}</strong><span>${unit}</span><p>${label}</p></article>`).join('')
     el('compute-grid').innerHTML = [[number(report.wall_seconds_this_invocation, 2) + ' s', '历史短测墙钟时间'], [integer(report.counters.physical_transitions), '仿真转移'], [integer(report.counters.imagined_transitions), '想象转移'], [integer(report.iteration), '历史 smoke 迭代']].map(([value, label]) => `<article><strong>${value}</strong><p>${label}</p></article>`).join('')
@@ -152,8 +168,9 @@ async function init() {
     const checkNames = { 'Local service': '本地服务响应', 'Read-only cockpit': '工作台只读模式', 'Experiment registry': '完整实验目录', 'Sealed smoke evaluation': '封存评测与 SHA-256 校验' }
     el('smoke-checks').innerHTML = data.checks.map(check => `<li>${escape(checkNames[check.name] || check.name.replace('3D replay:', '3D 回放：'))}${check.count ? ` · ${check.count}` : ''}</li>`).join('')
     el('provenance').textContent = JSON.stringify({ checked_at: data.checked_at, mode: data.mode, training_started: data.training_started, sources: data.sources, scope: data.scope }, null, 2)
-    experiments = data.experiments; replayIds = data.replay_experiment_ids; renderExperiments()
+    experiments = data.experiments; replayIds = archive ? [] : data.replay_experiment_ids; renderExperiments()
     el('library-status').textContent = `${experiments.length} 个实验 · 导出快照`
+    if (archive) return
     replayController = mountLearningReplay({ root: el('results-replay'), dialog: el('replay-shell') })
     el('results-replay').querySelector('details').open = true
     await refreshLibrary()

@@ -23,7 +23,10 @@ export function mountRecordedRobot({ app, parking, loadRegistry, hostUrl = '', f
       return
     }
     if (disposed) return
-    const eligible = experimentsForRobot(registry, RECORDED_ROBOT).filter(value => registry.replay_experiment_ids?.includes(value.experiment_id))
+    // Match the initial selection in the experiment picker and 3D replay.
+    const eligible = experimentsForRobot(registry, RECORDED_ROBOT)
+      .filter(value => registry.replay_experiment_ids?.includes(value.experiment_id))
+      .sort((a, b) => a.experiment_id.localeCompare(b.experiment_id))
     const id = eligible.find(value => value.experiment_id === preferred)?.experiment_id || eligible[0]?.experiment_id
     if (id && id === experimentId) return
     const token = ++generation

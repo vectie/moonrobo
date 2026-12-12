@@ -15,8 +15,8 @@
       <button id="source-local" role="tab" aria-selected="true" aria-controls="local-content">本地结果</button>
       <button id="source-paper" role="tab" aria-selected="false" aria-controls="paper-content" tabindex="-1">论文参考 <span aria-hidden="true">↗</span></button>
     </div>
-    <a class="header-link" href="./g1.html">G1 · 14,000 轮实测 <span aria-hidden="true">↗</span></a>
-    <a class="header-link" href="./e1.html">Noetix E1 · 重训 36/40 <span aria-hidden="true">↗</span></a>
+    <a class="header-link" href="./g1.html"><span class="demo-title">G1 · 14,000 轮实测</span><span class="demo-short">G1 demo</span> <span aria-hidden="true">↗</span></a>
+    <a class="header-link" href="./e1.html"><span class="demo-title">Noetix E1 · 重训 36/40</span><span class="demo-short">E1 demo</span> <span aria-hidden="true">↗</span></a>
     <a class="header-link" href="./?robot=g1-simulation">Unitree G1 <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
@@ -52,7 +52,7 @@
       </section>
       <section id="experiments" class="wrap content-panel" role="tabpanel" aria-labelledby="tab-experiments" hidden>
         <p class="eyebrow">EXPERIMENT LIBRARY</p><h1 class="page-title">所有实验，一处查看。</h1><p class="section-intro">读取当前本地服务；服务离线时可查看导出快照。单次达标与完整实验达标分开显示。</p>
-        <div class="filter-row"><label for="experiment-search">查找实验<input id="experiment-search" type="search" placeholder="名称或关键词"></label><label for="experiment-filter">记录类型<select id="experiment-filter"><option value="">全部</option><option value="replay">有 3D 回放</option><option value="pass">有达标候选</option><option value="full">完整动作评测</option></select></label><button id="refresh-library" class="pill">刷新 <span aria-hidden="true">↻</span></button></div>
+        <div class="filter-row"><label for="experiment-search">查找实验<input id="experiment-search" type="search" placeholder="名称或关键词"></label><label for="experiment-filter">Experiment type<select id="experiment-filter"><option value="">全部</option><option value="replay">有 3D 回放</option><option value="pass">有达标候选</option><option value="full">完整动作评测</option></select></label><button id="refresh-library" class="pill">刷新 <span aria-hidden="true">↻</span></button></div>
         <p id="library-status" role="status" class="muted"></p><div id="experiment-list" class="experiment-list"></div>
       </section>
       <section id="method" class="wrap content-panel" role="tabpanel" aria-labelledby="tab-method" hidden>

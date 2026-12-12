@@ -11,6 +11,8 @@ const titles = {
   'supermimic-aligned-smoke': 'SuperMimic · 对齐验证',
   'supermimic-smc-protocol-check': 'SuperMimic · SMC 协议验证',
 }
+const archiveHelp = '<p>Open a research RoboBook with G1 experiments, then refresh.</p><a class="lw-overview-link" href="./results.html?robot=g1-simulation&amp;archive=1">View archived G1 example</a>'
+const emptyRegistry = `<div class="lw-empty"><h3>No G1 experiments in this RoboBook</h3>${archiveHelp}</div>`
 
 // Operate checks the registry only. Load trial data and the 3D viewer on demand
 // once their tab opens, then verify the saved position against the evidence.
@@ -37,9 +39,9 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
   root.innerHTML = `
     <div class="lw-context"><label for="lw-experiment">当前实验</label><select id="lw-experiment" disabled><option>正在读取本地实验…</option></select><button id="lw-refresh" class="icon-action" type="button" title="刷新实验" aria-label="刷新实验"><span class="robo-glyph glyph-refresh" aria-hidden="true"></span></button></div>
     <p id="lw-status" class="lw-status" role="status" aria-live="polite"></p>
-    <section id="lw-experiments"><div class="lw-filters"><label><span class="visually-hidden">搜索实验</span><input id="lw-search" type="search" placeholder="搜索实验…"></label><label><span class="visually-hidden">记录类型</span><select id="lw-filter"><option value="">全部实验</option><option value="replay">含 3D 回放</option><option value="full">完整动作评测</option><option value="pass">含达标候选</option><option value="failed">Unqualified candidates</option></select></label><span id="lw-count" role="status"></span></div><div id="lw-cards" class="lw-cards"></div></section>
+    <section id="lw-experiments"><div class="lw-filters"><label><span class="visually-hidden">搜索实验</span><input id="lw-search" type="search" placeholder="搜索实验…"></label><label><span class="visually-hidden">Experiment type</span><select id="lw-filter"><option value="">全部实验</option><option value="replay">含 3D 回放</option><option value="full">完整动作评测</option><option value="pass">含达标候选</option><option value="failed">Unqualified candidates</option></select></label><span id="lw-count" role="status"></span></div><div id="lw-cards" class="lw-cards"></div></section>
     <section id="lw-results" hidden><div id="lw-candidates" class="lw-candidates"></div><div id="lw-full" hidden></div><a class="lw-overview-link" href="./results.html?robot=g1-simulation">Results overview <span aria-hidden="true">↗</span></a></section>
-    <section id="lw-replay" hidden><div id="lw-replay-empty" class="lw-empty" hidden><span class="robo-glyph glyph-history" aria-hidden="true"></span><h3>暂无 3D 记录</h3><button id="lw-show-recordings" type="button" class="lw-primary">选择含回放的实验 <span aria-hidden="true">→</span></button></div><div id="lw-player"></div></section>`
+    <section id="lw-replay" hidden><div id="lw-replay-empty" class="lw-empty" hidden><span class="robo-glyph glyph-history" aria-hidden="true"></span><h3>暂无 3D 记录</h3><div id="lw-replay-help" hidden>${archiveHelp}</div><button id="lw-show-recordings" type="button" class="lw-primary">选择含回放的实验 <span aria-hidden="true">→</span></button></div><div id="lw-player"></div></section>`
   parking.append(root)
   const el = id => root.querySelector(`#lw-${id}`)
   const shared = { embedded: true, hostUrl, fetchImpl, robotId: RECORDED_ROBOT }
@@ -116,8 +118,6 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     window.history.replaceState({ ...window.history.state, moonroboView: true }, '', url)
     remember()
   }
-  const archiveLink = '<a class="lw-overview-link" href="./results.html?robot=g1-simulation">View archived G1 example</a>'
-  const emptyRegistry = '<div class="lw-empty"><h3>No G1 experiments in this RoboBook</h3><p>Open a research RoboBook with G1 experiments, then refresh.</p>' + archiveLink + '</div>'
   function renderCards() {
     const rows = filterExperiments(experiments, el('search').value, el('filter').value, replayIds)
     el('count').textContent = `${rows.length} / ${experiments.length}`
@@ -172,6 +172,7 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
     } else if (context.parentNode !== root) root.insertBefore(context, el('status'))
     el('replay-empty').hidden = available || refreshing
     el('show-recordings').hidden = !replayIds.length
+    el('replay-help').hidden = Boolean(replayIds.length)
     el('player').hidden = !available
     replay.setActive(visible && section === 'replay' && available)
     if (visible && !refreshing && !opening) {
@@ -254,7 +255,8 @@ export function mountLearningWorkspace({ app, parking, hostUrl = '', fetchImpl =
       selectExperiment(next, saved)
     } else {
       ++resultGeneration; replay.selectExperiment('')
-      el('experiment').selectedIndex = -1
+      if (experiments.length) el('experiment').selectedIndex = -1
+      else el('experiment').innerHTML = '<option value="">No experiments for this robot</option>'
       el('status').textContent = ''
       el('candidates').hidden = true; el('full').hidden = false
       el('full').innerHTML = experiments.length ? '' : emptyRegistry

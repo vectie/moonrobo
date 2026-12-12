@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
 import { mountLearningWorkspace, validateG1View } from './learning-workspace.js'
+import { mountRecordedRobot } from './recorded-robot.js'
 import { inspectLearningExperiments, inspectLearningPhysics, pairLearningTrial, learningObservation, learningTraceSVG, learningTrialQuality, mountLearningExperiments } from './learning-experiments.js'
 
 const frame = (time_s, root_height_m = .7) => ({ time_s, root_height_m, upright_z: .8, contacts: 2 })
@@ -346,6 +347,51 @@ function workspace(t, responses, search = '', generated = false) {
   t.after(() => { api.dispose(); window.close() })
   return { el, slot, views, requests, frames, window, idle, reopen, change }
 }
+
+test('an empty G1 book identifies the disabled picker and links to the exported example from every data tab', async t => {
+  const h = workspace(t, [{ ...recorded, experiments: [], replay_experiment_ids: [] }, recorded])
+  h.window.document.querySelector('[data-workspace="data"]').click()
+  await h.idle()
+  assert.ok(h.el('lw-experiment').disabled)
+  assert.match(h.el('lw-experiment').selectedOptions[0].textContent, /No experiments/)
+  for (const tab of ['experiments', 'results', 'replay']) {
+    h.el('section-' + tab).click()
+    await h.idle()
+    const link = h.el('lw-' + tab).querySelector('.lw-empty .lw-overview-link')
+    assert.equal(link.closest('[hidden]'), null)
+    assert.equal(new URL(link.href).searchParams.get('archive'), '1')
+  }
+  assert.equal(h.el('lw-show-recordings').hidden, true)
+  assert.equal(h.requests.length, 1)
+  h.el('section-experiments').click()
+  await h.idle()
+  h.el('lw-refresh').click()
+  await h.idle()
+  assert.equal(h.el('lw-experiment').disabled, false)
+  assert.equal(h.el('lw-replay-help').hidden, true)
+})
+
+test('the G1 model preview opens the same initial recording as the experiment picker regardless of registry order', async t => {
+  const registry = { ...recorded, experiments: [experiment('warm'), experiment('first')], replay_experiment_ids: ['warm', 'first'] }
+  const h = workspace(t, [registry])
+  const doc = h.window.document, app = doc.querySelector('main')
+  const slot = doc.createElement('div')
+  slot.id = 'recorded-robot-slot'
+  app.append(slot)
+  const request = Promise.withResolvers()
+  const model = mountRecordedRobot({
+    app, parking: h.el('parking'), loadRegistry: async () => registry,
+    fetchImpl: async url => { request.resolve(url); return { ok: false } },
+  })
+  t.after(() => model.dispose())
+  const preview = await request.promise
+  slot.remove()
+  doc.querySelector('[data-workspace="data"]').click()
+  await h.idle()
+  const selected = h.el('lw-experiment').value
+  assert.equal(selected, 'first')
+  assert.equal(preview, `/api/moondata/learning-experiments/${selected}/replay`)
+})
 
 test('G1 keeps the exact trial sample and an independent paused 3D cursor through tabs, refresh and reopen', async t => {
   const data = physics('warm')

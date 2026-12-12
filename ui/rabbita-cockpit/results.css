@@ -7,10 +7,15 @@
 #replay { scroll-margin-top: 96px; }
 @media(max-width:760px) { .hero-side { width: 100%; display: flex; align-items: center; gap: 20px; margin-top: 24px; } .hero-side>a { width: 42%; flex: 0 0 42%; } .hero-side .hero-note { text-align: left; margin: 0; } .hero-side .hero-note p { display: block; margin: 8px 0 0; } }
 html { overflow-x: clip; }
+.site-header .demo-short { display: none; }
 @media(max-width:760px) {
-  .site-header .wordmark { font-size: 16px; }
-  .site-header .source-tabs { flex-shrink: 0; }
-  .site-header .source-tabs button { white-space: nowrap; padding: 8px 9px; font-size: 11px; }
-  .site-header .header-link { font-size: 0; }
-  .site-header .header-link span { font-size: 20px; }
+  .site-header { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); height: auto; gap: 0; padding: 6px 12px 0; }
+  .site-header .wordmark { font-size: 14px; }
+  .site-header .source-tabs { grid-column: span 2; justify-self: end; }
+  .site-header .source-tabs button { white-space: nowrap; padding: 8px 6px; font-size: 11px; }
+  .site-header .demo-title { display: none; }
+  .site-header .demo-short { display: inline; }
+  .site-header .header-link { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  #replay { scroll-margin-top: 112px; }
+  #moonsuite-language { position: static !important; display: flex; width: fit-content; min-height: 44px; margin: 0 auto 24px; }
 }
