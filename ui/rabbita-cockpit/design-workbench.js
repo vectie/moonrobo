@@ -1,3 +1,4 @@
+import { askToDiscard } from './discard-dialog.js'
 import { REHEARSAL_PANEL, mountMissionRehearsal } from './mission-rehearsal.js'
 import { toolTabs, selectToolTab } from './tool-tabs.js'
 // Digital artifact authoring only. No gateway, bridge, SDK or provider route.
@@ -231,7 +232,7 @@ const PANEL = `
   <div id="dw-panel-rehearse" role="tabpanel" aria-labelledby="dw-tab-rehearse" tabindex="0" hidden>${REHEARSAL_PANEL}</div>
   </div>`
 
-export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fetchImpl = (...args) => globalThis.fetch(...args), now = () => new Date().toISOString(), download = downloadSimulationInput, confirmReplace = (text) => globalThis.confirm?.(text) === true } = {}) {
+export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fetchImpl = (...args) => globalThis.fetch(...args), now = () => new Date().toISOString(), download = downloadSimulationInput, confirmReplace = text => askToDiscard(root.ownerDocument, text) } = {}) {
   if (!root || !dialog || !launcher) return null
   root.innerHTML = PANEL
   const el = (id) => root.querySelector(`#dw-${id}`)
@@ -290,7 +291,8 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
     for (const id of ['left-summary', 'right-summary', 'diff-loop', 'diff-mechanisms', 'diff-scenarios', 'diff-speed']) el(id).textContent = ''
     el('comparison-status').textContent = 'Choose revisions, then inspect and compare.'
   }
-  const permitReplace = () => !dirty || !['name', 'steps', 'mechanisms', 'scenarios', 'min', 'max'].some((id) => fields[id].value !== '') || confirmReplace('Replace your unsaved editable fields? Cancel to keep them. No saved revision will be changed.')
+  const hasEdits = () => dirty && ['name', 'steps', 'mechanisms', 'scenarios', 'min', 'max'].some((id) => fields[id].value !== '')
+  const permitReplace = () => confirmReplace('Replace your unsaved edits with this design? Saved revisions will stay unchanged.')
   const uncertain = new Set()
   const key = () => `${fields.id.value.trim()}/${fields.revision.value.trim()}`
   const message = (text, error = false) => { el('status').textContent = text; el('status').dataset.error = String(error) }
@@ -406,7 +408,7 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
     } catch (error) { el('portable-status').textContent = `Portable preview unavailable: ${error.message}` }
     update()
   })
-  el('portable-apply').addEventListener('click', () => {
+  el('portable-apply').addEventListener('click', async () => {
     if (busy) return
     const preview = portablePreview
     clearPortablePreview()
@@ -415,7 +417,7 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
       if (preview.source !== portable || preview.file !== el('portable-file').files?.[0] || preview.target !== JSON.stringify(portableTarget()) || preview.values !== editableSnapshot()) throw new Error('The file, local identity or editable fields changed. Preview again.')
       const design = portableDesign()
       if (JSON.stringify(design) !== JSON.stringify(preview.design)) throw new Error('The replacement design changed. Inspect and preview again.')
-      if (!permitReplace()) { clearPortablePreview('Replacement canceled. Your editor was kept. Preview again when ready.'); update(); return }
+      if (hasEdits() && !await permitReplace()) { clearPortablePreview('Replacement canceled. Your editor was kept. Preview again when ready.'); update(); return }
       ++generation
       showEditableCopy(design)
       el('portable-status').textContent = `Applied declarations from ${portable.source.design_id}/${portable.source.revision} (${portable.source.design_digest}) to editable ${design.design_id}/${design.revision}. Save and build a fresh local revision separately; imported validation acceptance was not transferred.`
@@ -515,15 +517,22 @@ export function mountDesignWorkbench({ root, dialog, launcher, hostUrl = '', fet
     const revision = el('fork-revision').value.trim()
     if (!SLUG.test(revision) || revision === source.entry.revision) throw new Error('Choose a new lowercase revision name (1–64 characters), different from the source.')
     if (entries.some((entry) => entry.design_id === source.entry.design_id && entry.revision === revision)) throw new Error('That revision already exists in the library. Choose a new name.')
-    if (!permitReplace()) return
+    if (hasEdits() && !await permitReplace()) return
     const fresh = await inspectEntry(source.entry)
     if (token !== generation) return
     showEditableCopy({ ...fresh.design, revision })
     message(`Forked ${libraryKey(source.entry)} into editable ${source.entry.design_id}/${revision}. Review and explicitly save; nothing was written or built.`)
   }))
-  el('template').addEventListener('click', () => { if (busy || !permitReplace()) return; ++generation; populate(excavationDraft()); invalidate(); message('Edit this starting concept, give it a design ID and save a revision.'); update() })
+  el('template').addEventListener('click', async () => {
+    if (busy || (hasEdits() && !await permitReplace())) return
+    ++generation
+    populate(excavationDraft())
+    invalidate()
+    message('Edit this starting concept, give it a design ID and save a revision.')
+    update()
+  })
   el('open').addEventListener('click', () => run(async (token) => {
-    if (!permitReplace()) return
+    if (hasEdits() && !await permitReplace()) return
     const { id, revision } = selected(); invalidate()
     const view = await request('open', { design_id: id, revision })
     if (await display(view, id, revision, token) && view.state !== 'unconfirmed') message('Saved revision re-opened. Change the revision name before saving edits.')

@@ -1,4 +1,5 @@
 import { downloadEvidence } from './evidence-export.js'
+import { askToDiscard } from './discard-dialog.js'
 import { assignments, attemptBook, attemptFields, conditions, sources } from './job-observations.js'
 
 // "scheduled" is the recorded count in v1 exports. A saved plan supplies a
@@ -253,24 +254,22 @@ function comparisonForm(form, view, render, choosePlan) {
   form.addEventListener('input', event => {
     if (event.target !== entry) rememberInput()
   })
-  entry.onchange = () => {
-    if (view.input && view.input.entry !== entry.value) {
-      const question = form.querySelector('[data-change-entry]').textContent
-      if (!form.ownerDocument.defaultView.confirm(question)) {
-        entry.value = view.input.entry
-        return false
-      }
+  async function changeEntry(next, done) {
+    if (view.input) {
+      entry.value = view.input.entry
+      if (entry.value === next) return done?.()
+      if (!await askToDiscard(form.ownerDocument, 'Discard the unfinished entry and switch reports?')) return
       view.input = null
-      const next = entry.value
       form.reset()
-      entry.value = next
     }
+    entry.value = next
     field('reference').value = ''
     mode()
     const plan = book.assignments.get(selected())
     if (plan) choosePlan(plan.name)
-    return true
+    done?.()
   }
+  entry.onchange = () => changeEntry(entry.value)
   form.onsubmit = event => {
     event.preventDefault()
     if (entry.value === 'choose') return
@@ -299,7 +298,7 @@ function comparisonForm(form, view, render, choosePlan) {
     render()
     if (book.drafts + Number(!!book.planDraft) > before) form.closest('[data-job]').querySelector('[data-book]').focus()
   }
-  return (reviews) => {
+  function updateForm(reviews) {
     const previous = view.input?.entry ?? entry.value
     entry.querySelectorAll('optgroup').forEach(node => node.remove())
     for (const plan of reviews) {
@@ -338,6 +337,7 @@ function comparisonForm(form, view, render, choosePlan) {
     staged = book.planDraft
     mode()
   }
+  return { changeEntry, updateForm }
 }
 
 // The shell owns the book/robot scope and stores only the saved plan name.
@@ -436,7 +436,6 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
           </div>
           <form><fieldset><legend>Record an observed comparison</legend>
           <label>Entry<select name="entry"><option value="">Unplanned observation</option><option value="plan">Plan a comparison</option><option value="choose" disabled hidden>Choose a missing report</option></select></label>
-          <span data-change-entry hidden>Discard the unfinished entry and switch reports?</span>
           <div data-assigned hidden><strong data-assigned-source></strong> <span data-assigned-conditions translate="no"></span></div>
           <label>Plan name<input name="plan" maxlength="180" required pattern=".*\\S.*"></label>
           <label>Object<input name="object" required maxlength="180" pattern=".*\\S.*"></label>
@@ -494,12 +493,7 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
     const picker = el('active-plan')
     const results = el('plan-results')
     let jobs, report, showing = ''
-    const updateForm = comparisonForm(form, view, render, choosePlan)
-    function switchEntry(value) {
-      if (entry.value === value) return true
-      entry.value = value
-      return entry.onchange()
-    }
+    const { changeEntry, updateForm } = comparisonForm(form, view, render, choosePlan)
     function controls() {
       el('book').textContent = book.message()
       form.querySelector('fieldset').disabled = book.busy || !!book.planDraft
@@ -546,9 +540,7 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
         if (!pending) {
           item.type = 'button'
           item.dataset.chooseRef = reference
-          item.onclick = () => {
-            if (switchEntry('ref:' + reference)) form.elements.namedItem('stage').focus()
-          }
+          item.onclick = () => changeEntry('ref:' + reference, () => form.elements.namedItem('stage').focus())
         }
         const list = more || el('missing-refs')
         list.append(item)
@@ -565,11 +557,8 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
     picker.onchange = () => {
       const next = picker.value
       const missing = report.plans.some(plan => plan.name === next && plan.missing.length)
-      if (!switchEntry(missing ? 'choose' : '')) {
-        picker.value = view.active
-        return
-      }
-      choosePlan(next)
+      picker.value = view.active
+      changeEntry(missing ? 'choose' : '', () => choosePlan(next))
     }
     function render() {
       const observations = book.rows()

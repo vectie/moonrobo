@@ -31,6 +31,12 @@
 [data-theme="light"] .glyph-theme { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z'/%3E%3C/svg%3E"); }
 html, body { background: var(--bg); color: var(--ink); }
 button, input, select, textarea { font: inherit; }
+[data-discard-dialog] { width: min(400px, calc(100vw - 32px)); box-sizing: border-box; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 20px; }
+[data-discard-dialog]::backdrop { background: rgb(0 0 0 / 55%); }
+[data-discard-dialog] p { margin: 0 0 20px; line-height: 1.5; }
+[data-discard-dialog] div { display: flex; justify-content: end; flex-wrap: wrap; gap: 12px; }
+[data-discard-dialog] button { min-height: 44px; padding: 0 12px; border-radius: var(--radius-control); color: var(--ink); border: 1px solid var(--line); background: var(--bg); }
+[data-discard-dialog] [data-keep] { background: var(--smoke); border-color: var(--signal); }
 ::selection { background: #8ec97f40; }
 :is(button,input,select,textarea,summary,[tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 .app-shell :is(button,input,select,textarea) { min-height: 44px; }

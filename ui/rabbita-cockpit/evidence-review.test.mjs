@@ -1,3 +1,4 @@
+import { installTestDialogs } from './test-dom-harness.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
@@ -57,6 +58,7 @@ test('missing object evidence is unknown and comparisons require identical condi
 
 async function open(t, fetchImpl) {
   const { window } = new JSDOM('<div id="app"><div id="panel"></div></div>')
+  installTestDialogs(window)
   t.after(() => window.close())
   const app = window.document.getElementById('app')
   app.simulateJobs = () => JSON.stringify(jobs)
@@ -285,6 +287,7 @@ test('plan errors preserve editable inputs and a lost acknowledgement recovers o
 
 function returnToPlan(t, fetchImpl) {
   const { window } = new JSDOM('<main id="app"></main>')
+  installTestDialogs(window)
   t.after(() => window.close())
   const app = window.document.querySelector('main')
   const remembered = [], changes = []
@@ -336,8 +339,9 @@ test('Operate restores only confirmed counts, opens the exact plan, and never su
   panels.openPlan(plan.name)
   assert.equal(field('entry').value, 'ref:t2')
   assert.equal(field('minutes').value, '1.5')
-  window.confirm = () => false
   app.querySelector('[data-choose-ref="t3"]').click()
+  window.document.querySelector('[data-keep]').click()
+  await Promise.resolve()
   assert.equal(field('entry').value, 'ref:t2')
   assert.equal(field('minutes').value, '1.5')
   field('interventions').value = '0'
@@ -406,16 +410,18 @@ test('the plan picker keeps an unfinished report on cancel and opens the chosen 
   minutes.value = '1.75'
   minutes.dispatchEvent(new window.Event('input', { bubbles: true }))
 
-  window.confirm = () => false
   choose(previous.name)
+  window.document.querySelector('[data-keep]').click()
+  await Promise.resolve()
   assert.equal(picker.value, plan.name)
   assert.equal(form.elements.namedItem('reference').value, 't3')
   assert.equal(minutes.value, '1.75')
   assert.equal(remembered.at(-1), plan.name)
   assert.equal(changes.at(-1).missing, 6)
 
-  window.confirm = () => true
   choose(previous.name)
+  window.document.querySelector('[data-discard]').click()
+  await Promise.resolve()
   assert.equal(remembered.at(-1), previous.name)
   assert.equal(changes.at(-1).complete, true)
   assert.equal(el('saved-count').textContent, '1 / 1')
@@ -434,8 +440,8 @@ test('the plan picker keeps an unfinished report on cancel and opens the chosen 
   const reference = form.elements.namedItem('reference')
   reference.value = 'manual-next'
   reference.dispatchEvent(new window.Event('input', { bubbles: true }))
-  window.confirm = () => assert.fail('The unplanned form remains active')
   choose(previous.name)
+  assert.equal(window.document.querySelector('[data-discard-dialog]'), null)
   assert.equal(el('plan-results').open, true)
   assert.equal(reference.value, 'manual-next')
   assert.equal(panels.hasDraft(), true)

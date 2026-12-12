@@ -1,3 +1,4 @@
+import { installTestDialogs } from './test-dom-harness.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
@@ -15,6 +16,7 @@ function setup(t, validate) {
     <select id="workspace-robot"><option>workspace</option><option>g1-simulation</option></select>
     <button data-workspace="data"></button><aside id="saved-work"></aside></main>`,
     { url: 'http://localhost/', pretendToBeVisual: true })
+  installTestDialogs(window)
   t.after(() => window.close())
   const app = window.document.body
   const scope = app.querySelector('main').dataset
@@ -100,7 +102,7 @@ test('a recorded-only book reopens the validated experiment and both recorded cu
   assert.deepEqual(h.calls, [])
 })
 
-test('canceling a switch preserves the current robot and any unsaved comparison', t => {
+test('canceling a switch preserves the current robot and any unsaved comparison', async t => {
   const h = setup(t)
   h.sync()
   h.panels.hasDraft = () => true
@@ -108,9 +110,12 @@ test('canceling a switch preserves the current robot and any unsaved comparison'
   let changes = 0
   picker.onchange = () => changes++
   for (const allowed of [false, true]) {
-    h.window.confirm = () => allowed
     picker.value = 'g1-simulation'
     picker.dispatchEvent(new h.window.Event('change', { bubbles: true }))
+    assert.equal(picker.value, 'workspace')
+    h.app.querySelector(allowed ? '[data-discard]' : '[data-keep]').click()
+    await Promise.resolve()
+    assert.equal(h.app.querySelector('[data-discard-dialog]'), null)
     assert.equal(picker.value, allowed ? 'g1-simulation' : 'workspace')
     assert.equal(changes, Number(allowed))
   }
@@ -196,16 +201,16 @@ test('the empty workspace shortcut and closing the window both respect unsaved e
   h.sync()
   h.app.insertAdjacentHTML('beforeend', '<div class="robot-context-empty"><button><span>View Unitree G1</span></button></div>')
   const shortcut = h.app.querySelector('.robot-context-empty button')
-  let switches = 0, prompts = 0
+  let switches = 0
   shortcut.onclick = () => switches++
-  h.window.confirm = () => { prompts++; return false }
   for (const dirty of [true, false]) {
     h.panels.hasDraft = () => dirty
     shortcut.querySelector('span').click()
+    assert.equal(!!h.app.querySelector('[data-keep]'), dirty)
+    h.app.querySelector('[data-keep]')?.click()
     const unload = new h.window.Event('beforeunload', { cancelable: true })
     h.window.dispatchEvent(unload)
     assert.equal(unload.defaultPrevented, dirty)
     assert.equal(switches, dirty ? 0 : 1)
   }
-  assert.equal(prompts, 1)
 })

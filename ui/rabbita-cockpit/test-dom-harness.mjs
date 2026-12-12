@@ -111,3 +111,15 @@ export function renderWithDOM(mount, rabbitaSnapshot = false) {
     }
   }
 }
+
+// jsdom does not implement modal dialog methods. Exercise the real controls
+// and close event here. Browser tests cover focus, stacking and Escape.
+export function installTestDialogs(window) {
+  const prototype = window.HTMLDialogElement.prototype
+  prototype.showModal = function () { this.open = true }
+  prototype.close = function (value) {
+    this.returnValue = value
+    this.open = false
+    this.dispatchEvent(new window.Event('close'))
+  }
+}

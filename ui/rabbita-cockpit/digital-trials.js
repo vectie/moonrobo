@@ -1,3 +1,4 @@
+import { askToDiscard } from './discard-dialog.js'
 // Inert digital evidence only. This module never calls a runtime, provider,
 // physical-command, retry, or Book acknowledgement endpoint.
 import { RETAINED_TRIAL_PANEL, mountRetainedTrials } from './digital-trial-catalogue.js'
@@ -133,7 +134,7 @@ export function mountDigitalTrials({
   now = () => Date.now(),
   download = downloadTrialExport,
   downloadDossier,
-  confirmReplace = (text) => globalThis.confirm?.(text) === true,
+  confirmReplace = text => askToDiscard(root.ownerDocument, text),
 } = {}) {
   if (!root || !dialog || !launcher) return null
   root.innerHTML = PANEL
@@ -345,11 +346,11 @@ export function mountDigitalTrials({
         : 'Re-opened the host record. Your file selections and review draft have been kept.')
   }
   buttons.reopen.addEventListener('click', () => run(() => reopen(requireId())))
-  const continueToReview = (id, stillSelected) => {
+  const continueToReview = async (id, stillSelected) => {
     if (busy || fileReads > 0 || !stillSelected()) return lastTask
     const replacing = trialId() !== id
     const hasDraft = Object.values(fields).some((field) => field.value) || Object.values(files).some(Boolean)
-    if (replacing && hasDraft && !confirmReplace('Open the selected trial and discard the current editor inputs, file selections and review draft? Cancel to keep them. No saved trial or event will change.')) return lastTask
+    if (replacing && hasDraft && !await confirmReplace('Open this trial and discard the current fields, files and review draft? Saved trials will stay unchanged.')) return lastTask
     const generation = ++handoffGeneration
     return run(() => reopen(id, () => generation === handoffGeneration && stillSelected(), replacing))
   }

@@ -213,13 +213,13 @@ try {
   assert.equal(await entry.inputValue(), 'ref:t2')
   assert.equal(await minutes.inputValue(), '1.75')
   const switchWithDraft = async discard => {
-    const handled = page.waitForEvent('dialog').then(async dialog => {
-      const message = dialog.message()
-      if (discard) await dialog.accept()
-      else await dialog.dismiss()
-      assert.match(message, /Discard unsaved comparison entries/)
-    })
-    await Promise.all([handled, picker.selectOption('g1-simulation')])
+    await picker.selectOption('g1-simulation')
+    const dialog = page.locator('[data-discard-dialog][open]')
+    assert.match(await dialog.innerText(), /Discard unsaved comparison entries/)
+    assert.ok(await dialog.locator('[data-keep]').evaluate(el => el === document.activeElement))
+    if (discard) await click('[data-discard]')
+    else await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'detached' })
   }
   await switchWithDraft(false)
   assert.equal(await picker.inputValue(), 'workspace')

@@ -1,3 +1,4 @@
+import { askToDiscard } from './discard-dialog.js'
 // The local value is a bookmark. All outcomes, coverage counts and actions
 // are derived anew from the active book before the bookmark is offered.
 const replayKeys = [
@@ -147,17 +148,23 @@ export function workMemory(app, validateG1) {
   }
   // Prompt before losing an unsaved comparison. Changing workspaces within
   // the same robot is safe and leaves drafts in the panel controller.
-  function guardSwitch(event) {
+  let confirmed
+  async function guardSwitch(event) {
+    if (event === confirmed) return
     const picker = event.target
     const select = event.type === 'change' && picker.id === 'workspace-robot'
     if (!select && !(event.type === 'click' && picker.closest?.('.robot-context-empty button'))) return
     if (!panels?.hasDraft()) return
     const current = app.querySelector('.app-shell').dataset.robotContext
     if (select && picker.value === current) return
-    const message = 'Discard unsaved comparison entries and switch robots?'
-    if (!win.confirm(win.MoonSuiteI18n?.translateText(message) || message)) {
-      if (select) picker.value = current
-      event.stopImmediatePropagation()
+    const next = picker.value
+    if (select) picker.value = current
+    event.stopImmediatePropagation()
+    if (await askToDiscard(app.ownerDocument, 'Discard unsaved comparison entries and switch robots?')) {
+      if (select) picker.value = next
+      confirmed = new win.Event(event.type, { bubbles: true })
+      picker.dispatchEvent(confirmed)
+      confirmed = null
     }
   }
   app.addEventListener('change', guardSwitch, true)
