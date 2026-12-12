@@ -2,7 +2,7 @@
 
 12 December 2026 · [Operator guide](../OPERATOR_WORKFLOW.md) ·
 [Original measurements](../qualification/MOONROBO_EVIDENCE_20261212.md) ·
-[Verification](#verification)
+[Verification](#verification) · [Next decisions](#next-decisions)
 
 **Start with one question. Did this robot achieve the intended result on this
 attempt, and what evidence would change that answer?** An operator returning
@@ -13,8 +13,79 @@ The [original review](OPERATOR_WORKFLOW_REVIEW.md) prioritized navigation.
 The [shipped checks](../qualification/OPERATOR_WORKFLOW_20261212.md) brought
 console inspection to two clicks and zero application switches. Operators
 still had to notice when different reports referred to different attempts.
-That was the first problem addressed. The sections after the plan preserve
-the original rationale and proposed experiments.
+That was the first problem addressed. The five phases below are complete
+for software. The following proposals draw on the [post-refactor checks](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md).
+
+## Next decisions
+
+**Start by making any attempt easy to reopen.** A second operator should be
+able to find yesterday's failed job, see the receipt, explain what happened
+and choose a next check without repeating the job. Keep the five workspaces
+and the existing authority path. Use the saved attempt as the common link
+between Tasks, System and Data.
+
+### 1. Make History reliable under load
+
+In a four-attempt example, History exposed two receipts. A single undated
+failure looked empty. In a separate timing test, a slow response could be
+superseded on every poll. The host already has the records.
+
+- Keep open attempts prominent. Let operators find any earlier outcome by
+  task or receipt, including failures without a known capture time. Link to
+  the same attempt from System. Keep inspection read-only.
+- Avoid overlapping periodic reads of the same report. A changed book,
+  robot or explicit refresh must still invalidate outdated replies. Never
+  infer fresh control authority from the presence of history.
+- Measure the first useful result and idle reads at 0, 100 and 1,000 records.
+  The large fixture returned 1.42 MB for executions alone. Fetch older
+  closed details on demand if needed. A partial response must preserve the
+  complete unresolved count and identify any missing evidence.
+
+**Exit check.** Reopen each of the four receipts exactly once after reload.
+Find the undated failure. Delay a response beyond a poll interval, then
+switch books. The first history must eventually load when left alone and
+must never replace the second book's records. Expect zero writes.
+
+### 2. Count work that was planned but never recorded
+
+The T1 table can show 1/1 when only one of three planned jobs was entered.
+An operator cannot distinguish two missing reports from two jobs that
+never existed. For existing records, label the denominator **recorded**.
+For a prospective comparison, save the intended references and common
+object, route and finish once in the RoboBook. Reuse them when entering
+results. Keep a missing result separate from an observed non-start.
+
+**Exit check.** Run the [six-attempt example](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md#can-t1-save-human-time).
+Show two missing reports initially. Once complete, include setup, failures
+and recovery in active minutes per successful delivery. Show 5 minutes
+for T1 and 2 for manual alongside completion counts and interventions.
+Withhold the ratio for incomplete batches or zero completions. Retrying a
+save must leave every total unchanged.
+
+### 3. Spend simulation time according to the question
+
+For a new frozen G1 checkpoint, ask first whether one required case already
+rules it out. In the archive, all 15 failing candidates fell on the first
+stand trial. A diagnostic could return that replay immediately. Passing one
+case never establishes overall success. Keep the full suite for research,
+comparison and every positive conclusion. Verify each new model at load
+time so the next operator can reuse its evidence.
+
+**Exit check.** Run the diagnostic alongside a complete evaluation on the
+next independently selected checkpoints. Include a case that passes the
+first trial and fails later. Compare decisions, actual elapsed time and
+lost diagnostic information. Keep the full evaluation if it is already
+cheap or if the missing traces would trigger a rerun.
+
+### What to defer
+
+Use the existing [Feather procedure](../../examples/t1-console/README.md#save-a-bench-check-in-a-robobook)
+on a named board before adding more simulated controls. Preserve the
+[failed E1 hold](../E1_POSITION_HOLD_TRIAL_20261123.md) as a case for an
+operator handoff. Ask a second operator to distinguish the successful
+shadow from the failed physical attempt and identify the missing handback
+receipt. Measure correct decisions and time to the supporting record.
+Neither investigation requires a new dashboard or an automatic physical retry.
 
 ## Delivery plan
 
