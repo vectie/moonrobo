@@ -55,6 +55,16 @@ pub async fn run_learning_study(
     fail("matched comparison inputs or quality references changed")
   }
   let (manifest, references) = load_references(references_path)
+  let model_identity = runtime.model_identity()
+  ignore(recorded_model(manifest, model_identity))
+  if previous is Some(previous) {
+    ignore(recorded_model(json_field(previous, "initial"), model_identity))
+    for run in json_array(json_field(previous, "runs")) {
+      if json_text(json_field(run, "method")) == baseline_method {
+        ignore(recorded_model(run, model_identity))
+      }
+    }
+  }
   let (incoming, metadata) = load_reference_actor(actor_path)
   let geometry = kinematics_from_spec(metadata.kinematics)
   let dt = json_number(json_field(json_field(manifest, "layout"), "dt_s"))
@@ -137,7 +147,7 @@ pub async fn run_learning_study(
       (
         {
           "summary": summarize_tracking(group.trials),
-          "model_identity": runtime.model_identity(),
+          "model_identity": model_identity,
           "trials": group.trials,
           "quality": assess_tracking_quality(group.trials, quality),
           "seconds": group.seconds,
@@ -730,7 +740,7 @@ pub async fn run_learning_study(
         "cycles": cycles,
         "actor_optimizer_steps": actor_steps,
         "summary": summarize_tracking(evaluated.trials),
-        "model_identity": runtime.model_identity(),
+        "model_identity": model_identity,
         "trials": evaluated.trials,
         "quality": assessed,
         "checkpoint": behavior,

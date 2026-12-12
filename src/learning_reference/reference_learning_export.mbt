@@ -16,6 +16,8 @@ pub async fn export_learning_stream(
     fail("reference manifest changed after learning")
   }
   let (manifest, references) = load_references(references_path)
+  let loaded_model = runtime.model_identity()
+  ignore(recorded_model(manifest, loaded_model))
   let (_, initial) = load_reference_actor(
     study + "/initial/actor-zero-output.pt",
   )
@@ -56,6 +58,7 @@ pub async fn export_learning_stream(
   let evaluated = json_array(json_field(report, "runs")).copy()
   evaluated.push(json_field(report, "initial"))
   for run in evaluated {
+    ignore(recorded_model(run, loaded_model))
     for trial in json_array(json_field(run, "trials")) {
       trials[json_text(json_field(trial, "episode_id"))] = trial
     }

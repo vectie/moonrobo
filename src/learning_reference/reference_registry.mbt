@@ -5,7 +5,7 @@
 fn recorded_model(evaluation : Json, loaded : Json?) -> Json raise {
   let recorded = config_default(evaluation, "model_identity", Json::null())
   if recorded != Json::null() && loaded != Some(recorded) {
-    fail("reference replay model differs from the recorded evaluation")
+    fail("loaded reference model differs from the recorded model")
   }
   recorded
 }

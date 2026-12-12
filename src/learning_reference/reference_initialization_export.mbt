@@ -14,6 +14,8 @@ pub async fn export_initialization_stream(
     fail("reference manifest changed")
   }
   let (manifest, references) = load_references(references_path)
+  let loaded_model = runtime.model_identity()
+  ignore(recorded_model(manifest, loaded_model))
   let dt = json_number(json_field(json_field(manifest, "layout"), "dt_s"))
   let checks : Array[Json] = []
   for fit in json_array(json_field(report, "fits")) {
@@ -55,6 +57,7 @@ pub async fn export_initialization_stream(
   let evaluations = json_array(json_field(report, "evaluations")).copy()
   evaluations.push(json_field(report, "baseline"))
   for evaluation in evaluations {
+    ignore(recorded_model(evaluation, loaded_model))
     let trials : Map[String, Json] = Map([])
     for trial in json_array(json_field(evaluation, "trials")) {
       trials[json_text(json_field(trial, "episode_id"))] = trial
