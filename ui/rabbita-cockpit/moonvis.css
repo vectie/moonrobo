@@ -304,6 +304,7 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
 .history-more, .history-jump { margin-block-start: 8px; }
 .execution-attempt { padding-block: 12px; border-top: 1px solid var(--line); }
 .execution-attempt .evidence-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.execution-attempt > summary .evidence-strip { flex: 1; min-width: 0; }
 .console-check { border-block: 1px solid var(--smoke); padding-block: 8px; }
 .console-check summary { cursor: pointer; font-weight: 550; padding-block: 6px; }
 .console-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)); gap: 20px; padding: 8px 0 16px; }
@@ -323,7 +324,8 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
 .review-panel details + details { border-top: 1px solid var(--smoke); }
 .review-panel fieldset { border: 0; margin: 18px 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(155px,100%),1fr)); align-items: end; }
 .review-panel legend { padding: 0 0 10px; }
-.review-panel label { display: grid; gap: 6px; font-size: 13px; }
+.review-panel label { display: grid; min-width: 0; gap: 6px; font-size: 13px; }
+.review-panel [hidden] { display: none; }
 .review-panel :is(button,select,input) { min-width: 0; color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); padding: 9px; border-radius: var(--radius-control); }
 .review-panel button { cursor: pointer; }
 .review-panel p { color: var(--muted); font-size: 14px; margin: 10px 0; }
