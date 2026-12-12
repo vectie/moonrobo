@@ -30,7 +30,6 @@ fn main {
             emit(RefreshSnapshot),
             emit(RefreshMoonData),
             emit(PollRuntimeHealth),
-            emit(RefreshTaskMessages),
           ]),
         )
       },

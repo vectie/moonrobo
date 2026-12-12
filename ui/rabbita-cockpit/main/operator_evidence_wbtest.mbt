@@ -172,3 +172,84 @@ test "the active runtime endpoint and counted attempts must match the current re
     is Some(OutcomeUnknown),
   )
 }
+
+///|
+test "ticks wait for slow reports and keep health independent from the history read" {
+  let ready = verified_operator(init_model())
+  let send = (_ : Msg) => @rabbita.none
+  let (_, started) = update(send, RefreshReports, ready)
+  let revision = started.evidence_revision
+  let (_, waiting) = update(send, PollRuntimeHealth, started)
+  assert_eq(waiting.pending_reports, 4)
+  assert_eq(waiting.evidence_revision, revision)
+  assert_true(waiting.polling_health)
+  let deliver = (msg : Msg, model : AppModel) => {
+    update(send, EvidenceReply(revision, msg), model).1
+  }
+  let health = deliver(RuntimeHealthLoaded(Err("offline")), waiting)
+  assert_false(health.polling_health)
+  let supervisor = deliver(
+    RuntimeSupervisorLoaded(Ok(ready.runtime_supervisor_status)),
+    health,
+  )
+  let platform = deliver(
+    PlatformReadinessLoaded(
+      Ok({ report: ready.latest_platform_readiness.unwrap(), plan: None, }),
+    ),
+    supervisor,
+  )
+  let live = deliver(
+    MoonroboLiveReadinessLoaded(
+      Ok(ready.latest_moonrobo_live_readiness.unwrap()),
+    ),
+    platform,
+  )
+  let (_, tick) = update(send, PollRuntimeHealth, live)
+  assert_eq(tick.pending_reports, 1)
+  assert_true(tick.polling_health)
+  assert_true(operator_block(tick) is Some(Unverified))
+  let last = deliver(TaskExecutionProofLoaded(Err("missing receipt")), tick)
+  assert_eq(last.pending_reports, 0)
+  assert_true(
+    last.latest_task_execution_proof.unwrap().error is Some("missing receipt"),
+  )
+  let (_, retry) = update(send, PollRuntimeHealth, last)
+  assert_eq(retry.pending_reports, 4)
+  assert_true(operator_block(retry) is Some(Unverified))
+}
+
+///|
+test "only live workspaces poll the full readiness group and stale replies cannot cross robots" {
+  let send = (_ : Msg) => @rabbita.none
+  let ready = verified_operator(init_model())
+  let sample = {
+    ..ready,
+    snapshot: { ..ready.snapshot, telemetry_source: Some(Sample), },
+  }
+  let (_, idle) = update(send, PollRuntimeHealth, sample)
+  assert_eq(idle.pending_reports, 0)
+  assert_true(idle.polling_health)
+  let (_, opened) = update(send, RefreshSnapshot, idle)
+  let (_, g1) = update(send, SelectRobotContext("g1-simulation"), opened)
+  let (_, ignored) = update(
+    send,
+    LedgerReply(opened.ledger_revision, RoboSessionLoaded(Err("old"))),
+    g1,
+  )
+  assert_eq(ignored.robo_session_status, g1.robo_session_status)
+  let (_, back) = update(send, SelectRobotContext("workspace"), ignored)
+  let (_, stale) = update(
+    send,
+    EvidenceReply(opened.evidence_revision, SnapshotLoaded(Ok(ready.snapshot))),
+    back,
+  )
+  assert_true(stale.loading)
+  assert_true(stale.latest_task_execution_proof is None)
+  let (_, fresh) = update(
+    send,
+    EvidenceReply(back.evidence_revision, SnapshotLoaded(Ok(sample.snapshot))),
+    stale,
+  )
+  assert_false(fresh.loading)
+  assert_true(sample_frame(fresh.snapshot))
+}

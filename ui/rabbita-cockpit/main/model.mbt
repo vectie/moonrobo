@@ -735,8 +735,10 @@ struct UrdfEditorTransformCommit {
 struct AppModel {
   snapshot : @cockpit.CockpitSnapshot
   evidence_revision : Int32
+  ledger_revision : Int32
   history_filter : HistoryFilter
   pending_reports : Int32
+  polling_health : Bool
   robot_context : String
   active_view : String
   operate_section : String
@@ -1058,6 +1060,7 @@ enum Msg {
   RoboLoopHistoryLoaded(Result[RoboLoopHistoryResult, String])
   RoboTurnHistoryLoaded(Result[RoboTurnHistoryResult, String])
   RefreshTaskMessages
+  LedgerReply(Int32, Msg)
   TaskMessagesLoaded(Result[TaskMessageLedgerResult, String])
   TaskConversationLoaded(Result[TaskConversationResult, String])
   RunObservation
@@ -1423,8 +1426,10 @@ fn init_model() -> AppModel {
   {
     snapshot: sample_snapshot(),
     evidence_revision: 0,
+    ledger_revision: 0,
     history_filter: empty_history_filter(),
     pending_reports: 0,
+    polling_health: false,
     robot_context: initial_robot_context(),
     active_view: "operate",
     operate_section: "control",
@@ -2112,21 +2117,37 @@ fn update(
         (@rabbita.none, model)
       }
     SelectRobotContext(robot_context) =>
-      if ["workspace", "g1-simulation"].contains(robot_context) {
-        (
-          remember_robot_context(robot_context),
-          {
-            ..reset_command(model),
-            robot_context,
-            data_section: if robot_context == "workspace" {
-              "library"
-            } else if model.data_section == "library" {
-              "experiments"
-            } else {
-              model.data_section
-            },
+      if robot_context != model.robot_context &&
+        ["workspace", "g1-simulation"].contains(robot_context) {
+        let selected = {
+          ..reset_command(model),
+          robot_context,
+          history_filter: empty_history_filter(),
+          data_section: if robot_context == "workspace" {
+            "library"
+          } else if model.data_section == "library" {
+            "experiments"
+          } else {
+            model.data_section
           },
-        )
+        }
+        if robot_context == "workspace" {
+          let (cmd, next) = update(dispatch, RefreshSnapshot, selected)
+          (@rabbita.batch([remember_robot_context(robot_context), cmd]), next)
+        } else {
+          (
+            remember_robot_context(robot_context),
+            {
+              ..selected,
+              evidence_revision: model.evidence_revision + 1,
+              ledger_revision: model.ledger_revision + 1,
+              pending_reports: 0,
+              polling_health: false,
+              latest_task_execution_proof: None,
+              latest_moonrobo_live_readiness: None,
+            },
+          )
+        }
       } else {
         (@rabbita.none, model)
       }
@@ -2179,14 +2200,24 @@ fn update(
       } else {
         (@rabbita.none, model)
       }
-    RefreshSnapshot =>
-      update(dispatch, LoadSnapshot, clear_pending_task_message(model))
+    RefreshSnapshot => {
+      let (cmd, snapshot) = load_operator_snapshot(
+        dispatch,
+        clear_pending_task_message(model),
+      )
+      if model.robot_context != "workspace" {
+        return (cmd, snapshot)
+      }
+      let (ledger, next) = update(dispatch, RefreshTaskMessages, snapshot)
+      (@rabbita.batch([cmd, ledger]), next)
+    }
     LoadSnapshot => load_operator_snapshot(dispatch, model)
     RefreshReports => refresh_operator_reports(dispatch, model)
     EvidenceReply(revision, reply) =>
       if revision == model.evidence_revision {
         let (cmd, next) = update(dispatch, reply, model)
         match reply {
+          RuntimeHealthLoaded(_) => (cmd, { ..next, polling_health: false, })
           RuntimeSupervisorLoaded(_)
           | PlatformReadinessLoaded(_)
           | MoonroboLiveReadinessLoaded(_)
@@ -2263,31 +2294,10 @@ fn update(
           },
         },
       )
-    PollRuntimeHealth =>
-      (
-        @rabbita.batch([
-          fetch_runtime_health(dispatch, model.runtime_health_url),
-          fetch_runtime_log(dispatch, model.runtime_log_url),
-          fetch_runtime_validation(dispatch, model.runtime_validation_url),
-          dispatch(RefreshReports),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
-          schedule_runtime_health_poll(dispatch),
-        ]),
-        {
-          ..model,
-          runtime_health_status: "Polling runtime health",
-          runtime_validation_status: "Polling runtime validation",
-          platform_readiness_status: "Loading platform readiness",
-          moonrobo_live_readiness_status: "Loading live readiness",
-          live_closure_status: "Loading live closure",
-          live_exercise_history_status: "Loading live-exercise history",
-          robo_session_status: "Loading Robo session",
-          robo_loop_history_status: "Loading Robo loop history",
-          robo_turn_history_status: "Loading Robo turn history",
-        },
-      )
+    PollRuntimeHealth => {
+      let (cmd, next) = refresh_operator_reports(dispatch, model, periodic=true)
+      (@rabbita.batch([cmd, schedule_runtime_health_poll(dispatch)]), next)
+    }
     RuntimeHealthLoaded(Ok(health)) => {
       let next_model = {
         ..model,
@@ -2354,7 +2364,6 @@ fn update(
     RuntimeValidationSessionLoaded(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_runtime_validation(dispatch, model.runtime_validation_url),
           fetch_runtime_calibration(
             dispatch, "/api/moonclaw/runtime-calibration/latest",
           ),
@@ -2505,11 +2514,7 @@ fn update(
       (
         @rabbita.batch([
           dispatch(RefreshReports),
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-          fetch_task_conversation(dispatch, model.task_conversation_url),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
+          dispatch(RefreshTaskMessages),
           fetch_moongate_status(dispatch, model.moongate_url),
           fetch_platform_queue(dispatch, model.platform_queue_url),
         ]),
@@ -2546,11 +2551,7 @@ fn update(
       (
         @rabbita.batch([
           dispatch(RefreshReports),
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-          fetch_task_conversation(dispatch, model.task_conversation_url),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
+          dispatch(RefreshTaskMessages),
           fetch_moongate_status(dispatch, model.moongate_url),
           fetch_platform_queue(dispatch, model.platform_queue_url),
         ]),
@@ -2638,7 +2639,6 @@ fn update(
       (
         @rabbita.batch([
           dispatch(RefreshReports),
-          fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
           fetch_moongate_status(dispatch, model.moongate_url),
@@ -3004,12 +3004,7 @@ fn update(
       )
     RuntimeStarted(Ok(result)) =>
       (
-        @rabbita.batch([
-          dispatch(LoadSnapshot),
-          fetch_runtime_health(dispatch, model.runtime_health_url),
-          fetch_runtime_log(dispatch, model.runtime_log_url),
-          fetch_runtime_validation(dispatch, model.runtime_validation_url),
-        ]),
+        dispatch(LoadSnapshot),
         {
           ..model,
           loading: true,
@@ -3037,12 +3032,7 @@ fn update(
       )
     RuntimeStopped(Ok(result)) =>
       (
-        @rabbita.batch([
-          dispatch(LoadSnapshot),
-          fetch_runtime_health(dispatch, model.runtime_health_url),
-          fetch_runtime_log(dispatch, model.runtime_log_url),
-          fetch_runtime_validation(dispatch, model.runtime_validation_url),
-        ]),
+        dispatch(LoadSnapshot),
         {
           ..model,
           loading: true,
@@ -3080,12 +3070,7 @@ fn update(
     }
     RuntimeEmergencyStopped(Ok(result)) =>
       (
-        @rabbita.batch([
-          dispatch(LoadSnapshot),
-          fetch_runtime_health(dispatch, model.runtime_health_url),
-          fetch_runtime_log(dispatch, model.runtime_log_url),
-          fetch_runtime_validation(dispatch, model.runtime_validation_url),
-        ]),
+        dispatch(LoadSnapshot),
         {
           ..model,
           loading: true,
@@ -3679,11 +3664,7 @@ fn update(
       (
         @rabbita.batch([
           dispatch(LoadSnapshot),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-          fetch_task_conversation(dispatch, model.task_conversation_url),
+          dispatch(RefreshTaskMessages),
           fetch_moongate_status(dispatch, model.moongate_url),
           fetch_platform_queue(dispatch, model.platform_queue_url),
         ]),
@@ -3745,17 +3726,26 @@ fn update(
           robo_turn_history_status: "Robo turn history rejected: \{error}",
         },
       )
-    RefreshTaskMessages =>
+    LedgerReply(revision, reply) =>
+      if revision == model.ledger_revision {
+        update(dispatch, reply, model)
+      } else {
+        (@rabbita.none, model)
+      }
+    RefreshTaskMessages => {
+      let revision = model.ledger_revision + 1
+      let receive = reply => dispatch(LedgerReply(revision, reply))
       (
         @rabbita.batch([
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-          fetch_task_conversation(dispatch, model.task_conversation_url),
-          fetch_robo_session(dispatch, model.robo_session_url),
-          fetch_robo_loop_history(dispatch, model.robo_loops_url),
-          fetch_robo_turn_history(dispatch, model.robo_turns_url),
+          fetch_task_messages(receive, model.task_message_ledger_url),
+          fetch_task_conversation(receive, model.task_conversation_url),
+          fetch_robo_session(receive, model.robo_session_url),
+          fetch_robo_loop_history(receive, model.robo_loops_url),
+          fetch_robo_turn_history(receive, model.robo_turns_url),
         ]),
         {
           ..model,
+          ledger_revision: revision,
           loading_task_messages: true,
           loading_task_conversation: true,
           task_message_ledger_status: "Loading task-message ledger",
@@ -3765,6 +3755,7 @@ fn update(
           robo_turn_history_status: "Loading Robo turn history",
         },
       )
+    }
     TaskMessagesLoaded(Ok(result)) =>
       (
         @rabbita.none,
