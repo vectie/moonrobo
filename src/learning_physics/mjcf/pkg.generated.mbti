@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/learning_physics/mjcf"
+
+// Values
+pub fn element(String, Map[String, String]) -> Element
+
+pub fn parse_xml(String) -> Element raise
+
+// Errors
+
+// Types and methods
+pub struct Element {
+  name : String
+  attributes : Map[String, String]
+  children : Array[Element]
+  mut text : String
+}
+pub fn Element::child(Self, String) -> Self
+pub fn Element::find(Self, String, name? : String) -> Self?
+pub fn Element::xml(Self) -> String
+
+// Type aliases
+
+// Traits

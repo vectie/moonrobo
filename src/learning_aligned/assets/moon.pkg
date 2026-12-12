@@ -1,4 +1,5 @@
 import {
+  "vectie/moonrobo/src/learning_physics/mjcf",
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_physics" @sim,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,

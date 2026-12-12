@@ -19,7 +19,7 @@ pub async fn prepare_embedded_scene(
     fail("new scene directory and matching actuator vectors required")
   }
   let bytes = @fs.read_file(source).binary()
-  let robot = parse_xml(@utf8.decode(bytes))
+  let robot = @mjcf.parse_xml(@utf8.decode(bytes))
   guard robot.name == "mujoco" else { fail("expected vendor MJCF") }
   @fs.mkdir(output + "/meshes", recursive=true)
   robot.child("compiler").attributes["meshdir"] = "meshes"
@@ -52,7 +52,7 @@ pub async fn prepare_embedded_scene(
     joint.attributes["damping"] = "0"
     joint.attributes["frictionloss"] = "0"
     actuators.children.push(
-      element("position", {
+      @mjcf.element("position", {
         "name": name,
         "joint": name,
         "kp": kp[i].to_string(),
@@ -81,7 +81,7 @@ pub async fn prepare_embedded_scene(
 }
 
 ///|
-fn remove_embedded_joint(node : Element, name : String) -> Unit {
+fn remove_embedded_joint(node : @mjcf.Element, name : String) -> Unit {
   let keep = node.children.filter(x => {
     !(x.name == "joint" && x.attributes.get("name") == Some(name))
   })

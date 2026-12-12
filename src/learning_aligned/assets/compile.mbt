@@ -6,14 +6,14 @@ pub async fn compile_description(
 ) -> Json {
   let source = description_directory + "/g1_29dof_rev_1_0.urdf"
   let source_bytes = @fs.read_file(source).binary()
-  let root = parse_xml(@utf8.decode(source_bytes))
+  let root = @mjcf.parse_xml(@utf8.decode(source_bytes))
   guard root.name == "robot" else { fail("expected URDF robot root") }
   let keep = root.children.filter(child => child.name != "mujoco")
   root.children.clear()
   root.children.append(keep)
-  let extension = element("mujoco", Map([]))
+  let extension = @mjcf.element("mujoco", Map([]))
   extension.children.push(
-    element("compiler", {
+    @mjcf.element("compiler", {
       "meshdir": ".",
       "balanceinertia": "true",
       "discardvisual": "false",
@@ -31,11 +31,13 @@ pub async fn compile_description(
   let robot_path = description_directory + "/g1_29dof.xml"
   let version = @sim.compile_xml_to_mjcf(library, temporary, robot_path)
   @fs.remove(temporary)
-  let robot = parse_xml(@utf8.decode(@fs.read_file(robot_path).binary()))
+  let robot = @mjcf.parse_xml(@utf8.decode(@fs.read_file(robot_path).binary()))
   guard robot.find("body", name="pelvis") is Some(pelvis) else {
     fail("compiled URDF lacks pelvis")
   }
-  pelvis.children.push(element("freejoint", { "name": "floating_base_joint" }))
+  pelvis.children.push(
+    @mjcf.element("freejoint", { "name": "floating_base_joint" }),
+  )
   @fs.write_file(
     robot_path,
     @utf8.encode(robot.xml()),
@@ -47,7 +49,7 @@ pub async fn compile_description(
   option.attributes["cone"] = "pyramidal"
   let world = robot.child("worldbody")
   world.children.push(
-    element("geom", {
+    @mjcf.element("geom", {
       "name": "floor",
       "type": "plane",
       "size": "0 0 0.05",
@@ -58,7 +60,7 @@ pub async fn compile_description(
     }),
   )
   collision_geoms(pelvis, self_collisions)
-  let actuators = element("actuator", Map([]))
+  let actuators = @mjcf.element("actuator", Map([]))
   robot.children.push(actuators)
   for name in @aligned.joint_names() {
     let motor = @aligned.motor_of(name)
@@ -69,7 +71,7 @@ pub async fn compile_description(
     joint.attributes["damping"] = "0"
     joint.attributes["frictionloss"] = "0"
     actuators.children.push(
-      element("position", {
+      @mjcf.element("position", {
         "name": name[:name.length() - 6].to_owned(),
         "joint": name,
         "kp": motor.stiffness().to_string(),
