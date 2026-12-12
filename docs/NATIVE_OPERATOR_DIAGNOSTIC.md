@@ -9,7 +9,7 @@ replacement throughput rows for those experiments.
 
 The existing `learning_tensor/profiling.inc` stores two CUDA events per recorded
 range, up to65,536 ranges, until report generation. Its CUDA durations include
-stream dependencies and idle intervals; they are not kernel-active time. That
+stream dependencies and idle intervals. They are not kernel-active time. That
 mechanism remains suitable for the existing coarse phase comparisons. Expanding
 it to every imagined step, MLP layer and ATen operation would add many events,
 consume its bound and perturb the observed schedule.
@@ -17,7 +17,7 @@ consume its bound and perturb the observed schedule.
 The separate diagnostic channel therefore uses NVTX structural ranges plus
 LibTorch's automatic ATen/autograd annotations. No per-layer CUDA event, tensor
 readback or synchronization is introduced. Automatic operator annotations should
-carry forward/backward sequence associations; successful association must be
+carry forward/backward sequence associations. Successful association must be
 verified in the actual trace, not inferred from the presence of the API.
 Shapes, stacks and tensor values are not collected by default. The capture is
 bounded to an explicitly selected training interval and must fail visibly if its
@@ -32,13 +32,13 @@ path inside `diag.actor.prepare`, and closes it after `actor_critic.update`.
 Exceptions during preparation also close the selected window. World-model and
 physical-collection annotations may exist in the source, but their automatic
 operator trace is disabled for this first capture. A separate world-model capture
-would require a separately stated interval; it is not silently included here.
+would require a separately stated interval. It is not silently included here.
 
 For the external watchdog, the runtime prints one
 `moonrobo.operator-window.v1` JSON line with `state:"started"` and `iteration:41`
 before calling the native capture-begin operation, using a pure MoonBit selected-
 iteration query. It prints `state:"completed"` only after capture-end succeeds.
-These stdout operations are outside the raw NVTX interval; disabled execution
+These stdout operations are outside the raw NVTX interval. Disabled execution
 prints neither line. A failure has no successful completion marker. The watchdog
 interval also includes capture-boundary synchronization and must not be treated
 as an additional kernel-time measurement. The C++ plugin does not duplicate the
@@ -61,7 +61,7 @@ concatenates predicted states and references before one batch reward computation
 per chunk. Geometry reuse shares that computed FK with tail/critic features and
 computes the initial-state critic FK separately. Labels must preserve these
 batch boundaries. A named body reward component may occur once per tracked body
-inside the existing loop; those repeated occurrences must not be mistaken for
+inside the existing loop. Those repeated occurrences must not be mistaken for
 imagination time steps.
 
 The reward labels distinguish per-body position/orientation/linear-velocity/
@@ -69,7 +69,7 @@ angular-velocity errors, the optional single batched-orientation calculation,
 root position/orientation errors, tracking-score assembly, action-rate and
 joint-limit regularizers. No scoring order, tolerance, reduction, detach or
 optimizer boundary changes. `diag.critic.normalizer` includes the existing
-optional preparation of fixed normalized critic inputs; it is not solely a
+optional preparation of fixed normalized critic inputs. It is not solely a
 single reduction kernel. `diag.critic.gather_and_forward` deliberately includes
 the original input gather, while target gather and loss are labeled separately.
 
@@ -89,9 +89,9 @@ counts, not observations from a GPU trace**:
 | Robot / reference FK with geometry reuse | 16 /16 |
 | Actor Adam / critic Adam | 1 /20 |
 
-These counts use the frozen network layer counts and14 tracked bodies; smaller
+These counts use the frozen network layer counts and14 tracked bodies. Smaller
 CPU fixtures have independently derived smaller counts. They do not show kernel
-fusion or account for callbacks inside autograd; the real ATen/NVTX trace supplies
+fusion or account for callbacks inside autograd. The real ATen/NVTX trace supplies
 that evidence. The outer capture includes reassembly and metric handling even
 where no additional child label is introduced.
 
@@ -106,7 +106,7 @@ CPU fixtures must check disabled/on numerical outputs, gradients, optimizer and
 normalizer states under the same execution plan, and verify balanced nested
 ranges after both success and exceptions. No new sampling, RNG, detach, tensor
 copy, gradient update or reduction is allowed. The diagnostic session and label
-storage have explicit bounds; trace output requires a separate disk/time bound
+storage have explicit bounds. Trace output requires a separate disk/time bound
 under the same outer process/memory guards.
 
 Only the sole remote owner may build or capture on179. The first capture should
@@ -134,7 +134,7 @@ The third fixture, `runtime/operator_window_wbtest.mbt`, exercises the real
 runtime's iteration41 using a small synthetic CPU state. It verifies that
 `diag.actor.prepare` is the first child of the iteration scope. A second case
 injects a nonfinite preview into that fixture only, after the world update and
-before sampling; it requires the existing preparation guard to fail, both scopes
+before sampling. It requires the existing preparation guard to fail, both scopes
 to cancel, no actor update to occur and no successful capture completion. This
 tests the newly widened boundary without a GPU or a simulated hardware claim.
 

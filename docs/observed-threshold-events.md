@@ -13,7 +13,7 @@ The same operation is available as `@telemetry_csv.threshold_events_csv(text,
 channel, direction, threshold, min_span_ms~, max_gap_ms~)`. Results expose
 `to_json()` and `to_csv()`.
 
-- `above` means `value > threshold`; `below` means `value < threshold`.
+- `above` means `value > threshold`. `below` means `value < threshold`.
   Equality is excluded and ends an episode.
 - A nonmatching source sample always ends an episode. Adjacent matching samples
   join only if the timestamp difference is at most `--max-gap-ms`.
@@ -26,10 +26,10 @@ channel, direction, threshold, min_span_ms~, max_gap_ms~)`. Results expose
   header and blank lines), not physical CSV line numbers. Min/max/count include
   only the matching samples in that episode.
 - JSON timestamps and spans are decimal strings to preserve exact Int64 values,
-  including beyond JavaScript's Number precision. CSV contains decimal text;
-  import timestamp/span fields as text or Int64 in downstream tools.
+  including beyond JavaScript's Number precision. CSV contains decimal text.
+  Import timestamp/span fields as text or Int64 in downstream tools.
 - JSON keeps channel, threshold, direction, gap/span settings and source sample
-  count even for zero episodes. CSV repeats this metadata per episode; an empty
+  count even for zero episodes. CSV repeats this metadata per episode. An empty
   CSV result has only its header. Keep the JSON report for empty-result context.
 
 Input is the existing unquoted numeric telemetry CSV format: `timestamp_ms`
@@ -45,6 +45,6 @@ Observed span is not proof the predicate remained true between samples. Gaps
 below the chosen cutoff still contain unknown states. No interpolation,
 hysteresis, calibration, unit conversion, incident/readiness inference or device
 dispatch is performed. Very small or large finite floating-point values remain
-ordinary Double comparisons. The report does not identify an immutable source;
-keep the source recording and command options alongside exported results.
+ordinary Double comparisons. The report does not identify an immutable source.
+Keep the source recording and command options alongside exported results.
 Whole-file parsing is in-memory. No live stream, UI or provider path is added.

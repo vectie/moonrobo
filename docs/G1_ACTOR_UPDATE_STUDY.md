@@ -29,7 +29,7 @@ actors reproduce recorded parent states/actions exactly: maximum error zero.
 Actual falls stop the physical rollout and remove the tail without padding.
 
 The probe reports actual window reward separately from its critic-bootstrapped
-return. The latter uses the same critic on the final physical state; it is still
+return. The latter uses the same critic on the final physical state. It is still
 an estimated continuation value, not a complete physical Monte Carlo return.
 Model predictions below use those same recent origins, even when the direction
 was fitted on replay states.
@@ -73,8 +73,8 @@ actor updates from six training-only physical cases. Collection seed base is
 
 Only actor learning rate differs: 0.0003 for `actor-lr-standard`, 0.00003 for
 `actor-lr-small`. Both now evaluate validation seeds 30–32 at updates
-0/1/5/10/20/50/100/150/200. Extra early checkpoints are explicitly configured;
-existing configurations retain their previous schedule. Final seeds 8000–8002
+0/1/5/10/20/50/100/150/200. Extra early checkpoints are explicitly configured.
+Existing configurations retain their previous schedule. Final seeds 8000–8002
 are never used for weight selection. The gate remains zero falls in all nine
 ten-second-maximum trials and mean joint RMSE ≤0.15 rad.
 
@@ -88,7 +88,7 @@ ten-second-maximum trials and mean joint RMSE ≤0.15 rad.
 The standard-step early candidate survives longer than its incoming policy,
 with worse tracking and RMSE above the gate. A smaller step is not better in
 this protocol. Early evaluation reveals an update the old 50-step schedule
-would not directly inspect; it does not make the later training stable. No
+would not directly inspect. It does not make the later training stable. No
 selected candidate qualifies. Repeated incoming actors are not independent
 new controllers. Independent re-scoring confirms unchanged actors' trajectories
 exactly match their incoming counterparts under the same final conditions.
@@ -115,11 +115,11 @@ Seventeen numerical tests pass, including the optimizer direction sign, reversed
 and zero parameter steps, buffer preservation and prior physics/return tests.
 Real G1 restored-trajectory checks, all actor reload checks, frozen-model checks
 and the nine declared checkpoint times are verified by the executed workflows.
-MoonBit interfaces remain unchanged; script checks and scoped formatting pass.
-`moon info` completes with zero errors; existing toolchain warnings remain.
+MoonBit interfaces remain unchanged. Script checks and scoped formatting pass.
+`moon info` completes with zero errors. Existing toolchain warnings remain.
 The old `g1-long-dynamics/train-batch.json` is losslessly archived as
 `train-batch.json.gz` to free local disk space. Its source dataset, reports and
-weights remain intact; the active augmented batch stays uncompressed. Run
+weights remain intact. The active augmented batch stays uncompressed. Run
 `gzip -d` on an old archive before passing it to a workflow expecting JSON.
 
 The [short-cycle study](G1_SHORT_CYCLE_STUDY.md) now tests shorter actor-update

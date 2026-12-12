@@ -20,7 +20,7 @@ collects fresh physical episodes and fits their soft-return targets before
 actor updates 1/21/41/…/181. Each refresh has 160 supervised optimizer steps
 with replacement, minibatch 512. Both methods therefore have 1600 critic
 optimizer steps per seed. This also changes target sampling and update timing,
-and adds physical collection cost; it does not isolate the effect of labels
+and adds physical collection cost. It does not isolate the effect of labels
 alone or establish matched end-to-end learning efficiency.
 
 All configurations and the charter are written before training. Validation
@@ -33,9 +33,9 @@ RMSE ≤0.15 rad. No model-return score or final test result selects weights.
 
 Only the six training cases are collected: standing and constant pose offsets
 at friction 1.0/0.8/0.6. There is no added exploration noise. Reset seeds are
-`900 + 10000 * training_seed + refresh_index`; validation/test reference families
+`900 + 10000 * training_seed + refresh_index`. Validation/test reference families
 are excluded. Each episode starts at the normal reset and runs until an actual
-fall or the ten-second cap. The actor changes between refreshes; targets remain
+fall or the ten-second cap. The actor changes between refreshes. Targets remain
 from the last refresh for up to 19 subsequent actor updates.
 
 For recorded reward `r`, analytic continuation `c`, discount γ=0.99 and a true
@@ -74,7 +74,7 @@ exactly identical, allowing a paired value-function comparison:
 | 2 | 30 | 53.4284 | 8.4273 |
 
 MAE compares predicted value with recorded discounted soft physical return.
-All probe source episodes fall; no unknown tail is treated as zero. The
+All probe source episodes fall. No unknown tail is treated as zero. The
 physics-source selected critic is its initial calibration, because no subsequent
 actor checkpoint wins selection. Thus this demonstrates better value estimates
 for the incoming actors, not successful later policy learning. Horizontal-shift
@@ -89,9 +89,9 @@ Both methods have the same final selected-actor outcomes:
 | 2 | 1.9489 | 0.16309 | 9 / 9 |
 
 No candidate qualifies. Six training runs select three unchanged incoming
-controllers; they are not six independently improved controllers. Latest
+controllers. They are not six independently improved controllers. Latest
 weights are retained even though rejected. The probe also scores latest critics
-on selected-actor trajectories; those rows are off-policy diagnostics, not
+on selected-actor trajectories. Those rows are off-policy diagnostics, not
 calibration errors for the latest actors' own behavior. Better scalar values
 do not prove correct value gradients or useful model-based actor gradients.
 
@@ -137,4 +137,4 @@ survival, with worse tracking and every final trial still falling. The current
 critic also omits the actor's previous-action
 input, so its scalar calibration is not a proof of a fully Markov value model.
 Stable control, broader motions, matched efficiency and full phase acceptance
-remain outstanding; production hardening stays deferred.
+remain outstanding. Production hardening stays deferred.

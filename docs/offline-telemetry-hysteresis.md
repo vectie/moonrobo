@@ -32,13 +32,13 @@ node scripts/telemetry-distribution.mjs states.csv --channel hysteresis_active -
 That consumer explicitly adds its bounded left-hold duration model. Here it
 models 500 ms active and 400 ms inactive, excludes the 1300 ms gap, and does not
 extend the final observation. These modeled durations differ from episode
-observed spans; neither estimates an actual physical crossing time.
+observed spans. Neither estimates an actual physical crossing time.
 
 ## Semantics
 
-- Required finite levels satisfy exit < enter. This detects high-state episodes;
-  below-threshold hysteresis is not provided.
-- Every recording segment starts inactive. A value >= enter activates; a value
+- Required finite levels satisfy exit < enter. This detects high-state episodes.
+  Below-threshold hysteresis is not provided.
+- Every recording segment starts inactive. A value >= enter activates. A value
   <= exit deactivates. Values strictly between levels retain the previous state.
 - A gap strictly greater than the positive max-gap-ms starts a new segment.
   A gap equal to the cutoff is retained. No interpolation or gap filling occurs.
@@ -48,7 +48,7 @@ observed spans; neither estimates an actual physical crossing time.
   Recording-end episodes have a null boundary timestamp.
 - Millisecond times remain exact nonnegative Int64 decimal strings. Samples
   include original source line and zero-based sample index.
-- The whole input is validated, including unrelated channels; malformed input
+- The whole input is validated, including unrelated channels. Malformed input
   yields exit code 2 and a JSON error on stderr, with no partial stdout.
 - Input is unquoted numeric CSV, at most 4 MiB, finite numeric channels and
   strictly increasing timestamps. The CLI reads the whole file into memory.

@@ -24,11 +24,11 @@ and the first policy round's latest seed-zero actor. Implementation is in
 Integration states are captured at control steps 0, 20 and 40 in three procedural
 cases, using seed zero. Each experiment restores MuJoCo's full
 `mjSTATE_INTEGRATION`, including solver warm-start state. Replaying recorded
-controls must match the original trajectory within 1e-8; the measured maximum
+controls must match the original trajectory within 1e-8. The measured maximum
 difference was zero. Model and physics use the same actuator clipping.
 
 Horizons are 1, 8 and 32 steps. Windows extending beyond the source episode are
-omitted: the measured 1/8-step sets have nine snapshots each; the 32-step set has
+omitted: the measured 1/8-step sets have nine snapshots each. The 32-step set has
 six. Both models' normalized errors use the initial model's training scale.
 
 The return uses actor training's tracking, balance, height and smoothness terms,
@@ -52,7 +52,7 @@ On the first learned policy's actual trajectories:
 | 32 | 6 | 1.313138 | 0.041165 | 54.2% / 62.5% |
 
 Policy-data correction substantially improves prediction on that policy's states.
-This supports continuing collection/model/policy feedback; it does not establish
+This supports continuing collection/model/policy feedback. It does not establish
 that action gradients are sufficiently accurate for control.
 
 The two MuJoCo perturbation sizes agree in sign on 91.7%, 83.3% and 66.7% of
@@ -71,7 +71,7 @@ These are small development probes, not generalization or robot-release tests.
 `position-report.json` and `policy-report.json` preserve per-case returns,
 common-scale errors, both finite differences, model derivatives, counts,
 configuration, checkpoint digests and runtime versions. Verification checks
-replay fidelity and nonempty measurements; a direction-agreement percentage
+replay fidelity and nonempty measurements. A direction-agreement percentage
 does not grant deployment qualification. For current simulator control results,
 see the policy-learning guide. Stable balance remains open.
 

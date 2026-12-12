@@ -20,7 +20,7 @@ The dataset SHA-256 matches the frozen actor's saved identity:
 The 40 previously saved fine-tuned-policy simulation trajectories were also
 hash-checked and ranked separately. Their quietest saved rollout,
 `dance/B_DadDance`, has 50.45° peak-to-peak excursion in its most active leg
-joint; that is not a small-leg-motion candidate.
+joint. That is not a small-leg-motion candidate.
 
 For the training references, two different questions matter:
 
@@ -29,10 +29,10 @@ For the training references, two different questions matter:
 | Cellphone typing while standing, `bones-230711__cellphone_typing_stand_one_hand_idle_R_001__A423_M` | **2.10°** | 18.02° | 19.25° |
 | Neutral idle, `bones-230104__neutral_idle_loop_002__A103_M` | 5.74° | 11.72° | **12.20°** |
 
-Typing ranks first by within-clip leg excursion; neutral idle ranks first by
+Typing ranks first by within-clip leg excursion. Neutral idle ranks first by
 maximum full-clip leg displacement from the captured live pose. Each has 677
 reference frames / 13.52 seconds. Typing has 14.55° maximum within-clip movement
-across all joints; neutral idle has 5.74°. These are reference-coordinate
+across all joints. Neutral idle has 5.74°. These are reference-coordinate
 measurements using candidate +1 direction / zero-0 calibration, not verified
 hardware tracking or predicted actuator motion. Entry into the reference pose
 must not be omitted from the movement comparison.
@@ -46,9 +46,9 @@ healthy complete 24-ID status snapshot. It reports both criteria explicitly.
 Both references were exported using the existing
 `e1_train export-lunakine-reference` command and training's
 `MotionLibrary::goal`, including velocities and heading-relative previews.
-The offline exporter verified the scene, mesh, profile and motion identities;
-it opened no simulator, SDK, tensor backend or accelerator. Its full executable
-was rebuilt with existing warnings visible (465 warnings); a warning-denied
+The offline exporter verified the scene, mesh, profile and motion identities.
+It opened no simulator, SDK, tensor backend or accelerator. Its full executable
+was rebuilt with existing warnings visible (465 warnings). A warning-denied
 full training build is not claimed. The separate native deployment runner
 passes its warning-denied check.
 
@@ -79,16 +79,16 @@ Eight captured inputs from each run, spanning startup, history rollover and the
 last frame, were replayed through independent ONNX Runtime CPU FP32. Maximum
 error across each set of 232 outputs was `3.5762786865234375e-6` for idle and
 `2.2649765014648438e-6` for typing, below the unchanged `0.0001` comparison
-tolerance. The CPU replay consumes each tick's actual goals; it does not reuse
+tolerance. The CPU replay consumes each tick's actual goals. It does not reuse
 the first preview for later ticks.
 
 All 1,352 status frames retain IDs 0–23, six inactive internal actor channels
 remain zero, and SDK slot 23 remains inactive. Post-run discovery/telemetry
-preflight passed. The actor sessions exited; no motor/mode command was sent and
+preflight passed. The actor sessions exited. No motor/mode command was sent and
 no automatic control service was installed. Eight native tests passed,
 including noncommuting reference-heading/tilt alignment. The operator confirmed
-crane support, Walk mode and emergency-disable attendance before these checks;
-that confirmation was not used to override unresolved actuator calibration.
+crane support, Walk mode and emergency-disable attendance before these checks.
+That confirmation was not used to override unresolved actuator calibration.
 
 ## Remaining powered-control work
 

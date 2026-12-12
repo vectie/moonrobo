@@ -14,7 +14,7 @@ independent physics evaluation, MoonData storage and cockpit inspection. The
 paired study contains **927 episodes / 284,781 transitions**, of which 603 /
 173,984 are inherited and 324 / 110,797 are new. These are repeated physical
 rollouts over nine known procedural references, not 927 distinct source motions.
-Both experiment entries retain the same paired corpus; registration does not
+Both experiment entries retain the same paired corpus. Registration does not
 double its independent evidence.
 
 A large external motion collection, a general motion-library index, unseen-motion
@@ -57,16 +57,16 @@ six cycles and 6,199 initial windows in the 20,000-window capacity. Text labels
 separate individual quality passes from complete-suite qualification.
 
 - [Thirty-second pass](../output/research/g1-reference-replay-platform.png):
-  seed 1, pose-offset, origin zero; candidate completes 30 s, baseline falls at
+  seed 1, pose-offset, origin zero. Candidate completes 30 s, baseline falls at
   19.96 s. Joint/body/root-position/root-angle errors are approximately
   0.0126 rad / 0.0247 m / 0.0244 m / 0.0444 rad. The suite still reads 9/27 and
   not qualified.
 - [Completed but inaccurate](../output/research/g1-reference-replay-inaccurate-platform.png):
-  seed 2, medium-friction stand, origin zero; candidate completes 30 s but joint
+  seed 2, medium-friction stand, origin zero. Candidate completes 30 s but joint
   RMSE 0.0353 rad exceeds 0.03 rad. Its full suite has 16 completions and zero
   quality passes.
 - [Physical failure](../output/research/g1-reference-replay-failure-platform.png):
-  seed 1, stand, origin zero; candidate falls at 8.4 s and the planned reference
+  seed 1, stand, origin zero. Candidate falls at 8.4 s and the planned reference
   continues through the requested 30 s.
 
 The three seed-1 full thirty-second passes are correlated known pose conditions.
@@ -83,7 +83,7 @@ per-seed API reports against their exports and whole-store MoonData validation.
 Both registrations complete successfully. Final whole-store validation passes
 with **68 catalog entries and zero findings, blockers or warnings**. The live
 cockpit lists **46 registered learning experiments**, up from 44 before this
-pair; experiment count and catalog-entry count have different meanings.
+pair. Experiment count and catalog-entry count have different meanings.
 
 The live integration checks exercise all eighteen reports across the six
 reference experiments. They check actual trained-baseline identity, fixed
@@ -91,12 +91,12 @@ quality counts, complete planned remainders, provenance, retained windows and
 the distinction between full-duration passes and inaccurate completions.
 All three live checks pass with no skips. Eighteen reference numerical tests,
 eleven native registry tests and the cockpit suite (121 passed, four skipped
-without live configuration) pass. The production UI build succeeds; `moon info`
+without live configuration) pass. The production UI build succeeds. `moon info`
 and scoped script formatting complete without new public interface changes.
 
 ```sh
 MOONROBO_REFERENCE_HOST=http://127.0.0.1:5300 node --test ui/rabbita-cockpit/reference-registry.integration.test.mjs
 ```
 
-The complete [phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active; this result
+The complete [phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active. This result
 completes the bounded comparison's platform connection, not a full phase gate.

@@ -18,7 +18,7 @@ of this document is the original staged design, not execution evidence.
 * `src/learning_tensor/adapter.cpp`: `mr_adam_step` requires every gradient,
   rejects nonfinite gradients before changing parameters, clips norm then value,
   and calls the existing C++ Adam. `mr_adam_zero_grad` calls C++ `zero_grad()`.
-  In the pinned PyTorch 2.11 API its default is `set_to_none=true`; it cannot be
+  In the pinned PyTorch 2.11 API its default is `set_to_none=true`. It cannot be
   reused between fixed-gradient graph replays without invalidating that design.
   Keep this legacy operation unchanged. [Pinned optimizer declaration](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/api/include/torch/optim/optimizer.h)
 * `src/learning_aligned_gpu/actor_microbatch.mbt`: the critic updates its
@@ -50,7 +50,7 @@ PyTorch 2.11 has a real C++ entry point, `at::cuda::CUDAGraph`, with
 is not the Python-only `make_graphed_callables` interface. The current Docker
 build already links `torch_cuda` and `c10_cuda`, but the new translation unit
 must also compile against the matching CUDA headers required by the ATen graph
-and stream headers. Check the pinned image's actual include paths; do not copy
+and stream headers. Check the pinned image's actual include paths. Do not copy
 C++ class declarations or depend on a different toolkit's ABI.
 [Pinned C++ graph header](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/aten/src/ATen/cuda/CUDAGraph.h)
 
@@ -63,7 +63,7 @@ Proposed lifecycle:
 2. Own static input and target tensors, stable parameters and gradient buffers,
    detached loss storage, the CUDA graph and its capture stream. Use in-place
    `copy_` from each newly gathered minibatch into the static input/target.
-   The normalizer stays outside; if the first-stage normalized-input reuse is
+   The normalizer stays outside. If the first-stage normalized-input reuse is
    selected, the static input contains precisely those normalized values.
 3. Warm up only forward/loss/backward using the same network, with no Adam step,
    normalizer update, random draw, replay advance or sampler mutation. Clear the
@@ -71,7 +71,7 @@ Proposed lifecycle:
 4. Capture on a non-default stream. Use an exception-safe, synchronous MoonBit
    wrapper over the opaque native graph so existing MoonBit network operations
    are captured without translating the network again into C++. Pin the owner
-   OS thread; restore its previous stream on successful end and all error paths.
+   OS thread. Restore its previous stream on successful end and all error paths.
    Reject overlapping capture or calls from another thread. No `.values()`,
    telemetry synchronization, `.item()`, file I/O or NCCL calls inside capture.
 5. Use one explicit gradient policy: preallocate and retain all expected critic
@@ -79,22 +79,22 @@ Proposed lifecycle:
    verify after capture that backward retained the expected storage. That makes
    each replay a replacement of this minibatch's gradients. Do not call legacy
    Adam `zero_grad()` while the graph owns those buffers. Require all critic
-   parameters to participate; do not silently turn an unexpected missing
+   parameters to participate. Do not silently turn an unexpected missing
    single-node gradient into a zero accepted by Adam.
 6. Replay after the static copies, with stream event dependencies. Read/copy
    detached loss before its storage is overwritten by a later replay. Run the
    unchanged optional distributed average, finite check, clipping and Adam.
-   Adam changes existing parameter storage in place; verify pointer stability
-   rather than assuming all future optimizer implementations do so.
+   Adam changes existing parameter storage in place. Verify pointer stability
+   instead of assuming all future optimizer implementations do so.
 7. Destroy/invalidate the graph before checkpoint load, parameter replacement,
-   dtype/device/shape/precision/route change or teardown. Rebuild after restore;
-   graphs are runtime state and are not checkpoint payload. Fail an explicitly
+   dtype/device/shape/precision/route change or teardown. Rebuild after restore.
+   Graphs are runtime state and are not checkpoint payload. Fail an explicitly
    requested unsupported graph mode before training. Never silently call an
    eager route and label it a graph result.
 
 Static addresses and fixed control flow are mandatory. Capture executes work
-once; its result must not leak into the first real update. Graph-private pools
-remain live across replays. Do not share pools in G1; a later sharing change
+once. Its result must not leak into the first real update. Graph-private pools
+remain live across replays. Do not share pools in G1. A later sharing change
 needs an explicit replay-order and lifetime proof. CPU synchronization and
 concurrent uncaptured CUDA work are excluded during capture.
 [PyTorch capture and memory constraints](https://docs.pytorch.org/docs/2.11/notes/cuda.html#cuda-graphs)
@@ -111,9 +111,9 @@ frozen world/critic semantics and detached critic trajectory construction.
 
 Add a separate optional `average_gradients_bucketed_v1` operation. Leave the
 existing required ABI symbol and implementation intact. A proposed initial
-bucket is **16 MiB**, with a validated explicit range of 1–64 MiB; these sizes
+bucket is **16 MiB**, with a validated explicit range of 1–64 MiB. These sizes
 are experiment choices, not measured optima. Use a reusable contiguous scratch
-buffer rather than a full-model flattening allocation.
+buffer instead of a full-model flattening allocation.
 
 1. Validate the complete parameter list before communication: count 1–4096,
    distinct leaves, floating dtype, communicator device, contiguous parameters
@@ -121,7 +121,7 @@ buffer rather than a full-model flattening allocation.
    Undefined gradients become zeros, preserving existing distributed behavior.
 2. Build a deterministic plan from parameter order, dimensions, dtype and
    bucket bytes. Process consecutive same-dtype segments without reordering
-   parameters; flush a partial bucket on a dtype change. Split large parameters
+   parameters. Flush a partial bucket on a dtype change. Split large parameters
    across buckets. Never pad an actual NCCL element count with uninitialized
    memory. Check Int64 size arithmetic for overflow.
 3. Compare the plan identity across ranks through the existing signature/control
@@ -135,16 +135,16 @@ buffer rather than a full-model flattening allocation.
    `parameter.grad` storage. Preserve clipping **after** the complete average,
    the norm-then-value order, and unchanged Adam update count/state.
 5. Initially keep deadline-bound waits and failure handling around each bucket.
-   One bucket buffer and at most 4096 current-slice descriptors suffice; stream
+   One bucket buffer and at most 4096 current-slice descriptors suffice. Stream
    the plan instead of materializing an unbounded list of all large-tensor
-   slices. Keep a pending buffer alive until completion; communication failure
+   slices. Keep a pending buffer alive until completion. Communication failure
    aborts all ranks and retains possibly in-flight storage until process exit,
    as the existing path does.
 
 C1 reduces collective and wait frequency but adds pack/scatter copies. It may
 lose for a few large parameters, so measure both synchronization and copy cost.
-The altered collective size can select a different NCCL reduction algorithm;
-mathematical SUM/world equivalence does not imply bitwise floating equality.
+The altered collective size can select a different NCCL reduction algorithm.
+Mathematical SUM/world equivalence does not imply bitwise floating equality.
 No mixed precision, compression, reduce-scatter optimizer or clipping change
 is part of C1.
 
@@ -155,23 +155,23 @@ ready only after every contributing gradient has been accumulated. For actor
 and world microbatches, enable readiness on the final backward of the logical
 batch, after all earlier chunks' contributions exist. A pre-accumulation tensor
 hook is not by itself proof that `parameter.grad` is complete. PyTorch's C++
-autograd internals expose accumulation hooks but label those APIs internal;
-isolate and version-check this integration.
+autograd internals expose accumulation hooks but label those APIs internal.
+Isolate and version-check this integration.
 [Pinned autograd declarations](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/autograd/variable.h)
 
-The compute stream records readiness; the communication stream waits on that
+The compute stream records readiness. The communication stream waits on that
 event, packs/reduces/scales/scatters, and records completion. The optimizer
 stream waits for all bucket completions before finite checks and clipping.
 Use deterministic bucket launch order across ranks even when local hooks fire
 in different orders. Bound in-flight buffers, retain storage and deadlines,
 and handle unused parameters at backward completion without deadlock. Two
-buffers at capacity C cost at most 2C scratch, rather than one per bucket.
+buffers at capacity C cost at most 2C scratch, instead of one per bucket.
 NCCL enqueues work asynchronously on the supplied stream, but adding events
 after a fully finished backward does not create backward/communication overlap.
 [NCCL 2.28.9 stream semantics](https://docs.nvidia.com/deeplearning/nccl/archives/nccl_2289/user-guide/docs/usage/streams.html)
 
 CUDA graph replay does not rerun CPU autograd hooks. Keep C2 and a captured
-backward mutually exclusive initially; a future combined graph would need
+backward mutually exclusive initially. A future combined graph would need
 explicit captured event/communication dependencies and a separate distributed
 capture audit. Do not advertise both switches as independent combinable wins.
 
@@ -187,7 +187,7 @@ capture audit. Do not advertise both switches as independent combinable wins.
 
 Keep current admission percentages, reserve, physics/reference floors and zero
 container swap. Preflight the added buffers and conservative pool estimate
-before capture; record allocator reserved/allocated peaks and host/cgroup/CUDA
+before capture. Record allocator reserved/allocated peaks and host/cgroup/CUDA
 free memory after warmup, capture and replay. A capture measured in a bounded
 diagnostic is not a universal graph-pool bound. The existing phase checks are
 not a continuous no-OOM guarantee. Do not increase an admission cap, evict
@@ -198,13 +198,13 @@ Proposed code ownership, after the first-stage shared-file work is merged:
 * Native graph: new `src/learning_tensor/cuda_graph.inc`, optional symbols in
   `adapter.cpp`/`loader.c`, public wrapper `cuda_graph.mbt`, graph-specific
   native tests. Native owner coordinates the Docker and `.mbtx` build inputs.
-* Learner graph: new `src/learning_aligned_gpu/critic_graph.mbt`; minimal routing
+* Learner graph: new `src/learning_aligned_gpu/critic_graph.mbt`. Minimal routing
   hooks in critic update paths, explicit execution identity, graph lifetime
   owned by learner runtime. Do not duplicate the reward or GAE implementation.
 * Communication: new `src/learning_tensor/collective_bucket.inc`, optional
-  loader/wrapper methods and learner routing; retain `collective.inc` baseline.
+  loader/wrapper methods and learner routing. Retain `collective.inc` baseline.
 * Admission/evidence: extend the existing native memory planner and paired-run
-  `.mbtx` tooling; record graph/pool/bucket route and exact binary identities.
+  `.mbtx` tooling. Record graph/pool/bucket route and exact binary identities.
 
 Keep ABI version 2 and load every new entry point with optional `dlsym` as for
 telemetry/TF32. A feature is available only if its whole symbol family exists
@@ -223,14 +223,14 @@ paths. Explicitly enabling an unavailable feature must fail early, clearly.
    gradient bugs.
 2. Compare eager/graph loss, predictions, gradients, parameter updates and Adam
    moments/steps from the same initial state and input sequence. For world
-   capture, cover one chunk, several chunks and a remainder; verify the original
-   normalization and single update. Reuse established numerical gates; do not
+   capture, cover one chunk, several chunks and a remainder. Verify the original
+   normalization and single update. Reuse established numerical gates. Do not
    relax a failing tolerance or require unsupported blanket bitwise equality.
 3. Bucket tests: sizes 0/1/C−1/C/C+1, several tiny parameters, split large
    parameter, dtype transitions, distinct rank values and rank-specific missing
-   gradients. Compare analytic SUM/world and baseline; cover NaN/Inf and require
+   gradients. Compare analytic SUM/world and baseline. Cover NaN/Inf and require
    that the subsequent Adam check mutates neither parameters nor state. Reject
-   mismatched plans before data collectives; retain timeout/abort evidence.
+   mismatched plans before data collectives. Retain timeout/abort evidence.
 4. Run paired baseline/candidate processes from identical frozen checkpoint,
    replay and RNG/context/config with the same TF32 policy. Exclude warmup,
    alternate order, retain per-pair whole-iteration and phase medians/tails,

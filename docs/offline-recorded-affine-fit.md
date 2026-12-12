@@ -38,7 +38,7 @@ telemetry_plot normalized.csv --channel predicted.n --unit N --channel reference
 
 The initial fit has scale 2 and offset 1 within binary64 rounding. The held-out
 bias is 2/3 N, MAE is 4/3 N, RMSE is sqrt(2) N and maximum absolute residual is
-2 N. The holdout predictor 4 is outside the fit predictor range [0,3]; it is
+2 N. The holdout predictor 4 is outside the fit predictor range [0,3]. It is
 explicitly flagged as extrapolation, without clipping or an acceptance verdict.
 
 Copy the recipe and exchange the two windows: fit 2000–2200 ms and hold out
@@ -55,12 +55,12 @@ does not compile, contact a provider or modify inputs. Give it absolute paths.
 
 All nine fields shown in `affine-recording.recipe.json` are required. Unknown,
 duplicate, missing and incorrectly typed fields fail. The four timestamp fields
-are exact nonnegative Int64 decimal strings; windows are inclusive and must be
+are exact nonnegative Int64 decimal strings. Windows are inclusive and must be
 disjoint even at their endpoints. Holdout can precede fit. At least three fit
 rows and one holdout row are required. No random split or auto-selection occurs.
 
 - `predictor` and `response` select different existing channels from one CSV.
-- `predictor_unit` and `response_unit` are explicit nonblank labels; no units
+- `predictor_unit` and `response_unit` are explicit nonblank labels. No units
   are inferred, converted or checked for physical compatibility.
 - `output_channel` must be a new valid unquoted CSV name. Existing names,
   `timestamp_ms`, commas, quotes, newlines and surrounding whitespace fail.
@@ -71,7 +71,7 @@ rows and one holdout row are required. No random split or auto-selection occurs.
 - The native CLI accepts at most 4 MiB of input and 64 KiB of recipe, validates
   UTF-8 strictly and writes only stdout. Files are read before the caps are
   checked, so this is not a streaming-memory limit. Use new output paths and
-  inspect exit status; redirecting onto the input would truncate it in the shell.
+  inspect exit status. Redirecting onto the input would truncate it in the shell.
 - Success/help exit 0. Any error exits 2 with JSON on stderr and empty stdout.
   The existing normalizer has its own contract: errors go to stdout, exit 2.
 
@@ -85,7 +85,7 @@ absolute residual, sample count and count outside the fit predictor range.
 
 The algorithm scales both columns, centers the scaled values and scales the
 centered predictor again, using compensated means to reduce avoidable sum/square
-overflow. A constant predictor is unidentifiable and fails; a constant response
+overflow. A constant predictor is unidentifiable and fails. A constant response
 can produce scale zero. Tiny unresolved predictor variation fails. Coefficients,
 predictions and residuals must be finite. The candidate is evaluated using the
 existing normalizer's exact `input * scale + offset` arithmetic, including all
@@ -95,14 +95,14 @@ All arithmetic remains binary64. Extreme dynamic ranges can underflow, and
 near-constant predictors, large offsets and cancellation can make a fitted
 relationship unreliable. Some intermediate overflow may reject an otherwise
 representable mathematical result. There is no arbitrary-precision, confidence
-interval, robust regression, uncertainty, causation, fit-quality threshold or
+interval, reliable regression, uncertainty, causation, fit-quality threshold or
 physical calibration claim. No outlier is silently dropped. Same-row values do
 not establish simultaneous physical acquisition. Sampling density can bias a
 sample-weighted summary, and holdout extrapolation is not validated prediction.
 
 ## Preserve provenance and make application a separate choice
 
-Default JSON is `moonrobo.recorded-affine-file.v1`; it binds exact input and
+Default JSON is `moonrobo.recorded-affine-file.v1`. It binds exact input and
 recipe bytes by SHA-256 and includes the versioned fit method, recipe, all raw
 parsed source rows, fitted coefficients, domain bounds, selected original sample
 indices, exact timestamps, observed/predicted values, residuals and summaries.
@@ -110,7 +110,7 @@ Hashes identify content, not authenticity, a robot/session, a command or truth.
 
 `fit-csv` and `holdout-csv` export only their own rows, retaining exact timestamps
 with fixed columns `predictor,observed,predicted,residual`. Keep JSON, recipe and
-raw input beside them; CSV alone omits roles, original indices, units and hashes.
+raw input beside them. CSV alone omits roles, original indices, units and hashes.
 There is no combined export that silently joins the two selected windows.
 
 `normalization-recipe` produces the existing six-field mapping array. Applying
@@ -118,7 +118,7 @@ it explicitly renames/replaces the predictor column with `output_channel`,
 preserves all other columns and every timestamp, and transforms the entire input,
 including excluded rows. Preserve the raw file separately. The tool never applies
 the recipe to another recording or hardware. A second dataset needs its own
-review; a holdout score here is no promise of generalization.
+review. A holdout score here is no promise of generalization.
 
 Public entry points: `parse_affine_recipe`, `fit_affine_csv`,
 `AffineFit::residual_csv` and `AffineFit::normalization_recipe`. Export methods

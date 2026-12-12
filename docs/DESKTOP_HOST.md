@@ -1,6 +1,6 @@
 # MoonRobo Desktop Host
 
-> **Integration migration — 2026-07-30:** Any MoonClaw-hosted
+> **Integration migration, 2026-07-30:** Any MoonClaw-hosted
 > `/v1/robot/routine/run` instructions in this historical implementation record
 > are retired. Dispatch now targets an installed MoonRobo adapter through
 > MoonFlow and MoonClaw's generic runtime. See
@@ -13,7 +13,7 @@ runtime, and MoonData authority to the owning packages:
 - static Rabbita assets are served from one UI root
 - `/__moonrobo_health` reports host readiness
 - `/api/robobook/assets/{path}` serves scoped read-only selected-model assets
-  such as STL meshes for the 3D cockpit viewport; durable URDF and mesh
+  such as STL meshes for the 3D cockpit viewport. Durable URDF and mesh
   ownership resolves through MoonData robot-model refs
 - `/api/health`, `/api/cockpit/snapshot`, `/api/moontown/resident`,
   `/api/moondata/status`,
@@ -97,14 +97,14 @@ hardware SDKs. It serves local HTTP and Lepus metadata only. Robot logic stays i
 The mesh asset route is deliberately narrower than static serving: it resolves
 request paths for the selected model, rejects traversal, and is used only so
 the browser renderer can fetch model assets referenced by `model.primary`.
-Durable model ownership belongs in MoonData robot-model manifests; the desktop
+Durable model ownership belongs in MoonData robot-model manifests. The desktop
 host only serves bounded bytes for the active cockpit projection.
 `/api/bridge/sidecar` exposes the bridge process manifest owned by
 `src/bridge_sidecar`: command, protocol version, health route, telemetry route,
 execution route, contract route, environment, supervision policy,
 launchability status, and the physical runtime process graph for the SDK
 collector, high-control writer, and bridge sidecar. In the desktop host, this
-manifest is bound to the configured `bridge-host` and `bridge-port` rather than
+manifest is bound to the configured `bridge-host` and `bridge-port` instead of
 the generic host API defaults. The desktop service manifest also emits
 `bridge_contract_url`, so Rabbita, MoonClaw, and MoonTown can inspect the live
 sidecar authority contract before presenting or scheduling bridge work.
@@ -117,7 +117,7 @@ same configured plan as `text/plain`.
 `.moonsuite/products/moonrobo/runtime-supervisor/{launch_id}.sh`, writes a
 matching JSON receipt, and returns the exact `["sh", script_path]` command for
 Lepus or an outer process manager to run. The route prepares an auditable launch
-artifact; it does not silently start bridge processes inside the HTTP handler.
+artifact. It does not silently start bridge processes inside the HTTP handler.
 `GET /api/runtime/supervisor/run` reads
 `.moonsuite/products/moonrobo/runtime-supervisor/active.json` and refreshes the
 recorded PID state.
@@ -133,7 +133,7 @@ MoonBook memory and MoonTown agents a durable physical-state recall point.
 report from the same supervisor graph, runtime health snapshot, robot/bridge
 identity match, and active supervisor log path. It persists
 `.moonsuite/products/moonrobo/runtime-validation/{report_id}.json` and updates
-`.moonsuite/products/moonrobo/runtime-validation/latest.json`; it also writes
+`.moonsuite/products/moonrobo/runtime-validation/latest.json`. It also writes
 `.moonsuite/products/moonrobo/runtime-calibration/{plan_id}.json` and
 `.moonsuite/products/moonrobo/runtime-calibration/latest.json` from the same
 report so the task rail can show the next calibration blocker immediately. A
@@ -156,7 +156,7 @@ the same validation repeatedly, persists each sample report, writes
 writes a session-derived
 `.moonsuite/products/moonrobo/runtime-calibration/latest.json`. This gives the
 first physical milestone evidence that the runtime is stable across repeated
-probes rather than only one fresh report.
+probes instead of only one fresh report.
 `POST /api/runtime/supervisor/start` prepares the same launch artifact, starts
 it through the native process backend, and persists the active PID receipt.
 `POST /api/runtime/supervisor/stop` sends the recorded supervisor PID a stop
@@ -207,23 +207,23 @@ health, and task-execution snapshots. The response
 also carries a remediation plan that maps each failing check to the next safe
 route and explicitly keeps `physical_execution_allowed: false` for readiness
 work. This is the operator and agent answer to "how far are we" for the
-one-to-one digital/physical mapping; the route does not bypass the runtime
+one-to-one digital/physical mapping. The route does not bypass the runtime
 validation gate used by execution.
 `POST /api/moonrobo/ask` is the desktop-friendly user entry point. It writes the
 same MoonBook task-message record as `/api/moontown/tasks/message`, updates
 RoboBook-backed memory through the existing path, and returns the current
 conversation thread, refreshed MoonBook memory pack, loop proof, live readiness,
 and handoff in one response. A Rabbita input box can use this route without
-owning a separate chat database; after a non-review ask is accepted, Rabbita
+owning a separate chat database. After a non-review ask is accepted, Rabbita
 hands the current MoonRobo context to MoonClaw's robot routine gateway so
 MoonClaw owns the next route decision.
 `POST /api/moonrobo/loop` is the desktop host's canonical "send and continue"
 contract. It can accept one task turn, persists that turn without letting the
 turn itself run MoonClaw work, then returns the current owner handoff. It does
-not host MoonClaw routine work or consume a platform queue locally; when the next owner is
+not host MoonClaw routine work or consume a platform queue locally. When the next owner is
 MoonClaw, the response points at the registered MoonRobo target route that
 MoonClaw should call. The response carries the restored session, final handoff,
-and artifact path; `GET /api/moonrobo/loops` and
+and artifact path. `GET /api/moonrobo/loops` and
 `GET /api/moonrobo/loops/{loop_id}` provide the replay surface.
 `POST /api/moonrobo/turn` adds a durable product turn on top of ask. It accepts
 the task, persists the ask, and leaves the post-ask handoff visible without
@@ -233,9 +233,9 @@ persisted as a MoonRobo product artifact in
 `.moonsuite/products/moonrobo/robo-turns/`, making the desktop "send and
 advance" action replayable.
 Rabbita reads these turn artifacts as component history after the default
-`/api/moonrobo/loop` action; proof-grade and dispatch routines stay explicit.
+`/api/moonrobo/loop` action. Proof-grade and dispatch routines stay explicit.
 MoonRobo no longer exposes a paired "step" route. A loop or turn stops at the
-MoonClaw handoff point; MoonClaw advances that state through
+MoonClaw handoff point. MoonClaw advances that state through
 `POST /v1/robot/routine`, `POST /v1/robot/routine/invoke`, or the durable
 `POST /v1/robot/routine/run` endpoint on the MoonClaw gateway. Rabbita loads
 loop and turn history, and `/api/moonrobo/session` exposes those counts plus the
@@ -251,10 +251,10 @@ the lower-level MoonBook task ledger.
 should use when it needs the current answer in one object. It composes
 readiness, loop proof, platform queue, and tool-registry state into `status`,
 `next_owner`, `next_route`, and `target_route`. Safe evidence work points the
-caller at `/api/moonclaw/context`; target work stays in the ordered
+caller at `/api/moonclaw/context`. Target work stays in the ordered
 `platform_queue.items` list for MoonClaw to classify and invoke. A proven loop
 points back to task-message ingress. MoonRobo does not decide which queued item
-to run or whether it is operator-owned; that classification is part of
+to run or whether it is operator-owned. That classification is part of
 MoonClaw's robot routine.
 `GET /api/moonrobo/loop-proof` is the direct progress answer for the proposed
 MoonClaw-to-MoonRobo robot loop. It scores one-to-one digital/physical mapping,
@@ -271,7 +271,7 @@ calibration plan, proof-session history, and loop-proof state, then returns the
 next route: collect runtime validation, resolve calibration, run a bounded
 proof session, or submit the next task message once the loop is verified.
 After validation is live-ready, `can_submit_gateway_command` means the bounded
-MoonClaw routine lane may be attempted for proof collection; it does not lift
+MoonClaw routine lane may be attempted for proof collection. It does not lift
 the physical gate. `physical_execution_allowed` stays false until loop proof is
 verified. The response also carries the latest proof-session feedback-bind
 counts, status, and message, giving Rabbita and MoonClaw one compact answer for
@@ -280,9 +280,9 @@ whether sustained proof collection has closed the physical-feedback gate.
 bootstraps non-physical substrate when requested and returns before/after
 loop-proof evidence without selecting or submitting a robot routine command.
 When the proof is blocked on command ingress, the next route is
-`POST /api/moonrobo/gateway/command`; MoonClaw owns the command decision and
+`POST /api/moonrobo/gateway/command`. MoonClaw owns the command decision and
 must call that route explicitly. Prove-loop also reports queued
-`bind-execution-feedback` work, but it does not bind telemetry itself; MoonClaw
+`bind-execution-feedback` work, but it does not bind telemetry itself. MoonClaw
 must route `/api/moonrobo/executions/feedback` as an operator-verification tool.
 It also persists
 `.moonsuite/products/moonrobo/prove-loop/{proof_id}.json` with the next safe
@@ -297,7 +297,7 @@ stalls on the same blocker, and persists
 route Rabbita, MoonClaw, or MoonTown should use when the question is not "can
 one proof run advance?" but "keep proving this robot loop until the next safe
 stop." The session record records feedback-bind blockers for sustained proof
-collection; product status and loop-proof only advance after feedback is
+collection. Product status and loop-proof only advance after feedback is
 explicitly bound into task execution proof.
 The latest proof-session summary is projected through `/api/moontown/resident`
 and MoonBook memory as `latest-proof-session`, including feedback closure
@@ -340,7 +340,7 @@ tool routes to call the explicit task-message gate:
 touching the sidecar.
 `POST /api/moonrobo/gateway/command` is the explicit MoonRobo ingress for a
 MoonClaw-authored robot command. MoonClaw owns the routine policy and submits
-the selected command; MoonRobo persists the task message, refreshes
+the selected command. MoonRobo persists the task message, refreshes
 MoonBook-backed evidence, records
 `.moonsuite/products/moonrobo/gateway-commands/`, and returns the
 latest digital/physical mapping, execution proof, memory path, and next safe
@@ -351,7 +351,7 @@ MoonBook task messages, RoboBook evidence, MoonRobo loop and turn artifacts,
 and the current owner/route handoff.
 The desktop route catalog advertises this route together with
 `/api/moonrobo/ask`, `/api/moonrobo/turn`, `/api/moonrobo/turns`, and
-`/api/moonrobo/handoff`; Rabbita loads the session route as the cockpit's
+`/api/moonrobo/handoff`. Rabbita loads the session route as the cockpit's
 canonical one-to-one user/Robo state and renders the latest persisted Robo turn
 plus the persisted turn history above the lower-level task ledger. Clients may
 still call `/api/moonrobo/handoff` when they need only the compact control
@@ -375,7 +375,7 @@ fresh telemetry frame from that bridge, writes
 `.moonsuite/products/moonrobo/runtime-health/latest.json`,
 then verifies the frame's `robot_id` and `bridge_id` against the selected
 RoboBook before returning the updated readiness report. It is evidence ingress
-only; it does not execute a task or command the bridge. The portable host API
+only. It does not execute a task or command the bridge. The portable host API
 can still accept an explicit telemetry frame, but the desktop route is the
 operator path for proof-session evidence. The native runtime-validation route remains the
 stricter live-SDK gate for dispatch because it joins supervisor evidence,
@@ -388,12 +388,12 @@ boundary. It accepts the command MoonClaw selected, records the mapped gateway
 artifact, and lets the normal MoonBook task path provide the durable memory that
 desktop reloads and resident robot surfaces reconstruct from.
 MoonRobo projects context, embedded platform-queue pressure, gateway status,
-registered tool targets, and RoboBook evidence; MoonClaw owns the routine
+registered tool targets, and RoboBook evidence. MoonClaw owns the routine
 routine selection and calls the chosen MoonRobo route or
 `POST /api/moonrobo/gateway/command`.
 `POST /api/moonrobo/proof-session` is the sustained proof surface underneath
 that lane and for Rabbita/operator calls that need repeated proof attempts
-rather than one context-before/context-after routine record. It accepts a
+instead of one context-before/context-after routine record. It accepts a
 bounded proof-session request, repeats the canonical prove-loop path, persists
 the session under `.moonsuite/products/moonrobo/proof-sessions/`, and returns
 the latest proof, readiness, and `next_route` so Rabbita can continue the same
@@ -403,13 +403,13 @@ observation task without taking over bridge control.
 `/api/moontown/tasks/message` lets Rabbita or MoonTown save a user message as
 a bounded task intent. It classifies observation, command-review, and
 maintenance-review language. Observation messages start the read-only
-observation session; review-classified messages persist a MoonBook task-message
+observation session. Review-classified messages persist a MoonBook task-message
 plan and return the gated next route without starting hardware. Command-review
 plans include a bounded intent draft so the cockpit can advance the reviewed
 message through the MoonBook task-message safety routes without inventing a
 second command contract. The cockpit's primary Ask Robo action first uses
 `POST /api/moonrobo/ask`, then calls MoonClaw's `POST /v1/robot/routine/run`
-gateway for non-review asks; MoonClaw selects any later
+gateway for non-review asks. MoonClaw selects any later
 `POST /api/moonrobo/gateway/command` call. MoonRobo records the gateway/task ingress and returns the current handoff. The
 lower-level save-only and loop buttons remain diagnostic controls for inspecting
 the same route family.
@@ -445,7 +445,7 @@ dry-run and approval evidence plus an active runtime supervisor whose
 `bridge_base_url` matches the desktop host bridge endpoint. Before dispatch, the
 desktop host also probes runtime health and requires `healthy` telemetry whose
 `robot_id` and `bridge_id` match the selected RoboBook profile. It then writes
-and enforces the runtime validation report; `/execute-sidecar` returns
+and enforces the runtime validation report. `/execute-sidecar` returns
 `409 runtime-validation-blocked` unless live-SDK readiness is `ready`.
 Execution persists both an `Executed` run receipt or failed bridge receipt and a
 `.moonsuite/products/moonrobo/bridge-dispatches/{dispatch_id}.json` record for
@@ -487,7 +487,7 @@ observation sessions.
 `/api/replays/{session_id}` exposes a compact replay timeline for the persisted
 observation telemetry artifacts.
 `/api/replays/{session_id}/annotations` records and lists replay curation
-labels; `/api/replays/{session_id}/annotations/{annotation_id}` reads one label.
+labels. `/api/replays/{session_id}/annotations/{annotation_id}` reads one label.
 `/api/datasets/episodes/{session_id}` exports that replay and review evidence
 as a dataset episode for offline quality and learning workflows.
 `/api/datasets/episodes/{session_id}/quality` reports blockers and warnings for
@@ -495,7 +495,7 @@ that episode before it is used in downstream dataset or policy workflows,
 including missing curation annotations.
 MoonRobo does not evaluate learned-policy proposals. MoonClaw owns policy
 analysis against these dataset and quality artifacts.
-`GET /api/moonbook/memory` projects the current robot memory pack; `POST
+`GET /api/moonbook/memory` projects the current robot memory pack. `POST
 /api/moonbook/remember` persists it under `moonbook/memory/` so MoonBook can
 recall what the robot observed, latest runtime health, and what remains next.
 RoboBook supplies the robot decorator and evidence projection over that
@@ -503,7 +503,7 @@ MoonBook substrate.
 `GET /api/moonrobo/platform-queue` projects resident, task-message, review, replay
 annotation, dataset quality, and policy ledgers into work-pressure items for
 Rabbita and MoonTown surfaces. The queue returns an ordered `items` list and no
-selected `next_item`; MoonClaw owns selection from that evidence. It also projects incomplete
+selected `next_item`. MoonClaw owns selection from that evidence. It also projects incomplete
 closed-loop proof as `run-proof-session` work against
 `POST /api/moonrobo/proof-session`, below hard bridge/runtime/review blockers
 but above ordinary observation. Command task-message plans advance through
@@ -514,7 +514,7 @@ records appear.
 When the gateway is live-ready for a gateway command, the platform queue exposes
 the explicit pressure point instead of asking MoonRobo to run an aggregate
 routine step. The lower-level `submit-gateway-command` work remains visible
-with target route `/api/moonrobo/gateway/command`; MoonClaw supplies the policy
+with target route `/api/moonrobo/gateway/command`. MoonClaw supplies the policy
 decision, and MoonRobo records only the gateway/task ingress. Historical
 live-exercise artifacts remain readable, but MoonRobo does not queue or run an
 aggregate routine action.
@@ -523,7 +523,7 @@ For task-message review work, Rabbita uses the platform-queue item to open
 operator evidence: classification, gated route, suggested capability, review
 requirement, and `physical_execution_allowed: false`.
 For unverified task executions, the selected action is
-`bind-execution-feedback`; callers bind it through the explicit
+`bind-execution-feedback`. Callers bind it through the explicit
 `POST /api/moonrobo/executions/feedback` route using runtime-health telemetry
 evidence. MoonRobo only mutates the existing execution snapshot plus MoonBook
 memory.
@@ -555,7 +555,7 @@ start or verify the runtime with `runtime-supervisor-start` /
 reviewed MoonBook task message to the SDK sidecar over HTTP and persist the
 actual bridge response. The SDK sidecar is read-only by default, while the
 supervised runtime launches it in `control-gated` mode with a command outbox for
-allowlisted high-control walk/run command envelopes; any bridge rejection still
+allowlisted high-control walk/run command envelopes. Any bridge rejection still
 becomes a failed receipt with `bridge_error`. `moon run cmd/main --target native -- message-sidecar`
 combines user message submission, safety evidence collection, sidecar dispatch,
 and ledger persistence into one operator command, with the same active-runtime
@@ -589,7 +589,7 @@ progress. It also projects the latest runtime calibration plan into a
 high-priority `calibrate-runtime` item before observation or command work when
 `.moonsuite/products/moonrobo/runtime-calibration/latest.json` still contains
 blockers. For a cold
-runtime, readiness points first to `POST /api/runtime/supervisor/start`; once
+runtime, readiness points first to `POST /api/runtime/supervisor/start`. Once
 the runtime can answer, a missing or mismatched `bridge-contract-ready`
 readiness check is promoted into `validate-runtime` work so the agent rail can
 collect the live authority contract before physical dispatch instead of leaving
@@ -619,7 +619,7 @@ Rabbita task rail and MoonClaw. It carries the current work kind, priority,
 target route, target id, evidence paths, and safety pressure, but it does not
 choose a routine or synthesize a request body. MoonClaw must cross-check each
 selected target against the `tool_registry` embedded in
-`/api/moonclaw/context`; unregistered targets become a registry blocker rather
+`/api/moonclaw/context`. Unregistered targets become a registry blocker rather
 than a route invocation. For `submit-gateway-command`, MoonClaw calls
 `/api/moonrobo/gateway/command` with its selected command. For aggregate
 live-hardening audits, MoonClaw should invoke the explicit validation,

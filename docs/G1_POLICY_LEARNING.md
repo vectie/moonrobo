@@ -5,12 +5,12 @@ frozen dynamics model, fits a bootstrapped critic, scores checkpoints in MuJoCo,
 collects fresh policy trajectories, and refits dynamics. Control qualification
 initially failed for every seed, although later model correction and weight warm
 starts improve survival. The subsequent [goal-coverage/refinement study](G1_GOAL_COVERAGE.md)
-has one independently repeated two-second pass; its extended ten-second trials
+has one independently repeated two-second pass. Its extended ten-second trials
 all fail. This is not long-term stability or physical qualification.
 
 A [PPO baseline and shared-suite comparison](G1_PPO_BASELINE.md) now scores
 these selected warm-start checkpoints on the same fresh evaluation conditions
-as PPO. All still fall; longer survival and lower tracking error do not identify
+as PPO. All still fall. Longer survival and lower tracking error do not identify
 the same method. This is not a matched learning-speed result.
 
 ## Run
@@ -23,7 +23,7 @@ moon run --target native scripts/fit_g1_policy.mbtx /absolute/path/to/moonrobo /
 ```
 
 The MoonBit script owns invocation and result checks. The numerical provider is
-[`policy.py`](../providers/motion_learning/policy.py); settings are fixed in
+[`policy.py`](../providers/motion_learning/policy.py). Settings are fixed in
 [`g1-policy-fit.json`](../examples/learning/g1-policy-fit.json). It uses one
 previously fitted world model (`dynamics-seed-0.pt`) for three actor seeds. This
 does not represent three independently trained world-model/controller pairs.
@@ -32,14 +32,14 @@ The output keeps the same data/batch/fit layout as the dynamics input, so a new
 output directory can serve as the dynamics source for the next local round.
 Without an optional fourth argument, rounds initialize a new actor and critic.
 Pass a prior policy directory to preserve selected actor/critic weights and
-normalization; optimizer moments reset. The prior actor participates in validation
+normalization. Optimizer moments reset. The prior actor participates in validation
 selection, so new updates can retain it. Metadata records the prior checkpoint
 digest and selection step. This is weight warm-starting, not exact recovery.
 Continuous optimizer-state training and an unattended job service remain future
 work.
 
 Use the native script target for larger rounds. The default Wasm script exhausted
-memory during the fourth data merge; native execution completed that same round.
+memory during the fourth data merge. Native execution completed that same round.
 This remains in-memory: its train JSON batch is about 535 MiB, not streaming data.
 
 ## Learning Computation
@@ -54,7 +54,7 @@ paper's ten-frame history/future-reference encoder.
 Model rollouts reconstruct joint positions/velocities, projected gravity, root
 angular velocity and previous actions from simulator-state tensors. Reconstruction
 is checked against the collector's actual observations. MuJoCo evaluation passes
-only its observed proprioception and goal to the actor; privileged state/context
+only its observed proprioception and goal to the actor. Privileged state/context
 are used by the dynamics model and critic during learning.
 
 Each of 200 actor updates starts 64 imagined rollouts from training replay states
@@ -72,7 +72,7 @@ check that physical termination removes bootstrap value and a time limit retains
 it.
 
 The positive per-step reward is at most three. Critic values are bounded with
-a scaled tanh using `3 / (1 - gamma) = 300`; imagined objectives are checked
+a scaled tanh using `3 / (1 - gamma) = 300`. Imagined objectives are checked
 against that bound. An initial unconstrained run produced rapidly increasing
 critic values without better physical behavior. Bounding the value fixes that
 numerical failure, but does not establish world-model accuracy.
@@ -90,7 +90,7 @@ is selected from learned-model return or from final-test scores.
 
 Final scoring uses seeds 20-22 on the three fixed procedural cases, up to two
 seconds per trial. This suite is a development regression experiment, not proof
-of broad generalization; it has been inspected during algorithm development.
+of broad generalization. It has been inspected during algorithm development.
 
 Initial feedback round:
 
@@ -127,7 +127,7 @@ moon run --target native scripts/fit_g1_policy.mbtx /absolute/path/to/moonrobo /
 
 Survival improves over the 1.24 s baseline, with worse tracking error than its
 0.0971 rad. All candidates still fail the two-second no-fall criterion. This
-development suite has been inspected across rounds; generalization claims need
+development suite has been inspected across rounds. Generalization claims need
 fresh evaluation conditions.
 
 The [physical model probes](G1_MODEL_DIAGNOSTICS.md) compare predictions and
@@ -138,7 +138,7 @@ prove physical gradient quality.
 The model was validated on eight-step logged-action predictions, while actor
 training imagines 32 steps under changing actions. Prediction error, derivative
 error and distribution shift can all matter in that longer closed loop. The
-current results motivate on-policy model correction rather than more claims
+current results motivate on-policy model correction instead of more claims
 based on the short-horizon prediction metric.
 
 ## Fresh Data And Artifacts
@@ -146,26 +146,26 @@ based on the short-horizon prediction metric.
 `policy/actor-seed-N.pt` contains the selected inference actor and critic.
 `latest-actor-seed-N.pt` preserves the latest trained actor even when selection
 rejects it, for diagnosis and exploration. Neither file grants execution
-authority. Per-seed physics reports preserve baseline and selected-policy traces;
+authority. Per-seed physics reports preserve baseline and selected-policy traces.
 `policy/report.json` links settings, model/provider digests, selection, learning
 history and qualification results.
 
 The script uses the latest seed-zero actor, fixed in advance, to collect fresh
 training-family trajectories with exploration. This produced 36 episodes and
-2160 transitions, all ending in falls. Episode IDs include the policy digest;
-reference-family split ownership is retained. The script writes a new derived
-dataset, preserving the original source files. Only train episodes are appended;
-validation/test state windows are checked against the original inputs.
+2160 transitions, all ending in falls. Episode IDs include the policy digest.
+Reference-family split ownership is retained. The script writes a new derived
+dataset, preserving the original source files. Only train episodes are appended.
+Validation/test state windows are checked against the original inputs.
 
 The derived collection has 96 episodes and 5871 transitions. MoonBit produces
 3879 train, 658 validation and 662 test windows. Dynamics is then fitted again
-on the enlarged training set; all three models still beat persistence and pass
+on the enlarged training set. All three models still beat persistence and pass
 the gradient/reload diagnostics. New normalization is fitted to the new training
 data, so normalized errors from different rounds must not be compared directly
 without a common scale.
 
 The warm-start round added 36 training episodes and 2669 transitions. Its replay
-has 204 episodes and 12846 transitions; the reader produced 10098 train, 658
+has 204 episodes and 12846 transitions. The reader produced 10098 train, 658
 validation and 662 test windows. Dynamics refitting and diagnostics completed
 using native execution. The failed Wasm merge is not counted as completed work.
 

@@ -4,7 +4,7 @@ Updated: 2026-10-23. This follows the [disturbance initialization study](G1_DIST
 Replacing the four ankle outputs with privileged teacher feedback lets all
 18 canonical actor-condition cells complete ten seconds, versus eight falls
 for the unchanged learned actors. A full teacher with ten error frames also
-completes those conditions; removing its velocity memory fails every one.
+completes those conditions. Removing its velocity memory fails every one.
 These are causal simulation diagnostics, not newly qualified learned policies.
 
 ## Frozen Actors And Control Changes
@@ -38,7 +38,7 @@ Only the declared mode chooses the applied control.
 The teacher's EMA uses world-horizontal COM-minus-support error differences,
 with retention 0.8 and new-difference weight 0.2. A window of N error frames
 has N−1 finite differences and zero filter state at its oldest retained frame.
-Thus H10 retains nine differences; H50 retains forty-nine. A one-frame window
+Thus H10 retains nine differences. H50 retains forty-nine. A one-frame window
 preserves COM, bias, joint damping and limits, while removing filtered velocity.
 The window wrappers do not change the original teacher implementation.
 
@@ -50,8 +50,8 @@ new source-family generalization or the full nine-trial qualification suite.
 
 There are 24 cells and 360 recorded episodes with 147,557 transitions: 216 train-family and 144
 canonical-development episodes. Another 36 direct canonical repeats compare
-the student and full teacher with their shadow-instrumented counterparts;
-their physical transition arrays match exactly. They are verification work,
+the student and full teacher with their shadow-instrumented counterparts.
+Their physical transition arrays match exactly. They are verification work,
 separate from the 360 recorded probe episodes. No episodes fit weights.
 
 ## Closed-Loop Outcomes
@@ -69,13 +69,13 @@ separate from the 360 recorded probe episodes. No episodes fit weights.
 
 Teacher-only modes ignore actor identity. Their eighteen cells therefore
 repeat the same six unique case/reset conditions for three unused actor
-parents. The reporter checks identical physical step hashes for those repeats;
-they must not be counted as eighteen independent teacher trials. Hybrid modes
-still depend on each actor. All conditions are small and correlated; this is
+parents. The reporter checks identical physical step hashes for those repeats.
+They must not be counted as eighteen independent teacher trials. Hybrid modes
+still depend on each actor. All conditions are small and correlated. This is
 not a reliability estimate or statistical significance test.
 
 Adding more teacher channels is not uniformly better. One ankle-plus-waist
-cell falls; two lower-body cells fall close to the time cap. Four-ankle
+cell falls. Two lower-body cells fall close to the time cap. Four-ankle
 replacement supports this narrow causal conclusion: at these conditions,
 replacing learned ankle feedback suffices to remove observed canonical falls.
 It does not identify a universally optimal joint partition or establish that
@@ -86,7 +86,7 @@ The finite-memory comparison establishes that velocity feedback matters for
 this teacher, while ten error frames suffice for these canonical conditions.
 It does not prove that the neural actor can reproduce the same feedback from
 its H10 proprioception. Teacher error frames still contain privileged COM and
-foot-support geometry; they are not the actor's observation frames. Longer
+foot-support geometry. They are not the actor's observation frames. Longer
 memory alone is therefore not the first supported remedy for the current
 student failure.
 
@@ -97,7 +97,7 @@ pools action differences on the unchanged students' physical trajectories,
 separately for train and canonical conditions. It reports student/full-teacher
 and 1/10/50-frame/full-teacher action RMSE for ankle, ankle-plus-waist, lower,
 other and all joints. Pooling weights each observed physical state equally.
-These shadow errors compare the same states; the intervention outcome table
+These shadow errors compare the same states. The intervention outcome table
 instead measures each changed controller's own resulting trajectories.
 
 | Same-state action RMSE against full teacher | Train / 7233 states (rad) | Canonical / 6563 states (rad) |
@@ -110,8 +110,8 @@ instead measures each changed controller's own resulting trajectories.
 
 The large student/full-teacher ankle discrepancy remains on identical observed
 states, so it is not solely an artifact of comparing two controllers' different
-rollouts. Values include pre-fall states and are correlated within episodes;
-they locate the current error without proving a unique learning remedy.
+rollouts. Values include pre-fall states and are correlated within episodes.
+They locate the current error without proving a unique learning remedy.
 
 The complete source log also retains per-episode/per-joint shadow errors and
 pre-step samples every 0.1 seconds plus the last pre-step sample: root height,
@@ -133,7 +133,7 @@ The subsequent [observation-feature study](G1_OBSERVATION_BALANCE_FEATURES.md)
 now validates exported differentiable FK against native poses and recorded
 states. Gravity/gyro transport greatly reduces average velocity error, with
 rare large errors retained. Observation-derived fixed ankle feedback closely
-matches the privileged H10 comparator at new resets; both still fail six of
+matches the privileged H10 comparator at new resets. Both still fail six of
 27 canonical actor-condition cells. No new learned policy is qualified.
 
 ## Evidence And Reproduction
@@ -148,15 +148,15 @@ The reporter natively parses every dataset, checking all 360 episode identities,
 trial/transition counts, timing, termination labels and physical trace binding.
 The native reader validates the entire dataset before selecting the `train`
 split's endpoint output, so validation covers canonical validation/test episodes
-as well. Runtime trial IDs gain a policy/mode/scope suffix in the dataset; the
-reporter checks that exact binding rather than assuming the raw IDs are equal.
+as well. Runtime trial IDs gain a policy/mode/scope suffix in the dataset. The
+reporter checks that exact binding instead of assuming the raw IDs are equal.
 These mixed datasets preserve train/validation/test family membership. They
 must not be bulk-loaded as training data merely because the probe itself has
 no optimizer.
 
 The probe does not register a trained candidate, write new weights, select a
 variant for deployment or update physical authority. Its raw diagnostics remain
-local research evidence; previously registered parent policies remain unchanged.
+local research evidence. Previously registered parent policies remain unchanged.
 No generic artifact framework or new public MoonBit API is introduced.
 
 ```sh
@@ -166,10 +166,10 @@ moon run --target native scripts/report_g1_balance_intervention.mbtx /absolute/p
 
 Use a fresh probe directory. The pinned CPU environment, G1 model and built
 native numeric reader are prerequisites. Forty-two numerical tests pass,
-including finite-window EMA/reset and selective-action substitution checks;
-five native motion-data tests pass. Scientific evidence additionally comes
+including finite-window EMA/reset and selective-action substitution checks.
+Five native motion-data tests pass. Scientific evidence additionally comes
 from the actual closed-loop rollouts and native source parsing.
-`moon info`, scoped script formatting and interface review complete; this
+`moon info`, scoped script formatting and interface review complete. This
 diagnostic introduces no public MoonBit API changes.
 
 To make room, completed early policy-feedback/round-2/round-3/warm-native

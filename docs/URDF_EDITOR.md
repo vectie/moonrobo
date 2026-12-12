@@ -203,7 +203,7 @@ The sibling `../olu` codebase is a useful reference for editor architecture:
 
 MoonRobo should borrow the pattern, not the product boundary. MoonRobo remains
 the physical-world agent interface, Rabbita cockpit, Lepus desktop shell, and
-MoonClaw/MoonTown gateway surface. MoonData owns durable robot model artifacts;
+MoonClaw/MoonTown gateway surface. MoonData owns durable robot model artifacts.
 RoboBook owns the selected model ref, receipts, and robot-domain evidence.
 Editor sessions may hold working source snapshots, but a saved model becomes
 durable only when its URDF and related assets are written back as MoonData

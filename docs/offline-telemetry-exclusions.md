@@ -20,7 +20,7 @@ Always choose new output filenames. Never redirect output over either input.
 For isolated verification, use a private HOME/XDG, an absolute external target
 directory, the shared native-build lock and stripped single-job native builds.
 
-The example has 11 observations. Two are excluded; overlapping notes both
+The example has 11 observations. Two are excluded. Overlapping notes both
 appear on the 300 ms observation. Nine observations remain in four segments:
 
 - Segment 0: 0–100 ms, 2 observations
@@ -52,7 +52,7 @@ JavaScript's safe-integer range. `max_gap_ms` must be positive. Both interval
 endpoints are included, so a zero-width interval excludes an observation at
 that exact time or cuts continuity if it falls between two retained samples.
 
-Interval order does not change retained rows. IDs must be unique; overlapping
+Interval order does not change retained rows. IDs must be unique. Overlapping
 intervals form a union for exclusion and retain all matching IDs in recipe
 order. Intervals may be unsorted, partly outside the recording, or unmatched.
 An empty interval list is a useful unedited comparison, still split at the
@@ -61,9 +61,9 @@ range: changing the recipe changes its SHA-256 identity in the next report.
 
 The exact fields shown are required. Unknown, duplicate, missing or wrong-type
 fields fail. Bounds: 128 intervals, 64 text units per ID, 1024 per reason and
-256 for the editor label; labels/reasons must not be blank. The CLI reads at
+256 for the editor label. Labels/reasons must not be blank. The CLI reads at
 most 4 MiB of CSV and 256 KiB of recipe into accepted input, checked after file
-read; the API limits strings to 4 Mi and 256 Ki UTF-16 units. At most 100,000
+read. The API limits strings to 4 Mi and 256 Ki UTF-16 units. At most 100,000
 source rows are supported. Every source field is validated before exclusion,
 including excluded rows. This tool cannot repair malformed CSV or missing cells.
 
@@ -77,14 +77,14 @@ file line number. Excluded rows have no `segment` field. Segment indexes are
 zero-based. Each boundary names the adjacent retained source indexes, crossed
 interval IDs and whether their separation exceeds the maximum gap.
 
-`matched_sample_count` is per interval; overlapping counts must not be added
+`matched_sample_count` is per interval. Overlapping counts must not be added
 to infer total exclusions. `crossed_boundary_count` counts cuts between retained
-observations; notes at an excluded prefix/suffix can have matches and zero cuts.
+observations. Notes at an excluded prefix/suffix can have matches and zero cuts.
 The separately reported total excluded count counts each row once.
 
 CSV exports all original channels and exact timestamps with canonical numeric
 spellings. It omits the editing lineage. With multiple segments, `--csv` needs
-`--segment INDEX`; no option exports across the removed intervals. With no
+`--segment INDEX`. No option exports across the removed intervals. With no
 retained observations, JSON remains inspectable but CSV fails. Keep the raw
 CSV, recipe and JSON together, and analyze each exported segment separately.
 Do not concatenate segments and assume continuity. Downstream analyses retain
@@ -93,7 +93,7 @@ their own sample-count and spacing requirements.
 `editor_label` and reasons are user-supplied annotations, not authenticated
 review, a physical diagnosis, a readiness decision or a permission grant. A
 digest identifies bytes, not their correctness. JSON preserves parsed values,
-not the raw CSV's numeric spelling or whitespace; retain the raw file too.
+not the raw CSV's numeric spelling or whitespace. Retain the raw file too.
 There is no hardware, provider, network, bridge, retry or safety action.
 
 ## Verification

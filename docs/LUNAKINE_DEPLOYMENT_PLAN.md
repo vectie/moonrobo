@@ -1,13 +1,13 @@
 # LunaKine actor deployment and LunaFlux LLM integration
 
-Status: selected architecture; dated deployment evidence updated 2026-11-23
+Status: selected architecture. Dated deployment evidence updated 2026-11-23
 
 The [23 November knee investigation and shadow fix](E1_KNEE_SHADOW_FIX_20261123.md)
 confirms a stable on-wire −0.273° knee reading and corrects the read-only path's
 use of nominal mechanical limits on unqualified raw feedback. The complete
 constrained live-shadow owner now passes 1,177 policy updates with both elbow
 candidates returning exactly and all other 22 target records held. Raw readings
-and nominal-range discrepancies remain visible; relative stationary/glitch
+and nominal-range discrepancies remain visible. Relative stationary/glitch
 assessment remains active. Powered range admission is unchanged and physical
 calibration remains unqualified. The [earlier record](E1_ACTOR_LIVE_SHADOW_20261123.md)
 preserves the stopped attempts and separate 750-update numerical diagnostic.
@@ -16,7 +16,7 @@ The [21 November constrained actor deployment](E1_ACTOR_CONTROL_20261121.md)
 adds a genuine feedback-to-Ascend-to-command owner for the two commissioned
 elbows. It passes recorded-input NPU execution, sampled ONNX comparisons,
 closed-loop simulation and isolated DDS transport. The experimental adapter
-uses 25% model authority; it does not qualify the raw whole-body policy. Fresh
+uses 25% model authority. It does not qualify the raw whole-body policy. Fresh
 live shadow and powered execution remain pending because `.191` currently has
 no carrier on its robot-facing `eno1` link. The deterministic 20 November
 physical elbow transfer remains a separate result.
@@ -34,23 +34,23 @@ idle completed live NPU shadow replays, but even these references produced
 substantial leg PD targets. Neither was activated on the robot.
 
 The [commissioning findings](E1_COMMISSIONING_FINDINGS.md) are the current
-hardware/SDK and real-elbow record. The actual Atlas is a 310P3; CANN 9.1 and
+hardware/SDK and real-elbow record. The actual Atlas is a 310P3. CANN 9.1 and
 sampled actor inference passed after reboot. Spark native text/vision, sampled
 upstream text comparison, JSON/SSE serving and two-host recorded shadow tasks
 passed. Later supervised deterministic elbow trials also completed, separately
 from the actor/LLM path. Balanced actor control and general physical handback
 qualification remain open. Historical milestone wording below retains its
-original scope; use the findings and phase history for later results.
+original scope. Use the findings and phase history for later results.
 
 The subsequent workspace integration also publishes MoonRobo's training,
 actor/task adapters, native physics, automation and comparison UI. LunaFlux and
-LunaKine remain sibling repositories. Raw `output/` reports stay external;
+LunaKine remain sibling repositories. Raw `output/` reports stay external.
 [the integration record](WORKSPACE_INTEGRATION_20261119.md) lists the commits
 and separates passing checks from missing qualification prerequisites.
 
 Implementation sequencing and current evidence are tracked in the
-[phase plan](LUNAKINE_IMPLEMENTATION_PLAN.md). Software work starts locally;
-hardware acceptance follows when the Spark/300V/E1 setup is available.
+[phase plan](LUNAKINE_IMPLEMENTATION_PLAN.md). Software work starts locally.
+Hardware acceptance follows when the Spark/300V/E1 setup is available.
 
 Train the E1 policy with MoonRobo's existing LibTorch and CUDA learner. Export
 the frozen actor into a portable inference artifact and execute it on Ascend
@@ -65,7 +65,7 @@ now exist. Actual Ascend compilation and post-reboot actor inference pass on
 the supplied310P3 host with CANN9.1.0. Spark also completes its first two full
 MiniCPM text requests through native LunaFlux. Subsequent sampled upstream
 comparison, vision/serving and recorded two-host results are documented in the
-phase plan; broader model quality and physical actor qualification remain open.
+phase plan. Broader model quality and physical actor qualification remain open.
 
 This split requires neither Ascend training nor a replacement for LibTorch
 training. The [Ascend training backend proposal](ASCEND_BACKEND_PLAN.md) and
@@ -84,8 +84,8 @@ deferred alternatives. They are not dependencies of the selected deployment.
 LunaKine has no dependency on MoonRobo's training packages, E1 SDK, or LunaFlux's
 serving engine. MoonRobo consumes LunaKine's public actor API or bounded local
 IPC interface. LunaFlux and LunaKine do not import each other. Share a small
-independent library only when both have a concrete need for the same contract;
-do not make a common compiler or device abstraction a prerequisite.
+independent library only when both have a concrete need for the same contract.
+Do not make a common compiler or device abstraction a prerequisite.
 
 ## Hardware placement and Ethernet connections
 
@@ -98,7 +98,7 @@ do not make a common compiler or device abstraction a prerequisite.
 The Atlas 300V stays in its own compatible PCIe host. The Spark is a separate
 computer, not the card's expansion chassis. Use wired Ethernet between hosts.
 The [DGX Spark hardware guide](https://docs.nvidia.com/dgx/dgx-spark/hardware.html)
-describes its Arm/Blackwell platform and Ethernet connectivity; the
+describes its Arm/Blackwell platform and Ethernet connectivity. The
 [Atlas 300V specifications](https://www.hiascend.com/doc_center/source/zh/300Vtest/300VG/300V_0004.html)
 identify a 310-series processor with 24 GB memory. Confirm the actual board
 and reported SoC before selecting CANN and ATC targets.
@@ -115,7 +115,7 @@ and verify negotiated link speeds and routes. Use explicit service addresses
 and interface selection so DDS does not discover or publish over the Spark-facing
 port accidentally. Do not bridge the two networks or enable forwarding by
 default. The task coordinator reaches the robot through MoonRobo's typed
-interface, rather than direct access to the robot subnet.
+interface, instead of direct access to the robot subnet.
 
 Both sensor-to-actor calls and action-to-SDK delivery stay on the Atlas host.
 The Spark sends skill-level requests, not a stream of per-tick joint commands.
@@ -129,7 +129,7 @@ The selected model is `openbmb/MiniCPM-V-4.7-35B-A3B`, revision
 [official flagship model card](https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B).
 Pin its tokenizer, processor, chat/tool format, context limit, precision, CUDA
 stack and LunaFlux build. It requires hybrid attention, routed/shared experts
-and a compressed vision encoder; small MiniCPM5-2B tests do not satisfy this
+and a compressed vision encoder. Small MiniCPM5-2B tests do not satisfy this
 integration. Begin with structured text skill selection using the same flagship
 decoder, then add vision inputs. Prefer BF16 initially and qualify later precision
 changes against capability and task quality. See the
@@ -138,8 +138,8 @@ More memory does not establish model support or task accuracy.
 
 LunaFlux has execution history on Sparks for other model families, but MiniCPM
 integration remains a separate implementation and validation task. GB10 is
-`sm121` according to [NVIDIA's capability table](https://developer.nvidia.com/cuda/gpus);
-qualify the exact target artifacts rather than applying `sm120` evidence to it.
+`sm121` according to [NVIDIA's capability table](https://developer.nvidia.com/cuda/gpus).
+Qualify the exact target artifacts instead of applying `sm120` evidence to it.
 Check original-model numerical behavior, tokenizer/chat handling, bounded
 generation, cancellation, and valid skill output before connecting the robot
 task interface. Use recorded or simulated state for the first acceptance run.
@@ -178,7 +178,7 @@ ticks through text-generation HTTP, token scheduling, or KV-cache machinery.
 If SDK isolation requires separate processes, define a bounded local IPC
 protocol with sequence numbers, deadlines, and explicit ownership of control.
 Keep the timing-critical runner on the robot's compute host or a qualified
-directly connected host; fleet networking is not the control transport.
+directly connected host. Fleet networking is not the control transport.
 
 ## Actor contract and export
 
@@ -191,9 +191,9 @@ within a masked 29-axis internal representation.
 The current E1 learner uses 10 history frames of 99 observation values and a
 10-frame reference preview of 73 values per frame. At batch one, the actor
 accepts history `[1,10,99]` and preview `[1,730]`. Its encoder uses ELU hidden
-layers and a tanh latent; its decoder uses ELU hidden layers and a linear output.
+layers and a tanh latent. Its decoder uses ELU hidden layers and a linear output.
 Saved observation and goal normalization, concatenation order, and the action
-mask are part of the forward program. The internal output is 29 actions;
+mask are part of the forward program. The internal output is 29 actions.
 MoonRobo maps the declared active entries to physical E1 joints.
 
 These dimensions describe the current E1 path, not a universal model format.
@@ -208,8 +208,8 @@ minimum operator set.
 The existing actor archive is a custom LibTorch archive, not ONNX or a
 LunaKine-ready artifact. Add a new offline converter that reads it with the
 training stack and produces named portable weights, an actor manifest, and a
-static inference graph. Safetensors is a candidate for portable weights;
-the graph must explicitly represent the actual actor program rather than infer
+static inference graph. Safetensors is a candidate for portable weights.
+The graph must explicitly represent the actual actor program instead of infer
 semantics from tensor names. Preserve the original checkpoint for reference.
 
 Publish a deployment bundle containing the manifest, portable actor graph and
@@ -237,7 +237,7 @@ runtime. LunaFlux's `device` package imports private CUDA and NCCL packages,
 and its precision IR includes attention and parallel dependencies. Its CUDA
 kernels cannot execute on Ascend. Reuse lifecycle and capability design ideas
 without importing the whole engine or copying an unneeded compiler stack.
-Any shared implementation must have one independent owner rather than two
+Any shared implementation must have one independent owner instead of two
 diverging copies. LunaKine's minimal Ascend build must not initialize CUDA or
 NCCL. LunaFlux requires no actor API, model-scope expansion, or device refactor
 for this deployment.
@@ -245,7 +245,7 @@ for this deployment.
 The recommended first implementation uses an AOT compiled whole-model artifact:
 export a static ONNX actor graph offline, compile it with the selected CANN ATC
 toolchain, then execute the resulting model through a private AscendCL C ABI.
-LunaKine owns actor admission, execution, buffers, and lifecycle; CANN supplies
+LunaKine owns actor admission, execution, buffers, and lifecycle. CANN supplies
 model compilation and device execution. This route must pass exact-card
 operator and precision checks before it is adopted.
 
@@ -281,23 +281,23 @@ request sequence, relevant robot-state version, expiry, completion criteria,
 and allowed parameter ranges. MoonRobo reports accepted, running, completed,
 failed, or interrupted states from observed execution. It validates skill
 transitions and keeps stale LLM proposals from replacing newer requests.
-Only expose skills the selected actor and robot profile actually support;
-language planning does not add navigation, grasping, or perception abilities.
+Only expose skills the selected actor and robot profile actually support.
+Language planning does not add navigation, grasping, or perception abilities.
 
 LLM planning happens on task or skill events and never blocks the actor's
-50 Hz loop. The actor runtime executes the latest accepted numerical inputs;
+50 Hz loop. The actor runtime executes the latest accepted numerical inputs.
 MoonRobo handles reference exhaustion, interruption, and fallback. Test loss or
 stalling of the LLM service independently from actor failure. In the selected
 topology the LLM runs on the Spark and the actor runs on the separate 300V host.
 On task-link loss, MoonRobo applies the accepted skill's bounded expiry and
-locally defined completion/interruption behavior; it does not wait for new LLM
+locally defined completion/interruption behavior. It does not wait for new LLM
 tokens or replay an expired request after reconnection. Qualify these cases
 without changing the robot link or actor schedule. An all-Ascend LLM deployment
 or shared-accelerator topology is outside this plan's initial scope.
 
 Train the actor independently with LibTorch/CUDA and begin with structured LLM
 skill selection. Language-conditioned policies or learned latent interfaces
-require new training data and actor contracts; they are later research work.
+require new training data and actor contracts. They are later research work.
 Vision-dependent tasks likewise require qualified perception or a VLM.
 
 ## E1 control runner
@@ -311,9 +311,9 @@ period for the entire sensing-to-command path. Set the inference allocation
 within that period only after measuring SDK and preprocessing costs.
 
 Use preallocated host staging and device buffers after preparation. Include
-input transfer, synchronization, output transfer, and command delivery in timing;
-kernel-only latency is insufficient. Validate tail latency and deadline misses
-at batch one rather than optimizing throughput with extra control delay.
+input transfer, synchronization, output transfer, and command delivery in timing.
+Kernel-only latency is insufficient. Validate tail latency and deadline misses
+at batch one instead of optimizing throughput with extra control delay.
 Load and warm the model before enabling policy control.
 
 The existing product bridge publishes high-level WALK/RUN commands and does not
@@ -346,7 +346,7 @@ normalized inputs, encoder latent, decoder output, masked actions, and converted
 joint targets before assessing full-clip returns, terminations, and physical
 behavior. Check repeat-first history initialization, preview ordering, joint
 masking, calibration, and boundary inputs. Do not silently use BF16/FP16 because
-the NPU prefers it; qualify any inference precision change against the chosen
+the NPU prefers it. Qualify any inference precision change against the chosen
 FP32 or mixed-precision training reference.
 
 Start with one frozen E1 actor, batch one, one Atlas 300V, static shapes,
@@ -356,4 +356,4 @@ training, optimizer port, distributed execution, attention/KV implementation
 for LunaKine, or simulator port is required.
 Hardware availability and the conversion/timing probe determine the schedule.
 The first concrete work package is the portable export and exact-card native
-probe; integrate the full control runner only after that result is viable.
+probe. Integrate the full control runner only after that result is viable.

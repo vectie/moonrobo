@@ -4,8 +4,8 @@ For ROS 2 `JointState` messages with name-indexed arrays and sec/nanosec stamps,
 use the [JointState importer](offline-ros2-joint-state.md).
 
 `telemetry_import_jsonl` brings a structured recorder export into the existing
-offline numeric workflow. Supply exact object-key paths for time and each channel;
-the command produces reusable CSV or a JSON report with source-line lineage.
+offline numeric workflow. Supply exact object-key paths for time and each channel.
+The command produces reusable CSV or a JSON report with source-line lineage.
 It reads local files and writes stdout. No robot, live stream, account or bridge
 is contacted, and no readiness, calibration or physical outcome is inferred.
 
@@ -46,12 +46,12 @@ chosen 500 ms cutoff. Keep the input, recipe and JSON report beside the CSV.
 ```
 
 - The recipe requires exactly `timestamp_path` and `channels`. Each channel
-  requires exactly `path`, `target` and `unit`; unknown fields and wrong types
+  requires exactly `path`, `target` and `unit`. Unknown fields and wrong types
   are errors. There must be at least one channel.
 - Paths are nonempty arrays of literal object-key strings. `["pose","x"]`
   selects a nested key, whereas `["pose.x"]` selects one literal key containing
   a dot. Slashes, tildes, Unicode and empty keys work literally. Arrays cannot
-  be traversed; there are no array indexes, JSON Pointer escapes, wildcards,
+  be traversed. There are no array indexes, JSON Pointer escapes, wildcards,
   flattened-name guesses or implicit aliases.
 - The timestamp value must be a JSON string containing only ASCII decimal
   digits and represent 0 through 9223372036854775807 milliseconds. Leading
@@ -60,18 +60,18 @@ chosen 500 ms cutoff. Keep the input, recipe and JSON report beside the CSV.
   Export the timestamp as a decimal string at the recorder. Converting an
   already-rounded JSON number to text cannot recover its lost precision.
 - Timestamp order must already be strictly increasing. Duplicates and reversed
-  rows fail; nothing is sorted, deduplicated, shifted or converted from seconds.
+  rows fail. Nothing is sorted, deduplicated, shifted or converted from seconds.
   The supplied millisecond timebase is trusted, not discovered or verified.
 - Every selected channel value must be a finite JSON number. Strings, nulls,
   booleans, objects and arrays are errors. There is no zero filling, coercion,
-  interpolation or unit conversion. Values use Double arithmetic; very small
+  interpolation or unit conversion. Values use Double arithmetic. Very small
   JSON numbers can underflow and large integers can lose numeric precision.
 - Output names must be unique, nonblank, different from `timestamp_ms`, have
   no surrounding whitespace, comma, double quote, CR or LF. Selection order is
-  recipe order; unselected fields are not exported. The same source path may
+  recipe order. Unselected fields are not exported. The same source path may
   intentionally be selected under different target names.
 - Unit labels must be nonblank strings and are retained exactly. They describe
-  the operator's selection; they do not prove the values have those units.
+  the operator's selection. They do not prove the values have those units.
   The CSV does not carry unit metadata. Supply labels explicitly to the plotter
   or use the existing normalization recipe for intentional conversions.
 - Each nonblank physical input line must be one complete JSON object. CRLF,
@@ -80,7 +80,7 @@ chosen 500 ms cutoff. Keep the input, recipe and JSON report beside the CSV.
   is not stripped. Missing selected fields fail with the physical line number.
 - Duplicate object keys are rejected throughout input and recipe, including
   nested unselected fields and escaped spellings of the same key. All nonblank
-  lines must be valid JSON; unselected fields may otherwise have any JSON type.
+  lines must be valid JSON. Unselected fields may otherwise have any JSON type.
   No late error produces a partial import or silently skipped row.
 
 ## Reports, errors and library use
@@ -93,8 +93,8 @@ Default JSON contains input/recipe path labels and an `import` object with
 format `moonrobo.telemetry-jsonl.v1`, timebase, the explicit recipe,
 `source_line_numbers` aligned with output samples, and the numeric `recording`.
 JSON Int64 timestamps are strings. Paths and line numbers are traceability aids,
-not content hashes or immutable identities. Retain the exact source and recipe;
-the report does not duplicate unselected source fields or lexical formatting.
+not content hashes or immutable identities. Retain the exact source and recipe.
+The report does not duplicate unselected source fields or lexical formatting.
 
 `--csv` emits only the reusable numeric recording. It drops source-line and unit
 metadata, so retain the report too. The CSV can feed the existing explorer,
@@ -105,12 +105,12 @@ comparability between runs, robot identity or calibration compatibility.
 Success exits 0. Missing files, malformed recipes/records, missing/type-invalid
 fields, invalid timestamps and unsupported CLI arguments emit one JSON `error`
 on stdout and exit 2, including with `--csv`. Check the exit status before
-consuming a redirected file. The command never overwrites an input on its own;
-as with any shell redirection, choose a different output path.
+consuming a redirected file. The command never overwrites an input on its own.
+As with any shell redirection, choose a different output path.
 
 The reusable `src/telemetry_csv.parse_jsonl_recipe`, `import_jsonl` and
 `TelemetryJsonlImport::to_csv` APIs perform no I/O. Direct typed recipes are
-validated too. Use unmodified successful import results for export; constructing
+validated too. Use unmodified successful import results for export. Constructing
 or mutating public records does not create trustworthy lineage. Both files and
 the output are held in memory. This is a bounded offline adapter for object-line
 recorders, not a ROS bag/MCAP reader, streaming ingest or MoonData retention step.

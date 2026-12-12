@@ -23,9 +23,9 @@ telemetry_import_odometry INPUT.jsonl RECIPE.json [--csv]
 The default JSON report includes input/recipe filenames, versioned import
 format, recording, per-channel frame labels and source metadata. `--csv` prints
 numeric CSV accepted by existing `telemetry_path`, `telemetry_plot`,
-`telemetry_compare` and other scalar tools. Errors print a JSON error and exit 2;
-check status before treating redirected stdout as a valid CSV. No input file is
-changed; the entire recording is validated before output.
+`telemetry_compare` and other scalar tools. Errors print a JSON error and exit 2.
+Check status before treating redirected stdout as a valid CSV. No input file is
+changed. The entire recording is validated before output.
 
 The example recipe is `examples/telemetry/ros2-odometry-recipe.json`:
 
@@ -51,16 +51,16 @@ Available groups and generated channels:
 - `linear_velocity`: `odom.twist.linear.x.m_s`, `.y.m_s`, `.z.m_s`
 - `angular_velocity`: `odom.twist.angular.x.rad_s`, `.y.rad_s`, `.z.rad_s`
 
-The `odom` channel prefix identifies this importer; it does not claim that the
+The `odom` channel prefix identifies this importer. It does not claim that the
 actual frame is named `odom`. JSON `channel_frames` records the literal recipe
-frame for each channel. CSV cannot carry that metadata; keep its JSON report and
-raw recording together. Units follow the supplied ROS data; no unit conversion
+frame for each channel. CSV cannot carry that metadata. Keep its JSON report and
+raw recording together. Units follow the supplied ROS data. No unit conversion
 or independent calibration verification occurs.
 
 ## Input contract and interpretation
 
 One direct Odometry message object per nonblank line, with no topic envelope,
-array wrapper, YAML, rosbag or CDR decoding. LF and CRLF work; physical source
+array wrapper, YAML, rosbag or CDR decoding. LF and CRLF work. Physical source
 line numbers include blank lines. Duplicate keys anywhere in a row are errors.
 Additional message fields are accepted but are not copied into the report.
 Input and output are in-memory, with no streaming/downsampling guarantee.
@@ -68,7 +68,7 @@ Input and output are in-memory, with no streaming/downsampling guarantee.
 Required nesting is `header.stamp.{sec,nanosec}`, `header.frame_id`,
 `child_frame_id`, `pose.pose.{position,orientation}`, `pose.covariance`,
 `twist.twist.{linear,angular}` and `twist.covariance`. Position/linear/angular
-require finite numeric x/y/z; orientation also requires w. Both covariances must
+require finite numeric x/y/z. Orientation also requires w. Both covariances must
 contain exactly 36 finite numbers. All these fields are checked even when their
 groups are unselected. Malformed later rows reject the whole recording.
 
@@ -83,7 +83,7 @@ by fixed-axis rotations X/Y/Z, as specified by
 [PoseWithCovariance](https://github.com/ros2/common_interfaces/blob/rolling/geometry_msgs/msg/PoseWithCovariance.msg)
 and [TwistWithCovariance](https://github.com/ros2/common_interfaces/blob/rolling/geometry_msgs/msg/TwistWithCovariance.msg).
 Covariance symmetry, positivity, statistical validity and sensor conventions
-are not checked. Zero arrays are not reclassified as certain or unknown; -1 is
+are not checked. Zero arrays are not reclassified as certain or unknown. -1 is
 not borrowed as an IMU unavailable sentinel. They are labelled raw/unvalidated,
 never converted into confidence bands or transformed into derived Euler errors.
 
@@ -94,17 +94,17 @@ never converted into confidence bands or transformed into derived Euler errors.
   original sec/nanosec and `discarded_nanoseconds` remain in every JSON source.
 - sec must be an integer in 0…2,147,483,647 and nanosec in 0…999,999,999. Negative
   ROS times are outside this numeric-telemetry subset. Converted milliseconds
-  must strictly increase. Duplicates, reversals and flooring collisions fail;
-  no rows are silently sorted, merged or dropped. ROS clock domain is unknown.
-- `require-unit` requires quaternion norm within 1e-6 of 1; accepted quaternions
+  must strictly increase. Duplicates, reversals and flooring collisions fail.
+  No rows are silently sorted, merged or dropped. ROS clock domain is unknown.
+- `require-unit` requires quaternion norm within 1e-6 of 1. Accepted quaternions
   are normalized before quaternion/attitude output. `normalize` explicitly
   permits another nonzero finite norm, with scale-stable normalization. Raw
   quaternion and original norm remain in the source metadata. Invalid or
   unreportable norms fail even for a position-only selection.
 - Attitude uses fixed-axis XYZ radians with R = Rz(yaw) Ry(pitch) Rx(roll).
   Euler singularities within 1e-12 of absolute sine(pitch)=1 fail only when
-  attitude is selected; select quaternion or position instead. No continuous
-  yaw unwrapping is inferred; use the existing explicit unwrap tool if needed.
+  attitude is selected. Select quaternion or position instead. No continuous
+  yaw unwrapping is inferred. Use the existing explicit unwrap tool if needed.
 
 ## End-to-end example
 

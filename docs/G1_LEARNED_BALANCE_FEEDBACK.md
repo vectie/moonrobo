@@ -2,7 +2,7 @@
 
 Updated: 2026-10-23. A feedback head fitted on training-family data now completes
 all 27 ten-second stand/sway/wave actor-condition cells with full causal memory.
-H10 retains three falls; unchanged parents fall twelve times under the same
+H10 retains three falls. Unchanged parents fall twelve times under the same
 conditions. Independent joint-sine tasks still fail with either head. This is a
 bounded development result, not complete control coverage or a deployable skill.
 
@@ -16,22 +16,22 @@ The short result must be read with this longer-duration limit.
 Following [observation-feature verification](G1_OBSERVATION_BALANCE_FEATURES.md),
 [`learned_balance.py`](../providers/motion_learning/learned_balance.py) fits
 four affine ankle mappings. Each uses horizontal COM/support error, its causal
-filtered velocity, that ankle's joint speed and a bias. Pitch uses X components;
-roll uses Y. All sixteen coefficients, including signs and bias, are fitted.
+filtered velocity, that ankle's joint speed and a bias. Pitch uses X components.
+Roll uses Y. All sixteen coefficients, including signs and bias, are fitted.
 Teacher gains are not copied into the head.
 
 Residuals are clipped to ±0.3 rad, added to the commanded joint target and
 clipped to actuator bounds. This differs from the parent's tanh mapping. The
 other 25 channels retain the frozen parent's outputs on each resulting physical
-trajectory. Parents are the three selected disturbance-trained H10/F10 actors;
-their weights and normalization remain unchanged.
+trajectory. Parents are the three selected disturbance-trained H10/F10 actors.
+Their weights and normalization remain unchanged.
 
 Nominal kinematics and gravity/gyro transport are fixed physical priors.
 Inference reads joint angles/speeds, projected gravity, local angular velocity,
 actual previous actions and commanded targets. It reads no simulator COM,
 contacts, global root pose or future physical observations. Full memory is a
-recurrent velocity state initialized to zero per episode; inference retains
-two feature frames and one velocity, rather than a growing history. H10 retains
+recurrent velocity state initialized to zero per episode. Inference retains
+two feature frames and one velocity, instead of a growing history. H10 retains
 nine finite differences with zero filter state at the oldest frame. The parent
 still uses ten observation frames and ten commanded goal previews.
 
@@ -46,7 +46,7 @@ of three parent contexts and two behavior modes. Full-memory teacher commands
 are recomputed from recorded simulator states **only as training labels**.
 Both memory arms use these same points/labels. Teacher gains were chosen by
 earlier training-family work. Repeated teacher trajectories and adjacent states
-are correlated; they are not independent reliability samples.
+are correlated. They are not independent reliability samples.
 
 Each joint solves float64 ordinary least squares on labels strictly inside
 both residual and actuator bounds. Saturated actions are censored observations
@@ -61,11 +61,11 @@ validation-based checkpoint choice or final-test selection. Six composite
 checkpoints embed the float32 head, normalization, nominal kinematics, observer
 specification and entire frozen parent in the distinct format
 `moonrobo.g1-learned-balance-actor.v1`. The new `load_learned_balance` restores
-them; the legacy loader rejects the different action mapping.
+them. The legacy loader rejects the different action mapping.
 
 Training ankle-action RMSE is 0.009576 rad for H10 and 0.002777 rad for full
 memory. Both retain a maximum error of 0.234626 rad on rare training states.
-Full-memory pitch coefficients approach the teacher law; roll coefficients
+Full-memory pitch coefficients approach the teacher law. Roll coefficients
 differ more. This is structured teacher distillation with a physical prior,
 not learning a new feedback law from reward alone.
 
@@ -97,13 +97,13 @@ mean survival 7.06 s with H10 and 7.80 s with full memory. This coverage gap als
 appeared under privileged teacher control in prior diagnostics.
 
 The full composite policies meet the **observed small canonical numeric
-threshold**. These families have been repeatedly examined during development;
-fresh resets do not create an untouched release test. Shared fitting and teacher
+threshold**. These families have been repeatedly examined during development.
+Fresh resets do not create an untouched release test. Shared fitting and teacher
 dependencies limit independence. Longer duration, disturbances, broader motions,
 model mismatch and hardware remain unqualified. `release_qualified` and
 `physical_execution_allowed` are false.
 
-Source loading, relabeling, features and both solves take 9.19 s; fitting plus
+Source loading, relabeling, features and both solves take 9.19 s. Fitting plus
 all physics evaluation and serialization takes 108.57 s. These local two-thread
 CPU timings exclude prior teacher/parent training, and establish neither
 from-scratch cost nor a model-based/PPO efficiency advantage.

@@ -29,29 +29,29 @@ moon build cmd/telemetry_csv --target native
 ```
 
 Use the executable location reported by your Moon version if it differs.
-The executable accepts `INPUT.csv [START_MS END_MS]`; both bounds must be supplied
+The executable accepts `INPUT.csv [START_MS END_MS]`. Both bounds must be supplied
 when selecting a window. `--help` describes usage. Errors emit a JSON `error`
 object and exit 2. Successful results exit 0, including an empty window.
 
 ## CSV contract
 
-- UTF-8 text, comma delimiter, unquoted fields; quoted or multiline CSV is
+- UTF-8 text, comma delimiter, unquoted fields. Quoted or multiline CSV is
   deliberately unsupported and returns a line-numbered error.
 - Header starts with `timestamp_ms`, then at least one unique, nonempty channel
   name. `timestamp_ms` is reserved. Header order defines value-array order.
-- Example names: `joint.shoulder.rad`, `sensor.temperature.c`. Names are labels;
-  units are neither guessed nor converted.
+- Example names: `joint.shoulder.rad`, `sensor.temperature.c`. Names are labels.
+  Units are neither guessed nor converted.
 - Each data row has exactly the header's column count. Values must be finite
-  floating-point numbers; decimal and scientific notation are supported.
+  floating-point numbers. Decimal and scientific notation are supported.
 - Timestamps are nonnegative Int64 integer milliseconds, strictly increasing.
   They are kept as recorded, without assuming Unix time or rebasing to zero.
 - Whitespace around fields, CRLF, blank lines and a missing final newline work.
-  At least one data row is required; missing values are errors, not zeroes.
+  At least one data row is required. Missing values are errors, not zeroes.
 - The entire recording is validated, including rows outside the selected window.
 
 ## JSON output
 
-`format` is `moonrobo.telemetry-csv.v1`; `timebase` is
+`format` is `moonrobo.telemetry-csv.v1`. `timebase` is
 `milliseconds-as-recorded`. `channels` contains ordered names. Each item in
 `samples` contains `timestamp_ms` and a numeric `values` array. MoonBit encodes
 Int64 timestamps as JSON strings, preserving precision beyond JavaScript's safe
@@ -71,4 +71,4 @@ Use MoonData `import-files` separately when you want to retain the original CSV
 or exported JSON as a raw dataset payload.
 
 The reusable `src/telemetry_csv` package exposes `parse` and `explore_csv` for
-applications that already have CSV text; it performs no filesystem or network I/O.
+applications that already have CSV text. It performs no filesystem or network I/O.

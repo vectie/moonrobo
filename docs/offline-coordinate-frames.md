@@ -65,7 +65,7 @@ automatic conversion. Convert units explicitly before this step when needed.
 
 The example maps (0,0) to (10,-2), (3,4) to (6,1), (100,100) to (-90,98), and
 (100,103) to (-93,98). Exact 0, ±90 and ±180 degree recipes use exact cardinal
-rotation coefficients; other angles use double-precision trigonometry.
+rotation coefficients. Other angles use double-precision trigonometry.
 
 Do not invert a transform by merely negating translation. Its inverse has angle
 `-yaw` and translation `-R(-yaw) * translation`, expressed in the new target
@@ -75,7 +75,7 @@ frame. Use a new recipe and new output channel names for another conversion.
 
 Every input sample maps to exactly one output sample, in the same order and at
 the exact recorded integer millisecond timestamp. All original channels remain
-in their original order; target X then target Y are appended. Target names must
+in their original order. Target X then target Y are appended. Target names must
 be distinct and absent from every source column. Source and target frame labels
 must be nonblank and different. Each pair of selected source axes must be distinct.
 
@@ -97,7 +97,7 @@ floating-point rounding.
 - Position coordinates only. Original velocity, heading, Z and covariance
   columns pass through unchanged and remain in their original frames. Do not
   interpret them as converted because target position columns were appended.
-- One fixed 2D transform over the entire recording; no dynamic transform tree,
+- One fixed 2D transform over the entire recording. No dynamic transform tree,
   3D rotation, time alignment, interpolation or motion compensation.
 - All input rows and arithmetic are checked before output. Invalid numeric
   cells, repeated/out-of-order timestamps and non-finite transformed values
@@ -105,7 +105,7 @@ floating-point rounding.
   ideal arbitrary-precision calculation could cancel it later.
 - Existing unquoted numeric CSV rules apply. All files and both numeric
   recordings fit in memory. Large translations can lose small increments due
-  to ordinary floating-point precision; keep suitable units/origins and inspect
+  to ordinary floating-point precision. Keep suitable units/origins and inspect
   the result before making quantitative claims.
 - This supplies the PRD MR-W04/B06/B07 offline observation/derived-lineage slice.
   It grants no device authority and is not physical or cumulative qualification.

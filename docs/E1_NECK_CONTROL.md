@@ -12,31 +12,31 @@ paths cannot silently bypass the new controller.
 
 Current test profile is **v6**, after the operator requested faster movement
 and “true left top right down then starting pose”. The existing confirmation
-“Checked—the 30° arc is clear” covers its unchanged range. It retains raw feedback
+“Checked, the 30° arc is clear” covers its unchanged range. It retains raw feedback
 velocity limit **100**, motor speed command 50 and torque 300. Its fixed
 software bounds are pan 1586–2268 and tilt 1706–2388, around the unchanged
 saved centers. Each direct movement derives its step budget from validated
-endpoints; the former 120-step cap could not finish a 341-step, 30° target.
+endpoints. The former 120-step cap could not finish a 341-step, 30° target.
 
 V6 doubles the maximum target slew from 20 to 40 ticks/second by allowing
 at most two ticks per 50 ms. It does not raise the servo speed register,
 acceleration, torque, velocity guard or tracking/error limits. A final odd
-tick is clamped to the exact endpoint; delayed input cannot accumulate credit.
+tick is clamped to the exact endpoint. Delayed input cannot accumulate credit.
 Full analog input requests 40 ticks/s and a direction button requests 20.
 
 `Sweep(30)` is an explicitly authorized finite trajectory: center, left,
 center, up, center, right, center, down, center, captured starting pose.
-Each extreme is relative to the unchanged saved center, rather than a jog
+Each extreme is relative to the unchanged saved center, instead of a jog
 from the preceding extreme. The initial measured positions are captured at
-admission. All endpoints are validated before the first write; both axes
+admission. All endpoints are validated before the first write. Both axes
 are checked throughout every move and the short dwell. Only the final normal
 step returns to that captured pose. Any fault aborts the remaining trajectory,
-including the return, and leaves the durable marker; cleanup never replays it.
+including the return, and leaves the durable marker. Cleanup never replays it.
 
 After review of a new fault, the separate `ReturnToStart(pan, tilt)` action
 can perform only the explicitly requested bounded return under a new exact
 receipt. Its coordinates must match the captured pose recorded for that
-request; the CLI neither selects an old target automatically nor bypasses
+request. The CLI neither selects an old target automatically nor bypasses
 the fault marker. It uses the same startup, two-tick steps and all guards.
 
 `Report.target_reached` separates strict target accuracy from safe holding.
@@ -46,11 +46,11 @@ samples, or after the full forty-poll settling window, five consecutive
 identical stationary positions within the tracking guard. The latter finishes
 holding with `target_reached: false` when accuracy is missed. Moving or
 oscillating residuals, stale feedback and all runtime guard failures still
-latch a fault. This reports a static load offset; it does not correct the
+latch a fault. This reports a static load offset. It does not correct the
 motor's physical accuracy or tune its EEPROM/PID.
 
 Historical profile-v4 ten-degree targets visibly moved the camera in all
-four directions. Left/right/down completed; up moved about 9° but failed the
+four directions. Left/right/down completed. Up moved about 9° but failed the
 then-required direct settling tolerance. That failed result is preserved in
 the profile-v4 evidence.
 
@@ -64,7 +64,7 @@ behavior and releasing a loaded joint remain physical failure modes.
 Both STS3215 motors completed small left, up, right and down movements. The
 one-off script then disabled motor 7 torque and restored a saved nine-byte
 SRAM block beginning at register 41. That block contained live motion
-commands, not merely configuration:
+commands, not only configuration:
 
 | Register | During the slow test | Restored during faulty cleanup |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ behavior also shows that writing a goal position can re-energize a servo after
 torque has been disabled. Therefore a torque-off command is not a safe barrier
 against a subsequent position write.
 
-Motor 7 subsequently reported position 1544 and load magnitude 619; after both
+Motor 7 subsequently reported position 1544 and load magnitude 619. After both
 motors were disabled it was at position 1193. The unsafe cleanup write and the
 motion are recorded facts. Re-energizing on a position write strongly explains
 the event, but the exact transient internal torque state on these units was
@@ -92,14 +92,14 @@ returned slowly to its saved encoder pose. Readback was motor 7 at 1925 with a
 goal of 1927 and motor 8 at 2056 with a goal of 2047. Both held with speed 20,
 acceleration 3 and torque limit 300. Both units report model 777 and firmware
 3.10. A returned encoder pose does not independently prove the mount did not
-slip; inspect mechanical alignment after an incident.
+slip. Inspect mechanical alignment after an incident.
 
 The old XLeRobot code also enables torque without first latching the measured
 pose, defaults `max_relative_target` to `None`, and calls
 `bus2.configure_motors()` twice while omitting bus 1. These are audit findings,
 not proof that every earlier unexpected movement had the same cause. The
 optional displacement-limit branch also mixes action names ending in `.pos`
-with unsuffixed feedback keys; simply enabling that setting is insufficient.
+with unsuffixed feedback keys. Simply enabling that setting is insufficient.
 
 ## Hardware identity and commissioned envelope
 
@@ -131,7 +131,7 @@ profile change and new clearance checks.
 
 1. **One owner.** The stable adapter is opened with `flock` and `TIOCEXCL`.
    Stop legacy controller processes first. Exclusive mode prevents later
-   ordinary opens; it cannot revoke a descriptor already open elsewhere or
+   ordinary opens. It cannot revoke a descriptor already open elsewhere or
    prevent a privileged process or a second physical bus master.
 2. **Every goal is actuation.** Treat a goal write as potentially enabling
    torque. The only transport writes are the exact bounded speed, torque and
@@ -141,8 +141,8 @@ profile change and new clearance checks.
 3. **Prepare before position.** Read and validate identity, calibration and
    both current poses. Verify factory speed parameters and
    configure torque limit 300, speed 50 and acceleration
-   3. Read back each stage. Only then latch the measured current position;
-   verify the latch before explicit enable. An already energized motor with
+   3. Read back each stage. Only then latch the measured current position.
+   Verify the latch before explicit enable. An already energized motor with
    a distant old target is rejected, not automatically corrected.
 4. **Bound every step.** A new goal differs by at most two encoder ticks from
    the preceding goal, at intervals of at least 50 ms. Absolute bounds remain
@@ -150,7 +150,7 @@ profile change and new clearance checks.
    tracking error and electrical/thermal feedback are checked throughout.
 5. **Fresh means fresh at dispatch.** Feedback is timestamped before its
    request and may be at most 150 ms old. Audit records are persisted before
-   transmission; freshness is checked again after persistence and at the
+   transmission. Freshness is checked again after persistence and at the
    native write boundary. Delayed I/O cannot silently send an old command.
 6. **No silent retry or resume.** A timeout, bad checksum, wrong reply ID,
    servo alarm, changed target/profile, power-reset settings, torque loss,
@@ -159,7 +159,7 @@ profile change and new clearance checks.
 7. **Finish by holding.** Successful completion leaves the last verified
    target and bounded profile in place. Closing the port does not change
    torque or restore saved bytes. A fault stops goal generation and preserves
-   the last bounded target; there are no actuator cleanup writes.
+   the last bounded target. There are no actuator cleanup writes.
 8. **Release is explicit and terminal.** `Release` sends only torque-off
    writes to IDs 7 and 8, followed by readback. There can be no later position
    or profile write in that operation. Support the camera before releasing
@@ -226,7 +226,7 @@ moon run scripts/deploy_neck_control.mbtx
 It builds MoonBit-generated C with the matching runtime on ELF, runs an
 explicit simulation and read-only status, and installs the native binary.
 It sends no movement request. The script currently uses this commissioning
-session's SSH control socket by default; pass a different control socket as
+session's SSH control socket by default. Pass a different control socket as
 the script's first argument for a future session. It contains no passwords.
 
 ## Diagnose a future incident
@@ -238,7 +238,7 @@ exact transmitted packet, received packet and feedback. An authorization
 record ties each write to its immediately preceding feedback.
 
 Check the last `tx-before-send` record first. A changed goal means a software
-command reached the transmission boundary; a position change with no new
+command reached the transmission boundary. A position change with no new
 goal requires checking torque release, a power/reset event, external writers,
 mount slip or mechanical forces. A low final voltage sample cannot exclude
 brief supply transients: capture the supply electrically when investigating
@@ -246,9 +246,9 @@ brownouts. A returned ACK confirms a protocol reply, not physical clearance.
 
 Do not delete the marker to retry blindly. Inspect the bracket, cable path,
 calibration fingerprint, last target and power first. After explicit operator
-review, archive the marker rather than erasing the evidence, obtain a new
+review, archive the marker instead of erasing the evidence, obtain a new
 intent/receipt, and start with a read-only observation. Keep consumed-intent
-journal files; they prevent replay. There is no automatic acknowledgement or
+journal files. They prevent replay. There is no automatic acknowledgement or
 automatic large-angle recovery command.
 
 The CLI actively monitors only while a command or joystick session is running. After it exits,
@@ -264,7 +264,7 @@ The paired left Joy-Con is `98:B6:E9:20:21:41` (Bluetooth, Nintendo
 `057e:2006`). The right Joy-Con is ignored. The neck input path never launches
 the old XLeRobot arm/wheel controller. In particular, that old example's
 startup `move_to_zero_position` is not used. Its joystick was assigned to
-arm translation and its left directional buttons to the head; the new path
+arm translation and its left directional buttons to the head. The new path
 assigns the **left analog stick directly to neck pan and tilt**.
 
 | Input | Behavior |
@@ -289,7 +289,7 @@ with the stick deflected, center it with ZL released before pressing ZL again.
 Every session lasts at most 300 seconds and requires an exact
 `Joystick(seconds)` execution receipt through the same MoonRobo gate. A
 previous Jog or Hold receipt cannot authorize joystick control. The receipt
-must be fresh when opening the session; the explicitly approved duration
+must be fresh when opening the session. The explicitly approved duration
 bounds subsequent input. One-use intent journals and the persistent crash
 marker cover the whole session, including idle time. Reconnecting a Joy-Con
 does not restart a session or clear a marker.
@@ -300,12 +300,12 @@ excluding the separate IMU node. It also requires a newly received periodic
 full HID report, discarding any pre-existing backlog first. A connected flag
 or unchanged evdev state is not proof of a live controller. The evdev
 descriptor is read-only. Like the installed XLeRobot Joy-Con library, input
-startup enables sensors and requests full `0x30` reports; it also selects one
+startup enables sensors and requests full `0x30` reports. It also selects one
 steady player LED. Those three HID setup packets are constructed in MoonBit
 and whitelisted again in C. Rumble changes, SPI writes and arbitrary HID
 outputs are forbidden. The input monitor never opens the robot servo port.
-Sensor and report-mode setup require a matching positive HID acknowledgement;
-a successful host write alone is insufficient. A controller that cannot
+Sensor and report-mode setup require a matching positive HID acknowledgement.
+A successful host write alone is insufficient. A controller that cannot
 acknowledge setup cannot be admitted as live input.
 Setup outputs are separated by at least 50 ms, enforced in both MoonBit and
 the native whitelist. The native input reader waits at most 125 ms for a
@@ -314,12 +314,12 @@ Fresh input and motor feedback each have a 150 ms maximum age. Input age
 and feedback age bound dispatch even after audit persistence. The native
 serial boundary checks ZL, Minus and device presence again immediately
 before sending a guarded write. If release races a pending write, the
-operation may terminate with a fault instead of continuing the session;
-there is no retry, cleanup target or automatic re-arm.
+operation may terminate with a fault instead of continuing the session.
+There is no retry, cleanup target or automatic re-arm.
 
 Releasing ZL stops **new** goals, not physical motion instantaneously. The
 servo may finish tracking its last small target. This is not a hardware
-emergency stop, and it deliberately keeps holding torque rather than
+emergency stop, and it deliberately keeps holding torque instead of
 dropping the camera.
 
 Read-only input check (never opens the servo adapter):
@@ -352,13 +352,13 @@ controllers are already paired/trusted. Wake the left one with L. If needed,
 hold the small SYNC button on the rail until its LEDs flash, then reconnect
 to the saved device. The original `joycond` service uses **L + ZL together**
 to select the left Joy-Con as a single controller, distinct from Bluetooth
-pairing; see its [usage instructions](https://github.com/DanielOgorchock/joycond#usage).
+pairing. See its [usage instructions](https://github.com/DanielOgorchock/joycond#usage).
 However, the installed daemon masks the physical evdev device's ACL while
 waiting for selection, preventing the ELF user from opening it. Stop that
 daemon for the direct neck path, reload/trigger the scoped input rule below,
 and check the effective ACL before starting a monitor. The neck reader
 initializes its own report mode and LED and uses the physical controller's
-identity rather than a combined virtual pad. Do not launch the legacy robot
+identity instead of a combined virtual pad. Do not launch the legacy robot
 controller alongside it.
 The original daemon was disabled for this direct neck input setup so it
 cannot mask the physical input ACL again at the next boot. Re-enable it
@@ -366,28 +366,28 @@ explicitly if returning to its combined gamepad workflow.
 
 Install `config/99-zz-moonrobo-neck-joycon.rules` in `/etc/udev/rules.d/`,
 reload rules and trigger the left Joy-Con input device. This gives group
-`elf` access only to that controller, rather than adding the user to a group
+`elf` access only to that controller, instead of adding the user to a group
 that can read every keyboard. Existing system HID permissions must also
 allow the ELF user to open that controller's hidraw node for input setup.
 If `getfacl` shows the ELF user's entry as `effective:---`, a `joycond` mask
 still blocks access even if the group is correct. A scoped
 `setfacl -m u:elf:r /dev/input/eventN` can restore input access after stopping
-the daemon; identify eventN by the controller's MAC, never a stale node number.
+the daemon. Identify eventN by the controller's MAC, never a stale node number.
 Device numbers
 such as `event8` and `hidraw1` are not assumed by the controller.
 
 During commissioning on 2026-11-25, BlueZ twice reported a connected
-controller while no HID reports arrived; the kernel also logged LED request
+controller while no HID reports arrived. The kernel also logged LED request
 timeouts and dropped IMU reports. A manual SYNC/reconnect restored reports.
 USB runtime autosuspend was checked and the Bluetooth adapter was already
-set to `on`/`active`; it was not changed as a speculative fix. Adapter power
+set to `on`/`active`. It was not changed as a speculative fix. Adapter power
 was cycled to clear a stale connection. The original `joycond` service was
 restored to test its documented L + ZL single-controller selection. Comparing
 `/home/elf/lerobot/examples/joycon_test_read_CN.py` confirmed that the installed
 input library explicitly enables sensors and full HID reports, which the
 first neck reader omitted. It also exposed the daemon's masked input ACL.
 Both input setup gaps were corrected. The unchanged legacy test was run
-with a time limit and no robot/bus imports; its pose output drifted while
+with a time limit and no robot/bus imports. Its pose output drifted while
 printing. Because it repeatedly uses a cached `_input_report`, printed
 output alone is not a freshness guarantee. Independent raw HID reads
 confirmed changing full-report timers during the comparison.
@@ -395,9 +395,9 @@ The daemon's stop also exposed a kernel-side LED work flush hang:
 `joycond` remained in uninterruptible sleep under `brightness_store` →
 `flush_work`, despite systemd's stop/kill request. This is recorded separately
 from a lost radio connection. At that stage no ELF reboot or USB servo reset
-had been attempted; the subsequently approved restart is recorded below.
+had been attempted. The subsequently approved restart is recorded below.
 The targeted Bluetooth USB-interface unbind at `1-1.1:1.0` also blocked in the
-kernel. The servo adapter is on sibling interface `1-1.3:1.0`; it was not
+kernel. The servo adapter is on sibling interface `1-1.3:1.0`. It was not
 unbound or reset. Preserve that distinction when recovering the board.
 After correcting report setup and restoring the scoped input ACL, a
 60-second input-only check passed without a missing-report error. A later
@@ -427,7 +427,7 @@ a successful read-only hardware status check before promotion.
 
 The operator authorized restarting ELF on 2026-11-25. Filesystem sync
 completed, but `/sbin/reboot -f` also entered uninterruptible sleep. A
-privileged kernel emergency restart then recovered the board; this follows
+privileged kernel emergency restart then recovered the board. This follows
 the kernel's [SysRq restart mechanism](https://docs.kernel.org/admin-guide/sysrq.html).
 The boot ID changed from `dc24ab1b-ae5f-4a3a-844f-c2900a0c2fa9` to
 `50d0df1e-349a-4215-88e7-5bbd035a7303`. The blocked daemon/reset processes
@@ -437,7 +437,7 @@ were gone, `joycond` was disabled/inactive, and initial load fell from about
 Read-only servo checks recovered immediately: pan position/goal 1927/1927,
 tilt 2052/2047, both torque enabled, speed 20, acceleration 3 and torque limit
 300. No position, profile or torque writes were sent. The ACK-checked
-candidate was then deployed through the normal verification path; both ASan
+candidate was then deployed through the normal verification path. Both ASan
 harnesses and native simulations passed, and its audit contained 49
 cumulative READ packets and zero WRITE packets. The installed binary SHA256
 was `a044ac56959ff491afab730d4682f8e0c7409e3cbc4be6681b3b1a94ad2c20f5`.
@@ -450,14 +450,14 @@ After the restart the operator swept the small thumbstick around its full
 travel twice and released it. Factory-normalized input reached X
 [-1000, 480] and Y [-1000, 1000], establishing both signs on both axes.
 The operator had explicitly confirmed the untouched physical center. Its
-measured X remained near -225 rather than zero. This is an input offset,
+measured X remained near -225 instead of zero. This is an input offset,
 not a reason to change any servo neutral or widen its travel envelope.
 
 The initial confirmed calibration used X minimum/center/maximum
 -1000/-225/500 and Y -1000/0/1000. After another reconnect, the kernel and raw
 HID reports instead settled at normalized X 0. The old offset would interpret
 this as 31% right. The operator explicitly confirmed the small thumbstick was
-untouched and physically centered again; `config/e1-neck-left-joycon.json`
+untouched and physically centered again. `config/e1-neck-left-joycon.json`
 temporarily recorded X -1000/0/500. A later reconnect again reported the
 original cluster near -225. During the first physical trial, a transition to
 raw-normalized zero caused small unintended rightward target steps under that
@@ -472,7 +472,7 @@ input travel. It validates controller identity, explicit neutral confirmation,
 ordered bounds, minimum half-span and unchanged kernel ranges. Physical
 execution rejects missing or invalid calibration before opening UART. The
 monitor may use an explicitly unconfirmed factory mapping when the file is
-absent. Calibration is loaded once per input open; it is never learned from
+absent. Calibration is loaded once per input open. It is never learned from
 an arbitrary startup pose. Servo goals, neutral values and limits are unchanged.
 
 The host's Bluetooth alias is now `Nintendo-ELF-Neck` and HCI link policy
@@ -491,7 +491,7 @@ It does not start a joystick session or touch a servo. `joycond` remains disable
 so it cannot mask input ACLs or enter its earlier LED-work hang again.
 
 An initial compatibility check hit one 100 ms reader timeout while the
-Bluetooth link stayed connected; fresh reports resumed after the input-only
+Bluetooth link stayed connected. Fresh reports resumed after the input-only
 monitor reopened. This was not evidence of a radio disconnect. The reader
 budget was subsequently changed to 125 ms, covered by a delayed-report
 transport regression. The 150 ms input-to-dispatch deadline, terminal physical
@@ -515,7 +515,7 @@ Wi-Fi was on 5 GHz, and both servos still responded with unchanged targets.
 This is not a passing stability qualification and must not enable motion.
 
 The next isolated transport experiment used BlueZ `UserspaceHID=true`
-instead of the board's default kernel HIDP path; `/dev/uhid` is available.
+instead of the board's default kernel HIDP path. `/dev/uhid` is available.
 `config/moonrobo-joycon-input.conf` retains `ClassicBondedOnly=true`.
 The original input configuration is backed up at
 `/etc/bluetooth/input.conf.before-moonrobo-20261125`.
@@ -535,10 +535,10 @@ tilt 2052/2047, with the same bounded holding profile and no servo errors.
 The audit contained 81 cumulative READ packets and zero WRITE packets.
 The radio-settings service remained enabled/active and the connected HCI
 policy was RSWITCH. Keep userspace HID for this commissioned setup. This
-passing finite check improves the evidence over the failed HIDP run; it
+passing finite check improves the evidence over the failed HIDP run. It
 does not isolate every failure cause or establish indefinite Bluetooth
 reliability. Physical execution remains inactive until its existing exact
-motion receipt is supplied; this check did not start a motion session.
+motion receipt is supplied. This check did not start a motion session.
 
 Later, input setup failed again after an idle period, and another fresh
 connection stopped providing reports while trial preparation was in progress.
@@ -549,7 +549,7 @@ fresh input admission and terminates on any report loss, without reconnect.
 ### Direction-button mode
 
 `Buttons(seconds)` is a separate exact action, with sessions bounded to
-1–300 seconds. `plan buttons 300` and `simulate buttons 3` select it;
+1–300 seconds. `plan buttons 300` and `simulate buttons 3` select it.
 `buttons-monitor 60` reads input only and never opens UART. A Joystick receipt
 cannot authorize Buttons, nor can either authorize a direct Jog.
 
@@ -561,19 +561,19 @@ ZL at dispatch, Minus exit, audit persistence and the same motor guards.
 
 Release every direction button and ZL first. Hold ZL with no direction pressed
 to arm, then hold one direction button to request slow steps (10 target ticks/s,
-at most one tick per 100 ms). Release the direction to stop requesting steps;
-Minus ends the session. Pressing multiple direction buttons faults rather than
+at most one tick per 100 ms). Release the direction to stop requesting steps.
+Minus ends the session. Pressing multiple direction buttons faults instead of
 choosing an arbitrary direction. Do not hold a direction while arming.
 
-Left/right request decreasing/increasing ID 7; up/down request
+Left/right request decreasing/increasing ID 7. Up/down request
 decreasing/increasing ID 8. These match direct Jog signs. They differ from
 the old XLeRobot D-pad signs. Later small live tests confirmed the current
-camera directions; they do not qualify a wider workspace. Thumbstick movement cannot
+camera directions. They do not qualify a wider workspace. Thumbstick movement cannot
 change button-mode targets or prevent neutral admission.
 
 41 native neck tests pass, including button bit mapping, analog exclusion,
 exact action/duration receipts, release, stale input and bounded slower steps.
-Both Linux ASan transport fixtures pass; synthetic HID tests verify that only
+Both Linux ASan transport fixtures pass. Synthetic HID tests verify that only
 the low four bits of fresh report byte 5 are exposed. Deployment verifies
 four UART READ packets and zero WRITE packets. A three-second ELF button
 monitor obtained fresh neutral reports with zero mapped X/Y despite the
@@ -591,8 +591,8 @@ physical execution. The required local JSON source records the actual current
 operator request, `operator_authorized: true`, an exact action such as
 `["Buttons", 300]` or `["Jog", "Right", 10]`,
 `neck_profile_version: "4"`, `neck_travel_limit_degrees: "10"`,
-`raw_feedback_velocity_limit: "100"` and `servo_speed_limit: "50"`;
-do not create that record without the operator's authorization.
+`raw_feedback_velocity_limit: "100"` and `servo_speed_limit: "50"`.
+Do not create that record without the operator's authorization.
 The helper rejects invalid modes, directions, durations and degrees before
 SSH, and compares the installed plan's full action as well as profile/speed
 against that source. It cannot create a broader grant than the recorded action.
@@ -605,7 +605,7 @@ dry-run/approval records and ready receipt together under
 `_build/neck-control-elf/trials/INTENT_ID/`, then copies that review bundle to
 ELF. Evaluation uses the timestamped source observation at its recorded time,
 with its conservative source age bounded by the whole UART observation.
-SSH round-trip duration is recorded separately rather than represented as
+SSH round-trip duration is recorded separately instead of represented as
 fresh servo feedback. The existing 60-second ready-receipt expiry and on-board
 150 ms feedback/input guards at every physical write remain unchanged.
 This tool does not relax the gate, expand the motion envelope, or auto-clear
@@ -625,7 +625,7 @@ Analog input serves the arms and ZL the left gripper. The
 executable head assignments are up -> ID 8 positive, down -> ID 8 negative,
 left -> ID 7 positive and right -> ID 7 negative. Some adjacent comments
 contradict those assignments. Current physical directions still need visible
-qualification on the transferred assembly; do not infer them from comments.
+qualification on the transferred assembly. Do not infer them from comments.
 
 The old driver sets head P/D/I to 16/43/0, matching actual readback. Its
 head action path writes goal positions without imposing the new speed value
@@ -637,7 +637,7 @@ FEETECH's [STS memory-table reference](https://ftservo.github.io/ftservo-wiki/re
 explains the phase-dependent units and minimum physical speed increment.
 With this measured factor and minimum, 50 is the minimum usable fine speed
 setting, approximately 4.4 degrees/second. The former setting 20 was below
-that minimum; a numeric target-slew limit was incorrectly presented as a
+that minimum. A numeric target-slew limit was incorrectly presented as a
 physical speed guarantee. The setting was unsuitable, but is not established as
 the sole explanation: corrected-profile tests below also failed visible
 qualification and one stopped on feedback velocity +100.
@@ -646,7 +646,7 @@ Profile v2 uses servo speed 50 while retaining one-tick steps at intervals
 of at least 50 ms, fixed pan/tilt bounds, torque 300, acceleration 3 and the
 raw feedback velocity fault threshold of 60. A new factory fingerprint check
 precedes every non-release motion operation. Ready receipts must now match
-the exact action, profile version and speed value; old profile approvals
+the exact action, profile version and speed value. Old profile approvals
 cannot be reused. Read-only status recognizes the known legacy 20 and new 50
 holding profiles so inspection itself does not alter a motor. The `configuration`
 command reads fixed identity/factory/feedback registers only and is available
@@ -664,7 +664,7 @@ stored center or performed cleanup position writes.
 
 Deployment now copies only its explicit source/header bundle and verifies a
 dedicated new READ-only audit, leaving historical motion audits intact. A full
-ELF root filesystem interrupted linking before promotion; the installed binary
+ELF root filesystem interrupted linking before promotion. The installed binary
 was preserved. A redundant agent-created decoded trace was moved to `/tmp`,
 and downloaded apt installer cache was cleaned to restore working space.
 The [physical-trial evidence](evidence/e1-neck-physical-trials-20261125.json)
@@ -675,14 +675,14 @@ to about 794 MB.
 
 Two profile-v2 trials then ran under the operator's approval. The first ended
 cleanly holding after about 24 seconds, consistent with a Minus exit. Pan encoder
-feedback changed from 1898 to 1908; the operator reported no visible movement.
+feedback changed from 1898 to 1908. The operator reported no visible movement.
 A later five-second hold prompt was mistakenly issued after that session had
 already ended and cannot qualify physical motion.
 
 The second profile-v2 trial stopped after about 15 seconds when pan velocity
 reported +100 with position/goal 1920/1924. Raw reply bytes `64 00` confirm the
-decoded velocity. The preceding pan sample was 1918 at capture time 10214192;
-the fault sample was 1920 at 10214254. That two-tick change over 62 ms is a
+decoded velocity. The preceding pan sample was 1918 at capture time 10214192.
+The fault sample was 1920 at 10214254. That two-tick change over 62 ms is a
 sampled average, not proof that the instantaneous velocity report is harmless.
 No later write was recorded. The operator again saw a stationary bracket.
 That fault remained latched at the end of source study. Later review and
@@ -706,9 +706,9 @@ At the operator's request the next receipt authorized five minutes. This run
 did arm, received RIGHT and later mixed-axis input, and sent 58 one-tick steps.
 The operator reported no visible bracket motion. Pan encoder feedback ranged
 1919–1929 and tilt 2044–2048. After about 40 seconds it stopped on tilt voltage
-10.4 V, below the existing 10.5 V guard; velocity was zero at that sample.
-No later write was recorded. Ten subsequent read-only samples were 12.2–12.3 V;
-finite samples cannot exclude a supply transient.
+10.4 V, below the existing 10.5 V guard. Velocity was zero at that sample.
+No later write was recorded. Ten subsequent read-only samples were 12.2–12.3 V.
+Finite samples cannot exclude a supply transient.
 
 The operator then explicitly checked the 12 V connections and bracket/cable
 clearance. That fault marker and review were archived under its intent, with
@@ -719,7 +719,7 @@ then ran without opening Joy-Con input. It completed holding with pan measured
 and a clean exit do not independently qualify visible bracket motion. A second
 direct `Jog(Up, 1)` completed holding with tilt 2044→2040 (about 0.35°), final
 goal 2033, normal voltage and no fault. Both axes have therefore responded by
-encoder feedback to direct commands; visible motion remains an operator check.
+encoder feedback to direct commands. Visible motion remains an operator check.
 
 The [follow-up evidence](evidence/e1-neck-followup-20261125.json) retains these
 outcomes and the button-mode deployment checks. Direct motor qualification
@@ -736,14 +736,14 @@ up tilt 2040→2028, left pan 1944→1927, and down tilt 2028→2043 at its last
 feedback. Right/left/up completed holding. Down visibly moved, then stopped
 on raw velocity +100, with normal 12.2 V feedback. Its fault marker was retained
 at the end of the profile-v2 tests, with zero later writes. This reproduces
-the velocity stop without any joystick input; one-degree amplitude is not
+the velocity stop without any joystick input. One-degree amplitude is not
 the sole explanation for the stops. No fault threshold or torque limit was raised.
 
 These observations qualify small camera rotations, not the full bracket/cable
 workspace. The footage stays in a local artifact directory recorded in the
 evidence JSON, outside Git. A twelve-second tilt clip is retained there.
 Synthetic Buttons and Joystick simulations also passed all four directions
-without opening a physical device; those are separate from the live tests.
+without opening a physical device. Those are separate from the live tests.
 
 ### Reviewed ten-degree range: profile v3
 
@@ -752,7 +752,7 @@ that the camera bracket and cables were clear over that arc in every direction.
 Profile v3 allows integer Jog targets 1–10°, with fixed bounds pan 1813–2041
 and tilt 1933–2161. Saved centers, factory fingerprint, one-tick/50 ms limit,
 speed 50, torque 300, acceleration 3 and raw velocity guard 60 remain unchanged.
-Old profile-v2 receipts are rejected; v3 receipts explicitly bind ten-degree travel.
+Old profile-v2 receipts are rejected. V3 receipts explicitly bind ten-degree travel.
 A relative ten-degree request still fails if its destination leaves those fixed
 bounds. It is never clipped or re-centered automatically.
 
@@ -760,32 +760,32 @@ bounds. It is never clipped or re-centered automatically.
 one-tick steps per ten-degree target, unchanged step timing, exact travel/profile
 receipts and continued rejection of raw velocity 100. Both Linux ASan fixtures
 and the dedicated four-READ/zero-WRITE deployment check pass. Explicit private
-trait method promotions keep the controller compatible with the current compiler;
-generated interface spelling changed without changing the integer widths.
+trait method promotions keep the controller compatible with the current compiler.
+Generated interface spelling changed without changing the integer widths.
 
 The first actual `Jog(Right, 10)` request was admitted through a fresh v3 receipt
 but stopped after 17 target steps: pan position 1939, goal 1944, raw velocity 100,
 12.3 V and no servo error. Zero writes followed the fault. Later read-only status
 held pan position/goal 1941/1944 and tilt 2046/2046. The larger destination did
-not remove the velocity stop. The full ten-degree motion did **not** complete;
-other ten-degree directions were not run under v3 after the new fault. Its
-marker remained latched until the operator approved v4 and reviewed clearance;
-it was then archived under its intent. The live stream remains available.
+not remove the velocity stop. The full ten-degree motion did **not** complete.
+Other ten-degree directions were not run under v3 after the new fault. Its
+marker remained latched until the operator approved v4 and reviewed clearance.
+It was then archived under its intent. The live stream remains available.
 See the [profile-v3 evidence](evidence/e1-neck-ten-degree-20261125.json).
 
 ### Approved velocity-pulse trial: profile v4
 
 The actual raw replies show velocity ±100 during small bounded motion, including
 the direct ten-degree request that stopped long before its destination. This
-isolates an observed stop condition; it does not establish that every such pulse
+isolates an observed stop condition. It does not establish that every such pulse
 is harmless or that the whole mechanical workspace is qualified.
 
 The operator approved raising only the raw feedback fault threshold from 60 to
-100 with the reply “Approve 100—bracket and cables are clear.” The motor speed command remains 50, torque limit 300, acceleration 3,
+100 with the reply “Approve 100, bracket and cables are clear.” The motor speed command remains 50, torque limit 300, acceleration 3,
 one-tick/50 ms target steps, the reviewed ±10° envelope, all electrical/thermal
 guards, fresh feedback/input and terminal fault/replay protection remain intact.
-With the measured phase/factory units, raw feedback 100 is approximately 8.8°/s;
-profile v4 therefore permits a higher reported transient than v3, even though
+With the measured phase/factory units, raw feedback 100 is approximately 8.8°/s.
+Profile v4 therefore permits a higher reported transient than v3, even though
 it does not increase the commanded speed. This is a material physical-policy
 change approved explicitly, not a unit-decoding correction.
 See [FEETECH's STS memory table](https://ftservo.github.io/ftservo-wiki/reference/parameter/memory-sts/).
@@ -796,7 +796,7 @@ fault after healthy feedback and reject old profile/velocity receipts. The
 preparation helper checks eleven invalid/missing-authorization cases before SSH.
 Profile-v4 receipts must explicitly bind `raw_feedback_velocity_limit: "100"`
 as well as exact action, profile, speed and travel. The original draft proposal
-retains `operator_authorized: false` as historical evidence; later actual approval
+retains `operator_authorized: false` as historical evidence. Later actual approval
 sources and fresh receipts record the operator's decision separately.
 
 Candidate staging opened no physical UART. After approval, its exact verified
@@ -831,7 +831,7 @@ After that operator review, the up-test fault was archived under its intent
 and a fresh exact `Buttons(300)` receipt opened the five-minute manual window.
 The [session record](evidence/e1-neck-profile4-buttons-20261125.json) now includes
 the final audit result: the five-minute window expired without arming or
-sending a motor write. It completed cleanly with `holding: false`; it does
+sending a motor write. It completed cleanly with `holding: false`. It does
 not qualify physical button control. The viewer remains at
 `http://127.0.0.1:4195/`. Future button sessions still require released buttons
 and ZL before arming, and an exact fresh receipt. There is no automatic restart.
@@ -854,19 +854,19 @@ receipts and the live D455 feed, in left/right/up/down order.
 Each test sent 341 one-tick steps, with minimum observed spacing 59–60 ms.
 All finished holding without a fault or later cleanup writes. Camera frames
 showed the matching turns. Final measured pan/tilt were 1948/2056, against
-goals 1949/2061; this is near the starting view, not an exact recenter command.
+goals 1949/2061. This is near the starting view, not an exact recenter command.
 The audit's lowest reported supply sample was 10.5 V, exactly the existing
 lower limit, and the highest reported temperature was 52°C. These samples
-are retained; successful trials do not establish supply stability or qualify
+are retained. Successful trials do not establish supply stability or qualify
 continuous operation throughout the enlarged workspace.
 
 Validation passes 51 native neck tests, including the public accuracy report,
 all four 341-step simulations, static offsets, oscillation and the unchanged
 tracking fault. Eighteen invalid trial-source cases fail before SSH. Both
-Linux ASan transport fixtures pass; deployment verification sent four READs
+Linux ASan transport fixtures pass. Deployment verification sent four READs
 and zero WRITEs. See the [v5 evidence](evidence/e1-neck-profile5-live-20261125.json).
 Video, raw audit and before/during/after frames remain in the local artifact
-directory recorded there. This qualifies direct commanded movement; the
+directory recorded there. This qualifies direct commanded movement. The
 earlier unarmed button window does not qualify live operator button control.
 
 ### Faster four-extreme sweep: profile v6
@@ -899,14 +899,14 @@ extreme, ID 8 reported 10.4 V in a checksum-validated packet, below the
 unchanged 10.5 V floor. The controller latched a fault after 1,234 audited
 writes and sent zero later actuator writes. It did not retry, recenter or
 release torque. A later read-only check held pan 1928 / tilt 2371 at 12.3 /
-12.2 V; that later reading does not invalidate the fault sample or establish
+12.2 V. That later reading does not invalidate the fault sample or establish
 the physical cause. The marker remains until a new operator inspection and
-review; the original request to return remains outstanding.
+review. The original request to return remains outstanding.
 
 The [sweep evidence](evidence/e1-neck-profile6-sweep-20261125.json) pins the
 actual trial binary and all eight completed waypoints. That trial used the
 55-test build. The subsequent explicit return-only implementation passes
-57 neck tests; 29 malformed or unauthorized preparation cases fail before
+57 neck tests. 29 malformed or unauthorized preparation cases fail before
 SSH. Both Linux ASan transport fixtures and zero-WRITE deployment checks
 remain required for the final build. Videos and phase snapshots remain
 local in the evidence's artifact directory.
@@ -916,8 +916,8 @@ To qualify a five-minute untouched-neutral recording, save stdout from
 `moon run scripts/qualify_neck_joystick_log.mbtx PATH_TO_LOG`.
 The qualifier requires one input open, no waiting errors, at least 280 logged
 samples spanning 295 seconds, and both calibrated axes inside the existing
-20% neutral deadzone. Logged heartbeat intervals are approximately one second;
-they are not the per-report HID age. This is an input-only qualification,
+20% neutral deadzone. Logged heartbeat intervals are approximately one second.
+They are not the per-report HID age. This is an input-only qualification,
 separate from motion authorization and physical clearance validation.
 
 ## Regression evidence and sources
@@ -949,4 +949,4 @@ Deployment retains its result and the installed binary hash under
 - [Register reference measured on firmware 3.10](https://github.com/commanderfun/STS3215/blob/main/REGISTER_REFERENCE.md)
 - [MoonRobo safety model](SAFETY.md)
 - Local incident evidence: `/Users/kq/moonsuite/inputs/elf2-neck-control-20261125/MOTION_INCIDENT.json`
-- Camera viewer: `http://127.0.0.1:4195/`; the camera cannot see its own neck clearance.
+- Camera viewer: `http://127.0.0.1:4195/`. The camera cannot see its own neck clearance.

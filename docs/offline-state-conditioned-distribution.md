@@ -29,29 +29,29 @@ The synthetic input has twelve observations, including repeated idle/working
 runs and a long recording gap. The hand-calculated results are:
 
 - Idle (code 0): four observations, all in [0,3), nearest-rank median 1 N.
-- Working (code 1): five observations, bin counts [0,1,3] and one overflow;
-  median 8 N. The final bin [6,10] includes 10. Its fraction is 3/5, not 3/12.
+- Working (code 1): five observations, bin counts [0,1,3] and one overflow.
+  Median 8 N. The final bin [6,10] includes 10. Its fraction is 3/5, not 3/12.
 - Held (code 2): one observation, 3 N, in [3,6).
-- Maintenance (code 3): no observations; fractions/quantiles are unavailable.
-- Undeclared code 9: two observations, -1 N and 9 N; one underflow and one in
+- Maintenance (code 3): no observations. Fractions/quantiles are unavailable.
+- Undeclared code 9: two observations, -1 N and 9 N. One underflow and one in
   the final bin. They are not silently dropped or assigned to a declared state.
 
 SVG uses identical bins and fixed 0–100% bar scales for all groups. It shows
 sample counts beside the normalized fractions so a one-sample group is visibly
 different from a large group. There is no automatic “better” group or hypothesis
 test. Long labels can exceed the fixed canvas. JSON contains complete labels and
-values; SVG structure and escaping are tested, but graphical rendering is not.
+values. SVG structure and escaping are tested, but graphical rendering is not.
 
 The selected CSV preserves all original channels and exact recorded timestamp
 strings for the chosen code, in source order. Numeric value spellings are
-normalized through binary64; negative zero and lexical precision are not retained.
+normalized through binary64. Negative zero and lexical precision are not retained.
 The working export has five rows and reproduces the working histogram/quantiles
 when reopened by the original ungrouped command. To inspect unassigned rows,
 replace `--select-group 1` with `--select-group undeclared`.
 
 CSV requires an explicit selection. It refuses an undeclared numeric selector
 (use the literal `undeclared` for the combined unassigned group), an empty group,
-or a missing selection. `--select-group` is accepted only with CSV; JSON/SVG
+or a missing selection. `--select-group` is accepted only with CSV. JSON/SVG
 always show the full comparison. Preserve JSON and the raw input beside exports.
 
 Important: filtering can remove observations between adjacent exported rows.
@@ -76,7 +76,7 @@ command validates and computes the complete result before writing it.
   left-hold or timestamp shift. Every selected row belongs to exactly one group.
 - `--groups CODE=LABEL,...` declares 1–64 unique finite numeric codes and distinct
   nonblank printable labels. Declaration order controls display order. CLI labels
-  may contain `=` after the first separator but not commas; API labels may contain
+  may contain `=` after the first separator but not commas. API labels may contain
   commas. Shell-quote spaces and metacharacters. Matching is exact numeric equality
   after binary64 parsing, with no tolerance. Prefer small integer codes: distinct
   decimal spellings can round to the same value, and -0 equals 0.
@@ -86,14 +86,14 @@ command validates and computes the complete result before writing it.
 - Each observation has weight one, regardless of cadence, gaps, repeated values
   or elapsed time. Bin fractions use that group's total count, including tails.
   `fraction_of_window_samples` instead describes the group's share of all selected
-  rows. An absent group's share is 0 in a nonempty window; all fractions are null
+  rows. An absent group's share is 0 in a nonempty window. All fractions are null
   in an empty window. Empty-group quantiles are always null.
 - Quantiles use nearest-rank values at 0/25/50/75/90/95/100 percentiles within each
   group, including out-of-bin values. An even-count median is the lower central
   value. There is no interpolation, mean, confidence interval or causal claim.
 - `--window START_MS END_MS` is inclusive and uses nonnegative Int64 decimal
   timestamps. Omitting it selects all source observations. A singleton/point
-  window can contribute one observation; no time duration is calculated. Time
+  window can contribute one observation. No time duration is calculated. Time
   stays exact using BigInt internally and decimal strings in reports.
 - `--states` / `--max-gap-ms` belong to the separate duration workflow and cannot
   be combined with group comparison. Existing ungrouped/duration commands remain
@@ -105,7 +105,7 @@ The shared parser validates the entire strict UTF-8 unquoted numeric CSV before
 selection, including out-of-window rows and unselected channels. It requires
 `timestamp_ms` first, unique printable channel names, finite numeric values,
 equal column counts and strictly increasing nonnegative Int64 times. Missing
-cells and nonfinite values are errors; nothing is filled or silently discarded.
+cells and nonfinite values are errors. Nothing is filled or silently discarded.
 BOM, LF/CRLF, blank lines and a missing final newline are supported. No clock
 domain or Unix-time assumption is made.
 
@@ -120,7 +120,7 @@ the source or prove its truth. No raw source or derived result is modified.
 This command does not create a MoonData artifact, robot/session/command binding,
 immutable processing record, readiness decision, safety evidence or physical
 receipt. It never contacts a device/provider or grants dispatch authority. Reports
-and input files are held in memory; there is no streaming or large-file guarantee.
+and input files are held in memory. There is no streaming or large-file guarantee.
 No dependency install, Moon compilation, native cockpit, browser, SDK or hardware
 execution is part of this workflow qualification.
 
@@ -128,9 +128,9 @@ execution is part of this workflow qualification.
 
 `conditionedDistribution(text, { channel, unit, edges, groupBy, groups, window })`
 is exported from `scripts/telemetry-conditioned.mjs`. Groups are
-`{ value: number, label: string }`; optional window bounds are decimal strings.
+`{ value: number, label: string }`. Optional window bounds are decimal strings.
 `conditionedSvg(report)` and `selectedGroupCsv(report, selector)` accept a
-successful, unmodified report; they do not revalidate arbitrary mutable objects.
+successful, unmodified report. They do not revalidate arbitrary mutable objects.
 The histogram helper is shared with the existing ungrouped distribution path.
 
 ```sh

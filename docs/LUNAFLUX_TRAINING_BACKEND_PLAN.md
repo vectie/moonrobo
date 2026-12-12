@@ -4,7 +4,7 @@ Status: deferred alternative · 2026-11-17
 
 This is a design proposal. Source paths below identify MoonRobo's learning
 packages and the independent sibling LunaFlux checkout. The later workspace
-integration includes the current LibTorch learner; it does not implement the
+integration includes the current LibTorch learner. It does not implement the
 proposed replacement backend. Current deployment evidence is in the
 [19 November findings](E1_COMMISSIONING_FINDINGS.md).
 
@@ -32,7 +32,7 @@ The native learner does not require a Python interpreter.
 
 The separate `learning_numeric` facade uses MoonNum for host numerics and scalar
 training. Its Tape is not a device differentiation engine. Physics collection
-has its own backend selection; replacing the tensor backend does not replace
+has its own backend selection. Replacing the tensor backend does not replace
 MuJoCo or the native APIC simulation path.
 
 LunaFlux owns an inference engine with CUDA lifecycle management, typed numeric
@@ -70,9 +70,9 @@ inference scope and allocation constraints.
 
 Retain CUDA and vendor GEMM support where useful. Removing LibTorch does not
 require replacing cuBLASLt or writing every matrix multiplication kernel.
-Start with the operations and shapes used by MoonRobo rather than attempting
+Start with the operations and shapes used by MoonRobo instead of attempting
 full PyTorch compatibility. Static forward and backward plans are a candidate
-for the known networks and horizons; a universal eager graph engine is not a
+for the known networks and horizons. A universal eager graph engine is not a
 prerequisite.
 
 ## Capabilities required beyond the inference infrastructure
@@ -103,7 +103,7 @@ would change the learning algorithm even if every forward value matched.
 Reference points are the actor backward in
 [`learning.mbt`](../src/learning_aligned_gpu/learning.mbt) and the derivative
 boundaries in [`compiled_actor.mbt`](../src/learning_aligned_gpu/compiled_actor.mbt).
-This requirement concerns the learned rollout; it does not introduce a new
+This requirement concerns the learned rollout. It does not introduce a new
 requirement to differentiate through the physical simulator.
 
 ## Migration milestones
@@ -125,14 +125,14 @@ A smaller optional experiment is standalone actor inference after export. It
 can establish forward execution and artifact integration, but it does not
 satisfy the training differentiation milestones. A temporary hybrid backend
 would need explicit buffer ownership, stream synchronization, and custom
-gradient contracts; sharing a device pointer alone is insufficient.
+gradient contracts. Sharing a device pointer alone is insufficient.
 
 ## Validation and promotion
 
 Fix initial parameters, input batches, sensor noise, sample orders, and precision
 policy for comparisons. Validate forward intermediates, losses, gradients, Adam
 state, and complete updates before comparing longer training trajectories.
-Define tolerances per dtype and reduction order; do not assume bitwise equality
+Define tolerances per dtype and reduction order. Do not assume bitwise equality
 across different floating-point programs. Use independent finite-difference or
 analytical checks for small derivative cases, including geometry edge cases.
 
@@ -147,7 +147,7 @@ host transfers, and peak device and host memory at representative shapes.
 Use the same hardware, workload, precision policy, and physics backend for both
 backends. Report tensor execution separately from physics collection so a
 simulation bottleneck cannot hide a training regression. Set promotion budgets
-before evaluating performance; a native implementation does not imply a speedup.
+before evaluating performance. A native implementation does not imply a speedup.
 
 Single-update agreement establishes local numerical behavior. Sustained runs
 across fixed seeds and the existing physical evaluation protocol are required

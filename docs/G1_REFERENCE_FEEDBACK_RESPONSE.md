@@ -2,7 +2,7 @@
 
 Updated: 2026-10-23. All 36 planned conditions are measured and all 648 physical
 archives pass independent reconstruction and the native reader. Two local
-model derivative checks remain unverified; no policy is trained or adopted.
+model derivative checks remain unverified. No policy is trained or adopted.
 
 The [first-action study](G1_REFERENCE_ACTION_RESPONSE.md) found useful local
 model directions, particularly at H8, despite poor agreement for complete
@@ -19,7 +19,7 @@ All six cycle-6 world models and all 36 solver snapshots are retained: both
 replay methods, three seeds, three representative reference families and
 offsets 0/50 steps. The controller is the same run's saved cycle-5 actor.
 
-Two model gradients are computed at each state with respect to a complete
+Two model gradients are computed at each state relative to a complete
 32×29 additive control sequence: one around recorded open-loop controls, one
 through the modeled closed-loop actor, observation history and full EMA.
 **Each frozen direction is tested under both execution modes**, both signs,
@@ -38,16 +38,16 @@ action Jacobians.
 
 Feedback starts with the source episode's actual H10 observation history and
 actual/reference balance features, including the original causal EMA at the
-one-second offsets. These archived float32 tensors are promoted to float64;
-model and physics receive exactly the same initial controller memory. Later
+one-second offsets. These archived float32 tensors are promoted to float64.
+Model and physics receive exactly the same initial controller memory. Later
 observations and memory evolve from each rollout's own states. Initial full
 solver state is restored once, and never replaced by reference states again.
 Reference commands/features retain the original float32 schedule promoted to
 float64. This precision-defined diagnostic controller is not claimed bit-exact
 to the original float32 runner.
 
-Open-tape execution reuses the preceding study's 36 exact physical baselines;
-feedback has 36 newly collected baselines. Each cell compares against its own
+Open-tape execution reuses the preceding study's 36 exact physical baselines.
+Feedback has 36 newly collected baselines. Each cell compares against its own
 execution mode's baseline. The directions and subsequent unperturbed actions
 differ between modes. Consequently, the crossed comparison describes response
 and transfer, not a numerical causal effect size attributable solely to feedback.
@@ -73,8 +73,8 @@ not necessarily an ascent direction for its new execution mode.
 Realized RMS is recomputed by MoonBit from each branch's actual applied controls
 minus its matching unperturbed physical baseline, averaged over all 32 steps
 and 29 joints. The table averages ratios across both signs. Maximum amplification
-is 90.63× for a fixed-tape direction executed with feedback at 0.0001 rad;
-feedback's own directions reach 66.48× at that amplitude. These are finite
+is 90.63× for a fixed-tape direction executed with feedback at 0.0001 rad.
+Feedback's own directions reach 66.48× at that amplitude. These are finite
 trajectory responses, not intrinsic linear gain constants or a stability proof.
 
 Fixed-tape directions are physically useful in 35/36 states at both amplitudes.
@@ -86,7 +86,7 @@ versus 16.02. Direction quality, response magnitude and finite-difference scale
 must remain separate measurements.
 
 This supports investigating the modeled observation-feedback gradient path and
-finite actor step, rather than assuming that every local dynamics action
+finite actor step, instead of assuming that every local dynamics action
 direction is wrong. It does not identify one mechanism or establish that
 removing physical feedback would improve control. The next controlled ablation
 should **keep the full forward controller unchanged**, and compare actor
@@ -100,13 +100,13 @@ at 1e-6 differed from autodiff by approximately 1.4%. Before complete collection
 the protocol was revised uniformly to retain 1e-6 and also report 1e-7/1e-8 for
 every direction/execution pair. No state or physical outcome is omitted because
 of a failed local model check. The incomplete `g1-reference-feedback-response`
-directory is excluded; the complete source is its `-scales` directory.
+directory is excluded. The complete source is its `-scales` directory.
 
 Of 144 direction/execution projections, 135/140/142 pass at the three decreasing
 scales. The two unverified smallest-scale projections are both FIFO own-feedback:
-seed 1, high joint-sine, offset 50; and seed 2, stand, offset zero. At 1e-8,
+seed 1, high joint-sine, offset 50, and seed 2, stand, offset zero. At 1e-8,
 autodiff versus finite differences are 1186.62 versus 1148.13 and 3716.35 versus
-3921.12, respectively. Their large scale dependence remains unresolved; these
+3921.12, respectively. Their large scale dependence remains unresolved. These
 are not reported as verified derivatives. Physical finite-response data remain
 valid, and both flagged conditions remain in the 36-condition tables.
 
@@ -141,7 +141,7 @@ tests pass for whole-tape derivatives, common feasibility masking, exact repeat
 of restored physical feedback and zero-injection agreement with the training
 imagination formula within its original float32 discount precision. Five native
 motion-learning tests pass. `moon info` and scoped script formatting complete
-without new public MoonBit interface changes; existing warnings remain.
+without new public MoonBit interface changes. Existing warnings remain.
 
 ## Reproduce
 

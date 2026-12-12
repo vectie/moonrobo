@@ -1,7 +1,7 @@
 # G1 Reference Trajectory-State Training Duration
 
 Updated: 2026-10-23. Status: six-cycle training and independent native verification
-completed. Two seeds improve, one regresses; no complete policy qualifies.
+completed. Two seeds improve, one regresses. No complete policy qualifies.
 The complete [phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active.
 
 The [actor-state origin comparison](G1_REFERENCE_STATE_ORIGINS.md) improves all
@@ -15,7 +15,7 @@ comparison, with deliberately different total budgets.
 The [charter](../examples/learning/g1-reference-extended-training.json) fixes
 three seeds, six total cycles and the original final 27-cell quality suite
 before running. `replay-prefix` is the existing three-cycle trajectory-state
-baseline; `replay-prefix-extended` has six cycles and 72 actor steps, versus 36.
+baseline. `replay-prefix-extended` has six cycles and 72 actor steps, versus 36.
 There is no new initialization, supervised labeling, reward, optimizer setting,
 actor-origin distribution, local step cap, selection audit or quality threshold.
 Each cycle still collects 27 episodes across nine clips and 0/10/20-second origins,
@@ -25,7 +25,7 @@ actor updates from uniform current-cycle pre-action states.
 Every final policy must complete all 27 remaining 30/20/10-second trials with
 zero falls, joint RMSE ≤0.03 rad, body/root position RMSE ≤0.05 m and root angle
 RMSE ≤0.1 rad. These are known training references. Final checkpoint means the
-fixed sixth cycle; no intermediate quality-based stopping or seed selection
+fixed sixth cycle. No intermediate quality-based stopping or seed selection
 is introduced. Completed trials with excessive tracking errors still fail.
 
 ## Reconstruct, then continue
@@ -40,7 +40,7 @@ model/value/actor fitting operations and checks all three sets of weight tensors
 against their original checkpoint after each cycle. Only then does the same
 live optimizer/replay/RNG state proceed into cycle 4.
 
-This reconstructs optimizer moments through the original operations; there is
+This reconstructs optimizer moments through the original operations. There is
 no original optimizer snapshot against which to independently compare those
 moments. It is a bounded scientific reconstruction, not a complete job-resume
 product or evidence that every possible interruption can resume exactly.
@@ -54,8 +54,8 @@ new final trials are collected: 324 new, 684 paired. The preceding reset-only
 arm's unrelated physics is not recounted. Original files retain their bytes
 and are referenced in place.
 
-New provider wall time on this local CPU includes the reconstruction fits;
-it is measured elapsed time, not summed CPU core-seconds. Standalone
+New provider wall time on this local CPU includes the reconstruction fits.
+It is measured elapsed time, not summed CPU core-seconds. Standalone
 six-cycle accounting also preserves the old collection costs. Reconstruction,
 fresh fitting/collection and final evaluation are reported separately. A
 successful matched-cost or GPU speedup cannot follow from this larger-budget
@@ -76,13 +76,13 @@ All three fixed final suites have finished. No actor is selected or promoted.
 
 Seeds 0 and 1 improve survival and reduce falls, but seed 2 regresses and loses
 its two previous individually qualified cells. Seed 0 completes nine trials
-without passing their tracking limits; its pooled root angle error also
+without passing their tracking limits. Its pooled root angle error also
 increases. Seed 1 completes five and passes their individual limits, but still
 falls in its other 22 conditions. No full-policy target is reached. The mean
 and pooled scores use observed pre-fall trajectories, while qualification
 continues to require each full reference remainder and every metric.
 
-The five seed-1 passes consist of the following known pose conditions; none
+The five seed-1 passes consist of the following known pose conditions. None
 starts at 0 s or constitutes a qualified full-thirty-second reference:
 
 | Condition | Reference origin s | Completed remainder s | Joint RMSE rad | Body RMSE m | Root position RMSE m | Root angle RMSE rad |
@@ -110,11 +110,11 @@ For seed 2, the same held-out initial-policy diagnostic has normalized H32 MSE
 0.05821 after cycle 3, 0.10007 after cycle 5 and 0.09114 after cycle 6. Its local
 logit step cap never activates, so a missing cap is not the implementation
 explanation. These fixed diagnostics are not the complete final-policy state
-distribution. The model retains only the latest 20,000 fitting windows; sustained
+distribution. The model retains only the latest 20,000 fitting windows. Sustained
 collection replaces older data. This makes replay composition/model forgetting
 a concrete next controlled hypothesis, not a demonstrated cause. Test physical
 update directions and a retained older-data component before extending budgets
-again; keep fitting budgets and the quality target fixed within that comparison.
+again. Keep fitting budgets and the quality target fixed within that comparison.
 
 New provider elapsed time on the local CPU is 490.22 s, excluding independent
 verification and inherited physical collection. No cost-to-target is reached.
@@ -129,13 +129,13 @@ contains 684 episodes /200,394 transitions, including 324 new /104,169 and 360
 inherited /96,225. All pass reconstruction of causal features, sampled actions,
 shared rewards/termination and native MotionDataset reading. Source/behavior
 hashes, unchanged baseline results and complete final coverage are checked.
-Maximum feature error is 1.43e-6; control reconstruction error is 0.00001681 rad;
-reward reconstruction is exact and original quality scalars differ by at most
+Maximum feature error is 1.43e-6. Control reconstruction error is 0.00001681 rad.
+Reward reconstruction is exact and original quality scalars differ by at most
 4.49e-9 when rebuilt from float32 archives.
 
 All nine reconstructed cycle checkpoints independently match their original
 actor/model/value tensors. Uniform origin RNG draws are independently rebuilt
-for both three- and six-cycle runs. The new cycles sample 6,912 origins; seed 1's
+for both three- and six-cycle runs. The new cycles sample 6,912 origins. Seed 1's
 last cycle reaches 29.78 s after reset (mean 6.08 s), while seed 2 remains much
 earlier (last-cycle mean 2.64 s). This is an observed coverage difference, not
 evidence isolating why their learning differs.
@@ -149,9 +149,9 @@ too. These verify autodiff implementation consistency, not simulator Jacobians.
 The [compact comparison](../output/research/g1-reference-extended-training-summary.json)
 retains completed cells, per-cycle noisy collection/model errors, local step
 sizes, sampling, reconstruction hashes and measured cost components. Sixteen
-reference numerical tests and five native MotionDataset tests pass; the changed
+reference numerical tests and five native MotionDataset tests pass. The changed
 MoonBit scripts check and format. `moon info` has no errors or new public API
-change; existing toolchain warnings remain.
+change. Existing toolchain warnings remain.
 
 The complete three-versus-six-cycle comparison remains a research artifact.
 Its six-cycle FIFO arm is subsequently included in the registered
@@ -162,7 +162,7 @@ three-cycle results.
 ## Reproduce
 
 The existing study, reference assets and numerical environment are required.
-The output study directory must be new; config and source are frozen before
+The output study directory must be new. Config and source are frozen before
 launching the worker.
 
 ```sh
@@ -179,8 +179,8 @@ separate requirements.
 The subsequent [initial-anchor replay comparison](G1_REFERENCE_REPLAY_ANCHOR.md)
 now tests that retention hypothesis at the same six-cycle episode/update budget.
 Three known pose trials complete and qualify for 30 s in seed 1, whose individual
-passes rise from 5 to 9. Seed 0 gains three individual passes but has more falls;
-seed 2 recovers survival to 16.614 s without qualifying any of its sixteen
+passes rise from 5 to 9. Seed 0 gains three individual passes but has more falls.
+Seed 2 recovers survival to 16.614 s without qualifying any of its sixteen
 completions. Its old-policy H32 diagnostic worsens despite that recovery.
 All 927 paired records validate. Replay matters, but neither more survival nor
 one diagnostic prediction score establishes full-policy qualification.

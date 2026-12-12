@@ -43,7 +43,7 @@ date the local `/__e1_pose` endpoint still returned fresh data for 23 joints.
   and [English E1 guide](https://web.noetixrobotics.com/docs/en/通用人形机器人/E1%20综合使用文档/)
   do not document a network image endpoint. The English specification table
   distinguishes standard E1's `DC_V93` from Education E1's `RealSense D435I`.
-  The camera installed in this particular robot has not been identified; do
+  The camera installed in this particular robot has not been identified. Do
   not assume D435i from the generic camera-information link.
 - [NOETIX Run's official release history](https://apps.apple.com/cn/app/noetix-run/id6751874215)
   lists E1 compatibility in 2.0.6, video transmission in 2.0.0, and dual-board
@@ -53,15 +53,15 @@ date the local `/__e1_pose` endpoint still returned fresh data for 23 joints.
 - The camera methods in the public
   [Bumi MediaController](https://github.com/Noetix-Robotics/noetix_sdk_bumi/blob/95b264598ed671a76f7959a69c21b1b99f40c0b2/include/MediaController.h)
   include `subscribe_internal_video_capture` and
-  `subscribe_internal_video_desensed`. These are **Bumi interfaces**; no
+  `subscribe_internal_video_desensed`. These are **Bumi interfaces**. No
   E1-compatibility claim was found. They were not run against E1. Some Bumi
-  documentation uses the older name `get_video_capture_data`; do not invent
+  documentation uses the older name `get_video_capture_data`. Do not invent
   that method in the E1 adapter.
 
 The user has ruled out logging into the motion-control board at
 `192.168.55.102`. This audit did not connect to that board or change any robot
 service. Earlier external checks found no camera on Atlas and no image publisher
-in a bounded domain-0 DDS discovery; those checks do not establish absence of
+in a bounded domain-0 DDS discovery. Those checks do not establish absence of
 an internal camera or a feed on another transport/domain. Atlas currently uses
 `192.168.55.101`, so that address cannot be assumed to identify a separate Jetson.
 
@@ -83,7 +83,7 @@ for receiving and verifying real E1 frames.
 - The final 14,000-iteration training record. The retrain used 66 training and 9 validation motions. All 40 external benchmark sessions were held out.
 
 The model has 23 active joints, matching the current simulation experiment.
-It fixes waist roll in the vendor's 24-axis scene; this is not measured
+It fixes waist roll in the vendor's 24-axis scene. This is not measured
 hardware calibration. The viewer performs kinematics, with no robot SDK,
 motor commands or learned-policy inference.
 
@@ -130,17 +130,17 @@ MOONROBO_E1_SSH_SOCKET=/tmp/moonrobo-e1-179.sock
 ```
 
 These can be supplied as environment variables or in the ignored
-`ui/rabbita-cockpit/.env.local`. They name an existing authenticated SSH master;
-no password or private key is stored in the application. Bind local previews
+`ui/rabbita-cockpit/.env.local`. They name an existing authenticated SSH master.
+No password or private key is stored in the application. Bind local previews
 to `127.0.0.1`, as the existing dev command does. The bridge coalesces concurrent
 requests, caches successful observations for 30 seconds and bounds SSH runtime
 and output. It never enters the browser bundle.
 
 If the bridge is unavailable, the browser clearly labels the last observation
-as a snapshot with its timestamp; it does not advance progress or fabricate
+as a snapshot with its timestamp. It does not advance progress or fabricate
 losses. Static production hosting uses the dated `public/e1/training.json`
 snapshot. A fresh snapshot can be obtained by capturing the status script's
-stdout from 179; keep compiler diagnostics on stderr.
+stdout from 179. Keep compiler diagnostics on stderr.
 
 Rate calculation uses separated Docker timestamp groups, since stdout can be
 buffered. It excludes the world-only warm-up when estimating actor/critic-phase

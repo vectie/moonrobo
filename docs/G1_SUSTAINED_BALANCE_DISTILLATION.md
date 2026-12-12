@@ -24,7 +24,7 @@ Two shared deterministic ankle representations use exactly these points:
 Both also fit an optional three-coefficient waist mapping from clipped fitted
 pitch and waist speed. It removes the fitted own-ankle speed term before
 coupling. In the reduced representation that term can absorb omitted pose/rate
-effects; it is not necessarily physical damping. Censored least squares excludes
+effects. It is not necessarily physical damping. Censored least squares excludes
 labels at residual/actuator bounds from the linear solve. Coefficients and
 normalization are fitted, without copying teacher gains.
 
@@ -56,7 +56,7 @@ teacher, not old v1 policies relabeled with a larger bound.
 The predeclared ordering prefers fewer falls, longer survival, lower joint RMSE,
 then fewer active coefficients. It selects **range / 0.45 / ankle only**. This
 choice is written before any final canonical/audit rollout. Only that selected
-arm receives final evaluation; final behavior of the other arms is not inferred.
+arm receives final evaluation. Final behavior of the other arms is not inferred.
 
 ## Final Thirty-Second Physics
 
@@ -74,12 +74,12 @@ and 27 audit conditions, without repeated canonical runs for irrelevant parents.
 
 All learner stand, sway, wave, pose-offset and joint-sine conditions complete.
 Per-parent canonical RMSE is 0.035435/0.035595/0.035232 rad. Four head outputs
-replace the ankles; the other 25 outputs match the contemporaneous frozen parent
+replace the ankles. The other 25 outputs match the contemporaneous frozen parent
 exactly on each actual trajectory.
 
 The selected controller needs no explicit pose/rate input or waist replacement
 for these observed conditions. This does not prove those features never help.
-Three inherited parent seeds share one fitted law and canonical resets; the
+Three inherited parent seeds share one fitted law and canonical resets. The
 cells are correlated, not three independent new learning runs. Repeatedly studied
 procedural families and ideal simulated sensors are not an untouched release
 benchmark, noisy-sensor test or hardware evidence.
@@ -89,7 +89,7 @@ benchmark, noisy-sensor test or hardware evidence.
 [`sustained_balance.py`](../providers/motion_learning/sustained_balance.py)
 adds `moonrobo.g1-learned-balance-actor.v2`, declaring optional pose/rate/waist
 mapping, output bound, full observer, joint names and embedded frozen parent.
-Selected residual authority is 0.45 rad; original actuator position bounds
+Selected residual authority is 0.45 rad. Original actuator position bounds
 remain enforced. Old temporal/v1 loaders reject v2. No new critic is fitted.
 
 The [verified report](../output/research/g1-sustained-balance-study.json) retains
@@ -103,25 +103,25 @@ No public MoonBit API is added.
 
 The [registration record](../output/research/g1-sustained-balance-registration.json)
 publishes three selected checkpoints as `balance-sustained`. Fitting, selection
-and final evaluation archives seal separately; optional
+and final evaluation archives seal separately. Optional
 `learning-balance-selection` retains all 135 selection episodes without calling
 them fitted data. The representative dataset is only the first training episode.
 The viewer's baseline is the privileged teacher, not the old parent. Its nine
 unique canonical trials are reused for three comparisons. Viewer traces are
 reconstructed from recorded next states with the pinned model, without policy
-reruns. Existing API readback matches all three reports at thirty seconds;
+reruns. Existing API readback matches all three reports at thirty seconds.
 MoonData validation has zero findings. Numeric passes grant no release or
 physical authority.
 
 Collection takes 10.64 s and two closed-form fits take 0.027 s. All collection,
 selection, final evaluation and serialization takes 469.79 s on the two-thread
 CPU setup. Prior teacher/parent development, native verification and registration
-are excluded. The current threshold is already reached by initialization; a
+are excluded. The current threshold is already reached by initialization. A
 later comparison cannot call these initial passes a world-model/PPO advantage.
 
 ## Reproduction And Remaining Work
 
-The study is `target/learning/g1-sustained-balance`; its registration producer is
+The study is `target/learning/g1-sustained-balance`. Its registration producer is
 `target/learning/g1-sustained-balance-registration`. Archived sources, config and
 charter bind the teacher, parents and pinned G1 environment.
 

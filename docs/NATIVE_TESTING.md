@@ -10,7 +10,7 @@ moon run scripts/test_native.mbtx /absolute/path/dependencies.json src/learning_
 The runner builds and executes the independent ATen oracle, supplies required
 model/data/library paths, and runs native MoonBit tests. It neither installs
 dependencies nor starts DDS, the E1 SDK or a real-robot controller. Existing
-optional device integrations can still print their own explicit skips; this
+optional device integrations can still print their own explicit skips. This
 does not qualify CUDA, Ascend or robot execution.
 
 Example dependency profile (replace every installation path):
@@ -69,7 +69,7 @@ semantics. It also exercises CPU protocol contracts. See the
 The strict upstream Float32 verifier retains its exact dtype/weight/moment
 checks and executed-upstream provenance requirements. Select that separate
 profile by running the differential package directly with an actual
-`MOONROBO_SMC_DIFF_FIXTURES` suite; the native runner explicitly selects native
+`MOONROBO_SMC_DIFF_FIXTURES` suite. The native runner explicitly selects native
 conformance and clears that variable in its child process.
 
 Neither a native conformance pass nor existing optional-device skips establish

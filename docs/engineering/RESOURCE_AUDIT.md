@@ -6,8 +6,8 @@ See [specification](SPECIFICATION_V0.md) and [development plan](DEVELOPMENT_PLAN
 
 ## 1. Evidence and revision register
 
-These are the local revisions inspected. Several local remotes are `vectie` forks;
-their names alone do not establish upstream identity. The E1 lab, SDK and RP1 HEADs
+These are the local revisions inspected. Several local remotes are `vectie` forks.
+Their names alone do not establish upstream identity. The E1 lab, SDK and RP1 HEADs
 matched their named upstream revisions when checked during this investigation.
 The SuperMimic fork is behind its inspected upstream. Working trees were not updated.
 
@@ -26,7 +26,7 @@ Do not discard unrelated local work to obtain a clean revision.
 
 Public pages and unpinned subproject READMEs below describe what was available on
 the audit date. Pin their commit/release and archive source/license records before
-adopting them. Selected files were inspected; no complete CAD, PCB, firmware or
+adopting them. Selected files were inspected. No complete CAD, PCB, firmware or
 security audit is claimed.
 
 ## 2. E1, RP1 and G1 comparison
@@ -55,7 +55,7 @@ URDF/MJCF models and training/deployment examples. Relevant local files include:
   and [24-DoF MJCF](../../../lab/source/NoetixE1/NoetixE1/assets/robots/e1/mjcf/e1_24dof.xml).
 - `e1.py` actuator configuration and `tasks/mimic/config/e1/flat_env_cfg.py` in
   the same `source/NoetixE1/NoetixE1` package.
-- Walk/run uses a 12-action contract; inspected sim2sim inputs use 45 values ×5
+- Walk/run uses a 12-action contract. Inspected sim2sim inputs use 45 values ×5
   history. Mimic uses a distinct 24-action contract with 129 values ×5 history.
   Preserve the exported default pose, scales and gains as part of each model.
 
@@ -64,15 +64,15 @@ The lab's waist roll axis is x. MoonRobo's example
 waist joint and placeholder geometry. They are not interchangeable physics models.
 The lab's assets are a better source to evaluate, but their applicability to a
 particular physical serial/firmware still needs manufacturer confirmation and
-measurement. README Isaac Lab version references are inconsistent; freeze a tested
-dependency lock rather than choosing one from a badge.
+measurement. README Isaac Lab version references are inconsistent. Freeze a tested
+dependency lock instead of choosing one from a badge.
 
 ### E1 SDK mismatch: a concrete integration blocker
 
 The current [SDK common header](../../../sdk/include/common.h) declares namespace
 `noetix`, version 3.1.0, `DANCE = 12`, and `DEFAULT = 14`. Hardware status is delivered
 through a callback contract with 24 motor entries. The repository packages headers,
-prebuilt libraries and DDS dependencies; the old controller source files expected
+prebuilt libraries and DDS dependencies. The old controller source files expected
 by MoonRobo are absent. [Upstream SDK](https://github.com/Noetix-Robotics/noetix_sdk_e1).
 
 Current MoonRobo [adapter](../../src/sdk_e1_native/sdk_adapter.cpp) still uses
@@ -93,7 +93,7 @@ low-control candidate is likewise not qualification for SDK 3.1.0.
 
 ## 3. RP1 resource map
 
-The [RP1 umbrella](https://github.com/Roboparty/RP1) links the resources below; it
+The [RP1 umbrella](https://github.com/Roboparty/RP1) links the resources below. It
 does not itself contain the complete robot. Features described as coming soon,
 including certain world-model integrations, are not dependencies we can count as
 already implemented.
@@ -117,7 +117,7 @@ use `dt: 0.002` and decimation 10: nominal 500 Hz /50 Hz. Other configurations m
 differ. This does not prove bus timing or fault behavior on our hardware.
 
 ROMOMO's table reports RMM10062-2E: 48 V, ratio22, rated80/peak130 rpm and
-rated44/peak160 N·m; RMM6562-2E: 48 V, ratio19.5, rated60/peak200 rpm and
+rated44/peak160 N·m. RMM6562-2E: 48 V, ratio19.5, rated60/peak200 rpm and
 rated10/peak35 N·m. RMM8463-2E has a drawing entry without complete torque/speed
 figures in that table. Obtain full operating curves and their test conditions.
 
@@ -136,7 +136,7 @@ load ratings and instrument calibration before adapting them.
 | [Independent implementation](https://github.com/zita-ch/supermimic_vibed), local `smc` | Implemented learning/evaluation path, using 40 retargeted LAFAN1 clips and a G1 model; README reports its own results | Official author code or full BONES benchmark reproduction |
 | MoonRobo native implementation and saved outputs | Native execution, numerical comparisons, scoped timings, checkpoints and experiment evidence | A completed full-benchmark convergence run or hardware qualification |
 
-The official site's 129,514-motion evaluation uses training motions; its reported
+The official site's 129,514-motion evaluation uses training motions. Its reported
 coverage is distinct from held-out generalization. Its 3 h result refers to the
 full training loop, with checkpoint evaluation outside that timing. The 40-clip
 LAFAN1 experiment and individual native updates must not be relabeled as that result.
@@ -146,15 +146,15 @@ The inspected independent implementation uses 29 G1 body joints, 50 Hz control,
 four 5 ms physics substeps, 10-frame history/preview and 32-step imagination.
 It includes world-model learning, actor/critic and full-clip evaluation. Its
 precision, observation width, collision and other choices differ from the paper
-in places; retain explicit method-difference records.
+in places. Retain explicit method-difference records.
 
 ### Current upstream delta
 
-Local SMC is at `a1508d42`; inspected upstream reached
+Local SMC is at `a1508d42`. Inspected upstream reached
 `8bfc1158bd968f729fcc65d5e897a05b05ea3d36`. Relevant newer changes include:
 
 - [`2e8b623a`](https://github.com/zita-ch/supermimic_vibed/commit/2e8b623ad5371df8b576f1c328f0872e901e1fc9):
-  clip-end synthetic preview holds pose but zeroes padded velocities; preserve the
+  clip-end synthetic preview holds pose but zeroes padded velocities. Preserve the
   actual final sample's velocity.
 - [`68031e2c`](https://github.com/zita-ch/supermimic_vibed/commit/68031e2ccb2db98761dabdce89593866a150fafe):
   replay refill on resume and averaging duplicate reset-bin returns before EMA.
@@ -162,7 +162,7 @@ Local SMC is at `a1508d42`; inspected upstream reached
   ground-asset cache before simulation startup.
 
 MoonRobo already averages duplicate reset bins in
-[sampling.mbt](../../src/learning_aligned/sampling.mbt); its
+[sampling.mbt](../../src/learning_aligned/sampling.mbt). Its
 [motion padding](../../src/learning_aligned/motion.mbt) still warrants a targeted
 comparison. Do not apply every upstream change blindly. Preserve the old comparison
 source and create a newly named baseline for an upgrade.
@@ -182,7 +182,7 @@ did not improve timing and was not admitted. The batched encoder candidate was
 not admitted after numerical mismatches. The SMC compiled reference still fails
 the strict cross-language numerical gate and is a timing reference only. These
 numbers are not a full training iteration or a convergence result. The saved probe
-reported no OOM; that is not a memory guarantee for a larger complete run.
+reported no OOM. That is not a memory guarantee for a larger complete run.
 
 Next reproduction resources: frozen dataset access/split, compatible simulator
 assets, controlled numerical fixtures, source/dependency manifest, full-loop timing,
@@ -193,8 +193,8 @@ not new training.
 ## 5. RKNN GO-1 status and missing resources
 
 The local project describes RK3588 deployment, but inspected code currently shows
-an incomplete conversion experiment. This finding is limited to this checkout;
-separate untracked or external board work may exist.
+an incomplete conversion experiment. This finding is limited to this checkout.
+Separate untracked or external board work may exist.
 
 | Finding | Evidence | Required correction |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ steps and latent planning. Those dimensions do not establish the joint semantics
 for E1, G1, RP1 or our body. The published
 [GO-1 reference and GO-1 Air](https://github.com/OpenDriveLab/AgiBot-World) offer a
 baseline and an explicitly different model without the latent planner. Compare Air
-as a named alternative if appropriate; silently removing components from GO-1 is
+as a named alternative if appropriate. Silently removing components from GO-1 is
 not equivalent inference.
 
 Current [RKNN Toolkit2 documentation](https://github.com/airockchip/rknn-toolkit2)
@@ -219,7 +219,7 @@ lists v2.5.0 and distinguishes PC conversion, Lite2 Python/runtime C++ and the
 kernel driver. [RKLLM](https://github.com/airockchip/rknn-llm) provides a separate
 language-model runtime and multimodal examples. Those are candidate tools, not
 proof that GO-1's custom action head and latent planner are supported. Upgrade only
-as a measured compatibility change; keep the complete GPU reference available.
+as a measured compatibility change. Keep the complete GPU reference available.
 
 ## 6. Resource inventory beyond the named repositories
 
@@ -279,12 +279,12 @@ market scope and test programs require a qualified engineering/compliance review
 
 ## 7. Investigation limits and next evidence
 
-Not yet completed: full CAD assembly resolution; per-part BOM and schematic review;
-physical robot inventory/measurements; motor/drive characterization; manufacturer
-confirmation; supplier quotations and lead times; gated dataset access/rights;
-complete RK3588 inference; full SuperMimic training reproduction; physical walking
-or manipulation qualification; environmental or compliance testing.
+Not yet completed: full CAD assembly resolution. Per-part BOM and schematic review.
+Physical robot inventory/measurements. Motor/drive characterization. Manufacturer
+confirmation. Supplier quotations and lead times. Gated dataset access/rights.
+Complete RK3588 inference. Full SuperMimic training reproduction. Physical walking
+or manipulation qualification. Environmental or compliance testing.
 
 The [development plan](DEVELOPMENT_PLAN.md) assigns each missing resource to an
 owner and gate. This audit supports architectural decisions and a concrete work
-program; it does not certify a design ready to fabricate or operate.
+program. It does not certify a design ready to fabricate or operate.

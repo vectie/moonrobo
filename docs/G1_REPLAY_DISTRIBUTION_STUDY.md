@@ -27,14 +27,14 @@ Three batch-64 distributions are compared over three coupled draws per actor,
 with and without the value tail. Mixed has 32 teacher and 32 current points.
 Teacher/current-only batches retain the corresponding shared 32 indices and
 add 32 independent points from that source. Draw zero reconstructs the original
-trainer's mixed first batch exactly; its resulting preview seed-zero actor
+trainer's mixed first batch exactly. Its resulting preview seed-zero actor
 matches the actual saved one-update actor bit for bit. Other draws use declared
-seed offsets, rather than choosing a favorable draw after scoring.
+seed offsets, instead of choosing a favorable draw after scoring.
 
 Every direction is one fresh Adam step at the existing 0.0001 learning rate.
 The same saved simulator integration states, causal actor memory and reference
 phases score each direction. Restored baseline trajectories pass the 1e-8
-tolerance. Physical local return ends at H32 or a fall; remaining return ends
+tolerance. Physical local return ends at H32 or a fall. Remaining return ends
 at the original ten-second task boundary or a fall. Snapshots overlap within
 episodes, and different draws reuse actors/origins. Counts below are diagnostic
 batch counts, not independent qualification trials or significance estimates.
@@ -70,11 +70,11 @@ draws from a dedicated generator. Unused current-index draws preserve the
 original main sampler cadence. Both preview actors selected at update one match
 the previously diagnosed teacher direction exactly, including all parameter
 and normalization tensors. This verifies the sampling intervention against
-actual trained checkpoints, rather than only reimplementing a sampler in a test.
+actual trained checkpoints, instead of only reimplementing a sampler in a test.
 
 Validation seeds 30–32 select weights, including update zero. New final seeds
 9200–9202 do not select weights. Prior selected mixed-tail actors are independently
-re-scored on these same final conditions; the earlier 9100 results are not used
+re-scored on these same final conditions. The earlier 9100 results are not used
 as if they were paired outcomes:
 
 | Inputs / seed | Teacher selected update | Prior mixed → teacher survival (s) | Prior mixed → teacher RMSE (rad) | Teacher falls / 9 |
@@ -105,7 +105,7 @@ Training cells register as `temporal-teacher-value-frame` and
 `temporal-teacher-value-preview`, with selected/latest actor-value pairs,
 reused world-model evidence, actual critic/audit physics and teacher replay.
 Full MoonData validation has zero findings. Frozen-direction probes remain
-local diagnostics; they are not fabricated training successes or hardware
+local diagnostics. They are not fabricated training successes or hardware
 qualification. No policy gains physical authority through registration.
 
 ```sh
@@ -117,7 +117,7 @@ moon run --target native scripts/report_g1_teacher_value.mbtx /absolute/path/to/
 
 Use fresh probe/training directories. Sources and charters are frozen before
 workers launch. The trainer's absent `actor_replay_distribution` still defaults
-to the previous mixed path; the teacher branch adds no actor/critic parameters
+to the previous mixed path. The teacher branch adds no actor/critic parameters
 or public MoonBit API. Existing 37 numerical and ten relevant MoonBit tests pass,
 alongside actual restored-physics, frozen-weight and saved-first-step checks.
 `moon info` and scoped formatting complete before handoff.

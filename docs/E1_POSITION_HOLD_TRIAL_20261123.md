@@ -22,19 +22,19 @@ the same effort amplitude/slew limits. No tuning or nominal-zero substitutions
 are admitted. The existing measured-pose profile still binds the persistent
 negative right-knee raw value. All 24 position references stay fixed, including
 both elbows. Only the 12 leg feedforward fields can change according to the
-independently recomputed position integral; reported torque is not an input.
+independently recomputed position integral. Reported torque is not an input.
 
 The numeric state is shared by separate shadow and trial wrappers. Shadow
 powered-use rejection remains. The finite wrapper additionally latches on its
-one-second deadline. The planner stops normally at one second; the sender
+one-second deadline. The planner stops normally at one second. The sender
 retains its 1.25-second outer hold timeout. Existing freshness, sequence, peer,
 gains, motor-health and stationary/glitch checks remain. Any guard stop ends
-the attempt; there is no automatic retry or elbow stage.
+the attempt. There is no automatic retry or elbow stage.
 
-`MOONROBO_E1_POSITION_HOLD_TRIAL` selects the request;
+`MOONROBO_E1_POSITION_HOLD_TRIAL` selects the request.
 `MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT` supplies its pinned audit. Launcher and
 coordinator restrict it to hold, rejecting simultaneous shadow/reported-effort
-flags. Preview through `shadow hold`; only a separately requested `live hold`
+flags. Preview through `shadow hold`. Only a separately requested `live hold`
 creates command writers. The default transport still rejects adaptive effort
 without explicit trial admission and rejects every shadow-marked target.
 Trial metadata cannot disappear or change. Its receipt cannot authorize actor
@@ -53,13 +53,13 @@ takeover, which remains a separate uncommissioned transition.
   disconnected after approximately 0.999 seconds. Both test endpoints enforce
   the loopback-only namespace before creating participants.
 - Fresh E1 telemetry shadow `position-trial-shadow-20261123-1` completed in
-  1,002 ms with 88 proposals and 700 planner packets; its complete passive
+  1,002 ms with 88 proposals and 700 planner packets. Its complete passive
   capture contains 13,870 records. All 24 references stayed fixed. Maximum
   proposed bias was 0.018146018657684324 Nm, and largest accepted measured leg
   variation was 0.021856605344040804 degrees. Six left/bilateral and one
   right-only isolated ankle events cleared. Every input/calculation matched
   the saved capture. All process exits were zero except expected passive
-  capture timeout 124; both feed errors were null. No command writers existed.
+  capture timeout 124. Both feed errors were null. No command writers existed.
 
 Named paths are relative to
 `/home/jiaanguo/lunakine-deployment-20261117/actor-elbows-20261121` on `.191`.
@@ -89,7 +89,7 @@ then requested one `live hold` with the explicit request and evidence.
 | Operator observation | “平稳”; handheld “正常” |
 
 The gradual raw position changes and broadly matching velocity integral support
-real settling rather than an isolated decoding spike. The integral correction
+real settling instead of an isolated decoding spike. The integral correction
 was computed and sent, but this run did not maintain the pose within the existing
 bound. Wire verification does not prove the firmware applied the requested
 effort. Unknown initial support effort remains a plausible cause, not a
@@ -97,16 +97,16 @@ confirmed firmware diagnosis. No gain change, threshold relaxation, zero-offset
 change or powered retry followed.
 
 Audit proposals and raw inputs with `audit_shadow_hold_effort.py --trial RUN
-PROFILE SHADOW_AUDIT NEW_REPORT`; this also records partial failed trials
+PROFILE SHADOW_AUDIT NEW_REPORT`. This also records partial failed trials
 without calling them completed holds. Decode captured commands with
 `e1_command_packets.py WIRE READY NEW_REPORT --position-hold-trial PROFILE`.
 Every wire frame must match an identical fresh admitted proposal, including
 its feedforward. `measure_trial.mbtx` reports active/post-disconnect raw
-motion; isolated ankle spikes and reserved record 23 need separate treatment.
+motion. Isolated ankle spikes and reserved record 23 need separate treatment.
 
 The operator supplied steadiness and handheld-response observations after the
-stop. They are recorded as operator evidence, separately from the packet audit;
-telemetry cannot establish factory ownership. Because holding failed, no
+stop. They are recorded as operator evidence, separately from the packet audit.
+Telemetry cannot establish factory ownership. Because holding failed, no
 successful-hold handback receipt was issued and actor takeover remains blocked.
 The [compact evidence record](evidence/e1-position-hold-trial-20261123.json)
 retains the result and raw-artifact hashes.

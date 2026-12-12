@@ -3,16 +3,16 @@
 Updated: 2026-10-23. This follows the failed [ten-second study](G1_LONG_DURATION_STUDY.md).
 It tests whether short prediction scores conceal poor action sensitivities,
 then exercises the planned actor-horizon/critic-boundary ablation. All results
-are simulator development evidence; stable control remains unproven.
+are simulator development evidence. Stable control remains unproven.
 
 ## Recorded Failure-Tail Probe
 
 The [fixed protocol](../examples/learning/g1-tail-model-probe.json) uses the
 incoming long-study seed-one actor, canonical stand/sway/wave cases and reset
-seeds 730–732. Requested start times are 1.0, 1.5, 1.8, 2.0 and 2.2 seconds;
-prediction horizons are 1, 8 and 32 steps. Both compared models use the same
+seeds 730–732. Requested start times are 1.0, 1.5, 1.8, 2.0 and 2.2 seconds.
+Prediction horizons are 1, 8 and 32 steps. Both compared models use the same
 recorded actions, full MuJoCo integration snapshots, clipping and initial-model
-normalization scale. The old model is the goal-refinement fit; the new one is
+normalization scale. The old model is the goal-refinement fit. The new one is
 the sparse-tail long-study fit. Replay restoration error is exactly zero.
 
 Of 135 requested windows, 105 are available and 30 cross an episode end.
@@ -29,7 +29,7 @@ post-fall invented controls fill the gap.
 In the 14 eight-step windows starting at or after two seconds, old/new error
 is 0.06618/0.09492. Better global short-window error therefore does not establish
 better prediction near these failures. These windows overlap and share nine
-source episodes; they are not independent motion trials.
+source episodes. They are not independent motion trials.
 
 Eight seeded random action-sequence directions per window are checked at L2
 perturbations 0.001, 0.01 and 0.1 rad. For 32-step windows, old/new directional
@@ -40,7 +40,7 @@ scales on only 67.1%, so contact sensitivity remains scale-dependent.
 The probe also moves along each model's own normalized return gradient. At
 0.01 rad sequence norm, this improves actual physical return in 17/19 old-model
 windows but only 7/19 new-model windows. New-model mean return change is still
-positive (0.00693), despite that low fraction; do not replace the distribution
+positive (0.00693), despite that low fraction. Do not replace the distribution
 with a claim that every direction hurts. Returns include the shared smoothness
 penalty and soft survival, use fixed recorded actions, and exclude critic
 bootstrap. This is neither a closed-loop actor-parameter gradient nor a
@@ -63,7 +63,7 @@ configurations before executing any cell: horizons 8/32 crossed with terminal
 actor critic bootstrap off/on. Each cell has three seeds, 200 updates, batch
 64, the same long-study model seed zero, weights-only initial actors, reward,
 normalization and action bound. Critic fitting and GAE remain active in every
-cell; the switch removes only its terminal contribution to the actor objective.
+cell. The switch removes only its terminal contribution to the actor objective.
 This is not an ablation of every critic use in the learning system.
 
 Validation uses seeds 30–32 at updates 0/50/100/150/200. Every one of the 12
@@ -79,8 +79,8 @@ protocol. It does not rule out unmeasured updates between those checkpoints.
 | 32 / on | 1.3467 / 1.3000 / 1.3400 |
 
 Initial validation survival is 1.6867/2.3067/2.0000 s. All listed validation
-trials fall. Selected actors are the same incoming three actors across cells;
-fresh final seeds 740–742 give 1.6467/2.3667/1.9178 s mean survival and 9/9
+trials fall. Selected actors are the same incoming three actors across cells.
+Fresh final seeds 740–742 give 1.6467/2.3667/1.9178 s mean survival and 9/9
 falls for each actor. Repeated evaluation in four cells is not 12 independent
 learned controllers. Every candidate remains unqualified.
 
@@ -112,19 +112,19 @@ The targeted model change masks absolute root X/Y from the network's inputs
 while preserving their residual integration in its outputs. Height, orientation,
 velocities, actions and context remain inputs. It imposes neither yaw invariance
 nor general terrain invariance. The new encoding is explicitly a v2 dynamics
-checkpoint; existing v1 checkpoints retain their original input computation.
+checkpoint. Existing v1 checkpoints retain their original input computation.
 The [fit configuration](../examples/learning/g1-dynamics-invariant-fit.json)
 uses exactly the same data, statistics, seeds, width, sampling and 400-update
 budget as the preceding long fit. Control thresholds remain unchanged.
 
-The physical translation check stays below 3.1e-12; the new model's 32-step
+The physical translation check stays below 3.1e-12. The new model's 32-step
 equivariance MSE is 2.3e-32, versus 0.41559 for the preceding model on the same
 normalization scale. On the original 19 tail-probe windows, model-ascent return
 improvement at 0.01 rad rises from 7/19 to 19/19, while random-direction sign
 agreement rises from 48.7% to 57.2%. State prediction MSE worsens from 0.12400
 to 0.15588. This is a targeted symmetry/gradient improvement, not a general
 prediction improvement. These model comparisons use the long fit's common
-scale; do not compare their absolute MSE to the earlier short-fit-scaled table.
+scale. Do not compare their absolute MSE to the earlier short-fit-scaled table.
 
 The new world model is frozen during three 200-update policy fits, all with
 32-step imagination and terminal critic bootstrap enabled. Validation chooses
@@ -139,13 +139,13 @@ and its selected candidate under identical conditions:
 
 Seed zero survives longer with worse tracking. The other selected actors'
 recorded trajectories are exactly unchanged under an independent evaluation.
-No candidate reaches the ten-second gate; the best incoming actor remains the
+No candidate reaches the ten-second gate. The best incoming actor remains the
 best selected actor. All refitted dynamics input-gradient/reload diagnostics and
 all actor reload/frozen-model checks pass. The [paired comparison](../output/research/g1-invariant-comparison.json)
 preserves the scope and both sets of metrics.
 The critic still consumes privileged state including absolute root X/Y. This
 change makes the world model equivariant, not the complete actor/critic
-objective; critic sensitivity to an arbitrary horizontal origin needs its own
+objective. Critic sensitivity to an arbitrary horizontal origin needs its own
 measurement before attributing remaining failures entirely to data coverage.
 
 ```sh
@@ -160,7 +160,7 @@ The four ablation cells are registered as `h8-no-bootstrap`, `h8-bootstrap`,
 as `invariant-refinement`. Each source retains all three candidates, selected
 and latest weights, the shared transition dataset, fit report and original
 physical traces. Identical data payloads deduplicate through the existing
-BlobStore; no new catalog or job service was added. All five experiments remain
+BlobStore. No new catalog or job service was added. All five experiments remain
 unqualified, with physical execution authority false. Complete payload validation
 has zero findings.
 
@@ -178,6 +178,6 @@ package or cockpit implementation changes are needed for these experiments.
 The subsequent [counterfactual study](G1_COUNTERFACTUAL_STUDY.md) measures large
 critic-origin sensitivity, removes it, and adds 108 restored physical training
 branches. A 2×2 study selects one updated candidate with longer survival and
-worse tracking; all still fall. Critic return calibration and stable balance
+worse tracking. All still fall. Critic return calibration and stable balance
 remain unresolved. Matched efficiency, a reliable controller, complete job recovery and
-the wider phase gates remain unfinished; production hardening stays deferred.
+the wider phase gates remain unfinished. Production hardening stays deferred.

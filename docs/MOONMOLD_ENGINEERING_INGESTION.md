@@ -11,7 +11,7 @@ with `qualification_claimed: false`.
 
 Quality gates require exact child identity/digest, current parent, lossless
 engineering transform, MoonRobo consumer authorization, digital-artifact claim
-ceiling, and explicit units/frame. This import is an engineering candidate;
+ceiling, and explicit units/frame. This import is an engineering candidate.
 MoonRobo qualification remains a separate process and cannot be inferred from
 MoonMold.
 

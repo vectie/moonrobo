@@ -1,6 +1,6 @@
 # Last-Cycle Model And Physics Alignment
 
-Updated: 2026-10-23. Status: six saved actor pairs compared; all 36 paired
+Updated: 2026-10-23. Status: six saved actor pairs compared. All 36 paired
 physical archives independently verified. No new policy is trained or adopted.
 
 The [initial-anchor study](G1_REFERENCE_REPLAY_ANCHOR.md) obtains three complete
@@ -21,7 +21,7 @@ Each trial starts at reference origin zero and requests the full thirty seconds.
 For each run, the cycle-6 world model stays frozen. Its before/after policies
 are the actual saved cycle-5 and cycle-6 actors, not new perturbations or a
 selected intermediate checkpoint. The eighteen cycle-6 trials are reused from
-the original final evaluations; eighteen missing cycle-5 trials are new CPU
+the original final evaluations. Eighteen missing cycle-5 trials are new CPU
 MuJoCo collection. Each pair starts with exactly equal archived float32 state,
 policy history and actual/reference observer features. Full solver state comes
 from the unchanged reference snapshot through the existing physical harness.
@@ -37,13 +37,13 @@ Three complementary measurements are kept separate:
   no score. Physical controls in these diagnostics are not imagined controls.
 - H32 imagined returns at 256 fixed uniformly sampled transitions from each run's
   actual cycle-6 training collection. Causal history, EMA, phase and remaining
-  duration are restored. This checks the sampled training-state objective; it
+  duration are restored. This checks the sampled training-state objective. It
   does not supply physical counterfactual returns from those states or reproduce
   the exact optimizer minibatches.
 
 There is no new fitting, optimization, amplitude search, checkpoint selection,
 motion coverage, full-suite qualification or physical execution authority.
-These are known development references; repeated final-suite diagnosis does
+These are known development references. Repeated final-suite diagnosis does
 not constitute an untouched generalization test.
 
 ## Results
@@ -65,15 +65,15 @@ not the original 27-cell suite statistics.
 
 The predicted H32 change has the same sign as actual H32 change in **8/18**
 conditions. Its sign matches actual full-return change in **13/18**, a comparison
-of different horizons rather than a calibrated long-term prediction. Anchor seed
-1's short-term prediction gets all three signs wrong despite actual gains;
-anchor seed 2 predicts three gains while actual H32 returns all decline, yet its
+of different horizons instead of a calibrated long-term prediction. Anchor seed
+1's short-term prediction gets all three signs wrong despite actual gains.
+Anchor seed 2 predicts three gains while actual H32 returns all decline, yet its
 stand/sine full returns improve. FIFO seed 0 similarly loses early reward while
 gaining full return in all three conditions. Neither early reward nor survival
 alone captures the complete tracking target.
 
 On the fixed cycle-6 training-state samples, imagined return improves in five
-of six runs. FIFO seed 2 declines by 0.06559 even on that sample; the other
+of six runs. FIFO seed 2 declines by 0.06559 even on that sample. The other
 changes are +0.15652/+0.15636 for FIFO and +0.05483/+0.04197/+0.22800 for anchor.
 This finite-update diagnostic does not establish whether that particular
 decline comes from optimizer moments, minibatch variation or another cause.
@@ -84,7 +84,7 @@ harmful, or a guarantee that another prediction loss will fix control. The next
 useful controlled check is local physical action-response agreement at fixed
 restored states, before changing model fitting or extending the actor budget.
 Larger motion sources and an independent unseen-motion split remain necessary
-parts of the full plan; this diagnostic does not replace them.
+parts of the full plan. This diagnostic does not replace them.
 
 ## Evidence and verification
 
@@ -92,7 +92,7 @@ The [verified report](../output/research/g1-reference-last-cycle.json) contains
 36 episodes / **21,184 transitions**: 18 new / **8,246** and 18 reused / 12,938.
 Independent reloads check source/actor/model hashes, causal features, actor
 means, applied controls, reward/termination and reconstructed quality. Every
-physical archive passes the native MotionDataset reader; MoonBit independently
+physical archive passes the native MotionDataset reader. MoonBit independently
 recomputes discounted prefix/full returns from streamed rewards. Maximum feature
 error is 1.37e-6, actor mean error 2.98e-7, applied-control error 0.00001371 rad
 and quality reconstruction difference 3.26e-9. Reward reconstruction is exact.
@@ -105,7 +105,7 @@ no cost-to-target or GPU-hours claim. Three focused numerical tests pass for
 episode window boundaries, terminal reward accounting and unequal-batch metric
 weighting. No public MoonBit API or existing platform record is changed.
 All five native motion-learning tests pass.
-`moon info` and scoped script formatting complete; existing toolchain warnings
+`moon info` and scoped script formatting complete. Existing toolchain warnings
 remain. The whole SuperMimic plan remains in progress.
 
 ## Reproduce
@@ -125,6 +125,6 @@ This diagnostic is a local research artifact. The registered
 The subsequent [physical action-response study](G1_REFERENCE_ACTION_RESPONSE.md)
 now measures first-control gradients with later controls fixed at 36 states.
 H8 positive directions improve physical return in 36/36 states at both fixed
-amplitudes; H32 improves 27/36 and 32/36. This narrows the next investigation
+amplitudes. H32 improves 27/36 and 32/36. This narrows the next investigation
 to complete action sequences and feedback, without resolving the full-policy
 quality failure or claiming every world-model gradient is inaccurate.

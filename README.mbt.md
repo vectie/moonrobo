@@ -6,8 +6,8 @@
 
 MoonRobo is the physical-world interface layer for the Moon agent suite.
 
-It should bring robots into the same operating model as MoonDesk, MoonTown,
-MoonBook, MoonClaw, and MoonGate, while keeping the physical execution boundary
+It brings robots into the same operating model as MoonDesk, MoonTown,
+MoonBook, MoonClaw, and MoonGate while keeping the physical execution boundary
 explicit and auditable.
 
 MoonRobo is built around:
@@ -33,8 +33,8 @@ January SDK fixes and supervised two-elbow hardware trials. The
 [E1 deployment runbook](deploy/e1/README.md) includes read-only live mirroring
 and isolated regression tests. The selected
 [LunaKine plan](docs/LUNAKINE_DEPLOYMENT_PLAN.md) keeps LibTorch/CUDA training
-in MoonRobo, LunaFlux/MiniCPM on DGX Spark and actor inference on the separate
-Ascend host; physical actor qualification remains separate from the elbow demo.
+in MoonRobo, LunaFlux/MiniCPM on DGX Spark, and actor inference on the separate
+Ascend host. Physical actor qualification remains separate from the elbow demo.
 
 ## Open MoonRobo
 
@@ -74,7 +74,7 @@ gateway.
 - MoonData owns raw and derived robot data: captures, datasets, episodes,
   frames, quality reports, annotations, lineage, and export manifests.
 - MoonGate owns observability, suite status, usage, and runtime metrics.
-- MoonLib owns shared MoonSuite filesystem contracts; MoonRobo product-home and
+- MoonLib owns shared MoonSuite filesystem contracts. MoonRobo product-home and
   suite-temp helpers are thin adapters over `@moonsuite`.
 - MoonRobo owns robot-facing interfaces: robot profiles, digital twins,
   command intents, telemetry, safety gates, bridge protocols, teleoperation,
@@ -101,7 +101,7 @@ mechanism, scenario, and joint counts.
 Validation re-derives the profile from the persisted typed design, checks every
 profile joint against the URDF, and rejects identity drift, missing design
 evidence, unsafe bridge configuration, or non-digital policy. Passing this gate
-means structure-and-safety validated for MoonMoon handoff; it does not mean
+means structure-and-safety validated for MoonMoon handoff. It does not mean
 mission performance or physical readiness.
 
 ## Closed Robot-Agent Loop
@@ -133,9 +133,9 @@ product-owned implementation surfaces.
 
 MoonRobo now publishes [`pack.json`](pack.json) and the executable
 `moonrobo-local-v1` adapter. The cross-product digital-model operation is
-`moonrobo/robot.integrate-digital-model@0.2.0`; readiness inspection and
+`moonrobo/robot.integrate-digital-model@0.2.0`, while readiness inspection and
 governed command ingress are separate typed operations. The adapter persists
-attempts and reconciles unknown outcomes before any retry. It never exposes
+attempts and reconciles unknown outcomes before any retry, and never exposes
 physical-effect authority.
 
 ## Documents
@@ -207,64 +207,67 @@ memory, bounded tool registration, healthy runtime evidence, and at least one
 task-execution snapshot. `GET /api/moonrobo/loop-proof` answers the product
 question directly: it scores the proposed closed loop across digital/physical
 mapping, Robobook/MoonBook memory, user-message ledger, MoonFlow/MoonClaw
-attempt receipts, canonical Robo loop artifact, and verified physical feedback. The
-bounded `POST /api/moonrobo/prove-loop` route then takes the same product goal
+attempt receipts, canonical Robo loop artifact, and verified physical feedback.
+
+The bounded `POST /api/moonrobo/prove-loop` route takes the same product goal
 as far as the current RoboBook root can prove without making a policy decision:
 it bootstraps non-physical substrate, reconciles queued feedback evidence when
 available, persists `.moonsuite/products/moonrobo/prove-loop/{proof_id}.json`,
 writes the refreshed MoonBook memory pack, and returns before/after loop-proof
-evidence. If the next
-missing item is a robot routine command, it stops at
-`POST /api/moonrobo/gateway/command`; MoonClaw must choose and submit that
+evidence. If the next missing item is a robot routine command, it stops at
+`POST /api/moonrobo/gateway/command` so MoonClaw can choose and submit that
 command. The plan turns every failing readiness check into a safe next route,
 such as tool-registry bootstrap, MoonBook memory persistence, runtime
 supervision, MoonClaw command ingress, or platform-queue review.
-`POST /api/moonrobo/bootstrap` applies the non-physical
-substrate steps for a fresh root: bounded tool registry, MoonBook memory, and a
-first reviewed task message. `POST /api/moonrobo/advance` then moves that
-reviewed message through one safety gate at a time, stopping at live-runtime
-validation before any physical dispatch. Those lower-level routes remain
-explicit repair tools. The user-message product lane starts in MoonRobo and
-hands declared work to MoonFlow. When generic reasoning is needed, MoonClaw
-invokes the selected MoonRobo adapter operation. Rabbita does not need a
-separate chat platform: the message remains a MoonBook task message, and
-MoonFlow/MoonClaw receipts retain the agent-side execution record.
+
+`POST /api/moonrobo/bootstrap` applies the non-physical substrate steps for a
+fresh root: bounded tool registry, MoonBook memory, and a first reviewed task
+message. `POST /api/moonrobo/advance` then moves that reviewed message through
+one safety gate at a time, stopping at live-runtime validation before any
+physical dispatch. Those lower-level routes remain explicit repair tools. The
+user-message product lane starts in MoonRobo and hands declared work to
+MoonFlow. When generic reasoning is needed, MoonClaw invokes the selected
+MoonRobo adapter operation. Rabbita does not need a separate chat platform: the
+message remains a MoonBook task message, and MoonFlow/MoonClaw receipts retain
+the agent-side execution record.
+
 `GET /api/moonrobo/session` exposes that same session as a read-only product
-surface: Rabbita, MoonTown, and MoonClaw can read the current Robo session,
+surface. Rabbita, MoonTown, and MoonClaw can read the current Robo session,
 conversation, resident mapping, execution proof, latest loop summary, latest
 turn/step evidence, memory pack, and current owner/route decision without
-creating a second chat store or starting a new task.
-Rabbita now loads this route directly in the task surface, so the cockpit shows
-the canonical one-to-one Robo session before the lower-level task ledger and
-conversation details, while also restoring who owns the next safe action.
-`POST /api/moonrobo/loop` is now the preferred MoonRobo product loop. One
-request may carry a user task message, persists a canonical loop artifact under
+creating a second chat store or starting a new task. Rabbita loads this route
+directly in the task surface, so the cockpit shows the canonical one-to-one
+Robo session before the lower-level task ledger and conversation details, while
+also restoring who owns the next safe action.
+
+`POST /api/moonrobo/loop` is the preferred MoonRobo product loop. One request
+may carry a user task message, persists a canonical loop artifact under
 `.moonsuite/products/moonrobo/robo-loops/`, and stops at the current owner
 handoff. When that owner is MoonClaw, MoonClaw's gateway performs the policy
-step from MoonRobo context.
-`GET /api/moonrobo/loops` and `GET /api/moonrobo/loops/{loop_id}` expose that
-history for replay and audit. The lower-level `ask`, `turn`, and `step` routes
-remain the concise components used by the loop and by focused debugging tools,
-not a separate chat platform.
-The default Rabbita "Ask Robo" action now posts to `POST /api/moonrobo/loop`,
-then reloads loop, turn, step, session, memory, readiness, and proof evidence.
-The task surface shows the canonical loop artifact first, with durable turn and
-step history still available for replay and debugging.
-MoonRobo does not expose a second agent runtime.
-`GET /api/moonrobo/steps` and `GET /api/moonrobo/steps/{step_id}` remain history
-surfaces for existing Robo step artifacts. New attempts are persisted through
-MoonFlow and MoonClaw generic receipts so the next step is grounded in MoonBook
-memory and MoonRobo evidence rather than ephemeral chat.
+step from MoonRobo context. `GET /api/moonrobo/loops` and
+`GET /api/moonrobo/loops/{loop_id}` expose that history for replay and audit.
+The lower-level `ask`, `turn`, and `step` routes remain the concise components
+used by the loop and by focused debugging tools, not a separate chat platform.
+The default Rabbita "Ask Robo" action posts to `POST /api/moonrobo/loop`, then
+reloads loop, turn, step, session, memory, readiness, and proof evidence. The
+task surface shows the canonical loop artifact first, with durable turn and step
+history still available for replay and debugging. MoonRobo does not expose a
+second agent runtime. `GET /api/moonrobo/steps` and
+`GET /api/moonrobo/steps/{step_id}` remain history surfaces for existing Robo
+step artifacts. New attempts are persisted through MoonFlow and MoonClaw generic
+receipts so the next step is grounded in MoonBook memory and MoonRobo evidence
+instead of ephemeral chat.
+
 When a command-enabled sidecar returns command feedback telemetry, MoonRobo
 persists that frame and a matching runtime-health record directly into the same
-execution snapshot.
-`POST /api/moonrobo/executions/feedback` is the explicit gateway-server
-version of that same binding: given an existing execution snapshot and a
-telemetry frame, it persists the frame, checks robot/bridge identity and command
-echo evidence, rewrites the snapshot, refreshes MoonBook memory, and updates
-the execution proof report.
-The final MoonBook memory pack for that task is written after the snapshot, so
-Robo remembers the completed execution immediately.
+execution snapshot. `POST /api/moonrobo/executions/feedback` is the explicit
+gateway-server version of that same binding: given an existing execution
+snapshot and a telemetry frame, it persists the frame, checks robot/bridge
+identity and command echo evidence, rewrites the snapshot, refreshes MoonBook
+memory, and updates the execution proof report. The final MoonBook memory pack
+for that task is written after the snapshot, so Robo remembers the completed
+execution immediately.
+
 `GET /api/moonrobo/executions` projects persisted task-execution snapshots into
 a proof report with the latest task, bridge status, runtime status, physical
 feedback status, and verified count after matched telemetry is captured from
@@ -274,66 +277,67 @@ agree, and the command outcome is classified for the executed capability
 (`motion-feedback-checked`, `stop-feedback-checked`, or another explicit
 outcome state). A matched telemetry frame is only `*-observed` until the
 feedback artifact also echoes the submitted command capability, intent id, and
-any persisted walk/run parameters. That same checked proof state now feeds the
-MoonTown resident,
-MoonBook memory, MoonClaw context, and
+any persisted walk/run parameters. That same checked proof state feeds the
+MoonTown resident, MoonBook memory, MoonClaw context, and
 `/api/moonrobo/platform-queue`, where an unverified latest execution becomes
 `bind-execution-feedback` work against `/api/moonrobo/executions/feedback`
 before more robot work is scheduled.
+
 `POST /api/moonrobo/runtime-proof` is the next bridge between software
 readiness and physical readiness: it accepts a telemetry frame from the active
 supervised runtime, verifies that the frame matches the selected RoboBook robot
 and bridge ids, persists the full frame under `runs/telemetry/runtime-proof/`,
-and records that artifact path in runtime-health proof evidence.
-The MoonFlow/MoonClaw/MoonRobo adapter path turns a user message into one
-durable governed attempt. It captures MoonRobo context, selects a declared
-operation, invokes the safe product-owned step, and records refusal or
-completion evidence. Until those adapter runs are green on a live RoboBook
-root, the remaining first-goal work is real hardware runtime evidence,
-calibrated stability, and sustained MoonTown scheduling over the same proof
-surface, not a separate chat platform. Rabbita and the desktop host can now run repeated
-validation through
+and records that artifact path in runtime-health proof evidence. The
+MoonFlow/MoonClaw/MoonRobo adapter path turns a user message into one durable
+governed attempt. It captures MoonRobo context, selects a declared operation,
+invokes the safe product-owned step, and records refusal or completion evidence.
+Until those adapter runs are green on a live RoboBook root, the remaining
+first-goal work is real hardware runtime evidence, calibrated stability, and
+sustained MoonTown scheduling over the same proof surface, not a separate chat
+platform.
+
+Rabbita and the desktop host can run repeated validation through
 `POST /api/runtime/validation/session`, which persists every sample report, the
 latest aggregate validation session, and a session-derived calibration plan.
-`GET /api/moonclaw/runtime-calibration/latest` projects that plan as MoonClaw work,
-and `POST /api/moonclaw/runtime-calibration/resolve` persists the operator or
-MoonClaw resolution under
+`GET /api/moonclaw/runtime-calibration/latest` projects that plan as MoonClaw
+work, and `POST /api/moonclaw/runtime-calibration/resolve` persists the operator
+or MoonClaw resolution under
 `.moonsuite/products/moonrobo/runtime-calibration/resolutions/`. Until a newer
 validation session exists, `/api/moonrobo/platform-queue` raises a
 higher-priority `validate-runtime` item that points back to
 `POST /api/runtime/validation/session`, so the same evidence loop proves the
-fix before another robot-routine attempt. Readiness now projects that
-same state as dispatch blockers: unresolved calibration points to
-`/api/moonclaw/runtime-calibration/latest`, and a resolved calibration action blocks
-physical dispatch until a newer validation session is persisted through
+fix before another robot-routine attempt. Readiness projects that same state as
+dispatch blockers: unresolved calibration points to
+`/api/moonclaw/runtime-calibration/latest`, and a resolved calibration action
+blocks physical dispatch until a newer validation session is persisted through
 `POST /api/runtime/validation/session`. A newer ready validation session clears
 stale calibration pressure even if an older plan remains on disk.
+
 That puts the project at the first software proof surface for the user-visible
 physical milestone: one digital Robo identity can accept a user message, pass
 through MoonClaw/MoonRobo recovery, persist one combined proof artifact, and
 report whether the live execution is verified. `GET /api/moonrobo/loop-proof`
-and `moon run cmd/main -- loop-proof [robobook-root]` now summarize that state
-as complete, operational-unproven, or incomplete; `moon run cmd/main --
-prove-loop [robobook-root] [message] [now-ms]` runs the
-bounded first proof attempt and records the latest `closed-loop-proof` memory
-card. `POST /api/moonrobo/proof-session` and `moon run cmd/main --
-proof-session [robobook-root] [message] [now-ms]
-[iterations]` now repeat that proof attempt as one persisted session, stopping
-when the loop is complete or when the same blocker repeats without progress.
+and `moon run cmd/main -- loop-proof [robobook-root]` summarize that state as
+complete, operational-unproven, or incomplete. `moon run cmd/main -- prove-loop
+[robobook-root] [message] [now-ms]` runs the bounded first proof attempt and
+records the latest `closed-loop-proof` memory card.
+`POST /api/moonrobo/proof-session` and `moon run cmd/main -- proof-session
+[robobook-root] [message] [now-ms] [iterations]` repeat that proof attempt as
+one persisted session, stopping when the loop is complete or when the same
+blocker repeats without progress.
+
 `GET /api/moonrobo/live-readiness` and `moon run cmd/main -- live-readiness
 [robobook-root]` sit before that proof loop: they report whether the latest
 runtime validation and calibration state is clear enough to run proof sessions,
 or whether MoonClaw should first call the validation or calibration route. In
 that live-ready proof state, `can_run_robot_routine` means the bounded routine
-lane can collect proof; `physical_execution_allowed` remains false until loop
-proof is verified.
-`GET /api/moonrobo/proof-sessions` and
+lane can collect proof, while `physical_execution_allowed` remains false until
+loop proof is verified. `GET /api/moonrobo/proof-sessions` and
 `GET /api/moonrobo/proof-sessions/{session_id}` expose those persisted proof
 sessions for Rabbita, MoonTown, and MoonClaw to reopen sustained proof history
-without launching another robot or MoonClaw routine loop.
-The remaining gap is running those sessions repeatedly on live hardware with
-calibrated runtime stability and sustained MoonTown work scheduling over the
-same evidence.
+without launching another robot or MoonClaw routine loop. The remaining gap is
+running those sessions repeatedly on live hardware with calibrated runtime
+stability and sustained MoonTown work scheduling over the same evidence.
 
 ## Digital robot design
 
@@ -364,7 +368,7 @@ spans, equality boundaries and limits. This does not infer crossings or incident
 Rename channels and apply user-supplied scale/offset recipes before comparison.
 The [normalization guide](docs/offline-telemetry-normalization.md) includes a
 synthetic recipe, reusable CSV and a JSON report retaining original names and
-unit labels. Timestamps stay exact; no units or calibration are inferred.
+unit labels. Timestamps stay exact, and no units or calibration are inferred.
 
 ### Offline CSV telemetry exploration
 
@@ -417,7 +421,7 @@ existing offline tools. See the synthetic JSONL recording and recipe in that gui
 Preview and revise explicit exclusion intervals with reasons while preserving
 all original observations. Export one retained segment for existing analysis,
 with exact source/recipe identities in the companion JSON report. Intervals
-without observed rows still cut continuity; long source gaps stay separate.
+without observed rows still cut continuity, while long source gaps stay separate.
 See [offline telemetry exclusions](docs/offline-telemetry-exclusions.md) for the
 recipe, examples and native `cmd/telemetry_exclude` workflow. These are offline
 data annotations, with no hardware or safety authority.
@@ -428,7 +432,7 @@ Use [`telemetry_energy`](docs/offline-electrical-energy.md) to derive sample
 power and drawn/recovered/net Wh from explicitly selected voltage and current.
 The offline workflow uses an explicit current convention, splits modeled
 sign reversals and excludes recording gaps. JSON retains source observations
-and interval lineage; reusable CSV feeds the existing explorer and plots.
+and interval lineage, and reusable CSV feeds the existing explorer and plots.
 These are estimates over supported intervals, not battery charge or hardware proof.
 
 ## Unwrap recorded periodic joint angles
@@ -436,9 +440,9 @@ These are estimates over supported intervals, not battery charge or hardware pro
 Use [`telemetry_unwrap`](docs/offline-periodic-unwrapping.md) to remove wrap-boundary
 jumps before plotting or deriving motion from periodic encoder channels. Supply
 an explicit period, output name and unit per channel. Each gap-separated segment
-starts from its own raw anchor; JSON retains corrections and half-period ties,
+starts from its own raw anchor. JSON retains corrections and half-period ties,
 and CSV feeds the existing motion workflow. Hidden rotations cannot be recovered
-from sparse samples; this is a shortest-displacement estimate, without hardware.
+from sparse samples, so this remains a shortest-displacement estimate without hardware.
 
 ## Recorded joint motion estimates
 
@@ -461,7 +465,7 @@ synthetic input. This is recorded-data visualization, with no hardware action.
 [Reconstruct a fixed-cadence grid](docs/offline-telemetry-resampling.md) from
 irregular recordings with bounded linear interpolation, exact source brackets,
 explicit missing times and connected-segment CSV export for exploration/plots.
-Derived points remain estimates; original recording gaps are retained.
+Derived points remain estimates, and original recording gaps are retained.
 
 ## Event-aligned offline run comparison
 
@@ -469,7 +473,7 @@ Derived points remain estimates; original recording gaps are retained.
 when two recording starts do not mark the same run phase. Choose one threshold
 episode in each file, inspect signed pre/post-event differences, and export paired
 values and gaps with original timestamps and explicit anchor lineage. This is
-offline observation analysis; event correspondence and clock drift are not inferred.
+offline observation analysis. Event correspondence and clock drift are not inferred.
 
 ## Recorded odometry import
 

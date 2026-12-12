@@ -47,7 +47,7 @@ The fraction of ankle command components at the ±0.3-rad residual cap rises
 from 11.7% before ten seconds to 42.5% afterward on these learned wave states.
 Both complete-teacher wave trials reach 50% after ten seconds. This describes
 command saturation, not actuator torque saturation. It motivates a bounded
-control-authority comparison; saturation alone would not prove causation.
+control-authority comparison. Saturation alone would not prove causation.
 
 ## Train-Only Thirty-Second Parameter Search
 
@@ -75,7 +75,7 @@ not evaluated until the selected teacher and search digest are written.
 | 0.45 | 1 | 0.25 | 0 | 30.0000 | 0.037410 |
 
 The winner is cell seven: bound 0.45, angle gain 1 and rate gain 0.25. All four
-0.45 cells complete the training conditions; their tracking differences are
+0.45 cells complete the training conditions. Their tracking differences are
 small. Only the preselected winner receives the independent comparison below.
 This does not establish that angle/rate feedback is necessary outside training,
 nor that 0.45 is an optimal or universally sufficient bound. The global bound
@@ -101,10 +101,10 @@ The original teacher fails all nine sine audits, three pose-offset audits and
 all three wave trials. The selected teacher completes every observed condition.
 These are fresh resets of repeatedly studied procedural families, not a new
 unseen-motion benchmark or hardware qualification. The teacher remains
-privileged and handcrafted; no learned policy weights are updated or qualified.
+privileged and handcrafted. No learned policy weights are updated or qualified.
 
 The search runs 144 actual episodes and 164,940 transitions in 36.38 s of local
-provider time. Every search trial's scalar score/counts are retained; search
+provider time. Every search trial's scalar score/counts are retained. Search
 states are not retained as a training corpus. Complete evaluation transitions
 are retained separately: the 72 evaluation episodes contain 92,282 transitions.
 Total search/evaluation/serialization time is 72.90 s.
@@ -116,9 +116,9 @@ establish a learning-efficiency advantage.
 Study directories are `target/learning/g1-balance-long-intervention` and
 `target/learning/g1-balance-teacher-long-fit`. Both archive config, charter and
 provider sources. The latter's `teacher.json` contains the train-selected
-parameters and original teacher implementation hash; it does not overwrite
+parameters and original teacher implementation hash. It does not overwrite
 the old teacher or registered learned checkpoints. These remain local research
-diagnostics rather than new learned-policy registrations.
+diagnostics instead of new learned-policy registrations.
 
 All sixteen intervention datasets and all eight teacher-evaluation datasets
 pass the native reader across all splits. The teacher verifier independently

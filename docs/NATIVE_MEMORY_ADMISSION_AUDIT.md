@@ -11,7 +11,7 @@ confirms **186,719,444,880 B**, with `save_optimizer_archives` the largest phase
 The selected 80%/16 GiB-reserve decision allowed **66,371,747,840 B**, using
 83,551,617,024 B actual CUDA free and 107,176,316,928 B host/cgroup remaining.
 The process exited 1 with `OOMKilled=false` and zero sampled OOM events. It
-stopped at admission; it did not attempt a full4096 training update.
+stopped at admission. It did not attempt a full4096 training update.
 
 The current safe comparison route is logical actor batch 4096 with native
 microbatch 512, explicitly recording that execution difference. A separate
@@ -48,8 +48,8 @@ summed feature. It is not a tensor-by-tensor account of autograd saved storage.
 | Actor device working estimate, sum above | **69,415,714,816** |
 | Device cache envelope: twice maximum working estimate plus 256 MiB | **139,099,865,088** |
 
-The last row replaces the working estimate inside each phase's shared budget;
-the planner does **not** add the 69.4 GB actor estimate a third time. It assumes
+The last row replaces the working estimate inside each phase's shared budget.
+The planner does **not** add the 69.4 GB actor estimate a third time. It assumes
 the CUDA caching allocator retains memory across phases and uses a conservative
 2× allowance for its working set and fragmentation. This is not evidence of two
 simultaneously live actor graphs.
@@ -59,11 +59,11 @@ The remaining phase budget includes these independent allowances:
 - Physics: `max(24 GiB, 3*APIC_payload + numeric_union + 1 GiB)`. The 24 GiB
   floor is constant even with N256 and a small artifact.
 - Reference catalog/construction: `max(4 GiB, 16*motion_manifest_bytes)`.
-- Parameters, gradients, Adam state and an allocator allowance; replay capacity,
+- Parameters, gradients, Adam state and an allocator allowance. Replay capacity,
   live history/environment and reset sampler metadata.
 - Host sampling/upload work or checkpoint archive/stream publication work,
   according to the phase. Disjoint archive and sidecar phases are already
-  separated; summing every phase again would be incorrect.
+  separated. Summing every phase again would be incorrect.
 
 The exact total also depends on actual versus unknown sampler/APIC bounds,
 whether restore is included, and enabled execution reserves. The approximate
@@ -79,7 +79,7 @@ physics allocation added by `assess`: the assessed phase already contains
 **Critic hidden layers are included at every imagined step in the actor graph
 formula, while the differentiable actor tail calls the critic once.** In
 [learning.mbt](../src/learning_aligned_gpu/learning.mbt), the imagination loop
-uses policy and frozen world networks; `tail` calls the frozen critic after the
+uses policy and frozen world networks. `tail` calls the frozen critic after the
 loop. This particular structural overcount is
 `31 * 4096 * 384 * 32 = 1,560,281,088 B`, or approximately 3.12 decimal GB after
 the cache multiplier. Correcting it alone cannot admit the rejected run. Other
@@ -119,7 +119,7 @@ applies to lowering the 24 GiB physics floor based only on artifact size.
 | Same series, critic graph candidate | Same baseline configuration except graph replay | allocated peak **3,534,817,792 B**, reserved peak **9,130,999,808 B** |
 
 These are different metrics and must not be added together. The native figures
-are allocator diagnostic-window peaks; free-memory/cgroup observations are
+are allocator diagnostic-window peaks. Free-memory/cgroup observations are
 sampled and do not certify every lifetime peak. The graph candidate's private
 pool reservation was only 182 MiB, yet total reserved memory increased much
 more. This demonstrates why the complete allocator lifetime matters.
@@ -128,7 +128,7 @@ SMC's full4096 result establishes that its own compiled BF16 execution fits in
 that measured configuration. It does not establish a bound for native expanded
 LayerNorm, FP32 eager autograd, its geometry intermediates, or native host/data
 storage. The older measurements also use different observations, warmup and
-other execution settings; they are not a matched memory calibration.
+other execution settings. They are not a matched memory calibration.
 
 ## Conditions for correcting the planner
 
@@ -136,9 +136,9 @@ Keep the original planner selectable and retain its reports. A replacement
 should identify its accounting version and attach the evidence used to derive
 its estimates.
 
-1. Inventory storage by lifetime: permanent model/Adam/replay/reference/physics;
-   actor saved activations; retained actor outputs; critic bootstrap; critic
-   minibatch; upload construction; archive serialization; and allocator cache.
+1. Inventory storage by lifetime: permanent model/Adam/replay/reference/physics.
+   Actor saved activations. Retained actor outputs. Critic bootstrap. Critic
+   minibatch. Upload construction. Archive serialization, and allocator cache.
    Count aliases once and distinguish detached views from copies. Explicitly
    include geometry and optional graph/reference-cache storage.
 2. Measure native execution with fixed source/plugin/image/data identities and
@@ -148,7 +148,7 @@ its estimates.
    warmup, training and checkpoint results. Record sampling gaps.
 3. Reconcile measured growth with the storage inventory before advancing batch
    size. A linear extrapolation from micro512 alone is not proof of a full4096
-   bound; new workspaces, retained outputs and cache fragmentation can change.
+   bound. New workspaces, retained outputs and cache fragmentation can change.
    Any size rejected by the old planner needs a reviewed structural bound and
    a separate explicit admission policy, not an unrecorded bypass.
 4. Split startup total-process admission from post-load incremental admission,
@@ -157,8 +157,8 @@ its estimates.
    physical pools. Preserve conservative shared-memory protection.
 5. Compare the revised planner against old accepted/rejected cases using CPU
    arithmetic tests, then run bounded GPU correctness and memory gates. Only
-   complete paired throughput runs enter performance summaries; refused or
-   guard-stopped runs remain retained evidence rather than surviving samples.
+   complete paired throughput runs enter performance summaries. Refused or
+   guard-stopped runs remain retained evidence instead of surviving samples.
 
 The current execution bounds remain: **100 GiB cgroup, zero container swap,
 12 CPUs, host MemAvailable at least 24 GiB, host MemFree at least 12 GiB, and
@@ -189,11 +189,11 @@ policy and critic saves synchronously, and `mr_adam_checkpoint` owns its two
 `OutputArchive` objects on the stack of each call. The policy archive includes
 both the encoder and decoder. Thus only one save's temporary archive objects
 are live at a time. PyTorch 2.11's [OutputArchive implementation](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/api/src/serialize/output-archive.cpp)
-calls `ExportModule` synchronously; the [serializer](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/jit/serialization/export_module.cpp)
+calls `ExportModule` synchronously. The [serializer](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/jit/serialization/export_module.cpp)
 writes records inside that call and obtains each tensor's writable storage in
 the record loop. [Writable tensor conversion](https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/torch/csrc/jit/serialization/pickler_helper.cpp)
 copies non-CPU storage to CPU for serialization. These source facts support
-accounting for the largest individual save rather than all three concurrent
+accounting for the largest individual save instead of all three concurrent
 save workspaces. They do not prove that process RSS immediately falls after
 destruction: allocator arenas can retain freed blocks.
 
@@ -211,9 +211,9 @@ limits, all archive file cache, original optimizer restore estimates, live
 parameters/Adam state, device-cache envelope, physics floor, unknown sampler
 upper bound and every existing guard. Optional execution reserves still add
 to every phase without discount. At the refused run's memory reading, the new
-baseline leaves 5,940,985,968 bytes below the same budget; a test with an added
+baseline leaves 5,940,985,968 bytes below the same budget. A test with an added
 4 GiB candidate reserve remains admitted. Full-actor4096 remains far above the
-same budget; this correction is not evidence that it fits.
+same budget. This correction is not evidence that it fits.
 
 CPU validation passed 38/38 narrow tests, including exact original/default-plan
 identity, unchanged non-save phases and restore diagnostics, unchanged disk and
@@ -221,5 +221,5 @@ file-cache limits, strict JSON opt-in and inference projection, exact pinned
 512-batch estimates, and rejection one byte below either required host or CUDA
 free threshold. `moon info` and `moon fmt` completed successfully. These tests
 allocate no training tensors and do not run CUDA or physics. GPU checkpoint
-lifetime and guard observations remain runtime evidence to collect; passing
+lifetime and guard observations remain runtime evidence to collect. Passing
 the estimate is not a guarantee against unobserved instantaneous peaks.

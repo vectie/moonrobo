@@ -23,7 +23,7 @@ For the external E1 STS3215 neck, apply the additional
 [neck control contract](E1_NECK_CONTROL.md). A position write is a motion
 command even after torque-off. Never restore saved motion-register blocks,
 replay an old target on reconnect, or treat position-mode speed zero as a
-stop command. Successful shutdown holds the last bounded pose; releasing a
+stop command. Successful shutdown holds the last bounded pose. Releasing a
 loaded joint is an explicit operation because gravity can move it. All neck
 actuation goes through the MoonBit guard, existing execution receipt, fresh
 feedback, audit persistence and durable fault/replay checks.
@@ -49,7 +49,7 @@ The bridge can execute only when the verdict is `allow`.
 
 An `allow` verdict from the evaluation endpoint means the command is ready for
 the execution gate. It does not mean hardware has moved. Evaluation receipts are
-recorded as `ready-for-execution`; only bridge-side completion can produce an
+recorded as `ready-for-execution`. Only bridge-side completion can produce an
 `executed` receipt.
 
 ## Verdicts
@@ -114,7 +114,7 @@ High-control commands are named actions exposed by the bridge:
 These may become available after read-only bridge work, but only with approval
 and receipts. Walk/run command intents are bounded by the selected RoboBook
 profile before any bridge dispatch. The current profile envelope limits
-absolute `x`, absolute `yaw`, and `duration_ms`; malformed values or values
+absolute `x`, absolute `yaw`, and `duration_ms`. Malformed values or values
 beyond the envelope produce a deny verdict before dry-run, approval, or SDK
 command outbox writes can advance.
 
@@ -170,7 +170,7 @@ Agents may not:
 - convert policy outputs directly into physical execution
 - hide bridge errors
 
-Policy proposals are not physical commands. MoonClaw owns policy analysis;
+Policy proposals are not physical commands. MoonClaw owns policy analysis.
 MoonRobo only accepts explicit task-message, dry-run, approval, execution,
 gateway command, and proof-session requests through its safety-gated APIs.
 

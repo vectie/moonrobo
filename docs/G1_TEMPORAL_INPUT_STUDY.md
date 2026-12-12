@@ -28,14 +28,14 @@ networks or a reproduction of its reported efficiency.
 The three variants are `frame` (H1/F0), `history` (H10/F0), and `preview`
 (H10/F10). H10 includes the current observation and nine past observations.
 Future commands are sampled at +1 through +10 control steps (20–200 ms).
-Startup repeats the first observation; offline history restarts at cadence
+Startup repeats the first observation. Offline history restarts at cadence
 gaps and cannot cross episode resets. No future physical state or sensor
 measurement enters the actor. The runner reconstructs a declared procedural
 command schedule and checks that its current command agrees with physics.
 
 The new `moonrobo.g1-temporal-actor.v1` checkpoint declares history/preview
 lengths, adapter width, frozen normalization and base configuration. It uses
-`TemporalRunner`; the legacy single-frame loader rejects this format. Reload
+`TemporalRunner`. The legacy single-frame loader rejects this format. Reload
 checks reproduce actions exactly. No deployment runner or hardware bridge has
 been added.
 
@@ -43,7 +43,7 @@ been added.
 
 Training retains stand and independently sampled pose targets at friction
 1.0/0.8/0.6 and adds independently phased joint sinusoids at those frictions.
-Each joint has its own frequency, phase, bias and amplitude; the new family
+Each joint has its own frequency, phase, bias and amplitude. The new family
 does not reuse the canonical validation sway or test wave generator. Group
 amplitude ceilings are 0.02/0.06/0.12 rad for lower body/waist/upper body.
 The selected privileged teacher's exact archived implementation is hash-checked
@@ -53,7 +53,7 @@ policy or a claim of onboard sensing compatibility.
 One shared collection contains 36 teacher-controlled episodes and 16,909 actual
 transitions: 25 ten-second completions and 11 falls. The native MoonBit data
 reader validates this dataset before training. Teacher seeds are 4000–4003.
-The teacher already fails some dynamic and pose cases; future references do
+The teacher already fails some dynamic and pose cases. Future references do
 not make its labels universally stable.
 
 Each variant starts from the same three incoming aggregation actors. Eight
@@ -61,7 +61,7 @@ rounds each collect 18 student-controlled training episodes, query separate
 teacher action targets, and perform 750 supervised Adam updates at batch 128.
 The objective samples half shared teacher points and half recent student
 points, capped at 30,000 recent points. Actual `applied_action` remains the
-student's control; teacher targets are stored separately in compressed logs.
+student's control. Teacher targets are stored separately in compressed logs.
 All failed episodes remain available. Across nine runs this adds 1296
 student episodes, without adding validation/test episodes to supervision.
 
@@ -70,11 +70,11 @@ inputs and reconstructed offline inputs agree exactly in every round. Three
 training seeds, train-only label loading, initial legacy-trace equivalence and
 checkpoint reload checks all pass.
 
-Validation physics seeds 30–32 select among rounds 0–8; fresh final seeds
+Validation physics seeds 30–32 select among rounds 0–8. Fresh final seeds
 8700–8702 do not select weights. The final suite has stand/sway/wave at three
 reset seeds each, ten seconds, with the existing fall and RMSE criteria.
 Canonical motions are a repeatedly inspected development suite across the
-larger project; this is not evidence of broad unseen-motion generalization.
+larger project. This is not evidence of broad unseen-motion generalization.
 
 | Variant / seed | Selected round | Survival (s) | RMSE (rad) | Falls / 9 |
 | --- | ---: | ---: | ---: | ---: |
@@ -90,7 +90,7 @@ larger project; this is not evidence of broad unseen-motion generalization.
 
 All frame/history actors still fail all three wave trials. Two preview seeds
 retain or introduce additional failures. Update-zero selections preserve
-their incoming actor rather than constituting newly learned successes.
+their incoming actor instead of constituting newly learned successes.
 The verification report independently re-scores the legacy incoming actors
 on the same 8700–8702 seeds for before/after comparison.
 
@@ -112,8 +112,8 @@ gradients remain enabled. Bootstrap is disabled consistently because no
 future-aware critic has been trained. This study estimates a finite-horizon
 objective, not the paper's complete actor/critic training loop.
 
-Validation selects updates 0/1/5/10/20/50/100/150/200 using seeds 30–32;
-independent final seeds are 8800–8802. The baseline in each registered report
+Validation selects updates 0/1/5/10/20/50/100/150/200 using seeds 30–32.
+Independent final seeds are 8800–8802. The baseline in each registered report
 is that variant's incoming supervised actor, evaluated under the same fresh
 conditions. It is not a position-controller or PPO baseline.
 
@@ -139,7 +139,7 @@ Adapters differ in input dimension and parameter count. Supervised collection
 diverges with the students, and subsequent model refinement starts from
 different selected weights. Thus these are end-to-end workflow comparisons,
 not isolated causal estimates for adding history or preview. Parallel CPU
-training uses two Torch threads per process, three variant processes; reported
+training uses two Torch threads per process, three variant processes. Reported
 training times exclude some final scoring and are not matched wall-clock or
 PPO efficiency evidence.
 
@@ -153,8 +153,8 @@ and `temporal-preview` through the existing read-only API/cockpit. Each stores
 selected/latest temporal actors, physics traces, the compressed actor replay,
 and the reused world-model reports/weights. Standalone supervised training
 uses a distinct report format and is not relabeled as model-based training.
-Its parent weights, sources and student logs remain local research artifacts;
-their full independent registry lifecycle remains incomplete.
+Its parent weights, sources and student logs remain local research artifacts.
+Their full independent registry lifecycle remains incomplete.
 
 ```sh
 moon run scripts/fit_g1_temporal_inputs.mbtx /absolute/path/to/moonrobo /absolute/path/to/moonrobo/target/learning/g1-balance-teacher-data /absolute/path/to/moonrobo/target/learning/g1-teacher-aggregation/policy /absolute/path/to/moonrobo/target/learning/g1-temporal-input-study
@@ -189,7 +189,7 @@ teacher replay remains available uncompressed for this experiment.
 The subsequent [dynamic-state gradient study](G1_TEMPORAL_GRADIENT_STUDY.md)
 tests selected frame/preview parameter directions against restored physical
 returns on training-only dynamic states. Four of five nonzero selected changes
-worsen remaining physical return despite predicted improvement; dynamic
+worsen remaining physical return despite predicted improvement. Dynamic
 prediction error exceeds standing. Small and complete parameter displacements
 can disagree. This motivates fitting from the already collected dynamic data
 before further policy sweeps. These results do not establish temporal input

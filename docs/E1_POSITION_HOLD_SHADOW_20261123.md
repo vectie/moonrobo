@@ -32,27 +32,27 @@ Only leg slots 5–10 and 16–21 receive this proposed feedforward bias. The ap
 bounded bias is the entire integral state, so amplitude/rate limiting cannot
 hide an accumulating unbounded integral. Reversing position error immediately
 unwinds the applied bias. Output limiting and anti-windup are standard control
-implementation concerns; see [MathWorks' explanation](https://www.mathworks.com/help/slcontrol/ug/improve-pid-to-handle-plant-constraints.html).
+implementation concerns. See [MathWorks' explanation](https://www.mathworks.com/help/slcontrol/ug/improve-pid-to-handle-plant-constraints.html).
 The particular experiment here is implemented and tested independently in
-MoonBit; it is not a qualified model of the E1's dynamics.
+MoonBit. It is not a qualified model of the E1's dynamics.
 
 The core API accepts positions, velocities, motor errors and clocks, with **no
 torque-readback parameter**. The hold owner's position-only parser also ignores
-the optional torque field. Raw packet captures continue preserving that field;
-wire-schema, finite-value and motor-health checks are not weakened.
+the optional torque field. Raw packet captures continue preserving that field.
+Wire-schema, finite-value and motor-health checks are not weakened.
 
 The existing stationary/glitch detector still processes every adjacent raw
 packet. A provisional ankle sample never updates the integrator. Sustained
 relative leg drift still stops at the existing one-degree bound. Accepted
 integrator samples additionally require monotonic source/receipt clocks, gaps
 and host age at most 40 ms, and complete error-free ordered motor records.
-Faults latch. Source time is compared only with source time; no host/source
+Faults latch. Source time is compared only with source time. No host/source
 clock offset is assumed.
 
 ## Explicit experimental parameters
 
 The versioned [configuration](../deploy/e1/position-hold-shadow.json) specifies
-`power_qualified:false`; there are no implicit tuning defaults.
+`power_qualified:false`. There are no implicit tuning defaults.
 
 | Parameter | Shadow setting and rationale |
 | --- | --- |
@@ -105,16 +105,16 @@ Run directory on `.191`:
 checked all 24 fixed references and gains, and matched every input's exact
 sequence, source/arrival clocks, positions and velocities against saved raw
 status. Its calculation never consumes reported torque. Audit passed. Compact
-receipts are retained in [the evidence record](evidence/e1-position-hold-shadow-20261123.json);
-full raw captures and target records remain in the named remote run directory.
+receipts are retained in [the evidence record](evidence/e1-position-hold-shadow-20261123.json).
+Full raw captures and target records remain in the named remote run directory.
 
 Validation passed: 56 relevant native tests locally with
-`--deny-warn --warn-list +73`; 33 owner/adapter/control native tests on `.191`;
-31 Python validation/transport/decoder tests on `.191`; and release builds of
+`--deny-warn --warn-list +73`. 33 owner/adapter/control native tests on `.191`.
+31 Python validation/transport/decoder tests on `.191`, and release builds of
 the owners, launcher and coordinator. Native regressions cover corrective sign,
 fixed references, amplitude/slew limits, reversal without hidden windup, stale
 or malformed inputs, live rejection, latched stops, and a toy loaded-joint
-simulation. The small toy disturbance converges; a larger disturbance still
+simulation. The small toy disturbance converges. A larger disturbance still
 trips the existing drift bound. That simulation is not E1 identification.
 
 ## What remains unresolved
@@ -123,7 +123,7 @@ Position-only feedback can react to an error without trustworthy torque
 readback. At zero error, however, it cannot identify an unknown existing load
 or the factory controller's preload. Starting the bias at zero therefore does
 not prove a bumpless transition. During this shadow test, factory control
-produced the feedback; the unexecuted bias did not cause or stabilize it.
+produced the feedback. The unexecuted bias did not cause or stabilize it.
 
 The earlier continuous hip settling remains real evidence to explain, not a
 sensor spike to suppress. No claim is made that these initial parameters would
@@ -135,4 +135,4 @@ receipt has been promoted by this shadow result.
 The subsequent [finite commissioning preparation](E1_POSITION_HOLD_TRIAL_20261123.md)
 adds a separate one-second hold request and independent sending checks. Its
 isolated transmission and fresh E1 shadow passed. The subsequent real hold
-attempt stopped for continuous hip drift; it did not qualify powered holding.
+attempt stopped for continuous hip drift. It did not qualify powered holding.

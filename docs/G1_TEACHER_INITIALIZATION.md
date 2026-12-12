@@ -19,7 +19,7 @@ The [feedback provider](../providers/motion_learning/balance_teacher.py) uses
 the actual simulated COM, foot sites, root orientation, angular velocity and
 joint velocity. It modifies position setpoints through the same ±0.3 rad
 per-joint residual cap and actuator clipping at the same 20 ms control period.
-It has privileged simulator access and a filtered COM-error velocity; it is
+It has privileged simulator access and a filtered COM-error velocity. It is
 not the deployed neural actor or an implementation for physical hardware.
 
 All parameter fitting uses six standing/constant-pose train cases at friction
@@ -50,8 +50,8 @@ The unused support-compensation variant computes a quasistatic vertical
 support assumption using foot-point Jacobians and simulator bias forces, then
 converts estimated joint torque into bounded servo offsets. It applies no
 external support or model changes. Jacobian semantics follow the pinned
-[MuJoCo 3.3.7 API](https://mujoco.readthedocs.io/en/3.3.7/APIreference/APIfunctions.html#mj-jac);
-the support allocation is our controller assumption. A numerical regression
+[MuJoCo 3.3.7 API](https://mujoco.readthedocs.io/en/3.3.7/APIreference/APIfunctions.html#mj-jac).
+The support allocation is our controller assumption. A numerical regression
 checks free-base force/moment balance on a small articulated model without
 altering its applied external forces. The selected waist controller does not
 use this variant.
@@ -69,19 +69,19 @@ On canonical stand/sway/wave cases at fresh seeds 8300–8302, that frozen
 teacher completes all nine ten-second trials: zero falls, mean joint RMSE
 0.03629 rad. The original fixed-position baseline on exactly those conditions
 falls 9/9 at 1.24 seconds with pooled RMSE 0.09708 rad. This is a measured
-canonical sampling baseline; its separate pose-offset development failures
+canonical sampling baseline. Its separate pose-offset development failures
 remain, and no broad physical-control qualification is claimed.
 
 Train-only recollection uses seeds 2200–2203 on all six train cases. It records
 24 episodes and 10,221 actual transitions, including 7,821 at or after two
-seconds. Fifteen episodes reach the ten-second limit; nine end in actual falls.
+seconds. Fifteen episodes reach the ten-second limit. Nine end in actual falls.
 Mean survival is 8.5175 s and mean joint RMSE 0.04166 rad. Every episode remains
 in the raw dataset, with actual teacher controls and original source-family
 ownership. The teacher digest is included in episode identities.
 
 The native MoonBit reader validates the data and materializes point batches:
 10,221 train, 1,500 validation and 1,500 test rows. Only recollected train
-episodes feed the train batch; validation/test rows come from their separate
+episodes feed the train batch. Validation/test rows come from their separate
 canonical teacher evaluation families. These length-one batches are inputs
 for supervised initialization, not eight-step autoregressive model windows.
 The [data report](../output/research/g1-balance-teacher-data.json) retains their
@@ -97,7 +97,7 @@ half uniform points and half points from the first two seconds of episodes.
 
 Three seeds each run 3000 Adam updates, batch 256, learning rate 0.001, with
 the same bounded action head. Physical validation seeds 30–32 select among
-updates 0/100/500/1000/2000/3000; final seeds 8400–8402 never select weights.
+updates 0/100/500/1000/2000/3000. Final seeds 8400–8402 never select weights.
 Every seed selects update 3000. Training action RMSE is only
 0.00114/0.00128/0.00133 rad, yet fresh physical trials all fall. Mean survival
 is 2.1600/2.1156/2.8956 s. Fitting recorded teacher actions closely is not
@@ -114,12 +114,12 @@ array in explicit episode/step order, never substituted into physics records.
 
 Each round performs 1000 supervised updates, batch 256, learning rate 0.0003,
 half initial teacher points and half accumulated student-state labels. Recent
-labels retain at most 50,000 points per seed. Actor normalization is frozen;
-optimizer state continues within the process. Reset seeds are
+labels retain at most 50,000 points per seed. Actor normalization is frozen.
+Optimizer state continues within the process. Reset seeds are
 `2400 + 10000 * policy_seed + 2 * round_index`, plus the following seed.
 Only train reference families are collected. Teacher implementation bytes
-must match the fitted provider digest; the selected teacher's archived source
-is copied into the run rather than silently using a later controller variant.
+must match the fitted provider digest. The selected teacher's archived source
+is copied into the run instead of silently using a later controller variant.
 
 Validation physics seeds 30–32 select after rounds 0–10. Selected rounds are
 7/7/4. Final seeds 8500–8502 never choose weights. Independent incoming-actor
@@ -137,13 +137,13 @@ mean RMSE ≤0.15 rad. Every seed remains unqualified. Ten-second successes have
 not been checked at longer duration or on hardware.
 
 Aggregation records 360 actual training episodes, 93,453 transitions and 279
-falls; the other 81 reach the time limit. Per-seed counts are
+falls. The other 81 reach the time limit. Per-seed counts are
 30,915/28,046/34,492 transitions and 100/98/81 falls. All actual transitions,
 teacher targets and generating policy-state digests remain in three compressed
 JSONL files, with gzip integrity and hashes verified. Selected/latest actor
 weights and all final physical traces remain available. Model-format reload
-checks pass. The retained critic has zero output and is explicitly untrained;
-it needs physical-return calibration before a future critic-based policy fit.
+checks pass. The retained critic has zero output and is explicitly untrained.
+It needs physical-return calibration before a future critic-based policy fit.
 
 ## Reproduce And Continue The Learning Plan
 
@@ -156,7 +156,7 @@ moon run scripts/report_g1_teacher_initialization.mbtx /absolute/path/to/moonrob
 ```
 
 Use fresh output directories. The full seven-family development comparison
-is data-dependent; rerunning just the final waist grid reproduces that fixed
+is data-dependent. Rerunning just the final waist grid reproduces that fixed
 grid, not the history of selecting it. Raw numerical sources/configurations
 are archived before every run. The [combined report](../output/research/g1-teacher-initialization-study.json)
 retains all 225 development candidates and supervised-training results.
@@ -164,21 +164,21 @@ retains all 225 development candidates and supervised-training results.
 Twenty-three numerical tests pass, including feedback signs and bounds,
 episode reset, support-force calculation and separation of counterfactual
 teacher targets from actual student actions. All 885 native tests pass. This
-turn adds numerical providers and `.mbtx` orchestration; no public MoonBit
+turn adds numerical providers and `.mbtx` orchestration. No public MoonBit
 interface or hardware path changes are introduced.
 
 These initialization artifacts use distinct report formats and remain local
-research evidence; they are not inserted into the existing world-model-run
+research evidence. They are not inserted into the existing world-model-run
 registry as if dynamics had been trained or used here. SuperMimic-style
 world-model improvement, matched PPO efficiency, the complete workbench and
 E1 qualification remain incomplete. All physical-execution flags remain false.
 
 The [sustained-model study](G1_SUSTAINED_MODEL_STUDY.md) now uses those actual
 transitions for a refit and physical-critic actor comparison. It improves global
-common-scale prediction while worsening sparse late prediction; new-model
+common-scale prediction while worsening sparse late prediction. New-model
 refinement selects no updated actor. Teacher target arrays stay excluded from
 dynamics action inputs. Production hardening remains deferred. For disk space,
 the old generated batches in `g1-policy-round-2`,
 `g1-policy-loop-current` and `g1-policy-loop` were losslessly archived as
-`train-batch.json.gz`; original datasets/reports/weights remain intact.
+`train-batch.json.gz`. Original datasets/reports/weights remain intact.
 Restore an old batch with `gzip -d` before workflows requiring its JSON path.

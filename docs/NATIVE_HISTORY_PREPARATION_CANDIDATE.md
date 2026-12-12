@@ -9,7 +9,7 @@ The [G profile configuration](../output/spark-runtime-20261024/smc-native-4096-o
 sets `resident_reference_cache=false`. Its [accepted profile attribution](../output/spark-runtime-20261024/smc-native-4096-optimization-20261024-g/profile-evidence/profile-attribution.json)
 therefore describes the **original route**, not residual work with all six
 optimizations enabled. In diagnostic iterations 21–24, mean actor preparation
-is 1429.269 ms; reference/history preparation is 1359.680 ms, including
+is 1429.269 ms. Reference/history preparation is 1359.680 ms, including
 570.259 ms of named upload scopes and 44.337 ms of validation. The remaining
 745.084 ms includes reading, packing and other unseparated work. These are host
 elapsed scopes, not transfer-only or GPU-kernel times, and this independent
@@ -18,7 +18,7 @@ startup diagnostic is not the paired throughput comparison.
 ## What the existing resident reference option already removes
 
 Each logical actor batch is prepared once, then sliced for eight actor
-microbatches; it is not prepared eight times. With B4096, H32 and history10:
+microbatches. It is not prepared eight times. With B4096, H32 and history10:
 
 | Work per logical actor batch | Original reference route | Resident reference route |
 | --- | ---: | ---: |
@@ -54,7 +54,7 @@ For each existing block of at most 256 starts:
 
 Currently [`observation_with_noise`](../src/learning_aligned_gpu/runtime/batches.mbt#L214)
 creates a raw observation, a noise-width array and a noisy observation on every
-history row; [`unflatten_state`](../src/learning_aligned/kinematics.mbt#L23)
+history row. [`unflatten_state`](../src/learning_aligned/kinematics.mbt#L23)
 also copies six state fields before the observation is constructed. Direct
 packing could remove these temporary arrays and dynamic append growth. It must
 retain the original [observation formulas](../src/learning_aligned/mdp.mbt#L51)
@@ -66,13 +66,13 @@ The proposed additional reserve is deliberately conservative: add
 `8 × min(B, 256) × history × observation_dimension + 65,536` bytes to every
 phase, without discounting an existing envelope. At B4096/history10/Smc99 this
 is **2,093,056 B**. No full-batch decoded history cache or extra GPU-resident
-table is needed. At most one 256-start packing array exists at a time; existing
+table is needed. At most one 256-start packing array exists at a time. Existing
 GPU output tensors keep their existing admission accounting.
 
 Required gates before a performance run: all three observation modes and
-Float32/Float64 uploads; signed zero, near-zero quaternions and nonfinite error
-boundaries; complete policy tensors and subsequent RNG draws; resident/original
-reference composition; actual full and eight-microbatch learner updates,
+Float32/Float64 uploads. Signed zero, near-zero quaternions and nonfinite error
+boundaries. Complete policy tensors and subsequent RNG draws. Resident/original
+reference composition. Actual full and eight-microbatch learner updates,
 including Adam and normalizer state. No tolerance change, RNG reseeding,
 reduction change or inferred speedup is permitted. A resident-enabled profile
 and fresh-process paired full-iteration comparison must determine its value.

@@ -52,7 +52,7 @@ bridge-port: 5391
 
 The command creates `bundle-root` when it is missing, writes the descriptors and
 runners, and prints the manifest. Run `sh moonrobo.release-build.sh` from the
-repository root before launching the bundle; it installs:
+repository root before launching the bundle. It installs:
 
 - `bin/moonrobo-desktop-host`
 - `bin/moonrobo-sdk-e1-bridge`
@@ -72,7 +72,7 @@ The packaged launcher copies `robobook-seed/` into
 `LEPUSA_APP_DATA_DIR/robobook` on first launch, serves the cockpit from
 `LEPUSA_RESOURCE_DIR/ui`, and starts in safe cockpit-only mode when the external
 Noetix SDK is not installed beside the writable RoboBook root. The public
-preview uses macOS ad-hoc signing (`identity: "-"`); replace it with a Developer
+preview uses macOS ad-hoc signing (`identity: "-"`). Replace it with a Developer
 ID identity and notarization profile for a trusted distribution build.
 
 ## Checks

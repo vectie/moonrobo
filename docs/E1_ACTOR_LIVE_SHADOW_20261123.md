@@ -28,17 +28,17 @@ to different local readers. The byte decoder had forwarded both copies.
 
 The corrected decoder emits the first receipt once and suppresses only identical
 duplicates. It compares raw bytes and source timestamps in a bounded identity
-cache. Conflicting duplicates and unknown old samples fail; missing unique
+cache. Conflicting duplicates and unknown old samples fail. Missing unique
 sequences remain visible to the existing continuity guard. Source/receipt clocks,
 joint values and all guard thresholds are unchanged. Five new network-free
-regression tests pass; the existing admission/transport tests also pass
+regression tests pass. The existing admission/transport tests also pass
 (16 tests total). Duplicate handling changes no native guard thresholds.
 
 The second attempt established the current-pose baseline and performed one
 Ascend update. Its single unsent target was the unchanged baseline, with zero
 model authority. The next packet stopped the owner with
-`leg feedback outside SDK joint range slot 19`. SDK motor 19 is the right knee;
-its reading is `-0.00476837158203125 rad` (`-0.2732075668°`), below the configured
+`leg feedback outside SDK joint range slot 19`. SDK motor 19 is the right knee.
+Its reading is `-0.00476837158203125 rad` (`-0.2732075668°`), below the configured
 January guide's `0°` lower bound. The later diagnostic records this same reading
 in all 750 frames. This is a stable reading-versus-range discrepancy, not evidence
 of a new knee jump or proof of its physical cause. No zero adjustment, clipping,
@@ -52,9 +52,9 @@ native test uses the exact knee reading and checks rejection at admission. The
 installed corrected executable was also exercised on a declared ten-second
 window of this live capture: it rejects motor 19 with **zero target proposals**.
 That regression is offline replay, not an additional live or powered trial.
-An initial replay-harness attempt timed out draining startup input; its archive
+An initial replay-harness attempt timed out draining startup input. Its archive
 is retained. The final bounded fixture preserves all 3,455 records from capture
-offsets 15–25 seconds and rebases only clocks; no deadline or threshold changed.
+offsets 15–25 seconds and rebases only clocks. No deadline or threshold changed.
 
 The second passive capture decoded 76,544 unique samples and suppressed 82,047
 exact copies. The independent receive-only observer passed with 73,899 samples
@@ -71,8 +71,8 @@ publication. This separate run used the frozen 23-joint actor and a stationary
 current-pose diagnostic reference. It did not run the typing reference or the
 constrained elbow adapter.
 
-- Backend: LunaKine Ascend FP32; duration 15,000 ms; 750 updates; no missed periods.
-- Maximum scheduling lateness: 1 ms; inference: 3 ms; callback-to-output age: 5 ms.
+- Backend: LunaKine Ascend FP32. Duration 15,000 ms. 750 updates. No missed periods.
+- Maximum scheduling lateness: 1 ms. Inference: 3 ms. Callback-to-output age: 5 ms.
 - All 750 recorded frames have SDK IDs 0–23, 23 measured/model joint values,
   29 raw action channels, six zero inactive channels and `published:false`.
 - Nominal elbow outputs ranged from approximately `-0.27415` to `-0.20680 rad`

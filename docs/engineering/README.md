@@ -9,14 +9,14 @@ grasp, carry, place, and return to standby. Failed grasps and operator interrupt
 are part of the task, not exceptions hidden from evaluation.
 
 Product name: **Vectie T1**. Brand: **Vectie**. Model: **T1**.
-Use `vectie-t1` as the canonical model identifier in future robot packages;
-hardware revisions and per-unit serial numbers remain separate fields.
+Use `vectie-t1` as the canonical model identifier in future robot packages.
+Hardware revisions and per-unit serial numbers remain separate fields.
 **MoonRobo** is the robot software platform. **V0** identifies this specification
 revision, not the product name or a released hardware revision.
 
 The proposed body has **28 joints plus two independently controlled grippers**:
 12 leg, two waist and 14 arm joints. RP1 supplies the most relevant open hardware
-reference; E1 supplies useful integration and simulation references; G1 supplies
+reference. E1 supplies useful integration and simulation references. G1 supplies
 the motion benchmark. SuperMimic and MoonRobo provide the learning and evidence
 path. GO-1 is a separate manipulation research candidate whose complete RK3588
 deployment remains to be established.
@@ -33,8 +33,8 @@ deployment remains to be established.
 ## Decisions proposed for the first design review
 
 1. Adopt the 28-joint body with simple grippers and a fixed sensor mount.
-2. Use purchased actuator modules and an RP1-informed mechanical design;
-   qualify our own mass properties, motor maps, wiring and calibration.
+2. Use purchased actuator modules and an RP1-informed mechanical design.
+   Qualify our own mass properties, motor maps, wiring and calibration.
 3. Target an indoor, supervised robot of 1.30–1.40 m and at most 40 kg, including
    battery and compute. These are design targets requiring a closed mass budget.
 4. Demonstrate walking before manipulation, and stationary manipulation before
@@ -59,6 +59,6 @@ come from an upstream publisher. **Proposed** values are our engineering targets
 these documents implies that a proposed acceptance test has already passed.
 
 The existing [product contract](../PRODUCT_CONTRACT.md) remains authoritative:
-MoonRobo governs robot access, safety and evidence; it does not acquire general
+MoonRobo governs robot access, safety and evidence. It does not acquire general
 agent authority or permission for unattended physical operation through this
 proposal. The specification describes a future system assembled around that boundary.

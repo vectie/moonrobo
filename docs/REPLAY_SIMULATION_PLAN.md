@@ -6,14 +6,14 @@ debug, but they must not become a hidden physical-control path.
 
 The proposed [SuperMimic integration](SUPERMIMIC_INTEGRATION.md) uses this lane
 for reference/simulator/world-model comparison. Its [phase plan](SUPERMIMIC_PHASE_PLAN.md)
-places physics collection and independent evaluation in an external worker;
+places physics collection and independent evaluation in an external worker.
 Rabbita inspects the resulting evidence. Replay, browser simulation, and imported
 digital results do not qualify a learned controller for physical execution.
 
 The sibling `../lpp` project is a useful reference for this lane. Its best
 ideas are a compact public replay protocol, browser-safe NPZ upload, explicit
 unit and quaternion conventions, scene overlays for planner state, and a clear
-boundary that browser physics is a demo surface rather than a production
+boundary that browser physics is a demo surface instead of a production
 controller.
 
 ## Current State
@@ -162,7 +162,7 @@ selected MoonSuite book.
 Retargeting is required when a trajectory, task, policy trace, or planner output
 is reused across different robot bodies. It is not required for replaying
 source evidence on the same robot model. A replay artifact should first preserve
-what happened on the source robot; retargeting should produce a derived artifact
+what happened on the source robot. Retargeting should produce a derived artifact
 with its own evidence and validation status.
 
 Retargeting is needed because robots may differ in:

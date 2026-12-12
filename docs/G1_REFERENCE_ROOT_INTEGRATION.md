@@ -21,7 +21,7 @@ diagnostic episodes. No source-control actor labels are introduced.
 Each pair receives identical model tensors, train-only normalization, replay,
 minibatch sequence, optimizer settings and 900 eight-step updates. The free arm
 predicts all state residuals. The integrated arm replaces root translation by
-`p_next = p + dt/2 * (v_world + v_world_next)`; joint positions, velocities and
+`p_next = p + dt/2 * (v_world + v_world_next)`. Joint positions, velocities and
 quaternion retain the existing residual model. Both have the same parameter
 count, with the integrated arm's three direct-position output channels unused.
 This is an approximation to five simulator substeps, not an exact physical law.
@@ -51,7 +51,7 @@ No model/seed/checkpoint is selected and no 27-cell qualification is claimed.
 Held-out metrics use overlapping autoregressive windows from three new-noise
 realizations per seed. They are not unseen reference families or independent
 windows. Root RMSE below averages squared coordinate errors across all window
-steps, rather than Euclidean endpoint distance.
+steps, instead of Euclidean endpoint distance.
 
 | Seed | H8 free root RMSE mm | H8 integrated mm | H32 free mm | H32 integrated mm |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ steps, rather than Euclidean endpoint distance.
 | 1 | 3.415 | 1.454 | 12.648 | 17.192 |
 | 2 | 3.944 | 1.224 | 23.519 | 13.123 |
 
-H8 root prediction improves in all three seeds; H32 improves in two and worsens
+H8 root prediction improves in all three seeds. H32 improves in two and worsens
 in one. Global normalized H8 MSE improves slightly in all three, while H32
 global MSE improves in two. Better integration consistency alone does not
 establish improved long-horizon predictions in every state channel.
@@ -74,11 +74,11 @@ establish improved long-horizon predictions in every state channel.
 Both integrated-arm amplitudes reduce full physical return on every selected
 clip when moving in the positive training-gradient direction. Reverse probes
 improve all three seed means. All 75 episodes still fall. This rejects adopting
-the tested root integration change as a demonstrated policy-learning fix; it
+the tested root integration change as a demonstrated policy-learning fix. It
 does not prove that structure is always harmful or that reverse-gradient
 training is a valid algorithm. Directions optimize nine starts, whereas these
 physical diagnostics use only the fixed three-clip subset. Finite parameter
-steps can also cross nonlinear regions; some large-step predicted returns
+steps can also cross nonlinear regions. Some large-step predicted returns
 decrease even in the positive direction.
 
 ## Prefix and critic-tail decomposition
@@ -125,7 +125,7 @@ coefficients agrees with recorded logits to 1.68e-8, applied actions to
 0.00001601 rad and causal features to 1.26e-6. Reward and discounted return
 reconstruction match. Archives are float32, with original scalar physical
 quality metrics calculated by float64 MuJoCo. New integrated checkpoints use
-an explicit format/loader and preserve prediction through save/reload; the
+an explicit format/loader and preserve prediction through save/reload. The
 existing residual model and checkpoint loader are unchanged.
 
 - [Verified physics/model report](../output/research/g1-reference-root-integration.json)
@@ -146,7 +146,7 @@ claimed. The [full phase plan](SUPERMIMIC_PHASE_PLAN.md) remains active.
 
 The subsequent [tail direction comparison](G1_REFERENCE_TAIL_DIRECTIONS.md)
 now tests new prefix-only directions using these same frozen models. All six
-model/seed means improve at both amplitudes; free-model directions improve
+model/seed means improve at both amplitudes. Free-model directions improve
 all nine individual full-return cells, integrated directions eight. All 72
 new episodes still fall. This supports an actual training ablation, not a
 qualified policy or adopting the integrated model as the default.

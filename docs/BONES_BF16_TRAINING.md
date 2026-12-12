@@ -10,7 +10,7 @@ Use `examples/learning/g1-bones-paper-partial-compiled-bf16.json` and pass
 --cuda-memory-telemetry` to both `preflight` and `train`. The recipe uses 256
 APIC environments with self-collisions, world batch 2048/window 8, and one
 unchunked actor batch 4096/horizon 32. Actor observations are the 99D SMC
-variant. Parameters, Adam and geometry remain FP32; MLP matrix multiplies use
+variant. Parameters, Adam and geometry remain FP32. MLP matrix multiplies use
 BF16. The heading chart used in physical reward, motion preview and imagination
 is the corrected atlas. Reference FK is local to one sampled batch. Never
 enable the whole-catalog device table for BONES. The dataset is the 137,289
@@ -42,11 +42,11 @@ components and the 80% / 16 GiB test remain. A dedicated one-second host and
 cgroup watchdog also covers catalog verification and checkpoint IO, with
 32/24 GiB available/free on entry, 24/12 GiB thereafter, 84 GiB maximum
 cgroup usage and zero swap or memory pressure events. Run in an isolated
-100 GiB no-swap cgroup. A guard failure is a failed run; preserve its output.
+100 GiB no-swap cgroup. A guard failure is a failed run. Preserve its output.
 
 For the short pipeline test, copy the long recipe, set `wm_only_iters=0`,
 `iterations=4`, `checkpoint_every=2` and a distinct profile label and output.
-Run to target 2; preserve the report before it is overwritten. Launch a new
+Run to target 2. Preserve the report before it is overwritten. Launch a new
 process with the **same short configuration and binary**, target 4 and
 `--resume RUN/current.json`. Newton restores weights, optimizer, normalization,
 counters and sampler, but resets physics and refills replay. Do not call that
@@ -62,7 +62,7 @@ RUN/current.json --clip-indices JSON` command and the same physics, catalog,
 scene and tensor plugin. The acceptance panel is 40 evenly spaced catalog
 indices, declared before looking at outcomes. Each motion runs from frame zero
 until its end or the reference-relative failure criterion. Report both failure
-count and normalized return; neither this panel nor an early training score
+count and normalized return. Neither this panel nor an early training score
 demonstrates convergence. The evaluation auditor requires complete accounting
 and rejects promotion if every motion terminated early:
 

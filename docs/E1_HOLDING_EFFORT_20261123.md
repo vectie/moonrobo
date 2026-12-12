@@ -3,7 +3,7 @@
 A later [position-feedback hold experiment](E1_POSITION_HOLD_SHADOW_20261123.md)
 completed 15 seconds of receive-only live shadow without consuming reported
 torque. This provides an alternative to the active-effort source requirements
-below for shadow investigation; it does not establish instantaneous preload
+below for shadow investigation. It does not establish instantaneous preload
 continuity or qualify powered takeover.
 
 The robot's powered holding transition is **not yet fixed or qualified**. This
@@ -20,7 +20,7 @@ reported-effort shadow candidate. It does not qualify the powered transition.
 ## Gain sources checked
 
 The installed 3.1 SDK standing example uses `kp=50`, `kd=5`, with `kd=1` for the
-four ankles. These match `Sample::stand_candidate`; the generic standing gains
+four ankles. These match `Sample::stand_candidate`. The generic standing gains
 were not accidentally swapped or omitted. The sample intentionally begins its
 standing interpolation at measured positions, but that is not evidence of
 effort continuity from a loaded factory Walk controller.
@@ -44,8 +44,8 @@ position offset was selected to overcome the previous hip drift.
 The current vendor [standing/policy example](https://github.com/Noetix-Robotics/noetix_sdk_e1/blob/main/examples/cpp/example_low.cpp)
 was checked as supplementary source evidence. It does not establish this older
 unit's current factory settings. The old SDK-guide URL returns an nginx
-placeholder; the later [official-source review](E1_TORQUE_SOURCE_20261123.md#official-online-documentation-and-sdk-search)
-located the accessible replacement E1 comprehensive guide and checked it
+placeholder. The later [official-source review](E1_TORQUE_SOURCE_20261123.md#official-online-documentation-and-sdk-search)
+located the accessible replacement E1 complete guide and checked it
 against the public SDK history.
 
 ## Torque visibility fix and actual measurements
@@ -55,7 +55,7 @@ shadow packet JSON. It now preserves all 24 reported torque fields as
 `packet.tau`, with finite-value validation. Existing MoonBit status readers
 continue to consume their original fields. The receive-only `preflight.py`
 now also records minima, maxima and nonzero counts across the entire sampling
-window; a last-frame snapshot was insufficient to characterize this signal.
+window. A last-frame snapshot was insufficient to characterize this signal.
 
 The fresh preflight collected 693 complete samples. The subsequent 40-second
 receive-only hold session retained 13,897 unique decoded samples:
@@ -74,7 +74,7 @@ receive-only hold session retained 13,897 unique decoded samples:
 The dynamic DDS preflight reader and captured-packet decoder both observed
 intermittent nonzero values. This corrects the implication from earlier
 single-frame observations that reported torque was always zero. The conditional
-median and whole-stream mean differ by over forty times; neither can be adopted
+median and whole-stream mean differ by over forty times. Neither can be adopted
 as a qualified holding command without knowing whether zero means a real value
 or an absent update. Nonzero reports also lack an independent per-field age.
 The SDK source simply forwards `state.tau()` and does not resolve this ambiguity.
@@ -116,7 +116,7 @@ torque limits, physical leg response or handback behavior.
 `holding-effort-hold-shadow-20261123-1` completed its one-second hold shadow with
 all 24 targets fixed. `holding-effort-actor-shadow-20261123-1` completed the
 existing genuine Ascend FP32 actor: 31,623 ms, 1,582 inference updates, including
-1,177 policy updates; inference at most 3 ms, lateness 5 ms and input age 4 ms.
+1,177 policy updates. Inference at most 3 ms, lateness 5 ms and input age 4 ms.
 Only elbow slots 3/14 were proposed to move, all 22 other complete records stayed
 fixed, and both elbow targets returned exactly. These tests used the existing
 zero-feedforward proposal path with the newly visible torque stream. They are
@@ -124,10 +124,10 @@ zero-feedforward proposal path with the newly visible torque stream. They are
 
 The actor session also retained a status-feed broken-pipe diagnostic during
 shutdown after the active proposal sequence completed. The coordinator's
-aggregate feed timing includes that close phase and reached about 2.96 seconds;
-it must not be presented as active inference latency. The active planner and
+aggregate feed timing includes that close phase and reached about 2.96 seconds.
+It must not be presented as active inference latency. The active planner and
 independent target audit passed their original deadlines. The preparation
-artifact retains the full session diagnostics rather than calling the archive
+artifact retains the full session diagnostics instead of calling the archive
 unconditionally clean.
 
 `deploy/e1/prepare_hold_trial.mbtx` checks the completed shadow receipts, pins
@@ -141,7 +141,7 @@ The remaining sequence is:
 1. Establish fresh active targets/gains/feedforward, or independently qualify
    a holding-effort signal including its zero/validity/age semantics, sign and
    allowed limits. Confirm the actuator equation and transfer/handback behavior.
-2. Connect that source to the effort-matched candidate; validate both the owner
+2. Connect that source to the effort-matched candidate. Validate both the owner
    and independent sender, then replay and live-shadow it. Do not use a gradual
    ramp from zero effort as a substitute for matching the existing effort.
 3. With current physical setup confirmed, complete a new finite hold with no
@@ -157,7 +157,7 @@ The unit's factory computer was not accessed or modified.
 
 ## Verification and artifacts
 
-49 relevant native tests passed locally with `--deny-warn --warn-list +73`;
+49 relevant native tests passed locally with `--deny-warn --warn-list +73`.
 26 owner/adapter/control tests passed on `.191`. The 22 network-free Python
 transport/decoder tests passed on `.191`. Regression checks cover torque field
 stride and validation, numerical preload/damping continuity, rejection of an

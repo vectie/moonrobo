@@ -22,10 +22,10 @@ BIN="$TARGET/native/debug/build/cmd"
 ```
 
 There are 24 requested grid times. Four coincide with observations and five are
-interpolated. Three times fall outside the source range; twelve lie inside the
+interpolated. Three times fall outside the source range. Twelve lie inside the
 1300 ms recording gap from 600 to 1900. No values are generated at those fifteen
-unsupported times. Source segment 0 contains six output rows at 100–600 ms;
-segment 1 contains three at 1900–2100 ms. The 2000 ms estimate is 4.5 m and 27 °C.
+unsupported times. Source segment 0 contains six output rows at 100–600 ms.
+Segment 1 contains three at 1900–2100 ms. The 2000 ms estimate is 4.5 m and 27 °C.
 
 Export each segment for the existing tools:
 
@@ -41,7 +41,7 @@ Export each segment for the existing tools:
 ```
 
 Keep `grid.json`, the original input and the processing parameters beside the
-CSV/SVG. The existing plot consumes derived CSV as a recording; its markers are
+CSV/SVG. The existing plot consumes derived CSV as a recording. Its markers are
 not additional raw sensor measurements. Use an explicit derived-value label.
 Do not concatenate segment CSVs and assume a continuous capture.
 
@@ -53,11 +53,11 @@ telemetry_resample INPUT.csv CHANNEL[,CHANNEL...] \
   [--csv [--segment N]]
 ```
 
-All four timing options are required. Channel names are case-sensitive; selection
+All four timing options are required. Channel names are case-sensitive. Selection
 order determines output order. Empty, missing and duplicate channels are errors.
-Options must not be repeated. `--segment` requires `--csv`; JSON always reports
+Options must not be repeated. `--segment` requires `--csv`. JSON always reports
 the complete operation. Errors are JSON on stdout with exit status 2. No output
-file is written by the command itself; shell redirection is controlled by you.
+file is written by the command itself. Shell redirection is controlled by you.
 
 - `0 <= start_ms <= end_ms`, `step_ms > 0`, `max_gap_ms >= 0`.
 - Grid timestamps are `start_ms + k * step_ms <= end_ms`. The start is the grid
@@ -67,7 +67,7 @@ file is written by the command itself; shell redirection is controlled by you.
   conversion to Double, preserving small offsets above 2^53 milliseconds.
 - At most 100000 grid times are allowed per operation. Narrow a requested window
   or increase its step for larger spans. Input, provenance and output fit in
-  memory; this is not a streaming implementation.
+  memory. This is not a streaming implementation.
 - Every input row and channel is validated using the existing strict numeric CSV
   parser, even outside the requested window or selection. The parser accepts
   blank lines/CRLF, requires strictly increasing nonnegative timestamps, and
@@ -86,7 +86,7 @@ is generated. Each channel is evaluated independently with the same bracket:
 `estimate = (1 - right_weight) * left_value + right_weight * right_value`
 
 The implementation uses an algebraically equivalent difference form for same-sign
-endpoints to avoid intermediate overflow; opposite signs use the convex sum.
+endpoints to avoid intermediate overflow. Opposite signs use the convex sum.
 Nonfinite results fail the entire operation. Floating-point rounding and
 underflow remain possible, including a very long span's weight rounding to 1.
 
@@ -98,7 +98,7 @@ even when no requested grid point was omitted. CSV without `--segment` therefore
 fails when accepted points belong to multiple source segments. With one output
 segment it exports that segment automatically, even if its ID is not zero.
 Unknown, empty or negative segment IDs fail. No-supported-point JSON is a valid
-inspection result; an empty numeric CSV export is an error.
+inspection result. An empty numeric CSV export is an error.
 
 ## JSON and pure API
 
@@ -107,7 +107,7 @@ inspection result; an empty numeric CSV export is an error.
 `result.to_csv(segment?)` returns one connected segment's numeric CSV.
 
 CLI JSON wraps the report under `resample`, with `input_file` beside it. The
-format is `moonrobo.telemetry-resample.v1`; Int64 fields serialize as decimal
+format is `moonrobo.telemetry-resample.v1`. Int64 fields serialize as decimal
 strings. Important fields:
 
 - `recording`: selected channel names and supported grid values in timestamp order
@@ -124,7 +124,7 @@ strings. Important fields:
 Source sample indices are zero-based numeric rows after blank-line removal,
 not physical input line numbers. For exact points both indices, timestamps and
 selected source-value arrays are the same and `right_weight` is zero. JSON does
-not persist unselected channels or raw file bytes; retain the original file.
+not persist unselected channels or raw file bytes. Retain the original file.
 These are processing lineage fields, not durable MoonData capture identity.
 
 ## Interpretation limits
@@ -140,5 +140,5 @@ signals are generally unsuitable for scalar linear interpolation. Use the existi
 explicit periodic-channel unwrap workflow first when its assumptions apply.
 Downstream derivatives/energy calculated from resampled values are estimates
 of the interpolation model and need not match calculations on original data.
-The gap cutoff only bounds interpolation; it does not prove what happened between
+The gap cutoff only bounds interpolation. It does not prove what happened between
 observations or authorize any physical action.

@@ -29,16 +29,16 @@ valid. A dropped object, unknown robot state or obstacle inside the exclusion ar
 requires the qualified stop/recovery path. The task supervisor must reconcile an
 uncertain outcome before retrying a physical action.
 
-**Proposed V0 operating envelope:** supervised research facility; dry, level,
-measured hard flooring; 15–30 °C; defined lighting and camera visibility; mapped
-routes; no stairs, public access or unattended charging. Five rigid, opaque,
+**Proposed V0 operating envelope:** supervised research facility. Dry, level,
+measured hard flooring. 15–30 °C. Defined lighting and camera visibility. Mapped
+routes. No stairs, public access or unattended charging. Five rigid, opaque,
 nonhazardous objects of 0.2–1.0 kg, with gripping features compatible with the chosen
 grippers. Tables are initially 0.65–0.85 m high. Route width, measured floor friction,
 lighting limits, obstacle clearance and operator exclusion distances must be frozen
 from the actual facility before physical acceptance. They are open design inputs.
 
 Later releases may add uneven terrain, stairs, recovery from the floor, dexterous
-hands and more general objects. These require additional requirements and evidence;
+hands and more general objects. These require additional requirements and evidence.
 V0 remains a complete system within its declared envelope.
 
 ## 2. System requirements
@@ -83,8 +83,8 @@ limits require hazard analysis before a hardware release.
 | Head | fixed sensor mount | 0 | Leave mechanical/electrical provision for a later pan/tilt variant |
 
 This defines 28 **body DoF**, plus two gripper commands. Motor count and logical
-joint count must be distinct fields. A coupled ankle requires a linkage mapping;
-gripper internal joints need not equal the number of controlled channels. Do not
+joint count must be distinct fields. A coupled ankle requires a linkage mapping.
+Gripper internal joints need not equal the number of controlled channels. Do not
 reuse RP1, E1 or G1 index order implicitly. G1's 29-body-joint model is a separate
 embodiment, not a compatible checkpoint target.
 
@@ -118,8 +118,8 @@ formally change R02. Do not keep a 40 kg simulator while building a heavier robo
 
 Purchase proven modules for the first version. ROMOMO is a candidate source:
 its published table gives RMM10062-2E at 44 N·m rated/160 N·m peak and RMM6562-2E
-at 10/35 N·m, both in the 48 V class. These are publisher specifications;
-our continuous duty and peak-duration qualification remain open.
+at 10/35 N·m, both in the 48 V class. These are publisher specifications.
+Our continuous duty and peak-duration qualification remain open.
 See [ROMOMO documentation](https://github.com/Roboparty/ROMOMO).
 
 Select each joint from inverse dynamics of standing, starts/stops, single support,
@@ -154,8 +154,8 @@ Neither 450 W nor the battery mass is validated. R07 is accepted by measurement
 over the defined cycle, including conversions, cooling and low-voltage reserve.
 Peak currents are sized separately from average energy.
 
-V0 uses a removable, externally charged battery. Hot swap is optional future work;
-the existence of an RP1 hot-swap PCB does not qualify our integration. Require
+V0 uses a removable, externally charged battery. Hot swap is optional future work.
+The existence of an RP1 hot-swap PCB does not qualify our integration. Require
 supplier cell/pack traceability, BMS fault data, test reports, transport documentation
 and a compatible charger. The complete robot needs its own electrical review.
 
@@ -171,7 +171,7 @@ and a compatible charger. The complete robot needs its own electrical review.
 | Training/evaluation | Versioned offboard workers | Reproducible source/data/model identities and separate evaluation records |
 
 Do not select a processor by TOPS alone. The official GO-1 README reports roughly
-7 GB GPU memory for reference inference; that is not an RK3588 or Jetson runtime
+7 GB GPU memory for reference inference. That is not an RK3588 or Jetson runtime
 guarantee. Reserve memory for vision, action generation, caches and logging.
 See the [GO-1 reference](https://github.com/OpenDriveLab/AgiBot-World#requirements)
 and [Jetson product specifications](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/).
@@ -184,20 +184,20 @@ and [Jetson product specifications](https://www.nvidia.com/en-us/autonomous-mach
 - One dedicated body IMU with measured extrinsic transform, timebase, noise and
   bias. A camera IMU is supplementary until qualified for the control loop.
 - Foot sensing sufficient to estimate contact and load distribution. Start with
-  distributed force sensing or six-axis foot sensors; binary contact alone cannot
+  distributed force sensing or six-axis foot sensors. Binary contact alone cannot
   establish center of pressure. Select hardware after the estimator design.
 - One front RGB-D camera and two wrist cameras. RealSense D435i is an available
-  reference candidate, not a frozen choice; measure minimum usable grasp distance,
+  reference candidate, not a frozen choice. Measure minimum usable grasp distance,
   occlusion, exposure, motion blur and synchronization in our workspace.
   [Manufacturer resource](https://www.realsenseai.com/products/depth-camera-d435i/).
 - Development ground truth: external pose tracking and force/torque measurement,
   rented if appropriate. Add navigation sensors if route testing exposes depth
-  blind spots; consumer depth vision is not a certified protective sensor.
+  blind spots. Consumer depth vision is not a certified protective sensor.
 
 RP1's four CAN-FD buses are an architectural reference. Our bus allocation must
 budget command and feedback frame sizes, arbitration/data rates, stuffing,
 retries and worst-case occupancy at 500 Hz. Reserve margin and verify it on the
-actual transceivers. Represent an address as `(bus, device_id)`, not just an ID.
+actual transceivers. Represent an address as `(bus, device_id)`, not only an ID.
 Separate gripper and safety traffic when timing or failure containment requires it.
 
 ## 5. Control architecture and interfaces
@@ -238,14 +238,14 @@ authority, disable a watchdog, or change safety limits.
 | Task result | requested action, observed outcome, start/end, all attempts/interventions, faults, evidence references and explicit unknown outcome |
 
 Use SI units. Proposed canonical body frame is right-handed, x forward, y left,
-z up; world z is up. Quaternion serialization must explicitly declare order and
+z up. World z is up. Quaternion serialization must explicitly declare order and
 rotation direction. Timestamp every boundary using a monotonic clock and record
 the mapping to wall time. Sensor synchronization error and transport latency are
 different quantities. Per-topic maximum age, skew and estimator degradation limits
 must be measured and frozen in the robot package before T03/T04 acceptance.
 
 For a coupled ankle, store the position transformation and its Jacobian. Velocity
-and torque transforms must respect virtual work; independent scalar sign flips
+and torque transforms must respect virtual work. Independent scalar sign flips
 are insufficient. Validate the mapping, singularities and travel limits on the rig.
 
 ### 5.2 Timing and ownership
@@ -277,20 +277,20 @@ Neither a G1 animation nor a smoke run qualifies our body's walking policy.
 The required digital robot uses our actual mass, inertia, contacts, motor limits,
 delays, friction, actuator response and sensors. Validate it through measured joint
 and leg-rig trajectories before relying on domain randomization. Retarget reference
-motions with foot/contact, joint range, self-collision and actuator constraints;
-renaming G1 columns is not a retarget.
+motions with foot/contact, joint range, self-collision and actuator constraints.
+Renaming G1 columns is not a retarget.
 
 For SuperMimic, keep the source-pinned reference and our native implementation as
 separate baselines. Compare observation, normalization, reward, reset distribution,
 termination, optimizer, precision and replay behavior before comparing training
 time. Report full-loop compute separately from kernel/update timings. Use the same
-dataset revision and complete-clip denominator for a reproduction claim; evaluate
+dataset revision and complete-clip denominator for a reproduction claim. Evaluate
 held-out motions separately. See the [current evidence audit](RESOURCE_AUDIT.md).
 
 For manipulation, first qualify conventional perception, inverse kinematics,
 collision checking and grasp execution on the stationary torso/arms. MoveIt 2 is a
-candidate planning component; it does not supply humanoid balance control.
-Nav2 is a candidate route-planning component; its output needs a biped-specific
+candidate planning component. It does not supply humanoid balance control.
+Nav2 is a candidate route-planning component. Its output needs a biped-specific
 velocity/foothold feasibility layer. See [MoveIt concepts](https://moveit.picknik.ai/main/doc/concepts/concepts.html)
 and [Nav2 documentation](https://docs.nav2.org/rolling/).
 
@@ -305,7 +305,7 @@ loop, including caches, timestep conditioning and scheduler where used. Replacin
 that computation with random action features is not an optimization. First reproduce
 the GPU reference on fixed recorded inputs, then compare exported stages and whole
 action trajectories, then benchmark target hardware, and finally evaluate the same
-task suite. Tolerances must be frozen before comparing results; no silent fallback
+task suite. Tolerances must be frozen before comparing results. No silent fallback
 to random or missing weights. If equivalence/latency fails, retain the GPU route.
 
 ## 7. Safety, recovery and system security
@@ -328,7 +328,7 @@ engineered exclusion area. An ordinary overhead cable is not automatically a saf
 
 Controlled stopping and emergency torque removal are distinct mechanisms. Their
 mode-specific priority, latency, stopping distance and fall consequences must be
-determined and tested; the draft does not prescribe one universal stop posture.
+determined and tested. The draft does not prescribe one universal stop posture.
 
 Use authenticated control access, least-privilege services, restricted network
 interfaces, artifact integrity checks and audit logs. Physical emergency stopping
@@ -339,19 +339,19 @@ Obtain the relevant standards and a scope review for the chosen market/use. Init
 references are ISO 12100 for risk assessment, ISO 13849-1 for safety-related controls,
 IEC 60204-1 for electrical equipment, and ISO 13482 if the eventual personal-care
 use falls within its scope. Industrial, radio/EMC and battery requirements depend on
-the final application. Catalog review is not certification; see the
+the final application. Catalog review is not certification. See the
 [source register](RESOURCE_AUDIT.md#standards-and-release-resources).
 
 ## 8. Data, UI and evidence
 
 The robot package is the single model identity for design, experiments, results,
 telemetry and 3D replay. Show recorded robot identity even when a different current
-robot is selected; require an explicit compatible retarget before converting data.
+robot is selected. Require an explicit compatible retarget before converting data.
 Mark simulation/reference/physical provenance and smoke/quality evaluation distinctly.
 
 Keep the existing Experiment → Results → Replay tab flow, persistent tabs, compact
 controls and first-screen 3D/timeline. Use icons with accessible names/tooltips for
-routine actions; surface text for faults, missing evidence and decisions. One selected
+routine actions. Surface text for faults, missing evidence and decisions. One selected
 language applies across the page, with a persistent light/dark switch. Internal
 deployment details belong in diagnostics, not routine task flows. UI rendering and
 reference-video similarity do not count as physics or policy validation.
@@ -365,9 +365,9 @@ Keep validation data separate from training and calibration data.
 ## 9. Manufacturing and service package
 
 Release CAD, assembly drawings, part revisions, tolerances, material/finish, BOM and
-approved alternates; PCB revision/BOM/Gerber/CPL; harness drawings and continuity tests;
-firmware/build hashes; calibration procedure; torque/locking instructions; test fixtures;
-end-of-line procedure; serial-number traveler; spares and service manual.
+approved alternates. PCB revision/BOM/Gerber/CPL. Harness drawings and continuity tests.
+Firmware/build hashes. Calibration procedure. Torque/locking instructions. Test fixtures.
+End-of-line procedure. Serial-number traveler. Spares and service manual.
 
 Measure per-unit encoder zeros/signs, IMU alignment, camera intrinsics/extrinsics,
 foot load calibration and actuator identification. Store calibration outside code

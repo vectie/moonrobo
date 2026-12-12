@@ -12,7 +12,7 @@ Earlier training references were all the home standing target. The initial
 normalization windows have zero varying goal channels. A new `pose_offset`
 reference samples independent per-episode target offsets: up to 0.04 rad for
 lower-body joints, 0.08 rad for waist joints and 0.12 rad for upper-body joints.
-Goals remain constant within an episode; the actual body still resets to home.
+Goals remain constant within an episode. The actual body still resets to home.
 Actuator limits clip targets. A separate seeded NumPy generator preserves the
 old reset and exploration streams.
 
@@ -21,7 +21,7 @@ mixes three standing and three pose-offset cases at friction 1.0/0.8/0.6.
 All pose-offset variants belong to the same training source family. No canonical
 sway/wave clips are copied into training: their periodic references remain
 validation/test cases. Constant episode goals also match the current imagined
-rollout's fixed-goal assumption; this is not a future-reference-sequence model.
+rollout's fixed-goal assumption. This is not a future-reference-sequence model.
 
 Three PPO seeds use the same ±0.3 rad residual bound, architecture and maximum
 budgets as the preceding wide-action run. The input normalization still comes
@@ -71,7 +71,7 @@ These conditions are now inspected development conditions.
 
 Selected checkpoints from all three mixed-goal PPO seeds recollect four seeds
 (40–43) over six training cases: 72 episodes and 6077 transitions. Two reach the
-two-second limit; 70 end in falls. These are longer/upright and failure segments,
+two-second limit. 70 end in falls. These are longer/upright and failure segments,
 not a successful motion library. IDs bind each episode to its policy digest.
 
 Merged with the initial 60 episodes, the dataset has 132 episodes and 9788
@@ -79,14 +79,14 @@ transitions. The actual MoonBit reader produces 7544 train, 658 validation and
 662 test windows of length eight. Held-out state, next-state, action, observation,
 goal, context, termination and truncation arrays remain exactly unchanged.
 Three refitted dynamics models beat persistence and pass input-gradient/reload
-diagnostics. Their normalization comes only from the new training set; errors
+diagnostics. Their normalization comes only from the new training set. Errors
 across rounds are not directly comparable without a common scale.
 
 Three actor/critic refinements use dynamics seed zero and weights-only warm
 starts from the corresponding PPO checkpoints. Optimizer state resets, while
 the prior actor/critic buffers are retained. This is PPO-assisted refinement,
 not three independent world-model/controller pipelines or training from scratch.
-The frozen model has an eight-step fitting horizon; actor updates imagine 32
+The frozen model has an eight-step fitting horizon. Actor updates imagine 32
 steps. Physics validation selects updates 200/50/50, including the prior actor
 as an update-zero candidate. All final evaluation is independent MuJoCo physics.
 
@@ -101,8 +101,8 @@ The successful short candidate's checkpoint SHA-256 is
 Independent reload repeats its nine trajectories exactly. Fresh seeds 500–502
 also have zero falls over nine two-second trials, with mean RMSE 0.0834 rad.
 Extending those same cases to ten seconds produces 9/9 falls, with mean survival
-2.2867 s and RMSE 0.0937 rad. Stopping at two seconds censors this later failure;
-it cannot support a long-term stability claim. All three original training
+2.2867 s and RMSE 0.0937 rad. Stopping at two seconds censors this later failure.
+It cannot support a long-term stability claim. All three original training
 seeds and all failure evidence remain available.
 
 ## Platform Evidence And Limits
@@ -126,13 +126,13 @@ extended failure after removing the original run, mode binding and switching
 between the corresponding evidence. Browser checks use the actual registered
 records at desktop and small portrait/landscape sizes.
 Verification: 884 native repository tests, 119 active cockpit JavaScript tests
-and six numerical tests pass; one existing JavaScript test is skipped. The UI
+and six numerical tests pass. One existing JavaScript test is skipped. The UI
 release build, `moon check`, `moon info` and scoped formatting complete. Existing
 toolchain warnings remain.
 
 The subsequent [ten-second study](G1_LONG_DURATION_STUDY.md) now collects beyond
 the old censoring boundary and trains for a declared longer duration. It retains
-this two-second comparison; all long-study selected actors still fail. Better
+this two-second comparison. All long-study selected actors still fail. Better
 goal coverage alone has not solved stability. Matched cost-to-target measurement,
 broader motion skills, complete skill/version review, and E1 adaptation remain
 outstanding. General production hardening stays deferred.

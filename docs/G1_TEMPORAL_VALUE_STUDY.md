@@ -14,11 +14,11 @@ The value network receives privileged simulator state, ten causal observations,
 the current and ten planned future joint goals, friction/actuation context and
 seconds remaining until the original ten-second task end. Both frame and preview
 actors use this same value input shape. The actors' own observations remain
-unchanged (H1/F0 or H10/F10); simulator state is training-only critic input.
+unchanged (H1/F0 or H10/F10). Simulator state is training-only critic input.
 
 State/action units remain inherited from the selected mixed-data dynamics fit.
 Observation/goal normalization comes from the incoming actor. State X/Y are
-masked; neither the observation history nor joint references contain absolute
+masked. Neither the observation history nor joint references contain absolute
 horizontal position. The MLP is 128/64 wide, with a zero initial output head.
 No reference encoder/shared-decoder equivalence to the paper is claimed.
 
@@ -26,7 +26,7 @@ The target is the discounted sum of actual tracking/balance/height/smoothness
 rewards, with the existing soft continuation weight and zero tail after a real
 fall **or the original task end**. Remaining time is an explicit value input,
 so a five-second state is not silently interpreted as a fresh ten-second task.
-The value bound is the discounted maximum remaining reward; expired time and
+The value bound is the discounted maximum remaining reward. Expired time and
 fallen states return zero. This is a finite-task study, not an estimate of an
 infinite continuing-task value. It does not establish sustained thirty-second
 control.
@@ -35,7 +35,7 @@ During actor imagination, the causal history and known reference advance on
 each step. Terminal value receives the predicted state/history, the terminal
 current/future reference and correctly reduced remaining time. Actor starts
 leave at least H32+1 control periods before the task boundary. Dynamics and
-value parameters remain frozen during actor backpropagation; gradients through
+value parameters remain frozen during actor backpropagation. Gradients through
 their inputs stay enabled. As before, the learned rollout uses soft continuation,
 while the physical rollout stops at the actual fall.
 
@@ -44,7 +44,7 @@ while the physical rollout stops at the actual fall.
 now preserve the selected or latest value network alongside it. Without that
 optional payload, existing actor saves retain their old fields/behavior.
 Actor/value reload actions and values match exactly. Actor runtime still needs
-only the declared temporal actor runner; no hardware interface is added.
+only the declared temporal actor runner. No hardware interface is added.
 
 ## Matched Initial Calibration And Training
 
@@ -54,7 +54,7 @@ arms collect and fit a critic before actor update 1 and again after updates
 20/40/60/80, including the off arm which does not use its value in the actor
 objective. Each refresh has nine actual train-family episodes and 600 Adam
 critic updates at batch 256. There are 540 training episodes and 216 separate
-initial/selected audit episodes across the study; no audit targets fit weights.
+initial/selected audit episodes across the study. No audit targets fit weights.
 Failed episodes and applied controls are retained in compressed source records.
 
 Train cases are stand, independent pose goals and independent joint sinusoids
@@ -68,14 +68,14 @@ Initial actor weights, physical calibration dataset hashes, training errors,
 independent before/after audit errors and actor validation are identical between
 on/off arms within each input variant. Both arms also share the exact teacher
 replay tensors. After actor updates diverge, their subsequent own-policy data
-can diverge; the later comparison measures the resulting workflow.
+can diverge. The later comparison measures the resulting workflow.
 
 Each actor has 100 Adam updates at learning rate 0.0001, batch 64 and H32. Half
 the starts come from the shared 36-episode teacher dataset and half from the
 most recent own-policy collection, using separate seeded actor/critic samplers.
 Validation physics seeds 30–32 choose among updates 0/1/5/10/20/40/60/80/100.
 Fresh final seeds 9100–9102 never select weights. Training time includes initial
-calibration/direction probes but excludes some final audits/scoring; it is not
+calibration/direction probes but excludes some final audits/scoring. It is not
 an efficiency comparison with PPO.
 
 ## Independent Value Accuracy And Physical Direction
@@ -94,14 +94,14 @@ after the first calibration. It is identical in both tail arms:
 
 MAE units are discounted reward, not seconds or radians. Residual errors are
 still substantial for several actors. Selected-value audits use the selected
-actor and different reset seeds; they are retained separately and must not be
+actor and different reset seeds. They are retained separately and must not be
 treated as a before/after estimate on unchanged trajectories.
 
 The initial direction probe takes a fresh Adam step on actual collected origins,
 using the calibrated value only in the on arm. It restores simulator integration
 state, causal memory and absolute reference phase. Baseline state/action error
 is zero to the declared 1e-8 tolerance. Local returns stop at H32 or an earlier
-fall; remaining returns stop at the original task end or fall. Snapshot origins
+fall. Remaining returns stop at the original task end or fall. Snapshot origins
 overlap, and this is a parameter-direction diagnostic, not policy qualification.
 
 | Inputs / seed | Off local Δ | On local Δ | Off remaining Δ | On remaining Δ |
@@ -136,7 +136,7 @@ opposite. Accurate values and useful directions are separate empirical checks.
 | Preview on / 2 | 0 | 7.3333 → 7.3333 | 0.04750 | 3 |
 
 All selected policies fall in all three wave trials. Preview seed-one also
-retains standing failures; its on arm has one sway fall. Five of six on actors
+retains standing failures. Its on arm has one sway fall. Five of six on actors
 retain update zero, which means an unchanged incoming actor with a calibrated
 value payload, not a newly learned control success. No actor reaches the frozen
 zero-fall, mean-RMSE ≤0.15 rad gate, so no longer qualification follow-up runs.
@@ -179,8 +179,8 @@ JSON files and the older balance-teacher dataset/reports were losslessly archive
 as `.json.gz`. Weights, top-level learning reports and registered BlobStore data
 remain intact. Restore an archived old path with `gzip -d` before workflows
 that still require its raw name. Completed G1 script compilation caches were
-removed; `moon run` rebuilds them. Current temporal teacher replay stays raw.
+removed. `moon run` rebuilds them. Current temporal teacher replay stays raw.
 
 Stable learned control, matched PPO efficiency, the complete workbench/E1 phases
 and physical qualification remain unfinished. General production hardening is
-deferred; this slice adds no hardware path or generic job/recovery framework.
+deferred. This slice adds no hardware path or generic job/recovery framework.

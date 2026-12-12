@@ -20,18 +20,18 @@ queried at each actual student state. Its 29 joint-action labels are stored
 separately from the student's actual applied controls. Teacher state is not
 an actor input or a proposed hardware sensing interface.
 
-`clean` uses zero latent noise; `disturbed` uses standard deviation 0.005.
+`clean` uses zero latent noise. `disturbed` uses standard deviation 0.005.
 Noise is sampled before the existing tanh/residual/servo transform. Both arms
 draw from the same per-case seeded stream, including the zero-noise arm.
 Each episode has its own stream so a different preceding fall time cannot
 shift later cases' random numbers. After weights or trajectories diverge,
-this is a comparison of complete data/learning workflows rather than identical
+this is a comparison of complete data/learning workflows instead of identical
 state-by-state samples with one changed scalar.
 
 Each seed receives four rounds, 18 complete train-family student episodes
 per round, and 750 supervised Adam updates per round. Batch size is 128,
 learning rate 0.0003 and gradient clipping norm 1. Half a batch comes from
-the shared original teacher points; half comes from the latest 30,000
+the shared original teacher points. Half comes from the latest 30,000
 student-state points and their separately queried teacher labels. Existing
 action loss and architecture remain unchanged. No critic or world model is fit.
 
@@ -59,8 +59,8 @@ then longer mean survival, then lower mean joint RMSE. Every trial has equal
 weight. Rounds 0–4 are eligible, including the incoming actor.
 
 The fixed train-family selection audit never provides teacher labels or
-optimizer inputs. It validates behavior under the training distribution;
-it is not a held-out source-family generalization test. Initial selection
+optimizer inputs. It validates behavior under the training distribution.
+It is not a held-out source-family generalization test. Initial selection
 scores and incoming final/audit metrics agree between the two arms.
 
 Final canonical evaluation uses fresh seeds 9600–9602 and stand/sway/wave,
@@ -82,12 +82,12 @@ are collected after selection and never fit or select weights.
 Updating more seeds does not establish better final control. The disturbed
 seed-zero actor regresses in canonical survival, while seed two improves.
 Neither workflow achieves zero falls and mean RMSE ≤0.15 rad across all nine
-trials; no longer-duration qualification follow-up is triggered. The canonical
+trials. No longer-duration qualification follow-up is triggered. The canonical
 motions remain a repeatedly inspected development suite, not a broad unseen
 motion benchmark. No physical-robot execution is involved.
 
-Independent audits give each actor nine train-family cases at one fresh reset;
-the aggregate has 27 trials per arm/noise level. The incoming policies and
+Independent audits give each actor nine train-family cases at one fresh reset.
+The aggregate has 27 trials per arm/noise level. The incoming policies and
 conditions are identical between arms:
 
 | Audit latent std | Incoming survival (s) / falls | Clean selected survival (s) / falls | Disturbed selected survival (s) / falls |
@@ -108,16 +108,16 @@ learning study, but more disturbed states alone do not establish stable control.
 The next investigation should connect the remaining closed-loop failures to
 teacher/student action errors in balance joints and the teacher's stateful
 signals, before another increase in data or update budget. The reports retain
-per-joint applied-versus-teacher RMSE on actual collected states; this is not
+per-joint applied-versus-teacher RMSE on actual collected states. This is not
 an independent action-prediction score because it includes collection noise
 and each arm visits different states.
 
 The subsequent [balance-channel intervention](G1_BALANCE_INTERVENTION.md)
 replaces declared student channels with teacher feedback while keeping weights
-fixed. Four ankle replacements complete the diagnostic canonical cells; the
+fixed. Four ankle replacements complete the diagnostic canonical cells. The
 full teacher also succeeds with ten error frames but fails without velocity
-memory. These privileged interventions narrow the next feature/feedback study;
-they do not qualify the learned actors or establish sensor-only equivalence.
+memory. These privileged interventions narrow the next feature/feedback study.
+They do not qualify the learned actors or establish sensor-only equivalence.
 
 ## Evidence And Platform Integration
 
@@ -140,8 +140,8 @@ MoonData with the distinct `moonrobo.g1-temporal-disturbance-fit.v1` producer
 format. Each seals selected/latest temporal actors, canonical physics traces,
 full student-training logs (`learning-supervised-physics`) and separate
 independent audit logs (`learning-disturbance-audit`). The fixed compressed
-collection payload represents only the first seed's first training batch;
-the complete collection is in the per-seed logs. No dynamics report, critic
+collection payload represents only the first seed's first training batch.
+The complete collection is in the per-seed logs. No dynamics report, critic
 calibration or dummy world-model weights are attached.
 
 The existing read-only host API/cockpit can inspect canonical final physics
@@ -158,7 +158,7 @@ Use fresh study directories and, when reusing the reporter's fixed example IDs,
 a fresh MoonData root. The pinned CPU environment, G1 model and built native
 dataset/registry executables are prerequisites. The original teacher dataset
 must be available at the declared raw source path. MoonBit scripts freeze
-providers/configurations and own orchestration; numerical fitting remains in
+providers/configurations and own orchestration. Numerical fitting remains in
 the provider. No generic job framework, deployment runner or hardware path is
 added. Stable all-case control, matched PPO efficiency and full phase/workbench/
 E1 qualification remain incomplete.
@@ -168,5 +168,5 @@ host-projection tests pass. The new numerical regression checks teacher memory
 reset, label/action separation, noisy previous-action history and split rejection.
 The registry regression reopens training/audit bytes after removing the source.
 All 60 actual data chunks pass native parsing, and full MoonData validation
-has zero findings. `moon info`, scoped formatting and interface review complete;
-no public MoonBit API is added by this producer extension.
+has zero findings. `moon info`, scoped formatting and interface review complete.
+No public MoonBit API is added by this producer extension.
