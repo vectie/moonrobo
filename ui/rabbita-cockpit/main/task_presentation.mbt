@@ -7,8 +7,14 @@ fn[T] task_message_groups(
   task_of : (T) -> String,
   key_of : (T) -> String,
   render : (T) -> Html,
+  latest_task~ : String = "",
 ) -> Html {
   let by_task : Map[String, Array[T]] = Map([])
+  // A book can be in filename order. Show the most recent response in
+  // the first viewport using the task identified by the conversation.
+  if latest_task != "" {
+    by_task["task-\{latest_task}"] = []
+  }
   for i, item in items {
     let task = task_of(item)
     let key = if task == "" { "unknown-\{i}" } else { "task-\{task}" }
@@ -20,6 +26,9 @@ fn[T] task_message_groups(
   }
   let groups : Map[String, Html] = Map([])
   for key, records in by_task {
+    if records.is_empty() {
+      continue
+    }
     let task = task_of(records[0])
     let rows : Map[String, Html] = Map([])
     for i, record in records {
@@ -157,6 +166,7 @@ fn render_task_message_conversation(model : AppModel) -> Array[Html] {
         turn => turn.task_id,
         turn => turn.turn_id,
         render_task_conversation_turn,
+        latest_task=conversation.latest_task_id,
       ),
     )
     return rows
@@ -306,6 +316,7 @@ fn render_task_message_row(
         class="command-button secondary",
         type_="button",
         disabled=model.loading_task_message_review,
+        attrs=@html.Attrs::build().data_set("work-link", "message-\{item.message_path}"),
         on_click=dispatch(
           OpenTaskMessageReviewRoute(task_message_detail_route(item.task_id)),
         ),
@@ -443,7 +454,8 @@ fn render_task_message(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html 
         button(
           class="command-button",
           type_="button",
-          on_click=dispatch(SelectCockpitSection("review")),
+          attrs=@html.Attrs::build().data_set("work-link", "review-task"),
+          on_click=dispatch(OpenInspection("review")),
           [robo_glyph("shield"), span("Review task")],
         )
       } else {

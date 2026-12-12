@@ -2343,15 +2343,7 @@ fn render_observation_result(result : ObservationRunResult?) -> Array[Html] {
         ]),
         key_value("Resident", value.resident_availability),
       ]
-    None =>
-      [
-        div(class="evidence-strip observation-result", [
-          key_value("Session", "-"),
-          key_value("Frames", "-"),
-          key_value("Status", "-"),
-          key_value("Latest Frame", "-"),
-        ]),
-      ]
+    None => []
   }
 }
 
@@ -2605,6 +2597,10 @@ fn render_observation(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
       "accent",
     ),
     [
+      p(
+        class="detail-copy",
+        "This run records generated telemetry for offline review.",
+      ),
       div(class="command-editor observation-editor", [
         text_field("Task ID", model.observation_task_id, value => {
           dispatch(UpdateObservationTaskId(value))
@@ -2856,15 +2852,13 @@ fn render_task_message_review_result(
     Some(value) =>
       [
         div(class="evidence-strip work-metrics", [
-          key_value("Task", value.task_id),
           key_value("Class", value.classification),
-          key_value("Route", value.route),
+          key_value("Route", value.route, technical=true),
           key_value("Capability", value.suggested_capability),
         ]),
         div(class="evidence-strip work-metrics", [
           key_value("Physical", value.physical_execution_allowed),
           key_value("Review", value.requires_review),
-          key_value("Goal", value.goal),
           key_value("Reason", value.reason),
         ]),
         ..render_reviewed_intent_draft(value.intent_draft),
@@ -2902,7 +2896,7 @@ fn render_task_message_status_result(
             },
           ),
           key_value("Runtime Required", value.runtime_required),
-          key_value("Task", value.task_id),
+          key_value("Task", value.task_id, technical=true),
           key_value("Summary", value.summary),
         ]),
       ]
@@ -2949,57 +2943,90 @@ fn render_platform_queue(
   model : AppModel,
 ) -> Html {
   let queue = model.platform_queue
+  let queue_rows = [
+    div(class="metric-grid work-summary", [
+      metric("Items", "\{queue.item_count}"),
+      metric("High", "\{queue.high_priority_count}"),
+    ]),
+    ..render_next_work(queue),
+    ..render_runtime_calibration(
+      model.latest_runtime_calibration,
+      model.runtime_calibration_status,
+    ),
+    ..render_runtime_calibration_resolution(
+      model.latest_runtime_calibration_resolution,
+    ),
+    div(class="command-actions", [
+      button(
+        class="command-button secondary",
+        type_="button",
+        disabled=model.resolving_runtime_calibration ||
+          !can_resolve_runtime_calibration(model),
+        on_click=dispatch(ResolveRuntimeCalibration),
+        runtime_calibration_resolution_label(model),
+      ),
+      button(
+        class="command-button secondary",
+        type_="button",
+        disabled=model.loading_task_message_review ||
+          !can_open_task_message_review(model),
+        on_click=dispatch(OpenTaskMessageReview),
+        task_message_review_button_label(model),
+      ),
+    ]),
+    p(class="detail-copy", model.platform_queue_status),
+    key_value("Generated", "\{queue.generated_at_ms}"),
+  ]
+  let status = p(
+    class="detail-copy intent-status",
+    model.task_message_review_status,
+  )
+  if model.latest_task_message_review is Some(review) {
+    return panel(
+      "platform-queue-panel",
+      "Tasks",
+      "Task review",
+      span(plan_permission(review.physical_execution_allowed)),
+      [
+        p(
+          class="task-message-goal",
+          attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+          review.goal,
+        ),
+        status,
+        key_value("Task", review.task_id, technical=true),
+        ..if can_evaluate_reviewed_intent(model) {
+          [
+            button(
+              class="command-button secondary",
+              type_="button",
+              disabled=model.evaluating,
+              on_click=dispatch(EvaluateReviewedIntent),
+              evaluate_reviewed_intent_button_label(model),
+            ),
+          ]
+        } else {
+          []
+        },
+        disclosure(
+          "Message details",
+          [
+            ..render_task_message_review_result(Some(review)),
+            ..render_task_message_status_result(
+              model.latest_task_message_status,
+            ),
+          ],
+        ),
+        disclosure("Queue details", queue_rows),
+      ],
+    )
+  }
   panel(
     "platform-queue-panel",
     "Platform Queue",
     "Next Work",
     badge(next_work_kind(queue), status_tone(next_work_kind(queue))),
-    [
-      div(class="metric-grid work-summary", [
-        metric("Items", "\{queue.item_count}"),
-        metric("High", "\{queue.high_priority_count}"),
-      ]),
-      ..render_next_work(queue),
-      ..render_runtime_calibration(
-        model.latest_runtime_calibration,
-        model.runtime_calibration_status,
-      ),
-      ..render_runtime_calibration_resolution(
-        model.latest_runtime_calibration_resolution,
-      ),
-      p(class="detail-copy intent-status", model.task_message_review_status),
-      ..render_task_message_review_result(model.latest_task_message_review),
-      ..render_task_message_status_result(model.latest_task_message_status),
-      disclosure("Queue details", [
-        p(class="detail-copy", model.platform_queue_status),
-        key_value("Generated", "\{queue.generated_at_ms}"),
-      ]),
-      div(class="command-actions", [
-        button(
-          class="command-button secondary",
-          type_="button",
-          disabled=model.resolving_runtime_calibration ||
-            !can_resolve_runtime_calibration(model),
-          on_click=dispatch(ResolveRuntimeCalibration),
-          runtime_calibration_resolution_label(model),
-        ),
-        button(
-          class="command-button secondary",
-          type_="button",
-          disabled=model.loading_task_message_review ||
-            !can_open_task_message_review(model),
-          on_click=dispatch(OpenTaskMessageReview),
-          task_message_review_button_label(model),
-        ),
-        button(
-          class="command-button secondary",
-          type_="button",
-          disabled=model.evaluating || !can_evaluate_reviewed_intent(model),
-          on_click=dispatch(EvaluateReviewedIntent),
-          evaluate_reviewed_intent_button_label(model),
-        ),
-      ]),
-    ],
+    [status, ..queue_rows],
   )
 }
 

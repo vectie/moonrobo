@@ -3087,14 +3087,27 @@ fn observation_run_body(model : AppModel) -> Json {
 }
 
 ///|
-fn task_message_body(model : AppModel) -> Json {
-  let snapshot = model.snapshot
+// The same telemetry frame may back many requests, especially on a sample
+// workspace. Give each submission its own clock and storage key.
+extern "js" fn task_submission_time() -> String =
+  #| () => String(Date.now())
+
+///|
+extern "js" fn task_submission_id() -> String =
+  #| () => crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
+
+///|
+fn task_message_body(
+  model : AppModel,
+  submitted_at~ : String = task_submission_time(),
+  submission_id~ : String = task_submission_id(),
+) -> Json {
   {
-    "message_id": "cockpit-\{snapshot.telemetry.captured_at_ms}",
-    "robot_id": snapshot.robot.robot_id,
+    "message_id": "cockpit-\{submitted_at}-\{submission_id}",
+    "robot_id": model.snapshot.robot.robot_id,
     "requested_by": { "kind": "operator", "id": "cockpit" },
     "message": model.task_message,
-    "now_ms": "\{snapshot.telemetry.captured_at_ms}",
+    "now_ms": submitted_at,
   }
 }
 
@@ -3290,22 +3303,17 @@ fn urdf_editor_edit_body(
 }
 
 ///|
-fn robo_turn_body(model : AppModel) -> Json {
-  let snapshot = model.snapshot
-  {
-    "task_message": task_message_body(model),
-    "now_ms": "\{snapshot.telemetry.captured_at_ms}",
-    "remember": true,
-  }
-}
-
-///|
 fn robo_loop_body(model : AppModel) -> Json {
-  let snapshot = model.snapshot
+  let submitted_at = task_submission_time()
+  let submission_id = task_submission_id()
   {
-    "loop_id": "rabbita-robo-loop-\{snapshot.telemetry.captured_at_ms}",
-    "turn": robo_turn_body(model),
-    "now_ms": "\{snapshot.telemetry.captured_at_ms}",
+    "loop_id": "rabbita-robo-loop-\{submitted_at}-\{submission_id}",
+    "turn": {
+      "task_message": task_message_body(model, submitted_at~, submission_id~),
+      "now_ms": submitted_at,
+      "remember": true,
+    },
+    "now_ms": submitted_at,
     "remember": true,
   }
 }

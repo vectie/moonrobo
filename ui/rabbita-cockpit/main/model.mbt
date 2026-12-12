@@ -3223,15 +3223,19 @@ fn update(
             },
           )
       }
-    OpenTaskMessageReviewRoute(route) =>
+    OpenTaskMessageReviewRoute(route) => {
+      let (focus, next) = inspect_section(model, "review", model.history_filter)
       (
-        fetch_task_message_review(dispatch, route),
+        @rabbita.batch([focus, fetch_task_message_review(dispatch, route)]),
         {
-          ..model,
+          ..next,
           loading_task_message_review: true,
+          latest_task_message_review: None,
+          latest_task_message_status: None,
           task_message_review_status: "Loading task-message review",
         },
       )
+    }
     ContinueTaskMessage(task_id, stage) =>
       if !task_message_stage_is_continuable(stage) {
         (
@@ -3286,6 +3290,7 @@ fn update(
           loading_task_message_review: false,
           task_message_review_status: result.message,
           latest_task_message_review: Some(result),
+          focused_task_message_task_id: result.task_id,
         },
       )
     TaskMessageReviewLoaded(Err(error)) =>
@@ -3538,40 +3543,25 @@ fn update(
       )
     TaskMessageSubmitted(Ok(result)) => {
       let auto_review = task_message_result_requires_review(result)
-      let inline_loaded = result.inline_conversation is Some(_) ||
-        result.inline_loop_proof is Some(_) ||
-        result.inline_live_readiness is Some(_)
-      let commands = if auto_review {
-        if inline_loaded {
-          [
-            dispatch(LoadSnapshot),
-            fetch_task_message_review(
-              dispatch,
-              task_message_detail_route(result.task_id),
-            ),
-          ]
-        } else {
-          [
-            dispatch(LoadSnapshot),
-            fetch_task_message_review(
-              dispatch,
-              task_message_detail_route(result.task_id),
-            ),
-            fetch_task_messages(dispatch, model.task_message_ledger_url),
-            fetch_task_conversation(dispatch, model.task_conversation_url),
-          ]
-        }
-      } else if inline_loaded {
-        [
-          dispatch(LoadSnapshot),
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-        ]
-      } else {
-        [
-          dispatch(LoadSnapshot),
-          fetch_task_messages(dispatch, model.task_message_ledger_url),
-          fetch_task_conversation(dispatch, model.task_conversation_url),
-        ]
+      // An inline conversation contains turns, not the message ledger.
+      let revision = model.ledger_revision + 1
+      let receive = reply => dispatch(LedgerReply(revision, reply))
+      let commands = [
+        dispatch(LoadSnapshot),
+        fetch_task_messages(receive, model.task_message_ledger_url),
+      ]
+      if result.inline_conversation is None {
+        commands.push(
+          fetch_task_conversation(receive, model.task_conversation_url),
+        )
+      }
+      if auto_review {
+        commands.push(
+          fetch_task_message_review(
+            dispatch,
+            task_message_detail_route(result.task_id),
+          ),
+        )
       }
       (
         @rabbita.batch(commands),
@@ -3581,11 +3571,11 @@ fn update(
           submitting_task_message: false,
           running_moonclaw_routine: false,
           loading_task_message_review: auto_review,
-          loading_task_conversation: if result.inline_conversation is Some(_) {
-            false
-          } else {
-            model.loading_task_conversation
-          },
+          ledger_revision: revision,
+          loading_task_messages: true,
+          loading_task_conversation: result.inline_conversation is None,
+          latest_task_message_review: None,
+          latest_task_message_status: None,
           task_message_status: result.message,
           task_conversation_status: match result.inline_conversation {
             Some(conversation) => conversation.message
@@ -3604,7 +3594,7 @@ fn update(
           task_message_review_status: if auto_review {
             "Opening submitted task-message review"
           } else {
-            model.task_message_review_status
+            "No task-message review loaded"
           },
           moonclaw_routine_status: if auto_review {
             model.moonclaw_routine_status
@@ -3679,6 +3669,9 @@ fn update(
           robo_session_status: "Robo loop \{result.status}; next \{result.final_owner} \{result.final_route}",
           latest_robo_loop: Some(result),
           latest_robo_turn: result.turn,
+          latest_task_message_review: None,
+          latest_task_message_status: None,
+          task_message_review_status: "No task-message review loaded",
           focused_task_message_task_id: match result.turn {
             Some(turn) => turn.task_id
             None => model.focused_task_message_task_id

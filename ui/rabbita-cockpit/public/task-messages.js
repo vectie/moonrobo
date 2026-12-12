@@ -1,4 +1,8 @@
 export const taskMessages = {
+  'Task review': '任务审核',
+  'Loading task-message review': '正在读取任务审核信息',
+  'Opening submitted task-message review': '正在读取已提交任务的审核信息',
+  'This run records generated telemetry for offline review.': '此任务会记录模拟生成的遥测数据，供离线回看。',
   'Saved messages': '历史消息',
   'Saved stage': '当时阶段',
   'Review required': '需要审核',
