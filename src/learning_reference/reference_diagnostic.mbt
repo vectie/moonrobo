@@ -86,6 +86,7 @@ fn frozen_decision(evaluation : Json) -> Json raise {
     }
   }
   {
+    "build_profile": reference_build_profile,
     "status": if failures.is_empty() {
       "target-met"
     } else {

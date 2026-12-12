@@ -65,6 +65,10 @@ async fn diagnostic_example(
   )
   let decision = frozen_decision({ "quality": quality, "records": records })
   assert_eq(json_field(decision, "physical_execution_allowed"), Json(false))
+  assert_eq(
+    json_field(decision, "build_profile"),
+    Json(reference_build_profile),
+  )
   assert_eq(json_field(decision, "release_qualified"), Json(false))
   (decision, calls)
 }

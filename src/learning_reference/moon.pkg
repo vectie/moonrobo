@@ -18,3 +18,10 @@ import {
 import {
   "moonbitlang/core/env",
 } for "wbtest"
+
+options(
+  targets: {
+    "profile_debug.mbt": [ "debug" ],
+    "profile_release.mbt": [ "not", "debug" ],
+  },
+)
