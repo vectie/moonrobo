@@ -2,8 +2,31 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { inspectLearningPhysics, pairLearningTrial, learningTraceSVG, learningTrialQuality } from './learning-experiments.js'
 import { validatePoseReplay, createReplaySampler } from './viewer/pose-replay-channel.js'
+import { reviewDraft } from './trial-review.js'
 
 const host = process.env.MOONROBO_REFERENCE_HOST
+
+// All six historical studies share nine training references. The registered
+// scene and ordered map do not establish a separate body digest.
+function checkReview(evidence) {
+  const { report, reference_context: context } = evidence
+  assert.equal(context.status, 'bound')
+  assert.equal(context.training_ids.length, 9)
+  for (const [i, trial] of report.candidate.trials.entries()) {
+    const draft = reviewDraft(evidence, null, i, learningTrialQuality(report, trial))
+    assert.equal(draft.comparison, 'provisional')
+    assert.deepEqual(draft.unknown, ['body_sha256'])
+    assert.equal(draft.plan.reference_sha256, context.clip_hashes[trial.case_id])
+    assert.equal(draft.plan.baseline_context.clock_hz, 50)
+    assert.equal(draft.difference.index, 0)
+    if (trial.failed) {
+      const at = trial.replay[draft.window.start].time_s
+      assert.ok(trial.replay.at(-1).time_s - at <= 2 + 1e-9)
+      if (draft.window.earlier != null) assert.ok(draft.window.earlier < draft.window.start)
+    } else assert.equal(draft.window, null)
+  }
+}
+
 test('registered experiments identify their robot and both archived viewers use the same G1 model', { skip: !host }, async () => {
   const { experimentsForRobot, assertRobotReplay } = await import('./robot-context.js')
   const listing = await (await fetch(`${host}/api/moondata/learning-experiments`)).json()
@@ -43,6 +66,7 @@ test('registered reference experiments pair all origins and retain full planned 
       const response = await fetch(`${host}/api/moondata/learning-experiments/${id}/physics/${seed}`)
       assert.equal(response.ok, true)
       const evidence = inspectLearningPhysics(await response.json(), id, seed)
+      checkReview(evidence)
       assert.equal(evidence.report.candidate.trials.length, 27)
       const cells = new Set()
       for (let i = 0; i < 27; i++) {
@@ -69,6 +93,7 @@ test('registered reset/state-origin policies keep partial trial passes separate 
       const response = await fetch(`${host}/api/moondata/learning-experiments/${id}/physics/${seed}`)
       assert.equal(response.ok, true)
       const evidence = inspectLearningPhysics(await response.json(), id, seed)
+      checkReview(evidence)
       const trials = evidence.report.candidate.trials
       assert.equal(trials.length, 27)
       const passing = trials.filter(trial => learningTrialQuality(evidence.report, trial).passed)
@@ -91,6 +116,7 @@ test('registered six-cycle replay comparison keeps full-duration passes and inac
       const response = await fetch(`${host}/api/moondata/learning-experiments/${id}/physics/${seed}`)
       assert.equal(response.ok, true)
       const evidence = inspectLearningPhysics(await response.json(), id, seed)
+      checkReview(evidence)
       const report = evidence.report, trials = report.candidate.trials
       assert.equal(trials.length, 27)
       const passing = trials.filter(trial => learningTrialQuality(report, trial).passed)

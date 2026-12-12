@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { JSDOM } from 'jsdom'
 import { inspectLearningExperiments, inspectLearningPhysics, pairLearningTrial, learningObservation, learningTraceSVG, learningTrialQuality, mountLearningExperiments } from './learning-experiments.js'
 
 const frame = (time_s, root_height_m = .7) => ({ time_s, root_height_m, upright_z: .8, contacts: 2 })
@@ -127,6 +128,26 @@ test('switching candidates ignores late evidence and a failed refresh clears the
   assert.equal(h.el('comparison').textContent, 'Experiment list unavailable.')
 })
 
+test('the editor asks for missing fields independently and reuses drafts only for the same evidence and actor', async () => {
+  const payload = physics('first')
+  payload.report.candidate.trials[0].body_sha256 = 'a'.repeat(64)
+  const changedActor = structuredClone(listing)
+  changedActor.experiments[0].candidates[0].checkpoint_ref.checksum = 'sha256:' + 'b'.repeat(64)
+  const h = harness([listing, payload, payload, changedActor, payload])
+  await h.api.refresh(); await h.api.inspect(0, 0)
+  const original = h.el('plan').value
+  const blanks = JSON.parse(original)
+  assert.equal('body_sha256' in blanks, false)
+  assert.equal(blanks.baseline_context.body_sha256, '')
+  assert.equal('evaluation_mode' in blanks, false)
+  h.el('plan').value = JSON.stringify({ ...blanks, held_out: ['test'] })
+  await h.el('plan').dispatch('input')
+  await h.api.inspect(0, 0)
+  assert.deepEqual(JSON.parse(h.el('plan').value).held_out, ['test'])
+  await h.api.refresh(); await h.api.inspect(0, 0)
+  assert.equal(h.el('plan').value, original)
+})
+
 test('a short reported pass keeps extended failures visible and loads their own recorded trace', async () => {
   const original = physics('warm')
   original.followup = { format: 'moonrobo.g1-candidate-followup.v1', physical_execution_allowed: false, original_duration_s: 2,
@@ -196,14 +217,22 @@ test('individual tracking quality distinguishes completion, limits and the full 
   assert.match(h.el('trial-quality').textContent, /meets the fixed tracking limits.*not qualified/)
   h.el('trial').value = '1'; await h.el('trial').dispatch('change')
   assert.match(h.el('trial-quality').textContent, /root angle RMSE/)
+  assert.match(h.el('metrics').textContent, /root_orientation_rmse_rad.*0\.15.*0\.1/)
+  assert.equal(h.el('tail').hidden, true)
+  assert.equal(h.el('earlier').hidden, true)
+  await h.el('first-passing').dispatch('click')
+  assert.equal(h.el('limit').hidden, true)
+  assert.equal(h.el('earlier').hidden, true)
 })
 
-test('failed trial opens the real endpoint and first difference without fetching another candidate', async () => {
+test('short failure opens the entire trace and retains terminal and exact difference navigation', async () => {
   const data = physics('first')
   data.report.candidate.trials[0].replay[1].contacts = 1
   const h = harness([listing, data], { embedded: true })
   await h.api.refresh(); await h.api.inspect(0, 0)
   await h.el('first-failed').dispatch('click')
+  assert.equal(h.el('cursor').value, '0')
+  await h.el('end').dispatch('click')
   assert.equal(h.el('cursor').value, '2')
   await h.el('divergence').dispatch('click')
   assert.equal(h.el('cursor').value, '1')
@@ -213,4 +242,46 @@ test('failed trial opens the real endpoint and first difference without fetching
   await h.el('assess').dispatch('click')
   assert.match(h.el('decision').textContent, /JSON/)
   assert.equal(h.requests.length, 2)
+})
+
+test('the window and earlier marker move all synchronized cursors without rebuilding the plots', async () => {
+  const data = physics('first')
+  const frames = Array.from({length: 201}, (_, i) =>
+    ({ ...frame(i / 50), body_position_error_m: i < 5 ? .06 : 0 }))
+  const candidate = { ...trial(20, frames), clock_hz: 50, reference_replay: [...frames, frame(8)] }
+  data.report.baseline.trials = [structuredClone(candidate)]
+  data.report.candidate.trials = [candidate]
+  candidate.replay[0].contacts = 0
+  const { window } = new JSDOM('<main></main>')
+  const root = window.document.querySelector('main')
+  const el = name => root.querySelector('#le-' + name)
+  const requests = []
+  const app = mountLearningExperiments({ root, embedded: true, fetchImpl: async (url, { method }) => {
+    requests.push(method)
+    return { ok: true, json: () => url.endsWith('/0') ? data : listing }
+  } })
+  await app.refresh()
+  await app.inspect(0, 0)
+  assert.equal(el('cursor').value, '100')
+  assert.match(el('observation').textContent, /2\.000 s.*Baseline: height.*Reference: height/)
+  assert.match(el('match').textContent, /Provisional/)
+  const plots = Array.from(root.querySelectorAll('path.le-cursor'))
+  assert.equal(plots.length, 3)
+  assert.equal(plots[0].getAttribute('d'), 'M 176 8 V 176')
+  assert.equal(el('earlier').hidden, false)
+  el('earlier').click()
+  assert.equal(el('cursor').value, '4')
+  for (const path of plots) {
+    assert.ok(path.isConnected)
+    assert.ok(Math.abs(Number(path.getAttribute('d').split(' ')[1]) - 10.88) < 1e-9)
+  }
+  el('divergence').click()
+  assert.equal(el('cursor').value, '0')
+  el('tail').click()
+  assert.equal(el('cursor').value, '100')
+  el('end').click()
+  assert.equal(el('cursor').value, '200')
+  assert.equal(plots[0].getAttribute('d'), 'M 348 8 V 176')
+  assert.deepEqual(requests, ['GET', 'GET'])
+  window.close()
 })

@@ -1,6 +1,7 @@
 import { downloadEvidence } from './evidence-export.js'
-import { pairLearningTrial, trialHorizon, incomplete, reviewDraft, trainingReview } from './trial-review.js'
-export { pairLearningTrial }
+import { toolTabs, selectToolTab } from './tool-tabs.js'
+import { trialHorizon, incomplete, reviewDraft, trainingReview } from './trial-review.js'
+export { pairLearningTrial } from './trial-review.js'
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const number = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : 'Unavailable'
@@ -66,6 +67,9 @@ export function learningObservation(trial, time) {
   return trial?.replay.find(frame => Math.abs(frame.time_s - time) < 1e-9) || null
 }
 
+const traceX = (t, end) => 4 + (end > 0 ? t / end : 0) * 688
+const cursorPath = (t, end) => `M ${traceX(t, end)} 8 V 176`
+
 export function learningTraceSVG(pair, channel, label, cursor) {
   const tracks = [pair.baseline && { trial: pair.baseline, name: 'Baseline', style: 'le-baseline' }, { trial: pair.candidate, name: 'Candidate', style: 'le-candidate' }].filter(Boolean)
   const reference = pair.candidate.reference_replay
@@ -74,8 +78,10 @@ export function learningTraceSVG(pair, channel, label, cursor) {
   let min = Math.min(...frames.map(frame => frame[channel])), max = Math.max(...frames.map(frame => frame[channel]))
   const padding = (max - min || Math.max(Math.abs(max), 1)) * 0.12
   min -= padding; max += padding
-  const end = Math.max(...frames.map(frame => frame.time_s))
-  const x = t => 4 + (end > 0 ? t / end : 0) * 688
+  // The shared axis includes the planned remainder even for error channels
+  // without a reference curve. Missing observations remain absent.
+  const end = Math.max(reference?.at(-1)?.time_s ?? 0, ...tracks.map(({ trial }) => trial.replay.at(-1).time_s))
+  const x = t => traceX(t, end)
   const y = value => 176 - (value - min) / (max - min) * 168
   const lines = tracks.map(({ trial, name, style }) => {
     const points = trial.replay.map(frame => `${x(frame.time_s)},${y(frame[channel])}`).join(' ')
@@ -83,10 +89,29 @@ export function learningTraceSVG(pair, channel, label, cursor) {
     return `<polyline class="${style}" points="${points}"/><circle class="${style}-end" cx="${x(last.time_s)}" cy="${y(last[channel])}" r="4"><title>${name} ended: ${escape(trial.end_reason)} at ${last.time_s} s</title></circle>`
   }).join('')
   const current = pair.candidate.replay[cursor]
-  return `<figure><figcaption>${escape(label)}</figcaption><div class="le-chart-body"><div class="le-y-axis"><span>${number(max)}</span><span>${number(min)}</span></div><svg viewBox="0 0 700 184" preserveAspectRatio="none" role="img" aria-label="${escape(label)} by simulated time; dashed baseline and solid candidate"><path class="le-axis" d="M 4 8 V 176 H 696"/>${lines}<path class="le-cursor" d="M ${x(current.time_s)} 8 V 176"/></svg></div><div class="le-chart-scale"><span>0 s</span><span>${number(end)} s</span></div></figure>`
+  return `<figure><figcaption>${escape(label)}</figcaption><div class="le-chart-body"><div class="le-y-axis"><span>${number(max)}</span><span>${number(min)}</span></div><svg viewBox="0 0 700 184" preserveAspectRatio="none" role="img" aria-label="${escape(label)} by simulated time; dashed baseline and solid candidate"><path class="le-axis" d="M 4 8 V 176 H 696"/>${lines}<path class="le-cursor" data-end="${end}" d="${cursorPath(current.time_s, end)}"/></svg></div><div class="le-chart-scale"><span>0 s</span><span>${number(end)} s</span></div></figure>`
 }
 
-import { toolTabs, selectToolTab } from './tool-tabs.js'
+// Render traces once per selection. Scrubbing only updates the shared time
+// and the cursor on each chart, even when the reference outlasts the trial.
+function trialPlots(pair, cursor) {
+  const charts = [['root_height_m', 'Root height (m)'], ['upright_z', 'Root upright Z (unitless)'],
+    ['root_position_error_m', 'Root position error (m)'], ['body_position_error_m', 'Body position error (m)'],
+    ['root_orientation_error_rad', 'Root angle error (rad)']]
+  return charts.filter(([channel]) => [pair.baseline, pair.candidate].every(trial =>
+    !trial || trial.replay.every(frame => Number.isFinite(frame[channel]))))
+    .map(([channel, label]) => learningTraceSVG(pair, channel, label, cursor)).join('')
+}
+
+function missingPlanFields(plan) {
+  const missing = Object.fromEntries(Object.entries(plan).filter(([, value]) =>
+    value === '' || (Array.isArray(value) && !value.length)))
+  if (plan.baseline_context) {
+    const baseline = missingPlanFields(plan.baseline_context)
+    if (Object.keys(baseline).length) missing.baseline_context = baseline
+  }
+  return missing
+}
 
 export function mountLearningExperiments({ root, dialog, embedded = false, hostUrl = '', fetchImpl = globalThis.fetch.bind(globalThis), robotId = '' }) {
   if (!root || (!dialog && !embedded)) return null
@@ -105,20 +130,27 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       <label for="le-evaluation">Recorded evaluation</label><select id="le-evaluation"></select><details><summary>评测范围</summary><p id="le-scope"></p></details>
       <p id="le-quality-summary" hidden></p><button id="le-first-passing" type="button" aria-controls="le-trial" hidden>Inspect first trial meeting limits</button>
       <label for="le-trial">Recorded trial</label><select id="le-trial"></select>
+      <p id="le-trial-quality" role="status" hidden></p>
+      <p id="le-limit" hidden><span id="le-exceeded">Limit exceeded</span> <code id="le-metrics" translate="no"></code></p>
       <div class="trial-review">
         <button type="button" id="le-first-failed">Inspect first failure</button>
+        <button type="button" id="le-tail" hidden>Last 2 seconds</button>
+        <button type="button" id="le-earlier" hidden aria-describedby="le-bookmark">Earlier tracking error</button>
+        <span id="le-bookmark" hidden>First five consecutive samples above 5 cm of body error. Navigation only.</span>
+        <span>Current sample</span><code id="le-time" translate="no"></code>
+        <span id="le-match" role="status"></span>
         <button type="button" id="le-divergence">First difference</button>
         <span id="le-difference" role="status"></span><code id="le-values" translate="no"></code>
         <details><summary>Before a long training run</summary>
           <p>Review the frozen actor on this recorded trial. Fill in the missing comparison conditions and held-out cases.</p>
-          <pre id="le-conditions" translate="no"></pre>
+          <details><summary>Saved conditions</summary><pre id="le-conditions" translate="no"></pre></details>
           <label for="le-plan">Evaluation plan · JSON</label><textarea rows="7" id="le-plan" spellcheck="false" translate="no"></textarea>
           <button type="button" id="le-assess">Recheck trial</button>
           <button type="button" id="le-export">Save comparison</button>
           <p id="le-decision" role="status"></p><code id="le-reasons" translate="no"></code>
         </details>
       </div>
-      <details><summary>试验详情</summary><p id="le-trial-summary"></p></details><p id="le-trial-quality" role="status" hidden></p><p class="le-legend"><span class="le-baseline-key">Dashed: baseline physics</span><span class="le-candidate-key">Solid: candidate physics</span><span id="le-reference-legend" class="le-reference-key" hidden>Dotted: planned reference</span></p>
+      <details><summary>试验详情</summary><p id="le-trial-summary"></p></details><p class="le-legend"><span class="le-baseline-key">Dashed: baseline physics</span><span class="le-candidate-key">Solid: candidate physics</span><span id="le-reference-legend" class="le-reference-key" hidden>Dotted: planned reference</span></p>
       <div id="le-plots" class="le-plots"></div>
       <details><summary>How to read the chart</summary><p id="le-track-note">Simulated time from reset. Lines connect recorded observations and stop when each trial ends. Reference and world-model tracks are not included in this report.</p></details>
       <div class="le-toolbar"><button id="le-prev" type="button">Previous sample</button><button id="le-next" type="button">Next sample</button><button id="le-end" type="button">Last sample</button></div>
@@ -135,7 +167,16 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
     if (!response.ok) throw new Error(`Cannot read registered evidence (HTTP ${response.status}).`)
     return response.json()
   }
-  function clearInspection() { evidence = null; active = null; el('inspector').hidden = true; el('empty-inspector').hidden = false; el('plots').replaceChildren(); el('provenance').textContent = ''; el('scope').textContent = ''; el('quality-summary').hidden = true; el('first-passing').hidden = true; el('trial-quality').hidden = true }
+  let draft, planKey
+  const plans = new Map()
+  function clearInspection() {
+    evidence = active = draft = planKey = null
+    el('inspector').hidden = true
+    el('empty-inspector').hidden = false
+    el('plots').replaceChildren()
+    el('provenance').textContent = el('scope').textContent = ''
+    el('quality-summary').hidden = el('first-passing').hidden = el('trial-quality').hidden = true
+  }
   function renderComparison() {
     const ei = Math.max(0, experiments.findIndex(value => value.experiment_id === el('experiment').value))
     const experiment = experiments[ei]
@@ -146,13 +187,12 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
     }
     el('comparison').innerHTML = `<table><caption>Baseline → candidate · recorded simulation</caption><thead><tr><th scope="col">Seed</th><th scope="col">Survival, s</th><th scope="col">Falls / trials</th><th scope="col">Joint RMSE, rad</th><th scope="col">Result</th><th scope="col">Trials</th></tr></thead><tbody>${experiment.candidates.map((candidate, ci) => `<tr><th scope="row">${escape(candidate.seed)}</th><td>${number(candidate.baseline.mean_survival_s)} → ${number(candidate.candidate.mean_survival_s)}</td><td>${escape(candidate.candidate.falls)} / ${escape(candidate.candidate.trials)}</td><td>${number(candidate.baseline.mean_joint_rmse_rad, 4)} → ${number(candidate.candidate.mean_joint_rmse_rad, 4)}</td><td><span class="${candidate.producer_qualified ? 'le-reported-pass' : 'le-failed'}">${candidate.producer_qualified ? 'Provider reports pass' : 'Not qualified'}</span></td><td><button type="button" data-experiment="${ei}" data-candidate="${ci}" aria-label="Inspect ${escape(experiment.experiment_id)} training seed ${escape(candidate.seed)} trials">Inspect trials</button></td></tr>`).join('')}</tbody></table>`
   }
-  let draft
-  const plans = new Map()
-  let planKey
   function assess(save = false) {
     if (!evidence || !draft) return
     try {
-      const plan = JSON.parse(el('plan').value)
+      const edits = JSON.parse(el('plan').value)
+      if (!edits || typeof edits !== 'object' || Array.isArray(edits)) throw new Error()
+      const plan = { ...draft.plan, ...edits, baseline_context: { ...draft.plan.baseline_context, ...edits.baseline_context } }
       const review = trainingReview(draft, plan)
       el('decision').textContent = review.changed.length ? 'Conditions changed. Repeat the frozen comparison.'
         : review.failed ? 'Stop. The recorded candidate failed or ended early.'
@@ -169,31 +209,39 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
     const index = Number(el('trial').value)
     const trial = evidence.report.candidate.trials[index]
     const checkpoint = experiments[active.ei].candidates[active.ci].checkpoint_ref
-    draft = reviewDraft(evidence, checkpoint, index, learningTrialQuality(evidence.report, trial))
+    draft = reviewDraft(evidence, checkpoint, index, active.assessed[index])
     const diff = draft.difference
+    el('match').textContent = draft.comparison === 'unmatched' ? 'Unmatched baseline'
+      : draft.unknown.includes('reference_context') ? 'Unverified reference metadata.'
+        : draft.comparison === 'provisional' ? 'Provisional comparison. Some conditions are unknown.' : 'Recorded conditions match.'
+    el('tail').hidden = !draft.window
+    el('earlier').hidden = el('bookmark').hidden = draft.window?.earlier == null
     el('divergence').disabled = !diff
-    el('difference').textContent = !draft.baseline ? 'Unmatched baseline' : diff ? 'First shared sample with a difference' : 'No difference found at shared sample times.'
+    el('difference').textContent = !draft.baseline ? '' : diff ? 'First shared sample with a difference' : 'No difference found at shared sample times.'
     el('values').textContent = diff ? ` ${diff.time_s} s · ${diff.channel} · ${number(diff.baseline, 6)} → ${number(diff.candidate, 6)}` : draft.mismatch.join(', ')
-    el('conditions').textContent = JSON.stringify({ clip: trial.case_id, seed: trial.seed, start: trial.reference_start_step ?? null, horizon_s: draft.horizon, scoring: draft.plan.scoring || null, end: draft.result.end_reason }, null, 2)
-    planKey = JSON.stringify([evidence.data_ref.checksum, evidence.evaluation_mode, index])
-    el('plan').value = plans.get(planKey) ?? JSON.stringify(draft.plan, null, 2)
+    el('conditions').textContent = JSON.stringify({ clip: trial.case_id, seed: trial.seed,
+      start: trial.reference_start_step ?? null, horizon_s: draft.horizon, end: draft.result.end_reason,
+      ...draft.recorded, baseline_id: draft.plan.baseline, actor: checkpoint?.checksum,
+      study: draft.reference_context?.study_sha256, manifest: draft.reference_context?.reference_manifest_sha256,
+      reference_samples: draft.plan.reference_samples, training_ids: draft.training_ids, evaluated_ids: draft.evaluated_ids,
+      limits: draft.expected.limits }, null, 2)
+    planKey = JSON.stringify([evidence.data_ref.checksum, checkpoint?.checksum, evidence.evaluation_mode,
+      draft.reference_context?.study_sha256, draft.reference_context?.reference_manifest_sha256, index])
+    el('plan').value = plans.get(planKey) ?? JSON.stringify(missingPlanFields(draft.plan), null, 2)
     assess()
-    cursor = 0
+    cursor = draft.window?.start ?? 0
     renderTrial()
-  }
-  function firstFailure() {
-    return evidence.report.candidate.trials.findIndex(trial =>
-      incomplete(trial, trialHorizon(evidence, trial)) || learningTrialQuality(evidence.report, trial)?.passed === false)
   }
   function renderTrial() {
     if (!evidence) return
-    const pair = pairLearningTrial(evidence.report, Number(el('trial').value)), trial = pair.candidate
-    cursor = Math.min(cursor, trial.replay.length - 1)
-    const frame = trial.replay[cursor], baseline = learningObservation(pair.baseline, frame.time_s)
-    const describe = sample => sample ? `height ${number(sample.root_height_m)} m; upright Z ${number(sample.upright_z)}; contacts ${sample.contacts}` : 'no observation at this time (not interpolated)'
+    const pair = draft, trial = pair.candidate
     const tracking = Number.isFinite(trial.body_position_rmse_m) ? ` · body RMSE ${number(trial.body_position_rmse_m, 4)} m · root position RMSE ${number(trial.root_position_rmse_m, 4)} m · root angle RMSE ${number(trial.root_orientation_rmse_rad, 4)} rad` : ''
     el('trial-summary').textContent = `Case ${trial.case_id} · evaluation seed ${trial.seed}${originLabel(trial)} · candidate ended: ${trial.end_reason} at ${number(trial.simulated_seconds)} s · joint RMSE ${number(trial.joint_rmse_rad, 4)} rad${tracking}. Baseline: ${pair.baseline ? `${pair.baseline.end_reason} at ${number(pair.baseline.simulated_seconds)} s` : 'unavailable'}.`
-    const quality = learningTrialQuality(evidence.report, trial)
+    const quality = draft.quality
+    const failures = draft.result.completed ? quality?.failures ?? [] : []
+    el('limit').hidden = !failures.length
+    el('exceeded').hidden = !failures.some(key => Number.isFinite(trial[key]))
+    el('metrics').textContent = failures.map(key => `${key}  ${number(trial[key], 5)} / ${draft.expected.limits[key]}`).join(' · ')
     el('trial-quality').hidden = !quality
     if (quality) {
       el('trial-quality').className = quality.passed ? 'le-reported-pass' : 'le-failed'
@@ -201,13 +249,23 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       el('trial-quality').textContent = quality.passed ? `Individual trial meets the fixed tracking limits. Full recorded suite: ${suite}.` : `Individual trial does not meet: ${quality.failures.map(key => qualityLabels[key] || key).join(', ')}.`
       if (embedded) el('trial-quality').textContent = quality.passed ? `本条轨迹达标 · 完整候选${experiments[active.ei].candidates[active.ci].producer_qualified ? '记录达标' : '未达标'}` : `本条轨迹未达标 · ${quality.failures.length} 项未满足跟踪限值`
     }
-    el('plots').innerHTML = learningTraceSVG(pair, 'root_height_m', 'Root height (m)', cursor) + learningTraceSVG(pair, 'upright_z', 'Root upright Z (unitless)', cursor)
-    for (const [channel, label] of [['root_position_error_m', 'Root position error (m)'], ['body_position_error_m', 'Body position error (m)'], ['root_orientation_error_rad', 'Root angle error (rad)']]) {
-      if ([pair.baseline, pair.candidate].filter(Boolean).every(value => value.replay.every(sample => Number.isFinite(sample[channel])))) el('plots').innerHTML += learningTraceSVG(pair, channel, label, cursor)
-    }
+    el('plots').innerHTML = trialPlots(pair, cursor)
     el('reference-legend').hidden = !trial.reference_replay?.length
     el('track-note').textContent = trial.reference_replay?.length ? 'Time from the restored origin. Physics stops at each trial end; the planned reference continues to its full remainder. World-model predictions are not included.' : 'Simulated time from reset. Lines connect recorded observations and stop when each trial ends. Reference and world-model tracks are not included in this report.'
-    el('cursor').max = String(trial.replay.length - 1); el('cursor').value = String(cursor)
+    el('cursor').max = String(trial.replay.length - 1)
+    seek(cursor)
+  }
+  function seek(index) {
+    if (!evidence || !draft || !Number.isInteger(index)) return
+    const trial = draft.candidate
+    cursor = Math.max(0, Math.min(index, trial.replay.length - 1))
+    const frame = trial.replay[cursor], baseline = learningObservation(draft.baseline, frame.time_s)
+    const describe = sample => sample ? `height ${number(sample.root_height_m)} m; upright Z ${number(sample.upright_z)}; contacts ${sample.contacts}` : 'no observation at this time (not interpolated)'
+    for (const path of el('plots').querySelectorAll?.('.le-cursor') ?? []) {
+      path.setAttribute('d', cursorPath(frame.time_s, Number(path.dataset.end)))
+    }
+    el('time').textContent = `${number(frame.time_s)} / ${number(trial.replay.at(-1).time_s)} s`
+    el('cursor').value = String(cursor)
     el('prev').disabled = cursor === 0; el('next').disabled = cursor === trial.replay.length - 1; el('end').disabled = el('next').disabled
     const planned = learningObservation({ replay: trial.reference_replay || [] }, frame.time_s)
     el('observation').textContent = `Observation ${cursor + 1}/${trial.replay.length} · ${number(frame.time_s)} s. Candidate: ${describe(frame)}. Baseline: ${describe(baseline)}.${planned ? ` Reference: height ${number(planned.root_height_m)} m; upright Z ${number(planned.upright_z)}.` : ''}`
@@ -221,7 +279,7 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       const suffix = mode === 'original' ? '' : `/${encodeURIComponent(mode)}`
       const result = inspectLearningPhysics(await get(`/${encodeURIComponent(experiment.experiment_id)}/physics/${candidate.seed}${suffix}`), experiment.experiment_id, candidate.seed, mode)
       if (token !== generation) return
-      evidence = result; active = { ei, ci }; cursor = 0
+      evidence = result
       const followup = evidence.followup?.candidates.find(value => value.seed === candidate.seed)
       const originalDuration = evidence.original_duration_s ?? evidence.followup?.original_duration_s
       const protocol = evidence.report.evaluation_protocol
@@ -237,6 +295,9 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
       if (evidence.report.baseline_role) el('scope').textContent += ` Baseline: ${evidence.report.baseline_role}.`
       const trials = evidence.report.candidate.trials
       const assessed = trials.map(trial => learningTrialQuality(evidence.report, trial))
+      const failed = trials.findIndex((trial, i) =>
+        incomplete(trial, trialHorizon(evidence, trial)) || assessed[i]?.passed === false)
+      active = { ei, ci, assessed, failed }
       if (assessed.every(Boolean)) {
         const passing = assessed.filter(value => value.passed).length
         el('quality-summary').hidden = false
@@ -245,8 +306,8 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
         el('first-passing').hidden = passing === 0
       }
       el('trial').replaceChildren(...trials.map((trial, index) => { const option = root.ownerDocument.createElement('option'); option.value = String(index); option.textContent = `${trial.case_id} · evaluation seed ${trial.seed}${originLabel(trial)} · ${trial.end_reason}${assessed[index] ? assessed[index].passed ? ' · meets tracking limits' : ' · outside tracking limits' : ''}`; return option }))
-      el('first-failed').hidden = firstFailure() < 0
-      el('trial').value = String(Math.max(0, firstFailure()))
+      el('first-failed').hidden = failed < 0
+      el('trial').value = String(Math.max(0, failed))
       el('provenance').textContent = `Experiment: ${experiment.experiment_id}\nSelected update: ${candidate.selected_update}\nEvaluation: ${labels[mode] || mode}\nCheckpoint: ${candidate.checkpoint_ref.uri}\nCheckpoint checksum: ${candidate.checkpoint_ref.checksum}\nPhysics evidence: ${evidence.data_ref.uri}\nPhysics checksum: ${evidence.data_ref.checksum}\nSource: MuJoCo physics simulation\nPhysical execution allowed: false`
       if (evidence.report.training) el('provenance').textContent += `\nActor origins: ${evidence.report.training.actor_origin_sampling}\nStudy SHA-256: ${evidence.report.training.source_study_sha256}\nPaired physical records: ${evidence.report.training.physical_records_new} new / ${evidence.report.training.physical_records_reused} reused`
       if (evidence.report.training?.model_replay_mode) el('provenance').textContent += `\nTraining cycles: ${evidence.report.training.cycles}\nDynamics replay: ${evidence.report.training.model_replay_mode}\nInitial windows retained: ${evidence.report.training.initial_anchor_windows} / ${evidence.report.training.model_replay_window_capacity} window capacity`
@@ -287,29 +348,25 @@ export function mountLearningExperiments({ root, dialog, embedded = false, hostU
   el('evaluation').addEventListener('change', () => { if (active) pending = inspect(active.ei, active.ci, el('evaluation').value) })
   el('trial').addEventListener('change', selectTrial)
   el('first-failed').addEventListener('click', () => {
-    if (!evidence || firstFailure() < 0) return
-    el('trial').value = String(firstFailure())
+    if (!active || active.failed < 0) return
+    el('trial').value = String(active.failed)
     selectTrial()
-    cursor = draft.candidate.replay.length - 1
-    renderTrial()
   })
-  el('divergence').addEventListener('click', () => {
-    if (!evidence || !draft?.difference) return
-    cursor = draft.difference.index
-    renderTrial()
-  })
+  el('tail').addEventListener('click', () => seek(draft?.window?.start))
+  el('earlier').addEventListener('click', () => seek(draft?.window?.earlier))
+  el('divergence').addEventListener('click', () => seek(draft?.difference?.index))
   el('assess').addEventListener('click', () => assess())
   el('plan').addEventListener('input', () => { plans.set(planKey, el('plan').value); el('decision').textContent = 'Recheck the edited plan.'; el('reasons').textContent = '' })
   el('export').addEventListener('click', () => assess(true))
   el('first-passing').addEventListener('click', () => {
     if (!evidence) return
-    const index = evidence.report.candidate.trials.findIndex(trial => learningTrialQuality(evidence.report, trial)?.passed)
+    const index = active.assessed.findIndex(quality => quality?.passed)
     if (index >= 0) { el('trial').value = String(index); selectTrial() }
   })
-  el('cursor').addEventListener('input', () => { cursor = Number(el('cursor').value); renderTrial() })
-  el('prev').addEventListener('click', () => { cursor = Math.max(0, cursor - 1); renderTrial() })
-  el('next').addEventListener('click', () => { if (evidence) { cursor = Math.min(pairLearningTrial(evidence.report, Number(el('trial').value)).candidate.replay.length - 1, cursor + 1); renderTrial() } })
-  el('end').addEventListener('click', () => { if (evidence) { cursor = pairLearningTrial(evidence.report, Number(el('trial').value)).candidate.replay.length - 1; renderTrial() } })
+  el('cursor').addEventListener('input', () => seek(Number(el('cursor').value)))
+  el('prev').addEventListener('click', () => seek(cursor - 1))
+  el('next').addEventListener('click', () => seek(cursor + 1))
+  el('end').addEventListener('click', () => seek(draft?.candidate.replay.length - 1))
   el('close').addEventListener('click', () => dialog?.close())
   dialog?.addEventListener('close', () => { ++generation; el('refresh').disabled = false; opener?.focus() })
   if (embedded) el('panel-inspect').hidden = false
