@@ -304,3 +304,8 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
 .console-columns code { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; }
 .console-columns button, .console-columns select { color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); padding: 8px 12px; max-width: 100%; border-radius: var(--radius-control); cursor: pointer; }
 .console-columns details { font-size: 13px; margin-top: 6px; }
+.trial-review { padding-block: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.trial-review details { flex-basis: 100%; min-width: 0; }
+.trial-review summary { cursor: pointer; padding-block: 8px; }
+.trial-review textarea { box-sizing: border-box; display: block; width: 100%; margin: 8px 0; padding: 10px; color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); border-radius: var(--radius-control); font-family: monospace; }
+.trial-review pre,.trial-review code { white-space: pre-wrap; overflow-wrap: anywhere; }

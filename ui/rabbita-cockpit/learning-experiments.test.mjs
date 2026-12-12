@@ -197,3 +197,20 @@ test('individual tracking quality distinguishes completion, limits and the full 
   h.el('trial').value = '1'; await h.el('trial').dispatch('change')
   assert.match(h.el('trial-quality').textContent, /root angle RMSE/)
 })
+
+test('failed trial opens the real endpoint and first difference without fetching another candidate', async () => {
+  const data = physics('first')
+  data.report.candidate.trials[0].replay[1].contacts = 1
+  const h = harness([listing, data], { embedded: true })
+  await h.api.refresh(); await h.api.inspect(0, 0)
+  await h.el('first-failed').dispatch('click')
+  assert.equal(h.el('cursor').value, '2')
+  await h.el('divergence').dispatch('click')
+  assert.equal(h.el('cursor').value, '1')
+  assert.match(h.el('values').textContent, /contacts/)
+  assert.match(h.el('decision').textContent, /Stop/)
+  h.el('plan').value = '{'
+  await h.el('assess').dispatch('click')
+  assert.match(h.el('decision').textContent, /JSON/)
+  assert.equal(h.requests.length, 2)
+})

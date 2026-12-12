@@ -28,6 +28,7 @@ export function filterExperiments(experiments, query, mode, replayIds) {
   const search = query.toLowerCase().trim()
   return experiments.filter(e => e.experiment_id.toLowerCase().includes(search) &&
     (!mode || (mode === 'replay' && replayIds.includes(e.experiment_id)) ||
+      (mode === 'failed' && e.candidates.some(c => c.producer_qualified === false)) ||
       (mode === 'pass' && e.candidates.some(c => c.producer_qualified === true)) ||
       (mode === 'full' && e.candidates.length === 0)))
 }
