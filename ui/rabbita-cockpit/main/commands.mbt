@@ -2286,18 +2286,12 @@ fn parse_dry_run_result_payload(json : Json) -> Result[CommandResult, String] {
       "persisted": true,
       "dry_run": { "dry_run_receipt_id": String(dry_run_receipt_id), .. },
       "result": {
-        "next_action": String(next_action),
-        "receipt": { "status": String(status), .. },
+        "next_action": String(_),
+        "receipt": { "status": String(_), .. },
         ..
       },
       ..
-    } =>
-      Ok(
-        command_result(
-          "\{next_action}: \{status} dry run \{dry_run_receipt_id}",
-          dry_run_receipt_id~,
-        ),
-      )
+    } => Ok(command_result("Dry run saved", dry_run_receipt_id~))
     { "code": String(code), "message": String(message), .. } =>
       Err("\{code}: \{message}")
     _ => Err("Invalid dry-run response")
@@ -2982,6 +2976,7 @@ fn parse_moonclaw_context_payload(
 fn walk_intent_body(
   model : AppModel,
   receipt_id~ : String = "receipt-cockpit-walk",
+  submitted_at~ : String = submission_time(),
 ) -> Json {
   let snapshot = model.snapshot
   {
@@ -2994,8 +2989,8 @@ fn walk_intent_body(
       "duration_ms": model.walk_duration_ms,
     },
     "requester": { "kind": "operator", "id": "cockpit" },
-    "receipt_id": receipt_id,
-    "now_ms": "\{snapshot.telemetry.captured_at_ms}",
+    "receipt_id": "\{receipt_id}-\{submitted_at}-\{new_submission_id()}",
+    "now_ms": submitted_at,
     "approval_id": model.approval_id,
     "dry_run_receipt_id": model.dry_run_receipt_id,
     "developer_gate": false,
@@ -3089,18 +3084,18 @@ fn observation_run_body(model : AppModel) -> Json {
 ///|
 // The same telemetry frame may back many requests, especially on a sample
 // workspace. Give each submission its own clock and storage key.
-extern "js" fn task_submission_time() -> String =
+extern "js" fn submission_time() -> String =
   #| () => String(Date.now())
 
 ///|
-extern "js" fn task_submission_id() -> String =
+extern "js" fn new_submission_id() -> String =
   #| () => crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
 
 ///|
 fn task_message_body(
   model : AppModel,
-  submitted_at~ : String = task_submission_time(),
-  submission_id~ : String = task_submission_id(),
+  submitted_at~ : String = submission_time(),
+  submission_id~ : String = new_submission_id(),
 ) -> Json {
   {
     "message_id": "cockpit-\{submitted_at}-\{submission_id}",
@@ -3304,8 +3299,8 @@ fn urdf_editor_edit_body(
 
 ///|
 fn robo_loop_body(model : AppModel) -> Json {
-  let submitted_at = task_submission_time()
-  let submission_id = task_submission_id()
+  let submitted_at = submission_time()
+  let submission_id = new_submission_id()
   {
     "loop_id": "rabbita-robo-loop-\{submitted_at}-\{submission_id}",
     "turn": {

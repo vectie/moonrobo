@@ -3454,7 +3454,7 @@ fn update(
         submit_intent(
           dispatch,
           model.dry_run_url,
-          model,
+          { ..model, dry_run_receipt_id: "", approval_id: "", },
           receipt_id=active_receipt_id(model, "dry-run"),
         ),
         {
@@ -4448,7 +4448,7 @@ fn receipt_capability_label(
 ///|
 fn receipt_started_label(receipt : @cockpit.CockpitReceiptSummary?) -> String {
   match receipt {
-    Some(value) => "\{value.started_at_ms}"
+    Some(value) => recorded_time("\{value.started_at_ms}")
     None => "-"
   }
 }

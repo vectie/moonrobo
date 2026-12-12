@@ -2807,6 +2807,31 @@ test "review resolution parser accepts resolved review payload" {
 }
 
 ///|
+test "repeated previews keep separate receipts on a single telemetry frame" {
+  let model = init_model()
+  let first = walk_intent_body(model, submitted_at="1700000000123")
+  let second = walk_intent_body(model, submitted_at="1700000000123")
+  guard first is { "receipt_id": String(a), "now_ms": "1700000000123", .. } else {
+    abort("missing submission time")
+  }
+  guard second is { "receipt_id": String(b), .. } else {
+    abort("missing receipt")
+  }
+  assert_true(a != b)
+  let response : Json = {
+    "persisted": true,
+    "dry_run": { "dry_run_receipt_id": "saved" },
+    "result": {
+      "next_action": "CollectDryRun",
+      "receipt": { "status": "WaitingForDryRun" },
+    },
+  }
+  let result = parse_dry_run_result_payload(response).unwrap()
+  assert_eq(result.message, "Dry run saved")
+  assert_eq(result.dry_run_receipt_id, "saved")
+}
+
+///|
 test "walk intent body uses editable command parameters" {
   let model = {
     ..init_model(),

@@ -34,6 +34,7 @@ export const workspaceMessages = {
   'Latest receipt': '最近回执',
   'Overview': '概览',
   'Technical details': '技术详情',
+  'Dry run saved': '试运行已保存',
   'Work offline': '离线工作',
   'One attempt needs review': '有一条执行记录待核对',
   'Attempts need review': '有多条执行记录待核对',
