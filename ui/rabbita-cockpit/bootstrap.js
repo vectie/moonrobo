@@ -18,6 +18,8 @@ import './replay-stage.css'
 import './moonvis.css'
 import './cockpit.css'
 import './attempt-review.css'
+import './diagnostics.css'
+import './tasks.css'
 
 mountTelemetryReview({
   root: document.getElementById('telemetry-review-panel'),

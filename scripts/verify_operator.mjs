@@ -149,7 +149,6 @@ try {
   await fits()
   await enter('diagnostics')
   await click('#section-readiness')
-  await click('.execution-attempt summary')
   await click('.history-jump')
   await page.locator('.attempt-detail').waitFor()
   assert.equal(await cards.count(), 1)

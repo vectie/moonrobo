@@ -222,13 +222,12 @@ fn history_search(
 fn history_row(
   dispatch : @rabbita.Emit[Msg],
   row : ExecutionAttempt,
-  summary~ : Bool,
   ambiguous~ : Bool,
 ) -> Html {
   let s = row.snapshot
   let key = row.record_key()
   let attrs = @html.Attrs::build().data_set("attempt-key", key)
-  if !summary && !ambiguous && row.needs_review() {
+  if !ambiguous && row.needs_review() {
     return div(class="execution-attempt", [
       button(
         class="attempt-link",
@@ -257,16 +256,12 @@ fn history_row(
         type_="button",
         attrs~,
         on_click=dispatch(FilterHistory(row.selection())),
-        if summary {
-          "Find in History"
-        } else {
-          "Open attempt"
-        },
+        "Open attempt",
       ),
     )
   }
   @html.details(class="workspace-details execution-attempt", [
-    @html.summary([attempt_line(row, task=summary)]),
+    @html.summary([attempt_line(row, task=false)]),
     div(class="workspace-details-body", fields),
   ])
 }
@@ -277,8 +272,7 @@ fn history_row(
 fn history_rows(
   dispatch : @rabbita.Emit[Msg],
   attempts : Array[ExecutionAttempt],
-  summary~ : Bool,
-  ambiguous~ : Bool = false,
+  ambiguous~ : Bool,
 ) -> Html {
   let cards : Map[String, Html] = Map([])
   for i, row in attempts {
@@ -286,7 +280,7 @@ fn history_rows(
     while cards.contains(key) {
       key = "\{key}-\{i}"
     }
-    let item = history_row(dispatch, row, summary~, ambiguous~)
+    let item = history_row(dispatch, row, ambiguous~)
     let entry = if recorded_time(row.snapshot.captured_at_ms.unwrap_or("")) ==
       "Unavailable" {
       div(class="history-undated", [
@@ -325,12 +319,7 @@ fn history_groups(
   for id, records in by_task {
     groups[id] = div(class="history-task", [
       h2(class="attempt-title", [attempt_value(Some(id))]),
-      history_rows(
-        dispatch,
-        records,
-        summary=false,
-        ambiguous=filter.exact_snapshot,
-      ),
+      history_rows(dispatch, records, ambiguous=filter.exact_snapshot),
     ])
   }
   div(class="history-groups", groups)
@@ -370,46 +359,59 @@ fn render_execution_history(
         "Execution history is incomplete. Refresh before continuing.",
       ),
     )
-  } else if proof.execution_count == 0 && !model.history_filter.exact_snapshot {
+  } else if proof.execution_count == 0 &&
+    (summary || !model.history_filter.exact_snapshot) {
     return div(class="execution-history", [
       p(class="detail-copy", "No executions recorded."),
     ])
   }
   if summary {
-    rows.push(
-      div(class="evidence-strip work-metrics", [
-        key_value(
-          "Verified",
-          "\{proof.verified_count} / \{proof.execution_count}",
-        ),
-        attempt_reference("Latest Snapshot", Some(proof.latest_snapshot_id)),
-        key_value(
-          "Execution Proof",
-          match proof.latest {
-            Some(latest) => latest.assessment()
-            None => "Unavailable"
-          },
-        ),
-      ]),
-    )
-    if !proof.open_attempts.is_empty() {
-      rows.push(h2("Unresolved attempts"))
-      rows.push(history_rows(dispatch, proof.open_attempts, summary=true))
-    }
-    if proof.latest is Some(latest) && !latest.needs_review() {
+    let relevant = proof.open_attempts.filter(row => {
+      row.relevant(model.snapshot.robot.robot_id)
+    })
+    if !relevant.is_empty() {
       rows.push(
-        disclosure("Latest execution", [
-          history_rows(dispatch, [latest], summary=true),
-        ]),
+        h2([span("Unresolved attempts"), span(" (\{relevant.length()})")]),
+      )
+      for row in relevant.iter().take(3) {
+        rows.push(
+          button(
+            class="history-jump attempt-link",
+            type_="button",
+            attrs=@html.Attrs::build().data_set("attempt-key", row.record_key()),
+            on_click=dispatch(FilterHistory(row.selection())),
+            [
+              attempt_value(Some(row.snapshot.task_id)),
+              attempt_value(row.snapshot.receipt_id),
+              span(class="needs-review", row.feedback()),
+              span(class="jump-label", "Find in History"),
+            ],
+          ),
+        )
+      }
+    } else if proof.latest is Some(latest) &&
+      latest.relevant(model.snapshot.robot.robot_id) &&
+      proof.latest_snapshot_id != "" &&
+      latest.snapshot.snapshot_id == Some(proof.latest_snapshot_id) &&
+      recorded_time(latest.snapshot.captured_at_ms.unwrap_or("")) !=
+      "Unavailable" {
+      rows.push(
+        disclosure("Latest execution", [attempt_link(dispatch, latest)]),
       )
     }
     rows.push(
-      button(
-        class="command-button history-all",
-        type_="button",
-        on_click=dispatch(OpenInspection("history")),
-        "View all attempts",
-      ),
+      div(class="attempt-title", [
+        span(class="attempt-label", [
+          span("Verified"),
+          span(" \{proof.verified_count} / \{proof.execution_count}"),
+        ]),
+        button(
+          class="attempt-all history-all",
+          type_="button",
+          on_click=dispatch(OpenInspection("history")),
+          "View all attempts",
+        ),
+      ]),
     )
     return div(class="execution-history", rows)
   }

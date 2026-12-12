@@ -1,0 +1,105 @@
+/* Keep saved requests and their outcomes together, away from live controls. */
+.app-shell .message-panel > .panel-body > span:empty,
+.task-transcript > span:empty { display: none; }
+.app-shell .message-panel > .panel-body > button { justify-self: start; width: auto; }
+.message-panel .message-editor { margin: 0; }
+.app-shell .message-panel .task-conversation { gap: 0; padding-inline: 5px; }
+.task-transcript, .task-message-group, .task-message-summary { min-width: 0; }
+.app-shell .task-message-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 0 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.app-shell .task-message-id {
+  color: var(--ink);
+  font: 500 13px/1.5 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.task-message-group .task-exchange + .task-exchange { border-top: 1px solid var(--line); }
+.app-shell .task-exchange .task-turn {
+  grid-template-columns: 52px minmax(0, 1fr);
+  justify-self: stretch;
+  gap: 2px 10px;
+  max-width: none;
+  padding: 6px 0;
+  background: transparent;
+}
+.task-exchange .task-turn-label {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 500;
+  text-transform: none;
+}
+.task-exchange .task-turn > :not(.task-turn-label) { grid-column: 2; }
+.app-shell .task-message-group :is(.task-turn-copy, .task-message-goal) {
+  max-width: 72ch;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.task-message-group .saved-assessment, .task-last-response > span {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.task-message-group .saved-assessment > span:first-child { color: var(--ink); font-weight: 500; }
+.app-shell .task-message-group .workspace-details { border: 0; margin: 0; }
+.app-shell .task-message-group :is(.task-turn, .task-message-row) > .workspace-details > summary {
+  width: fit-content;
+  min-height: 44px;
+  font-size: 13px;
+}
+.task-record-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.task-record-fields .key-text { overflow-wrap: anywhere; white-space: normal; }
+.task-read-status { margin: 8px 0 12px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.task-read-status.error { color: var(--red); }
+.task-message-ledger-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 24px 0 8px;
+}
+.task-message-history .command-button { width: auto; }
+.task-message-ledger-header h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.task-message-count { margin-left: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.task-message-history .task-message-ledger { gap: 0; max-height: none; overflow: visible; padding: 0; }
+.app-shell .task-message-history .task-message-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  align-items: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 0;
+}
+.app-shell .task-message-history .task-message-row.focused { background: var(--smoke); padding-inline: 10px; }
+.app-shell .task-message-history .task-message-row + .task-message-row { border-top: 1px solid var(--line); }
+.task-message-row .workspace-details { grid-column: 1 / -1; }
+.task-message-row .task-message-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.task-message-row .saved-assessment { margin-top: 4px; }
+@media (max-width: 760px) {
+  .app-shell .task-message-history .task-message-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .app-shell .task-exchange .task-turn { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 8px; }
+  .app-shell .message-panel .observation-actions { flex-wrap: wrap; }
+  .task-message-row-actions > button { flex: 1 1 auto; }
+  .task-message-group .saved-assessment { row-gap: 2px; }
+}

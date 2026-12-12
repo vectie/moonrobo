@@ -1,0 +1,114 @@
+/* Lead with the observation and a read-only way to inspect its source. */
+.app-shell .view-diagnostics > :is(.bridge-panel, .readiness-panel) {
+  grid-column: 1 / -1;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .panel-heading { margin: 0; }
+.app-shell :is(.bridge-panel, .readiness-panel) .panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-block: 16px 20px;
+  overflow-wrap: anywhere;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .detail-copy {
+  min-height: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .panel-body > .detail-copy {
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .current-restriction {
+  padding: 0;
+  border: 0;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .detail-copy[role="alert"] {
+  color: var(--critical);
+}
+.diagnostic-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+.diagnostic-row {
+  display: grid;
+  gap: 4px;
+  line-height: 1.45;
+}
+.diagnostic-row h3 { margin: 0; font-size: 14px; font-weight: 550; }
+.diagnostic-lead h3 { font-size: 17px; }
+.app-shell .diagnostic-lead .detail-copy { color: var(--ink); }
+.diagnostic-path {
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.app-shell .diagnostic-row .freshness {
+  justify-self: start;
+  margin: 2px 0 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-weight: 500;
+  font-size: 14px;
+}
+.app-shell .command-button.diagnostic-inspect {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 16px;
+  background: var(--frost);
+  border-color: var(--frost);
+  color: var(--obsidian);
+}
+.app-shell .readiness-panel .execution-history {
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.app-shell .readiness-panel .execution-history + .diagnostic-lead {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) .workspace-details > summary {
+  min-height: 44px;
+  font-size: 13px;
+}
+.app-shell :is(.bridge-panel, .readiness-panel) :is(.loop-proof, .readiness-check, .metric) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 0;
+  margin: 0;
+}
+.app-shell .readiness-panel :is(.loop-proof, .readiness-check) + :is(.loop-proof, .readiness-check) {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.app-shell .readiness-panel .readiness-checks { max-height: none; overflow: visible; }
+.app-shell .readiness-panel :is(.metric-grid, .evidence-strip) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0;
+}
+.app-shell .readiness-panel .metric-value { font-size: 16px; font-weight: 500; }
+.app-shell .diagnostic-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.app-shell .diagnostic-controls .command-button { width: auto; min-height: 44px; }
+@media (max-width: 600px) {
+  .diagnostic-lead { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .app-shell :is(.bridge-panel, .readiness-panel) :is(.panel-heading, .panel-body) {
+    padding-inline: 16px;
+  }
+  .app-shell .diagnostic-controls .command-button { flex: 1 1 9rem; }
+}

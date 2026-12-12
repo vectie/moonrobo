@@ -1,7 +1,11 @@
 import { attemptMessages } from './attempt-messages.js'
+import { taskMessages } from './task-messages.js'
+import { diagnosticsMessages } from './diagnostics-messages.js'
 
 export const workspaceMessages = {
   ...attemptMessages,
+  ...taskMessages,
+  ...diagnosticsMessages,
   'Back': '返回',
   'Latest receipt': '最近回执',
   'Overview': '概览',

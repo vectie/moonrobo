@@ -1996,10 +1996,21 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
   let sidecar = snapshot.sidecar
   let runtime = model.runtime_supervisor_status
   let telemetry_available = runtime.ready &&
+    !model.loading &&
     model.error is None &&
     model.last_source != "sample fallback" &&
     snapshot.telemetry_source is Some(Live) &&
+    snapshot.telemetry.errors == 0 &&
+    bridge.telemetry_age_ms is Some(age) &&
+    age >= 0 &&
     snapshot.telemetry.captured_at_ms > 0L
+  let telemetry_tone = if !telemetry_available {
+    "neutral"
+  } else if bridge.telemetry_stale {
+    "warning"
+  } else {
+    "ok"
+  }
   let health_rows = match model.latest_runtime_health {
     Some(health) =>
       [
@@ -2069,16 +2080,54 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
     "Runtime Link",
     badge(runtime.status, status_tone(runtime.status)),
     [
+      current_restriction(model),
+      div(class="diagnostic-lead", [
+        div(class="diagnostic-row", [
+          if !sidecar.command_available {
+            @html.h3("Bridge command unavailable")
+          } else {
+            @html.h3("Bridge command")
+          },
+          @html.code(
+            class="diagnostic-path",
+            compact_route(sidecar.command_path),
+          ),
+          div(
+            class="freshness \{telemetry_tone}",
+            if telemetry_available {
+              [
+                span(freshness_label(bridge.telemetry_stale)),
+                span(" · \{optional_int_label(bridge.telemetry_age_ms)} ms"),
+              ]
+            } else {
+              [span("Telemetry unavailable")]
+            },
+          ),
+        ]),
+        button(
+          class="command-button diagnostic-inspect",
+          type_="button",
+          on_click=dispatch(OpenInspection("readiness")),
+          [robo_glyph("shield"), span("Check readiness")],
+        ),
+      ]),
       disclosure(
         "Connection details",
         [
-          key_value("Bridge ID", bridge.bridge_id),
+          p(class="detail-copy", sidecar.detail),
+          key_value("Bridge ID", bridge.bridge_id, technical=true),
           key_value("Mode", bridge.mode),
-          key_value("Sidecar", sidecar.sidecar_id),
-          key_value("Command", sidecar.command_path),
-          key_value("Bridge URL", runtime.bridge_base_url),
+          key_value("Sidecar", sidecar.sidecar_id, technical=true),
+          key_value("Bridge URL", runtime.bridge_base_url, technical=true),
           key_value("Processes", "\{runtime.processes.length()}"),
           key_value("Issues", "\{runtime.issues.length()}"),
+          ..runtime.issues.map(issue => {
+            div(class="diagnostic-row", [
+              @html.code(class="diagnostic-path", issue.code),
+              p(class="detail-copy", issue.message),
+              @html.code(class="diagnostic-path", issue.path),
+            ])
+          }),
           key_value("Health", model.runtime_health_status),
           key_value(
             "Telemetry Age",
@@ -2095,18 +2144,13 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
         "Validation details",
         [..validation_rows, ..validation_session_rows],
       ),
-      div(
-        class="freshness \{if !telemetry_available { "neutral" } else { status_tone(if bridge.telemetry_stale { "stale" } else { "fresh" }) }}",
-        if telemetry_available {
-          freshness_label(bridge.telemetry_stale)
-        } else {
-          "Telemetry unavailable"
-        },
-      ),
-      div(class="freshness \{status_tone(sidecar.state)}", sidecar.detail),
-      p(class="detail-copy intent-status", model.runtime_launch_status),
       disclosure("Runtime log", [render_runtime_log(model)]),
-      div(class="command-actions", [
+      p(
+        class="detail-copy",
+        attrs=@html.Attrs::build().role("status"),
+        model.runtime_launch_status,
+      ),
+      div(class="command-actions diagnostic-controls", [
         button(
           class="command-button",
           type_="button",
@@ -2115,7 +2159,7 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           runtime_launch_button_label(model),
         ),
         button(
-          class="command-button primary",
+          class="command-button",
           type_="button",
           disabled=model.starting_runtime || model.loading,
           on_click=dispatch(StartRuntime),
@@ -2288,218 +2332,6 @@ fn render_observation_result(result : ObservationRunResult?) -> Array[Html] {
           key_value("Frames", "-"),
           key_value("Status", "-"),
           key_value("Latest Frame", "-"),
-        ]),
-      ]
-  }
-}
-
-///|
-fn task_message_reply(model : AppModel) -> String {
-  match model.latest_task_message_status {
-    Some(status) => status.message
-    None =>
-      match model.latest_task_message {
-        Some(result) => result.message
-        None => model.task_message_status
-      }
-  }
-}
-
-///|
-fn render_task_conversation_turn(turn : TaskConversationTurn) -> Array[Html] {
-  [
-    div(class="task-turn user", [
-      span(class="task-turn-label", "You"),
-      p(
-        class="task-turn-copy",
-        attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
-        turn.user_text,
-      ),
-    ]),
-    div(class="task-turn robo", [
-      span(class="task-turn-label", "Robo"),
-      div(class="saved-assessment", [
-        span("Saved reply"),
-        span(turn.stage),
-        span(recorded_time(turn.created_at_ms)),
-      ]),
-      p(class="task-turn-copy", turn.robo_text),
-      disclosure("Turn details", [
-        key_value("Turn", turn.turn_id),
-        key_value("Task", turn.task_id),
-        key_value("Created", turn.created_at_ms),
-        key_value("Class", turn.classification),
-        key_value("Stage", turn.stage),
-        key_value("Next", compact_route(turn.next_route)),
-        key_value("Review", turn.requires_review),
-        key_value("Physical", turn.physical_execution_allowed),
-      ]),
-    ]),
-  ]
-}
-
-///|
-fn render_persisted_task_conversation(
-  conversation : TaskConversationResult,
-) -> Array[Html] {
-  let rows : Array[Html] = []
-  for turn in conversation.turns {
-    for item in render_task_conversation_turn(turn) {
-      rows.push(item)
-    }
-  }
-  [
-    div(class="task-conversation", rows),
-    disclosure("Conversation details", [
-      p(class="detail-copy", conversation.message),
-      key_value("Turns", conversation.turn_count),
-      key_value("Latest", conversation.latest_task_id),
-    ]),
-  ]
-}
-
-///|
-fn render_current_task_message_turn(model : AppModel) -> Array[Html] {
-  let user_text = if model.task_message.trim().to_owned() == "" {
-    "No message drafted"
-  } else {
-    model.task_message
-  }
-  let task_id = match model.latest_task_message {
-    Some(result) => result.task_id
-    None =>
-      if model.focused_task_message_task_id == "" {
-        "-"
-      } else {
-        model.focused_task_message_task_id
-      }
-  }
-  let next_route = match model.latest_task_message_status {
-    Some(status) => compact_route(status.next_route)
-    None =>
-      match model.latest_task_message {
-        Some(result) => compact_route(result.next_route)
-        None => "-"
-      }
-  }
-  [
-    div(class="task-conversation", [
-      div(class="task-turn user", [
-        span(class="task-turn-label", "You"),
-        p(
-          class="task-turn-copy",
-          attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
-          user_text,
-        ),
-      ]),
-      div(class="task-turn robo", [
-        span(class="task-turn-label", "Robo"),
-        p(class="task-turn-copy", task_message_reply(model)),
-        disclosure("Turn details", [
-          key_value("Task", task_id),
-          key_value("Next", next_route),
-        ]),
-      ]),
-    ]),
-  ]
-}
-
-///|
-fn render_task_message_conversation(model : AppModel) -> Array[Html] {
-  match model.latest_task_conversation {
-    Some(conversation) if !conversation.turns.is_empty() =>
-      render_persisted_task_conversation(conversation)
-    _ if model.task_message_status == "No task message submitted" =>
-      [
-        div(class="conversation-empty", [
-          robo_glyph("chat"),
-          h2("What shall we work on?"),
-          p("Ask Robo to inspect the robot or plan your next task."),
-        ]),
-      ]
-    _ =>
-      [
-        disclosure("Conversation details", [
-          p(class="detail-copy intent-status", model.task_conversation_status),
-        ]),
-        ..render_current_task_message_turn(model),
-      ]
-  }
-}
-
-///|
-fn render_task_message_result(result : TaskMessageResult?) -> Array[Html] {
-  match result {
-    Some(value) => {
-      let handoff_rows = match value.inline_handoff {
-        Some(handoff) =>
-          [
-            div(class="evidence-strip work-metrics", [
-              key_value("Handoff", handoff.status),
-              key_value("Owner", handoff.next_owner),
-              key_value("Kind", handoff.next_kind),
-              key_value(
-                "Loop",
-                "\{handoff.loop_status} \{handoff.loop_percent}%",
-              ),
-            ]),
-            key_value("Handoff Route", compact_route(handoff.next_route)),
-          ]
-        None => []
-      }
-      let proof_rows = match value.inline_loop_proof {
-        Some(proof) =>
-          [
-            div(class="evidence-strip work-metrics", [
-              key_value("Loop Proof", proof.status),
-              key_value(
-                "Checks",
-                "\{proof.completed_count}/\{proof.total_count}",
-              ),
-              key_value("Progress", "\{proof.percent}%"),
-              key_value("Proof Next", compact_route(proof.next_route)),
-            ]),
-          ]
-        None => []
-      }
-      let live_rows = match value.inline_live_readiness {
-        Some(live) =>
-          [
-            div(class="evidence-strip work-metrics", [
-              key_value("Live", live.status),
-              key_value("Routine", live.can_submit_gateway_command),
-              key_value("Proof Session", live.can_run_proof_session),
-              key_value("Feedback Closed", live.proof_session_feedback_closed),
-            ]),
-          ]
-        None => []
-      }
-      [
-        div(class="evidence-strip observation-result", [
-          key_value("Task", value.task_id),
-          key_value("Class", value.classification),
-          key_value("Session", value.session_id),
-          key_value("Next", value.next_route),
-          key_value("Review", value.requires_review),
-          key_value("Cards", value.card_count),
-          key_value("Resident", value.resident_availability),
-        ]),
-        key_value("Memory", value.memory_path),
-        ..handoff_rows,
-        ..proof_rows,
-        ..live_rows,
-      ]
-    }
-    None =>
-      [
-        div(class="evidence-strip observation-result", [
-          key_value("Task", "-"),
-          key_value("Class", "-"),
-          key_value("Session", "-"),
-          key_value("Next", "-"),
-          key_value("Review", "-"),
-          key_value("Cards", "-"),
-          key_value("Resident", "-"),
         ]),
       ]
   }
@@ -2738,220 +2570,6 @@ fn render_robo_turn_history(model : AppModel) -> Array[Html] {
         ]),
       ]
   }
-}
-
-///|
-fn render_task_message_ledger_rows(
-  dispatch : @rabbita.Emit[Msg],
-  model : AppModel,
-  result : TaskMessageLedgerResult?,
-) -> Array[Html] {
-  match result {
-    Some(value) =>
-      if value.messages.is_empty() {
-        [p(class="detail-copy empty-ledger", "No persisted task messages")]
-      } else {
-        let rows : Array[Html] = []
-        for item in value.messages {
-          let row_class = if item.task_id == model.focused_task_message_task_id {
-            "task-message-row focused"
-          } else {
-            "task-message-row"
-          }
-          rows.push(
-            div(class=row_class, [
-              div(class="task-message-row-heading", [
-                span(class="task-message-id", item.task_id),
-                span(class="badge \{status_tone(item.stage)}", item.stage),
-              ]),
-              p(
-                class="task-message-goal",
-                attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
-                item.goal,
-              ),
-              div(class="task-message-meta", [
-                key_value("Class", item.classification),
-                key_value("Current", item.route),
-                key_value("Next", item.next_route),
-              ]),
-              div(class="task-message-flags", [
-                key_value("Eval", item.evaluated),
-                key_value("Dry", item.dry_run_collected),
-                key_value("Approval", item.approved),
-                key_value("Executed", item.executed),
-              ]),
-              div(class="task-message-meta", [
-                key_value("Review", item.requires_review),
-                key_value("Physical", item.physical_execution_allowed),
-              ]),
-              key_value("Path", item.message_path),
-              div(class="task-message-row-actions", [
-                button(
-                  class="command-button primary",
-                  type_="button",
-                  disabled=model.loading_task_message_review ||
-                    !task_message_stage_is_continuable(item.stage) ||
-                    (
-                      item.stage == "ready-to-dispatch" &&
-                      operator_flow_blocked(model)
-                    ),
-                  on_click=dispatch(
-                    ContinueTaskMessage(item.task_id, item.stage),
-                  ),
-                  task_message_continue_button_label(
-                    model,
-                    item.task_id,
-                    item.stage,
-                  ),
-                ),
-                button(
-                  class="command-button secondary",
-                  type_="button",
-                  disabled=model.loading_task_message_review,
-                  on_click=dispatch(
-                    OpenTaskMessageReviewRoute(
-                      task_message_detail_route(item.task_id),
-                    ),
-                  ),
-                  if model.loading_task_message_review {
-                    "Opening..."
-                  } else {
-                    "Open Message"
-                  },
-                ),
-              ]),
-            ]),
-          )
-        }
-        rows
-      }
-    None =>
-      [p(class="detail-copy empty-ledger", "No task-message ledger loaded")]
-  }
-}
-
-///|
-fn render_task_message_ledger(
-  dispatch : @rabbita.Emit[Msg],
-  model : AppModel,
-) -> Array[Html] {
-  let ledger_label = match model.latest_task_message_ledger {
-    Some(value) => "\{value.message_count} message(s)"
-    None => "-"
-  }
-  [
-    div(class="task-message-ledger-header", [
-      key_value("Ledger", ledger_label),
-      p(class="detail-copy intent-status", model.task_message_ledger_status),
-    ]),
-    div(
-      class="task-message-ledger",
-      render_task_message_ledger_rows(
-        dispatch,
-        model,
-        model.latest_task_message_ledger,
-      ),
-    ),
-  ]
-}
-
-///|
-fn render_task_message(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
-  panel(
-    "message-panel",
-    "MoonRobo",
-    "Ask Robo",
-    badge(
-      if model.submitting_task_message {
-        "running"
-      } else {
-        "Ready"
-      },
-      "accent",
-    ),
-    [
-      div(class="command-editor message-editor", [
-        text_field("Message", model.task_message, value => {
-          dispatch(UpdateTaskMessage(value))
-        }),
-      ]),
-      if model.task_message_status.has_prefix("Task message rejected:") ||
-        model.task_message_status.has_prefix("Robo loop rejected:") {
-        p(
-          class="task-feedback-error",
-          attrs=@html.Attrs::build().role("alert"),
-          "Request could not be completed. Check the task details or try: inspect robot status.",
-        )
-      } else {
-        span("")
-      },
-      current_restriction(model),
-      ..render_task_message_conversation(model),
-      if model.latest_task_message_review is Some(_) ||
-        model.latest_task_message_status is Some(_) {
-        button(
-          class="command-button",
-          type_="button",
-          on_click=dispatch(SelectCockpitSection("review")),
-          [robo_glyph("shield"), span("Review task")],
-        )
-      } else {
-        span("")
-      },
-      div(class="command-actions observation-actions", [
-        button(
-          class="command-button secondary",
-          type_="button",
-          disabled=model.loading_task_messages ||
-            model.loading_task_conversation,
-          on_click=dispatch(RefreshTaskMessages),
-          if model.loading_task_messages || model.loading_task_conversation {
-            "Refreshing..."
-          } else {
-            "Refresh"
-          },
-        ),
-        button(
-          class="command-button primary",
-          type_="button",
-          disabled=model.submitting_task_message ||
-            model.running_moonclaw_routine ||
-            model.loading ||
-            model.task_message.trim().to_owned() == "",
-          on_click=dispatch(SubmitTaskMessage),
-          if model.submitting_task_message || model.running_moonclaw_routine {
-            "Asking..."
-          } else {
-            "Ask Robo"
-          },
-        ),
-        button(
-          class="command-button secondary",
-          type_="button",
-          disabled=model.submitting_task_message ||
-            model.running_moonclaw_routine ||
-            model.loading ||
-            model.task_message.trim().to_owned() == "",
-          on_click=dispatch(RunTaskLoop),
-          if model.submitting_task_message || model.running_moonclaw_routine {
-            "Looping..."
-          } else {
-            "Continue task"
-          },
-        ),
-      ]),
-      disclosure(
-        "Task details",
-        [
-          p(class="detail-copy intent-status", model.task_message_status),
-          ..render_robo_loop(model),
-          ..render_robo_turn(model),
-          ..render_robo_session(model),
-          ..render_task_message_result(model.latest_task_message),
-        ],
-      ),
-    ],
-  )
 }
 
 ///|
@@ -3365,32 +2983,6 @@ fn render_platform_queue(
       ]),
     ],
   )
-}
-
-///|
-fn render_readiness_checks(
-  report : @readiness.PlatformReadinessReport,
-) -> Array[Html] {
-  let rows : Array[Html] = []
-  for check in report.checks {
-    if check.status != "pass" {
-      rows.push(
-        div(class="readiness-check", [
-          div(class="task-message-row-heading", [
-            span(class="task-message-id", check.code),
-            span(class="badge \{status_tone(check.status)}", check.status),
-          ]),
-          key_value("Path", check.path),
-          p(class="detail-copy review-summary", check.message),
-        ]),
-      )
-    }
-  }
-  if rows.is_empty() {
-    [p(class="detail-copy review-summary", "All first-milestone checks pass")]
-  } else {
-    rows
-  }
 }
 
 ///|
@@ -3910,139 +3502,6 @@ fn render_proof_session_history(model : AppModel) -> Html {
           model.platform_proof_sessions_status,
         ),
       ])
-  }
-}
-
-///|
-fn render_platform_readiness(
-  dispatch : @rabbita.Emit[Msg],
-  model : AppModel,
-) -> Html {
-  match model.latest_platform_readiness {
-    Some(report) =>
-      panel(
-        "readiness-panel",
-        "MoonRobo",
-        "Platform Readiness",
-        badge(report.status, status_tone(report.status)),
-        [
-          current_restriction(model),
-          p(class="detail-copy intent-status", model.platform_readiness_status),
-          div(class="metric-grid readiness-summary", [
-            metric("Pass", "\{report.pass_count}"),
-            metric("Fail", "\{report.fail_count}"),
-            metric("Turns", "\{report.conversation_turn_count}"),
-            metric("Memory", "\{report.memory_card_count}"),
-            metric("Tools", "\{report.registered_capability_count}"),
-            metric("Exec", "\{report.task_execution_count}"),
-          ]),
-          div(class="evidence-strip work-metrics", [
-            key_value("Robot", report.robot_id),
-            key_value("Runtime", report.latest_runtime_status),
-            key_value("Root", report.root),
-            key_value("Report", report.report_id),
-          ]),
-          render_live_readiness(model),
-          render_live_exercise(model),
-          render_loop_proof(model),
-          render_proof_session(model),
-          render_proof_session_history(model),
-          render_execution_history(dispatch, model, summary=true),
-          div(class="command-actions", [
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.bootstrapping_platform || model.loading,
-              on_click=dispatch(BootstrapPlatform),
-              platform_bootstrap_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.proving_runtime || model.loading,
-              on_click=dispatch(ProveRuntime),
-              platform_runtime_proof_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.proving_loop || model.loading,
-              on_click=dispatch(ProveLoop),
-              platform_loop_proof_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.running_proof_session ||
-                model.loading ||
-                model.task_message.trim().to_owned() == "",
-              on_click=dispatch(RunProofSession),
-              platform_proof_session_button_label(model),
-            ),
-          ]),
-          div(
-            class="readiness-checks",
-            render_readiness_plan(model.latest_platform_readiness_plan),
-          ),
-          div(class="readiness-checks", render_readiness_checks(report)),
-        ],
-      )
-    None =>
-      panel(
-        "readiness-panel",
-        "MoonRobo",
-        "Platform Readiness",
-        badge("pending", "neutral"),
-        [
-          current_restriction(model),
-          p(class="detail-copy intent-status", model.platform_readiness_status),
-          div(class="metric-grid readiness-summary", [
-            metric("Pass", "-"),
-            metric("Fail", "-"),
-            metric("Turns", "-"),
-            metric("Memory", "-"),
-            metric("Tools", "-"),
-            metric("Exec", "-"),
-          ]),
-          render_live_readiness(model),
-          render_live_exercise(model),
-          render_loop_proof(model),
-          render_proof_session(model),
-          render_proof_session_history(model),
-          div(class="command-actions", [
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.bootstrapping_platform || model.loading,
-              on_click=dispatch(BootstrapPlatform),
-              platform_bootstrap_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.proving_runtime || model.loading,
-              on_click=dispatch(ProveRuntime),
-              platform_runtime_proof_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.proving_loop || model.loading,
-              on_click=dispatch(ProveLoop),
-              platform_loop_proof_button_label(model),
-            ),
-            button(
-              class="command-button",
-              type_="button",
-              disabled=model.running_proof_session ||
-                model.loading ||
-                model.task_message.trim().to_owned() == "",
-              on_click=dispatch(RunProofSession),
-              platform_proof_session_button_label(model),
-            ),
-          ]),
-        ],
-      )
   }
 }
 

@@ -6,7 +6,7 @@
   container-type: inline-size;
 }
 .attempt-overview:empty { display: none; }
-.attempt-title, .attempt-overview > h2, .attempt-title h2 {
+.attempt-title, .attempt-overview > h2, .execution-history > h2, .attempt-title h2 {
   color: var(--ink);
   font-size: 16px;
   font-weight: 550;
@@ -73,6 +73,16 @@
 .attempt-all { font-size: 14px; font-weight: 500; }
 .attempt-overview > .attempt-link { border-top: 1px solid var(--line); }
 .attempt-link { width: 100%; }
+.execution-history .history-jump.attempt-link {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr)) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+  font-size: 14px;
+}
+.history-jump .jump-label { text-decoration: underline; text-underline-offset: 4px; }
 .attempt-link:hover, .execution-attempt > summary:hover { background-color: var(--glass-control); }
 .attempt-all:hover { text-decoration: underline; text-underline-offset: 4px; }
 :is(.attempt-overview, .execution-history) :is(button,summary,input):focus-visible {
@@ -103,6 +113,7 @@
 .history-undated > p { margin-block: 12px 4px; }
 .execution-history .history-more { margin-top: 12px; }
 @container (max-width: 680px) {
+  .execution-history .history-jump.attempt-link { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   .attempt-facts { grid-template-columns: minmax(0,1fr); gap: 6px; }
   .attempt-line { grid-template-columns: minmax(0,1fr) minmax(0,.9fr); gap: 4px 12px; }
   .attempt-line .attempt-status { text-align: end; }

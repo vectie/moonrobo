@@ -233,6 +233,9 @@ fn render_attempt_overview(
     overview.push(h2([attempt_value(Some(only.snapshot.task_id))]))
     overview.push(attempt_facts(only))
   } else if !pending.is_empty() {
+    overview.push(
+      h2([span("Unresolved attempts"), span(" (\{pending.length()})")]),
+    )
     for row in pending.iter().take(4) {
       overview.push(attempt_link(dispatch, row))
     }
