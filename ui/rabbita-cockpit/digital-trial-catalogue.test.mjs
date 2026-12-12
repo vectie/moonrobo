@@ -290,7 +290,8 @@ test('R37 native HTTP serves the production cockpit and drives its actual read-o
     for (let i = 0; i < 100; i++) { try { const result = await fetch(origin + API); if (result.ok) { ready = true; break } } catch {} await new Promise((resolve) => setTimeout(resolve, 50)) }
     assert.ok(ready, output)
     const html = await (await fetch(origin)).text()
-    const entry = html.match(/<script[^>]+src="([^"]+)"/)[1]
+    const entry = html.match(/<script(?=[^>]*type="module")[^>]+src="([^"]*\/cockpit-[^"]+\.js)"/)?.[1]
+    assert.ok(entry, 'Expected the production cockpit module in the served HTML')
     const asset = await (await fetch(new URL(entry, origin))).text()
     assert.match(asset, /Retained digital trial catalogue/)
     assert.match(asset, /Matching verified baseline/)

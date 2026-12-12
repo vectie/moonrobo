@@ -1381,7 +1381,7 @@ pub fn route_with_body(
     }
     return learning_physics_response(root, path)
   }
-  if http_method == "GET" && path == "/api/moonrobo/console-checks" {
+  if http_method == "GET" && path == console_checks_path() {
     let results = @console_check.catalogue(root) catch {
       _ =>
         return error_response(
@@ -1552,4 +1552,9 @@ pub fn route_with_body(
       405, "method-not-allowed", path, "Only GET and POST are supported",
     )
   }
+}
+
+///|
+pub fn console_checks_path() -> String {
+  "/api/moonrobo/console-checks"
 }

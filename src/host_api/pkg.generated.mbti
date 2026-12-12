@@ -36,6 +36,8 @@ pub fn bridge_sidecar_response(String) -> HostApiResponse
 
 pub fn cockpit_snapshot(String) -> Result[@cockpit.CockpitSnapshot, @runtime.RuntimeIssue]
 
+pub fn console_checks_path() -> String
+
 pub fn dataset_episode_path(String) -> String
 
 pub fn dataset_episode_quality_path(String) -> String

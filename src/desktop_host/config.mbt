@@ -172,6 +172,11 @@ pub fn route_catalog() -> Array[DesktopRoute] {
     },
     {
       http_method: "GET",
+      path: @host_api.console_checks_path(),
+      body: "read saved handset checks and timed panel observations without opening USB",
+    },
+    {
+      http_method: "GET",
       path: @host_api.task_executions_path(),
       body: "task execution proof report from persisted RoboBook snapshots",
     },
