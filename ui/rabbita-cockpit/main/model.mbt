@@ -255,19 +255,6 @@ struct RoboTurnHistoryResult {
 }
 
 ///|
-struct TaskExecutionProofResult {
-  message : String
-  execution_count : String
-  verified_count : String
-  latest_snapshot_id : String
-  latest_status : String
-  latest_task_id : String
-  latest_bridge_status : String
-  latest_runtime_status : String
-  latest_runtime_health_persisted : String
-}
-
-///|
 struct PlatformLoopProofCheckResult {
   code : String
   label : String
@@ -2574,15 +2561,13 @@ fn update(
         {
           ..model,
           latest_task_execution_proof: Some({
-            message: "Execution proof rejected: \{error}",
-            execution_count: "0",
-            verified_count: "0",
+            error: Some(error),
+            execution_count: 0,
+            verified_count: 0,
             latest_snapshot_id: "",
-            latest_status: "error",
-            latest_task_id: "-",
-            latest_bridge_status: "-",
-            latest_runtime_status: "-",
-            latest_runtime_health_persisted: "false",
+            latest: None,
+            open_attempts: [],
+            complete: false,
           }),
         },
       )

@@ -295,6 +295,10 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
   .simulation-scope { display: grid; grid-template-columns: auto 1fr; }
 }
 #console-checks { grid-column: 1 / -1; min-width: 0; }
+.execution-history { min-width: 0; overflow-wrap: anywhere; }
+.execution-history:empty { display: none; }
+.execution-attempt { padding-block: 12px; border-top: 1px solid var(--line); }
+.execution-attempt .evidence-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .console-check { border-block: 1px solid var(--smoke); padding-block: 8px; }
 .console-check summary { cursor: pointer; font-weight: 550; padding-block: 6px; }
 .console-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)); gap: 20px; padding: 8px 0 16px; }

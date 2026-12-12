@@ -35,9 +35,13 @@ try {
       }
     }
     if (scenario === 'uncertain' && url.pathname === '/api/moonrobo/executions') {
-      return route.fulfill({ json: { execution_count: 1, verified_count: 0, latest_snapshot_id: 'open-1',
-        latest: { status: 'bridge-accepted', snapshot: { task_id: 'example-attempt', bridge_status: 'Accepted',
-          runtime_status: 'unknown', runtime_health_persisted: false } } } })
+      const open = { status: 'outcome-unconfirmed', unresolved: true, verified: false,
+        snapshot: { task_id: 'example-attempt', snapshot_id: 'open-1', receipt_id: 'receipt-1',
+          bridge_request_id: 'bridge-1', captured_at_ms: '1000' } }
+      const latest = { status: 'verified', unresolved: false, verified: true,
+        snapshot: { task_id: 'independent', snapshot_id: 'closed-2', captured_at_ms: '2000' } }
+      return route.fulfill({ json: { execution_count: 2, verified_count: 1,
+        latest_snapshot_id: 'closed-2', latest, executions: [open, latest] } })
     }
     return route.continue()
   })
@@ -100,6 +104,10 @@ try {
   }
   await click('.operator-next-action')
   await wait('example-attempt')
+  await click('.execution-attempt summary')
+  await wait('receipt-1')
+  await wait('bridge-1')
+  await fits()
   assert.deepEqual(errors, [])
   assert.deepEqual(writes, [])
   assert.deepEqual(external, [])

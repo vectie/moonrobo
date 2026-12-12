@@ -30,10 +30,7 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
     return Some(HostUnavailable)
   }
   if model.latest_task_execution_proof is Some(proof) &&
-    [
-      "unknown", "unknown-outcome", "attempt-outcome-unknown", "incomplete", "runtime-healthy",
-      "bridge-accepted",
-    ].contains(proof.latest_status) {
+    proof.needs_review(s.robot.robot_id) {
     return Some(OutcomeUnknown)
   }
   if !s.sidecar.command_available {
@@ -67,7 +64,8 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
     live.status == "verified" &&
     live.calibration_pending_revalidation == "false" &&
     model.latest_task_execution_proof is Some(proof) &&
-    proof.latest_status != "error" &&
+    proof.complete &&
+    proof.error is None &&
     model.latest_platform_readiness is Some(report) &&
     report.ready &&
     report.root == s.robot.root &&

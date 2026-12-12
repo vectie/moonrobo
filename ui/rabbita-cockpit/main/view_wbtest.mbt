@@ -756,7 +756,7 @@ test "task execution proof parser summarizes latest proof" {
     "latest_snapshot_id": "",
     "executions": [],
   }).unwrap()
-  inspect(empty.message, content="No task execution proof snapshots")
+  assert_eq(empty.execution_count, 0)
   let parsed = parse_task_execution_proof_payload({
     "execution_count": 2,
     "verified_count": 1,
@@ -771,11 +771,9 @@ test "task execution proof parser summarizes latest proof" {
       },
     },
   }).unwrap()
-  inspect(
-    parsed.message,
-    content="Execution proof verified: task-execution-message-walk-3000; 1 verified / 2 total",
-  )
-  inspect(parsed.latest_task_id, content="message-walk")
+  assert_false(parsed.complete)
+  assert_eq(parsed.latest.unwrap().snapshot.task_id, "message-walk")
+  assert_eq(parsed.verified_count, 1)
 }
 
 ///|
@@ -4334,10 +4332,17 @@ test "operator flow progresses only through evidence dry-run and approval" {
   assert_true(
     operator_block({
       ..blank,
-      latest_task_execution_proof: Some({
-        ..blank.latest_task_execution_proof.unwrap(),
-        latest_status: "bridge-accepted",
-      }),
+      latest_task_execution_proof: Some(
+        parse_task_execution_proof_payload({
+          "execution_count": 1,
+          "verified_count": 0,
+          "latest_snapshot_id": "open-1",
+          "latest": {
+            "status": "bridge-accepted",
+            "snapshot": { "task_id": "test" },
+          },
+        }).unwrap(),
+      ),
     })
     is Some(OutcomeUnknown),
   )
@@ -4575,7 +4580,12 @@ fn verified_operator(initial : AppModel) -> AppModel {
     latest_platform_readiness: Some(report),
     latest_moonrobo_live_readiness: Some(live_readiness),
     latest_task_execution_proof: Some(
-      task_execution_proof_result(0, 0, "", "-", "-", "-", "-", "false"),
+      parse_task_execution_proof_payload({
+        "execution_count": 0,
+        "verified_count": 0,
+        "latest_snapshot_id": "",
+        "executions": [],
+      }).unwrap(),
     ),
     runtime_supervisor_status: {
       ..initial.runtime_supervisor_status,

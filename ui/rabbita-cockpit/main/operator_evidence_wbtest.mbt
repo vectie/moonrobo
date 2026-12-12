@@ -88,3 +88,48 @@ test "active snapshots are scoped to a book and an in-flight refresh survives a 
   )
   assert_true(operator_block(current) is Some(HostUnavailable))
 }
+
+///|
+test "a later success cannot close a different attempt and missing time is not an empty history" {
+  let ready = verified_operator(init_model())
+  let verified : Json = {
+    "status": "verified",
+    "verified": true,
+    "snapshot": { "task_id": "later", "snapshot_id": "b" },
+  }
+  let open : Json = {
+    "status": "outcome-unconfirmed",
+    "robot_id": "noetix-e1-lab-01",
+    "snapshot": {
+      "task_id": "earlier",
+      "snapshot_id": "a",
+      "captured_at_ms": "1000",
+    },
+  }
+  let report = parse_task_execution_proof_payload({
+    "latest_snapshot_id": "b",
+    "latest": verified,
+    "execution_count": 2,
+    "verified_count": 1,
+    "executions": [open, verified],
+  }).unwrap()
+  assert_true(report.complete)
+  assert_eq(report.open_attempts.length(), 1)
+  assert_true(report.needs_review(ready.snapshot.robot.robot_id))
+  assert_false(report.needs_review("different"))
+  assert_true(
+    operator_block({ ..ready, latest_task_execution_proof: Some(report), })
+    is Some(OutcomeUnknown),
+  )
+  let undated = parse_task_execution_proof_payload({
+    "latest_snapshot_id": "",
+    "execution_count": 1,
+    "verified_count": 0,
+    "executions": [
+      { "status": "incomplete", "snapshot": { "task_id": "unknown" } },
+    ],
+  }).unwrap()
+  assert_true(undated.latest is None)
+  assert_true(undated.needs_review("any"))
+  assert_eq(undated.open_attempts[0].snapshot.task_id, "unknown")
+}
