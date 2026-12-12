@@ -43,6 +43,7 @@ pub async fn run_initialization_study(
     fail("reference quality target belongs to another manifest")
   }
   let (manifest, references) = load_references(references_path)
+  ignore(recorded_model(manifest, runtime.model_identity()))
   let dt = json_number(json_field(json_field(manifest, "layout"), "dt_s"))
   let kinematics = json_field(feedback, "kinematics")
   let geometry = kinematics_from_spec(kinematics)

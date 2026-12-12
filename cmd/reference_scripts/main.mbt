@@ -90,7 +90,7 @@ async fn main {
           required(options, "--references"),
           feedback,
           @reference.load_initialization_feedback(feedback),
-          @physics.Runtime::open(library(), scene()),
+          @physics.Runtime::open_reference(library(), scene()),
           output(),
           source + "reference_initialization_study.mbt",
         ).stringify(),
@@ -103,7 +103,7 @@ async fn main {
           required(options, "--quality"),
           required(options, "--references"),
           required(options, "--actor"),
-          @physics.Runtime::open(library(), scene()),
+          @physics.Runtime::open_reference(library(), scene()),
           output(),
           source + "reference_learning_study.mbt",
           reuse_study?=options.get("--reuse-study"),
@@ -196,12 +196,12 @@ async fn main {
       @reference.export_initialization_stream(
         study(),
         required(options, "--references"),
-        @physics.Runtime::open(library(), scene()),
+        @physics.Runtime::open_reference(library(), scene()),
         row => println(row.stringify()),
       )
     "reference_learning_export.py"
     | "reference_learning_export-final-verify.py" => {
-      let runtime = @physics.Runtime::open(library(), scene())
+      let runtime = @physics.Runtime::open_reference(library(), scene())
       let report = @artifacts.load_json(study() + "/report.json")
       let final_route_verified = @reference.json_text(
           @reference.json_field(
@@ -243,7 +243,7 @@ async fn main {
           study(),
           required(options, "--references"),
           required(options, "--verification"),
-          @physics.Runtime::open(library(), scene()),
+          @physics.Runtime::open_reference(library(), scene()),
           output(),
           source + "reference_registry_initialization.mbt",
         ).stringify(),
@@ -253,7 +253,7 @@ async fn main {
         @reference.export_learning_registry(
           study(),
           required(options, "--verification"),
-          @physics.Runtime::open(library(), scene()),
+          @physics.Runtime::open_reference(library(), scene()),
           required(options, "--method"),
           output(),
         ).stringify(),
