@@ -258,6 +258,7 @@ fn render_active_cockpit_view(
         span("Offline simulator"),
         @html.strong(id="simulation-target", "Vectie T1"),
       ]),
+      div(id="console-checks", ([] : Array[Html])),
       @html.iframe(
         id="robot-console-simulator",
         class="robot-console-simulator",

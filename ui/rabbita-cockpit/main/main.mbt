@@ -7,7 +7,12 @@ impl Eq for RenderModel with fn equal(_, _) {
 }
 
 ///|
+extern "js" fn install_console_decoder(decode : (String) -> String) -> Unit =
+  #| decode => { document.getElementById("app").replayConsole = decode }
+
+///|
 fn main {
+  install_console_decoder(replay_console)
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=emit => {
@@ -32,4 +37,14 @@ fn main {
     )
     model.map(model => render_app(msg => emit(msg), model.0))
   }).mount("app")
+}
+
+///|
+/// This JS target includes the wire decoder and simulator only.
+fn replay_console(capture : String) -> String {
+  let observations = @t1_console_usb.replay_r2(capture) catch {
+    @t1_console_usb.RejectedSequence => return "RejectedSequence"
+    _ => return "InvalidCapture"
+  }
+  ToJson::to_json(observations).stringify()
 }

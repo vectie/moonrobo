@@ -294,3 +294,13 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
   .operator-flow-next:not(:has(.header-action)) { grid-template-columns: 1fr; }
   .simulation-scope { display: grid; grid-template-columns: auto 1fr; }
 }
+#console-checks { grid-column: 1 / -1; min-width: 0; }
+.console-check { border-block: 1px solid var(--smoke); padding-block: 8px; }
+.console-check summary { cursor: pointer; font-weight: 550; padding-block: 6px; }
+.console-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)); gap: 20px; padding: 8px 0 16px; }
+.console-columns section { min-width: 0; }
+.console-columns h3 { margin: 0; font-size: 15px; }
+.console-columns p { line-height: 1.5; margin: 8px 0; }
+.console-columns code { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; }
+.console-columns button, .console-columns select { color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); padding: 8px 12px; max-width: 100%; border-radius: var(--radius-control); cursor: pointer; }
+.console-columns details { font-size: 13px; margin-top: 6px; }
