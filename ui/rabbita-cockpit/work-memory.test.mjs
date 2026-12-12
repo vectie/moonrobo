@@ -115,3 +115,97 @@ test('canceling a switch preserves the current robot and any unsaved comparison'
     assert.equal(changes, Number(allowed))
   }
 })
+
+test('the same comparison name in two books gets its own freshly read coverage on each visit', async t => {
+  const h = setup(t)
+  const reads = []
+  h.panels.restore = async name => {
+    reads.push([h.scope.book, name])
+    return h.scope.book === '/other' ? { ...ready, missing: 0, recorded: 6, complete: true } : ready
+  }
+  h.save(plan)
+  await h.sync()
+  assert.equal(h.slot.querySelector('button').textContent, 'Continue comparison')
+  h.scope.book = '/other'
+  await h.sync()
+  assert.equal(h.slot.textContent, '')
+  h.hooks.remember(plan.name)
+  await h.sync()
+  assert.equal(h.slot.querySelector('button').textContent, 'View completed comparison')
+  h.scope.book = '/robot'
+  await h.sync()
+  assert.equal(h.slot.querySelector('button').textContent, 'Continue comparison')
+  assert.deepEqual(reads, [['/robot', plan.name], ['/other', plan.name], ['/robot', plan.name]])
+  assert.deepEqual(h.calls, [['reset'], ['reset']])
+})
+
+test('a comparison read error opens the library and a later refresh restores the original plan', async t => {
+  const h = setup(t)
+  h.save(plan)
+  const restore = h.panels.restore
+  h.panels.restore = async name => ({ name, status: 'error' })
+  let visits = 0
+  h.app.querySelector('[data-workspace="data"]').onclick = () => visits++
+  await h.sync()
+  assert.match(h.slot.textContent, /Could not check/)
+  h.slot.querySelector('button').click()
+  assert.equal(visits, 1)
+  assert.deepEqual(h.calls, [])
+  h.panels.restore = restore
+  h.scope.snapshotState = 'loading'
+  h.sync()
+  assert.equal(h.slot.childElementCount, 0)
+  h.scope.snapshotState = 'ready'
+  await h.sync()
+  h.slot.querySelector('button').click()
+  assert.deepEqual(h.calls, [['read', plan.name], ['open', plan.name]])
+  assert.equal(visits, 2)
+})
+
+test('a late G1 lookup cannot replace the last paused position selected while away from Overview', async t => {
+  const lookups = []
+  const h = setup(t, view => new Promise(resolve => lookups.push({ view, resolve })))
+  h.scope.robotId = h.scope.robotContext = 'g1-simulation'
+  h.save(recorded)
+  h.sync()
+  h.slot.remove()
+  h.sync()
+  for (const timeS of [0.1, 0.2, 0.3]) {
+    h.window.dispatchEvent(new h.window.CustomEvent('moonrobo:view-changed', {
+      detail: { ...recorded, timeS, clipTimeS: 1, playing: true },
+    }))
+    h.sync()
+  }
+  assert.equal(lookups.length, 1)
+  h.app.querySelector('main').append(h.slot)
+  h.sync()
+  const final = { ...recorded, timeS: 0.3, clipTimeS: 1 }
+  assert.deepEqual(lookups.map(item => item.view), [recorded, final])
+  lookups[1].resolve({ name: recorded.experimentId, status: 'ready' })
+  await Promise.resolve()
+  lookups[0].resolve({ name: recorded.experimentId, status: 'missing' })
+  await Promise.resolve()
+  let opened
+  h.window.addEventListener('moonrobo:reopen-view', event => { opened = event.detail })
+  h.slot.querySelector('button').click()
+  assert.deepEqual(opened, final)
+})
+
+test('the empty workspace shortcut and closing the window both respect unsaved entries', t => {
+  const h = setup(t)
+  h.sync()
+  h.app.insertAdjacentHTML('beforeend', '<div class="robot-context-empty"><button><span>View Unitree G1</span></button></div>')
+  const shortcut = h.app.querySelector('.robot-context-empty button')
+  let switches = 0, prompts = 0
+  shortcut.onclick = () => switches++
+  h.window.confirm = () => { prompts++; return false }
+  for (const dirty of [true, false]) {
+    h.panels.hasDraft = () => dirty
+    shortcut.querySelector('span').click()
+    const unload = new h.window.Event('beforeunload', { cancelable: true })
+    h.window.dispatchEvent(unload)
+    assert.equal(unload.defaultPrevented, dirty)
+    assert.equal(switches, dirty ? 0 : 1)
+  }
+  assert.equal(prompts, 1)
+})

@@ -374,3 +374,87 @@ test('a missing plan cannot open another plan and old responses cannot repopulat
   assert.equal(el('unavailable').hidden, true)
   assert.deepEqual(replies, [])
 })
+
+test('the plan picker keeps an unfinished report on cancel and opens the chosen results on confirmation', async t => {
+  const previous = { ...plan, name: 'Prior shift', attempts: [{ source: 'Manual', reference: 'prior-1' }] }
+  const calls = []
+  const { window, app, panels, remembered, changes, mount, el } = returnToPlan(t, (_url, { method }) => {
+    calls.push(method)
+    return Response.json({ plans: [previous, plan], observations: [{ ...manual, reference: 'prior-1' }] })
+  })
+  await panels.restore(plan.name)
+  mount()
+  panels.openPlan(plan.name)
+  const picker = el('active-plan')
+  const choose = name => {
+    picker.value = name
+    picker.dispatchEvent(new window.Event('change', { bubbles: true }))
+  }
+  const more = el('missing-refs').querySelector('details')
+  more.querySelector('summary').click()
+  more.querySelector('[data-choose-ref="t3"]').click()
+  const form = app.querySelector('form')
+  const minutes = form.elements.namedItem('minutes')
+  minutes.value = '1.75'
+  minutes.dispatchEvent(new window.Event('input', { bubbles: true }))
+
+  window.confirm = () => false
+  choose(previous.name)
+  assert.equal(picker.value, plan.name)
+  assert.equal(form.elements.namedItem('reference').value, 't3')
+  assert.equal(minutes.value, '1.75')
+  assert.equal(remembered.at(-1), plan.name)
+  assert.equal(changes.at(-1).missing, 6)
+
+  window.confirm = () => true
+  choose(previous.name)
+  assert.equal(remembered.at(-1), previous.name)
+  assert.equal(changes.at(-1).complete, true)
+  assert.equal(el('saved-count').textContent, '1 / 1')
+  assert.equal(el('plan-results').open, true)
+  assert.equal(panels.hasDraft(), false)
+  assert.equal(minutes.value, '')
+  choose(plan.name)
+  assert.equal(el('plan-results').open, false)
+  assert.equal(el('missing-count').textContent, '6')
+  assert.deepEqual(calls, ['GET'])
+})
+
+test('a staged non-start survives remount, can be undone, and closes reporting only after explicit save', async t => {
+  const solo = { ...plan, attempts: [{ source: 'Simpler platform', reference: 'cart-1' }] }
+  const saved = { plans: [solo], observations: [] }
+  const calls = []
+  const { app, panels, changes, mount, el } = returnToPlan(t, (_url, { method, body }) => {
+    calls.push(method)
+    if (method === 'POST') saved.observations.push(...JSON.parse(body).observations)
+    return Response.json(saved)
+  })
+  await panels.restore(solo.name)
+  mount()
+  panels.openPlan(solo.name)
+  function stage() {
+    el('choose-ref').click()
+    const form = app.querySelector('form')
+    form.elements.namedItem('stage').value = 'unstarted'
+    form.elements.namedItem('minutes').value = '0'
+    form.elements.namedItem('interventions').value = '0'
+    form.requestSubmit()
+  }
+  stage()
+  mount()
+  panels.openPlan(solo.name)
+  assert.match(el('missing-refs').textContent, /Unsaved/)
+  assert.equal(el('saved-count').textContent, '0 / 1')
+  el('undo').click()
+  assert.equal(el('choose-ref').dataset.chooseRef, 'cart-1')
+  assert.equal(el('save-attempts').disabled, true)
+  stage()
+  assert.equal(changes.at(-1).complete, false)
+  assert.deepEqual(calls, ['GET'])
+  await el('save-attempts').onclick()
+  assert.deepEqual(calls, ['GET', 'POST'])
+  assert.equal(changes.at(-1).complete, true)
+  assert.equal(el('saved-count').textContent, '1 / 1')
+  const cells = Array.from(el('plans').rows[1].cells, cell => cell.textContent.trim())
+  assert.deepEqual(cells, ['Simpler platform', '0 / 1', '0', '0', '0', '—', 'Did not start × 1'])
+})
