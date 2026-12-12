@@ -4590,3 +4590,24 @@ fn verified_operator(initial : AppModel) -> AppModel {
     },
   }
 }
+
+///|
+test "data opens the selected workspace library and hides it when changing to recorded G1" {
+  let (_, book) = update(_ => @rabbita.none, SelectCockpitView("data"), {
+    ..init_model(),
+    robot_context: "workspace",
+  })
+  assert_eq(book.data_section, "library")
+  let (_, recorded) = update(
+    _ => @rabbita.none,
+    SelectRobotContext("g1-simulation"),
+    book,
+  )
+  assert_eq(recorded.data_section, "experiments")
+  let (_, back) = update(
+    _ => @rabbita.none,
+    SelectRobotContext("workspace"),
+    recorded,
+  )
+  assert_eq(back.data_section, "library")
+}

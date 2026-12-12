@@ -1,5 +1,6 @@
 import '/styles.css'
-import { installConsoleChecks } from './console-checks.js'
+import { mountConsoleChecks } from './console-checks.js'
+import { reviewPanels } from './evidence-review.js'
 import frames from '../../examples/t1-console/r2-wire-replay.json'
 import '/workspace.css'
 import { installToolTabs } from './tool-tabs.js'
@@ -52,7 +53,13 @@ async function startCockpit() {
   const { ready, loadRegistry } = installRobotContext({ hostUrl })
   await ready
   await import('/main.js')
-  installConsoleChecks({ app, hostUrl, frames })
+  const panels = reviewPanels(app)
+  const syncEvidence = () => {
+    panels.attach('#console-checks', slot => mountConsoleChecks({ app, hostUrl, frames, slot }))
+    panels.attach('#evidence-review', panels.mount)
+  }
+  new MutationObserver(syncEvidence).observe(app, { childList: true, subtree: true })
+  syncEvidence()
   mountLearningWorkspace({ app, parking, hostUrl })
   mountRecordedRobot({ app, parking, loadRegistry, hostUrl })
 }

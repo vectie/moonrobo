@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn pick_carry_place() -> Array[JobAttempt] raise
+
 pub fn replay(String) -> Array[Observation] raise
 
 // Errors
@@ -20,6 +22,16 @@ pub fn Console::new(gripped? : Bool) -> Self
 pub fn Console::sample(Self, Int32, Report) -> Observation
 pub fn Console::sample_r2(Self, Int32, Int32, (Int32, Int32), (Int32, Int32), Int32) -> R2Observation
 pub fn Console::tick(Self, Int32) -> Observation
+
+#derive(@json.ToJson)
+pub(all) struct JobAttempt {
+  scenario : String
+  completed : Bool
+  failure_stage : String
+  stopped : Bool
+  inputs : Array[@json.Json]
+  observations : Array[Observation]
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Observation {

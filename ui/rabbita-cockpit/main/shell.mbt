@@ -258,7 +258,7 @@ fn render_active_cockpit_view(
         span("Offline simulator"),
         @html.strong(id="simulation-target", "Vectie T1"),
       ]),
-      div(id="console-checks", ([] : Array[Html])),
+      @html.aside(id="console-checks", ([] : Array[Html])),
       @html.iframe(
         id="robot-console-simulator",
         class="robot-console-simulator",
@@ -338,7 +338,11 @@ fn render_active_cockpit_view(
           ([] : Array[Html]),
         ),
       ]
-    ("data", _) => [render_moondata(dispatch, model)]
+    ("data", _) =>
+      [
+        @html.aside(id="evidence-review", ([] : Array[Html])),
+        render_moondata(dispatch, model),
+      ]
     ("diagnostics", "readiness") => [render_platform_readiness(dispatch, model)]
     ("diagnostics", "system") =>
       [

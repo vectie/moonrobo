@@ -7,12 +7,18 @@ impl Eq for RenderModel with fn equal(_, _) {
 }
 
 ///|
-extern "js" fn install_console_decoder(decode : (String) -> String) -> Unit =
-  #| decode => { document.getElementById("app").replayConsole = decode }
+extern "js" fn install_console_decoder(
+  decode : (String) -> String,
+  jobs : () -> String,
+) -> Unit =
+  #| (decode, jobs) => Object.assign(document.getElementById("app"), { replayConsole: decode, simulateJobs: jobs })
 
 ///|
 fn main {
-  install_console_decoder(replay_console)
+  install_console_decoder(replay_console, () => {
+    let result = @t1_console_sim.pick_carry_place() catch { _ => return "[]" }
+    ToJson::to_json(result).stringify()
+  })
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=emit => {

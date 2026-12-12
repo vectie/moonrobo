@@ -2107,7 +2107,17 @@ fn update(
       if ["workspace", "g1-simulation"].contains(robot_context) {
         (
           remember_robot_context(robot_context),
-          { ..clear_pending_task_message(model), robot_context, },
+          {
+            ..clear_pending_task_message(model),
+            robot_context,
+            data_section: if robot_context == "workspace" {
+              "library"
+            } else if model.data_section == "library" {
+              "experiments"
+            } else {
+              model.data_section
+            },
+          },
         )
       } else {
         (@rabbita.none, model)
@@ -2119,7 +2129,20 @@ fn update(
       if ["operate", "robot", "tasks", "data", "diagnostics"].contains(
           active_view,
         ) {
-        (@rabbita.none, { ..clear_pending_task_message(model), active_view, })
+        (
+          @rabbita.none,
+          {
+            ..clear_pending_task_message(model),
+            active_view,
+            data_section: if active_view == "data" &&
+              model.active_view != "data" &&
+              model.robot_context == "workspace" {
+              "library"
+            } else {
+              model.data_section
+            },
+          },
+        )
       } else {
         (@rabbita.none, model)
       }

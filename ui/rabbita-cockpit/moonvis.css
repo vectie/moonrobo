@@ -309,3 +309,15 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
 .trial-review summary { cursor: pointer; padding-block: 8px; }
 .trial-review textarea { box-sizing: border-box; display: block; width: 100%; margin: 8px 0; padding: 10px; color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); border-radius: var(--radius-control); font-family: monospace; }
 .trial-review pre,.trial-review code { white-space: pre-wrap; overflow-wrap: anywhere; }
+#evidence-review { grid-column: 1 / -1; min-width: 0; }
+.review-panel summary { cursor: pointer; padding: 10px 0; font-weight: 550; }
+.review-panel details + details { border-top: 1px solid var(--smoke); }
+.review-panel fieldset { border: 0; margin: 18px 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(155px,100%),1fr)); align-items: end; }
+.review-panel legend { padding: 0 0 10px; }
+.review-panel label { display: grid; gap: 6px; font-size: 13px; }
+.review-panel :is(button,select,input) { min-width: 0; color: var(--ink); background: var(--carbon); border: 1px solid var(--smoke); padding: 9px; border-radius: var(--radius-control); }
+.review-panel button { cursor: pointer; }
+.review-panel p { color: var(--muted); font-size: 14px; margin: 10px 0; }
+.review-scroll { overflow: auto; }
+.review-scroll table { border-collapse: collapse; width: 100%; }
+.review-scroll :is(th,td) { font-size: 13px; padding: 8px; text-align: left; border-bottom: 1px solid var(--smoke); }
