@@ -149,7 +149,7 @@ fn schema_plugin_parameter_value_field(
         ]),
       ])
     "number" =>
-      command_field("Value", value, 1, next => {
+      urdf_decimal_field("Value", value, next => {
         dispatch(UpdateUrdfEditorPluginParameterValueAt(index, next))
       })
     _ =>
@@ -1552,6 +1552,33 @@ fn render_urdf_editor_result(model : AppModel) -> Array[Html] {
 }
 
 ///|
+fn urdf_decimal_field(
+  label_text : String,
+  value : String,
+  on_change : (String) -> @rabbita.Cmd,
+) -> Html {
+  // A unit step marks the shipped model's dimensions and joint limits invalid.
+  // Keep finer values such as inertia coefficients valid at their own precision.
+  let step = if value.contains("e") || value.contains("E") {
+    "any"
+  } else if value.split_once(".") is Some((_, fraction)) &&
+    fraction.length() > 3 {
+    "1e-\{fraction.length()}"
+  } else {
+    "0.001"
+  }
+  label(class="command-field", [
+    span(class="key-label", label_text),
+    input(
+      input_type=Number,
+      value~,
+      attrs=@html.Attrs::build().attribute("step", step),
+      on_input=on_change,
+    ),
+  ])
+}
+
+///|
 fn render_urdf_editor(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
   div(
     class="urdf-editor-lane",
@@ -1660,73 +1687,82 @@ fn render_urdf_editor(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           text_field("Axis XYZ", model.urdf_editor_axis_xyz, value => {
             dispatch(UpdateUrdfEditorAxisXyz(value))
           }),
-          command_field("Lower", model.urdf_editor_limit_lower, 1, value => {
+          urdf_decimal_field("Lower", model.urdf_editor_limit_lower, value => {
             dispatch(UpdateUrdfEditorLimitLower(value))
           }),
-          command_field("Upper", model.urdf_editor_limit_upper, 1, value => {
+          urdf_decimal_field("Upper", model.urdf_editor_limit_upper, value => {
             dispatch(UpdateUrdfEditorLimitUpper(value))
           }),
-          command_field("Effort", model.urdf_editor_limit_effort, 1, value => {
+          urdf_decimal_field("Effort", model.urdf_editor_limit_effort, value => {
             dispatch(UpdateUrdfEditorLimitEffort(value))
           }),
-          command_field("Velocity", model.urdf_editor_limit_velocity, 1, value => {
+          urdf_decimal_field("Velocity", model.urdf_editor_limit_velocity, value => {
             dispatch(UpdateUrdfEditorLimitVelocity(value))
           }),
-          command_field("Damping", model.urdf_editor_dynamics_damping, 1, value => {
+          urdf_decimal_field("Damping", model.urdf_editor_dynamics_damping, value => {
             dispatch(UpdateUrdfEditorDynamicsDamping(value))
           }),
-          command_field("Friction", model.urdf_editor_dynamics_friction, 1, value => {
+          urdf_decimal_field("Friction", model.urdf_editor_dynamics_friction, value => {
             dispatch(UpdateUrdfEditorDynamicsFriction(value))
           }),
           text_field("Mimic Joint", model.urdf_editor_mimic_joint, value => {
             dispatch(UpdateUrdfEditorMimicJoint(value))
           }),
-          command_field("Mimic Mult", model.urdf_editor_mimic_multiplier, 1, value => {
+          urdf_decimal_field("Mimic Mult", model.urdf_editor_mimic_multiplier, value => {
             dispatch(UpdateUrdfEditorMimicMultiplier(value))
           }),
-          command_field("Mimic Offset", model.urdf_editor_mimic_offset, 1, value => {
+          urdf_decimal_field("Mimic Offset", model.urdf_editor_mimic_offset, value => {
             dispatch(UpdateUrdfEditorMimicOffset(value))
           }),
-          command_field("Cal Rising", model.urdf_editor_calibration_rising, 1, value => {
-            dispatch(UpdateUrdfEditorCalibrationRising(value))
-          }),
-          command_field(
+          urdf_decimal_field(
+            "Cal Rising",
+            model.urdf_editor_calibration_rising,
+            value => dispatch(UpdateUrdfEditorCalibrationRising(value)),
+          ),
+          urdf_decimal_field(
             "Cal Falling",
             model.urdf_editor_calibration_falling,
-            1,
             value => dispatch(UpdateUrdfEditorCalibrationFalling(value)),
           ),
-          command_field("Soft Lower", model.urdf_editor_safety_soft_lower, 1, value => {
-            dispatch(UpdateUrdfEditorSafetySoftLower(value))
-          }),
-          command_field("Soft Upper", model.urdf_editor_safety_soft_upper, 1, value => {
-            dispatch(UpdateUrdfEditorSafetySoftUpper(value))
-          }),
-          command_field("K Position", model.urdf_editor_safety_k_position, 1, value => {
-            dispatch(UpdateUrdfEditorSafetyKPosition(value))
-          }),
-          command_field("K Velocity", model.urdf_editor_safety_k_velocity, 1, value => {
-            dispatch(UpdateUrdfEditorSafetyKVelocity(value))
-          }),
-          command_field("Mass", model.urdf_editor_inertial_mass, 1, value => {
+          urdf_decimal_field(
+            "Soft Lower",
+            model.urdf_editor_safety_soft_lower,
+            value => dispatch(UpdateUrdfEditorSafetySoftLower(value)),
+          ),
+          urdf_decimal_field(
+            "Soft Upper",
+            model.urdf_editor_safety_soft_upper,
+            value => dispatch(UpdateUrdfEditorSafetySoftUpper(value)),
+          ),
+          urdf_decimal_field(
+            "K Position",
+            model.urdf_editor_safety_k_position,
+            value => dispatch(UpdateUrdfEditorSafetyKPosition(value)),
+          ),
+          urdf_decimal_field(
+            "K Velocity",
+            model.urdf_editor_safety_k_velocity,
+            value => dispatch(UpdateUrdfEditorSafetyKVelocity(value)),
+          ),
+          urdf_decimal_field("Mass", model.urdf_editor_inertial_mass, value => {
             dispatch(UpdateUrdfEditorInertialMass(value))
           }),
-          command_field("Ixx", model.urdf_editor_inertial_ixx, 1, value => {
+          urdf_decimal_field("Ixx", model.urdf_editor_inertial_ixx, value => {
             dispatch(UpdateUrdfEditorInertialIxx(value))
           }),
-          command_field("Ixy", model.urdf_editor_inertial_ixy, 1, value => {
+          urdf_decimal_field("Ixy", model.urdf_editor_inertial_ixy, value => {
             dispatch(UpdateUrdfEditorInertialIxy(value))
           }),
-          command_field("Ixz", model.urdf_editor_inertial_ixz, 1, value => {
+          urdf_decimal_field("Ixz", model.urdf_editor_inertial_ixz, value => {
             dispatch(UpdateUrdfEditorInertialIxz(value))
           }),
-          command_field("Iyy", model.urdf_editor_inertial_iyy, 1, value => {
+          urdf_decimal_field("Iyy", model.urdf_editor_inertial_iyy, value => {
             dispatch(UpdateUrdfEditorInertialIyy(value))
           }),
-          command_field("Iyz", model.urdf_editor_inertial_iyz, 1, value => {
+          urdf_decimal_field("Iyz", model.urdf_editor_inertial_iyz, value => {
             dispatch(UpdateUrdfEditorInertialIyz(value))
           }),
-          command_field("Izz", model.urdf_editor_inertial_izz, 1, value => {
+          urdf_decimal_field("Izz", model.urdf_editor_inertial_izz, value => {
             dispatch(UpdateUrdfEditorInertialIzz(value))
           }),
           text_field("Material RGBA", model.urdf_editor_material_color_rgba, value => {
@@ -1747,10 +1783,10 @@ fn render_urdf_editor(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
           text_field("Size", model.urdf_editor_geometry_size, value => {
             dispatch(UpdateUrdfEditorGeometrySize(value))
           }),
-          command_field("Radius", model.urdf_editor_geometry_radius, 1, value => {
+          urdf_decimal_field("Radius", model.urdf_editor_geometry_radius, value => {
             dispatch(UpdateUrdfEditorGeometryRadius(value))
           }),
-          command_field("Length", model.urdf_editor_geometry_length, 1, value => {
+          urdf_decimal_field("Length", model.urdf_editor_geometry_length, value => {
             dispatch(UpdateUrdfEditorGeometryLength(value))
           }),
           text_field(
@@ -1777,10 +1813,9 @@ fn render_urdf_editor(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
             model.urdf_editor_transmission_actuator,
             value => dispatch(UpdateUrdfEditorTransmissionActuator(value)),
           ),
-          command_field(
+          urdf_decimal_field(
             "Mechanical Reduction",
             model.urdf_editor_transmission_mechanical_reduction,
-            1,
             value => {
               dispatch(UpdateUrdfEditorTransmissionMechanicalReduction(value))
             },

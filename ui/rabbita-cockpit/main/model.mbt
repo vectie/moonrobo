@@ -1015,6 +1015,7 @@ enum Msg {
   UrdfModelImported(Result[UrdfImportResult, String])
   RefreshUrdfEditorDocument
   UrdfEditorDocumentLoaded(Result[UrdfEditorDocumentResult, String])
+  UrdfViewportLoaded(Result[@cockpit.CockpitSnapshot, String])
   RefreshUrdfEditorHistory
   UrdfEditorHistoryLoaded(Result[UrdfEditorHistoryResult, String])
   CompareUrdfEditorReceipt(String, String)
@@ -2036,17 +2037,28 @@ fn select_urdf_editor_node(
 }
 
 ///|
-fn normalize_urdf_editor_selection(
+fn bind_urdf_editor_document(
   model : AppModel,
   result : UrdfEditorDocumentResult,
 ) -> AppModel {
-  match
-    @urdf_editor.select_component(
-      result.document,
-      model.urdf_editor_selected_node_id,
-    ) {
-    Some(_) => model
-    None => { ..model, urdf_editor_selected_node_id: "robot", }
+  let node = result.session.selected_node_id
+  let next = select_urdf_editor_node(
+    {
+      ..model,
+      latest_urdf_editor_document: Some(result),
+      urdf_editor_session: Some(result.session),
+    },
+    result.document,
+    node,
+  )
+  // Preview and history navigation reload the fields for the same selection.
+  // Keep the operator's command if the new document still supports it.
+  if node == model.urdf_editor_selected_node_id &&
+    @urdf_editor.select_component(result.document, node) is Some(detail) &&
+    detail.commands.contains(model.urdf_editor_command) {
+    { ..next, urdf_editor_command: model.urdf_editor_command, }
+  } else {
+    next
   }
 }
 
@@ -2072,20 +2084,11 @@ fn apply_urdf_editor_session(
   status : String,
 ) -> AppModel {
   match model.latest_urdf_editor_document {
-    Some(current) => {
-      let result = urdf_editor_result_with_session(current, session)
-      let with_session = {
-        ..model,
-        latest_urdf_editor_document: Some(result),
-        urdf_editor_session: Some(session),
-        urdf_editor_status: status,
-      }
-      select_urdf_editor_node(
-        with_session,
-        result.document,
-        session.selected_node_id,
+    Some(current) =>
+      bind_urdf_editor_document(
+        { ..model, urdf_editor_status: status, },
+        urdf_editor_result_with_session(current, session),
       )
-    }
     None =>
       {
         ..model,
@@ -2093,6 +2096,25 @@ fn apply_urdf_editor_session(
         urdf_editor_status: status,
       }
   }
+}
+
+///|
+// A full cockpit reload would replace the editor session and its undo stack.
+fn refresh_saved_urdf(
+  dispatch : (Msg) -> @rabbita.Cmd,
+  model : AppModel,
+) -> @rabbita.Cmd {
+  @rabbita.batch([
+    fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
+    http_get_json(
+      model.source_url,
+      dispatch,
+      result => {
+        EvidenceReply(model.evidence_revision, UrdfViewportLoaded(result))
+      },
+      parse_snapshot_payload,
+    ),
+  ])
 }
 
 ///|
@@ -2717,20 +2739,41 @@ fn update(
           urdf_editor_status: "Loading URDF document",
         },
       )
-    UrdfEditorDocumentLoaded(Ok(result)) =>
+    UrdfEditorDocumentLoaded(Ok(result)) => {
+      let session = if model.urdf_editor_selected_node_id ==
+        result.session.selected_node_id {
+        result.session
+      } else {
+        @urdf_editor.select_session_component(
+          result.session,
+          model.urdf_editor_selected_node_id,
+        )
+      }
       (
         @rabbita.none,
-        normalize_urdf_editor_selection(
+        bind_urdf_editor_document(
           {
             ..model,
             loading_urdf_editor_document: false,
-            latest_urdf_editor_document: Some(result),
-            urdf_editor_session: Some(result.session),
             urdf_editor_status: "Loaded \{result.document.links.length()} links, \{result.document.joints.length()} joints, \{result.document.visuals.length()} visuals, \{result.document.collisions.length()} collisions, \{result.document.inertials.length()} inertials, \{result.document.materials.length()} materials",
           },
-          result,
+          { ..result, session, },
         ),
       )
+    }
+    UrdfViewportLoaded(Ok(snapshot)) =>
+      (
+        @rabbita.none,
+        {
+          ..model,
+          snapshot: {
+            ..model.snapshot,
+            model_viewport: snapshot.model_viewport,
+          },
+        },
+      )
+    UrdfViewportLoaded(Err(error)) =>
+      (@rabbita.none, { ..model, urdf_editor_status: error, })
     UrdfEditorDocumentLoaded(Err(error)) =>
       (
         @rabbita.none,
@@ -2896,7 +2939,7 @@ fn update(
       }
       (
         if result.persisted {
-          fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url)
+          refresh_saved_urdf(dispatch, model)
         } else {
           @rabbita.none
         },
@@ -2948,7 +2991,7 @@ fn update(
       (
         @rabbita.batch([
           fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
-          fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
+          refresh_saved_urdf(dispatch, model),
         ]),
         {
           ..model,
