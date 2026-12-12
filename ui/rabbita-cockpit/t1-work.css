@@ -89,12 +89,25 @@
 .review-panel .t1-work [data-assigned] { color: var(--muted); font-size: .875rem; }
 .review-panel .t1-work [data-assigned] strong { color: var(--ink); }
 .review-panel .t1-work .review-scroll { min-width: 0; max-width: 100%; }
-.review-panel .t1-work table { min-width: 38rem; }
+.review-panel .t1-work table { min-width: 38rem; overflow-wrap: normal; }
 .review-panel .t1-work table [translate=no] { overflow-wrap: anywhere; }
+.review-panel .t1-work [data-plan-results] table { min-width: 0; max-width: 42rem; }
+.review-panel .t1-work [data-plan-results] caption {
+  padding-block: 0 8px;
+  text-align: left;
+  font-size: .875rem;
+  color: var(--muted);
+}
+.review-panel .t1-work [data-plans] [scope=row] { font-weight: 500; }
+.review-panel .t1-work [data-plans] :is(th, td) { vertical-align: top; }
 .review-panel .t1-work [hidden] { display: none; }
 @media (max-width: 600px) {
   .review-panel .t1-work [data-actions] { gap: 6px; }
   .review-panel .t1-work [data-actions] button { padding-inline: 10px; }
   .review-panel .t1-work fieldset { grid-template-columns: 1fr; }
   .review-panel .t1-work [data-assigned] { padding-bottom: 2px; }
+  .review-panel .t1-work [data-plans] :is(th, td) { padding-inline: 4px; }
+}
+@media (max-width: 350px) {
+  .review-panel .t1-work [data-plans] :is(th, td) { padding-inline: 3px; font-size: .75rem; }
 }

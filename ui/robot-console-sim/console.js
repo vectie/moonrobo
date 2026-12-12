@@ -2,7 +2,7 @@ const node = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
 if (params.get('display') === 'screen') document.body.classList.add('center-display');
-let parentAppearance;
+let parentAppearance, frameLabel = 'Frame';
 if (embedded) {
   document.body.classList.add('embedded');
   try { parentAppearance = window.parent.document.documentElement; } catch { /* another origin */ }
@@ -22,6 +22,7 @@ if (parentAppearance) {
   const syncAppearance = () => {
     document.documentElement.lang = parentAppearance.lang;
     document.documentElement.dataset.theme = parentAppearance.dataset.theme || 'dark';
+    frameLabel = window.parent.MoonSuiteI18n?.translateText('Frame') ?? 'Frame';
     window.parent.MoonSuiteI18n?.translate(document.body);
   };
   const observer = new MutationObserver(syncAppearance);
@@ -141,6 +142,6 @@ function tick() {
   gate.dataset.fault=String(['VideoLost','InputLost','Paused'].includes(snapshot.status));
   node('blank').hidden=snapshot.frame_age_ms>=0&&snapshot.frame_age_ms<500;
   setText('blank',videoFault?'Simulated camera offline':'Waiting for simulated video');
-  setText('stats',node('blank').hidden?`640 × 480 · frame ${snapshot.frame_sequence}`:'No fresh frame');
+  setText('stats',node('blank').hidden?`640 × 480 · ${frameLabel} ${snapshot.frame_sequence}`:'No fresh frame');
 }
 snapshot=JSON.parse(model.observe(now()));tick();window.setInterval(tick,33);

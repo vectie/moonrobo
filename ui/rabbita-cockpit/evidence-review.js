@@ -108,44 +108,78 @@ function renderObjectTrace(body, attempts) {
   }
 }
 
+function renderFailures(cell, failures) {
+  const entries = Object.entries(failures)
+  if (!entries.length) cell.textContent = '—'
+  for (const [key, count] of entries) {
+    const label = cell.ownerDocument.createElement('span')
+    label.textContent = stages[key]
+    if (cell.hasChildNodes()) cell.append(cell.ownerDocument.createElement('br'))
+    cell.append(label, ' × ' + count)
+  }
+}
+
+// A plan compares at most three sources. Keep them side by side even on a
+// phone so the cost per completion stays visible alongside the other totals.
+function renderPlan(body, plan) {
+  body.replaceChildren()
+  body.closest('table').caption.textContent = [plan.name, plan.object, plan.route, plan.finish].join(' · ')
+  function header(row, text, scope) {
+    const th = body.ownerDocument.createElement('th')
+    th.scope = scope
+    th.textContent = text
+    row.append(th)
+  }
+  function metric(text) {
+    const row = body.insertRow()
+    header(row, text, 'row')
+    return row
+  }
+  const sources = body.insertRow()
+  header(sources, 'Source', 'col')
+  const completed = metric('Completed / scheduled')
+  const missing = metric('Missing reports')
+  const minutes = metric('Active minutes')
+  const interventions = metric('Interventions')
+  const cost = metric('Minutes per completion')
+  const failures = metric('Failures by stage')
+  const unreported = new Set(plan.missing)
+  for (const [source, group] of Object.entries(plan.summary)) {
+    header(sources, source, 'col')
+    completed.insertCell().textContent = group.completed + ' / ' + group.scheduled
+    const pending = missing.insertCell()
+    pending.textContent = group.missing
+    if (group.missing) {
+      const refs = plan.attempts.filter(a => a.source === source && unreported.has(a.reference))
+      pending.setAttribute('translate', 'no')
+      pending.append(' (' + refs.map(a => a.reference).join(', ') + ')')
+    }
+    minutes.insertCell().textContent = group.minutes ?? '—'
+    interventions.insertCell().textContent = group.interventions ?? '—'
+    cost.insertCell().textContent = group.minutes_per_completion ?? '—'
+    renderFailures(failures.insertCell(), group.failures)
+  }
+}
+
 function renderWorkload(body, groups, simulated) {
-  const doc = body.ownerDocument
   body.replaceChildren()
   function summary(rows) {
     for (const [source, group] of Object.entries(rows)) {
       const row = body.insertRow()
-      const values = [source, group.completed + ' / ' + group.scheduled]
-      if (group.missing !== undefined) values.push(group.missing)
-      values.push(group.minutes, group.interventions)
-      if (group.minutes_per_completion !== undefined) values.push(group.minutes_per_completion)
+      const values = [source, group.completed + ' / ' + group.scheduled, group.minutes, group.interventions]
       for (const value of values) {
         row.insertCell().textContent = value ?? '—'
       }
-      const cell = row.insertCell()
-      const failures = Object.entries(group.failures)
-      if (!failures.length) cell.textContent = '—'
-      for (const [key, count] of failures) {
-        const label = doc.createElement('span')
-        label.textContent = stages[key]
-        cell.append(label, ' × ' + count + '  ')
-      }
+      renderFailures(row.insertCell(), group.failures)
     }
   }
   if (simulated) summary({ 'T1 simulation': simulated })
   for (const group of groups) {
     const cell = body.insertRow().insertCell()
-    cell.colSpan = group.name ? 7 : 5
+    cell.colSpan = 5
     cell.setAttribute('translate', 'no')
-    cell.textContent = [group.name, group.object, group.route, group.finish].filter(Boolean).join(' · ')
+    cell.textContent = [group.object, group.route, group.finish].join(' · ')
     summary(group.summary)
-    if (group.missing?.length) {
-      const row = body.insertRow()
-      row.insertCell().textContent = 'Missing reports'
-      const refs = row.insertCell()
-      refs.colSpan = 6
-      refs.setAttribute('translate', 'no')
-      refs.textContent = group.missing.join(', ')
-    }
   }
 }
 
@@ -421,7 +455,7 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
           <p data-effort>Include setup and recovery in active minutes. Compare attempts only under matching conditions.</p>
           </fieldset></form>
           <details data-plan-results hidden><summary>Comparison results</summary>
-            <div class="review-scroll"><table><thead><tr><th>Source</th><th>Completed / scheduled</th><th>Missing reports</th><th>Active minutes</th><th>Interventions</th><th>Minutes per completion</th><th>Failures by stage</th></tr></thead>
+            <div class="review-scroll"><table><caption translate="no"></caption>
             <tbody data-plans></tbody></table></div>
             <p>Minutes per completion include all attempts and require every report and at least one completion.</p>
           </details>
@@ -461,6 +495,11 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
     const results = el('plan-results')
     let jobs, report, showing = ''
     const updateForm = comparisonForm(form, view, render, choosePlan)
+    function switchEntry(value) {
+      if (entry.value === value) return true
+      entry.value = value
+      return entry.onchange()
+    }
     function controls() {
       el('book').textContent = book.message()
       form.querySelector('fieldset').disabled = book.busy || !!book.planDraft
@@ -508,8 +547,7 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
           item.type = 'button'
           item.dataset.chooseRef = reference
           item.onclick = () => {
-            entry.value = 'ref:' + reference
-            if (entry.onchange()) form.elements.namedItem('stage').focus()
+            if (switchEntry('ref:' + reference)) form.elements.namedItem('stage').focus()
           }
         }
         const list = more || el('missing-refs')
@@ -522,12 +560,12 @@ export function reviewPanels(app, hostUrl, fetchImpl = fetch, { remember, change
         if (summary.complete) form.before(results)
         else form.after(results)
       }
-      renderWorkload(el('plans'), [active])
+      renderPlan(el('plans'), active)
     }
     picker.onchange = () => {
       const next = picker.value
-      entry.value = report.plans.some(plan => plan.name === next && plan.missing.length) ? 'choose' : ''
-      if (!entry.onchange()) {
+      const missing = report.plans.some(plan => plan.name === next && plan.missing.length)
+      if (!switchEntry(missing ? 'choose' : '')) {
         picker.value = view.active
         return
       }
