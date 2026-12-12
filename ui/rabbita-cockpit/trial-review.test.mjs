@@ -113,3 +113,32 @@ test('an earlier error requires five consecutive samples, a known clock and a fa
   replay.splice(2, 1)
   assert.equal(failureWindow(failed, 5, 50).earlier, null)
 })
+
+test('only the bound per-side model can supply missing body evidence', () => {
+  const data = evidence()
+  const model = { body_sha256: 'b'.repeat(64), scene_sha256: digest, simulator_version: 'MuJoCo 3.3.7' }
+  data.report.evaluation_protocol = { kind: 'reference-remainder' }
+  data.report.body_sha256 = model.body_sha256
+  Object.assign(data.report.tracking_quality_target, {
+    format: trial.scoring, reference_manifest_sha256: digest, dt_s: .02,
+  })
+  const source = data.reference_context = {
+    status: 'bound', study_sha256: digest, reference_manifest_sha256: digest, training_ids: ['stoop'],
+    clip_hashes: { stoop: digest }, dt_s: .02, joints_sha256: digest, scene_sha256: digest,
+    simulator_version: model.simulator_version, models: { candidate: model },
+  }
+  const read = () => pairLearningTrial(data.report, 0, data)
+  assert.equal(read().comparison, 'provisional')
+  assert.equal(read().recorded.baseline.body_sha256, '')
+  assert.equal(read().recorded.candidate.body_sha256, model.body_sha256)
+  source.models.baseline = { ...model, body_sha256: 'sha256:' + model.body_sha256 }
+  assert.equal(read().comparison, 'matched')
+  for (const [key, value] of Object.entries({ body_sha256: digest, scene_sha256: 'c'.repeat(64), simulator_version: 'MuJoCo 4.0.1' })) {
+    source.models.baseline = { ...model, [key]: value }
+    assert.ok(read().mismatch.includes(key))
+    assert.equal(read().baseline, null)
+  }
+  source.status = 'unbound'
+  assert.equal(read().recorded.candidate.body_sha256, '')
+  assert.equal(read().comparison, 'provisional')
+})

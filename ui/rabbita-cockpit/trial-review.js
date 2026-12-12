@@ -30,6 +30,7 @@ function referenceContext(report, source) {
 function conditions(report, side, trial, evidence, reference) {
   const target = report.tracking_quality_target
   const dt = target?.dt_s ?? reference?.dt_s
+  const loaded = reference?.models?.[side]
   const shared = {
     task: report.evaluation_protocol?.kind,
     evaluation_mode: evidence.evaluation_mode ?? report.evaluation_mode ?? 'original',
@@ -42,7 +43,10 @@ function conditions(report, side, trial, evidence, reference) {
   }
   const values = {}, conflicts = []
   for (const key of basis) {
-    const recorded = [trial[key], report[side][key], report[key], shared[key]]
+    // Only the individual evaluations can identify the loaded bodies. The
+    // shared scene names an include that may have changed between runs.
+    const sharedValue = key === 'body_sha256' ? undefined : report[key]
+    const recorded = [trial[key], report[side][key], loaded?.[key], sharedValue, shared[key]]
       .filter(v => v != null && v !== '').map(v => hashes.includes(key) ? bare(v) : v)
     values[key] = recorded[0] ?? ''
     if (new Set(recorded).size > 1) conflicts.push(key)
