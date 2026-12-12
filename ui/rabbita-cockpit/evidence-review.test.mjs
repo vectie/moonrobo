@@ -78,7 +78,12 @@ async function open(t, fetchImpl) {
     el('attempts').open = true
     el('attempts').dispatchEvent(new window.Event('toggle'))
   }
-  return { el, submit, showRows }
+  const field = key => form.elements.namedItem(key)
+  function select(value) {
+    field('entry').value = value
+    field('entry').dispatchEvent(new window.Event('change'))
+  }
+  return { el, submit, showRows, field, select, form }
 }
 
 test('only explicit save posts new observations, then a fresh cockpit can reopen them', async t => {
@@ -148,4 +153,119 @@ test('refresh failure remains distinct from an empty book after undo', async t =
   assert.match(el('book').textContent, /Unsaved/)
   el('undo').click()
   assert.match(el('book').textContent, /Unable to load/)
+})
+
+const plan = {
+  name: 'Cup <run>', object: 'Cup', route: 'A → B', finish: 'Upright',
+  attempts: ['m1', 'm2', 'm3', 't1', 't2', 't3'].map(reference => ({
+    reference, source: reference.startsWith('m') ? 'Manual' : 'Physical T1',
+  })),
+}
+
+function stagePlan(ui, refs = 'm1, m2, m3') {
+  ui.select('plan')
+  ui.field('plan').value = plan.name
+  for (const field of ['object', 'route', 'finish']) ui.field(field).value = plan[field]
+  ui.field('manualRefs').value = refs
+  ui.field('t1Refs').value = 't1，t2，t3'
+  ui.form.requestSubmit()
+}
+
+test('six scheduled jobs keep missing reports distinct from non-starts after reload and retry', async t => {
+  const saved = { plans: [], observations: [manual] }, posts = []
+  let drop = false
+  const fetchImpl = async (_url, { method, body }) => {
+    if (method === 'POST') {
+      const batch = JSON.parse(body)
+      posts.push(batch)
+      if (batch.plans) saved.plans.push(...batch.plans)
+      for (const row of batch.observations) {
+        if (!saved.observations.some(old => old.reference === row.reference)) saved.observations.push(row)
+      }
+      if (drop) { drop = false; throw new Error('Lost reply') }
+    }
+    return Response.json(saved)
+  }
+  const author = await open(t, fetchImpl)
+  stagePlan(author)
+  assert.equal(posts.length, 0)
+  assert.equal(author.el('save-attempts').textContent, 'Save plan to RoboBook')
+  assert.equal(author.form.querySelector('fieldset').disabled, true)
+  await author.el('save-attempts').onclick()
+  assert.deepEqual(posts, [{ observations: [], plans: [plan] }])
+  assert.equal(author.field('entry').value, '')
+  const ui = await open(t, fetchImpl)
+  assert.equal(ui.el('planned').hidden, false)
+  assert.equal(ui.el('plans').querySelector('run'), null)
+  assert.match(ui.el('plans').textContent, /m1, m2, m3, t1, t2, t3/)
+  function record(id, stage, minutes, interventions) {
+    ui.select('ref:' + id)
+    for (const key of ['source', 'reference', 'object', 'route', 'finish']) assert.equal(ui.field(key).disabled, true)
+    assert.equal(ui.field('reference').value, id)
+    assert.equal(ui.field('source').value, id.startsWith('m') ? 'Manual' : 'Physical T1')
+    assert.equal(ui.field('route').value, 'A → B')
+    ui.field('stage').value = stage
+    ui.field('minutes').value = minutes
+    ui.field('interventions').value = interventions
+    ui.form.requestSubmit()
+  }
+  for (const ref of ['m1', 'm2', 'm3']) record(ref, '', 2, 0)
+  record('t1', '', 1, 0)
+  await ui.el('save-attempts').onclick()
+  const cells = (view, i) => Array.from(view.el('plans').rows[i].cells, cell => cell.textContent)
+  assert.deepEqual(cells(ui, 1), ['Manual', '3 / 3', '0', '6', '0', '—', '—'])
+  assert.deepEqual(cells(ui, 2), ['Physical T1', '1 / 3', '2', '1', '0', '—', '—'])
+  assert.deepEqual(cells(ui, 3), ['Missing reports', 't2, t3'])
+  record('t2', 'carry', 2, 1)
+  record('t3', 'unstarted', 2, 1)
+  drop = true
+  await ui.el('save-attempts').onclick()
+  assert.match(ui.el('book').textContent, /Save failed/)
+  await ui.el('save-attempts').onclick()
+  assert.deepEqual(posts.at(-2), posts.at(-1))
+  const restored = await open(t, fetchImpl)
+  assert.deepEqual(cells(restored, 1), ['Manual', '3 / 3', '0', '6', '0', '2', '—'])
+  assert.deepEqual(cells(restored, 2).slice(0, 6), ['Physical T1', '1 / 3', '0', '5', '2', '5'])
+  assert.match(cells(restored, 2)[6], /Carry × 1.*Did not start × 1/)
+  assert.equal(restored.field('entry').querySelectorAll('optgroup').length, 0)
+  restored.showRows()
+  assert.equal(restored.el('rows').rows[0].cells[4].textContent, '—')
+  assert.equal(restored.el('rows').rows[1].cells[4].textContent, plan.name)
+  const review = jobReview(jobs, saved.observations, saved.plans)
+  assert.deepEqual(review.comparisons[0].references, [manual.reference])
+  assert.equal(review.plans[0].summary['Physical T1'].minutes_per_completion, 5)
+})
+
+test('zero deliveries cannot yield a cost per completion and changed conditions cannot join a plan', () => {
+  const failed = { ...manual, reference: 'm1', failure_stage: 'pick', completed: false }
+  const single = { ...plan, attempts: [plan.attempts[0]] }
+  const result = jobReview(jobs, [failed], [single]).plans[0].summary.Manual
+  assert.equal(result.minutes_per_completion, null)
+  assert.equal(result.missing, 0)
+  assert.throws(() => jobReview(jobs, [{ ...failed, finish: 'On side' }], [single]), /conflicts/)
+  assert.throws(() => jobReview(jobs, [failed, failed], [single]), /conflicts/)
+})
+
+test('plan errors preserve editable inputs and a lost acknowledgement recovers on a matching refresh', async t => {
+  let saved = { observations: [manual] }
+  const ui = await open(t, async () => Response.json(saved))
+  for (const refs of ['ref-1', 'r1,r1', 'r1,,r2']) {
+    stagePlan(ui, refs)
+    assert.match(ui.el('book').textContent, /unique plan/)
+    assert.equal(ui.el('save-attempts').disabled, true)
+  }
+  stagePlan(ui)
+  await ui.el('save-attempts').onclick()
+  assert.match(ui.el('book').textContent, /Save failed/)
+  saved = { ...saved, plans: [{ ...plan, route: 'A → C' }] }
+  await ui.el('load-attempts').onclick()
+  assert.match(ui.el('book').textContent, /already in use/)
+  assert.equal(ui.field('route').value, 'A → B')
+  saved.plans = [plan]
+  await ui.el('load-attempts').onclick()
+  assert.equal(ui.el('undo').disabled, true)
+  assert.equal(ui.el('save-attempts').disabled, true)
+  stagePlan(ui)
+  assert.equal(ui.field('plan').value, plan.name)
+  assert.match(ui.el('book').textContent, /unique plan/)
 })
