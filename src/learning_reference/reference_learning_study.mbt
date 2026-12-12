@@ -137,6 +137,7 @@ pub async fn run_learning_study(
       (
         {
           "summary": summarize_tracking(group.trials),
+          "model_identity": runtime.model_identity(),
           "trials": group.trials,
           "quality": assess_tracking_quality(group.trials, quality),
           "seconds": group.seconds,
@@ -729,6 +730,7 @@ pub async fn run_learning_study(
         "cycles": cycles,
         "actor_optimizer_steps": actor_steps,
         "summary": summarize_tracking(evaluated.trials),
+        "model_identity": runtime.model_identity(),
         "trials": evaluated.trials,
         "quality": assessed,
         "checkpoint": behavior,

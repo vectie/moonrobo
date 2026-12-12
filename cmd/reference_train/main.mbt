@@ -40,7 +40,7 @@ struct Config {
 async fn main {
   let args = @env.args()
   if (args.length() == 10 || args.length() == 11) && args[1] == "study" {
-    let runtime = @physics.Runtime::open(args[6], args[7])
+    let runtime = @physics.Runtime::open_reference(args[6], args[7])
     let report = @reference.run_learning_study(
       args[2],
       args[3],
@@ -80,7 +80,7 @@ async fn main {
     config.origins,
     metadata.dt_s,
   )
-  let runtime = @physics.Runtime::open(config.library, config.scene)
+  let runtime = @physics.Runtime::open_reference(config.library, config.scene)
   let rng = @numeric.Rng::new(config.seed)
   let settings : @reference.ReferenceLearningConfig = {
     gamma: config.gamma,
@@ -314,6 +314,7 @@ async fn main {
   let report : Json = {
     "format": "moonrobo.g1-reference-learning.moonbit.v1",
     "source_config_sha256": @artifacts.sha256(raw),
+    "model_identity": runtime.model_identity(),
     "reference_manifest": manifest,
     "rng": "MoonBit xorshift32; not Torch seed-equivalent",
     "runs": rows,

@@ -1,4 +1,16 @@
 ///|
+/// Trace reconstruction must not rewrite the identity of an old evaluation.
+/// When the study actually names the loaded model, verify that the replay
+/// runtime has the same bytes and engine before deriving pose or contacts.
+fn recorded_model(evaluation : Json, loaded : Json?) -> Json raise {
+  let recorded = config_default(evaluation, "model_identity", Json::null())
+  if recorded != Json::null() && loaded != Some(recorded) {
+    fail("reference replay model differs from the recorded evaluation")
+  }
+  recorded
+}
+
+///|
 pub fn json_number(value : Json) -> Double raise {
   match value {
     Number(x, ..) => x

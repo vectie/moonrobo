@@ -30,7 +30,7 @@ pub async fn run(
   let parameters : @balance.FeedbackParameters = @json.from_json(
     field(teacher, "parameters"),
   )
-  let runtime = @sim.Runtime::open(library, scene)
+  let runtime = @sim.Runtime::open_reference(library, scene)
   let dt = number(collection, "control_dt_s")
   ignore(runtime.control_substeps(dt))
   let layout = layout(runtime, dt)
@@ -196,12 +196,17 @@ pub async fn run(
   let source_sha = @artifacts.sha256(
     @fs.read_file(output + "/source-physics.jsonl.gz").binary(),
   )
-  let scene_sha = @artifacts.sha256(@fs.read_file(scene).binary())
+  let identity = runtime.model_identity()
+  let scene_sha = match identity {
+    Some({ "scene_sha256": String(hash), .. }) => hash
+    _ => @artifacts.sha256(@fs.read_file(scene).binary())
+  }
   let manifest : Json = {
     "format": "moonrobo.g1-full-body-reference.v1",
     "evidence_class": "physics-simulation",
     "model_ref": field(runtime.dataset([], revision, dt~), "model_ref"),
     "scene_sha256": Json(scene_sha),
+    "model_identity": identity,
     "mujoco_version": Json(runtime.version()),
     "layout": layout,
     "provenance": "New training-family procedural teacher trajectories; no mocap, canonical/audit data, demo material or hardware",

@@ -38,6 +38,8 @@ pub async fn export_initialization_registry(
     @fs.mkdir(output + "/collection", recursive=true)
   }
   let materialized : Map[String, Array[Json]] = Map([])
+  let loaded_model = runtime.model_identity()
+  let models : Map[String, Json] = Map([])
   let mut representative = false
   let evaluations = json_array(json_field(report, "evaluations")).copy()
   evaluations.push(json_field(report, "baseline"))
@@ -49,6 +51,8 @@ pub async fn export_initialization_registry(
     }
     let converted : Array[Json] = []
     let label = json_text(json_field(evaluation, "label"))
+    guard !models.contains(label) else { fail("duplicate evaluation label") }
+    models[label] = recorded_model(evaluation, loaded_model)
     for record in json_array(json_field(evaluation, "records")) {
       let arrays = load_record_arrays(study, record)
       let reference = loaded[json_text(json_field(record, "reference_id"))]
@@ -99,10 +103,17 @@ pub async fn export_initialization_registry(
   for i, fit in fits {
     let evaluation = evaluated[i]
     let seed = json_integer(json_field(fit, "seed"))
-    let candidates = materialized[json_text(json_field(evaluation, "label"))]
+    let label = json_text(json_field(evaluation, "label"))
+    let candidates = materialized[label]
     let physics : Json = {
-      "baseline": { "summary": trial_summary(baseline), "trials": baseline },
+      "source_study_sha256": report_sha,
+      "baseline": {
+        "summary": trial_summary(baseline),
+        "trials": baseline,
+        "model_identity": models["zero-output"],
+      },
       "candidate": {
+        "model_identity": models[label],
         "summary": trial_summary(candidates),
         "trials": candidates,
         "pooled_metrics": json_field(evaluation, "summary"),

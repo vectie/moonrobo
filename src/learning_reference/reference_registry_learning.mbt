@@ -74,6 +74,7 @@ pub async fn export_learning_registry(
     "duration_semantics": "Remaining 30/20/10 s from known reference origins",
   }
   let runs : Array[Json] = []
+  let loaded_model = runtime.model_identity()
   for candidate in json_array(json_field(report, "runs")) {
     if json_text(json_field(candidate, "method")) != method_name {
       continue
@@ -82,6 +83,8 @@ pub async fn export_learning_registry(
     let (baseline, baseline_role) = comparison_baseline(
       report, method_name, seed,
     )
+    let baseline_model = recorded_model(baseline, loaded_model)
+    let candidate_model = recorded_model(candidate, loaded_model)
     let base = materialize(json_array(json_field(baseline, "trials")), false)
     let selected = materialize(
       json_array(json_field(candidate, "trials")),
@@ -93,8 +96,13 @@ pub async fn export_learning_registry(
     }
     let model = json_fields(json_field(cycles[cycles.length() - 1], "model"))
     let physics : Json = {
-      "baseline": { "summary": trial_summary(base), "trials": base },
+      "baseline": {
+        "summary": trial_summary(base),
+        "trials": base,
+        "model_identity": baseline_model,
+      },
       "candidate": {
+        "model_identity": candidate_model,
         "summary": trial_summary(selected),
         "trials": selected,
         "pooled_metrics": json_field(candidate, "summary"),

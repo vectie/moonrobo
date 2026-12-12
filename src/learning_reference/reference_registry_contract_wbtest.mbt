@@ -1,4 +1,16 @@
 ///|
+test "registry cannot backfill an archived model or replay a different one" {
+  let model : Json = { "body_sha256": "old" }
+  let recorded : Json = { "model_identity": model }
+  assert_eq(recorded_model({}, Some(model)), Json::null())
+  assert_eq(recorded_model(recorded, Some(model)), model)
+  for loaded in [None, Some(({ "body_sha256": "new" } : Json))] {
+    let mismatched = Some(recorded_model(recorded, loaded)) catch { _ => None }
+    assert_true(mismatched is None)
+  }
+}
+
+///|
 test "original registry baseline selects configured method within matching seed" {
   let initial : Json = { "marker": "prior" }
   let run = (method_name : String, seed : Int32) => {

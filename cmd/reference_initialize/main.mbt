@@ -25,7 +25,7 @@ struct Config {
 async fn main {
   let args = @env.args()
   if args.length() == 10 && args[1] == "study" {
-    let runtime = @physics.Runtime::open(args[6], args[7])
+    let runtime = @physics.Runtime::open_reference(args[6], args[7])
     let feedback = @reference.load_initialization_feedback(args[5])
     let report = @reference.run_initialization_study(
       args[2],

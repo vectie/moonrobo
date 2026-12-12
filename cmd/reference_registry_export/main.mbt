@@ -6,7 +6,7 @@ async fn main {
       "usage: moon run --target native cmd/reference_registry_export -- initialization|learning STUDY REFERENCES|METHOD VERIFICATION MUJOCO_LIBRARY SCENE OUTPUT PROVIDER_SOURCE.mbt",
     )
   }
-  let runtime = @physics.Runtime::open(args[5], args[6])
+  let runtime = @physics.Runtime::open_reference(args[5], args[6])
   let metadata = match args[1] {
     "initialization" =>
       @reference.export_initialization_registry(
