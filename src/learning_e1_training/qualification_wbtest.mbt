@@ -50,9 +50,9 @@ async test "pinned horse step exports a calibrated reference within the E1 self-
     )
     return
   }
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) &&
-    @env.get_env_var("MOONROBO_E1_DATASET") is Some(dataset) else {
-    fail("horse-step regression requires E1 scene and MuJoCo")
+  let library = "moonphys"
+  guard @env.get_env_var("MOONROBO_E1_DATASET") is Some(dataset) else {
+    fail("horse-step regression requires a prepared E1 dataset")
   }
   let output = @fs.tmpdir(prefix="e1-horse-step") + "/candidate"
   let report = retarget_file(dataset, library, scene, csv, 120.0, output)
@@ -146,13 +146,11 @@ test "qualified production batches preserve paper nominal data ratios" {
 
 ///|
 async test "analytic task Jacobians match finite differences and floor distance uses actual geometry" {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) &&
-    @env.get_env_var("MOONROBO_E1_DATASET") is Some(directory) else {
-    fail("qualification regression requires real E1 model and MuJoCo")
+  let (directory, robot) = match @env.get_env_var("MOONROBO_E1_DATASET") {
+    Some(dataset) => (dataset, open_dataset(dataset).robot)
+    None => (e1_assets(), profile(joints=23))
   }
-  let dataset = open_dataset(directory)
-  let robot = dataset.robot
-  let rt = @sim.Runtime::open(library, directory + "/scene.xml")
+  let rt = @sim.Runtime::open("moonphys", directory + "/scene.xml")
   let kin = @tracking.kinematics(
     rt,
     names=robot.joints,
@@ -271,14 +269,112 @@ async test "analytic task Jacobians match finite differences and floor distance 
 }
 
 ///|
-async test "qualified admission rejects missing evidence and tampered reports" {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) &&
-    @env.get_env_var("MOONROBO_E1_DATASET") is Some(directory) else {
-    fail("admission regression requires a qualified dataset")
+async fn e1_assets() -> String {
+  let path = "ui/rabbita-cockpit/public/e1/assets"
+  if @fs.exists(path + "/scene.xml") {
+    path
+  } else {
+    "../../" + path
   }
-  let dataset = open_dataset(directory)
+}
+
+///|
+async fn admission_meshes(source : String, directory : String) -> Unit {
+  @fs.mkdir(directory + "/meshes")
+  for name in @fs.readdir(source + "/meshes") {
+    let file = "/meshes/" + name
+    @fs.write_file(
+      directory + file,
+      @fs.read_file(source + file),
+      create_mode=CreateNew,
+    )
+  }
+}
+
+///|
+async fn admission_json(path : String, value : Json) -> String {
+  let bytes = @utf8.encode(value.stringify())
+  @fs.write_file(path, bytes, create_mode=CreateNew)
+  @artifacts.sha256(bytes)
+}
+
+///|
+// Exercise the identity and tamper checks with temporary synthetic records.
+// No motion quality or hardware evidence is produced by this test.
+async fn admission_fixture() -> (String, Dataset) {
+  let directory = @fs.tmpdir(prefix="e1-digest-test")
+  admission_meshes(e1_assets(), directory)
+  let scene = @fs.read_file(e1_assets() + "/scene.xml").binary()
+  @fs.write_file(directory + "/scene.xml", scene, create_mode=CreateNew)
+  @fs.mkdir(directory + "/reports")
+  @fs.mkdir(directory + "/motions")
+  let entries : Array[MotionEntry] = []
+  let accepted : Array[Json] = []
+  for i in 0..<4 {
+    let id = "synthetic-\{i}"
+    let split = if i == 3 { "validation" } else { "train" }
+    let file = "motions/\{id}.json"
+    let report = "reports/\{id}.json"
+    let sha256 = admission_json(directory + "/" + file, [Json(i)])
+    entries.push({ id, file, sha256, source_sha256: id, split, fps: 50.0, })
+    let digest = admission_json(directory + "/" + report, {
+      "id": Json(id),
+      "split": Json(split),
+      "output_sha256": Json(sha256),
+      "source_sha256": Json(id),
+      "screen": { "accepted": true, "rules": reference_rules() },
+    })
+    accepted.push({
+      "id": Json(id),
+      "sha256": Json(sha256),
+      "split": Json(split),
+      "report": Json(report),
+      "report_sha256": Json(digest),
+    })
+  }
+  let dataset : Dataset = {
+    format: "moonrobo.e1-dataset.v1",
+    robot: profile(),
+    scene_sha256: @artifacts.sha256(scene),
+    entries,
+  }
+  let dataset_sha = admission_json(directory + "/dataset.json", Json(dataset))
+  let rt = @sim.Runtime::open("moonphys", directory + "/scene.xml")
+  let validation_sha = admission_json(directory + "/model-validation.json", {
+    "passed": true,
+    "target_scene_sha256": Json(dataset.scene_sha256),
+    "physics_version": Json(rt.version()),
+    "model_identity": rt.model_identity().unwrap(),
+    "target_profile": Json(dataset.robot),
+  })
+  ignore(
+    admission_json(directory + "/admission.json", {
+      "format": "moonrobo.e1-dataset-admission.v2",
+      "passed": true,
+      "dataset_sha256": Json(dataset_sha),
+      "model_validation_sha256": Json(validation_sha),
+      "accepted": Json(accepted),
+      "rules": reference_rules(),
+    }),
+  )
+  (directory, dataset)
+}
+
+///|
+async test "qualified admission rejects missing evidence and tampered reports" {
+  let library = "moonphys"
+  let (directory, dataset) = match @env.get_env_var("MOONROBO_E1_DATASET") {
+    Some(path) => (path, open_dataset(path))
+    None => admission_fixture()
+  }
   let admission = require_admission(directory, dataset, library)
   let temporary = @fs.tmpdir(prefix="e1-admission")
+  admission_meshes(directory, temporary)
+  @fs.write_file(
+    temporary + "/scene.xml",
+    @fs.read_file(directory + "/scene.xml"),
+    create_mode=CreateNew,
+  )
   @fs.write_file(
     temporary + "/dataset.json",
     @fs.read_file(directory + "/dataset.json"),

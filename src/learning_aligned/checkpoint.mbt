@@ -115,6 +115,9 @@ pub async fn save_training_checkpoint(
   path : String,
   saved : TrainingCheckpoint,
 ) -> String {
+  if saved.identity is { "numeric_backend": "lunagrad-supermimic-fp32-v1", .. } {
+    return save_grad_checkpoint(path, saved)
+  }
   let checkpoint = @artifacts.Checkpoint::new("aligned-supermimic", Json(saved))
   @artifacts.save_checkpoint(path, checkpoint)
 }
@@ -124,8 +127,7 @@ pub async fn load_training_checkpoint(
   path : String,
   identity : Json,
 ) -> TrainingCheckpoint {
-  let checkpoint = @artifacts.load_checkpoint(path, "aligned-supermimic")
-  let saved : TrainingCheckpoint = @json.from_json(checkpoint.metadata)
+  let saved = decode_aligned_checkpoint(@fs.read_file(path).binary())
   guard saved.identity == identity else {
     fail(
       "resume requires identical scene, catalog hashes, backend and physics settings",

@@ -302,9 +302,8 @@ async fn require_admission(
     fail("E1 model validation failed")
   }
   let expected_scene : String = json_field(validation, "target_scene_sha256")
-  let expected_runtime : String = json_field(validation, "mujoco_sha256")
   guard expected_scene == dataset.scene_sha256 &&
-    expected_runtime == hash_file(library) &&
+    qualified_runtime(validation, library, directory) &&
     (json_field(validation, "target_profile") : Json) == Json(dataset.robot) else {
     fail("qualified E1 model/runtime differs from training")
   }

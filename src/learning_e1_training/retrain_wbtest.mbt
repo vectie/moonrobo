@@ -4,7 +4,7 @@ async test "qualified E1 scratch curriculum preserves all control frames and arm
   guard @env.get_env_var("MOONROBO_E1_RETRAIN_DATASET") is Some(directory) else {
     return
   }
-  let library = @env.get_env_var("MOONROBO_MUJOCO_LIBRARY").unwrap()
+  let library = "moonphys"
   let dataset = open_dataset(directory)
   let admission = require_admission(directory, dataset, library)
   let records : Array[Json] = json_field(admission, "accepted")

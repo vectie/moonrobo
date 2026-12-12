@@ -1,6 +1,11 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 8 && args[1] == "disturbance" {
+    args.insert(2, "moonphys")
+  } else if args.length() == 6 && args[1] != "disturbance" {
+    args.insert(1, "moonphys")
+  }
   if args.length() == 9 && args[1] == "disturbance" {
     println(
       @temporal_physics.run_disturbance(
@@ -17,7 +22,7 @@ async fn main {
   }
   guard args.length() == 7 else {
     fail(
-      "usage: libmujoco scene.xml actor.json value.json config.json output-prefix",
+      "usage: [library] scene.xml actor.json value.json config.json output-prefix",
     )
   }
   println(

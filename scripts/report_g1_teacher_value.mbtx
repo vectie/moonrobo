@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -60,10 +61,8 @@ async fn main {
     fail("missing direction probe")
   }
   @fs.write_file(
-    study + "/provider-sources/teacher_step_verification.py",
-    @fs.read_file(
-      root + "/providers/motion_learning/teacher_step_verification.py",
-    ).binary(),
+    study + "/provider-sources/teacher_step_verification.mbt",
+    @fs.read_file(root + "/src/learning_balance/verification/verify.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   ignore(

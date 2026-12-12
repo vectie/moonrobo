@@ -15,7 +15,11 @@ async fn main {
   let report = @verification.verify(
     required(args, "--study"),
     required(args, "--incoming"),
-    required(args, "--library"),
+    if args.contains("--library") {
+      required(args, "--library")
+    } else {
+      "moonphys"
+    },
     required(args, "--scene"),
     required(args, "--output"),
   )

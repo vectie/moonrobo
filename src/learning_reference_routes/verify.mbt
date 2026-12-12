@@ -12,7 +12,7 @@ pub async fn verify_actor_update_states(
   )
   verify_hash(scene, text(manifest, "scene_sha256"))
   let runtime = @native_physics.Runtime::open(library, scene)
-  guard runtime.version() == text(manifest, "mujoco_version") else {
+  guard runtime.version() == text(manifest, "physics_version") else {
     fail("physics scene/version differs from frozen reference source")
   }
   let checks : Array[Json] = []
@@ -72,22 +72,11 @@ pub async fn verify_actor_update_states(
     let adapter : String? = @json.from_json(field(data, "sampler_adapter"))
     let sampler = Sampler::new(0, adapter)
     let state = field(data, "sampler_state")
-    if text(state, "backend") == "aten-cpu" {
-      guard sampler.torch is Some(generator) else {
-        fail("ATen sampler state needs its explicit adapter")
-      }
-      let values : Array[Int32] = @json.from_json(field(state, "state"))
-      guard values.all(v => v >= 0 && v <= 255) else {
-        fail("invalid sampler byte state")
-      }
-      generator.restore(Bytes::from_array(values.map(v => v.to_byte())))
-    } else {
-      guard text(state, "backend") == "moonbit-xorshift32" && adapter is None else {
-        fail("sampler backend differs")
-      }
-      let saved : UInt32 = @json.from_json(field(state, "state"))
-      sampler.native.set_state(saved)
+    guard text(state, "backend") == "moonbit-xorshift32" && adapter is None else {
+      fail("sampler backend differs")
     }
+    let saved : UInt32 = @json.from_json(field(state, "state"))
+    sampler.native.set_state(saved)
     let optimizer_sha = @reference.optimizer_digest(optimizer)
     let sampler_sha = sampler.digest()
     guard optimizer_sha == text(artifact, "optimizer_sha256") &&

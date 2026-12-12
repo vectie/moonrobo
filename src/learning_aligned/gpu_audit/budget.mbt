@@ -141,10 +141,15 @@ async fn preflight(
   args : Array[String],
   num_envs : Int32,
   capacity_profile : @capacity.CapacityProfile,
+  parsed_manifest? : Json,
+  physical_host_reserve~ : Int64 = 0L,
 ) -> Budget {
   let capacity = audit_capacity(capacity_profile)
   let manifest_path = required(args, "--manifest")
-  let manifest = read_json(manifest_path, capacity.manifest_bytes)
+  let manifest = match parsed_manifest {
+    Some(value) => value
+    None => read_json(manifest_path, capacity.manifest_bytes)
+  }
   validate_manifest_capacity(manifest, capacity_profile)
   guard manifest
     is {
@@ -208,6 +213,9 @@ async fn preflight(
     projected <= device_cap &&
     projected <= host * 65L / 100L else {
     fail("APIC replay audit exceeds host/device planned budget before CUDA")
+  }
+  if physical_host_reserve > 0L {
+    require_physical_host_reserve(physical_host_reserve + projected)
   }
   let cuda = @gpu.audit_device_free_bytes(
     required(args, "--adapter"),

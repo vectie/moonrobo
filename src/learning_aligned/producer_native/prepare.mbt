@@ -1,9 +1,7 @@
 ///|
-/// A MuJoCo compilation artifact, not a constructed Newton/Warp solver model.
+/// A MoonPhys scene descriptor and its source identity.
 #derive(FromJson, ToJson)
 pub(all) struct ModelRequest {
-  model_adapter : String
-  mujoco_library : String
   source_mjcf : String
   output : String
 }
@@ -51,17 +49,8 @@ pub async fn prepare_model(request : ModelRequest) -> Json {
   guard !@fs.exists(request.output) else {
     fail("native model output must be a fresh directory")
   }
-  let compiled = @model.prepare_model(
-    request.model_adapter,
-    request.mujoco_library,
-    request.source_mjcf,
-  )
+  let compiled = @model.prepare_model(request.source_mjcf)
   @fs.mkdir(request.output, recursive=true)
-  @fs.write_file(
-    request.output + "/source-model.mjb",
-    compiled.mjb,
-    create_mode=CreateNew,
-  )
   // Receipt descriptor_sha256 binds these exact compact UTF-8 bytes.
   @fs.write_file(
     request.output + "/source-model.json",

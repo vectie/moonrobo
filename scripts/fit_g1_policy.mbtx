@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -41,7 +42,7 @@ async fn main {
   let output = args[3]
   @fs.mkdir(output, recursive=true)
   let launcher = root + "/scripts/run_native_learning.mbtx"
-  let policy = root + "/providers/motion_learning/policy.py"
+  let policy = "policy.py"
   let scene = root + "/target/mujoco_menagerie/unitree_g1/scene_mjx.xml"
   let physics = root + "/examples/learning/g1-cpu-experiment.json"
   let collect_config = root + "/examples/learning/g1-dynamics-collection.json"
@@ -77,14 +78,14 @@ async fn main {
   let report = @json.parse(@fs.read_file(output + "/policy/report.json").text())
   assert_eq(
     field(report, "checkpoint_selection"),
-    "validation-physics-only".to_json(),
+    Json("validation-physics-only"),
   )
   let runs = array(field(report, "runs"))
   assert_eq(runs.length(), 3)
   for result in runs {
-    assert_eq(field(result, "actor_changed"), true.to_json())
-    assert_eq(field(result, "dynamics_unchanged"), true.to_json())
-    assert_eq(field(result, "reload_matches"), true.to_json())
+    assert_eq(field(result, "actor_changed"), Json(true))
+    assert_eq(field(result, "dynamics_unchanged"), Json(true))
+    assert_eq(field(result, "reload_matches"), Json(true))
     println(
       (
         {
@@ -120,7 +121,7 @@ async fn main {
   let fresh_episodes = array(field(fresh, "episodes"))
   assert_eq(fresh_episodes.length(), 36)
   for episode in fresh_episodes {
-    assert_eq(field(episode, "split"), "train".to_json())
+    assert_eq(field(episode, "split"), Json("train"))
   }
   assert_eq(field(fresh, "state_axes"), field(original, "state_axes"))
   assert_eq(field(fresh, "action_axes"), field(original, "action_axes"))
@@ -130,10 +131,10 @@ async fn main {
   guard field(original, "dataset_id") is String(original_id) else {
     fail("expected dataset id")
   }
-  fields["dataset_id"] = (original_id + "-policy-round").to_json()
-  fields["provenance"] = ("Derived from initial dynamics collection plus " +
-  field(fresh, "provenance").stringify()).to_json()
-  fields["episodes"] = combined.to_json()
+  fields["dataset_id"] = Json((original_id + "-policy-round"))
+  fields["provenance"] = Json(("Derived from initial dynamics collection plus " +
+  field(fresh, "provenance").stringify()))
+  fields["episodes"] = Json(combined)
   @fs.mkdir(output + "/collection", recursive=true)
   let merged = output + "/collection/dataset.json"
   @fs.write_file(merged, original.stringify(), create_mode=CreateOrTruncate)
@@ -158,7 +159,7 @@ async fn main {
   }
   println("Refitting dynamics with the fresh policy transitions")
   let refit_log = run(launcher, [
-    root + "/providers/motion_learning/dynamics.py",
+    "dynamics.py",
     "--train",
     output + "/train-batch.json",
     "--validation",

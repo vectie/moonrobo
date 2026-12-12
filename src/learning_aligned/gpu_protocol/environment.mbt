@@ -489,3 +489,55 @@ pub fn TrackingProtocol::evaluation_step(
   guard self.eval_mode else { fail("evaluation view is not enabled") }
   self.step(Array::makei(self.adapter.num_envs, _ => action.copy())).transitions[0]
 }
+
+///|
+/// Reset one measured clip per supplied start frame, with remaining physical
+/// worlds reset to a valid pose but excluded from scoring.
+pub fn TrackingProtocol::evaluation_reset_batch(
+  self : TrackingProtocol,
+  frames : Array[Int32],
+) -> Unit raise {
+  guard self.eval_mode &&
+    frames.length() > 0 &&
+    frames.length() <= self.adapter.num_envs else {
+    fail("evaluation clip slots must fit the GPU evaluation batch")
+  }
+  self.reset(
+    frames=Array::makei(self.adapter.num_envs, i => {
+      if i < frames.length() {
+        frames[i]
+      } else {
+        frames[0]
+      }
+    }),
+  )
+  for slot in frames.length()..<self.adapter.num_envs {
+    self.done_eval[slot] = true
+  }
+}
+
+///|
+/// Step independent evaluation slots. Unaddressed slots must already be
+/// inactive; they are physically stepped with a neutral action but not scored.
+pub fn TrackingProtocol::evaluation_step_batch(
+  self : TrackingProtocol,
+  actions : Array[Array[Double]],
+) -> Array[@aligned.Transition] raise {
+  guard self.eval_mode &&
+    actions.length() > 0 &&
+    actions.length() <= self.adapter.num_envs &&
+    self.done_eval[actions.length():].all(done => done) else {
+    fail("evaluation actions do not cover all active GPU slots")
+  }
+  let idle = Array::make(29, 0.0)
+  let result = self.step(
+    Array::makei(self.adapter.num_envs, i => {
+      if i < actions.length() {
+        actions[i]
+      } else {
+        idle
+      }
+    }),
+  )
+  result.transitions[:actions.length()].to_owned()
+}

@@ -1,5 +1,12 @@
 # Compact replay memory diagnostics v2
 
+> **Historical stream-v2 diagnostics only.** The following archived design
+> describes three-archive accounting. It cannot admit a current LunaGrad run
+> or predict the memory needed for a single-file checkpoint. Consult the
+> [G1 training guide](../learning_aligned/LUNAGRAD.md) for current requirements.
+
+## Original accounting assumptions
+
 `diagnose_stream_v2(Inputs) -> Plan` is a pure, per-rank calculation for the
 current F64 slab replay plus stream-v2 checkpoint path. It allocates no tensors,
 files, replay capacity, or simulator state. The report is explicitly

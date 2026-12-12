@@ -1,5 +1,9 @@
 # Aligned Python → MoonBit parallel implementation
 
+> **Historical record.** The original external simulator, tensor trainer and
+> RNG bridges have been retired. Consult the current MoonRobo guides for
+> active commands. This record preserves earlier results and limitations.
+
 All `providers/motion_learning/aligned/*.py` files are retained. This directory
 contains independent MoonBit algorithms, a native MuJoCo runner and a genuine
 Warp CUDA APIC replay adapter. Production has no Python runtime or substituted

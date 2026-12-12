@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -46,7 +47,7 @@ async fn main {
   let (code, stdout, stderr) = native_collect_output(
     root + "/scripts/run_native_learning.mbtx",
     [
-      root + "/providers/motion_learning/ppo.py",
+      "ppo.py",
       "--train",
       args[2] + "/train-batch.json",
       "--scene",
@@ -67,7 +68,7 @@ async fn main {
     fail("expected one smoke seed")
   }
   assert_eq(field(run, "completed_update"), (2 : Json))
-  assert_eq(field(run, "reload_matches"), true.to_json())
+  assert_eq(field(run, "reload_matches"), Json(true))
   assert_eq(field(field(run, "candidate"), "trials"), (9 : Json))
   assert_eq(field(report, "evaluation_action_noise_std_rad"), (0 : Json))
   println(

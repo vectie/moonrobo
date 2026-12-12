@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -40,17 +41,22 @@ async fn main {
     _ => fail("expected policy config")
   }
   @fs.mkdir(source + "/policy-provider-sources", recursive=true)
-  for name in ["policy.py", "cpu_physics.py", "dynamics.py"] {
+  for
+    (name, path) in [
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+    ] {
     @fs.write_file(
       source + "/policy-provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
   let (code, stdout, stderr) = native_collect_output(
     root + "/scripts/run_native_learning.mbtx",
     [
-      root + "/providers/motion_learning/policy.py",
+      "policy.py",
       "fit",
       "--train",
       source + "/train-batch.json",
@@ -80,8 +86,8 @@ async fn main {
   }
   assert_eq(runs.length(), 3)
   for run in runs {
-    assert_eq(field(run, "dynamics_unchanged"), true.to_json())
-    assert_eq(field(run, "reload_matches"), true.to_json())
+    assert_eq(field(run, "dynamics_unchanged"), Json(true))
+    assert_eq(field(run, "reload_matches"), Json(true))
     println(
       (
         {

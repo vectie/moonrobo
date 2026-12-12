@@ -280,6 +280,33 @@ test "test_warm_resume_declares_refill_and_starts_new_episodes" {
 }
 
 ///|
+test "batched evaluation assigns distinct frames and excludes unassigned worlds" {
+  let device = ContractDevice::new(n=3)
+  let env = contract_env(device)
+  env.for_evaluation()
+  env.evaluation_reset_batch([0, 3])
+  assert_eq(env.frames, [0, 3, 0])
+  assert_eq(env.done_eval, [false, false, true])
+  let left = Array::make(29, 0.1)
+  let right = Array::make(29, -0.2)
+  try env.evaluation_step_batch([left]) catch {
+    _ => ()
+  } noraise {
+    _ => fail("batch omitted a live world")
+  }
+  let transitions = env.evaluation_step_batch([left, right])
+  assert_eq(transitions.map(t => t.frame), [0, 3])
+  assert_eq(transitions.map(t => t.a), [left, right])
+  assert_eq(env.frames, [1, 4, 0])
+  assert_eq(env.done_eval, [false, true, true])
+  assert_eq(env.episode_steps, [1, 1, 0])
+  env.evaluation_reset_batch([1])
+  assert_eq(env.done_eval, [false, true, true])
+  assert_eq(env.evaluation_step_batch([left]).length(), 1)
+  assert_eq(env.episode_steps, [1, 0, 0])
+}
+
+///|
 test "test_context_writes_physics_and_warm_resume_resamples_only_episode_offsets" {
   let device = ContractDevice::new()
   let env = contract_env(device)

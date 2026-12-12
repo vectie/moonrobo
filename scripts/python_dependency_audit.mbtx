@@ -252,7 +252,7 @@ async fn main {
     "full_native_translation_ledger": "docs/APIC_FULL_NATIVE_TRANSLATION.md",
     "full_native_translation_scope": "Native owned Mesh/BVH/Qhull/SDF/NanoVDB cooking resources, rigid GJK/EPA/manifold plus plane/heightfield contacts, cooperative mixed sparse LDL tails and no-pivot sparse LU, full-rebuild Newton/CG reference iteration and incremental/compact adapters, effective metric/preconditioner helpers, authenticated multi-module pipeline. Full SDK/model physical coefficient generation and deformable collision providers are separate boundaries; no whole-backend closure or numerical equivalence is claimed",
     "passive_source_dependencies": "Some numerical reports and charter checks read preserved .py source bytes for SHA provenance; this requires source files, not an interpreter",
-    "native_library_dependencies": "Native MuJoCo, E1 C++ SDK and optional LibTorch RNG/oracle libraries are separate from CPython; Python-wheel installation paths do not imply interpreter execution",
+    "native_library_dependencies": "MoonPhys runs in the native process. The E1 C++ SDK and the optional LunaGrad GPU worker are separate from CPython.",
     "tests_executed": false,
     "training_executed": false,
     "simulation_executed": false,

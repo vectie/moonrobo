@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 async fn main {
@@ -21,9 +22,9 @@ async fn main {
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
     name in [
-      "learned_balance.py", "learned_balance_study.py", "balance_features.py", "balance_feature_study.py",
-      "balance_intervention.py", "temporal_actor.py", "temporal_training.py", "policy.py",
-      "dynamics.py", "cpu_physics.py", "teacher_feedback.py",
+      "learned_balance.mbt", "learned_balance_study.mbt", "balance_features.mbt", "balance_feature_study.mbt",
+      "balance_intervention.mbt", "temporal_actor.mbt", "temporal_training.mbt", "policy.mbt",
+      "dynamics.mbt", "cpu_physics.mbt", "teacher_feedback.mbt",
     ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
@@ -32,10 +33,8 @@ async fn main {
     )
   }
   @fs.write_file(
-    output + "/provider-sources/balance_long_intervention.py",
-    @fs.read_file(
-      root + "/providers/motion_learning/balance_long_intervention.py",
-    ).binary(),
+    output + "/provider-sources/balance_long_intervention.mbt",
+    @fs.read_file(root + "/src/learning_balance/intervention/long.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let config = @json.parse(

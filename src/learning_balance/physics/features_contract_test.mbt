@@ -1,12 +1,7 @@
 ///|
-/// Native contracts from test_balance_features.py and test_balance_teacher.py. Running requires MOONROBO_MUJOCO_LIBRARY; no tests have been executed during translation.
-fn fixture_library() -> String raise {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail(
-      "set MOONROBO_MUJOCO_LIBRARY to the matching native MuJoCo shared library before running native migration tests",
-    )
-  }
-  library
+/// Exercise MoonPhys using a native scene fixture.
+fn fixture_library() -> String {
+  "moonphys"
 }
 
 ///|
@@ -36,7 +31,7 @@ fn close_geometry(
 }
 
 ///|
-test "static geometry matches MuJoCo for anchor reference arbitrary root and fixed descendants" {
+test "static geometry matches the selected engine for anchor reference arbitrary root and fixed descendants" {
   let runtime = @native_physics.Runtime::open(
     fixture_library(),
     "src/learning_balance/physics/testdata/balance.xml",

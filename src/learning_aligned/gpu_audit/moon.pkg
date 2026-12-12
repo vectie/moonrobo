@@ -2,6 +2,7 @@ import {
   "vectie/moonrobo/src/learning_native_capacity" @capacity,
   "vectie/moonrobo/src/learning_aligned" @aligned,
   "vectie/moonrobo/src/learning_aligned/gpu_native" @gpu,
+  "vectie/moonrobo/src/learning_checkpoint_stream" @checkpoint_stream,
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
@@ -31,6 +32,9 @@ options(
     "capacity_wbtest.mbt": [ "native" ],
     "runtime_inspection.mbt": [ "native" ],
     "runtime_inspection_wbtest.mbt": [ "native" ],
+    "restart.mbt": [ "native" ],
+    "restart_compare.mbt": [ "native" ],
+    "restart_wbtest.mbt": [ "native" ],
   },
 )
 

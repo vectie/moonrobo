@@ -1,10 +1,10 @@
-import * as THREE from 'three'
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
+import * as Rend from '../moonrend-v1.mjs'
+import { TransformControls } from '../moonrend-v1.mjs'
 
 export const URDF_TRANSFORM_DRAFT_EVENT = 'moonrobo:urdf-editor-transform-draft'
 export const URDF_TRANSFORM_COMMIT_EVENT = 'moonrobo:urdf-editor-transform-commit'
 
-const moonToThreeMatrix = new THREE.Matrix4().set(
+const moonToViewerMatrix = new Rend.Matrix4().set(
   1, 0, 0, 0,
   0, 0, 1, 0,
   0, -1, 0, 0,
@@ -36,7 +36,7 @@ function vecPayload(value) {
 }
 
 function rpyPayload(quaternion) {
-  const euler = new THREE.Euler(0, 0, 0, 'ZYX').setFromQuaternion(quaternion, 'ZYX')
+  const euler = new Rend.Euler(0, 0, 0, 'ZYX').setFromQuaternion(quaternion, 'ZYX')
   return {
     roll: cleanNumber(euler.x),
     pitch: cleanNumber(euler.y),
@@ -47,7 +47,7 @@ function rpyPayload(quaternion) {
 function basisPoseMatrix(pose) {
   if (!pose) return null
   const b = pose.world_basis || {}
-  const moonMatrix = new THREE.Matrix4().set(
+  const moonMatrix = new Rend.Matrix4().set(
     Number(b.xx ?? 1),
     Number(b.xy ?? 0),
     Number(b.xz ?? 0),
@@ -65,7 +65,7 @@ function basisPoseMatrix(pose) {
     0,
     1,
   )
-  return new THREE.Matrix4().multiplyMatrices(moonToThreeMatrix, moonMatrix)
+  return new Rend.Matrix4().multiplyMatrices(moonToViewerMatrix, moonMatrix)
 }
 
 function parseScale(value) {
@@ -74,9 +74,9 @@ function parseScale(value) {
     .split(/\s+/)
     .map((part) => Number(part))
     .filter((part) => Number.isFinite(part) && part > 0)
-  if (parts.length === 1) return new THREE.Vector3(parts[0], parts[0], parts[0])
-  if (parts.length >= 3) return new THREE.Vector3(parts[0], parts[1], parts[2])
-  return new THREE.Vector3(1, 1, 1)
+  if (parts.length === 1) return new Rend.Vector3(parts[0], parts[0], parts[0])
+  if (parts.length >= 3) return new Rend.Vector3(parts[0], parts[1], parts[2])
+  return new Rend.Vector3(1, 1, 1)
 }
 
 function visualNodeId(visual) {
@@ -139,20 +139,20 @@ function makeToolbar(mount, setMode, reset, apply, revert) {
 }
 
 function originMatrix(origin) {
-  const position = new THREE.Vector3(
+  const position = new Rend.Vector3(
     Number(origin?.x || 0),
     Number(origin?.y || 0),
     Number(origin?.z || 0),
   )
-  const quaternion = new THREE.Quaternion().setFromEuler(
-    new THREE.Euler(
+  const quaternion = new Rend.Quaternion().setFromEuler(
+    new Rend.Euler(
       Number(origin?.roll || 0),
       Number(origin?.pitch || 0),
       Number(origin?.yaw || 0),
       'ZYX',
     ),
   )
-  return new THREE.Matrix4().compose(position, quaternion, new THREE.Vector3(1, 1, 1))
+  return new Rend.Matrix4().compose(position, quaternion, new Rend.Vector3(1, 1, 1))
 }
 
 export function createUrdfTransformEditor({
@@ -168,7 +168,7 @@ export function createUrdfTransformEditor({
   let mode = 'translate'
   let pendingTransform = false
 
-  const proxy = new THREE.Group()
+  const proxy = new Rend.Group()
   proxy.name = 'moonrobo-urdf-origin-proxy'
   proxy.visible = false
   scene.add(proxy)
@@ -210,9 +210,9 @@ export function createUrdfTransformEditor({
   }
 
   function setProxyMatrix(matrix) {
-    const position = new THREE.Vector3()
-    const quaternion = new THREE.Quaternion()
-    const scale = new THREE.Vector3()
+    const position = new Rend.Vector3()
+    const quaternion = new Rend.Quaternion()
+    const scale = new Rend.Vector3()
     matrix.decompose(position, quaternion, scale)
     proxy.position.copy(position)
     proxy.quaternion.copy(quaternion)
@@ -224,19 +224,19 @@ export function createUrdfTransformEditor({
     if (!activeTarget) return null
     proxy.updateMatrixWorld(true)
 
-    const localMatrix = new THREE.Matrix4().copy(proxy.matrixWorld)
+    const localMatrix = new Rend.Matrix4().copy(proxy.matrixWorld)
     if (activeTarget.parentWorldMatrix) {
-      localMatrix.premultiply(new THREE.Matrix4().copy(activeTarget.parentWorldMatrix).invert())
+      localMatrix.premultiply(new Rend.Matrix4().copy(activeTarget.parentWorldMatrix).invert())
     }
 
-    const localPosition = new THREE.Vector3()
-    const localQuaternion = new THREE.Quaternion()
-    const localScale = new THREE.Vector3()
+    const localPosition = new Rend.Vector3()
+    const localQuaternion = new Rend.Quaternion()
+    const localScale = new Rend.Vector3()
     localMatrix.decompose(localPosition, localQuaternion, localScale)
 
-    const worldPosition = new THREE.Vector3()
-    const worldQuaternion = new THREE.Quaternion()
-    const worldScale = new THREE.Vector3()
+    const worldPosition = new Rend.Vector3()
+    const worldQuaternion = new Rend.Quaternion()
+    const worldScale = new Rend.Vector3()
     proxy.matrixWorld.decompose(worldPosition, worldQuaternion, worldScale)
 
     return {
@@ -281,8 +281,8 @@ export function createUrdfTransformEditor({
     proxy.updateMatrixWorld(true)
     const parentWorld = activeTarget.previewObject.parent?.matrixWorld
     const localPose = parentWorld
-      ? new THREE.Matrix4().copy(parentWorld).invert().multiply(proxy.matrixWorld)
-      : new THREE.Matrix4().copy(proxy.matrixWorld)
+      ? new Rend.Matrix4().copy(parentWorld).invert().multiply(proxy.matrixWorld)
+      : new Rend.Matrix4().copy(proxy.matrixWorld)
     activeTarget.previewObject.matrix.copy(localPose.multiply(activeTarget.scaleMatrix))
     activeTarget.previewObject.matrixWorldNeedsUpdate = true
     activeTarget.previewObject.updateMatrixWorld(true)
@@ -315,7 +315,7 @@ export function createUrdfTransformEditor({
     if (!pendingTransform || !activeTarget?.editable) return
     updateReadout('commit')
     emitTransform(URDF_TRANSFORM_COMMIT_EVENT, 'commit')
-    activeTarget.initialWorldMatrix = new THREE.Matrix4().copy(proxy.matrixWorld)
+    activeTarget.initialWorldMatrix = new Rend.Matrix4().copy(proxy.matrixWorld)
     setPendingTransform(false)
     setStatus('applied')
   }
@@ -363,7 +363,7 @@ export function createUrdfTransformEditor({
       initialWorldMatrix,
       parentWorldMatrix,
       previewObject: selectedObject || findRenderedVisual(robotGroup, nodeId),
-      scaleMatrix: new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z),
+      scaleMatrix: new Rend.Matrix4().makeScale(scale.x, scale.y, scale.z),
     }
   }
 
@@ -410,7 +410,7 @@ export function createUrdfTransformEditor({
     if (!collision) return null
     const parentWorldMatrix = linkWorldMatrix(collision.link_name)
     if (!parentWorldMatrix) return null
-    const initialWorldMatrix = new THREE.Matrix4()
+    const initialWorldMatrix = new Rend.Matrix4()
       .copy(parentWorldMatrix)
       .multiply(originMatrix(collision.origin))
     const scale = parseScale(collision.mesh_scale)
@@ -426,8 +426,8 @@ export function createUrdfTransformEditor({
       parentWorldMatrix,
       previewObject: selectedObject || findRenderedVisual(robotGroup, nodeId),
       scaleMatrix: collision.geometry_kind === 'mesh'
-        ? new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z)
-        : new THREE.Matrix4().identity(),
+        ? new Rend.Matrix4().makeScale(scale.x, scale.y, scale.z)
+        : new Rend.Matrix4().identity(),
     }
   }
 
@@ -436,7 +436,7 @@ export function createUrdfTransformEditor({
     if (!inertial) return null
     const parentWorldMatrix = linkWorldMatrix(inertial.link_name)
     if (!parentWorldMatrix) return null
-    const initialWorldMatrix = new THREE.Matrix4()
+    const initialWorldMatrix = new Rend.Matrix4()
       .copy(parentWorldMatrix)
       .multiply(originMatrix(inertial.origin))
     return {

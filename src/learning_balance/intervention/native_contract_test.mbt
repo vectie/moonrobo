@@ -1,11 +1,7 @@
 ///|
-/// Native WindowTeacher contract from test_balance_intervention.py. Requires MOONROBO_MUJOCO_LIBRARY; no physical execution is performed by moon check.
+/// Exercise MoonPhys using a native scene fixture.
 test "window teachers reset filter state and retain exactly N error frames" {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail(
-      "set MOONROBO_MUJOCO_LIBRARY before running native migration contracts",
-    )
-  }
+  let library = "moonphys"
   let runtime = @native_physics.Runtime::open(
     library, "src/learning_balance/physics/testdata/teacher.xml",
   )

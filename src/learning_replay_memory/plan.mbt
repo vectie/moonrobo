@@ -320,7 +320,7 @@ pub fn diagnose_stream_v2(i : Inputs) -> Plan raise {
   )
   let order_values = mul(mul(bp, h), c.critic_epochs.to_int64())
   let collection_values = mul(n, sum([205L, mul(dim, add(hist, 1L)), goal]))
-  // Array[Double] -> FixedArray[Double] -> LibTorch CPU F64 -> converted CPU
+  // Array[Double] -> FixedArray[Double] -> archived CPU F64 tensor -> converted CPU
   // dtype -> CUDA tensor coexist during upload: 32 B/F32 or 40 B/I64 value.
   // Add a full F32 output for concat; blocks are 256 starts but final tensors
   // still span B. Counting every input simultaneously is conservative.
@@ -337,7 +337,7 @@ pub fn diagnose_stream_v2(i : Inputs) -> Plan raise {
     }
     None => mul(params, 16L)
   }
-  // Preserve the established audit 6x + 1 GiB allowance. LibTorch serialization
+  // Preserve the established audit 6x + 1 GiB allowance. Retired archive serialization
   // is opaque; neither this nor header allowances are certified upper bounds.
   let archive_work = add(mul(archive_basis, 6L), GiB)
   let common : Map[String, Int64] = {
@@ -421,7 +421,7 @@ pub fn diagnose_stream_v2(i : Inputs) -> Plan raise {
     admission_eligible: false,
     checkpoint_format: "stream-v2",
     storage_format: i.storage.format,
-    accounting_scope: "per-rank combined host/device accounting; not RSS, CUDA peak or available-memory admission",
+    accounting_scope: "Historical stream-v2 three-archive estimate only. It cannot admit a LunaGrad run.",
     inputs: i,
     current,
     after_collection,
@@ -471,7 +471,7 @@ pub fn diagnose_stream_v2(i : Inputs) -> Plan raise {
     ),
     uncalibrated: [
       "slab/Array headers, directory growth, allocator fragmentation and retained arenas",
-      "dynamic sampled/history/sampler objects beyond their primitive payload", "LibTorch archive decode/serialization, cached allocator and autograd lifetime",
+      "dynamic sampled/history/sampler objects beyond their primitive payload", "stream-v2 optimizer archive decode/serialization, cached allocator and autograd lifetime",
       "reference file page cache, checkpoint writeback cache and native SDK working set",
       "observed host/cgroup/CUDA peaks must calibrate the separate process phases",
     ],

@@ -147,7 +147,7 @@ pub async fn run_learning_study(
       (
         {
           "summary": summarize_tracking(group.trials),
-          "model_identity": model_identity,
+          "model_identity": model_identity.unwrap_or(Json::null()),
           "trials": group.trials,
           "quality": assess_tracking_quality(group.trials, quality),
           "seconds": group.seconds,
@@ -740,7 +740,7 @@ pub async fn run_learning_study(
         "cycles": cycles,
         "actor_optimizer_steps": actor_steps,
         "summary": summarize_tracking(evaluated.trials),
-        "model_identity": model_identity,
+        "model_identity": model_identity.unwrap_or(Json::null()),
         "trials": evaluated.trials,
         "quality": assessed,
         "checkpoint": behavior,

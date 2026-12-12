@@ -1,13 +1,14 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -451,6 +452,6 @@ async fn provider_digest(
     )
     digest(root + "/src/learning_temporal/physics/study_adapters.mbt")
   } else {
-    digest(study + "/provider-sources/temporal_disturbance.py")
+    digest(study + "/provider-sources/temporal_disturbance.mbt")
   }
 }

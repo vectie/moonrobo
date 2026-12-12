@@ -27,6 +27,17 @@ type Operation
 #derive(@json.FromJson)
 type Oracle
 
+#derive(@json.ToJson)
+type RestartComparison
+
+#derive(@json.ToJson)
+type RestartDifference
+
+type RestartPoint
+
+#derive(@json.FromJson, @json.ToJson)
+type RestartReference
+
 type RuntimeInspectionOptions
 
 #derive(@json.FromJson)

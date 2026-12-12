@@ -107,7 +107,7 @@ pub fn observation_scale(mode : ObservationMode) -> Array[Double] {
 }
 
 ///|
-#derive(Debug)
+#derive(Debug, Eq)
 pub(all) struct RewardConfig {
   body_pos_std : Double
   body_ori_std : Double

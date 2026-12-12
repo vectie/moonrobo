@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -49,10 +50,14 @@ async fn main {
     fail("missing input paths")
   }
   @fs.mkdir(study + "/diagnostic-sources", recursive=true)
-  for name in ["compare_dynamics.py", "dynamics.py"] {
+  for
+    (name, path) in [
+      ("compare_dynamics.mbt", "src/learning_comparison/comparison.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+    ] {
     @fs.write_file(
       study + "/diagnostic-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }

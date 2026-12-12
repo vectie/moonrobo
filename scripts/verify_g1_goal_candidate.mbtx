@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -60,7 +61,7 @@ async fn main {
   }
   let checked : Array[Json] = []
   for run in runs {
-    if field(run, "qualifies") != true.to_json() {
+    if field(run, "qualifies") != Json(true) {
       continue
     }
     guard field(run, "seed") is Number(seed, ..) else { fail("expected seed") }
@@ -81,7 +82,7 @@ async fn main {
       let (code, stdout, stderr) = native_collect_output(
         root + "/scripts/run_native_learning.mbtx",
         [
-          root + "/providers/motion_learning/policy.py",
+          "policy.py",
           "evaluate",
           "--checkpoint",
           source + "/policy/actor-seed-\{seed}.moon.json",
@@ -116,14 +117,14 @@ async fn main {
         }
       }
       trials.push({
-        "mode": mode.to_json(),
+        "mode": Json(mode),
         "summary": summary,
-        "physics_path": (destination + "/physics.json").to_json(),
+        "physics_path": Json((destination + "/physics.json")),
         "checkpoint_sha256": field(result, "checkpoint_sha256"),
       })
       println("Seed \{seed} " + mode + ": " + summary.stringify())
     }
-    checked.push({ "seed": seed.to_json(), "evaluations": trials.to_json() })
+    checked.push({ "seed": Json(seed), "evaluations": Json(trials) })
   }
   assert_true(
     !checked.is_empty(),
@@ -134,7 +135,7 @@ async fn main {
     "original_duration_s": 2,
     "fresh_evaluation_seeds": [500, 501, 502],
     "extended_duration_s": 10,
-    "candidates": checked.to_json(),
+    "candidates": Json(checked),
     "physical_execution_allowed": false,
     "scope": "Original qualification covers nine two-second procedural simulator trials only. Fresh and extended results are separate evidence; no hardware qualification.",
   }

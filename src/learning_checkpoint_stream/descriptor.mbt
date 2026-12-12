@@ -82,8 +82,16 @@ fn shape_count(shape : Array[Int32], width : Int64) -> (Int64, Int64) raise {
 }
 
 ///|
-pub fn validate_descriptor(descriptor : BlobDescriptor) -> Unit raise {
-  guard safe_file_name(descriptor.file) && valid_sha256(descriptor.sha256) else {
+pub fn validate_descriptor(
+  descriptor : BlobDescriptor,
+  local_only~ : Bool = false,
+) -> Unit raise {
+  guard safe_file_name(descriptor.file) &&
+    (if local_only {
+      descriptor.sha256.is_empty()
+    } else {
+      valid_sha256(descriptor.sha256)
+    }) else {
     fail("unsafe checkpoint blob filename or SHA256")
   }
   let (count, byte_length) = shape_count(

@@ -1,0 +1,12 @@
+{
+  "source_revision": "menagerie.g1.scene_mjx.xml",
+  "control_dt_s": 0.02,
+  "duration_s": 0.2,
+  "controllers": ["position"],
+  "seeds": [1],
+  "fall_height_m": 0.35,
+  "fall_upright_z": 0.5,
+  "cases": [
+    {"id":"standing","family":"smoke","split":"test","keyframe":"home","motion":"stand","friction":1.0}
+  ]
+}

@@ -84,7 +84,6 @@ async fn archive_sources(root : String, output : String) -> Unit {
       "learning_reference", "learning_reference_routes", "learning_reference_roots",
       "learning_reference_directions", "learning_reference_adapters", "learning_balance",
       "learning_physics", "learning_numeric", "learning_training", "learning_artifacts",
-      "learning_torch_rng",
     ] {
     copy_tree(root, "src/" + name, destination, entries)
   }

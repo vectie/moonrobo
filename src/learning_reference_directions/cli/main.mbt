@@ -9,7 +9,7 @@ async fn main {
   let args = @env.args()
   if args.length() < 2 {
     fail(
-      "usage: action|feedback|export-action|export-feedback --scene XML --library MUJOCO [--source STUDY --output OUTPUT] or [--study STUDY]",
+      "usage: action|feedback|export-action|export-feedback --scene XML [--library PATH] [--source STUDY --output OUTPUT] or [--study STUDY]",
     )
   }
   let options : Map[String, String] = Map([])
@@ -20,7 +20,7 @@ async fn main {
     options[args[i]] = args[i + 1]
   }
   let scene = option(options, "--scene")
-  let library = option(options, "--library")
+  let library = options.get("--library").unwrap_or("moonphys")
   match args[1] {
     "action" =>
       @directions.run_action_response(

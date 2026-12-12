@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -278,10 +279,8 @@ async fn main {
   let verifier = study +
     "/provider-sources/reference_learning_export-final-verify.py"
   @fs.write_file(
-    verifier,
-    @fs.read_file(
-      root + "/providers/motion_learning/reference_learning_export.py",
-    ).binary(),
+    study + "/provider-sources/reference_learning_export.mbt",
+    @fs.read_file(root + "/src/learning_reference/reference_learning_export.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let seen : Map[String, Bool] = Map([])

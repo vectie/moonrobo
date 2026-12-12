@@ -6,21 +6,21 @@ import {
 }
 
 // Values
-pub async fn read_f64le(String, BlobDescriptor, (Int64, Array[Double]) -> Unit raise) -> Unit
+pub async fn read_f64le(String, BlobDescriptor, (Int64, Array[Double]) -> Unit raise, local_only? : Bool) -> Unit
 
-pub async fn read_i32le(String, BlobDescriptor, (Int64, Array[Int32]) -> Unit raise) -> Unit
+pub async fn read_i32le(String, BlobDescriptor, (Int64, Array[Int32]) -> Unit raise, local_only? : Bool) -> Unit
 
-pub async fn read_u8(String, BlobDescriptor, (Int64, Array[Byte]) -> Unit raise) -> Unit
+pub async fn read_u8(String, BlobDescriptor, (Int64, Array[Byte]) -> Unit raise, local_only? : Bool) -> Unit
 
-pub fn validate_descriptor(BlobDescriptor) -> Unit raise
+pub fn validate_descriptor(BlobDescriptor, local_only? : Bool) -> Unit raise
 
 pub async fn verify_blob(String, BlobDescriptor) -> Unit
 
-pub async fn write_f64le(String, String, Array[Int32], (Int64, Int32) -> Array[Double] raise) -> BlobDescriptor
+pub async fn write_f64le(String, String, Array[Int32], (Int64, Int32) -> Array[Double] raise, local_only? : Bool) -> BlobDescriptor
 
-pub async fn write_i32le(String, String, Array[Int32], (Int64, Int32) -> Array[Int32] raise) -> BlobDescriptor
+pub async fn write_i32le(String, String, Array[Int32], (Int64, Int32) -> Array[Int32] raise, local_only? : Bool) -> BlobDescriptor
 
-pub async fn write_u8(String, String, Array[Int32], (Int64, Int32) -> Array[Byte] raise) -> BlobDescriptor
+pub async fn write_u8(String, String, Array[Int32], (Int64, Int32) -> Array[Byte] raise, local_only? : Bool) -> BlobDescriptor
 
 // Errors
 

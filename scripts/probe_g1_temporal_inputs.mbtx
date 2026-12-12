@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -28,23 +29,27 @@ async fn main {
   assert_true(!@fs.exists(output), msg="choose a fresh probe directory")
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
-    name in ["temporal_actor.py", "policy.py", "dynamics.py", "cpu_physics.py"] {
+    name in ["temporal_actor.mbt", "policy.mbt", "dynamics.mbt", "cpu_physics.mbt"] {
     @fs.write_file(
       output + "/provider-sources/" + name,
       @fs.read_file(args[2] + "/provider-sources/" + name).binary(),
       create_mode=CreateOrTruncate,
     )
   }
-  for name in ["actor_update_probe.py", "critic_probe.py"] {
+  for
+    (name, path) in [
+      ("actor_update_probe.mbt", "src/learning_probes/study/actor.mbt"),
+      ("critic_probe.mbt", "src/learning_probes/study/critic.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
   @fs.write_file(
-    output + "/provider-sources/temporal_probe.py",
-    @fs.read_file(root + "/providers/motion_learning/temporal_probe.py").binary(),
+    output + "/provider-sources/temporal_probe.mbt",
+    @fs.read_file(root + "/src/learning_probes/study/temporal_probe.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   @fs.write_file(

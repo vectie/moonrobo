@@ -29,17 +29,10 @@ async fn resolve_checkpoint(path : String) -> String {
 
 ///|
 fn library(options : Map[String, String]) -> String raise {
-  match options.get("--library") {
-    Some(value) => value
-    None =>
-      match @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") {
-        Some(value) if !value.is_empty() => value
-        _ =>
-          fail(
-            "native MuJoCo requires --library or MOONROBO_MUJOCO_LIBRARY; no interpreter-based discovery",
-          )
-      }
+  guard options.get("--library").unwrap_or("moonphys") == "moonphys" else {
+    fail("Only MoonPhys is supported")
   }
+  "moonphys"
 }
 
 ///|

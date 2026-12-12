@@ -152,3 +152,33 @@ async test "shape is frozen before producer callback and replacement symlink is 
     }
   }
 }
+
+///|
+async test "local extent-only checkpoint is explicit and rejects a shortened sidecar" {
+  @async.with_task_group() <| group => {
+    let root = @fs.tmpdir(prefix="moonrobo-local-checkpoint-")
+    group.add_defer(() => @fs.rmdir(root, recursive=true))
+    let d = write_i32le(
+      root,
+      "local.i32le",
+      [3],
+      (_, _) => [4, 8, 15],
+      local_only=true,
+    )
+    assert_eq(d.sha256, "")
+    try verify_blob(root, d) catch {
+      _ => ()
+    } noraise {
+      _ => fail("digest-checked checkpoint admitted a local descriptor")
+    }
+    let values = []
+    read_i32le(root, d, (_, chunk) => values.append(chunk), local_only=true)
+    assert_eq(values, [4, 8, 15])
+    @fs.write_file(root + "/local.i32le", b"abcd", create_mode=CreateOrTruncate)
+    try read_i32le(root, d, (_, _) => (), local_only=true) catch {
+      _ => ()
+    } noraise {
+      _ => fail("local reader admitted a shortened sidecar")
+    }
+  }
+}

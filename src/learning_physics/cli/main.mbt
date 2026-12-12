@@ -61,15 +61,21 @@ async fn main {
   guard options.get("--output") is Some(output) else {
     fail("--output is required")
   }
-  guard options.get("--library") is Some(library) else {
-    fail("--library must name the matching native MuJoCo shared library")
+  guard options.get("--library").unwrap_or("moonphys") == "moonphys" else {
+    fail("Only MoonPhys is supported")
   }
   let experiment_bytes = @fs.read_file(experiment_path).binary()
   let experiment = @json.parse(@utf8.decode_lossy(experiment_bytes))
   let dt = number(field(experiment, "control_dt_s"))
   let duration = number(field(experiment, "duration_s"))
   let revision = text(field(experiment, "source_revision"))
-  let runtime = @physics.Runtime::open(library, scene)
+  let scene_bytes = @fs.read_file(scene).binary()
+  let runtime = {
+    let xml = @utf8.decode(scene_bytes)
+    @physics.Runtime::from_scene(xml, scene_path=scene) catch {
+      Invalid(message) => fail(message)
+    }
+  }
   let names = runtime.joint_names()
   let episodes : Array[@physics.Episode] = []
   let episode_rows : Array[Json] = []
@@ -198,7 +204,9 @@ async fn main {
       "failed_trials": failed,
       "steps": steps,
       "pooled_joint_rmse_rad": (error / steps).sqrt(),
-      "control_steps_per_second": throughput,
+      "control_steps_per_second": throughput
+      .map(x => Json(x))
+      .unwrap_or(Json::null()),
     })
   }
   let dataset = runtime.dataset(
@@ -214,7 +222,7 @@ async fn main {
     "format": "moonrobo.physics-evaluation.v1",
     "evidence_class": "physics-simulation",
     "purpose": "CPU collection and scoring baseline; not PPO or SuperMimic performance",
-    "scene_sha256": sha(@fs.read_file(scene).binary()),
+    "scene_sha256": sha(scene_bytes),
     "experiment_sha256": sha(experiment_bytes),
     "source_revision": revision,
     "experiment": experiment,
@@ -222,10 +230,9 @@ async fn main {
     "summaries": summaries,
     "trials": trials,
     "rng": "MoonBit ChaCha8/SHA256 stream seeds and Box-Muller; not NumPy PCG64 seed equivalent",
-    "provider_language": "MoonBit/native MuJoCo",
-  }
-  if report is Object(m) {
-    m["mujoco_version"] = Json(runtime.version())
+    "provider_language": "MoonBit/MoonPhys",
+    "physics_profile": runtime.physics_profile(),
+    "model_identity": runtime.model_identity().unwrap_or(Json::null()),
   }
   if !@fs.exists(output) {
     @fs.mkdir(output, recursive=true)

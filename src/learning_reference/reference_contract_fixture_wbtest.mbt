@@ -34,12 +34,7 @@ fn contract_fixture(
   motion~ : String = "stand",
   seconds~ : Double = 0.4,
 ) -> ContractFixture raise {
-  let library = @env.get_env_var("MOONROBO_MUJOCO_LIBRARY").unwrap_or("")
-  guard !library.is_empty() else {
-    fail(
-      "real G1 fixture requires MOONROBO_MUJOCO_LIBRARY; no simulation test was skipped",
-    )
-  }
+  let library = "moonphys"
   let scene = @env.get_env_var("MOONROBO_G1_SCENE").unwrap_or(
     "target/mujoco_menagerie/unitree_g1/scene_mjx.xml",
   )

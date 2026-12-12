@@ -1,5 +1,105 @@
 # MoonRobo handoff
 
+## 2026-12-13 · Compact E1 simulation training
+
+- The native [E1 CPU profile](../../src/learning_e1_training/README.md)
+  runs the scalar world model, actor and critic on a prepared dataset.
+  E1 shares the 29-channel layout. Use its own 23 or 24 neutral positions.
+  Mask padded channels in collection, model fitting and imagined policy
+  updates. Projecting only at the physical environment still lets the
+  optimizer learn through fictitious joints.
+- The bundled 23-axis reference test checks both physical and padded output
+  biases, two training iterations and refusal to overwrite the result. It is
+  a compact simulation diagnostic. It has no distributed, resume or hardware
+  semantics. Keep the LunaGrad G1 worker restricted to the qualified G1 profile.
+
+## 2026-12-13 · Independent cockpit previews
+
+The main cockpit build leaves three separate output directories untouched.
+After a renderer or physics change, check those previews for obsolete
+bundles too. In `ui/rabbita-cockpit`, use `npm run build:e1-live` for
+`dist-e1-live`, `npm run build -- --outDir dist-e1-review` for
+`dist-e1-review` and `npm run build:compare` for
+`../../target/robo-public/site`. Serve the comparison at its `/robo/` base.
+These local builds do not publish the site or connect to a live robot.
+
+## 2026-12-12 · MoonRend cockpit views
+
+- The viewer modules import the local scene v1 ES module. After
+  `npm run build:g1-physics`, run `node viewer/check-moonrend.mjs` in
+  the cockpit with Chrome and Playwright installed. Set `G1_DESCRIPTION`
+  to the G1 description directory with original meshes if the aligned
+  data directory is absent. Packed collision meshes cannot supply the
+  binary STL visuals for this test.
+- The editor uses a local Z-up origin inside a Y-up scene. Exercise
+  translation, revert and rotation through the pointer and check the
+  emitted local transform. Checking only drawn triangle counts misses
+  frame conversion errors.
+
+## 2026-12-12 · MoonPhys CPU and browser
+
+- The retired SDK exporter also had independent container entry points.
+  Its four Spark gate scripts, generated gate helper and image builders
+  are retired. The dated APIC results and [frozen configs](../migration-baselines/apic-producer/configs)
+  remain available to interpret prior measurements. Use `prepare-model` and
+  `collide-native` for offline MoonPhys checks. They do not export GPU graphs.
+- [MoonPhys setup](../../src/learning_physics/MOONPHYS.md) and
+  [validation](MOONPHYS_EVIDENCE.md) cover the G1 and E1 paths.
+  Keep the solver package and cockpit bridge in sync. Build the generated
+  ES module with `npm run build:g1-physics` before direct browser tests.
+- G1's default root sits at z = 0. Supply a motion frame or valid standing
+  state before stepping. Evaluate sliding friction at the foot because the
+  pelvis can pitch forward while the foot remains planted.
+- A packed mesh and its source STL are distinct simulation inputs.
+  Pin the collision geometry alongside the scene. Historical films and
+  solver results keep their provenance. MoonPhys rejects checkpoints
+  from external simulators.
+- The aligned runner scripts require MoonBit script frontmatter and the
+  same async package version as the native module.
+- Use `scripts/verify_g1_physics.mbtx` with absolute repo and output
+  paths. Native executable locations depend on the workspace. The
+  verifier invokes the packages directly and keeps its build inside the
+  supplied output path. Verify transition repeatability separately from
+  a controller's ability to balance.
+- Menagerie `scene.xml` and `scene_mjx.xml` each include another file.
+  Preserve both scene digests. The MJX model uses named contact pairs
+  even when the geometry masks suppress automatic contacts. Resolve
+  initial ground penetration separately from velocity impulses.
+- The Noetix 24-axis assembly URDF has zero joint effort metadata. Use
+  kinematic inspection only. Keep the calibrated scene and original
+  vendor references separate during E1 model qualification. The suspended
+  E1 simulator accepts one rigid weld at the free root's initial pose.
+  It rejects configured relative poses, soft constraints and multi-body
+  welds. Offline model preparation and collision queries use the MJCF
+  directly. Keep binary-model records read-only.
+
+## 2026-12-12 · Native FP32 training
+
+- Current G1 provenance hashes the MoonBit provider sources. The collector
+  from the earlier Linux qualification hashed a retired provider tree,
+  so rebuild the collector for the current workspace. Keep earlier binaries
+  and reports separate from current-run evidence.
+- Study scripts still pass some filenames as inert native operation selectors.
+  Source snapshots now contain MoonBit files. An archive that needs an
+  unavailable RNG sequence must fail verification. The stream-v2 budgets
+  describe historical archives and cannot admit a LunaGrad run.
+
+- [LunaGrad training](../../src/learning_aligned/LUNAGRAD.md) uses
+  `src/learning_aligned/cmd`. The former separate GPU command was retired
+  because it required another tensor runtime even for external optimization.
+- The banked ABI uses `liblunagrad_banked.so`. The ordinary CUDA plugin
+  exports a different interface. Parent state at step zero omits moments
+  and requires a unit critic normalizer until the first policy update.
+- The 13,108th full outer iteration overflows a signed 32-bit world slot
+  counter. Keep both large counters at 64 bits in memory and numeric in
+  the existing JSON schema. Recover from a failed worker using a fresh
+  runner because simulation and random draws have already advanced.
+- A real G1 run completed 20 world, one actor and 20 critic updates,
+  then the collector exited 139 before writing the original all-JSON
+  checkpoint. Keep large learner planes in the single-file F64LE layout.
+  The earlier world-only JSON file loaded successfully despite its
+  836 MB size. A world-only check misses the post-policy failure.
+
 ## 2026-12-12 · Reopening recorded work
 
 - A timer tick used to discard slow execution replies. Let each live group

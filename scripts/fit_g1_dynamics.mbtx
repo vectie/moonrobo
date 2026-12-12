@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -37,7 +38,7 @@ async fn main {
   println("Collecting exploratory G1 transitions")
   println(
     run(launcher, [
-      root + "/providers/motion_learning/cpu_physics.py",
+      "cpu_physics.py",
       "--scene",
       root + "/target/mujoco_menagerie/unitree_g1/scene_mjx.xml",
       "--experiment",
@@ -62,7 +63,7 @@ async fn main {
   }
   println("Fitting autoregressive dynamics for three seeds on CPU")
   let log = run(launcher, [
-    root + "/providers/motion_learning/dynamics.py",
+    "dynamics.py",
     "--train",
     output + "/train-batch.json",
     "--validation",
@@ -78,15 +79,15 @@ async fn main {
   let report = @json.parse(@fs.read_file(output + "/fit/report.json").text())
   assert_eq(
     field(report, "normalization_source"),
-    "train-windows-only".to_json(),
+    Json("train-windows-only"),
   )
-  assert_eq(field(report, "selection_source"), "validation-only".to_json())
-  assert_eq(field(report, "horizon"), (8).to_json())
+  assert_eq(field(report, "selection_source"), Json("validation-only"))
+  assert_eq(field(report, "horizon"), Json((8)))
   guard field(report, "runs") is Array(runs) else { fail("missing runs") }
   assert_eq(runs.length(), 3)
   for result in runs {
-    assert_eq(field(result, "reload_matches"), true.to_json())
-    assert_eq(field(field(result, "gradient_probe"), "passed"), true.to_json())
+    assert_eq(field(result, "reload_matches"), Json(true))
+    assert_eq(field(field(result, "gradient_probe"), "passed"), Json(true))
     let metrics = field(result, "metrics")
     println(
       ({ "seed": field(result, "seed"), "test": field(metrics, "test") } : Json).stringify(),
@@ -97,7 +98,7 @@ async fn main {
   )
   assert_eq(
     field(report, "all_passed"),
-    true.to_json(),
+    Json(true),
     msg="dynamics diagnostic failed; inspect saved report",
   )
 }

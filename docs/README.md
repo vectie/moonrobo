@@ -44,9 +44,10 @@ durable robot data artifacts.
   suspended elbow trials, live website and remaining handback limitations.
 - [E1 deployment tools](../deploy/e1/README.md): read-only telemetry, portable
   controller, explicit stage launcher and loopback-only regression tests.
-- [LunaKine deployment plan](LUNAKINE_DEPLOYMENT_PLAN.md) and
-  [implementation history](LUNAKINE_IMPLEMENTATION_PLAN.md): LibTorch/CUDA
-  training, DGX Spark LunaFlux/MiniCPM and separate Ascend actor inference.
+- [Current G1 training](../src/learning_aligned/LUNAGRAD.md) uses LunaGrad.
+  [E1 workflows](../src/learning_e1_training/README.md) support compact fitting
+  and portable LunaKine evaluation. The [original deployment plan](LUNAKINE_DEPLOYMENT_PLAN.md)
+  and [implementation history](LUNAKINE_IMPLEMENTATION_PLAN.md) describe earlier software.
 - [Deferred Ascend training](ASCEND_BACKEND_PLAN.md) and
   [deferred LunaFlux training](LUNAFLUX_TRAINING_BACKEND_PLAN.md): alternatives
   outside the selected actor-inference split.
@@ -105,7 +106,7 @@ durable robot data artifacts.
 - [LunaKine actor deployment and LunaFlux LLM integration](LUNAKINE_DEPLOYMENT_PLAN.md):
   selected architecture with a separate `lunakine` Ascend actor runtime repo,
   LunaFlux/MiniCPM on DGX Spark, and LunaKine plus E1 control on a separate
-  dual-Ethernet Atlas 300V host. MoonRobo retains LibTorch/CUDA training.
+  dual-Ethernet Atlas 300V host. See the current E1 guide for bundle requirements.
 - [LunaKine implementation phases](LUNAKINE_IMPLEMENTATION_PLAN.md): software
   deliverables, current test evidence, and hardware acceptance deferred until
   the Spark/300V/E1 setup is available.

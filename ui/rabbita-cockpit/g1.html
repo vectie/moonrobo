@@ -215,8 +215,8 @@
                 <button data-lane="world" aria-pressed="true">
                   World model</button
                 ><button data-lane="goal" aria-pressed="false">Goal</button
-                ><button data-lane="physics" aria-pressed="false">
-                  MuJoCo
+                ><button data-lane="physics" aria-pressed="true">
+                  MoonPhys
                 </button>
               </div>
               <div class="telemetry">
@@ -336,7 +336,7 @@
           </fieldset>
         </div>
         <p class="caption">
-          Toggle MuJoCo to compare the solid simulated body with the translucent
+          MoonPhys shows the solid simulated body alongside the translucent
           blue world-model prediction. Goal adds the reference pose in gray.
         </p>
       </section>
@@ -530,7 +530,7 @@
 
       <section class="band">
         <div class="narrow">
-          <h2 class="section-lead">Solver comparison.</h2>
+          <h2 class="section-lead">Recorded solver comparison.</h2>
           <div class="compare">
             <div>
               <h3>Native APIC</h3>
@@ -585,8 +585,9 @@
           <details class="qa">
             <summary>Why can the live result differ?</summary>
             <p>
-              MuJoCo WASM and native APIC use different physics implementations.
-              Browser arithmetic and pushes can also change the trajectory.
+              The live lab uses MoonPhys with convex mesh and foot contacts.
+              The recorded results above use MuJoCo and native APIC.
+              Pushes and friction also change the trajectory.
             </p>
           </details>
           <details class="qa">

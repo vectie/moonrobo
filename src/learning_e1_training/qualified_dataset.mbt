@@ -396,7 +396,7 @@ pub async fn prepare_qualified(
   guard validation is { "passed": True, .. } &&
     (json_field(validation, "target_scene_sha256") : String) ==
     dataset.scene_sha256 &&
-    (json_field(validation, "mujoco_sha256") : String) == hash_file(library) else {
+    qualified_runtime(validation, library, base) else {
     fail("model/runtime not qualified for this dataset")
   }
   let vendor_status : Array[Json] = json_field(validation, "clips")
@@ -450,10 +450,9 @@ pub async fn prepare_qualified(
     }
   }
   if !locomotion {
-    let vendor_rt = @sim.Runtime::open(
+    let vendor_rt = vendor_kinematics(
       library,
       lab_assets + "/robots/e1/mjcf/e1_24dof.xml",
-      require_position_servos=false,
     )
     let vendor_robot = profile(joints=24)
     let vendor_kin = @tracking.kinematics(

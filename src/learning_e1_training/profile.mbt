@@ -158,9 +158,7 @@ fn Profile::sensor_contract(self : Profile, legacy~ : Bool) -> Json {
     "gravity": "negative third row of root body-to-world rotation",
     "reference_orientation": "first two columns of root-transpose times reference rotation in aligned mat_to_6d order",
     "normalization": "saved actor normalization: (input - mean) / sqrt(variance + 0.01^2)",
-    // Frozen v1/v2 contract text participates in artifact compatibility. The
-    // separate export-lunakine command is documented outside this archive tag.
-    "runtime": "native LibTorch/MoonBit archive; E1 runner masks unused outputs; no ONNX export",
+    "runtime": "LunaKine E1 actor with physical-axis projection",
     "control_hz": 50,
     "state_quaternion_order": "wxyz",
     "embedding": "physical axes occupy prefix in profile order; all remaining joint/action/state channels projected to zero",

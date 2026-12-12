@@ -1,5 +1,10 @@
 # SuperMimic 方法对齐基线
 
+当前原生入口 `scripts/run_g1_aligned.mbtx` 默认使用 [MoonPhys](../src/learning_physics/MOONPHYS.md)。
+标准 G1 SMC 配置默认选择 [LunaGrad FP32](../src/learning_aligned/LUNAGRAD.md)。
+小型 CPU 配置继续使用 MoonBit 标量计算，也可通过 `--numeric-backend moonbit-scalar-f64` 明确指定。
+下文保留原始实验的运行环境、指标和证据。
+
 本轮新增 `providers/motion_learning/aligned/`，将论文的学习问题和训练主干作为独立基线实现。已取得并加载 40 条真实 LAFAN1 G1 重定向动作，跑通 CPU 物理采集、8 步模型拟合、32 步策略想象、GAE critic 更新和所有 40 条动作的完整协议评测。两轮 smoke 的 40 条动作全部终止失败，证明的是端到端链路可执行，尚未获得有效跟踪策略。
 
 后续严格对照已修正默认观测、CPU 物理步长、随机化周期和配置混用，并完成 500 轮模型预热后的 10 次策略更新。当前配置和新结果以 [严格对照修正记录](G1_STRICT_REFERENCE_AUDIT.md) 为准，下文两轮 noisy smoke 的原始数字和 SHA 保留为历史证据。

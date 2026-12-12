@@ -4,14 +4,16 @@ package "vectie/moonrobo/src/learning_physics"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "vectie/moonnum/geometry",
+  "vectie/moonrobo/src/learning_physics/tree",
 }
 
 // Values
 pub fn compile_xml_to_mjcf(String, String, String) -> String raise PhysicsError
 
-pub fn compiled_mujoco_header_version() -> Int32
-
 pub fn pose_offset(Array[String], Double, Double, Double, Array[Double]) -> Array[Double] raise PhysicsError
+
+pub fn quaternion_wxyz(@geometry.Basis3) -> Array[Double]
 
 // Errors
 pub suberror PhysicsError {
@@ -65,6 +67,12 @@ pub fn JointSines::from_json(@json.Json, @json.DecodeContext) -> Self raise @jso
 pub fn JointSines::to_json(Self) -> @json.Json
 pub fn JointSines::to_repr(Self) -> @debug.Repr
 
+pub struct ModelView {
+  model : @tree.Scene
+  // private fields
+}
+pub fn ModelView::mesh(Self, Int32) -> (Array[@geometry.Vec3], Array[Int32]) raise
+
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReplayFrame {
   time_s : Double
@@ -78,7 +86,9 @@ pub fn ReplayFrame::from_json(@json.Json, @json.DecodeContext) -> Self raise @js
 pub fn ReplayFrame::to_json(Self) -> @json.Json
 pub fn ReplayFrame::to_repr(Self) -> @debug.Repr
 
-pub type Runtime
+pub struct Runtime {
+  // private fields
+}
 pub fn Runtime::actuator_damping(Self) -> Array[Double]
 pub fn Runtime::actuator_force(Self) -> Array[Double]
 pub fn Runtime::actuator_force_bounds(Self) -> (Array[Double], Array[Double])
@@ -109,8 +119,10 @@ pub fn Runtime::control_bounds(Self) -> (Array[Double], Array[Double])
 pub fn Runtime::control_substeps(Self, Double) -> Int32 raise PhysicsError
 pub fn Runtime::dataset(Self, Array[Episode], String, dt~ : Double, episode_json? : Array[@json.Json]) -> @json.Json
 pub fn Runtime::dimensions(Self) -> (Int32, Int32, Int32, Int32)
+pub fn Runtime::from_scene(String, scene_path? : String) -> Self raise PhysicsError
 pub fn Runtime::geom_friction(Self, String) -> Array[Double] raise PhysicsError
 pub fn Runtime::gravity(Self) -> Array[Double]
+pub fn Runtime::inspect_description(String) -> Self raise PhysicsError
 pub fn Runtime::integration(Self) -> Array[Double]
 pub fn Runtime::joint_armatures(Self) -> Array[Double]
 pub fn Runtime::joint_axis(Self, Int32) -> Array[Double] raise PhysicsError
@@ -124,9 +136,12 @@ pub fn Runtime::joint_qref(Self, Int32) -> Double raise PhysicsError
 pub fn Runtime::joint_type(Self, Int32) -> Int32 raise PhysicsError
 pub fn Runtime::joint_velocity_address(Self, Int32) -> Int32 raise PhysicsError
 pub fn Runtime::model_identity(Self) -> @json.Json?
+pub fn Runtime::model_view(Self, String) -> ModelView raise
+pub fn Runtime::new_instance(Self) -> Self raise PhysicsError
 pub fn Runtime::observation(Self, Array[Double]) -> Array[Double] raise PhysicsError
 pub fn Runtime::open(String, String, require_position_servos? : Bool) -> Self raise PhysicsError
 pub async fn Runtime::open_reference(String, String) -> Self
+pub fn Runtime::physics_profile(Self) -> @json.Json
 pub fn Runtime::point_jacobian(Self, Array[Double], Int32) -> Array[Array[Double]] raise PhysicsError
 pub fn Runtime::q_indices(Self) -> Array[Int32]
 pub fn Runtime::qfrc_applied(Self) -> Array[Double]

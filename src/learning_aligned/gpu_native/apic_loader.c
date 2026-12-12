@@ -19,6 +19,10 @@ typedef struct {
   int (*audit_view_selected)(void*,const char*,const int32_t*,int,double*,int);
   int (*audit_read_selected)(void*,const int32_t*,int,double*,int);
   int (*audit_capacity_v1)(void*,int);
+  int (*checkpoint_begin_v1)(void*,int,int);
+  int (*checkpoint_read_v1)(void*,int,int64_t,void*,int);
+  int (*checkpoint_write_v1)(void*,int,int64_t,const void*,int);
+  int (*checkpoint_end_v1)(void*,int);
   char failure[1024];
 } Handle;
 static void cleanup(void *p){Handle *h=p;if(h->runtime&&h->close)h->close(h->runtime);h->runtime=NULL;if(h->library)dlclose(h->library);h->library=NULL;}
@@ -36,6 +40,10 @@ MOONBIT_FFI_EXPORT Handle *mr_mbt_apic_open(const unsigned char *library,int32_t
   *(void**)(&h->audit_view_selected)=dlsym(h->library,"mr_apic_audit_view_selected");
   *(void**)(&h->audit_read_selected)=dlsym(h->library,"mr_apic_audit_read_selected");
   *(void**)(&h->audit_capacity_v1)=dlsym(h->library,"mr_apic_audit_capacity_v1");
+  *(void**)(&h->checkpoint_begin_v1)=dlsym(h->library,"mr_apic_checkpoint_begin_v1");
+  *(void**)(&h->checkpoint_read_v1)=dlsym(h->library,"mr_apic_checkpoint_read_v1");
+  *(void**)(&h->checkpoint_write_v1)=dlsym(h->library,"mr_apic_checkpoint_write_v1");
+  *(void**)(&h->checkpoint_end_v1)=dlsym(h->library,"mr_apic_checkpoint_end_v1");
   h->runtime=h->open(device,worlds);
   if(!h->runtime)snprintf(h->failure,sizeof(h->failure),"%s",h->error(NULL));
   return h;
@@ -57,3 +65,31 @@ MOONBIT_FFI_EXPORT int64_t mr_mbt_apic_audit_free_bytes(Handle *h){if(!ready(h))
 MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_audit_view_selected(Handle *h,const unsigned char *name,const int32_t *worlds,double *out){if(!ready(h))return 0;int n=Moonbit_array_length(worlds);if(n<1||n>3||Moonbit_array_length(out)>4096){snprintf(h->failure,sizeof(h->failure),"invalid selected audit array lengths");return 0;}if(!h->audit_view_selected){snprintf(h->failure,sizeof(h->failure),"APIC plugin lacks optional v2 selected audit view ABI; rebuild runtime plugin");return 0;}return h->audit_view_selected(h->runtime,(const char*)name,worlds,n,out,Moonbit_array_length(out));}
 MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_audit_read_selected(Handle *h,const int32_t *worlds,double *out){if(!ready(h))return 0;int n=Moonbit_array_length(worlds);if(n<1||n>3||Moonbit_array_length(out)!=n*71){snprintf(h->failure,sizeof(h->failure),"invalid selected state71 array lengths");return 0;}if(!h->audit_read_selected){snprintf(h->failure,sizeof(h->failure),"APIC plugin lacks optional v2 selected state71 ABI; rebuild runtime plugin");return 0;}return h->audit_read_selected(h->runtime,worlds,n,out,Moonbit_array_length(out));}
 MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_audit_capacity_v1(Handle *h,int32_t maximum_worlds){if(!ready(h))return 0;if(maximum_worlds!=128&&maximum_worlds!=4096){snprintf(h->failure,sizeof(h->failure),"invalid explicit APIC audit capacity");return 0;}if(!h->audit_capacity_v1||!h->audit_view_selected||!h->audit_read_selected||!h->audit_values){snprintf(h->failure,sizeof(h->failure),"APIC plugin lacks optional paper-4096 capacity/selected-audit ABI; rebuild runtime plugin; ordinary replay remains compatible");return 0;}return h->audit_capacity_v1(h->runtime,maximum_worlds);}
+
+MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_checkpoint_supported_v1(Handle *h){
+  return h->runtime && h->checkpoint_begin_v1 && h->checkpoint_read_v1 &&
+    h->checkpoint_write_v1 && h->checkpoint_end_v1;
+}
+MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_checkpoint_begin_v1(Handle *h,int32_t mode,int32_t role){
+  if(!mr_mbt_apic_checkpoint_supported_v1(h)){
+    snprintf(h->failure,sizeof(h->failure),"APIC runtime lacks optional persistent checkpoint ABI");
+    return -1;
+  }
+  return h->checkpoint_begin_v1(h->runtime,mode,role);
+}
+MOONBIT_FFI_EXPORT moonbit_bytes_t mr_mbt_apic_checkpoint_read_v1(Handle *h,int32_t region,int64_t offset,int32_t count){
+  if(!mr_mbt_apic_checkpoint_supported_v1(h)||count<=0||count>65536)
+    return moonbit_make_bytes(0,0);
+  moonbit_bytes_t bytes=moonbit_make_bytes(count,0);
+  if(h->checkpoint_read_v1(h->runtime,region,offset,bytes,count))return bytes;
+  moonbit_decref(bytes);
+  return moonbit_make_bytes(0,0);
+}
+MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_checkpoint_write_v1(Handle *h,int32_t region,int64_t offset,const unsigned char *bytes){
+  const int32_t count=Moonbit_array_length(bytes);
+  return mr_mbt_apic_checkpoint_supported_v1(h)&&count>0&&count<=65536&&
+    h->checkpoint_write_v1(h->runtime,region,offset,bytes,count);
+}
+MOONBIT_FFI_EXPORT int32_t mr_mbt_apic_checkpoint_end_v1(Handle *h,int32_t commit){
+  return mr_mbt_apic_checkpoint_supported_v1(h)&&h->checkpoint_end_v1(h->runtime,commit);
+}

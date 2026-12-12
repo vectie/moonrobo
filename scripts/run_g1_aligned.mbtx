@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 async fn main {
@@ -16,10 +17,10 @@ async fn main {
   let root = args[1]
   guard args[2] != "--python" else {
     fail(
-      "historical Python runner retained at scripts/python_reference/run_g1_aligned.mbtx; native entry has no interpreter fallback",
+      "This command accepts only native MoonPhys and LunaGrad or scalar learner options",
     )
   }
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   let flags : Array[String] = []
   for i = 2; i < args.length(); {
     if args[i] == "--evaluate" {
@@ -39,20 +40,13 @@ async fn main {
   }
   guard !options.contains("--device") || options["--device"] == "cpu" else {
     fail(
-      "native learner uses CPU Float64; select GPU physics separately with --physics-device-id and native adapter",
+      "select cpu for the host learner, --numeric-backend for the learner kernel and --physics-device-id for GPU physics",
     )
   }
   guard !options.contains("--usd-path") else {
     fail(
       "use native --usd-asset-manifest with its pinned APIC artifact; raw Python USD flags are not interpreted",
     )
-  }
-  let library = match options.get("--library") {
-    Some(value) => value
-    None => @env.get_env_var("MOONROBO_MUJOCO_LIBRARY").unwrap_or("")
-  }
-  guard library != "" else {
-    fail("provide --library or MOONROBO_MUJOCO_LIBRARY")
   }
   if !@fs.exists(output) {
     @fs.mkdir(output, recursive=true)
@@ -62,10 +56,20 @@ async fn main {
     fail("aligned config must be object")
   }
   if options.get("--backend") is Some(backend) {
-    guard ["mujoco", "isaac"].contains(backend) else {
+    guard backend=="moonphys" else {
       fail("unsupported backend")
     }
     effective["backend"] = Json(backend)
+  }
+  if options.get("--numeric-backend") is Some(kernel) {
+    guard ["moonbit-scalar-f64", "lunagrad-supermimic-fp32-v1"].contains(kernel) else {
+      fail("unsupported numeric backend")
+    }
+    effective["numeric_backend"] = Json(kernel)
+  }
+  let library=options.get("--library").unwrap_or("moonphys")
+  guard library=="moonphys" && effective.get("backend").unwrap_or(Json("moonphys"))==Json("moonphys") else {
+    fail("Only MoonPhys is supported. External simulator configurations cannot be resumed.")
   }
   if options.get("--device") is Some(device) {
     effective["device"] = Json(device)
@@ -93,6 +97,11 @@ async fn main {
     "-C",
     root,
     "run",
+  ]
+  if options.get("--target-dir") is Some(directory) {
+    command.append(["--target-dir", directory])
+  }
+  command.append([
     "--quiet",
     "--warn-list",
     "-a",
@@ -111,16 +120,17 @@ async fn main {
     output + "/report.json",
     "--evaluation-output",
     output + "/evaluation.json",
-  ]
+  ])
   for key, value in options {
     if [
-        "--output", "--config", "--library", "--device", "--backend", "--physics-device-id",
+        "--output", "--config", "--library", "--device", "--backend", "--numeric-backend",
+        "--physics-device-id", "--target-dir",
       ].contains(key) {
       continue
     }
     guard [
       "--motion-dir", "--manifest", "--split", "--scene", "--resume", "--weights",
-      "--weights-sha256", "--iterations", "--physics-library", "--physics-artifact",
+      "--weights-sha256", "--iterations",
       "--evaluation-manifest", "--evaluation-split",
     ].contains(key) else {
       fail("unsupported native aligned option " + key)
@@ -128,5 +138,8 @@ async fn main {
     command.append([key, value])
   }
   command.append(flags)
-  assert_eq(@process.run("moon", command), 0)
+  let status = @process.run("moon", command)
+  guard status == 0 else {
+    fail("aligned training stopped with exit code " + status.to_string())
+  }
 }

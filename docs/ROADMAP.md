@@ -52,7 +52,7 @@ selected model. Durable URDF and mesh/material ownership lives in MoonData
 robot-model manifests while RoboBook remains the selection and receipt surface.
 Rabbita treats the URDF viewport as the primary embodiment surface,
 not a fallback illustration. The desktop host exposes scoped, read-only model
-asset bytes and the cockpit mounts a Three.js URDF/STL scene from the same
+asset bytes and the cockpit mounts a MoonRend URDF/STL scene from the same
 `model_viewport` projection consumed by agents. The renderer joins URDF visual
 metadata with world-space visual instances, loads every resolved STL mesh,
 applies telemetry-driven visual transforms, fits the camera to the resulting
@@ -78,7 +78,7 @@ Deliverables:
 
 - Rabbita robot cockpit shell
 - URDF-backed schematic model viewport for robot body and joints
-- Three.js URDF/STL cockpit viewport backed by scoped model asset routes
+- MoonRend URDF/STL cockpit viewport backed by scoped model asset routes
 - URDF-backed link-pose simulation projection for agents and UI
 - URDF visual geometry rows and local mesh asset readiness projection
 - URDF visual instance projection with world-space pose per renderable visual

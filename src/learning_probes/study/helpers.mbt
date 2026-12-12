@@ -51,6 +51,9 @@ fn boolean(v : Json, key : String, fallback : Bool) -> Bool raise {
 
 ///|
 fn option(o : Map[String, String], key : String) -> String raise {
+  if key == "--library" {
+    return o.get(key).unwrap_or("moonphys")
+  }
   guard o.get(key) is Some(v) else { fail("required " + key) }
   v
 }

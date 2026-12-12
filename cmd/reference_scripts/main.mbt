@@ -6,16 +6,10 @@ fn required(options : Map[String, String], name : String) -> String raise {
 
 ///|
 fn resolve_library(options : Map[String, String]) -> String raise {
-  let selected = match options.get("--library") {
-    Some(path) => Some(path)
-    None => @env.get_env_var("MOONROBO_MUJOCO_LIBRARY")
+  guard options.get("--library").unwrap_or("moonphys") == "moonphys" else {
+    fail("Reference evaluation requires MoonPhys")
   }
-  guard selected is Some(path) && path != "" && !path.contains("\u{0}") else {
-    fail(
-      "native reference entry requires MOONROBO_MUJOCO_LIBRARY; no Python discovery or fallback",
-    )
-  }
-  path
+  "moonphys"
 }
 
 ///|
@@ -111,26 +105,12 @@ async fn main {
       )
     "reference_last_cycle.py" => {
       let runtime = @physics.Runtime::open(library(), scene())
-      let result = if @env.get_env_var("MOONROBO_TORCH_RNG_ADAPTER")
-        is Some(adapter) {
-        @reference.run_last_cycle(
-          required(options, "--source"),
-          output(),
-          runtime,
-          source + "reference_last_cycle_study.mbt",
-          legacy_indices=(seed, requests) => {
-            let generator = @torch_rng.Generator::open(adapter, seed)
-            requests.map(request => generator.indices(request.0, request.1))
-          },
-        )
-      } else {
-        @reference.run_last_cycle(
-          required(options, "--source"),
-          output(),
-          runtime,
-          source + "reference_last_cycle_study.mbt",
-        )
-      }
+      let result = @reference.run_last_cycle(
+        required(options, "--source"),
+        output(),
+        runtime,
+        source + "reference_last_cycle_study.mbt",
+      )
       println(result.stringify())
     }
     "reference_final_route_training.py" =>
@@ -213,29 +193,12 @@ async fn main {
       if final_route_verified {
         ignore(@routes.verify_actor_update_states(study(), library(), scene()))
       }
-      if @env.get_env_var("MOONROBO_TORCH_RNG_ADAPTER") is Some(adapter) {
-        @reference.export_learning_stream(
-          study(),
-          runtime,
-          row => println(row.stringify()),
-          final_route_verified~,
-          legacy_normals=(seed, count, width) => {
-            let generator = @torch_rng.Generator::open(adapter, seed)
-            Array::makei(count, _ => generator.normal(width))
-          },
-          legacy_indices=(seed, requests) => {
-            let generator = @torch_rng.Generator::open(adapter, seed)
-            requests.map(request => generator.indices(request.0, request.1))
-          },
-        )
-      } else {
-        @reference.export_learning_stream(
-          study(),
-          runtime,
-          row => println(row.stringify()),
-          final_route_verified~,
-        )
-      }
+      @reference.export_learning_stream(
+        study(),
+        runtime,
+        row => println(row.stringify()),
+        final_route_verified~,
+      )
     }
     "reference_registry_export.py" =>
       println(

@@ -139,7 +139,7 @@ pub async fn run_frozen_reference(
   let dt = metadata.dt_s
   guard loaded is Some(identity) &&
     json_field(identity, "scene_sha256") == json_field(manifest, "scene_sha256") &&
-    Json(runtime.version()) == json_field(manifest, "mujoco_version") &&
+    Json(runtime.version()) == json_field(manifest, "physics_version") &&
     Json(runtime.joint_names()) == json_field(layout, "joint_names") &&
     dt == json_number(json_field(layout, "dt_s")) else {
     fail(

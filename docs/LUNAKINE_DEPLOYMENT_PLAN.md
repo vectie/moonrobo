@@ -1,5 +1,9 @@
 # LunaKine actor deployment and LunaFlux LLM integration
 
+> **Historical deployment study.** Its tensor training and conversion commands
+> are retired. See [the current E1 workflow](../src/learning_e1_training/README.md)
+> for compact scalar training and portable bundle evaluation.
+
 Status: selected architecture. Dated deployment evidence updated 2026-11-23
 
 The [23 November knee investigation and shadow fix](E1_KNEE_SHADOW_FIX_20261123.md)

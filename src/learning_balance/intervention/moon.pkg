@@ -13,7 +13,6 @@ import {
 }
 
 import {
-  "moonbitlang/core/env",
 } for "test"
 
 options(

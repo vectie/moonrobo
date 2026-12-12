@@ -108,11 +108,12 @@ pub async fn compile_description(
     "scene_path": Json(scene_path),
     "robot_sha256": Json(@artifacts.sha256(@fs.read_file(robot_path).binary())),
     "scene_sha256": Json(@artifacts.sha256(@fs.read_file(scene_path).binary())),
-    "mujoco_version": Json(version),
+    "compiler": Json(version),
     "self_collisions": Json(self_collisions),
     "dimensions": { "qpos": Json(nq), "qvel": Json(nv), "actions": Json(nu) },
     "substep_seconds": 0.005,
-    "physics_scope": "native MuJoCo; matching retarget URDF and PD constants, not Isaac/MuJoCo-Warp parity",
+    "physics_profile": compiled.physics_profile(),
+    "physics_scope": "MoonPhys CPU with retarget URDF and position servos",
   }
   @fs.write_file(
     description_directory + "/compilation.json",

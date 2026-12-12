@@ -5,8 +5,9 @@ pub fn checkpoint_blob(
   file : String,
   dtype : String,
   shape : Array[Int32],
+  local_only~ : Bool = false,
 ) -> Unit raise {
-  @checkpoint_stream.validate_descriptor(value)
+  @checkpoint_stream.validate_descriptor(value, local_only~)
   guard value.file == file && value.dtype == dtype && value.shape == shape else {
     fail("checkpoint sidecar name/dtype/shape differs: " + file)
   }
@@ -37,16 +38,22 @@ pub async fn checkpoint_read_i32(
   root : String,
   blob : @checkpoint_stream.BlobDescriptor,
   expected_count : Int32,
+  local_only~ : Bool = false,
 ) -> Array[Int32] {
   guard expected_count >= 0 && blob.count == expected_count.to_int64() else {
     fail("checkpoint index count differs")
   }
   let result = Array::make(expected_count, 0)
-  @checkpoint_stream.read_i32le(root, blob, (offset, values) => {
-    for i, value in values {
-      result[offset.to_int() + i] = value
-    }
-  })
+  @checkpoint_stream.read_i32le(
+    root,
+    blob,
+    (offset, values) => {
+      for i, value in values {
+        result[offset.to_int() + i] = value
+      }
+    },
+    local_only~,
+  )
   result
 }
 

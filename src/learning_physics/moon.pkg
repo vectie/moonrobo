@@ -1,5 +1,8 @@
 import {
-  "vectie/moonrobo/src/learning_physics/mjcf",
+  "vectie/moonphys/articulation" @art,
+  "vectie/moonnum/geometry" @geo,
+  "vectie/moonrobo/src/learning_physics/tree",
+  "moonbitlang/x/fs" @io,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "moonbitlang/async/fs",
   "moonbitlang/core/math",
@@ -14,14 +17,17 @@ import {
 } for "test"
 
 import {
-  "moonbitlang/core/env",
   "moonbitlang/async",
 } for "wbtest"
 
 options(
-  "native-stub": [ "mujoco_stub.c" ],
   targets: {
     "native.mbt": [ "native" ],
+    "backend.mbt": [ "native" ],
+    "dynamics.mbt": [ "native" ],
+    "metadata.mbt": [ "native" ],
+    "visual.mbt": [ "native" ],
+    "dynamics_test.mbt": [ "native" ],
     "reference_model.mbt": [ "native" ],
     "reference_model_wbtest.mbt": [ "native" ],
     "rollout.mbt": [ "native" ],

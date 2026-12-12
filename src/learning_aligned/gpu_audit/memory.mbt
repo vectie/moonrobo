@@ -40,13 +40,24 @@ async fn constrain_cgroup(available : Int64, root : String, v2 : Bool) -> Int64 
 }
 
 ///|
-async fn host_available() -> Int64 {
+async fn physical_host_available() -> Int64 {
   guard @fs.exists("/proc/meminfo") else {
     fail("read-only audit memory guard requires Linux /proc/meminfo")
   }
-  let mut available = memory_available(
-    @utf8.decode(@fs.read_file("/proc/meminfo").binary()),
-  )
+  memory_available(@utf8.decode(@fs.read_file("/proc/meminfo").binary()))
+}
+
+///|
+async fn require_physical_host_reserve(bytes : Int64) -> Unit {
+  let available = physical_host_available()
+  guard available >= bytes else {
+    fail("APIC restart host reserve: available=\{available} required=\{bytes}")
+  }
+}
+
+///|
+async fn host_available() -> Int64 {
+  let mut available = physical_host_available()
   available = constrain_cgroup(available, "/sys/fs/cgroup", true)
   available = constrain_cgroup(available, "/sys/fs/cgroup/memory", false)
   if @fs.exists("/proc/self/cgroup") {

@@ -16,6 +16,7 @@ pub struct ReplayBuffer {
   num_envs : Int32
   priv mut slabs : Array[ReplaySlab]
   priv mut rows : Int32
+  priv mut next_row : Int64
   priv mut ptr : Int32
   priv mut moved : Bool
 }
@@ -76,7 +77,15 @@ pub fn ReplayBuffer::new(
       "replay dimensions must be positive and fit checked Int32 value indices",
     )
   }
-  { capacity, num_envs, slabs: [], rows: 0, ptr: 0, moved: false, }
+  {
+    capacity,
+    num_envs,
+    slabs: [],
+    rows: 0,
+    next_row: 0L,
+    ptr: 0,
+    moved: false,
+  }
 }
 
 ///|
@@ -211,12 +220,16 @@ pub fn ReplayBuffer::add(
   for tr in row {
     replay_dimensions(tr)
   }
+  guard self.next_row < 9223372036854775807L else {
+    fail("replay row cursor exhausted")
+  }
   self.ensure_records((self.ptr + 1) * self.num_envs)
   for env, tr in row {
     self.put(self.ptr * self.num_envs + env, tr)
   }
   self.rows = (self.rows + 1).min(self.capacity)
   self.ptr = (self.ptr + 1) % self.capacity
+  self.next_row += 1L
 }
 
 ///|

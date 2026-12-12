@@ -134,7 +134,7 @@ pub async fn run_last_cycle(
       } else {
         guard legacy_indices is Some(generate) else {
           fail(
-            "Torch training-origin sampling requires MOONROBO_TORCH_RNG_ADAPTER",
+            "This archive requires an unavailable random stream. Native sampling cannot certify it.",
           )
         }
         generate(seed_base.to_int64(), [

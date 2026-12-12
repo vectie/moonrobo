@@ -1,4 +1,8 @@
-# Native training optimization pairs
+# Historical native training optimization pairs
+
+The following commands and frozen library paths are historical records.
+The corresponding launcher was retired. See the [MoonPhys model guide](../src/learning_physics/MOONPHYS.md)
+for current checks.
 
 The two `.mbtx` tools preserve the original implementation and compare explicit,
 single-option candidates in independent processes. They do not select a winner,

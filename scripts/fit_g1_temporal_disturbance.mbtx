@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 async fn main {
@@ -21,19 +22,23 @@ async fn main {
   assert_false(@fs.exists(output), msg="choose a fresh study directory")
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
-    name in [
-      "temporal_disturbance.py", "temporal_training.py", "temporal_actor.py", "policy.py",
-      "dynamics.py", "cpu_physics.py",
+    (name, path) in [
+      ("temporal_disturbance.mbt", "src/learning_temporal/physics/disturbance.mbt"),
+      ("temporal_training.mbt", "src/learning_temporal/training.mbt"),
+      ("temporal_actor.mbt", "src/learning_temporal/actor.mbt"),
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
     ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
   @fs.write_file(
-    output + "/provider-sources/teacher_feedback.py",
-    @fs.read_file(source + "/provider-sources/teacher_feedback.py").binary(),
+    output + "/provider-sources/teacher_feedback.mbt",
+    @fs.read_file(source + "/provider-sources/teacher_feedback.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   for name in ["collection.json", "experiment.json", "teacher.json"] {

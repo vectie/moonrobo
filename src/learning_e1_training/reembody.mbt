@@ -25,7 +25,7 @@ pub async fn prepare_reembodied(
     (json_field(validation, "target_profile") : Json) == Json(robot) &&
     (json_field(validation, "target_scene_sha256") : String) ==
     target_data.scene_sha256 &&
-    (json_field(validation, "mujoco_sha256") : String) == hash_file(library) else {
+    qualified_runtime(validation, library, target_directory) else {
     fail("target model validation does not match the new body")
   }
   guard (json_field(prior, "source_g1_scene_sha256") : String) ==
@@ -77,10 +77,9 @@ pub async fn prepare_reembodied(
   let g1_names = @aligned.joint_names()
   let g1_velocity = g1_names.map(name => @aligned.motor_of(name).velocity)
   let vendor = profile(joints=24)
-  let vendor_rt = @sim.Runtime::open(
+  let vendor_rt = vendor_kinematics(
     library,
     lab_assets + "/robots/e1/mjcf/e1_24dof.xml",
-    require_position_servos=false,
   )
   let vendor_kin = @tracking.kinematics(
     vendor_rt,

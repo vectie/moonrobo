@@ -1,9 +1,7 @@
 ///|
 #derive(Debug, FromJson, ToJson)
 pub(all) struct Config {
-  adapter : String
-  mujoco_library : String
-  mjb : String
+  source_mjcf : String
   qpos : Array[Double]
   contact_capacity : Int32
   output : String
@@ -27,38 +25,54 @@ async fn file_sha(path : String) -> String {
 }
 
 ///|
-/// Explicit independent native collision command. Preserve source files and
-/// publish a fresh receipt only after a complete, capacity-checked C result.
+/// Inspect world-space contacts on the supplied pose without stepping.
 pub async fn run(config : Config) -> Json {
   guard !config.output.is_empty() && !@fs.exists(config.output) else {
     fail("fresh native collision output directory required")
   }
   guard config.contact_capacity >= 0 else { fail("negative contact capacity") }
-  let adapter = explicit_file(config.adapter)
-  let library = explicit_file(config.mujoco_library)
-  let mjb = explicit_file(config.mjb)
-  let adapter_sha = file_sha(adapter)
-  let library_sha = file_sha(library)
-  let mjb_sha = file_sha(mjb)
+  let source = explicit_file(config.source_mjcf)
+  let runtime = @physics.Runtime::open_reference("moonphys", source)
+  let (nq, nv, na, _) = runtime.dimensions()
+  guard config.qpos.length() == nq else {
+    fail("qpos length differs from MoonPhys model")
+  }
+  let norm = config.qpos[3:7].fold(init=0.0, (sum, v) => sum + v * v)
+  guard (norm - 1.0).abs() < 1.0e-6 else {
+    fail("root quaternion must have unit length")
+  }
+  let state = config.qpos.copy()
+  state.append(Array::make(nv + na, 0.0))
+  runtime.set_state(state)
+  let contacts = runtime.collision_contacts()
+  guard contacts.length() <= config.contact_capacity else {
+    fail("contact capacity exceeded")
+  }
+  guard runtime.model_identity() is Some(identity) &&
+    identity is { "scene_sha256": String(hash), .. } &&
+    hash == file_sha(source) else {
+    fail("scene changed during collision query")
+  }
   let input = Json(config.qpos).stringify(indent=2)
-  let session = Session::open(adapter, library, mjb, config.contact_capacity)
-  let contacts = {
-    defer session.close()
-    session.collide(config.qpos)
+  let output : Json = {
+    "format": "moonrobo.moonphys-contacts.v1",
+    "contacts": Json(
+      contacts.map(c => {
+        "body_a": Json(c.body_a),
+        "body_b": Json(c.body_b),
+        "point": Json(c.point),
+        "normal_a_to_b": Json(c.normal_a_to_b),
+        "distance": Json(c.distance),
+      }),
+    ),
   }
-  guard adapter_sha == file_sha(adapter) &&
-    library_sha == file_sha(library) &&
-    mjb_sha == file_sha(mjb) else {
-    fail("native collision input changed during operation")
-  }
-  let output = contacts.stringify(indent=2)
+  let output = output.stringify(indent=2)
   let receipt : Json = {
-    "format": "moonrobo-mujoco-native-collision-receipt-v1",
-    "backend": "mujoco-3.3.7-native-cpu-collision",
+    "format": "moonrobo.moonphys-collision-receipt.v1",
+    "backend": runtime.version(),
     "inputs": {
-      "adapter": { "path": Json(adapter), "sha256": Json(adapter_sha) },
-      "mujoco_library": { "path": Json(library), "sha256": Json(library_sha) },
-      "mjb": { "path": Json(mjb), "sha256": Json(mjb_sha) },
+      "source_mjcf": Json(source),
+      "model_identity": identity,
       "qpos": {
         "path": "input-qpos.json",
         "sha256": Json(@artifacts.sha256(@utf8.encode(input))),
@@ -68,10 +82,9 @@ pub async fn run(config : Config) -> Json {
       "path": "contacts.json",
       "sha256": Json(@artifacts.sha256(@utf8.encode(output))),
     },
-    "header_version": 337,
     "contact_capacity": Json(config.contact_capacity),
-    "input_kind": "precompiled-mjb",
-    "model_compilation_executed": false,
+    "input_kind": "moonphys-mjcf",
+    "model_compilation_executed": true,
     "python_initialized": false,
     "gpu_initialized": false,
     "newton_backend_replaced": false,

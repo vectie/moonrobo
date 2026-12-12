@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -35,10 +36,15 @@ async fn main {
   let output = args[4]
   @fs.mkdir(output, recursive=true)
   @fs.mkdir(output + "/provider-sources", recursive=true)
-  for name in ["policy.py", "dynamics.py", "cpu_physics.py"] {
+  for
+    (name, path) in [
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -54,8 +60,8 @@ async fn main {
         @fs.read_file(root + "/examples/learning/g1-policy-long-fit.json").text(),
       )
       guard config is Object(fields) else { fail("expected policy config") }
-      fields.set("horizon", horizon.to_json())
-      fields.set("actor_critic_bootstrap", bootstrap.to_json())
+      fields.set("horizon", Json(horizon))
+      fields.set("actor_critic_bootstrap", Json(bootstrap))
       fields.set("test_seeds", [740, 741, 742])
       fields.set(
         "ablation_scope", "Actor terminal critic bootstrap only. Critic fitting and GAE unchanged in every cell; equal update/batch counts, different imagined transition counts with horizon.",
@@ -65,7 +71,7 @@ async fn main {
         config.stringify(indent=2),
         create_mode=CreateOrTruncate,
       )
-      configurations.push({ "label": label.to_json(), "config": config })
+      configurations.push({ "label": Json(label), "config": config })
     }
   }
   @fs.write_file(
@@ -73,7 +79,7 @@ async fn main {
     (
       {
         "format": "moonrobo.g1-horizon-bootstrap-charter.v1",
-        "cells": configurations.to_json(),
+        "cells": Json(configurations),
         "physical_execution_allowed": false,
         "selection": "Within-cell validation physics only, including update zero; do not choose a release from final test results.",
         "budget": "Three seeds per cell, 200 updates, batch 64. This is a quality ablation, not matched wall-clock/sample-efficiency evidence.",
@@ -104,7 +110,7 @@ async fn main {
     @fs.write_file(
       cell + "/policy.log",
       run(root + "/scripts/run_native_learning.mbtx", [
-        root + "/providers/motion_learning/policy.py",
+        "policy.py",
         "fit",
         "--train",
         args[2] + "/train-batch.json",
@@ -128,8 +134,8 @@ async fn main {
     assert_eq(runs.length(), 3)
     let results : Array[Json] = []
     for run in runs {
-      assert_eq(field(run, "dynamics_unchanged"), true.to_json())
-      assert_eq(field(run, "reload_matches"), true.to_json())
+      assert_eq(field(run, "dynamics_unchanged"), Json(true))
+      assert_eq(field(run, "reload_matches"), Json(true))
       results.push({
         "seed": field(run, "seed"),
         "selected_update": field(run, "selected_update"),
@@ -140,9 +146,9 @@ async fn main {
       })
     }
     let result : Json = {
-      "label": label.to_json(),
+      "label": Json(label),
       "config": field(entry, "config"),
-      "runs": results.to_json(),
+      "runs": Json(results),
     }
     cells.push(result)
     println(result.stringify())
@@ -152,7 +158,7 @@ async fn main {
     (
       {
         "format": "moonrobo.g1-horizon-bootstrap-ablation.v1",
-        "cells": cells.to_json(),
+        "cells": Json(cells),
         "physical_execution_allowed": false,
       } : Json).stringify(indent=2),
     create_mode=CreateOrTruncate,

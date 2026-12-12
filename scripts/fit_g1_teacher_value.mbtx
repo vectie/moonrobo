@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -35,9 +36,9 @@ async fn main {
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
     name in [
-      "temporal_value.py", "temporal_actor.py", "temporal_training.py", "temporal_probe.py",
-      "actor_update_probe.py", "critic_probe.py", "policy.py", "dynamics.py", "cpu_physics.py",
-      "teacher_feedback.py",
+      "temporal_value.mbt", "temporal_actor.mbt", "temporal_training.mbt", "temporal_probe.mbt",
+      "actor_update_probe.mbt", "critic_probe.mbt", "policy.mbt", "dynamics.mbt", "cpu_physics.mbt",
+      "teacher_feedback.mbt",
     ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
@@ -46,10 +47,8 @@ async fn main {
     )
   }
   @fs.write_file(
-    output + "/provider-sources/temporal_value_training.py",
-    @fs.read_file(
-      root + "/providers/motion_learning/temporal_value_training.py",
-    ).binary(),
+    output + "/provider-sources/temporal_value_training.mbt",
+    @fs.read_file(root + "/src/learning_refinement/value_runner.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let overrides = read(root + "/examples/learning/g1-teacher-value-study.json")

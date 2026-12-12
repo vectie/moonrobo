@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -47,7 +48,7 @@ async fn main {
   let output = args[3]
   assert_true(!@fs.exists(output), msg="choose a fresh collection directory")
   @fs.mkdir(output + "/provider-sources", recursive=true)
-  for name in ["balance_teacher.py", "cpu_physics.py"] {
+  for name in ["balance_teacher.mbt", "cpu_physics.mbt"] {
     @fs.write_file(
       output + "/provider-sources/" + name,
       @fs.read_file(source + "/provider-sources/" + name).binary(),

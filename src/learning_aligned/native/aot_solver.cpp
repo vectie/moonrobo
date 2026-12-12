@@ -38,14 +38,22 @@ size_t checked_add(size_t a,size_t b){if(b>std::numeric_limits<size_t>::max()-a)
 size_t checked_mul(size_t a,size_t b){if(a && b>std::numeric_limits<size_t>::max()/a)throw std::runtime_error("APIC byte span overflow");return a*b;}
 struct View {std::string binding;size_t offset=0,row=0,component=0,width=0,scalar=4;};
 struct Shared {std::string name;size_t bytes;};
+struct CheckpointCursor {
+  int mode=0, role=0; // 1 capture, 2 restore
+  size_t region=0, offset=0;
+  void* host=nullptr;
+  bool mutated=false, failed=false;
+};
 struct Runtime {
   int n=0,device_id=0,last=0,audit_world_limit=128;CUdevice device=0;CUcontext context=nullptr;CUstream stream=nullptr;
   std::array<APICGraph*,4> graphs{};std::vector<Shared> shared;std::map<std::string,View> views;
   std::vector<double> origins;std::mutex mutex;std::string error;bool sealed=false;
+  CheckpointCursor checkpoint;
+  bool checkpoint_poisoned=false;
   // Execution-only opt-in. The original scalar implementation stays available.
   int io_mode=0; // 0 scalar, 1 bulk, 2 bulk with exact read/write audit
   size_t verified_reads=0,verified_writes=0,bulk_transfers=0,scalar_fallbacks=0;
-  ~Runtime(){if(context){cuCtxSetCurrent(context);if(stream)cuStreamSynchronize(stream);for(auto* graph:graphs)if(graph)wp_apic_destroy_graph(graph);if(stream)cuStreamDestroy(stream);cuDevicePrimaryCtxRelease(device);}}
+  ~Runtime(){if(context){cuCtxSetCurrent(context);if(stream)cuStreamSynchronize(stream);if(checkpoint.host)cuMemFreeHost(checkpoint.host);for(auto* graph:graphs)if(graph)wp_apic_destroy_graph(graph);if(stream)cuStreamDestroy(stream);cuDevicePrimaryCtxRelease(device);}}
   void current(){cuda_check(cuCtxSetCurrent(context));}
   CUdeviceptr pointer(int role,const std::string& name){void* result=wp_apic_get_param_ptr(graphs.at(role),name.c_str());if(!result)throw std::runtime_error("missing APIC binding: "+name);return reinterpret_cast<CUdeviceptr>(result);}
   void bytes(int role,const std::string& name,size_t offset,size_t count){const size_t capacity=wp_apic_get_param_size(graphs.at(role),name.c_str());if(offset>capacity||count>capacity-offset)throw std::runtime_error("APIC binding capacity mismatch: "+name);}
@@ -154,7 +162,7 @@ struct Runtime {
   }
 };
 thread_local std::string open_error;
-template<class F> int operation(Runtime* rt,F&& action){if(!rt){open_error="null APIC runtime";return 0;}std::lock_guard<std::mutex> lock(rt->mutex);rt->error.clear();try{rt->current();action(*rt);return 1;}catch(const std::exception& e){rt->error=e.what();return 0;}}
+template<class F> int operation(Runtime* rt,F&& action,bool checkpoint_call=false){if(!rt){open_error="null APIC runtime";return 0;}std::lock_guard<std::mutex> lock(rt->mutex);rt->error.clear();try{if(rt->checkpoint_poisoned)throw std::runtime_error("APIC state invalid after interrupted checkpoint restore");if(rt->checkpoint.mode&&!checkpoint_call)throw std::runtime_error("APIC checkpoint owns the paused runtime");rt->current();action(*rt);return 1;}catch(const std::exception& e){rt->error=e.what();return 0;}}
 std::array<double,3> rotate(const double* xyzw,const double* vec){
   double x=xyzw[0],y=xyzw[1],z=xyzw[2],w=xyzw[3],norm=std::sqrt(x*x+y*y+z*z+w*w);if(!(norm>1e-12))throw std::runtime_error("invalid APIC root quaternion");x/=norm;y/=norm;z/=norm;w/=norm;
   return {(1-2*(y*y+z*z))*vec[0]+2*(x*y-w*z)*vec[1]+2*(x*z+w*y)*vec[2],2*(x*y+w*z)*vec[0]+(1-2*(x*x+z*z))*vec[1]+2*(y*z-w*x)*vec[2],2*(x*z-w*y)*vec[0]+2*(y*z+w*x)*vec[1]+(1-2*(x*x+y*y))*vec[2]};
@@ -198,6 +206,80 @@ extern "C" MR_EXPORT int mr_apic_reset(Runtime* rt,const double* mask,const doub
 // caches; merely changing body_com/shape_mu is not a valid artifact.
 extern "C" MR_EXPORT int mr_apic_context_write(Runtime* rt,const char* binding,int64_t index,double value){return operation(rt,[&](Runtime& r){r.switch_to(2);if(index<0||!std::isfinite(value)||std::abs(value)>std::numeric_limits<float>::max())throw std::runtime_error("invalid APIC model property");float host=float(value);const size_t offset=checked_mul(size_t(index),sizeof(float));r.bytes(2,binding,offset,sizeof(float));cuda_check(cuStreamSynchronize(r.stream));cuda_check(cuMemcpyHtoD(r.pointer(2,binding)+offset,&host,sizeof(float)));});}
 extern "C" MR_EXPORT int mr_apic_context_commit(Runtime* rt){return operation(rt,[&](Runtime& r){r.switch_to(2);r.launch(2);});}
+
+// Checkpoint precisely the primitive persistent union used by graph switches.
+// Bytes of graph objects, pointers, scratch workspaces and derived host audit
+// counters never cross this boundary. The caller owns the sequential journal.
+extern "C" MR_EXPORT int mr_apic_checkpoint_begin_v1(Runtime* rt,int mode,int role){
+  int owner=-1;
+  const int ok=operation(rt,[&](Runtime& r){
+    if(!r.sealed||r.checkpoint.mode||r.shared.empty()||
+        (mode!=1&&mode!=2)||(mode==1&&role!=-1)||(mode==2&&(role<0||role>3)))
+      throw std::runtime_error("invalid APIC checkpoint begin");
+    cuda_check(cuStreamSynchronize(r.stream));
+    cuda_check(cuMemHostAlloc(&r.checkpoint.host,65536,CU_MEMHOSTALLOC_PORTABLE));
+    r.checkpoint.mode=mode;
+    r.checkpoint.role=mode==1?r.last:role;
+    owner=r.checkpoint.role;
+  },true);
+  return ok?owner:-1;
+}
+
+namespace {
+void checkpoint_chunk(Runtime& r,int mode,int region,int64_t offset,
+                      void* output,const void* input,int count){
+  auto& c=r.checkpoint;
+  if(c.mode!=mode||c.failed||region<0||size_t(region)!=c.region||
+     c.region>=r.shared.size()||offset<0||uint64_t(offset)!=c.offset||
+     count<1||count>65536||((mode==1)?!output:!input))
+    throw std::runtime_error("invalid or out-of-order APIC checkpoint chunk");
+  const auto& span=r.shared[c.region];
+  if(size_t(count)>span.bytes-c.offset)
+    throw std::runtime_error("APIC checkpoint chunk exceeds region");
+  r.bytes(c.role,span.name,c.offset,size_t(count));
+  const auto device=r.pointer(c.role,span.name)+c.offset;
+  void* host=c.host;
+  try{
+    if(mode==1){
+      cuda_check(cuMemcpyDtoHAsync(host,device,size_t(count),r.stream));
+    }else{
+      std::memcpy(host,input,size_t(count));
+      c.mutated=true;
+      cuda_check(cuMemcpyHtoDAsync(device,host,size_t(count),r.stream));
+    }
+    cuda_check(cuStreamSynchronize(r.stream));
+    if(mode==1)std::memcpy(output,host,size_t(count));
+  }catch(...){c.failed=true;cuStreamSynchronize(r.stream);throw;}
+  c.offset+=size_t(count);
+  if(c.offset==span.bytes){++c.region;c.offset=0;}
+}
+}
+
+extern "C" MR_EXPORT int mr_apic_checkpoint_read_v1(Runtime* rt,int region,int64_t offset,void* dest,int count){
+  return operation(rt,[&](Runtime& r){checkpoint_chunk(r,1,region,offset,dest,nullptr,count);},true);
+}
+extern "C" MR_EXPORT int mr_apic_checkpoint_write_v1(Runtime* rt,int region,int64_t offset,const void* source,int count){
+  return operation(rt,[&](Runtime& r){checkpoint_chunk(r,2,region,offset,nullptr,source,count);},true);
+}
+extern "C" MR_EXPORT int mr_apic_checkpoint_end_v1(Runtime* rt,int commit){
+  return operation(rt,[&](Runtime& r){
+    const auto c=r.checkpoint;
+    if(!c.mode||(commit!=0&&commit!=1))throw std::runtime_error("invalid APIC checkpoint end");
+    const auto freed=cuMemFreeHost(c.host);
+    if(freed!=CUDA_SUCCESS){
+      // Keep the scratch owner until abort or destruction can release it.
+      r.checkpoint.failed=true;
+      cuda_check(freed);
+    }
+    const bool complete=!c.failed&&c.region==r.shared.size()&&c.offset==0;
+    r.checkpoint=CheckpointCursor{};
+    if(c.mode==2){
+      if(commit&&complete)r.last=c.role;
+      else if(c.mutated)r.checkpoint_poisoned=true;
+    }
+    if(commit&&!complete)throw std::runtime_error("incomplete APIC checkpoint");
+  },true);
+}
 
 extern "C" MR_EXPORT int64_t mr_apic_audit_free_bytes(Runtime* rt){
   int64_t result=0;int ok=operation(rt,[&](Runtime&){size_t free=0,total=0;cuda_check(cuMemGetInfo(&free,&total));if(free>size_t(std::numeric_limits<int64_t>::max()))throw std::runtime_error("CUDA free memory exceeds Int64");result=int64_t(free);});return ok?result:0;

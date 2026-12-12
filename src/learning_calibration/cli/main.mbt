@@ -1,9 +1,12 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 7 {
+    args.insert(2, "moonphys")
+  }
   guard args.length() == 8 && args[1] == "noise" else {
     fail(
-      "usage: moon run src/learning_calibration/cli -- noise MUJOCO_LIBRARY SCENE CONFIG COLLECTION POLICIES OUTPUT",
+      "usage: moon run src/learning_calibration/cli -- noise SCENE CONFIG COLLECTION POLICIES OUTPUT",
     )
   }
   println(

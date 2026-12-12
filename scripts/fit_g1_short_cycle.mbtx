@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -42,10 +43,15 @@ async fn main {
   assert_true(!@fs.exists(output), msg="choose a fresh study directory")
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
-    name in ["policy.py", "dynamics.py", "cpu_physics.py", "online_dynamics.py"] {
+    (name, path) in [
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("online_dynamics.mbt", "src/learning_training/fit.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -72,7 +78,7 @@ async fn main {
     fields.set("critic_training_source", "physics-returns")
     fields.set(
       "critic_collection_experiment",
-      (output + "/collection-experiment.json").to_json(),
+      Json((output + "/collection-experiment.json")),
     )
     fields.set("critic_collect_seed_base", 1600)
     fields.set("critic_physics_refresh_every", 5)
@@ -90,12 +96,12 @@ async fn main {
     fields.set("online_model_learning_rate", 0.0003)
     fields.set("online_sampling_seed", 1900)
     fields.set("online_replay_windows", 8192)
-    fields.set("online_dynamics_output", (cell + "/fit").to_json())
+    fields.set("online_dynamics_output", Json((cell + "/fit")))
     fields.set(
       "model_validation_batch",
-      (source + "/validation-batch.json").to_json(),
+      Json((source + "/validation-batch.json")),
     )
-    fields.set("model_test_batch", (source + "/test-batch.json").to_json())
+    fields.set("model_test_batch", Json((source + "/test-batch.json")))
     fields.set(
       "study", "Refresh actual training physics and calibrate critic every five actor updates in both cells. Only adaptive cell fits dynamics: 20 eight-step updates, half initial/half recent windows, frozen normalization. 200 actor and 1600 critic updates per seed; model optimizer adds cost. Actor starts stay in initial replay. No efficiency claim.",
     )
@@ -107,16 +113,16 @@ async fn main {
       config.stringify(indent=2),
       create_mode=CreateOrTruncate,
     )
-    configs.push({ "id": id.to_json(), "config": config })
+    configs.push({ "id": Json(id), "config": config })
   }
   @fs.write_file(
     output + "/charter.json",
     (
       {
         "format": "moonrobo.g1-short-cycle-charter.v1",
-        "cells": configs.to_json(),
-        "data_run": source.to_json(),
-        "warm_policy": args[3].to_json(),
+        "cells": Json(configs),
+        "data_run": Json(source),
+        "warm_policy": Json(args[3]),
         "selection": "Validation seeds 30-32 at updates 0/1/5/10/20/50/100/150/200 select actor/critic/model together. Final seeds 8100-8102 and held-out model batches never select weights.",
         "physical_execution_allowed": false,
       } : Json).stringify(indent=2),
@@ -172,13 +178,13 @@ async fn main {
     for result in runs {
       assert_eq(
         field(result, "dynamics_unchanged"),
-        (id == "cycle-fixed").to_json(),
+        Json((id == "cycle-fixed")),
       )
       assert_eq(
         field(result, "world_model_frozen_within_actor_updates"),
-        true.to_json(),
+        Json(true),
       )
-      assert_eq(field(result, "reload_matches"), true.to_json())
+      assert_eq(field(result, "reload_matches"), Json(true))
       rows.push({
         "seed": field(result, "seed"),
         "selected_update": field(result, "selected_update"),
@@ -188,15 +194,15 @@ async fn main {
         "online_dynamics": field(result, "online_dynamics"),
       })
     }
-    cells.push({ "id": id.to_json(), "runs": rows.to_json() })
-    println(id + ": " + rows.to_json().stringify())
+    cells.push({ "id": Json(id), "runs": Json(rows) })
+    println(id + ": " + Json(rows).stringify())
   }
   @fs.write_file(
     output + "/summary.json",
     (
       {
         "format": "moonrobo.g1-short-cycle-study.v1",
-        "cells": cells.to_json(),
+        "cells": Json(cells),
         "physical_execution_allowed": false,
       } : Json).stringify(indent=2),
     create_mode=CreateOrTruncate,

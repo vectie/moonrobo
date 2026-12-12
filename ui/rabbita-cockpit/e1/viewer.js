@@ -1,5 +1,5 @@
-import * as T from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import * as T from "../moonrend-v1.mjs";
+const { OrbitControls } = T;
 
 export const assetURL = (file) => new URL(`./e1/assets/${file}`, document.baseURI).href;
 export async function loadFile(file, type = "json") {
@@ -89,10 +89,10 @@ export class E1Viewer {
       this.controls.update();
       this.render();
     });
-    const sky = new T.HemisphereLight(0xffffff, 0xa0a69b, 2.7);
-    sky.up.set(0, 0, 1);
+    const sky = new T.HemisphereLight(0xffffff, 0xa0a69b, 2.05);
+    sky.position.set(0, 0, 1);
     this.scene.add(sky);
-    const key = new T.DirectionalLight(0xfff8ee, 3.4);
+    const key = new T.DirectionalLight(0xfff8ee, 2.7);
     key.position.set(2, -3, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -176,7 +176,7 @@ export class E1Viewer {
     });
   }
   setView(view) {
-    this.controls.target.set(0, 0, .62);
+    this.controls.target.set(0, 0, .73);
     this.camera.position.set(...(view === "front" ? [3.05, 0, .95] : view === "side" ? [0, -3.05, .95] : [2.05, -3.15, 1.28]));
     this.controls.update();
     this.render();

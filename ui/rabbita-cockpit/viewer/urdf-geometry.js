@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
+import * as Rend from '../moonrend-v1.mjs'
+import { STLLoader } from '../moonrend-v1.mjs'
 
 const loader = new STLLoader()
 const geometryCache = new Map()
@@ -39,10 +39,10 @@ function sanitizeGeometry(geometry) {
   }
 
   const normal = finiteAttributeArray(geometry.getAttribute('normal'), 3)
-  const sanitized = new THREE.BufferGeometry()
-  sanitized.setAttribute('position', new THREE.Float32BufferAttribute(position.array, 3))
+  const sanitized = new Rend.BufferGeometry()
+  sanitized.setAttribute('position', new Rend.Float32BufferAttribute(position.array, 3))
   if (normal && normal.array.length === position.array.length) {
-    sanitized.setAttribute('normal', new THREE.Float32BufferAttribute(normal.array, 3))
+    sanitized.setAttribute('normal', new Rend.Float32BufferAttribute(normal.array, 3))
   } else {
     sanitized.computeVertexNormals()
   }
@@ -97,8 +97,7 @@ export async function loadMeshGeometry(url) {
 // follow paths embedded in a model.
 export async function parseMesh(url, bytes) {
   if (!/\.obj$/i.test(url)) return sanitizeGeometry(loader.parse(bytes))
-  const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js')
-  const objects = new OBJLoader().parse(new TextDecoder().decode(bytes))
+  const objects = new Rend.OBJLoader().parse(new TextDecoder().decode(bytes))
   const parts = []
   objects.traverse(object => {
     if (object.isMesh) parts.push(object.geometry.getAttribute('position').array)
@@ -108,8 +107,8 @@ export async function parseMesh(url, bytes) {
   const positions = new Float32Array(parts.reduce((count, part) => count + part.length, 0))
   let offset = 0
   for (const part of parts) { positions.set(part, offset); offset += part.length }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const geometry = new Rend.BufferGeometry()
+  geometry.setAttribute('position', new Rend.BufferAttribute(positions, 3))
   return sanitizeGeometry(geometry)
 }
 
@@ -117,13 +116,13 @@ export function primitiveGeometry(item) {
   const positive = value => Number.isFinite(value) && value > 0
   if (item.geometry_kind === 'box') {
     const size = item.size.trim().split(/\s+/).map(Number)
-    if (size.length === 3 && size.every(positive)) return new THREE.BoxGeometry(...size)
+    if (size.length === 3 && size.every(positive)) return new Rend.BoxGeometry(...size)
   }
   if (item.geometry_kind === 'sphere' && positive(item.radius)) {
-    return new THREE.SphereGeometry(item.radius, 20, 12)
+    return new Rend.SphereGeometry(item.radius, 20, 12)
   }
   if (item.geometry_kind === 'cylinder' && positive(item.radius) && positive(item.length)) {
-    return new THREE.CylinderGeometry(item.radius, item.radius, item.length, 24).rotateX(Math.PI / 2)
+    return new Rend.CylinderGeometry(item.radius, item.radius, item.length, 24).rotateX(Math.PI / 2)
   }
   throw new Error('Missing or unsupported URDF dimensions')
 }

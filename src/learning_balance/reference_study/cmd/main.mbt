@@ -18,7 +18,7 @@ fn argument(
 async fn main {
   let args = @env.args()
   let report = @study.run(
-    argument(args, "--library"),
+    argument(args, "--library", fallback="moonphys"),
     argument(args, "--scene"),
     argument(args, "--config"),
     argument(args, "--collection"),

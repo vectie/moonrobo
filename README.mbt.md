@@ -6,6 +6,13 @@
 
 MoonRobo is the physical-world interface layer for the Moon agent suite.
 
+The local cockpit renders with MoonRend. See the [MoonPhys guide](src/learning_physics/MOONPHYS.md)
+for G1 browser simulation, CPU evaluation and scene conversion. The
+[LunaGrad learner](src/learning_aligned/LUNAGRAD.md) has its own FP32
+configuration and qualification requirements. The [compact E1 trainer](src/learning_e1_training/README.md)
+fits a simulation-only model on CPU. Historical comparison
+results retain the simulator and training runtime that produced them.
+
 It brings robots into the same operating model as MoonDesk, MoonTown,
 MoonBook, MoonClaw, and MoonGate while keeping the physical execution boundary
 explicit and auditable.
@@ -32,9 +39,9 @@ The [E1 commissioning findings](docs/E1_COMMISSIONING_FINDINGS.md) record the
 January SDK fixes and supervised two-elbow hardware trials. The
 [E1 deployment runbook](deploy/e1/README.md) includes read-only live mirroring
 and isolated regression tests. The selected
-[LunaKine plan](docs/LUNAKINE_DEPLOYMENT_PLAN.md) keeps LibTorch/CUDA training
-in MoonRobo, LunaFlux/MiniCPM on DGX Spark, and actor inference on the separate
-Ascend host. Physical actor qualification remains separate from the elbow demo.
+[E1 workflows](src/learning_e1_training/README.md) use MoonPhys for simulation
+and LunaKine for portable actor evaluation. E1 scalar fitting is a diagnostic.
+Physical actor qualification remains separate from the elbow demo.
 
 ## Open MoonRobo
 

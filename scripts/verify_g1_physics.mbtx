@@ -1,12 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -23,8 +23,12 @@ fn array(value : Json) -> Array[Json] raise {
 }
 
 ///|
-async fn run(exe : String, args : Array[String]) -> String {
-  let (code, stdout, stderr) = native_collect_output(exe, args)
+async fn run(root : String, output : String, program : String, args : Array[String]) -> String {
+  let command = [
+    "-C", root, "run", "--quiet", "--target", "native",
+    "--target-dir", output + "/_build", program, "--", ..args,
+  ]
+  let (code, stdout, stderr) = @process.collect_output("moon", command)
   assert_eq(code, 0, msg=stderr.text())
   stdout.text()
 }
@@ -32,21 +36,20 @@ async fn run(exe : String, args : Array[String]) -> String {
 ///|
 async fn main {
   let args = @env.args()
-  assert_eq(
-    args.length(),
-    3,
-    msg="usage: verify_g1_physics.mbtx ABSOLUTE_REPO ABSOLUTE_OUTPUT",
-  )
+  guard args.length() == 3 else {
+    fail("usage: verify_g1_physics.mbtx ABSOLUTE_REPO ABSOLUTE_OUTPUT")
+  }
+  let library="moonphys"
   let root = args[1]
   let output = args[2]
-  let launcher = root + "/scripts/run_native_learning.mbtx"
+  guard root.has_prefix("/") && output.has_prefix("/") else { fail("expected absolute paths") }
+  if !@fs.exists(output) { @fs.mkdir(output, recursive=true) }
   let experiment = root + "/examples/learning/g1-cpu-experiment.json"
-  let provider = root + "/providers/motion_learning/cpu_physics.py"
   let scene = root + "/target/mujoco_menagerie/unitree_g1/scene_mjx.xml"
   for name in ["first", "repeat"] {
     ignore(
-      run(launcher, [
-        provider,
+      run(root, output, "src/learning_physics/cli", [
+        "--library", library,
         "--scene",
         scene,
         "--experiment",
@@ -77,27 +80,28 @@ async fn main {
     }
     let last = steps[steps.length() - 1]
     assert_true(
-      field(last, "terminated") == true.to_json() ||
-      field(last, "truncated") == true.to_json(),
+      field(last, "terminated") == Json(true) ||
+      field(last, "truncated") == Json(true),
     )
   }
   let report = @json.parse(@fs.read_file(output + "/first/report.json").text())
-  assert_eq(field(report, "evidence_class"), "physics-simulation".to_json())
+  assert_eq(field(report, "evidence_class"), Json("physics-simulation"))
+  if library == "moonphys" {
+    assert_eq(field(field(report, "physics_profile"), "engine"), Json("moonphys.articulation.v1"))
+  }
   let trials = array(field(report, "trials"))
   assert_eq(trials.length(), episodes.length())
   for i, trial in trials {
     let steps = array(field(episodes[i], "steps"))
     assert_eq(field(trial, "episode_id"), field(episodes[i], "id"))
-    assert_eq(field(trial, "steps"), steps.length().to_json())
+    assert_eq(field(trial, "steps"), Json(steps.length()))
     assert_eq(
       field(trial, "failed"),
       field(steps[steps.length() - 1], "terminated"),
     )
   }
-  let executable = root +
-    "/_build/native/debug/build/cmd/motion_dataset/motion_dataset.exe"
   for split in ["train", "validation", "test"] {
-    let batch_text = run(executable, [
+    let batch_text = run(root, output, "cmd/motion_dataset", [
       output + "/first/dataset.json",
       split,
       "8",
@@ -121,13 +125,13 @@ async fn main {
   // Time-limit and physical terminal labels must be independently exercised.
   let config = @json.parse(@fs.read_file(experiment).text())
   guard config is Object(fields) else { fail("expected experiment") }
-  fields["duration_s"] = 0.02.to_json()
-  fields["controllers"] = ["position"].to_json()
+  fields["duration_s"] = Json(0.02)
+  fields["controllers"] = Json(["position"])
   let short_config = output + "/short.json"
   @fs.write_file(short_config, config.stringify(), create_mode=CreateOrTruncate)
   ignore(
-    run(launcher, [
-      provider,
+    run(root, output, "src/learning_physics/cli", [
+      "--library", library,
       "--scene",
       scene,
       "--experiment",
@@ -140,14 +144,14 @@ async fn main {
   for episode in array(field(short, "episodes")) {
     let steps = array(field(episode, "steps"))
     assert_eq(steps.length(), 1)
-    assert_eq(field(steps[0], "terminated"), false.to_json())
-    assert_eq(field(steps[0], "truncated"), true.to_json())
+    assert_eq(field(steps[0], "terminated"), Json(false))
+    assert_eq(field(steps[0], "truncated"), Json(true))
   }
-  fields["action_noise_std_rad"] = 0.05.to_json()
+  fields["action_noise_std_rad"] = Json(0.05)
   @fs.write_file(short_config, config.stringify(), create_mode=CreateOrTruncate)
   ignore(
-    run(launcher, [
-      provider,
+    run(root, output, "src/learning_physics/cli", [
+      "--library", library,
       "--scene",
       scene,
       "--experiment",
@@ -170,86 +174,4 @@ async fn main {
     "Verified G1 CPU physics: repeated transitions, state continuity, report bindings and truncation labels.",
   )
   println(field(report, "summaries").stringify(indent=2))
-}
-
-///|
-/// Checkpoint copies are validated or converted by the reviewed native loader.
-fn native_checkpoint_copy_command(
-  exe : String,
-  args : Array[String],
-) -> (String, Array[String])? raise {
-  if exe != "/bin/cp" || args.length() < 2 {
-    return None
-  }
-  if !args[0].has_suffix(".moon.json") &&
-    !args[0].has_suffix(".pt") &&
-    !args[1].has_suffix(".moon.json") {
-    return None
-  }
-  guard args.length() == 2 && args[1].has_suffix(".moon.json") else {
-    fail("checkpoint copies require SOURCE and native .moon.json DESTINATION")
-  }
-  let name = args[0].split("/").last().unwrap_or("").to_owned()
-  let kind = if name.contains("dynamics-seed-") {
-    "residual-dynamics"
-  } else if name.contains("actor-seed-") {
-    "g1-actor"
-  } else {
-    fail("unreviewed checkpoint copy kind: " + name)
-  }
-  let root = @env.args()[1]
-  Some(
-    (
-      root,
-      [
-        "run",
-        root + "/scripts/run_native_learning.mbtx",
-        root,
-        "src/learning_training/launch/cmd",
-        "checkpoint-copy",
-        args[0],
-        args[1],
-        kind,
-      ],
-    ),
-  )
-}
-
-///|
-/// Structured native dispatch. A .py argument is a reviewed provider descriptor, never an executable or an interpreter fallback.
-async fn native_collect_output(
-  exe : String,
-  args : Array[String],
-) -> (Int32, &@io.Data, &@io.Data) {
-  let suffix = "/scripts/run_native_learning.mbtx"
-  if exe.has_suffix(suffix) {
-    let root = exe[:exe.length() - suffix.length()].to_owned()
-    let command = ["run", exe, root, "src/learning_training/launch/cmd"]
-    command.append(args)
-    return @process.collect_output("moon", command, cwd=root)
-  }
-  if native_checkpoint_copy_command(exe, args) is Some((root, command)) {
-    return @process.collect_output("moon", command, cwd=root)
-  }
-  @process.collect_output(exe, args)
-}
-
-///|
-async fn native_process_run(
-  exe : String,
-  args : Array[String],
-  stdout? : &@process.ProcessOutput,
-  stderr? : &@process.ProcessOutput,
-) -> Int32 {
-  let suffix = "/scripts/run_native_learning.mbtx"
-  if exe.has_suffix(suffix) {
-    let root = exe[:exe.length() - suffix.length()].to_owned()
-    let command = ["run", exe, root, "src/learning_training/launch/cmd"]
-    command.append(args)
-    return @process.run("moon", command, cwd=root, stdout?, stderr?)
-  }
-  if native_checkpoint_copy_command(exe, args) is Some((root, command)) {
-    return @process.run("moon", command, cwd=root, stdout?, stderr?)
-  }
-  @process.run(exe, args, stdout?, stderr?)
 }

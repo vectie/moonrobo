@@ -359,9 +359,14 @@ async fn main {
     inspect_runtime_command(args)
     return
   }
+  if args.length() >= 2 &&
+    ["restart-capture", "restart-control", "restart-compare"].contains(args[1]) {
+    restart_command(args)
+    return
+  }
   guard args.length() >= 2 && ["emit-tape", "run", "diagnose"].contains(args[1]) else {
     fail(
-      "usage: gpu_audit inspect-runtime --adapter /absolute/LIB --device 0 --capacity-profile initial|paper-4096 --output /fresh/REPORT.json | emit-tape --output TAPE.json [--num-envs 2|4..4096] | {run|diagnose} --adapter LIB --manifest FILE --manifest-sha256 SHA --scene MJCF --tape TAPE.json --output REPORT.json [run: --oracle SDK_TRACE.json; diagnose: --diagnostic-sdk SDK_DIAGNOSTIC.json (N2 only)] [--capacity-profile initial|paper-4096 --self-collisions true|false --device 0 --max-host-mib 8192 --max-device-mib 8192 --timeout-seconds 180]",
+      "usage: gpu_audit {inspect-runtime|emit-tape|run|diagnose|restart-capture|restart-control|restart-compare} (see gpu_audit/README.md)",
     )
   }
   let output = required(args, "--output")

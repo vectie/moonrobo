@@ -143,7 +143,7 @@ pub async fn export_learning_stream(
     let legacy_noise = if !record_native && std > 0.0 {
       guard legacy_normals is Some(generate) else {
         fail(
-          "exact Torch CPU randn replay requires MOONROBO_TORCH_RNG_ADAPTER; native RNG must not certify this archive",
+          "This archive requires an unavailable random stream. Native sampling cannot certify it.",
         )
       }
       generate(noise_seed.to_int64(), n, actor.nu)

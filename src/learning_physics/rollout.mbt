@@ -157,7 +157,7 @@ pub fn Runtime::reference(
 }
 
 ///|
-/// Actual MuJoCo stepping. Injected normal draws permit shared Python/MoonBit fixtures.
+/// Step the selected dynamics backend with reproducible initial perturbations.
 pub fn Runtime::rollout(
   self : Runtime,
   case : Case,
@@ -199,7 +199,7 @@ pub fn Runtime::rollout(
     set_native(self, 1, i, normal() * 0.01)
   }
   // Forward after velocity perturbations without advancing simulation time.
-  step_native(self, 0)
+  self.backend.replace_state(self.backend.state)
   let initial = self.state()
   let indices = self.q_indices()
   let nominal = indices.map(i => initial[i])
@@ -361,8 +361,10 @@ pub fn Runtime::dataset(
   {
     "format": "moonrobo.motion-dataset.v1",
     "dataset_id": "g1-cpu-physics",
-    "model_ref": "mujoco-menagerie:\{source_revision}:unitree_g1/scene_mjx.xml",
-    "provenance": "MuJoCo CPU transitions; original procedural references, not mocap or hardware",
+    "model_ref": Json("moonphys:\{source_revision}"),
+    "provenance": Json(
+      "MoonPhys articulated CPU transitions with convex and primitive contacts, procedural references",
+    ),
     "frame_convention": "MuJoCo qpos/qvel; world Z up; free-root quaternion wxyz; gravity in root frame",
     "dt_s": dt,
     "state_axes": q,

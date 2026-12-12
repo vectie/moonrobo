@@ -1188,16 +1188,11 @@ pub async fn run_policy(
         @fs.read_file("src/learning_training/physics/runner.mbt").binary(),
       ),
     ),
-    "preserved_python_provider_sha256": Json(
-      @artifacts.sha256(
-        @fs.read_file("providers/motion_learning/policy.py").binary(),
-      ),
-    ),
     "any_qualified": Json(
       runs.any(run => try! (field(run, "qualifies") == Json(true))),
     ),
     "physical_execution_allowed": false,
-    "parity_status": "awaiting-python-comparison",
+    "parity_status": "native-only",
   }
   @fs.write_file(
     output + "/report.json",

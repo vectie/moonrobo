@@ -1,0 +1,128 @@
+{
+  "format": "moonrobo.aligned-motion-verification.v1",
+  "manifest_sha256": "ef5554a005f37232ef0a38f474226d423ee6bc59d5c6eec28383d8bc0f340318",
+  "model_sha256": "a7c192dbc0d64d537166f6454559b125ab3c5c344abe57e7524efc095d977391",
+  "physics_profile": {
+    "engine": "moonphys.articulation.v1",
+    "contact_model": "capsule, convex mesh, sphere, box-corner and sampled cylinder supports",
+    "contact_pairs": 0,
+    "floor_pairs": 0,
+    "supports": 72,
+    "mesh_colliders": 24,
+    "packed_meshes": 0,
+    "self_contact": "nonadjacent spheres and convex meshes plus configured pairs"
+  },
+  "model_identity": {
+    "format": "moonrobo.moonphys-inputs.v1",
+    "physics_version": "moonphys.articulation.v1",
+    "scene_sha256": "a7c192dbc0d64d537166f6454559b125ab3c5c344abe57e7524efc095d977391",
+    "body_sha256": "ce7f8cc1e4a3fa5d032ead2a24610a1b40b5f0a48c5f114eaafe561f51e772f5",
+    "collision_meshes": [
+      [
+        "meshes/pelvis_contour_link.STL",
+        "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420"
+      ],
+      [
+        "meshes/left_hip_pitch_link.STL",
+        "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4"
+      ],
+      [
+        "meshes/left_hip_roll_link.STL",
+        "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf"
+      ],
+      [
+        "meshes/left_hip_yaw_link.STL",
+        "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b"
+      ],
+      [
+        "meshes/left_knee_link.STL",
+        "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477"
+      ],
+      [
+        "meshes/left_ankle_pitch_link.STL",
+        "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d"
+      ],
+      [
+        "meshes/right_hip_pitch_link.STL",
+        "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6"
+      ],
+      [
+        "meshes/right_hip_roll_link.STL",
+        "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6"
+      ],
+      [
+        "meshes/right_hip_yaw_link.STL",
+        "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668"
+      ],
+      [
+        "meshes/right_knee_link.STL",
+        "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8"
+      ],
+      [
+        "meshes/right_ankle_pitch_link.STL",
+        "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9"
+      ],
+      [
+        "meshes/torso_link_rev_1_0.STL",
+        "11ddb46f2098efbbd8816b1d65893632d8e78be936376c7cdcd6771899ccc723"
+      ],
+      [
+        "meshes/logo_link.STL",
+        "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b"
+      ],
+      [
+        "meshes/head_link.STL",
+        "005fb67fbd3eff94aa8bf4a6e83238174e9f91b6721f7111594322f223724411"
+      ],
+      [
+        "meshes/left_shoulder_yaw_link.STL",
+        "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e"
+      ],
+      [
+        "meshes/left_elbow_link.STL",
+        "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3"
+      ],
+      [
+        "meshes/left_wrist_roll_link.STL",
+        "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c"
+      ],
+      [
+        "meshes/left_wrist_pitch_link.STL",
+        "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9"
+      ],
+      [
+        "meshes/left_wrist_yaw_link.STL",
+        "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b"
+      ],
+      [
+        "meshes/right_shoulder_yaw_link.STL",
+        "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5"
+      ],
+      [
+        "meshes/right_elbow_link.STL",
+        "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab"
+      ],
+      [
+        "meshes/right_wrist_roll_link.STL",
+        "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f"
+      ],
+      [
+        "meshes/right_wrist_pitch_link.STL",
+        "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477"
+      ],
+      [
+        "meshes/right_wrist_yaw_link.STL",
+        "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6"
+      ]
+    ],
+    "includes": []
+  },
+  "clip_count": 1,
+  "resampled_frames": 6574,
+  "reset_bins": 132,
+  "control_dt": 0.02,
+  "all_clip_hashes_verified": true,
+  "reference_storage": "eager",
+  "reference_backend": "native-f64-eager",
+  "hardware_execution": false
+}

@@ -1,13 +1,14 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -264,7 +265,7 @@ async fn extended_provider_digest(
     assert_eq(field(report, "provider_source"), "src/learning_studies/long.mbt")
     digest(root + "/src/learning_studies/long.mbt")
   } else {
-    digest(folder + "/provider-sources/learned_balance_long.py")
+    digest(folder + "/provider-sources/learned_balance_long.mbt")
   }
 }
 

@@ -1,5 +1,5 @@
 ///|
-/// Deferred native fixtures require the real MuJoCo library and G1 model.
+/// Exercise MoonPhys using a native scene fixture.
 struct TestFixture {
   runtime : @physics.Runtime
   geometry : @balance.Kinematics
@@ -13,10 +13,8 @@ struct TestFixture {
 
 ///|
 fn test_fixture() -> TestFixture raise {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail("deferred native tests require MOONROBO_MUJOCO_LIBRARY")
-  }
-  let scene = @env.get_env_var("MOONROBO_MUJOCO_SCENE").unwrap_or(
+  let library = "moonphys"
+  let scene = @env.get_env_var("MOONROBO_G1_SCENE").unwrap_or(
     "target/mujoco_menagerie/unitree_g1/scene_mjx.xml",
   )
   let runtime = @physics.Runtime::open(library, scene)

@@ -1,6 +1,8 @@
 ///|
-/// GC-owned genuine MuJoCo model and data.
-pub type Runtime
+/// One immutable source description and independent simulation state.
+pub struct Runtime {
+  priv backend : Dynamics
+}
 
 ///|
 pub suberror PhysicsError {
@@ -8,110 +10,22 @@ pub suberror PhysicsError {
 }
 
 ///|
-#borrow(library, scene, names, data, identity)
-extern "c" fn open_native(
-  library : Bytes,
-  scene : Bytes,
-  require_servos : Bool,
-  names : FixedArray[Bytes],
-  data : FixedArray[Bytes],
-  identity : Bytes,
-) -> Runtime = "moonrobo_mj_open"
-
-///|
-#borrow(rt)
-extern "c" fn model_identity_native(rt : Runtime) -> Bytes = "moonrobo_mj_identity"
-
-///|
-#borrow(rt)
-extern "c" fn error_native(rt : Runtime) -> Bytes = "moonrobo_mj_error"
-
-///|
-/// The C header ABI compiled into this executable; zero means the optional
-/// MuJoCo headers were unavailable and opening a real runtime will fail.
-pub extern "c" fn compiled_mujoco_header_version() -> Int32 = "moonrobo_mj_header_version"
-
-///|
-#borrow(rt)
-extern "c" fn count_native(rt : Runtime, field : Int32) -> Int32 = "moonrobo_mj_count"
-
-///|
-#borrow(rt)
-extern "c" fn value_native(
-  rt : Runtime,
-  field : Int32,
-  index : Int32,
-) -> Double = "moonrobo_mj_value"
-
-///|
-#borrow(rt)
-extern "c" fn set_native(
-  rt : Runtime,
-  field : Int32,
-  index : Int32,
-  value : Double,
-) -> Unit = "moonrobo_mj_set"
-
-///|
-#borrow(rt, key)
-extern "c" fn reset_native(
-  rt : Runtime,
-  key : Bytes,
-  friction : Double,
-  unpowered : Bool,
-) -> Int32 = "moonrobo_mj_reset"
-
-///|
-#borrow(rt)
-extern "c" fn step_native(rt : Runtime, substeps : Int32) -> Unit = "moonrobo_mj_step"
-
-///|
-#borrow(rt)
-extern "c" fn snapshot_native(rt : Runtime, restore : Bool) -> Unit = "moonrobo_mj_snapshot"
-
-///|
-#borrow(rt)
-extern "c" fn saved_native(rt : Runtime, restore : Bool) -> Unit = "moonrobo_mj_saved"
-
-///|
-#borrow(rt)
-extern "c" fn name_native(rt : Runtime, index : Int32) -> Bytes = "moonrobo_mj_name"
-
-///|
+/// The engine argument is a discriminator. External library paths are rejected.
 pub fn Runtime::open(
   library : String,
   scene : String,
   require_position_servos~ : Bool = true,
 ) -> Runtime raise PhysicsError {
-  let rt = open_native(
-    @utf8.encode(library),
-    @utf8.encode(scene),
-    require_position_servos,
-    [],
-    [],
-    b"",
-  )
-  checked_runtime(rt, library, scene)
-}
-
-///|
-fn checked_runtime(
-  rt : Runtime,
-  library : String,
-  scene : String,
-) -> Runtime raise PhysicsError {
-  let message = @utf8.decode_lossy(error_native(rt))
-  if message != "" {
+  guard library == "moonphys" else {
     raise Invalid(
-      "opening MuJoCo library '" +
-      library +
-      "' with scene '" +
-      scene +
-      "': " +
-      message,
+      "MoonPhys only. External simulator libraries are unsupported.",
     )
   }
-  rt
+  ignore(require_position_servos)
+  let xml = @io.read_file_to_string(scene) catch {
+    _ => raise Invalid("cannot read MoonPhys scene " + scene)
+  }
+  return Runtime::from_scene(xml, scene_path=scene)
 }
 
 ///|
@@ -191,25 +105,22 @@ pub fn Runtime::reset(
   if friction.is_nan() || friction.is_inf() || friction <= 0 {
     raise Invalid("friction must be finite and positive")
   }
-  if reset_native(self, @utf8.encode(keyframe), friction, unpowered) != 0 {
-    raise Invalid(@utf8.decode_lossy(error_native(self)))
-  }
+  self.backend.reset(keyframe, friction, unpowered)
 }
 
 ///|
 pub fn Runtime::save(self : Runtime) -> Unit {
-  saved_native(self, false)
+  self.backend.saved = self.backend.capture()
 }
 
 ///|
 pub fn Runtime::restore(self : Runtime) -> Unit {
-  saved_native(self, true)
+  try! self.backend.restore(self.backend.saved)
 }
 
 ///|
 pub fn Runtime::integration(self : Runtime) -> Array[Double] {
-  snapshot_native(self, false)
-  Array::makei(count_native(self, 4), i => value_native(self, 8, i))
+  self.backend.capture()
 }
 
 ///|
@@ -220,16 +131,18 @@ pub fn Runtime::set_integration(
   if state.length() != count_native(self, 4) {
     raise Invalid("integration state width differs")
   }
-  for i, v in state {
-    set_native(self, 3, i, v)
-  }
-  snapshot_native(self, true)
+  self.backend.restore(state)
 }
 
 ///|
 pub fn Runtime::shift_xy(self : Runtime, x : Double, y : Double) -> Unit {
-  set_native(self, 2, 0, value_native(self, 0, 0) + x)
-  set_native(self, 2, 1, value_native(self, 0, 1) + y)
+  let a = value_native(self, 0, 0) + x
+  let b = value_native(self, 0, 1) + y
+  if a.is_nan() || b.is_nan() || a.is_inf() || b.is_inf() {
+    return
+  }
+  set_native(self, 2, 0, a)
+  set_native(self, 2, 1, b)
 }
 
 ///|
@@ -282,6 +195,9 @@ pub fn Runtime::step(
   action : Array[Double],
   substeps : Int32,
 ) -> Array[Double] raise PhysicsError {
+  if self.backend.inspection {
+    raise Invalid("inspection-only model cannot step")
+  }
   if substeps < 1 {
     raise Invalid("substeps must be positive")
   }
@@ -289,7 +205,7 @@ pub fn Runtime::step(
   for i, v in action {
     set_native(self, 0, i, v)
   }
-  step_native(self, substeps)
+  self.backend.advance(substeps)
   let state = self.state()
   if state.any(v => v.is_nan() || v.is_inf()) {
     raise Invalid("nonfinite simulator state")
@@ -482,7 +398,7 @@ pub fn Runtime::joint_velocity_address(
 }
 
 ///|
-/// Set qpos/qvel/activation together, then recompute MuJoCo derived quantities.
+/// Set qpos/qvel/activation together, then recompute derived quantities.
 pub fn Runtime::set_state(
   self : Runtime,
   state : Array[Double],
@@ -491,10 +407,8 @@ pub fn Runtime::set_state(
   if state.length() != nq + nv + na || state.any(v => v.is_nan() || v.is_inf()) {
     raise Invalid("invalid state width or nonfinite state")
   }
-  for i, v in state {
-    set_native(self, 5, i, v)
-  }
-  step_native(self, 0)
+  let d = self.backend
+  return d.replace_state({ q: state[:nq].to_owned(), v: state[nq:].to_owned(), })
 }
 
 ///|
@@ -521,10 +435,18 @@ pub fn Runtime::configure_joint_actuator(
     effort == 0 {
     raise Invalid("invalid actuator configuration")
   }
-  set_native(self, 6, aid, kp)
-  set_native(self, 7, aid, kd)
-  set_native(self, 8, aid, effort)
-  set_native(self, 9, aid, armature)
+  let d = self.backend
+  let hinges = d.engine.hinges.copy()
+  let id = d.model.order[aid]
+  hinges[id] = {
+    ..hinges[id],
+    kp,
+    kd,
+    min_force: -effort,
+    max_force: effort,
+    armature,
+  }
+  return d.configure(d.engine.links, hinges)
 }
 
 ///|
@@ -577,14 +499,25 @@ pub fn Runtime::set_torso_com_offset(
   if body < 0 {
     raise Invalid("missing torso body: " + body_name)
   }
-  for i, v in offset {
-    set_native(self, 13, body * 3 + i, v)
-  }
+  let d = self.backend
+  guard body > 0 else { raise Invalid("world has no COM") }
+  let links = d.engine.links.copy()
+  let center = d.model.tree.links[body - 1].center.add(
+    @geo.vec3(offset[0], offset[1], offset[2]),
+  )
+  links[body - 1] = { ..links[body - 1], center, }
+  return d.configure(links, d.engine.hinges)
 }
 
 ///|
 pub fn Runtime::reset_data(self : Runtime) -> Unit {
-  step_native(self, -1)
+  let d = self.backend
+  try! d.replace_state({
+    q: d.model.initial.q.copy(),
+    v: d.model.initial.v.copy(),
+  })
+  d.ctrl = Array::make(d.ctrl.length(), 0.0)
+  d.elapsed = 0
 }
 
 ///|
@@ -765,31 +698,25 @@ pub fn Runtime::point_jacobian(
 }
 
 ///|
-#borrow(library, source, output)
-extern "c" fn compile_native(
-  library : Bytes,
-  source : Bytes,
-  output : Bytes,
-) -> Bytes = "moonrobo_mj_compile"
-
-///|
-/// Compile arbitrary URDF/MJCF using real MuJoCo, without runtime model restrictions.
+/// Convert the MoonPhys URDF subset to an MJCF scene.
 pub fn compile_xml_to_mjcf(
   library : String,
   source : String,
   output : String,
 ) -> String raise PhysicsError {
-  let result = @utf8.decode_lossy(
-    compile_native(
-      @utf8.encode(library),
-      @utf8.encode(source),
-      @utf8.encode(output),
-    ),
-  )
-  if result.has_prefix("error: ") {
-    raise Invalid(result)
+  guard library == "moonphys" else {
+    raise Invalid("Only the MoonPhys compiler is supported")
   }
-  result
+  let bytes = @io.read_file_to_bytes(source) catch {
+    _ => raise Invalid("cannot read URDF")
+  }
+  let xml = @tree.urdf(@utf8.decode(bytes)) catch {
+    err => raise Invalid("MoonPhys URDF: " + err.to_string())
+  }
+  @io.write_file(output, @utf8.encode(xml)) catch {
+    _ => raise Invalid("cannot write compiled model")
+  }
+  return "moonphys.urdf.v1"
 }
 
 ///|
@@ -807,7 +734,6 @@ pub fn Runtime::set_recorded_state(
 ) -> Unit raise PhysicsError {
   self.set_state(state)
   self.set_control(action)
-  step_native(self, -2)
 }
 
 ///|
@@ -822,7 +748,7 @@ pub fn Runtime::body_positions(
 }
 
 ///|
-/// Each body rotation is row-major length 9, from MuJoCo data.xmat.
+/// Each world-space body rotation is a row-major 3x3 matrix.
 pub fn Runtime::body_rotations(
   self : Runtime,
   include_world~ : Bool = true,
@@ -839,7 +765,7 @@ pub fn Runtime::root_body_index(self : Runtime) -> Int32 {
 }
 
 ///|
-/// mj_objectVelocity BODY in world axes, angular xyz followed by linear xyz.
+/// World-space body velocity, angular xyz followed by linear xyz.
 pub fn Runtime::body_object_velocity_world(
   self : Runtime,
   id : Int32,
@@ -861,21 +787,13 @@ pub fn Runtime::restore_disable_flags(self : Runtime) -> Unit {
 }
 
 ///|
-#borrow(rt)
-extern "c" fn floor_distance_native(rt : Runtime, body : Int32) -> Double = "moonrobo_mj_floor_distance"
-
-///|
-#borrow(rt)
-extern "c" fn self_penetration_native(rt : Runtime) -> Double = "moonrobo_mj_self_penetration"
-
-///|
 /// Minimum signed distance from this body's collision geoms to world planes.
 pub fn Runtime::body_floor_distance(
   self : Runtime,
   body : Int32,
 ) -> Double raise PhysicsError {
   self.check_body(body)
-  let value = floor_distance_native(self, body)
+  let value = self.backend.floor_distance(body)
   guard !value.is_nan() && !value.is_inf() else {
     raise Invalid(
       "body has no collision geometry/ground plane or geomDistance is unavailable",
@@ -887,7 +805,7 @@ pub fn Runtime::body_floor_distance(
 ///|
 /// Deepest active non-ground contact penetration after forward kinematics.
 pub fn Runtime::self_penetration(self : Runtime) -> Double {
-  self_penetration_native(self)
+  self.backend.worst().2
 }
 
 ///|
@@ -920,14 +838,6 @@ pub fn Runtime::collision_contacts(self : Runtime) -> Array[Contact] {
 }
 
 ///|
-#borrow(rt)
-extern "c" fn body_box_native(
-  rt : Runtime,
-  body : Int32,
-  field : Int32,
-) -> Double = "moonrobo_mj_body_box"
-
-///|
 /// Collision box local center and half sizes. Fails for multiple geoms,
 /// non-box geometry or a rotated local box rather than assuming a sole shape.
 pub fn Runtime::body_box(
@@ -935,9 +845,10 @@ pub fn Runtime::body_box(
   body : Int32,
 ) -> (Array[Double], Array[Double]) raise PhysicsError {
   self.check_body(body)
-  let values = Array::makei(6, k => body_box_native(self, body, k))
-  guard values.all(v => !v.is_nan() && !v.is_inf()) else {
+  let d = self.backend
+  guard d.model.geometries.filter(g => g.body == body - 1) is [geom] &&
+    geom.axis_box is Some((center, half)) else {
     raise Invalid("body must have one axis-aligned collision box")
   }
-  (values[:3].to_owned(), values[3:].to_owned())
+  return ([center.x, center.y, center.z], [half.x, half.y, half.z])
 }

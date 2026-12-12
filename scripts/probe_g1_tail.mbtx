@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -46,10 +47,16 @@ async fn main {
   let output = args[5]
   @fs.mkdir(output, recursive=true)
   @fs.mkdir(output + "/provider-sources", recursive=true)
-  for name in ["model_probe.py", "policy.py", "dynamics.py", "cpu_physics.py"] {
+  for
+    (name, path) in [
+      ("model_probe.mbt", "src/learning_probes/study/model.mbt"),
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -67,7 +74,7 @@ async fn main {
   let (code, stdout, stderr) = native_collect_output(
     root + "/scripts/run_native_learning.mbtx",
     [
-      root + "/providers/motion_learning/model_probe.py",
+      "model_probe.py",
       "--initial",
       args[2] + "/fit/dynamics-seed-0.moon.json",
       "--corrected",
@@ -107,8 +114,8 @@ async fn main {
     "actor_sha256": field(report, "actor_sha256"),
     "checkpoints": field(report, "checkpoints"),
     "maximum_restore_error": field(report, "maximum_restore_error"),
-    "records": records.length().to_json(),
-    "omitted_windows": omitted.length().to_json(),
+    "records": Json(records.length()),
+    "omitted_windows": Json(omitted.length()),
     "summaries": field(report, "summaries"),
     "physical_execution_allowed": false,
   }

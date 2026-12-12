@@ -203,7 +203,7 @@ fn evaluated_reasons(
     for body_id in body_ids {
       let body = runtime.body_world_pos(body_id)
       guard body.length() == 3 && !body[2].is_nan() && !body[2].is_inf() else {
-        fail("nonfinite MuJoCo body height")
+        fail("nonfinite body height")
       }
       minimum = minimum.min(body[2])
     }
@@ -237,13 +237,17 @@ fn evaluated_reasons(
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 5 {
+    args.insert(2, "moonphys")
+  }
   guard args.length() == 6 else {
     fail(
-      "usage: filter_bones_seed_g1.mbtx UNFILTERED_MANIFEST LIBMUJOCO SCENE_MJCF CACHE_DIR FILTER_CONFIG",
+      "usage: filter_bones_seed_g1.mbtx UNFILTERED_MANIFEST [LIBRARY] SCENE_MJCF CACHE_DIR FILTER_CONFIG",
     )
   }
   let source_manifest = args[1]
   let library = args[2]
+  guard library == "moonphys" else { fail("Only MoonPhys is supported") }
   let scene = args[3]
   let cache = args[4]
   let config_path = args[5]
@@ -287,12 +291,10 @@ async fn main {
       "original BONES-SEED G1 archive is missing or changed; set MOONROBO_BONES_ARCHIVE",
     )
   }
-  guard @fs.exists(scene) && @fs.exists(library) else {
-    fail("real MuJoCo library and compiled G1 scene are required")
-  }
+  guard @fs.exists(scene) else { fail("compiled G1 scene missing") }
   let scene_hash = file_sha256(scene)
   let scene_assets_sha256 = scene_assets_hash(parent(scene))
-  let library_hash = file_sha256(library)
+  let library_hash = "moonphys.articulation.v1"
   let runtime = @mujoco.Runtime::open(
     library,
     scene,
@@ -300,7 +302,7 @@ async fn main {
   )
   let (nq, nv, _, nu) = runtime.dimensions()
   guard nq == 36 && nv == 35 && nu == 29 else {
-    fail("filter needs a real compiled free-root 29-DoF G1 MuJoCo model")
+    fail("filter needs a compiled free-root 29-DoF G1 model")
   }
   let kin = @physics.kinematics(runtime)
   let layout = @physics.joint_layout(runtime)
@@ -468,11 +470,11 @@ async fn main {
     "config": config,
     "scene_sha256": Json(scene_hash),
     "scene_assets_sha256": Json(scene_assets_sha256),
-    "mujoco_library_sha256": Json(library_hash),
     "g1_archive_sha256": Json(archive_hash),
-    "mujoco_version": Json(runtime.version()),
+    "physics_version": Json(runtime.version()),
+    "physics_profile": runtime.physics_profile(),
     "sampling_hz": 50,
-    "minimum_link_height": "minimum MuJoCo body origin z, excluding world, after mj_forward",
+    "minimum_link_height": "minimum body origin z, excluding world, after forward kinematics",
     "floor_z_m": 0.0,
     "elevated_rule": "z_min > 0.20 m for >=30 consecutive 50 Hz samples",
     "penetration_rule": "z_min < -0.12 m at any sample, or z_min < -0.08 m at >80% of samples",
@@ -487,8 +489,7 @@ async fn main {
   guard file_sha256(source_manifest) == source_hash &&
     file_sha256(config_path) == config_hash &&
     file_sha256(scene) == scene_hash &&
-    scene_assets_hash(parent(scene)) == scene_assets_sha256 &&
-    file_sha256(library) == library_hash else {
+    scene_assets_hash(parent(scene)) == scene_assets_sha256 else {
     fail("filter inputs changed while decisions were being produced")
   }
   save_json(output_manifest, Json(source_fields))

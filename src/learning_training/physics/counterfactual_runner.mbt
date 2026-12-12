@@ -229,7 +229,8 @@ pub async fn run_counterfactual(
     Object(fields) => {
       fields["dataset_id"] = Json("g1-counterfactual-physical-branches")
       fields["provenance"] = Json(
-        "MuJoCo restored training-only pre-fall integration states; antithetic finite action pulses; source-family ownership retained",
+        runtime.version() +
+        " restored pre-fall training states with paired action pulses and retained source-family ownership",
       )
     }
     _ => ()

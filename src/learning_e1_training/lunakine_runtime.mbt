@@ -18,7 +18,7 @@ async fn portable_metadata(
 }
 
 ///|
-/// Loads Ascend inference only; no LibTorch plugin or training graph is loaded.
+/// Load the deployed Ascend actor.
 pub async fn load_lunakine_actor(
   directory : String,
   library : String,
@@ -27,7 +27,6 @@ pub async fn load_lunakine_actor(
   let (bundle, robot) = portable_metadata(directory)
   let deployed = @deployed.Actor::open_ascend(bundle, library, model)
   {
-    inner: None,
     robot: robot.identity.robot,
     spec: robot.source_spec,
     predict: (history, goals) => deployed.forward_embedded(history, goals),
@@ -42,7 +41,6 @@ pub async fn load_portable_reference(directory : String) -> Actor {
   let parameters = @fs.read_file(directory + "/parameters.f32").binary()
   let deployed = @deployed.Actor::reference(bundle, parameters[:])
   {
-    inner: None,
     robot: robot.identity.robot,
     spec: robot.source_spec,
     predict: (history, goals) => deployed.forward_embedded(history, goals),
@@ -52,7 +50,7 @@ pub async fn load_portable_reference(directory : String) -> Actor {
 
 ///|
 /// Same E1 full-clip evaluation protocol with an explicitly supplied actor.
-/// Runtime selection is independent of LibTorch/CUDA training configuration.
+/// Runtime selection is independent of training configuration.
 pub async fn evaluate_deployed_actor(
   actor : Actor,
   dataset_directory : String,
@@ -61,8 +59,13 @@ pub async fn evaluate_deployed_actor(
   backend~ : String,
   split~ : String = "validation",
   clip_indices~ : Array[Int32]? = None,
+  record_poses? : String,
+  record_workflow~ : Bool = false,
 ) -> Json {
   defer (actor.close() catch { _ => () })
+  guard !record_workflow || record_poses is Some(_) else {
+    fail("workflow recording requires a fresh pose directory")
+  }
   let dataset = open_dataset(dataset_directory)
   guard Json(dataset.robot) == Json(actor.robot) else {
     fail("actor and evaluation robot profiles differ")
@@ -75,6 +78,15 @@ pub async fn evaluate_deployed_actor(
     root_name="base_link",
   )
   let motion = load_motion(dataset_directory, dataset, kin, split)
+  let replay : PanelReplay? = record_poses.map(_ => {
+    joints: dataset.robot.joints,
+    tracks: {},
+    workflow: if record_workflow {
+      Some(Map([]))
+    } else {
+      None
+    },
+  })
   let report = evaluate_motion(
     actor,
     rt,
@@ -83,15 +95,19 @@ pub async fn evaluate_deployed_actor(
     motion,
     split,
     clip_indices?,
+    replay?,
   )
   guard report is Object(fields) else { fail("invalid deployed actor report") }
   fields["inference_backend"] = Json(backend)
   fields["split"] = Json(split)
+  record_physics(fields, mujoco_library)
+  if replay is Some(writer) && record_poses is Some(directory) {
+    writer.save(directory, report)
+  }
   @fs.write_file(
     output,
     @utf8.encode(report.stringify(indent=2)),
     create_mode=CreateNew,
   )
-  actor.close()
   report
 }

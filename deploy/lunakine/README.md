@@ -1,8 +1,9 @@
 # LunaKine two-host software deployment
 
 DGX Spark runs LunaFlux + MiniCPM. The separate Atlas 300V host runs LunaKine
-inference and MoonRobo's local reference/control loop. MoonRobo training stays
-LibTorch + CUDA. No LLM call belongs in the actor tick.
+inference and MoonRobo's local reference/control loop. Use an existing
+portable bundle for [E1 evaluation](../../src/learning_e1_training/README.md).
+No LLM call belongs in the actor tick.
 
 The Atlas task NIC connects to Spark; its other NIC connects to E1. Use distinct
 subnets and bind the task listener to the task-facing address. The robot NIC's
@@ -121,27 +122,23 @@ The catalog example is a software fixture, not a physical skill catalog.
 Replace its reference IDs with evaluated references only when the E1 adapter
 and its calibration/control contract are ready.
 
-## Export and replay
+## Bundle inspection and replay
 
 Use sibling checkouts `moonrobo`, `lunakine`, `moonnum`, and `moonphys` as listed
 in `moon.work`. From MoonRobo:
 
 ```sh
-moon run cmd/e1_train --target native -- export-lunakine --actor SOURCE_ACTOR --tensor-library LIBTORCH_PLUGIN --output NEW_BUNDLE
-moon run cmd/e1_train --target native -- compare-lunakine --actor SOURCE_ACTOR --tensor-library LIBTORCH_PLUGIN --bundle NEW_BUNDLE --output NEW_COMPARISON.json
-moon run scripts/make_actor_shadow_fixture.mbtx NEW_COMPARISON.json NEW_TAPE.json
-moon run cmd/e1_actor --release --target native -- shadow-reference NEW_BUNDLE NEW_TAPE.json NEW_REPORT.json
+moon run cmd/e1_train --target native -- evaluate-portable --bundle BUNDLE --dataset DATASET --output NEW_REPORT
+moon run cmd/e1_actor --release --target native -- shadow-reference BUNDLE EXISTING_TAPE.json NEW_REPORT.json
 ```
 
-The E1 CLI currently compiles the existing MuJoCo adapter. Set `CPATH` to the
-matching MuJoCo include directory when building. Source actor conversion needs
-the tensor plugin; the portable and LunaKine actor loaders do not load it.
-For the Atlas deployment path, the standalone entrypoint imports the deployment
-actor/shadow and typed task packages, and needs no MuJoCo headers or LibTorch:
+MoonPhys provides E1 simulation. The former tensor conversion and comparison
+commands have been removed. The standalone entrypoint uses the deployment
+actor, shadow and typed task packages.
 
 ```sh
-moon run cmd/e1_actor --release --target native -- inspect NEW_BUNDLE
-moon run cmd/e1_actor --release --target native -- reference NEW_BUNDLE INPUT_JSON NEW_OUTPUT_JSON
+moon run cmd/e1_actor --release --target native -- inspect BUNDLE
+moon run cmd/e1_actor --release --target native -- reference BUNDLE INPUT_JSON NEW_OUTPUT_JSON
 ```
 
 `INPUT_JSON` contains `history` rows and flat `goals`. These commands produce
@@ -151,7 +148,7 @@ also documents explicit Ascend inference for after the model/CANN target is
 qualified. Existing `e1_train` recorded-shadow commands remain compatibility
 wrappers around the same deployment-only shadow implementation.
 
-The generated tape contains synthetic conversion probes. For a real recording,
+Historical conversion tapes contain synthetic probes. For a real recording,
 `ActorReplayFrame` stores calibrated 99-feature observations, 730 goal features
 for the default actor, and 50 Hz capture timestamps. Replay replaces the 29
 previous-action features with the selected actor's own outputs. Reports include

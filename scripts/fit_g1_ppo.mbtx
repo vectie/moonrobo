@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -34,10 +35,16 @@ async fn main {
   let output = args[3]
   let launcher = root + "/scripts/run_native_learning.mbtx"
   @fs.mkdir(output, recursive=true)
-  for name in ["ppo.py", "policy.py", "cpu_physics.py", "dynamics.py"] {
+  for
+    (name, path) in [
+      ("ppo.mbt", "src/learning_training/physics/ppo_runner.mbt"),
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+    ] {
     @fs.write_file(
       output + "/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -60,7 +67,7 @@ async fn main {
   )
 
   let command = [
-    root + "/providers/motion_learning/ppo.py",
+    "ppo.py",
     "--train",
     args[2] + "/train-batch.json",
     "--scene",
@@ -82,12 +89,12 @@ async fn main {
   let log = run(launcher, command)
   @fs.write_file(output + "/training.log", log, create_mode=CreateOrTruncate)
   let report = @json.parse(@fs.read_file(output + "/report.json").text())
-  assert_eq(field(report, "format"), "moonrobo.g1-ppo-fit.v1".to_json())
+  assert_eq(field(report, "format"), Json("moonrobo.g1-ppo-fit.v1"))
   guard field(report, "runs") is Array(runs) else { fail("missing PPO runs") }
   assert_eq(runs.length(), 3)
   for result in runs {
-    assert_eq(field(result, "actor_changed"), true.to_json())
-    assert_eq(field(result, "reload_matches"), true.to_json())
+    assert_eq(field(result, "actor_changed"), Json(true))
+    assert_eq(field(result, "reload_matches"), Json(true))
     println(result.stringify())
   }
   println("PPO artifacts: " + output)

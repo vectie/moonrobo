@@ -1,13 +1,14 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -43,10 +44,15 @@ async fn main {
   let output = args[4]
   @fs.mkdir(output, recursive=true)
   @fs.mkdir(output + "/provider-sources", recursive=true)
-  for name in ["policy.py", "cpu_physics.py", "dynamics.py"] {
+  for
+    (name, path) in [
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -65,7 +71,7 @@ async fn main {
         fail("expected collection config")
       }
       config_fields.set("duration_s", 10)
-      config_fields.set("seeds", [70 + seed * 10 + index].to_json())
+      config_fields.set("seeds", Json([70 + seed * 10 + index]))
       config_fields.set(
         "action_noise_std_rad",
         if split == "train" {
@@ -83,7 +89,7 @@ async fn main {
       let destination = output + "/recollection-\{seed}-\{split}"
       println(
         run(launcher, [
-          root + "/providers/motion_learning/policy.py",
+          "policy.py",
           "collect",
           "--checkpoint",
           args[3] + "/actor-seed-\{seed}.moon.json",
@@ -110,7 +116,7 @@ async fn main {
         assert_eq(field(fresh, key), field(original, key))
       }
       for episode in episodes {
-        assert_eq(field(episode, "split"), split.to_json())
+        assert_eq(field(episode, "split"), Json(split))
         for step in array(field(episode, "steps")) {
           guard field(step, "time_s") is Number(time) else {
             fail("expected time")
@@ -134,7 +140,7 @@ async fn main {
   fields.set(
     "provenance", "Prior 132 episodes plus 24 ten-second-maximum policy recollections. Source-family splits preserved; new held-out episodes are appended, not training data. No padding after falls; no hardware data.",
   )
-  fields.set("episodes", combined.to_json())
+  fields.set("episodes", Json(combined))
   @fs.mkdir(output + "/collection", recursive=true)
   let merged = output + "/collection/dataset.json"
   @fs.write_file(merged, original.stringify(), create_mode=CreateOrTruncate)
@@ -162,9 +168,9 @@ async fn main {
       }
     }
     windows.push({
-      "split": split.to_json(),
-      "windows": count.to_json(),
-      "after_two_seconds": late_count.to_json(),
+      "split": Json(split),
+      "windows": Json(count),
+      "after_two_seconds": Json(late_count),
     })
     if split != "train" {
       let previous = @json.parse(
@@ -191,7 +197,7 @@ async fn main {
   @fs.write_file(
     output + "/refit.log",
     run(launcher, [
-      root + "/providers/motion_learning/dynamics.py",
+      "dynamics.py",
       "--train",
       output + "/train-batch.json",
       "--validation",
@@ -208,13 +214,13 @@ async fn main {
   let fit = @json.parse(@fs.read_file(output + "/fit/report.json").text())
   let result : Json = {
     "format": "moonrobo.g1-long-data-refit.v1",
-    "original_dataset_sha256": @crypto.bytes_to_hex_string(
+    "original_dataset_sha256": Json(@crypto.bytes_to_hex_string(
       @crypto.sha256(original_bytes.binary()),
-    ).to_json(),
-    "episodes": combined.length().to_json(),
-    "recollections": recollections.to_json(),
-    "new_steps_after_two_seconds": new_late_steps.to_json(),
-    "windows": windows.to_json(),
+    )),
+    "episodes": Json(combined.length()),
+    "recollections": Json(recollections),
+    "new_steps_after_two_seconds": Json(new_late_steps),
+    "windows": Json(windows),
     "prior_held_out_prefix_unchanged": true,
     "held_out_arrays_extended": true,
     "dynamics_diagnostics_passed": field(fit, "all_passed"),

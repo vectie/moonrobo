@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -29,7 +30,7 @@ async fn main {
   for mode in ["position", "policy"] {
     let report_path = output + "/" + mode + "-report.json"
     let command = [
-      root + "/providers/motion_learning/model_probe.py",
+      "model_probe.py",
       "--initial",
       args[2] + "/fit/dynamics-seed-0.moon.json",
       "--corrected",

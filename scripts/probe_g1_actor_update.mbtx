@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 async fn main {
@@ -21,12 +22,16 @@ async fn main {
   @fs.mkdir(output, recursive=true)
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
-    name in [
-      "actor_update_probe.py", "policy.py", "dynamics.py", "cpu_physics.py", "critic_probe.py",
+    (name, path) in [
+      ("actor_update_probe.mbt", "src/learning_probes/study/actor.mbt"),
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("critic_probe.mbt", "src/learning_probes/study/critic.mbt"),
     ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }

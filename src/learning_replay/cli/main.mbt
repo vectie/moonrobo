@@ -9,7 +9,7 @@ async fn main {
   let args = @env.args()
   guard args.length() >= 2 && args[1] == "reference-study" else {
     fail(
-      "usage: learning-replay reference-study --library LIBMUJOCO --scene SCENE.xml --study REPORT.json --references REFERENCE_DIRECTORY --output NEW_DIRECTORY [--source-directory RECORD_ROOT] [--seed N] [--start-step N] [--clip-ids '[\"motion-id\"]'] [--limit 8]",
+      "usage: learning-replay reference-study [--library moonphys] --scene SCENE.xml --study REPORT.json --references REFERENCE_DIRECTORY --output NEW_DIRECTORY [--source-directory RECORD_ROOT] [--seed N] [--start-step N] [--clip-ids '[\"motion-id\"]'] [--limit 8]",
     )
   }
   let known = [
@@ -37,7 +37,7 @@ async fn main {
     None => None
   }
   let result = @producer.export_reference_study(
-    library=required(options, "--library"),
+    library=options.get("--library").unwrap_or("moonphys"),
     scene=required(options, "--scene"),
     study_path=required(options, "--study"),
     references_directory=required(options, "--references"),

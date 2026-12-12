@@ -178,11 +178,10 @@ async function init() {
   $("start").disabled = true;
   $("start").textContent = "Opening lab…";
   status("Loading G1 model and physics…");
-  const [math, dense, backend, wasm, sim, view, manifest] = await Promise.all([
+  const [math, dense, backend, sim, view, manifest] = await Promise.all([
     import("./model.js"),
     import("./dense.wasm?url"),
-    import("@mujoco/mujoco"),
-    import("@mujoco/mujoco/mujoco.wasm?url"),
+    import("./physics.js"),
     import("./simulation.js"),
     import("./viewer.js"),
     get(url("manifest.json")),
@@ -190,38 +189,26 @@ async function init() {
   api = math;
   catalog = manifest;
   kernel = await WebAssembly.compile(await get(dense.default, "arrayBuffer"));
-  const [mj, policy, xml] = await Promise.all([
-    backend.default({
-      locateFile: (name) => (name.endsWith(".wasm") ? wasm.default : name),
-    }),
+  const [policy, xml] = await Promise.all([
     pack("final"),
     get(url("scene.xml"), "text"),
   ]);
   if (
-    mj.mj_versionString() !== "3.15.0" ||
     (await api.digest(new TextEncoder().encode(xml))) !==
       policy.meta.sceneSha256
   )
     throw Error("Wrong G1 scene or engine");
-  const vfs = new mj.MjVFS();
-  let model;
-  try {
-    for (let i = 0; i < manifest.meshes.length; i += 5)
-      await Promise.all(
-        manifest.meshes
-          .slice(i, i + 5)
-          .map(async (name) =>
-            vfs.addBuffer(
-              name,
-              new Uint8Array(await get(url(name), "arrayBuffer")),
-            ),
-          ),
-      );
-    model = mj.MjModel.from_xml_string(xml, vfs);
-  } finally {
-    vfs.delete();
-  }
-  lab = new sim.Simulation(mj, model, policy, policy);
+  const dynamics = backend.dynamics(xml);
+  const meshes = new Map();
+  const files = [...new Set([...dynamics.meshes,...dynamics.colliders])];
+  if (!files.every((file) => manifest.meshes.includes(file)))
+    throw Error("G1 mesh catalog mismatch");
+  for (let i = 0; i < files.length; i += 5)
+    await Promise.all(files.slice(i, i + 5).map(async (name) =>
+      meshes.set(name, new Uint8Array(await get(url(name), "arrayBuffer")))));
+  dynamics.attach(meshes);
+  const model = backend.visuals(dynamics, meshes);
+  lab = new sim.Simulation(dynamics, policy, policy);
   viewer = new view.Viewer($("scene"), model, (x, y) => lab.push(x, y), {
     lane: selectedLane,
   });
@@ -436,10 +423,10 @@ for (const b of document.querySelectorAll("[data-film]"))
 
 let selectedLane = "world";
 const initialLayers =
-  new URLSearchParams(location.search).get("overlay")?.split(",") ?? [];
+  new URLSearchParams(location.search).get("overlay")?.split(",") ?? ["moonphys"];
 const overlays = {
   goal: initialLayers.includes("goal"),
-  physics: initialLayers.includes("mujoco"),
+  physics: initialLayers.includes("moonphys") || initialLayers.includes("mujoco"),
 };
 function syncView() {
   const split = $("split-view").checked,
@@ -465,7 +452,7 @@ function syncView() {
             ? "Predicted pose · translucent blue"
             : "Predicted pose · solid",
           goal: "Reference pose · translucent gray (G)",
-          physics: "MuJoCo pose · solid (S)",
+          physics: "MoonPhys pose · solid (S)",
         }[k];
     b.disabled = k === "physics" && !world && !split;
     b.setAttribute(

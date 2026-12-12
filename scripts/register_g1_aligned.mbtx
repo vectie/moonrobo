@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -35,6 +36,11 @@ async fn run(executable : String, args : Array[String]) -> String {
 }
 
 ///|
+async fn run_cli(root:String, command:String, args:Array[String]) -> String {
+  run("moon",["-C", root, "run", "--quiet", "--target", "native", "cmd/" + command, "--", ..args])
+}
+
+///|
 async fn sha(path : String) -> String {
   run("/usr/bin/shasum", ["-a", "256", path]).split(" ").to_array()[0].to_owned()
 }
@@ -43,8 +49,8 @@ async fn sha(path : String) -> String {
 async fn main {
   let args = @env.args()
   assert_true(
-    args.length() == 7 || args.length() == 9,
-    msg="usage: register_g1_aligned.mbtx REPO STUDY MOTION_DIR MOONDATA_ROOT ID OUTPUT_JSON [PHYSICS_LIBRARY PHYSICS_ARTIFACT]",
+    args.length() == 7,
+    msg="usage: register_g1_aligned.mbtx REPO STUDY MOTION_DIR MOONDATA_ROOT ID OUTPUT_JSON",
   )
   let root = args[1]
   let study = args[2]
@@ -55,14 +61,9 @@ async fn main {
     field(evaluation, "format"),
     "moonrobo.supermimic-full-clip-evaluation.v1",
   )
-  let checkpoint = if @fs.exists(study + "/checkpoint.json") {
-    study + "/checkpoint.json"
-  } else if @fs.exists(study + "/checkpoint.pt") {
-    study + "/checkpoint.pt"
-  } else {
-    fail(
-      "retained checkpoint.json or original checkpoint.pt is required; no invented or renamed replay",
-    )
+  let checkpoint=study+"/checkpoint.json"
+  guard @fs.exists(checkpoint) && field(field(report,"identity"),"backend")==Json("moonphys.articulation.v1") else {
+    fail("Registration requires an original MoonPhys checkpoint. Archived external checkpoints cannot be replayed.")
   }
   assert_eq(field(report, "checkpoint_sha256"), Json(sha(checkpoint)))
   assert_eq(
@@ -93,7 +94,7 @@ async fn main {
     assert_eq(
       @process.run(
         "moon",
-        ["build", "cmd/" + command, "--target", "native"],
+        ["-C",root,"build", "cmd/" + command, "--target", "native"],
         stdout=@process.redirect_to_file(
           study + "/build-" + command + ".log",
           create_mode=CreateOrTruncate,
@@ -106,10 +107,7 @@ async fn main {
       0,
     )
   }
-  let library = @env.get_env_var("MOONROBO_MUJOCO_LIBRARY").unwrap_or("")
-  guard library != "" else {
-    fail("MOONROBO_MUJOCO_LIBRARY required for native aligned replay export")
-  }
+  let library="moonphys"
   @fs.write_file(
     study + "/collection/config.json",
     field(report, "config").stringify(indent=2),
@@ -140,61 +138,16 @@ async fn main {
     "--scene",
     scene,
   ]
-  let decoded = if checkpoint.has_suffix(".pt") {
-    run("moon", [
-      "-C",
-      root,
-      "run",
-      "--quiet",
-      "--warn-list",
-      "-a",
-      "--target",
-      "native",
-      "cmd/reference_scripts",
-      "--",
-      root,
-      "aligned_export.py",
-      "--checkpoint",
-      checkpoint,
-      "--checkpoint-sha256",
-      str(field(report, "checkpoint_sha256")),
-      "--motion-dir",
-      args[3],
-      "--scene",
-      scene,
-      "--library",
-      library,
-      "--report",
-      study + "/report.json",
-    ])
-  } else {
-    if args.length() == 9 {
-      export_args.append([
-        "--physics-library",
-        args[7],
-        "--physics-artifact",
-        args[8],
-      ])
-    }
-    if field(identity, "backend") == Json("isaac-newton-warp-apic-native") {
-      guard args.length() == 9 else {
-        fail(
-          "native Isaac replay identity requires the original PHYSICS_LIBRARY and PHYSICS_ARTIFACT; no SDK/Python fallback",
-        )
-      }
-    }
-    ignore(run("moon", export_args))
-    @fs.read_file(study + "/collection/dataset.json").text()
-  }
-  let dataset = @json.parse(decoded)
+  ignore(run("moon",export_args))
+  let decoded=@fs.read_file(study+"/collection/dataset.json").text()
+  let dataset=@json.parse(decoded)
   @fs.write_file(
     study + "/collection/dataset.json",
     decoded,
     create_mode=CreateOrTruncate,
   )
-  let cli_root = root + "/_build/native/debug/build/cmd/"
   let batch = @json.parse(
-    run(cli_root + "motion_dataset/motion_dataset.exe", [
+    run_cli(root,"motion_dataset", [
       study + "/collection/dataset.json",
       "train",
       "8",
@@ -208,16 +161,28 @@ async fn main {
   for episode in episodes {
     transitions += array(field(episode, "steps")).length()
   }
+  let checkpoint_kind={
+    // The native checkpoint name is retained across both storage formats.
+    let file = @fs.open(checkpoint, mode=ReadOnly)
+    defer file.close()
+    let header = FixedArray::make(8, b'\x00')
+    let count = file.read_at(header, position=0L)
+    if count == 8 && Bytes::makei(8, i => header[i]) == b"MRLGF641" {
+      "native LunaGrad F64LE retained replay"
+    } else {
+      "native JSON retained replay"
+    }
+  }
   let metadata : Json = {
     "format": "moonrobo.aligned-native-export.v1",
+    "physics_backend": field(identity, "backend"),
+    "training_numeric_backend": if identity is { "numeric_backend": name, .. } {
+      name
+    } else {
+      Json::null()
+    },
     "numeric_backend": "MoonBit Float64 reconstruction of retained checkpoint values; Float32 bit parity has not been validated",
-    "checkpoint_import": Json(
-      if checkpoint.has_suffix(".pt") {
-        "data-only Torch ZIP/pickle replay import"
-      } else {
-        "native JSON retained replay"
-      },
-    ),
+    "checkpoint_import": Json(checkpoint_kind),
     "native_validation_passed": true,
     "checkpoint_sha256": field(report, "checkpoint_sha256"),
     "dataset_sha256": Json(sha(study + "/collection/dataset.json")),
@@ -235,18 +200,17 @@ async fn main {
     metadata.stringify(indent=2),
     create_mode=CreateOrTruncate,
   )
-  let cli = cli_root + "learning_experiment/learning_experiment.exe"
   let now = @env.now().reinterpret_as_int64().to_string()
-  let imported = @json.parse(run(cli, ["import", args[4], study, args[5], now]))
+  let imported = @json.parse(run_cli(root,"learning_experiment", ["import", args[4], study, args[5], now]))
   assert_true(array(field(imported, "candidates")).is_empty())
   assert_eq(field(imported, "physical_execution_allowed"), false)
-  assert_eq(@json.parse(run(cli, ["inspect", args[4], args[5]])), imported)
+  assert_eq(@json.parse(run_cli(root,"learning_experiment", ["inspect", args[4], args[5]])), imported)
   assert_eq(
-    @json.parse(run(cli, ["import", args[4], study, args[5], now])),
+    @json.parse(run_cli(root,"learning_experiment", ["import", args[4], study, args[5], now])),
     imported,
   )
   let validation = @json.parse(
-    run(cli_root + "moondata/moondata.exe", ["validate", args[4], now]),
+    run_cli(root,"moondata", ["validate", args[4], now]),
   )
   assert_eq(field(validation, "status"), "passed")
   assert_eq(field(validation, "finding_count"), 0)

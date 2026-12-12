@@ -55,7 +55,7 @@ fn angle(a : Array[Double], b : Array[Double]) -> Double {
 }
 
 ///|
-/// Independent native MuJoCo, MoonBit FK, URDF and recorded NPZ checks.
+/// Compare native kinematics with the controller FK, URDF and recorded NPZ.
 /// Qualification is for a versioned simulator; hardware calibration is separate.
 pub async fn validate_model(
   lab_assets : String,
@@ -73,57 +73,9 @@ pub async fn validate_model(
   guard urdf.split("</robot>").collect().length() == 2 else {
     fail("invalid source URDF")
   }
-  let input = urdf
-    .replace_all(old="../meshes/", new=lab_assets + "/robots/e1/meshes/")
-    .replace_all(
-      old="</robot>",
-      new="<mujoco><compiler discardvisual=\"true\" fusestatic=\"false\" balanceinertia=\"true\"/></mujoco></robot>",
-    )
-  @fs.write_file(
-    output + "/source.urdf",
-    @utf8.encode(input),
-    create_mode=CreateNew,
-  )
-  ignore(
-    @sim.compile_xml_to_mjcf(
-      library,
-      output + "/source.urdf",
-      output + "/source.xml",
-    ),
-  )
-  let compiled = @utf8.decode(read_bounded(output + "/source.xml", 4194304L))
-  guard compiled.find("<body name=\"base_link\"") is Some(start) &&
-    compiled[start:].find(">") is Some(end) else {
-    fail("compiled URDF lost named root")
-  }
-  let at = start + end + 1
   let robot = profile(joints=24)
-  let actuators = "<actuator>" +
-    robot.joints
-    .map(name => {
-      "<position name=\"" + name + "\" joint=\"" + name + "\" kp=\"1\"/>"
-    })
-    .join("") +
-    "</actuator>"
-  let floating = (compiled[:at].to_owned() +
-  "<freejoint name=\"audit_root\"/>" +
-  compiled[at:].to_owned()).replace_all(
-    old="</mujoco>",
-    new=actuators + "</mujoco>",
-  )
-  @fs.write_file(
-    output + "/source-floating.xml",
-    @utf8.encode(floating),
-    create_mode=CreateNew,
-  )
-  // The pristine vendor MJCF uses torque motors. Open it without requiring
-  // position-servo semantics; no dynamics step is executed by this audit.
-  let mjcf = @sim.Runtime::open(
-    library,
-    xml_file,
-    require_position_servos=false,
-  )
-  let urt = @sim.Runtime::open(library, output + "/source-floating.xml")
+  let mjcf = vendor_kinematics(library, xml_file)
+  let urt = @sim.Runtime::inspect_description(urdf)
   let target = @sim.Runtime::open(library, target_directory + "/scene.xml")
   let target_data = open_dataset(target_directory)
   target.configure_collision(true)
@@ -272,7 +224,10 @@ pub async fn validate_model(
     "source_mjcf_sha256": hash_file(xml_file),
     "source_urdf_sha256": hash_file(urdf_file),
     "target_scene_sha256": hash_file(target_directory + "/scene.xml"),
-    "mujoco_sha256": hash_file(library),
+    "mujoco_sha256": Json::null(),
+    "physics_version": target.version(),
+    "model_identity": target.model_identity().unwrap_or(Json::null()),
+    "kinematics_only_import": library == "moonphys",
     "target_profile": Json(target_data.robot),
     "hardware_calibrated": false,
     "thresholds": {

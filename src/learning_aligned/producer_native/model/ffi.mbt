@@ -3,14 +3,6 @@
 priv type Preparation
 
 ///|
-#borrow(adapter, library, source)
-extern "c" fn open_model(
-  adapter : Bytes,
-  library : Bytes,
-  source : Bytes,
-) -> Preparation = "moonrobo_prepared_model_open"
-
-///|
 #borrow(adapter, source, wire)
 extern "c" fn open_usd(
   adapter : Bytes,
@@ -25,10 +17,6 @@ extern "c" fn preparation_error(handle : Preparation) -> Bytes = "moonrobo_prepa
 ///|
 #borrow(handle)
 extern "c" fn preparation_json(handle : Preparation) -> Bytes = "moonrobo_prepared_json"
-
-///|
-#borrow(handle)
-extern "c" fn preparation_mjb(handle : Preparation) -> Bytes = "moonrobo_prepared_mjb"
 
 ///|
 #borrow(handle)

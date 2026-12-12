@@ -9,32 +9,18 @@ import {
   "vectie/moonrobo/src/e1_actor_shadow",
   "vectie/moonrobo/src/learning_aligned",
   "vectie/moonrobo/src/learning_aligned/physics",
-  "vectie/moonrobo/src/learning_aligned_gpu",
   "vectie/moonrobo/src/learning_aligned_gpu/inference",
-  "vectie/moonrobo/src/learning_aligned_gpu/runtime",
   "vectie/moonrobo/src/learning_physics",
 }
 
 // Values
 pub async fn arm_ik_study(String, String, String, String, String, String, String) -> @json.Json
 
-pub async fn benchmark_panel(String, String, String, String, String, String, String, String, comparison_actor? : String, trace_indices? : Array[Int32], legacy_zero_bind? : Bool, g1_checkpoint? : String, record_poses? : Bool, record_workflow? : Bool, arms? : ArmOrientation, record_references? : Bool, external_holdout? : Bool) -> @json.Json
-
-pub async fn compare_lunakine(String, String, String, String) -> @json.Json
-
-pub async fn evaluate(String, String, String, String, String, split? : String, clip_indices? : Array[Int32]?, training_dataset? : String) -> @json.Json
-
-pub async fn evaluate_deployed_actor(Actor, String, String, String, backend~ : String, split? : String, clip_indices? : Array[Int32]?) -> @json.Json
-
-pub async fn export_actor(String, String, String) -> @json.Json
-
-pub async fn export_lunakine(String, String, String) -> @json.Json
+pub async fn evaluate_deployed_actor(Actor, String, String, String, backend~ : String, split? : String, clip_indices? : Array[Int32]?, record_poses? : String, record_workflow? : Bool) -> @json.Json
 
 pub async fn export_lunakine_reference(String, String, String, String, split? : String) -> @json.Json
 
 pub async fn hash_file(String) -> String
-
-pub async fn load_actor(String, String) -> (Actor, ExportedActor)
 
 pub async fn load_lunakine_actor(String, String, String) -> Actor
 
@@ -43,8 +29,6 @@ pub async fn load_motion(String, Dataset, @learning_aligned.Kinematics, String) 
 pub async fn load_portable_reference(String) -> Actor
 
 pub fn lunakine_reference(@learning_aligned.MotionLibrary, Int32, Profile, @e1_actor.Bundle) -> @json.Json raise
-
-pub async fn open_checkpoint(String) -> (Saved, String)
 
 pub async fn open_dataset(String) -> Dataset
 
@@ -78,7 +62,7 @@ pub async fn retarget_file(String, String, String, String, Double, String, legac
 
 pub async fn serve_actor_shadow(Actor, String, String) -> Unit
 
-pub async fn train(String, String, String, Config, String, iterations~ : Int32, device? : Int32, resume_state? : String?, initialize_from? : String, diagnostic? : Bool, evaluate_every? : Int32) -> @json.Json
+pub async fn train_scalar(String, String, Int32) -> @json.Json
 
 pub async fn validate_model(String, String, String, String) -> @json.Json
 
@@ -90,7 +74,6 @@ pub fn vendor_motion(Bytes, String, Profile) -> (@learning_aligned.MotionClip, D
 
 // Types and methods
 pub struct Actor {
-  inner : @inference.Actor?
   robot : Profile
   spec : @inference.ActorSpec
   predict : (Array[Array[Double]], Array[Double]) -> Array[Double] raise
@@ -167,16 +150,6 @@ pub fn Environment::reset(Self, ids? : Array[Int32], frame? : Int32) -> Unit rai
 pub fn Environment::step(Self, Array[Array[Double]]) -> Array[@learning_aligned.Transition] raise
 
 #derive(@json.FromJson, @json.ToJson)
-pub(all) struct ExportedActor {
-  format : String
-  identity : Identity
-  spec : @inference.ActorSpec
-  archive_sha256 : String
-  source_checkpoint_sha256 : String
-  contract : @json.Json
-}
-
-#derive(@json.FromJson, @json.ToJson)
 pub(all) struct Identity {
   robot : Profile
   config : Config
@@ -219,20 +192,6 @@ pub fn Profile::contract(Self) -> @json.Json
 pub fn Profile::embed(Self, Array[Double]) -> Array[Double] raise
 pub fn Profile::observation(Self, Array[Double], Array[Double], Array[Double], Array[Double], Array[Double], Array[Double], calibration? : Array[Double]) -> Array[Double] raise
 pub fn Profile::project(Self, Array[Double]) -> Array[Double] raise
-
-#derive(@json.FromJson, @json.ToJson)
-pub(all) struct Saved {
-  format : String
-  identity : Identity
-  learner : @learning_aligned_gpu.CheckpointMetadata
-  runtime : @runtime.RuntimeSnapshotV2
-  files : Map[String, String]
-  sampler_returns : Array[Double]
-  sampler_average : Array[Double]
-  sampler_completed : Array[Int32]
-  physical_rng : UInt32
-  resume_kind : String
-}
 
 // Type aliases
 pub using @e1_actor_shadow {type ActorReplay}

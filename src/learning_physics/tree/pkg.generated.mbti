@@ -1,0 +1,71 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/learning_physics/tree"
+
+import {
+  "vectie/moonnum/geometry",
+  "vectie/moonphys/articulation",
+}
+
+// Values
+pub fn inspect_description(String) -> Scene raise
+
+pub fn load(String, resolver? : (String) -> String raise) -> Scene raise
+
+pub fn triangles(Bytes, Bool) -> (Array[@geometry.Vec3], Array[Int32]) raise
+
+pub fn urdf(String, inspection? : Bool) -> String raise
+
+// Errors
+
+// Types and methods
+pub struct Geom {
+  body : Int32
+  name : String
+  friction : @geometry.Vec3
+  axis_box : (@geometry.Vec3, @geometry.Vec3)?
+}
+
+pub struct Scene {
+  tree : @articulation.Tree
+  bodies : Array[String]
+  joints : Array[String]
+  root_name : String
+  initial : @articulation.State
+  dt : Double
+  order : Array[Int32]
+  limits : Array[(Double, Double)]
+  visuals : Array[Visual]
+  sites : Array[(String, Int32, @geometry.Vec3)]
+  geometries : Array[Geom]
+  shapes : Array[Shape]
+  meshdir : String
+  self_collision : Bool
+  keyframes : Map[String, (@articulation.State, Array[Double])]
+  collision_meshes : Array[Visual]
+  packed_meshes : Int32
+}
+pub fn Scene::attach(Self, Array[(Bytes, Bool)]) -> Self raise
+
+pub struct Shape {
+  kind : String
+  body : Int32
+  name : String
+  group : Int32
+  placement : @geometry.Transform3
+  color : Array[Double]
+  mesh : String
+  size : Array[Double]
+  active : Bool
+  friction : Double
+}
+
+pub struct Visual {
+  body : Int32
+  placement : @geometry.Transform3
+  mesh : String
+  color : Array[Double]
+}
+
+// Type aliases
+
+// Traits

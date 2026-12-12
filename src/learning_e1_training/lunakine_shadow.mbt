@@ -4,7 +4,7 @@ pub using @shadow {type ActorReplayFrame, type ActorReplay}
 ///|
 fn shadow_policy(actor : Actor) -> @shadow.Policy raise {
   guard actor.spec.mode() is Smc else {
-    fail("shadow execution requires the99-feature SMC actor")
+    fail("shadow execution requires the 99-feature SMC actor")
   }
   @shadow.Policy::new(
     history_frames=actor.spec.hist,
@@ -20,8 +20,8 @@ fn shadow_policy(actor : Actor) -> @shadow.Policy raise {
 }
 
 ///|
-/// Compatibility entrypoint; recorded execution is owned by the deployment-only
-/// shadow package. Both LibTorch comparison and LunaKine use the same runner.
+/// Recorded execution is owned by the deployment-only
+/// shadow package for LunaKine actors.
 pub fn replay_actor(actor : Actor, tape : ActorReplay) -> Json raise {
   @shadow.replay(shadow_policy(actor), tape)
 }

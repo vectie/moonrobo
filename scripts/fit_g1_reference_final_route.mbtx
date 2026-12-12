@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -37,14 +38,22 @@ async fn main {
   @fs.mkdir(output + "/provider-sources", recursive=true)
   @fs.mkdir(output + "/initial", recursive=true)
   for
-    name in [
-      "reference_final_route_training.py", "reference_learning_export.py", "reference_action_response.py",
-      "reference_learning.py", "reference_actor.py", "reference_task.py", "balance_features.py",
-      "cpu_physics.py", "full_body_reference.py", "policy.py", "dynamics.py",
+    (name, path) in [
+      ("reference_final_route_training.mbt", "src/learning_reference_routes/final.mbt"),
+      ("reference_learning_export.mbt", "src/learning_reference/reference_learning_export.mbt"),
+      ("reference_action_response.mbt", "src/learning_reference_directions/action.mbt"),
+      ("reference_learning.mbt", "src/learning_reference/reference_learning.mbt"),
+      ("reference_actor.mbt", "src/learning_reference/reference_actor.mbt"),
+      ("reference_task.mbt", "src/learning_reference/reference_task.mbt"),
+      ("balance_features.mbt", "src/learning_balance/physics/features.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+      ("full_body_reference.mbt", "src/learning_balance/physics/reference.mbt"),
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
     ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }

@@ -1,6 +1,14 @@
 ///|
 async fn main {
   let args = @env.args()
+  let engine_position = if args.get(1) == Some("counterfactual") {
+    2
+  } else {
+    3
+  }
+  if args.length() > engine_position && args[engine_position] != "moonphys" {
+    args.insert(engine_position, "moonphys")
+  }
   if args.length() == 8 && args[1] == "counterfactual" {
     @runner.run_counterfactual(
       args[2],
@@ -50,7 +58,7 @@ async fn main {
   }
   guard args.length() == 8 || args.length() == 9 else {
     fail(
-      "usage: moon run src/learning_training/physics/cmd -- TRAIN DYNAMICS MUJOCO_LIBRARY SCENE CONFIG EXPERIMENT OUTPUT [WARM_START_DIRECTORY]",
+      "usage: moon run src/learning_training/physics/cmd -- TRAIN DYNAMICS SCENE CONFIG EXPERIMENT OUTPUT [WARM_START_DIRECTORY]",
     )
   }
   let warm_start_directory = if args.length() == 9 {

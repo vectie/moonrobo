@@ -14,11 +14,11 @@ pub fn action_to_setpoint(Array[Double], default_q? : Array[Double], scales? : A
 
 pub fn axis_angle_to_mat(Array[Double], Double) -> Array[Double]
 
-pub fn checkpoint_blob(@learning_checkpoint_stream.BlobDescriptor, String, String, Array[Int32]) -> Unit raise
+pub fn checkpoint_blob(@learning_checkpoint_stream.BlobDescriptor, String, String, Array[Int32], local_only? : Bool) -> Unit raise
 
 pub async fn checkpoint_read_f64(String, @learning_checkpoint_stream.BlobDescriptor, Int32) -> Array[Double]
 
-pub async fn checkpoint_read_i32(String, @learning_checkpoint_stream.BlobDescriptor, Int32) -> Array[Int32]
+pub async fn checkpoint_read_i32(String, @learning_checkpoint_stream.BlobDescriptor, Int32, local_only? : Bool) -> Array[Int32]
 
 pub async fn checkpoint_read_u8(String, @learning_checkpoint_stream.BlobDescriptor, Int32) -> Array[Byte]
 
@@ -100,7 +100,9 @@ pub fn so3_log(Array[Double]) -> Array[Double]
 
 pub fn soft_termination(State, State, cfg? : RewardConfig, tz? : Double, tt? : Double) -> Double
 
-pub async fn source_provenance(String, String) -> (@json.Json, @json.Json)
+pub async fn source_provenance(String) -> @json.Json
+
+pub fn squared_pose_errors(State, State, active_axes? : Int32) -> (Double, Double, Double) raise
 
 pub let state_dim : Int32
 
@@ -345,7 +347,7 @@ pub fn Learner::evaluate(Self, EvaluationSettings, (Int32) -> Unit raise, () -> 
 pub fn Learner::fit_world_model(Self, ReplayBuffer) -> WorldFitMetrics raise
 pub fn Learner::import_torch_weights(Self, @learning_artifacts.TorchValue) -> Unit raise
 pub async fn Learner::load_weights(Self, String, String, expected_sha256? : String) -> @json.Json
-pub fn Learner::new(Kinematics, MotionLibrary, config? : LearnerConfig, mode? : ObservationMode, reward_cfg? : RewardConfig, seed? : UInt32) -> Self raise
+pub fn Learner::new(Kinematics, MotionLibrary, config? : LearnerConfig, mode? : ObservationMode, reward_cfg? : RewardConfig, seed? : UInt32, physical_defaults? : Array[Double]) -> Self raise
 pub fn Learner::observe(Self, Transition) -> Unit
 pub fn Learner::restore(Self, LearnerSnapshot) -> Unit raise
 pub fn Learner::restore_weights(Self, LearnerSnapshot) -> Unit raise
@@ -513,7 +515,8 @@ pub fn ReplayBuffer::can_sample_windows(Self, Int32) -> Bool
 pub fn ReplayBuffer::commit_checkpoint_v2(Self, Self) -> Unit raise
 pub fn ReplayBuffer::ensure_actor_ready(Self, (Int32) -> Int32, Int32, Int32, (Int32) -> Unit raise, any_need? : (Bool) -> Bool raise, after_collect? : () -> Unit raise, context? : String) -> ActorReadiness raise
 pub fn ReplayBuffer::new(Int32, Int32) -> Self raise
-pub async fn ReplayBuffer::prepare_checkpoint_v2(Self, String, ReplayCheckpointV2, (Transition) -> Unit raise) -> Self
+pub async fn ReplayBuffer::prepare_checkpoint_v2(Self, String, ReplayCheckpointV2, (Transition) -> Unit raise, local_only? : Bool) -> Self
+pub async fn ReplayBuffer::prepare_rolling_checkpoint(Self, String, RollingReplayCheckpoint, (Transition) -> Unit raise) -> Self
 pub fn ReplayBuffer::restore(Self, Array[Array[Transition]]) -> Unit raise
 pub fn ReplayBuffer::sample_starts(Self, Int32, Int32, (Int32) -> Int32, clip_end? : (Int32) -> Int32, horizon? : Int32) -> Array[ReplayStart] raise
 pub fn ReplayBuffer::sample_windows(Self, Int32, Int32, (Int32) -> Int32) -> Array[ReplayWindow] raise
@@ -522,7 +525,8 @@ pub fn ReplayBuffer::size(Self) -> Int32
 pub fn ReplayBuffer::snapshot(Self) -> Array[Array[Transition]]
 pub fn ReplayBuffer::storage_usage(Self) -> ReplayStorageUsage
 pub fn ReplayBuffer::with_sampled_start_blocks(Self, Int32, Int32, (Int32) -> Int32, (Array[ReplayStart]) -> Unit raise, clip_end? : (Int32) -> Int32, horizon? : Int32) -> Unit raise
-pub async fn ReplayBuffer::write_checkpoint_v2(Self, String) -> ReplayCheckpointV2
+pub async fn ReplayBuffer::write_checkpoint_v2(Self, String, local_only? : Bool) -> ReplayCheckpointV2
+pub async fn ReplayBuffer::write_rolling_checkpoint(Self, String, String, previous? : RollingReplayCheckpoint) -> RollingReplayCheckpoint
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct ReplayCheckpointV2 {
@@ -535,7 +539,7 @@ pub(all) struct ReplayCheckpointV2 {
   flags : @learning_checkpoint_stream.BlobDescriptor
 }
 pub fn ReplayCheckpointV2::blobs(Self) -> Array[@learning_checkpoint_stream.BlobDescriptor]
-pub fn ReplayCheckpointV2::validate(Self, Int32, Int32) -> Unit raise
+pub fn ReplayCheckpointV2::validate(Self, Int32, Int32, local_only? : Bool) -> Unit raise
 
 #derive(@debug.Debug)
 pub(all) struct ReplayStart {
@@ -586,7 +590,7 @@ pub fn ReturnBinSampler::snapshot(Self) -> (Array[Double], Array[Double], Array[
 pub fn ReturnBinSampler::update(Self, Array[CompletedEpisode]) -> Unit raise
 pub async fn ReturnBinSampler::write_checkpoint_v2(Self, String) -> SamplerCheckpointV2
 
-#derive(@debug.Debug)
+#derive(Eq, @debug.Debug)
 pub(all) struct RewardConfig {
   body_pos_std : Double
   body_ori_std : Double
@@ -615,6 +619,12 @@ pub(all) struct RewardTerms {
   action_rate : Double
   joint_limit : Double
 }
+
+#derive(@json.FromJson, @json.ToJson)
+pub struct RollingReplayCheckpoint {
+  // private fields
+}
+pub fn RollingReplayCheckpoint::expired_segment_names(Self, Self, store? : String) -> Array[String] raise
 
 pub struct RunningNorm {
   mean : Array[Double]
@@ -669,16 +679,18 @@ pub(all) struct TrainingCheckpoint {
   step_accumulator : Double
 }
 
-#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+#derive(@debug.Debug)
 pub(all) struct TrainingCounters {
   mut physical_transitions : Int32
-  mut imagined_transitions : Int32
+  mut imagined_transitions : Int64
   mut actor_updates : Int32
   mut model_updates : Int32
   mut critic_updates : Int32
-  mut model_fit_transition_slots : Int32
+  mut model_fit_transition_slots : Int64
 }
 pub fn TrainingCounters::new() -> Self
+pub impl @json.FromJson for TrainingCounters
+pub impl @json.ToJson for TrainingCounters
 
 #derive(@debug.Debug)
 pub(all) struct TrainingOptions {
@@ -698,11 +710,13 @@ pub struct TrainingRunner {
   actor_catalog : String
   mut iteration : Int32
   mut step_accumulator : Double
+  // private fields
 }
 pub fn TrainingRunner::checkpoint(Self, @json.Json, @json.Json) -> TrainingCheckpoint
 pub fn TrainingRunner::new(Learner, Int32, Int32) -> Self raise
 pub fn TrainingRunner::restore(Self, TrainingCheckpoint, Bool) -> Unit raise
 pub fn TrainingRunner::run(Self, TrainingOptions, () -> Array[CollectorFrame] raise, (Array[Array[Double]]) -> Array[Transition] raise, (IterationMetrics) -> Unit raise) -> Unit raise
+pub async fn TrainingRunner::run_lunagrad(Self, TrainingOptions, () -> Array[CollectorFrame] raise, (Array[Array[Double]]) -> Array[Transition] raise, String, async (String) -> Unit, (@json.Json) -> Unit raise) -> Unit
 
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Transition {
@@ -727,6 +741,7 @@ pub(all) struct WorldFitMetrics {
 }
 
 pub struct WorldModel {
+  active_joints : Int32
   net : Network
   input_norm : RunningNorm
   output_norm : RunningNorm

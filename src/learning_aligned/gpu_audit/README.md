@@ -157,3 +157,69 @@ oracle bytes. CPU regression checks their fixed SHA-256 hashes, all 27 selected
 snapshots, and the 333-region union of 54,331,573 bytes. These checks do not load
 graphs or establish that the new native replay passes its numerical comparison;
 that requires a separate fresh runtime result using the unchanged inputs.
+
+## Cold-restart comparison
+
+Use the same compiled executable, updated optional-checkpoint APIC plugin,
+G1 graph bundle, and arguments in three **separate, sequential processes**:
+
+1. `restart-capture` creates a fresh private `--journal`. It advances the
+   built-in audit tape through `step-2`, saves the current graph owner and
+   numeric union, and records the uninterrupted suffix. A stationary
+   next-step reference is rejected.
+2. `restart-control` opens a new APIC runtime and independently recomputes the
+   prefix and suffix without importing a checkpoint. If this fails, the
+   experiment has not established deterministic baseline physics.
+3. `restart-compare` opens a new APIC runtime, imports the union without
+   replaying the prefix, and compares the immediate observation, `step-3`,
+   and later context, reset, refresh, and control steps.
+
+Every invocation needs `--adapter`, `--manifest`, `--manifest-sha256`,
+`--asset-sha256` (the manifest's declared scene identity), `--journal`, and
+a distinct fresh `--output`. Use the matching `--self-collisions` and
+`--capacity-profile`. The default is a two-world bundle and observes both
+worlds; `--num-envs` selects the matching larger bundle and observes first,
+middle, and last worlds. Keep the matching journal unchanged between phases.
+There are no new hashes of the action tape, readbacks, or checkpoint bytes;
+standard one-time APIC artifact admission is unchanged.
+
+Reports locate the first differing field, row, and element at every recorded
+operation and include the exact FP64 bits, including signed zero. A successful
+capture alone says nothing about restart. Both comparisons must pass on a
+compatible Spark before interpreting this physical scope as restart evidence.
+This does not test learner state or reward after training, and a selected-world
+run is not a claim about every world.
+
+Run on an exclusively scheduled GPU with the external 100 GiB cap, 16 GiB
+host reserve, and zero-swap process guard. The command requires physical host
+headroom before inspecting the bundle, adds projected allocation to the
+reserve before CUDA preflight, and checks the physical reserve between tape
+operations. It also honors the existing estimated host/device bounds and
+watchdog; those estimates are not a substitute for external monitoring.
+
+The `.191` validation passed all 52 audit/native/protocol tests. The built
+command also read the retained two-world G1 inventory under a real 512 MiB,
+zero-swap cgroup and exited with a preserved `before CUDA` budget refusal,
+without publishing a checkpoint. No physics capture or GPU continuation
+result was produced by that admission test.
+
+The ARM64 release executable and the updated plugin are staged on `.191` in
+`/home/jiaanguo/Workspace/moonrobo-apic-arm64-20261203.cagbTIre/spark-audit/`,
+alongside the retained `g1-2env-apic` bundle. The plugin linked against
+[NVIDIA Warp 1.17 CUDA 13](https://github.com/NVIDIA/warp/releases/tag/v1.17.0)
+without undefined links; it finds `warp/bin/warp.so` relative to itself.
+The ARM64 loader resolved every dependency under QEMU, and the ARM64 release
+executable independently reproduced the 512 MiB pre-CUDA refusal. The audit
+executable and plugin require up to glibc 2.34; `.177` reports 2.39. This is
+build, loader, and memory-admission evidence, not a CUDA test. For this
+two-world bundle use `--self-collisions false` and the existing bundle and
+scene identities in `output/spark-runtime-20261024/native-apic/replay-with-oracle-20261024-b.json`.
+
+The same audit package is staged on Spark `.177` at
+`/var/tmp/moonrobo-apic-restart-20261203.KbJWC8bb/`. The
+`moonrobo-apic-host-admission-20261203.service` precheck wrote
+`host-admission.json` and refused at 12,831,559,680 bytes available versus
+17,179,869,184 required. It ran for 7 ms, peaked at 512 KiB host memory,
+used no swap, and did not enter CUDA or create a restart journal. This
+does not need to be redeployed when the Spark becomes available. Run all
+three audit phases in fresh output paths; keep the refusal report intact.

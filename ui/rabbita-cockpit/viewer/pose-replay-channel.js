@@ -1,5 +1,5 @@
 // Shared world-pose contract for recorded experiments and future live MuJoCo
-// sessions. This module has no DOM, Three.js, transport, or clock dependency.
+// sessions. This module has no DOM, MoonRend, transport, or clock dependency.
 export const POSE_REPLAY_FORMAT = 'moonrobo.pose-replay.v1'
 export const POSE_REPLAY_LIMITS = Object.freeze({
   bodies: 512,

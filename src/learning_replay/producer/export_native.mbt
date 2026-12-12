@@ -6,7 +6,7 @@ fn check_layout(runtime : @physics.Runtime, layout : Json) -> Unit raise {
     integer(field(layout, "na")) == na &&
     integer(field(layout, "nu")) == nu &&
     strings(field(layout, "joint_names")) == runtime.joint_names() else {
-    fail("reference state layout differs from the selected MuJoCo model")
+    fail("reference state layout differs from the selected model")
   }
   let names = strings(field(layout, "body_names"))
   guard names.length() + 1 == runtime.body_count() else {
@@ -75,8 +75,9 @@ pub async fn export_reference_study(
     scene,
     require_position_servos=false,
   )
-  guard text(field(manifest, "mujoco_version")) == runtime.version() else {
-    fail("replay requires the reference's pinned MuJoCo runtime version")
+  guard text(field(manifest, "physics_version")) == runtime.version() &&
+    runtime.model_identity() == Some(field(manifest, "model_identity")) else {
+    fail("replay requires the reference's pinned model and runtime version")
   }
   let layout = field(manifest, "layout")
   check_layout(runtime, layout)
@@ -229,7 +230,7 @@ pub async fn export_reference_study(
         } else {
           "recording_end"
         },
-        "state_convention": "MuJoCo qpos/qvel/act; original sequence; initial and final state retained",
+        "state_convention": "MoonPhys qpos/qvel/act; original sequence; initial and final state retained",
       },
       tracks: [
         {
@@ -261,17 +262,18 @@ pub async fn export_reference_study(
     model,
     clips,
     source: {
-      "method": "recorded-state-mj-forward",
+      "method": "recorded-state-moonphys-forward",
       "scene_sha256": scene_hash,
       "study_sha256": @artifacts.sha256(study_bytes),
       "reference_manifest_sha256": manifest_hash,
       "model_ref": field(manifest, "model_ref"),
-      "mujoco_version": runtime.version(),
+      "physics_version": Json(runtime.version()),
+      "physics_profile": runtime.physics_profile(),
       "simulation_steps": 0,
       "model_sha256_semantics": "SHA256 of canonical coordinate_system/bodies/visuals descriptor; mesh bytes independently hashed",
       "frame_time_semantics": "elapsed from each physical episode origin; reference phase = source_start_time_s + time_s",
       "recording_semantics": "finite archived trajectories; shorter physical track never extends to reference duration",
-      "visual_geometry_scope": "MuJoCo default visible groups 0,1,2; compiled body-local geoms and mesh vertices; material RGBA; no textures",
+      "visual_geometry_scope": "Visible groups 0,1,2 with local geometry and RGBA. Textures excluded.",
     },
   }
   replay.validate()

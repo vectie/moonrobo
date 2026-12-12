@@ -252,12 +252,7 @@ pub async fn Learner::load_weights(
     self.import_torch_weights(root)
     "torch-data-only-weights"
   } else {
-    let checkpoint = @artifacts.load_checkpoint(
-      path,
-      "aligned-supermimic",
-      expected_sha256=digest,
-    )
-    let saved : TrainingCheckpoint = @json.from_json(checkpoint.metadata)
+    let saved = decode_aligned_checkpoint(bytes)
     source_identity = saved.identity
     guard weight_field(source_identity, "scene_sha256") == Json(scene_sha256) &&
       weight_mode(weight_field(source_identity, "config")) ==

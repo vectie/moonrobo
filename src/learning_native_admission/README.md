@@ -1,5 +1,12 @@
 # Native paper-capacity phase admission
 
+> **Historical stream-v2 diagnostics only.** The following archived design
+> describes three-archive accounting. It cannot admit a current LunaGrad run
+> or predict the memory needed for a single-file checkpoint. Consult the
+> [G1 training guide](../learning_aligned/LUNAGRAD.md) for current requirements.
+
+## Original accounting assumptions
+
 This package estimates the implemented native training path for an explicit
 `capacity_profile: "paper-4096"` **and** `stream-v2`. It does not change the
 legacy planner, allocate replay/tensors, inspect a device, select microbatching,

@@ -14,7 +14,6 @@ typedef struct {
   void* object;
   const char* (*error)(void*);
   const char* (*json)(void*);
-  const uint8_t* (*mjb)(void*,size_t*);
   void (*close)(void*);
   char failure[2048];
 } Preparation;
@@ -56,21 +55,6 @@ static Preparation* opened(moonbit_bytes_t path){
   if(!p->library)snprintf(p->failure,sizeof(p->failure),"cannot load explicit native preparation adapter");
   return p;
 }
-MOONBIT_FFI_EXPORT Preparation* moonrobo_prepared_model_open(moonbit_bytes_t adapter,moonbit_bytes_t library,moonbit_bytes_t source){
-  Preparation* p=opened(adapter);if(p->failure[0])return p;
-  if(!clean(library)||!clean(source)){snprintf(p->failure,sizeof(p->failure),"embedded NUL in model path");return p;}
-  int(*abi)(void)=(int(*)(void))symbol(p,"mr_prepared_model_abi");
-  void*(*open)(const char*,const char*)=(void*(*)(const char*,const char*))symbol(p,"mr_prepared_model_open");
-  p->close=(void(*)(void*))symbol(p,"mr_prepared_model_close");
-  p->error=(const char*(*)(void*))symbol(p,"mr_prepared_model_error");
-  p->json=(const char*(*)(void*))symbol(p,"mr_prepared_model_json");
-  p->mjb=(const uint8_t*(*)(void*,size_t*))symbol(p,"mr_prepared_model_mjb");
-  if(p->failure[0])return p;
-  if(abi()!=1){snprintf(p->failure,sizeof(p->failure),"unsupported native model ABI");return p;}
-  p->object=open((const char*)library,(const char*)source);
-  if(!p->object)snprintf(p->failure,sizeof(p->failure),"native model preparation allocation failed");
-  return p;
-}
 static int u32(moonbit_bytes_t bytes,size_t* cursor,uint32_t* value){
   size_t n=(size_t)Moonbit_array_length(bytes);if(*cursor>n||n-*cursor<4)return 0;
   const uint8_t* p=bytes+*cursor;*value=((uint32_t)p[0])|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);*cursor+=4;return 1;
@@ -105,10 +89,5 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t moonrobo_prepared_error(Preparation* p){
 }
 MOONBIT_FFI_EXPORT moonbit_bytes_t moonrobo_prepared_json(Preparation* p){
   if(!p->object||!p->json)return copied("",0);const char* text=p->json(p->object);return copied(text,strlen(text));
-}
-MOONBIT_FFI_EXPORT moonbit_bytes_t moonrobo_prepared_mjb(Preparation* p){
-  size_t size=0;const uint8_t* data=p->object&&p->mjb?p->mjb(p->object,&size):NULL;
-  if(!data||!size||size>256u*1024u*1024u){snprintf(p->failure,sizeof(p->failure),"compiled MJB buffer missing or exceeds limit");return copied("",0);}
-  return copied(data,size);
 }
 MOONBIT_FFI_EXPORT void moonrobo_prepared_close(Preparation* p){finish(p);}

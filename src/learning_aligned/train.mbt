@@ -8,14 +8,57 @@ pub(all) struct CollectorFrame {
 }
 
 ///|
-#derive(Debug, ToJson, FromJson)
+#derive(Debug)
 pub(all) struct TrainingCounters {
   mut physical_transitions : Int32
-  mut imagined_transitions : Int32
+  mut imagined_transitions : Int64
   mut actor_updates : Int32
   mut model_updates : Int32
   mut critic_updates : Int32
-  mut model_fit_transition_slots : Int32
+  mut model_fit_transition_slots : Int64
+}
+
+///|
+/// One production run can exceed 52 billion world slots. Keep the original
+/// numeric checkpoint representation, including for previous Int32 runs.
+pub impl ToJson for TrainingCounters with fn to_json(self) {
+  {
+    "physical_transitions": Json(self.physical_transitions),
+    "imagined_transitions": Json(self.imagined_transitions.to_double()),
+    "actor_updates": Json(self.actor_updates),
+    "model_updates": Json(self.model_updates),
+    "critic_updates": Json(self.critic_updates),
+    "model_fit_transition_slots": Json(
+      self.model_fit_transition_slots.to_double(),
+    ),
+  }
+}
+
+///|
+pub impl @json.FromJson for TrainingCounters with fn from_json(value, path) {
+  guard value
+    is {
+      "physical_transitions": physical,
+      "imagined_transitions": Number(imagined, ..),
+      "actor_updates": actor,
+      "model_updates": world,
+      "critic_updates": critic,
+      "model_fit_transition_slots": Number(slots, ..),
+      ..
+    } &&
+    [imagined, slots].all(n => {
+      n >= 0.0 && n <= 9007199254740991.0 && n.to_int64().to_double() == n
+    }) else {
+    raise @json.JsonDecodeError((path, "invalid aligned training counters"))
+  }
+  {
+    physical_transitions: @json.from_json(physical),
+    imagined_transitions: imagined.to_int64(),
+    actor_updates: @json.from_json(actor),
+    model_updates: @json.from_json(world),
+    critic_updates: @json.from_json(critic),
+    model_fit_transition_slots: slots.to_int64(),
+  }
 }
 
 ///|
@@ -60,6 +103,7 @@ pub struct TrainingRunner {
   actor_catalog : String
   mut iteration : Int32
   mut step_accumulator : Double
+  priv mut grad_pending : Bool
 }
 
 ///|
@@ -79,6 +123,7 @@ pub fn TrainingRunner::new(
     actor_catalog,
     iteration: 0,
     step_accumulator: 0.0,
+    grad_pending: false,
   }
 }
 
@@ -91,6 +136,10 @@ fn TrainingRunner::collect(
   action_noise : Double,
 ) -> Unit raise {
   for _ in 0..<steps {
+    guard self.counters.physical_transitions <=
+      2147483647 - self.histories.length() else {
+      fail("collector counter exceeds the native checkpoint range")
+    }
     let frames = inspect_env()
     guard frames.length() == self.histories.length() else {
       fail("physical adapter environment count differs")
@@ -135,6 +184,9 @@ fn TrainingRunner::collect(
         .map(x => {
           (x + action_noise * self.learner.rng.normal()).max(-20.0).min(20.0)
         })
+      for j in self.learner.wm.active_joints..<29 {
+        action[j] = 0.0
+      }
       actions.push(action)
     }
     let transitions = step_env(actions)
@@ -142,6 +194,40 @@ fn TrainingRunner::collect(
     self.learner.wm.observe_batch(transitions)
     self.counters.physical_transitions += frames.length()
   }
+}
+
+///|
+fn TrainingRunner::collect_outer(
+  self : TrainingRunner,
+  options : TrainingOptions,
+  inspect_env : () -> Array[CollectorFrame] raise,
+  step_env : (Array[Array[Double]]) -> Array[Transition] raise,
+) -> (Double, ActorReadiness?) raise {
+  let c = self.learner.config
+  let ratio = (self.iteration.to_double() /
+  options.learning_rate_decay_iterations.to_double()).min(1.0)
+  let lr = c.learning_rate *
+    (0.03 + 0.97 * 0.5 * (1.0 + @math.cos(@math.PI * ratio)))
+  self.step_accumulator += 1.0 / options.update_to_data
+  let collect_steps = self.step_accumulator.to_int()
+  self.step_accumulator -= collect_steps.to_double()
+  self.collect(collect_steps, inspect_env, step_env, options.action_noise)
+  let readiness = if self.iteration >= options.world_only_iterations {
+    Some(
+      self.replay.ensure_actor_ready(
+        f => self.learner.motion.clip_end[self.learner.motion.clip_id[f]],
+        c.horizon,
+        c.wm_window,
+        steps => {
+          self.collect(steps, inspect_env, step_env, options.action_noise)
+        },
+        context=self.actor_catalog + "; iteration=\{self.iteration + 1}",
+      ),
+    )
+  } else {
+    None
+  }
+  (lr, readiness)
 }
 
 ///|
@@ -153,7 +239,8 @@ pub fn TrainingRunner::run(
   step_env : (Array[Array[Double]]) -> Array[Transition] raise,
   on_iteration : (IterationMetrics) -> Unit raise,
 ) -> Unit raise {
-  guard options.iterations >= self.iteration &&
+  guard !self.grad_pending &&
+    options.iterations >= self.iteration &&
     options.update_to_data > 0.0 &&
     finite(options.update_to_data) &&
     options.learning_rate_decay_iterations > 0 else {
@@ -169,42 +256,22 @@ pub fn TrainingRunner::run(
     )
   }
   for it in self.iteration..<options.iterations {
-    let ratio = (it.to_double() /
-    options.learning_rate_decay_iterations.to_double()).min(1.0)
-    let lr = c.learning_rate *
-      (0.03 + 0.97 * 0.5 * (1.0 + @math.cos(@math.PI * ratio)))
+    let (lr, actor_readiness) = self.collect_outer(
+      options, inspect_env, step_env,
+    )
     self.learner.opt_wm.set_learning_rate(lr)
     self.learner.opt_policy.set_learning_rate(lr)
     self.learner.opt_critic.set_learning_rate(lr)
-    self.step_accumulator += 1.0 / options.update_to_data
-    let collect_steps = self.step_accumulator.to_int()
-    self.step_accumulator -= collect_steps.to_double()
-    self.collect(collect_steps, inspect_env, step_env, options.action_noise)
-    let actor_readiness = if it >= options.world_only_iterations {
-      Some(
-        self.replay.ensure_actor_ready(
-          f => self.learner.motion.clip_end[self.learner.motion.clip_id[f]],
-          c.horizon,
-          c.wm_window,
-          steps => {
-            self.collect(steps, inspect_env, step_env, options.action_noise)
-          },
-          context=self.actor_catalog + "; iteration=\{it + 1}",
-        ),
-      )
-    } else {
-      None
-    }
     let world = self.learner.fit_world_model(self.replay)
     self.counters.model_updates += c.wm_batches
-    self.counters.model_fit_transition_slots += c.wm_batches *
-      c.wm_batch *
-      c.wm_window
+    self.counters.model_fit_transition_slots += c.wm_batches.to_int64() *
+      c.wm_batch.to_int64() *
+      c.wm_window.to_int64()
     let policy = if it >= options.world_only_iterations {
       let metrics = self.learner.update_policy(self.replay)
       self.counters.actor_updates += 1
       self.counters.critic_updates += metrics.critic_updates
-      self.counters.imagined_transitions += metrics.imagined_steps
+      self.counters.imagined_transitions += metrics.imagined_steps.to_int64()
       Some(metrics)
     } else {
       None
@@ -244,6 +311,9 @@ pub fn TrainingRunner::restore(
   saved : TrainingCheckpoint,
   exact_physics_resume : Bool,
 ) -> Unit raise {
+  guard !self.grad_pending else {
+    fail("reconstruct an idle runner before restoring")
+  }
   self.learner.restore(saved.learner)
   self.iteration = saved.iteration
   self.step_accumulator = saved.step_accumulator

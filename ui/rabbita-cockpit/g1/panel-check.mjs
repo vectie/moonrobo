@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
-import mujoco from "@mujoco/mujoco";
+import { dynamics } from "./physics.js";
 import { modelFromBytes, frame, digest } from "./model.js";
 import { Simulation } from "./simulation.js";
 const root = process.argv[2];
@@ -22,18 +22,12 @@ for (const tag of ["early", "final"]) {
     weights = await read("private/" + tag + "/weights.f32");
   packs[tag] = await modelFromBytes(m, Uint8Array.from(weights).buffer, kernel);
 }
-const mj = await mujoco(),
-  xml = await read("source/g1/scene.xml"),
-  vfs = new mj.MjVFS();
-assert.equal(mj.mj_versionString(), "3.15.0");
+const xml = await read("source/g1/scene.xml");
 assert.equal(await digest(xml), packs.final.meta.sceneSha256);
-for (const name of new Set(
-  Array.from(xml.toString().matchAll(/file="(meshes\/[^"]+)"/g), (m) => m[1]),
-))
-  vfs.addBuffer(name, new Uint8Array(await read("source/g1/" + name)));
-const m = mj.MjModel.from_xml_string(xml.toString(), vfs);
-vfs.delete();
-const sim = new Simulation(mj, m, packs.final, packs.final);
+const m = dynamics(xml.toString());
+m.attach(new Map(await Promise.all([...new Set(m.colliders)].map(async (file) =>
+  [file, await read("source/g1/" + file)]))));
+const sim = new Simulation(m, packs.final, packs.final);
 sim.prediction = false;
 const mapping = await json("source/panel-sources.json"),
   rows = [];
@@ -100,7 +94,8 @@ console.log(
   JSON.stringify(
     {
       format: "moonrobo.browser-g1-physics-check.v1",
-      engine: mj.mj_versionString(),
+      engine: m.engine,
+      mesh_colliders: m.colliders.length,
       scene_sha256: packs.final.meta.sceneSha256,
       actor_source: packs.final.meta.sourceFiles["policy.pt"],
       friction: 1,

@@ -20,7 +20,7 @@ pub fn candidate_motion_fields(Map[String, @learning_artifacts.NumericArray]) ->
 
 pub fn candidate_replay(Map[String, @learning_artifacts.NumericArray]) -> Map[String, @learning_artifacts.NumericArray] raise
 
-pub fn candidate_reset_mixture(Map[String, @learning_artifacts.NumericArray], Oracle) -> Map[String, @learning_artifacts.NumericArray] raise
+pub async fn catalog_mathematical_oracle(String, String) -> Map[String, @learning_artifacts.NumericArray]
 
 pub fn compare_fixture(Fixture, Map[String, @learning_artifacts.NumericArray], String) -> Verification raise
 
@@ -30,13 +30,9 @@ pub fn contract_inventory() -> @json.Json
 
 pub fn contracts() -> Array[CaseContract]
 
-pub async fn export_oracle_fixture(FixtureManifest, String, String, String) -> String
-
 pub async fn load_fixture(String, String, String) -> Fixture
 
 pub fn replay_mathematical_oracle(Map[String, @learning_artifacts.NumericArray]) -> Map[String, @learning_artifacts.NumericArray] raise
-
-pub async fn run_fixture(String, String, String, String, String) -> Verification
 
 pub async fn verify_capture(String, String, String, String, String) -> Verification
 
@@ -98,12 +94,6 @@ pub(all) struct FixtureManifest {
   input_keys : Array[String]
   expected_keys : Array[String]
 }
-
-pub type Oracle
-pub fn Oracle::evaluate(Self, String, Map[String, @learning_artifacts.NumericArray]) -> Map[String, @learning_artifacts.NumericArray] raise
-pub fn Oracle::open(String) -> Self raise
-pub fn Oracle::put(Self, String, @learning_artifacts.NumericArray) -> Unit raise
-pub fn Oracle::version(Self) -> String
 
 #derive(@debug.Debug, @json.ToJson)
 pub(all) struct Verification {

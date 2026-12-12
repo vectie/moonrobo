@@ -56,23 +56,17 @@ fn optional_adapter(config : Json) -> String? raise {
 }
 
 ///|
-/// Optional actual ATen CPU draws; portable draws never claim original Torch seed equivalence.
 priv struct Sampler {
   native : @numeric.Rng
-  torch : @torch_rng.Generator?
   adapter : String?
 }
 
 ///|
 fn Sampler::new(seed : Int32, adapter : String?) -> Sampler raise {
-  {
-    native: @numeric.Rng::new(seed.reinterpret_as_uint()),
-    torch: match adapter {
-      Some(path) => Some(@torch_rng.Generator::open(path, seed.to_int64()))
-      None => None
-    },
-    adapter,
+  guard adapter is None else {
+    fail("external sampler adapters are retired. Select the native sampler.")
   }
+  { native: @numeric.Rng::new(seed.reinterpret_as_uint()), adapter, }
 }
 
 ///|
@@ -81,40 +75,25 @@ fn Sampler::indices(
   high : Int32,
   count : Int32,
 ) -> Array[Int32] raise {
-  match self.torch {
-    Some(g) => g.indices(high, count)
-    None => Array::makei(count, _ => self.native.index(high))
-  }
+  guard high > 0 && count >= 0 else { fail("invalid sampler shape") }
+  Array::makei(count, _ => self.native.index(high))
 }
 
 ///|
-fn Sampler::state(self : Sampler) -> Json raise {
-  match self.torch {
-    Some(g) => {
-      let state = g.state()
-      {
-        "backend": "aten-cpu",
-        "state": Json(state.to_array().map(b => b.to_int())),
-      }
-    }
-    None =>
-      { "backend": "moonbit-xorshift32", "state": Json(self.native.state()) }
-  }
+fn Sampler::state(self : Sampler) -> Json {
+  { "backend": "moonbit-xorshift32", "state": Json(self.native.state()) }
 }
 
 ///|
 fn Sampler::fork(self : Sampler) -> Sampler raise {
   let fork = Sampler::new(0, self.adapter)
-  match (self.torch, fork.torch) {
-    (Some(a), Some(b)) => b.restore(a.state())
-    _ => fork.native.set_state(self.native.state())
-  }
+  fork.native.set_state(self.native.state())
   guard self.state() == fork.state() else { fail("sampler fork differs") }
   fork
 }
 
 ///|
-fn Sampler::digest(self : Sampler) -> String raise {
+fn Sampler::digest(self : Sampler) -> String {
   @artifacts.sha256(@utf8.encode(self.state().stringify()))
 }
 

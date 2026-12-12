@@ -1,7 +1,7 @@
-import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
+import * as Rend from '../moonrend-v1.mjs'
+import { OrbitControls } from '../moonrend-v1.mjs'
+import { OBJLoader } from '../moonrend-v1.mjs'
+import { STLLoader } from '../moonrend-v1.mjs'
 import { POSE_REPLAY_LIMITS, validatePoseFrame, validatePoseModel } from './pose-replay-channel.js'
 
 const MAX_ASSET_BYTES = 32 * 1024 * 1024
@@ -15,14 +15,14 @@ function aborted() {
 
 function primitiveGeometry(shape) {
   switch (shape.kind) {
-    case 'box': return new THREE.BoxGeometry(...shape.size)
-    case 'sphere': return new THREE.SphereGeometry(shape.radius, 20, 12)
-    case 'ellipsoid': return new THREE.SphereGeometry(1, 20, 12).scale(...shape.radii)
-    case 'cylinder': return new THREE.CylinderGeometry(shape.radius, shape.radius, shape.length, 20).rotateX(Math.PI / 2)
-    case 'capsule': return new THREE.CapsuleGeometry(shape.radius, shape.length, 8, 16).rotateX(Math.PI / 2)
+    case 'box': return new Rend.BoxGeometry(...shape.size)
+    case 'sphere': return new Rend.SphereGeometry(shape.radius, 20, 12)
+    case 'ellipsoid': return new Rend.SphereGeometry(1, 20, 12).scale(...shape.radii)
+    case 'cylinder': return new Rend.CylinderGeometry(shape.radius, shape.radius, shape.length, 20).rotateX(Math.PI / 2)
+    case 'capsule': return new Rend.CapsuleGeometry(shape.radius, shape.length, 8, 16).rotateX(Math.PI / 2)
     // MuJoCo planes with zero extent are infinite. This is a display patch,
     // not a replacement collision plane; its local pose is still respected.
-    case 'plane': return new THREE.PlaneGeometry(shape.size[0] || 20, shape.size[1] || 20)
+    case 'plane': return new Rend.PlaneGeometry(shape.size[0] || 20, shape.size[1] || 20)
     default: throw new Error(`Unsupported primitive ${shape.kind}`)
   }
 }
@@ -140,9 +140,9 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
   if (typeof resolveAssetUrl !== 'function') throw new TypeError('A replay mesh asset resolver is required')
   const approvedOrigins = new Set([window.location.origin])
   for (const origin of allowedAssetOrigins) approvedOrigins.add(new URL(origin, window.location.href).origin)
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' })
+  const renderer = new Rend.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.outputColorSpace = Rend.SRGBColorSpace
   renderer.domElement.className = 'pose-replay-canvas'
   renderer.domElement.tabIndex = 0
   renderer.domElement.setAttribute('role', 'img')
@@ -151,19 +151,19 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
   renderer.domElement.style.width = '100%'
   renderer.domElement.style.height = '100%'
   mount.appendChild(renderer.domElement)
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(dark ? 0x080b0d : 0xffffff)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb6c2bd, 2))
-  const key = new THREE.DirectionalLight(0xffffff, 2.4)
+  const scene = new Rend.Scene()
+  scene.background = new Rend.Color(dark ? 0x080b0d : 0xffffff)
+  scene.add(new Rend.HemisphereLight(0xffffff, 0xb6c2bd, 2))
+  const key = new Rend.DirectionalLight(0xffffff, 2.4)
   key.position.set(3, 6, 4)
   scene.add(key)
-  let grid = new THREE.GridHelper(20, 40, dark ? 0x283331 : 0xe3e3e5, dark ? 0x18211f : 0xf0f0f2)
+  let grid = new Rend.GridHelper(20, 40, dark ? 0x283331 : 0xe3e3e5, dark ? 0x18211f : 0xf0f0f2)
   grid.position.y = -0.002
   scene.add(grid)
-  const world = new THREE.Group()
+  const world = new Rend.Group()
   world.rotation.x = -Math.PI / 2
   scene.add(world)
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.005, 1000)
+  const camera = new Rend.PerspectiveCamera(42, 1, 0.005, 1000)
   camera.position.set(3.4, 2.2, 3.6)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.target.set(0, 0.8, 0)
@@ -215,11 +215,11 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
     scene.remove(grid)
     grid.geometry.dispose()
     disposeMaterials(grid.material)
-    grid = new THREE.GridHelper(20, 40, dark ? 0x283331 : 0xc9d4cd, dark ? 0x18211f : 0xe3e9e5)
+    grid = new Rend.GridHelper(20, 40, dark ? 0x283331 : 0xc9d4cd, dark ? 0x18211f : 0xe3e9e5)
     grid.position.y = -0.002
     scene.add(grid)
     for (const track of tracks.values()) for (const { material, floor, originalColor } of track.renderMaterials) {
-      if (floor) material.color.copy(dark ? new THREE.Color(0x101715) : originalColor)
+      if (floor) material.color.copy(dark ? new Rend.Color(0x101715) : originalColor)
     }
     scheduleRender()
   }
@@ -254,12 +254,12 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
 
   function createTrack(trackId, kind) {
     if (tracks.size >= POSE_REPLAY_LIMITS.tracksPerClip) throw new Error('Replay viewer track budget exceeded')
-    const group = new THREE.Group()
+    const group = new Rend.Group()
     group.visible = false
     world.add(group)
     const bodies = new Map()
     for (const body of model.bodies) {
-      const object = new THREE.Group()
+      const object = new Rend.Group()
       group.add(object)
       bodies.set(body.id, object)
     }
@@ -272,19 +272,19 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
       if (kind === 'reference' && modelById.get(visual.body_id).parent_id === null) continue
       const sources = visualGeometries.get(visual.id)
       if (!sources) continue
-      const local = new THREE.Group()
+      const local = new Rend.Group()
       applyPose(local, visual.local_position, visual.local_quaternion_wxyz)
       if (visual.geometry.kind === 'mesh') local.scale.set(...visual.geometry.scale)
       bodies.get(visual.body_id).add(local)
       const environment = modelById.get(visual.body_id).parent_id === null
-      const color = new THREE.Color().setRGB(...visual.rgba.slice(0, 3)).lerp(new THREE.Color(TRACK_COLORS[kind]), kind === 'reference' ? 1 : environment ? 0 : 0.2)
+      const color = new Rend.Color().setRGB(...visual.rgba.slice(0, 3)).lerp(new Rend.Color(TRACK_COLORS[kind]), kind === 'reference' ? 1 : environment ? 0 : 0.2)
       // Adapt only the display floor to the workbench canvas. Recorded robot
       // materials, body poses and collision geometry are unchanged.
       const floor = environment && visual.geometry.kind === 'plane'
       const originalColor = color.clone()
       if (dark && floor) color.set(0x101715)
       const baseOpacity = visual.rgba[3] * (kind === 'reference' ? 0.22 : 1)
-      const material = new THREE.MeshStandardMaterial({
+      const material = new Rend.MeshStandardMaterial({
         color,
         metalness: 0.12,
         roughness: 0.7,
@@ -292,7 +292,7 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
         opacity: baseOpacity,
         depthWrite: kind !== 'reference' && baseOpacity >= 0.99,
         wireframe: kind === 'reference',
-        side: THREE.DoubleSide,
+        side: Rend.DoubleSide,
         polygonOffset: kind === 'reference' || floor,
         polygonOffsetFactor: floor ? 1 : -1,
         polygonOffsetUnits: floor ? 1 : -1,
@@ -300,17 +300,17 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
       materials.add(material)
       renderMaterials.push({ material, baseOpacity, floor, originalColor })
       for (const geometry of sources) {
-        const mesh = new THREE.Mesh(geometry, material)
+        const mesh = new Rend.Mesh(geometry, material)
         mesh.renderOrder = kind === 'reference' ? 2 : 1
         local.add(mesh)
       }
     }
     const edges = model.bodies.filter((body) => body.parent_id !== null && modelById.get(body.parent_id)?.parent_id !== null)
-    const skeletonGeometry = new THREE.BufferGeometry()
-    skeletonGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(edges.length * 6), 3))
-    const skeletonMaterial = new THREE.LineBasicMaterial({ color: TRACK_COLORS[kind], transparent: true, opacity: kind === 'reference' ? 0.7 : 0.45, depthTest: true })
+    const skeletonGeometry = new Rend.BufferGeometry()
+    skeletonGeometry.setAttribute('position', new Rend.BufferAttribute(new Float32Array(edges.length * 6), 3))
+    const skeletonMaterial = new Rend.LineBasicMaterial({ color: TRACK_COLORS[kind], transparent: true, opacity: kind === 'reference' ? 0.7 : 0.45, depthTest: true })
     materials.add(skeletonMaterial)
-    const skeleton = new THREE.LineSegments(skeletonGeometry, skeletonMaterial)
+    const skeleton = new Rend.LineSegments(skeletonGeometry, skeletonMaterial)
     skeleton.frustumCulled = false
     group.add(skeleton)
     const track = { group, bodies, materials, renderMaterials, skeleton, edges, kind, frame: null, visible: true, ended: false }
@@ -363,23 +363,23 @@ export function createPoseReplayViewer({ mount, resolveAssetUrl, allowedAssetOri
 
   function fitCamera() {
     if (disposed || !model) return
-    const bounds = new THREE.Box3()
+    const bounds = new Rend.Box3()
     world.updateMatrixWorld(true)
     for (const track of tracks.values()) {
       if (!track.visible || !track.frame) continue
       for (const body of model.bodies) {
         if (body.parent_id === null) continue // World/floor must not dwarf the robot.
         const object = track.bodies.get(body.id)
-        const point = new THREE.Vector3().setFromMatrixPosition(object.matrixWorld)
+        const point = new Rend.Vector3().setFromMatrixPosition(object.matrixWorld)
         bounds.expandByPoint(point)
         object.traverse((child) => {
-          if (child.isMesh) bounds.union(new THREE.Box3().setFromObject(child))
+          if (child.isMesh) bounds.union(new Rend.Box3().setFromObject(child))
         })
       }
     }
     if (bounds.isEmpty()) return
-    const center = bounds.getCenter(new THREE.Vector3())
-    const size = bounds.getSize(new THREE.Vector3())
+    const center = bounds.getCenter(new Rend.Vector3())
+    const size = bounds.getSize(new Rend.Vector3())
     const radius = Math.max(0.25, size.length() / 2)
     const vertical = camera.fov * Math.PI / 180
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect)

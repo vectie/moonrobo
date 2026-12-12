@@ -22,5 +22,6 @@ options(
     "resources.mbt": [ "native" ],
     "capacity_wbtest.mbt": [ "native" ],
     "audit.mbt": [ "native" ],
+    "checkpoint.mbt": [ "native" ],
   },
 )

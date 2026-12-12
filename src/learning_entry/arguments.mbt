@@ -25,18 +25,12 @@ pub fn required(arguments : Array[String], name : String) -> String raise {
 }
 
 ///|
-/// Native simulation loads exactly the caller-selected C library. Obtaining
-/// its location from an installed Python wheel is not interpreter execution,
-/// but no interpreter or package discovery process is launched here.
-pub fn mujoco_library(arguments : Array[String]) -> String raise {
-  let value = match option(arguments, "--library") {
-    Some(path) => Some(path)
-    None => @env.get_env_var("MOONROBO_MUJOCO_LIBRARY")
+/// Engine selection is explicit and cannot resolve a shared library.
+pub fn physics_engine(arguments : Array[String]) -> String raise {
+  guard option(arguments, "--library").unwrap_or("moonphys") == "moonphys" else {
+    fail("Only MoonPhys is supported")
   }
-  guard value is Some(path) && !path.is_empty() && !path.contains("\u{0}") else {
-    fail("provide --library PATH or MOONROBO_MUJOCO_LIBRARY for native MuJoCo")
-  }
-  path
+  "moonphys"
 }
 
 ///|

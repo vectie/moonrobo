@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import * as Rend from '../moonrend-v1.mjs'
+import { OrbitControls } from '../moonrend-v1.mjs'
 import { loadMeshGeometry, meshAssetPath, primitiveGeometry } from './urdf-geometry.js'
 import { createUrdfTransformEditor } from './urdf-transform-controls.js'
 
@@ -45,12 +45,12 @@ function parseScale(value) {
     .split(/\s+/)
     .map((part) => Number(part))
     .filter((part) => Number.isFinite(part) && part > 0)
-  if (parts.length === 1) return new THREE.Vector3(parts[0], parts[0], parts[0])
-  if (parts.length >= 3) return new THREE.Vector3(parts[0], parts[1], parts[2])
-  return new THREE.Vector3(1, 1, 1)
+  if (parts.length === 1) return new Rend.Vector3(parts[0], parts[0], parts[0])
+  if (parts.length >= 3) return new Rend.Vector3(parts[0], parts[1], parts[2])
+  return new Rend.Vector3(1, 1, 1)
 }
 
-const moonToThreeMatrix = new THREE.Matrix4().set(
+const moonToViewerMatrix = new Rend.Matrix4().set(
   1, 0, 0, 0,
   0, 0, 1, 0,
   0, -1, 0, 0,
@@ -59,7 +59,7 @@ const moonToThreeMatrix = new THREE.Matrix4().set(
 
 function poseMatrix(pose) {
   const b = pose?.world_basis || {}
-  const moonMatrix = new THREE.Matrix4().set(
+  const moonMatrix = new Rend.Matrix4().set(
     Number(b.xx ?? 1),
     Number(b.xy ?? 0),
     Number(b.xz ?? 0),
@@ -77,35 +77,35 @@ function poseMatrix(pose) {
     0,
     1,
   )
-  return new THREE.Matrix4().multiplyMatrices(moonToThreeMatrix, moonMatrix)
+  return new Rend.Matrix4().multiplyMatrices(moonToViewerMatrix, moonMatrix)
 }
 
 function originMatrix(origin) {
-  const position = new THREE.Vector3(
+  const position = new Rend.Vector3(
     Number(origin?.x || 0),
     Number(origin?.y || 0),
     Number(origin?.z || 0),
   )
-  const quaternion = new THREE.Quaternion().setFromEuler(
-    new THREE.Euler(
+  const quaternion = new Rend.Quaternion().setFromEuler(
+    new Rend.Euler(
       Number(origin?.roll || 0),
       Number(origin?.pitch || 0),
       Number(origin?.yaw || 0),
       'ZYX',
     ),
   )
-  return new THREE.Matrix4().compose(position, quaternion, new THREE.Vector3(1, 1, 1))
+  return new Rend.Matrix4().compose(position, quaternion, new Rend.Vector3(1, 1, 1))
 }
 
 function visualTransformMatrix(instance, scale) {
-  const scaleMatrix = new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z)
+  const scaleMatrix = new Rend.Matrix4().makeScale(scale.x, scale.y, scale.z)
   return poseMatrix(instance).multiply(scaleMatrix)
 }
 
 function collisionTransformMatrix(link, collision, scale) {
   const scaleMatrix = scale
-    ? new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z)
-    : new THREE.Matrix4().identity()
+    ? new Rend.Matrix4().makeScale(scale.x, scale.y, scale.z)
+    : new Rend.Matrix4().identity()
   return poseMatrix(link).multiply(originMatrix(collision.origin)).multiply(scaleMatrix)
 }
 
@@ -364,13 +364,13 @@ function setObjectSelected(object, selected) {
 function selectedBoxForObject(object) {
   if (!isVisibleInHierarchy(object)) return null
   object.updateMatrixWorld(true)
-  const box = new THREE.Box3().setFromObject(object)
+  const box = new Rend.Box3().setFromObject(object)
   return box.isEmpty() ? null : box
 }
 
 function applyEditorSelection(mount, robotGroup, nodeId) {
   const selectedNodeId = String(nodeId || '').trim()
-  const selectedBox = new THREE.Box3()
+  const selectedBox = new Rend.Box3()
   let selectedCount = 0
   let selectedObject = null
   for (const child of robotGroup.children) {
@@ -397,8 +397,8 @@ function applyEditorSelection(mount, robotGroup, nodeId) {
 
 function focusCameraOnBox(camera, controls, box) {
   if (!box || box.isEmpty()) return
-  const center = box.getCenter(new THREE.Vector3())
-  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new Rend.Vector3())
+  const size = box.getSize(new Rend.Vector3())
   const currentOffset = camera.position.clone().sub(controls.target)
   const radius = Math.max(size.x, size.y, size.z, 0.08)
   if (currentOffset.length() < 0.1) currentOffset.set(1.4, -2.4, 1.2)
@@ -410,11 +410,11 @@ function focusCameraOnBox(camera, controls, box) {
 }
 
 function materialFor(index) {
-  const material = new THREE.MeshStandardMaterial({
+  const material = new Rend.MeshStandardMaterial({
     color: 0xb5beb8,
     roughness: 0.62,
     metalness: 0.08,
-    side: THREE.DoubleSide,
+    side: Rend.DoubleSide,
   })
   material.userData.geometryRole = 'visual'
   return material
@@ -422,27 +422,27 @@ function materialFor(index) {
 
 function collisionMaterialFor(index) {
   const colors = [0x0ea5e9, 0x14b8a6, 0x22c55e, 0xeab308]
-  const material = new THREE.MeshBasicMaterial({
+  const material = new Rend.MeshBasicMaterial({
     color: colors[index % colors.length],
     wireframe: true,
     transparent: true,
     opacity: 0.38,
     depthTest: false,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: Rend.DoubleSide,
   })
   material.userData.geometryRole = 'collision'
   return material
 }
 
 function makeRenderer(mount) {
-  const renderer = new THREE.WebGLRenderer({
+  const renderer = new Rend.WebGLRenderer({
     antialias: true,
     preserveDrawingBuffer: true,
   })
   renderer.setClearColor(0x080b0d, 1)
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.outputColorSpace = Rend.SRGBColorSpace
+  renderer.toneMapping = Rend.NeutralToneMapping
   mount.appendChild(renderer.domElement)
   return renderer
 }
@@ -457,21 +457,21 @@ function resize(mount, renderer, camera) {
 }
 
 function addSceneBasics(scene) {
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb6c2bd, 1.7))
-  const key = new THREE.DirectionalLight(0xffffff, 2.2)
+  scene.add(new Rend.HemisphereLight(0xffffff, 0xb6c2bd, 1.7))
+  const key = new Rend.DirectionalLight(0xffffff, 2.2)
   key.position.set(4, -5, 6)
   scene.add(key)
-  const fill = new THREE.DirectionalLight(0xdceef5, 0.8)
+  const fill = new Rend.DirectionalLight(0xdceef5, 0.8)
   fill.position.set(-4, 3, 3)
   scene.add(fill)
 
-  const grid = new THREE.GridHelper(6, 36, 0x33413c, 0x1a2421)
+  const grid = new Rend.GridHelper(6, 36, 0x33413c, 0x1a2421)
   grid.name = 'display-grid'
   grid.material.transparent = true
   grid.material.opacity = 0.55
   scene.add(grid)
 
-  const axes = new THREE.AxesHelper(0.35)
+  const axes = new Rend.AxesHelper(0.35)
   axes.position.set(-0.45, 0.01, 0.45)
   scene.add(axes)
 }
@@ -484,8 +484,8 @@ function fitCameraToBox(camera, controls, box, target) {
     controls.update()
     return false
   }
-  const size = box.getSize(new THREE.Vector3())
-  const center = box.getCenter(new THREE.Vector3())
+  const size = box.getSize(new Rend.Vector3())
+  const center = box.getCenter(new Rend.Vector3())
   state.bounds = {
     min: box.min.toArray(),
     max: box.max.toArray(),
@@ -516,7 +516,7 @@ function fitCameraToBox(camera, controls, box, target) {
 
 function fitCamera(camera, controls, object) {
   object.updateMatrixWorld(true)
-  const box = new THREE.Box3().setFromObject(object)
+  const box = new Rend.Box3().setFromObject(object)
   return fitCameraToBox(camera, controls, box, object)
 }
 
@@ -531,7 +531,7 @@ function cameraCacheKey(viewport) {
 
 function boxFromBounds(bounds) {
   if (!bounds?.min || !bounds?.max) return null
-  const box = new THREE.Box3(new THREE.Vector3().fromArray(bounds.min), new THREE.Vector3().fromArray(bounds.max))
+  const box = new Rend.Box3(new Rend.Vector3().fromArray(bounds.min), new Rend.Vector3().fromArray(bounds.max))
   return box.isEmpty() ? null : box
 }
 
@@ -553,11 +553,11 @@ function writeCachedBounds(viewport, bounds) {
 }
 
 function estimateViewportBox(viewport) {
-  const box = new THREE.Box3()
+  const box = new Rend.Box3()
   const addInstance = (instance, scale) => {
     if (!instance) return
-    const matrix = visualTransformMatrix(instance, scale || new THREE.Vector3(1, 1, 1))
-    box.expandByPoint(new THREE.Vector3().setFromMatrixPosition(matrix))
+    const matrix = visualTransformMatrix(instance, scale || new Rend.Vector3(1, 1, 1))
+    box.expandByPoint(new Rend.Vector3().setFromMatrixPosition(matrix))
   }
 
   for (const { visual, instance } of buildVisuals(viewport)) {
@@ -624,8 +624,8 @@ async function loadMeshes(mount, robotGroup, viewport, runId, layerControls) {
       if (runId !== activeRunId) { geometry.dispose(); return }
       state.removedTriangles += removedTriangles
       const material = (visual ? materialFor : collisionMaterialFor)(Number(item.index))
-      const mesh = new THREE.Mesh(geometry, material)
-      const group = new THREE.Group()
+      const mesh = new Rend.Mesh(geometry, material)
+      const group = new Rend.Group()
       group.matrixAutoUpdate = false
       const tag = visual ? tagVisualObject : tagCollisionObject
       tag(mesh, item)
@@ -671,19 +671,19 @@ async function mountViewer(mount) {
   setStatus(mount, 'Loading snapshot')
 
   const renderer = makeRenderer(mount)
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x080b0d)
+  const scene = new Rend.Scene()
+  scene.background = new Rend.Color(0x080b0d)
   addSceneBasics(scene)
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.001, 100)
+  const camera = new Rend.PerspectiveCamera(42, 1, 0.001, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
   controls.dampingFactor = 0.06
   controls.screenSpacePanning = true
 
-  const robotGroup = new THREE.Group()
-  const raycaster = new THREE.Raycaster()
-  const pointer = new THREE.Vector2()
+  const robotGroup = new Rend.Group()
+  const raycaster = new Rend.Raycaster()
+  const pointer = new Rend.Vector2()
   mount.dataset.meshViewerRevealMode = 'camera-first-progressive-stl'
   mount.dataset.meshViewerCameraReady = 'false'
   scene.add(robotGroup)
@@ -708,7 +708,7 @@ async function mountViewer(mount) {
     scene.remove(previous)
     previous.geometry.dispose()
     previous.material.dispose()
-    const grid = new THREE.GridHelper(6, 36, dark ? 0x33413c : 0xb1bfb6, dark ? 0x1a2421 : 0xd6dfd9)
+    const grid = new Rend.GridHelper(6, 36, dark ? 0x33413c : 0xb1bfb6, dark ? 0x1a2421 : 0xd6dfd9)
     grid.name = 'display-grid'
     grid.material.transparent = true
     grid.material.opacity = 0.55
@@ -790,10 +790,10 @@ async function mountViewer(mount) {
     applySelection(state.selectedNodeId, false)
     if (runId !== activeRunId) return
     robotGroup.updateMatrixWorld(true)
-    const actualBox = new THREE.Box3().setFromObject(robotGroup)
+    const actualBox = new Rend.Box3().setFromObject(robotGroup)
     if (!actualBox.isEmpty()) {
-      const size = actualBox.getSize(new THREE.Vector3())
-      const center = actualBox.getCenter(new THREE.Vector3())
+      const size = actualBox.getSize(new Rend.Vector3())
+      const center = actualBox.getCenter(new Rend.Vector3())
       robotGroup.userData.actualBounds = {
         min: actualBox.min.toArray(),
         max: actualBox.max.toArray(),

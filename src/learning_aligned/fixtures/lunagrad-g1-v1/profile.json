@@ -1,0 +1,1 @@
+{"profile":"lunagrad-native-qualification","backend":"moonphys","numeric_backend":"lunagrad-supermimic-fp32-v1","device":"cpu","amp":"none","observation_mode":"smc","wm_only_iters":1,"num_envs":1,"warmup_steps":16,"buffer_steps":128,"utd":0.4,"checkpoint_every":1,"source_fps":30,"iterations":1,"seed":7}

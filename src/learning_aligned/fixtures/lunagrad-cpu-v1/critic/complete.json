@@ -1,0 +1,1 @@
+{"format":"lunagrad.fp32-banks.v1","parameters":[[0,[2,149]],[1,[2]],[2,[2,2]],[3,[2]],[4,[1,2]],[5,[1]]],"parameter_count":"309","step":20,"rng_state":0,"recipe":["AdamW",{"learning_rate":0.00019,"beta1":0.9,"beta2":0.999,"epsilon":1e-8,"weight_decay":0}]}

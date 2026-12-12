@@ -19,9 +19,7 @@ test "stream-v2 episode counters are incrementable and reachable before physics"
 }
 
 ///|
-/// Deferred real MuJoCo regression: no substitute adapter can certify exact
-/// integration-state restore. Uses the existing explicit library/asset fixture.
-async test "source real MuJoCo stream-v2 matches v1 and preserves next transition" {
+async test "source MoonPhys stream-v2 matches v1 and preserves next transition" {
   @async.with_task_group() <| group => {
     let root = @fs.tmpdir(prefix="moonrobo-physics-v2-")
     group.add_defer(() => @fs.rmdir(root, recursive=true))

@@ -1,4 +1,5 @@
 import {
+  "vectie/moonrobo/src/learning_physics" @physics,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
   "moonbitlang/async/fs",
   "moonbitlang/core/encoding/utf8",

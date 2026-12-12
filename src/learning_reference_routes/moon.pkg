@@ -5,7 +5,6 @@ import {
   "vectie/moonrobo/src/learning_physics" @native_physics,
   "vectie/moonrobo/src/learning_reference" @reference,
   "vectie/moonrobo/src/learning_balance" @balance,
-  "vectie/moonrobo/src/learning_torch_rng" @torch_rng,
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/json",

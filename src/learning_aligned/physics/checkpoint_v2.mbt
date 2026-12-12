@@ -45,7 +45,7 @@ pub async fn Environment::write_snapshot_v2(
   let cached_env = [0]
   let width = cache[0].length()
   guard width > 0 && n.to_int64() * width.to_int64() <= 16777216L else {
-    fail("MuJoCo integration checkpoint exceeds bounded numeric envelope")
+    fail("Physics integration checkpoint exceeds bounded numeric envelope")
   }
   let physics = @checkpoint_stream.write_f64le(
     directory,
@@ -60,7 +60,7 @@ pub async fn Environment::write_snapshot_v2(
           cached_env[0] = e
         }
         guard cache[0].length() == width else {
-          fail("MuJoCo integration widths differ")
+          fail("Physics integration widths differ")
         }
         cache[0][flat % width]
       })
@@ -120,7 +120,7 @@ pub async fn Environment::write_snapshot_v2(
   )
   let sampler = self.sampler.write_checkpoint_v2(directory)
   {
-    format: "moonrobo.aligned.mujoco-stream.v2",
+    format: self.stream_format(),
     config: self.config,
     num_envs: n,
     integration_width: width,
@@ -141,14 +141,14 @@ pub async fn Environment::restore_v2(
 ) -> Bool {
   let n = self.runtimes.length()
   let width = saved.integration_width
-  guard saved.format == "moonrobo.aligned.mujoco-stream.v2" &&
+  guard saved.format == self.stream_format() &&
     Json(saved.config) == Json(self.config) &&
     saved.num_envs == n &&
     saved.rng != 0U &&
     width > 0 &&
     n.to_int64() * width.to_int64() <= 16777216L &&
     self.runtimes.all(rt => rt.integration().length() == width) else {
-    fail("MuJoCo stream checkpoint configuration differs")
+    fail("Physics stream checkpoint configuration differs")
   }
   @aligned.checkpoint_blob(
     saved.physics,
@@ -219,4 +219,9 @@ pub async fn Environment::restore_v2(
     self.reset()
   }
   exact
+}
+
+///|
+fn Environment::stream_format(_self : Environment) -> String {
+  "moonrobo.aligned.moonphys-stream.v2"
 }

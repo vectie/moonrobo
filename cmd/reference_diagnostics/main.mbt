@@ -18,18 +18,8 @@ async fn main {
   }
   if args.length() == 7 && args[1] == "last-cycle" {
     let runtime = @physics.Runtime::open(args[4], args[5])
-    let result = if @env.get_env_var("MOONROBO_TORCH_RNG_ADAPTER")
-      is Some(adapter) {
-      @reference.run_last_cycle(args[2], args[3], runtime, args[6], legacy_indices=(
-        seed,
-        requests,
-      ) => {
-        let generator = @torch_rng.Generator::open(adapter, seed)
-        requests.map(request => generator.indices(request.0, request.1))
-      })
-    } else {
+    let result =
       @reference.run_last_cycle(args[2], args[3], runtime, args[6])
-    }
     println(result.stringify())
     return
   }
@@ -50,29 +40,12 @@ async fn main {
     if final_route_verified {
       ignore(@routes.verify_actor_update_states(args[2], args[3], args[4]))
     }
-    if @env.get_env_var("MOONROBO_TORCH_RNG_ADAPTER") is Some(adapter) {
-      @reference.export_learning_stream(
-        args[2],
-        runtime,
-        row => println(row.stringify()),
-        legacy_normals=(seed, count, width) => {
-          let generator = @torch_rng.Generator::open(adapter, seed)
-          Array::makei(count, _ => generator.normal(width))
-        },
-        legacy_indices=(seed, requests) => {
-          let generator = @torch_rng.Generator::open(adapter, seed)
-          requests.map(request => generator.indices(request.0, request.1))
-        },
-        final_route_verified~,
-      )
-    } else {
       @reference.export_learning_stream(
         args[2],
         runtime,
         row => println(row.stringify()),
         final_route_verified~,
       )
-    }
     return
   }
   if args.length() == 6 && args[1] == "initialization-export" {

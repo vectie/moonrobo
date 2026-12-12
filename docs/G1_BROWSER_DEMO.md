@@ -1,6 +1,6 @@
 # MoonRobo G1 browser lab
 
-Open [the local lab](http://127.0.0.1:5300/g1.html), or select **G1 · 14,000 轮实测** on the cockpit results page. The page includes the native APIC panel, browser-physics cross-check, three recorded browser rollouts, and an interactive reference, simulator and learned prediction. The recordings use the same browser runtime as the live lab.
+Open [the local lab](http://127.0.0.1:5300/g1.html), or select **G1 · 14,000 轮实测** on the cockpit results page. The page includes the native APIC panel, browser-physics cross-check, three recorded browser rollouts, and an interactive reference, simulator and learned prediction. The recordings preserve the historical MuJoCo runs. The live lab now simulates with MoonPhys and renders with MoonRend. Treat new outcomes as separate evidence.
 
 [Compare the 40 shared holdouts](http://127.0.0.1:5300/compare.html?motion=M_Move3) opens both 14k MuJoCo rollouts on one 50 Hz clock. Select a dance or karate recording, scrub the timeline, or click a robot’s stop time to inspect its final pose. The shared panel uses Experiential Technologies’ G1 Moves recordings.
 
@@ -13,7 +13,7 @@ export MOONROBO_G1_DEMO_ROOT="$PWD/target/supermimic-showcase"
 npm --prefix ui/rabbita-cockpit run dev -- --port 5300 --strictPort
 ```
 
-For the production bundle use `npm --prefix ui/rabbita-cockpit run build` followed by `npm --prefix ui/rabbita-cockpit run preview -- --port 5300 --strictPort` with the same environment variable. The ordinary static build contains the evaluation summaries and recorded footage. The local Vite server supplies the live model and references from the specified directory to loopback clients. The page uses an independently written WebAssembly SIMD inference kernel, the upstream MuJoCo 3.15.0 WASM package and Three.js. The [research site](https://supermimic.github.io/) and [its web-demo license](https://supermimic.github.io/demo/LICENSE.html) are external references.
+For the production bundle use `npm --prefix ui/rabbita-cockpit run build` followed by `npm --prefix ui/rabbita-cockpit run preview -- --port 5300 --strictPort` with the same environment variable. The ordinary static build contains the evaluation summaries and recorded footage. The local Vite server supplies the live model and references from the specified directory to loopback clients. The page uses an independently written WebAssembly SIMD inference kernel, MoonPhys for articulated dynamics and MoonRend for WebGL 2. The [research site](https://supermimic.github.io/) and [its web-demo license](https://supermimic.github.io/demo/LICENSE.html) are external references.
 
 ## Recreate the private bundle
 
@@ -61,7 +61,7 @@ The existing local MoonData experiment book listed 48 records when audited. Its 
 
 ## Presentation and model footage
 
-The [showcase](http://127.0.0.1:5300/g1.html) opens with a recorded high jump. [Open the live frog jump](http://127.0.0.1:5300/g1.html?view=demo&motion=106023) to run the iteration-14,000 networks. The embedded lab starts on demand. The world-model prediction appears solid when viewed alone. Switching on **MuJoCo** draws the simulated body solid and the prediction in translucent blue. **Goal** adds the reference pose in translucent gray. [Open the three-layer flip](http://127.0.0.1:5300/g1.html?view=demo&motion=88725&overlay=mujoco,goal). Settings can separate the three trajectories. The follow camera supports orbit and zoom. Dragging the robot applies a push.
+The [showcase](http://127.0.0.1:5300/g1.html) opens with a recorded high jump. [Open the live frog jump](http://127.0.0.1:5300/g1.html?view=demo&motion=106023) to run the iteration-14,000 networks. The embedded lab starts on demand. The world-model prediction appears solid when viewed alone. By default, **MoonPhys** draws the simulated body solid and the prediction in translucent blue. **Goal** adds the reference pose in translucent gray. [Open the three-layer flip](http://127.0.0.1:5300/g1.html?view=demo&motion=88725&overlay=moonphys,goal). Settings can separate the three trajectories. The follow camera supports orbit and zoom. Dragging the robot applies a push.
 
 The selector in the bottom dock supports filtering, expanding folders, selecting a take and shuffling a folder. The first six folders supply the 36 named choices in the [SuperMimic demo](https://supermimic.github.io/demo/): 7 acrobatics, 5 contact-rich, 5 manipulation, 6 locomotion, 9 dance and 4 LAFAN1. The 32 BONES-SEED motions are our own catalog takes from the named families, not a claim of identical take, crop or rollout. The four retargeted LAFAN1 references have source hashes outside the production catalog. That does not establish unseen behaviors. A separate folder keeps the 40 evaluation clips. The **Experiments** folder runs one of six conditions on the current motion: normal tracking, policy off, slippery floor, noisy actions, pelvis push or early policy. These are interventions or checkpoint choices, not additional motions or additional evaluation results.
 

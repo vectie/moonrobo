@@ -17,7 +17,7 @@ async fn main {
     return
   }
   let output = required("--output")
-  let library = @entry.mujoco_library(args)
+  let library = @entry.physics_engine(args)
   let scene = required("--scene")
   for i in 1..<args.length() {
     if ["--checkpoint", "--dynamics"].contains(args[i - 1]) &&

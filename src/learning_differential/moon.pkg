@@ -9,19 +9,14 @@ import {
   "moonbitlang/async/fs",
 }
 
-options(
-  "native-stub": [ "loader.c" ],
-)
-
 import {
 } for "test"
 
 import {
   "vectie/moonrobo/src/learning_aligned/gpu_protocol" @protocol,
+  "moonbitlang/async",
   "vectie/moonrobo/src/learning_aligned/gpu_native",
 } for "wbtest"
 
 import {
-  "moonbitlang/core/env",
-  "moonbitlang/async",
 } for "wbtest"

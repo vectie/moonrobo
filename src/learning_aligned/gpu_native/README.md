@@ -21,7 +21,6 @@ own output/checkpoint path and random seed. A successful preflight establishes
 artifact identity only. CUDA loading, physical behavior, numerical learner
 throughput and training convergence require separate machine checks.
 
-The scalar training entry uses CPU Float64 learning numerics. The separate
-`learning_aligned_gpu/cmd` entry supports native LibTorch GPU learning with this
-physics adapter. Small runtime gates do not establish 4,096-world capacity or
-paper-scale convergence.
+The former separate GPU training command has been retired. This artifact
+preflight does not admit [LunaGrad training](../LUNAGRAD.md) or establish
+4,096-world capacity or paper-scale convergence.

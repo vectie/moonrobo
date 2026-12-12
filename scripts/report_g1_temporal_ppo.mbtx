@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -69,10 +70,8 @@ async fn main {
     fail("missing incoming study")
   }
   @fs.write_file(
-    study + "/provider-sources/temporal_ppo_verification.py",
-    @fs.read_file(
-      root + "/providers/motion_learning/temporal_ppo_verification.py",
-    ).binary(),
+    study + "/provider-sources/temporal_ppo_verification.mbt",
+    @fs.read_file(root + "/src/learning_calibration/verification/run.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   ignore(
@@ -342,7 +341,7 @@ async fn provider_digest(
     )
     digest(root + "/src/learning_temporal/physics/study_adapters.mbt")
   } else {
-    digest(study + "/provider-sources/temporal_ppo.py")
+    digest(study + "/provider-sources/temporal_ppo.mbt")
   }
 }
 

@@ -7,10 +7,15 @@ import {
   "moonbitlang/core/encoding/utf8",
 }
 
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
 options(
-  "native-stub": [ "model_stub.c" ],
   targets: {
     "model_native.mbt": [ "native" ],
+    "moonphys.mbt": [ "native" ],
+    "moonphys_wbtest.mbt": [ "native" ],
     "export_native.mbt": [ "native" ],
   },
 )

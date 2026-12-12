@@ -6,13 +6,11 @@ async fn main {
   }
   match args[1] {
     "integration" => {
-      guard args.length() == 7 else {
-        fail(
-          "integration source-study libmujoco scene.xml output-study provider.mbt",
-        )
+      guard args.length() == 6 else {
+        fail("integration source-study scene.xml output-study provider.mbt")
       }
       println(
-        @roots.run_integration(args[2], args[3], args[4], args[5], args[6]).stringify(),
+        @roots.run_integration(args[2], "moonphys", args[3], args[4], args[5]).stringify(),
       )
     }
     "decomposition" => {
@@ -20,8 +18,8 @@ async fn main {
       println(@roots.run_decomposition(args[2], args[3]).stringify())
     }
     "export" => {
-      guard args.length() == 5 else { fail("export study libmujoco scene.xml") }
-      @roots.export_stream(args[2], args[3], args[4], fn(row) {
+      guard args.length() == 4 else { fail("export study scene.xml") }
+      @roots.export_stream(args[2], "moonphys", args[3], fn(row) {
         println(row.stringify())
       })
     }

@@ -2,9 +2,9 @@
 package "vectie/moonrobo/src/learning_entry"
 
 // Values
-pub fn mujoco_library(Array[String]) -> String raise
-
 pub fn option(Array[String], String) -> String? raise
+
+pub fn physics_engine(Array[String]) -> String raise
 
 pub fn repository_path(String, String) -> String
 

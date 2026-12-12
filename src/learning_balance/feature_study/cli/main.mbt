@@ -1,9 +1,12 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 9 {
+    args.insert(1, "moonphys")
+  }
   guard args.length() == 10 else {
     fail(
-      "usage: libmujoco scene.xml config.json teacher.json intervention experiment.json policies teacher-provider.mbt output",
+      "usage: [library] scene.xml config.json teacher.json intervention experiment.json policies teacher-provider.mbt output",
     )
   }
   println(

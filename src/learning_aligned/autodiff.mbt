@@ -254,7 +254,7 @@ fn WorldModel::step_ad(
   let d = Array::makei(70, i => {
     t.add(t.scale(y[i], std[i]), t.scalar(self.output_norm.mean[i]))
   })
-  {
+  let next : ADState = {
     p: ad_add(t, s.p, ad_vec(t, ad_yaw(t, s.rotation), d[0:3].to_owned())),
     rotation: ad_mat(t, s.rotation, ad_exp(t, d[3:6].to_owned())),
     v: ad_add(t, s.v, ad_vec(t, s.rotation, d[6:9].to_owned())),
@@ -262,6 +262,12 @@ fn WorldModel::step_ad(
     q: ad_add(t, s.q, d[12:41].to_owned()),
     qd: ad_add(t, s.qd, d[41:70].to_owned()),
   }
+  // Disconnect the unused output rows from both model loss and actor BPTT.
+  for j in self.active_joints..<29 {
+    next.q[j] = t.scalar(0.0)
+    next.qd[j] = t.scalar(0.0)
+  }
+  next
 }
 
 ///|

@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -439,10 +440,14 @@ async fn main {
       field(field(second, "critic"), "state_sha256"),
     )
   }
-  for name in ["reference_learning_export.py", "reference_learning_probe.py"] {
+  for
+    (name, path) in [
+      ("reference_learning_export.mbt", "src/learning_reference/reference_learning_export.mbt"),
+      ("reference_learning_probe.mbt", "src/learning_reference/reference_probe_study.mbt"),
+    ] {
     @fs.write_file(
       study + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }

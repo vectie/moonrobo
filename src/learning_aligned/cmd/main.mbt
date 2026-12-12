@@ -120,7 +120,7 @@ async fn main {
   let args = @env.args()
   guard args.length() >= 2 else {
     fail(
-      "usage: aligned <train|evaluate|export|verify|inspect-bundle> --library PATH --scene PATH --manifest PATH --config PATH --output PATH [--resume PATH]",
+      "usage: aligned <train|evaluate|export|verify|inspect-bundle> [--library moonphys] --scene PATH --manifest PATH --config PATH --output PATH [--resume PATH]",
     )
   }
   let command = args[1]
@@ -130,6 +130,9 @@ async fn main {
     fail("unsupported aligned command")
   }
   if command == "inspect-bundle" {
+    guard option(args, "--physics-library") is None else {
+      fail("Only static manifest inspection is supported")
+    }
     let scene = required(args, "--scene")
     let digest = @artifacts.sha256(@fs.read_file(scene).binary())
     let inspected = @gpu_native.inspect_bundle(
@@ -137,15 +140,13 @@ async fn main {
       digest,
       self_collisions=!args.contains("--disable-self-collisions"),
       expected_manifest_sha256?=option(args, "--manifest-sha256"),
-      adapter_library?=option(args, "--physics-library"),
     )
     println(inspected.stringify(indent=2))
     return
   }
-  let library = required(args, "--library")
   if command == "convert-usd" {
     let receipt = @usd.convert_usd(
-      library,
+      option(args, "--library").unwrap_or("moonphys"),
       required(args, "--mjcf"),
       required(args, "--usd-output"),
       self_collisions=!args.contains("--disable-self-collisions"),
@@ -156,7 +157,7 @@ async fn main {
   if command == "compile" {
     let directory = required(args, "--description")
     let receipt = @assets.compile_description(
-      library,
+      option(args, "--library").unwrap_or("moonphys"),
       directory,
       self_collisions=!args.contains("--disable-self-collisions"),
     )
@@ -168,10 +169,14 @@ async fn main {
   let config_path = required(args, "--config")
   let output = required(args, "--output")
   let config = @json.parse(@utf8.decode(@fs.read_file(config_path).binary()))
+  if option(args, "--numeric-backend") is Some(value) &&
+    config is Object(fields) {
+    fields["numeric_backend"] = Json(value)
+  }
   guard !args.contains("--distributed") &&
     !setting(config, "distributed", false) else {
     fail(
-      "native aligned learner has no distributed gradient synchronization; use the preserved providers.motion_learning.aligned.train baseline with torchrun --distributed",
+      "Distributed G1 training is unsupported. Use the single-device LunaGrad profile.",
     )
   }
   let reference_storage : String = setting(config, "reference_storage", "eager")
@@ -186,24 +191,44 @@ async fn main {
   let max_reference_gather_frames : Int32 = setting(
     config, "max_reference_gather_frames", 131072,
   )
-  let backend : String = setting(config, "backend", "mujoco")
-  guard ["mujoco", "isaac"].contains(backend) else {
+  let library = option(args, "--library").unwrap_or("moonphys")
+  let backend : String = setting(config, "backend", "moonphys")
+  guard backend == "moonphys" &&
+    library == "moonphys" &&
+    option(args, "--physics-library") is None else {
     fail(
-      "native aligned backend must be mujoco or isaac (explicit Newton APIC artifact)",
+      "Aligned execution requires MoonPhys. External simulation and GPU graph replay are unsupported.",
     )
   }
   let device : String = setting(config, "device", "cpu")
   guard device == "cpu" && setting(config, "amp", "none") == "none" else {
     fail(
-      "native training numerics require device=cpu and no AMP; select the CUDA simulator with physics_device_id",
+      "native collection requires device=cpu and amp=none. LunaGrad handles FP32 updates on CUDA device 0.",
     )
   }
   let config_learner = learner_config(config)
-  let mode = match setting(config, "observation_mode", "paper") {
+  let (numeric_backend, observation_mode) = aligned_recipe(
+    config, config_learner,
+  )
+  let lunagrad = numeric_backend == "lunagrad-supermimic-fp32-v1"
+  if lunagrad && config is Object(fields) {
+    fields["observation_mode"] = Json(observation_mode)
+    fields["numeric_backend"] = Json(numeric_backend)
+  }
+  let mode = match observation_mode {
     "paper" => @aligned.Paper
     "smc" => @aligned.Smc
     "observable" => @aligned.Observable
     _ => fail("unsupported observation mode")
+  }
+  // Check fresh jobs before loading a scene or the complete motion catalog.
+  // A same-step resume, export or evaluation needs no accelerator.
+  let preflight = if command == "train" &&
+    lunagrad &&
+    option(args, "--resume") is None {
+    Some(installed_lunagrad())
+  } else {
+    None
   }
   let prototype = @sim.Runtime::open(
     library,
@@ -239,6 +264,8 @@ async fn main {
       "format": "moonrobo.aligned-motion-verification.v1",
       "manifest_sha256": Json(loaded.manifest_sha256),
       "model_sha256": Json(scene_sha256),
+      "physics_profile": prototype.physics_profile(),
+      "model_identity": prototype.model_identity().unwrap_or(Json::null()),
       "clip_count": Json(loaded.motion.names.length()),
       "resampled_frames": Json(loaded.motion.states.length()),
       "reset_bins": Json(loaded.motion.bins.length()),
@@ -270,33 +297,11 @@ async fn main {
     seed~,
   )
   let identity : Json = {
-    "backend": Json(
-      if backend == "mujoco" {
-        "mujoco-cpu-native"
-      } else {
-        "isaac-newton-warp-apic-native"
-      },
-    ),
-    "physics_artifact_manifest_sha256": if backend == "isaac" {
-      Json(
-        @artifacts.sha256(
-          @fs.read_file(required(args, "--physics-artifact")).binary(),
-        ),
-      )
-    } else {
-      Json::null()
-    },
-    "physics_adapter_library_sha256": if backend == "isaac" {
-      Json(
-        @artifacts.sha256(
-          @fs.read_file(required(args, "--physics-library")).binary(),
-        ),
-      )
-    } else {
-      Json::null()
-    },
+    "backend": Json(prototype.version()),
+    "physics_artifact_manifest_sha256": Json::null(),
+    "physics_adapter_library_sha256": Json::null(),
     "device": "cpu",
-    "numeric_backend": "moonbit-scalar-f64",
+    "numeric_backend": Json(numeric_backend),
     "reference_storage": Json(reference_storage),
     "reference_backend": Json(
       if reference_storage == "mmap" {
@@ -315,11 +320,14 @@ async fn main {
       }),
     ),
     "split": Json(loaded.split),
-    "observation_mode": Json(setting(config, "observation_mode", "paper")),
+    "observation_mode": Json(observation_mode),
     "physics_substep_seconds": Json(setting(config, "physics_dt", 0.005)),
     "context_resampling": Json(setting(config, "context_resampling", "episode")),
     "self_collisions": Json(setting(config, "self_collisions", true)),
     "config": config,
+  }
+  if identity is Object(fields) {
+    fields["model_identity"] = prototype.model_identity().unwrap()
   }
   let resume_path = option(args, "--resume")
   if resume_path is Some(path) {
@@ -349,7 +357,7 @@ async fn main {
   }
   if command == "export" {
     guard resume_path is Some(path) else {
-      fail("export requires --resume MoonBit JSON checkpoint")
+      fail("export requires --resume MoonBit checkpoint")
     }
     let saved = @aligned.load_training_checkpoint(path, identity)
     let dataset = @aligned.decode_replay(
@@ -370,11 +378,7 @@ async fn main {
   }
   let evaluating = command == "evaluate"
   let started = @async.now()
-  let n : Int32 = if evaluating && backend == "mujoco" {
-    1
-  } else {
-    setting(config, "num_envs", 1)
-  }
+  let n : Int32 = if evaluating { 1 } else { setting(config, "num_envs", 1) }
   guard n > 0 else { fail("num_envs must be positive") }
   let environment_config : @tracking.EnvironmentConfig = {
     gamma: config_learner.gamma,
@@ -388,12 +392,7 @@ async fn main {
     context_resampling: setting(config, "context_resampling", "episode"),
   }
   let env = execution_environment(
-    args,
-    config,
-    library,
-    scene,
     prototype,
-    kin,
     loaded.motion,
     environment_config,
     seed,
@@ -467,7 +466,6 @@ async fn main {
     learning_rate_decay_iterations: setting(config, "lr_decay_iters", 250000),
     action_noise: setting(config, "action_noise", 0.1),
   }
-  // This is intentionally only compilation-checked during migration; do not auto-run training.
   let checkpoint_every : Int32 = setting(config, "checkpoint_every", 2000)
   guard checkpoint_every > 0 else { fail("checkpoint_every must be positive") }
   let rows : Array[Json] = []
@@ -476,16 +474,48 @@ async fn main {
     let until = ((current_iteration / checkpoint_every + 1) * checkpoint_every).min(
       options.iterations,
     )
-    runner.run(
-      { ..options, iterations: until, },
-      () => env.inspect(),
-      actions => env.step(actions),
-      metrics => {
-        let row = metrics.report_json()
-        rows.push(row)
-        println(row.stringify())
-      },
-    )
+    if lunagrad {
+      let home = match preflight {
+        Some(value) => value
+        None => installed_lunagrad()
+      }
+      let scratch = if output.has_prefix("/") {
+        output
+      } else {
+        @fs.realpath(".") + "/" + output
+      }
+      runner.run_lunagrad(
+        { ..options, iterations: until, },
+        () => env.inspect(),
+        actions => env.step(actions),
+        scratch + ".lunagrad",
+        directory => {
+          let status = @process.run(home + "/lunagrad-supermimic", [
+            "train-iteration-fp32", directory,
+          ])
+          guard status == 0 else {
+            fail(
+              "LunaGrad exited with status \{status}. Check the installed worker, GPU architecture, CUDA runtime and cuBLAS.",
+            )
+          }
+        },
+        row => {
+          rows.push(row)
+          println(row.stringify())
+        },
+      )
+    } else {
+      runner.run(
+        { ..options, iterations: until, },
+        () => env.inspect(),
+        actions => env.step(actions),
+        metrics => {
+          let row = metrics.report_json()
+          rows.push(row)
+          println(row.stringify())
+        },
+      )
+    }
     let saved = runner.checkpoint(identity, Json(env.snapshot()))
     digest = @aligned.save_training_checkpoint(output + ".tmp", saved)
     @fs.rename(output + ".tmp", output, replace=true)
@@ -505,22 +535,21 @@ async fn main {
     )
     @fs.rename(output + ".tmp", output, replace=true)
   }
-  let (python_sources, native_sources) = @aligned.source_provenance(
-    option(args, "--python-source-root").unwrap_or(
-      "providers/motion_learning/aligned",
-    ),
+  let native_sources = @aligned.source_provenance(
     option(args, "--native-source-root").unwrap_or("src/learning_aligned"),
   )
   let dependencies : Json = {
     "torch": Json::null(),
-    "mujoco": Json(prototype.version()),
-    "numeric_backend": "MoonBit scalar Float64 reverse-mode AD",
+    "numeric_backend": Json(
+      if lunagrad {
+        numeric_backend
+      } else {
+        "MoonBit scalar Float64 reverse-mode AD"
+      },
+    ),
     "physics_artifact": env.native_identity,
     "module_metadata_sha256": Json(
       @artifacts.sha256(@fs.read_file("moon.mod").binary()),
-    ),
-    "mujoco_library_sha256": Json(
-      @artifacts.sha256(@fs.read_file(library).binary()),
     ),
   }
   let report = learner.training_report(
@@ -533,7 +562,7 @@ async fn main {
     rows,
     digest,
     physics_settings(environment_config, scene, env),
-    python_sources,
+    Json::object({}),
     native_sources,
     dependencies,
     initialization~,
@@ -577,14 +606,9 @@ async fn main {
       randomization: false,
       reset_noise: false,
     }
-    let eval_n = if backend == "mujoco" { 1 } else { n }
+    let eval_n = 1
     let eval_env = execution_environment(
-      args,
-      config,
-      library,
-      scene,
-      @sim.Runtime::open(library, scene, require_position_servos=false),
-      kin,
+      prototype.new_instance(),
       eval_loaded.motion,
       eval_config,
       seed,

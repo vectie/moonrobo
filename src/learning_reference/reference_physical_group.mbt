@@ -299,7 +299,7 @@ async fn evaluate_reference_policy(
   }
   {
     "label": label,
-    "model_identity": runtime.model_identity(),
+    "model_identity": runtime.model_identity().unwrap_or(Json::null()),
     "trials": trials,
     "records": records,
     "quality": assess_tracking_quality(trials, quality),

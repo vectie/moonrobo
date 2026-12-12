@@ -1,13 +1,14 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -64,7 +65,7 @@ async fn main {
     let destination = output + "/recollection-seed-\{seed}"
     println(
       run(launcher, [
-        root + "/providers/motion_learning/policy.py",
+        "policy.py",
         "collect",
         "--checkpoint",
         args[3] + "/actor-seed-\{seed}.moon.json",
@@ -80,7 +81,7 @@ async fn main {
     let episodes = array(field(fresh, "episodes"))
     assert_eq(episodes.length(), 24)
     for episode in episodes {
-      assert_eq(field(episode, "split"), "train".to_json())
+      assert_eq(field(episode, "split"), Json("train"))
     }
     for
       key in [
@@ -102,7 +103,7 @@ async fn main {
   fields.set(
     "provenance", "Initial exploratory data plus 72 training-only episodes from three selected PPO goal policies; independent constant per-episode pose offsets, no hardware data.",
   )
-  fields.set("episodes", combined.to_json())
+  fields.set("episodes", Json(combined))
   @fs.mkdir(output + "/collection", recursive=true)
   let merged = output + "/collection/dataset.json"
   @fs.write_file(merged, original.stringify(), create_mode=CreateOrTruncate)
@@ -119,8 +120,8 @@ async fn main {
     )
     let batch = @json.parse(text)
     windows.push({
-      "split": split.to_json(),
-      "windows": array(field(batch, "windows")).length().to_json(),
+      "split": Json(split),
+      "windows": Json(array(field(batch, "windows")).length()),
     })
     if split != "train" {
       let previous = @json.parse(
@@ -140,7 +141,7 @@ async fn main {
     }
   }
   let refit_log = run(launcher, [
-    root + "/providers/motion_learning/dynamics.py",
+    "dynamics.py",
     "--train",
     output + "/train-batch.json",
     "--validation",
@@ -156,12 +157,12 @@ async fn main {
   let fit = @json.parse(@fs.read_file(output + "/fit/report.json").text())
   let result : Json = {
     "format": "moonrobo.g1-goal-data-refit.v1",
-    "original_dataset_sha256": @crypto.bytes_to_hex_string(
+    "original_dataset_sha256": Json(@crypto.bytes_to_hex_string(
       @crypto.sha256(original_bytes.binary()),
-    ).to_json(),
-    "recollections": recollections.to_json(),
-    "episodes": combined.length().to_json(),
-    "windows": windows.to_json(),
+    )),
+    "recollections": Json(recollections),
+    "episodes": Json(combined.length()),
+    "windows": Json(windows),
     "held_out_arrays_unchanged": true,
     "dynamics_diagnostics_passed": field(fit, "all_passed"),
     "physical_execution_allowed": false,

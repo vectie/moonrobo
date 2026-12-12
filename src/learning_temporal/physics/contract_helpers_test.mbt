@@ -1,11 +1,7 @@
 ///|
-/// Native fixtures are explicit dependencies, never silently skipped. Translation only ran moon check; running these tests later requires a matching MuJoCo library.
+/// Exercise the checked-in fixture using the selected native engine.
 fn native_fixture() -> @native_physics.Runtime raise {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail(
-      "set MOONROBO_MUJOCO_LIBRARY before running native temporal migration contracts",
-    )
-  }
+  let library = "moonphys"
   @native_physics.Runtime::open(
     library, "src/learning_temporal/physics/testdata/temporal.xml",
   )

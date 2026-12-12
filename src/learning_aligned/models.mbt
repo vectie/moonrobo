@@ -123,6 +123,31 @@ pub fn Network::forward(
 
 ///|
 pub fn Network::predict(self : Network, input : Array[Double]) -> Array[Double] {
+  // Collection never differentiates through the real environment. Building
+  // a reverse-mode tape for every weight made a full-size actor impractical.
+  if self.activation is Elu && !self.layer_norm {
+    let mut x = input
+    let mut offset = 0
+    for i in 0..<(self.dimensions.length() - 1) {
+      let width = self.dimensions[i]
+      let outputs = self.dimensions[i + 1]
+      let bias = offset + width * outputs
+      let last = i + 2 == self.dimensions.length()
+      x = Array::makei(outputs, row => {
+        let mut value = self.parameters[bias + row]
+        for col in 0..<width {
+          value += self.parameters[offset + row * width + col] * x[col]
+        }
+        if last || value >= 0.0 {
+          value
+        } else {
+          @math.exp(value) - 1.0
+        }
+      })
+      offset = bias + outputs
+    }
+    return x
+  }
   let tape = @numeric.Tape::new()
   self.forward(tape, self.bind(tape), tape.vector(input)).map(v => v.value)
 }
@@ -201,6 +226,7 @@ pub fn Policy::update_normalizers(
 
 ///|
 pub struct WorldModel {
+  active_joints : Int32
   net : Network
   input_norm : RunningNorm
   output_norm : RunningNorm
@@ -215,6 +241,7 @@ pub fn WorldModel::new(
   dims.append(hidden)
   dims.push(70)
   {
+    active_joints: 29,
     net: Network::new(
       dims,
       rng,
@@ -238,10 +265,15 @@ pub fn WorldModel::step(
     self.input_norm.apply(world_inputs(state, action, xi_n)),
   )
   let std = self.output_norm.std()
-  world_integrate(
+  let predicted = world_integrate(
     state,
     Array::makei(70, i => out[i] * std[i] + self.output_norm.mean[i]),
   )
+  for j in self.active_joints..<29 {
+    predicted.q[j] = 0.0
+    predicted.qd[j] = 0.0
+  }
+  predicted
 }
 
 ///|

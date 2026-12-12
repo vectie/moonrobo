@@ -1,4 +1,9 @@
-# N256 collision-on APIC gate
+# Historical N256 collision-on APIC gate
+
+This record describes a retired experiment. Its SDK executables, launchers
+and image builds were removed. The original [configuration](../docs/migration-baselines/apic-producer/configs/g1-apic-export-paper-n256.json)
+is retained as evidence. Current MoonPhys offline checks are described
+in the [model guide](../src/learning_physics/MOONPHYS.md).
 
 `run_spark_apic_paper_n256_gate.mbtx` is an **inside-container** helper for three
 separate, sequential `export`, `oracle`, and `replay` invocations. It never

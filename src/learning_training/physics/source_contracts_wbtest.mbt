@@ -1,9 +1,7 @@
 ///|
-/// These real native fixtures are written and type-checked only. They require an installed MuJoCo library when execution is later authorized.
+/// Exercise MoonPhys using a native scene fixture.
 async fn contract_runtime() -> (@native_physics.Runtime, String) {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail("deferred physics contracts require MOONROBO_MUJOCO_LIBRARY")
-  }
+  let library = "moonphys"
   let folder = @fs.tmpdir(prefix="moonrobo-branch-contract-")
   let xml =
     #|<mujoco><option timestep=".002" gravity="0 0 0"/>

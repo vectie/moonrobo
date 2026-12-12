@@ -1,7 +1,7 @@
 ///|
 /// Independent streaming CSV/catalog oracle. It never calls parse_motion_csv,
 /// MotionLibrary, or the candidate catalog-verification implementation.
-async fn catalog_mathematical_oracle(
+pub async fn catalog_mathematical_oracle(
   folder : String,
   sha : String,
 ) -> Map[String, @artifacts.NumericArray] {

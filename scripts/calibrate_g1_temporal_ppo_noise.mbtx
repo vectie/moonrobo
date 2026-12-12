@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 async fn main {
@@ -21,7 +22,7 @@ async fn main {
   assert_false(@fs.exists(output), msg="choose a fresh calibration directory")
   @fs.mkdir(output + "/provider-sources", recursive=true)
   for
-    name in ["temporal_actor.py", "policy.py", "dynamics.py", "cpu_physics.py"] {
+    name in ["temporal_actor.mbt", "policy.mbt", "dynamics.mbt", "cpu_physics.mbt"] {
     @fs.write_file(
       output + "/provider-sources/" + name,
       @fs.read_file(study + "/provider-sources/" + name).binary(),
@@ -29,8 +30,8 @@ async fn main {
     )
   }
   @fs.write_file(
-    output + "/provider-sources/temporal_ppo_noise.py",
-    @fs.read_file(root + "/providers/motion_learning/temporal_ppo_noise.py").binary(),
+    output + "/provider-sources/temporal_ppo_noise.mbt",
+    @fs.read_file(root + "/src/learning_calibration/noise.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let charter = @json.parse(@fs.read_file(study + "/charter.json").text())

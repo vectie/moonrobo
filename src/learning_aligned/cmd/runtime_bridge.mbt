@@ -41,86 +41,33 @@ fn ExecutionEnvironment::restore(
 }
 
 ///|
-async fn execution_environment(
-  args : Array[String],
-  config : Json,
-  library : String,
-  scene : String,
+fn execution_environment(
   prototype : @sim.Runtime,
-  kin : @aligned.Kinematics,
   motion : @aligned.MotionLibrary,
   settings : @tracking.EnvironmentConfig,
   seed : UInt32,
   n : Int32,
-) -> ExecutionEnvironment {
-  if setting(config, "backend", "mujoco") == "mujoco" {
-    let runtimes = [prototype]
-    for _ in 1..<n {
-      runtimes.push(
-        @sim.Runtime::open(library, scene, require_position_servos=false),
-      )
-    }
-    let physical = @tracking.Environment::new(
-      runtimes,
-      motion,
-      config=settings,
-      seed~,
-    )
-    return {
-      inspect_fn: () => physical.inspect(),
-      step_fn: actions => physical.step(actions),
-      snapshot_fn: () => Json(physical.snapshot()),
-      restore_fn: saved => physical.restore(@json.from_json(saved)),
-      evaluation_reset_fn: frame => physical.reset(ids=[0], frames=[frame]),
-      evaluation_step_fn: action => physical.step([action])[0],
-      close_fn: () => (),
-      replicas: n,
-      backend: "mujoco-cpu-native",
-      native_identity: Json::null(),
-    }
+) -> ExecutionEnvironment raise {
+  let runtimes = [prototype]
+  for _ in 1..<n {
+    runtimes.push(prototype.new_instance())
   }
-  let native = @gpu_native.load(
-    required(args, "--physics-library"),
-    required(args, "--physics-artifact"),
-    @artifacts.sha256(@fs.read_file(scene).binary()),
-    self_collisions=settings.self_collisions,
-    device_id=setting(config, "physics_device_id", 0),
-  )
-  errdefer native.close()
-  let adapter = native.adapter()
-  guard adapter.num_envs == n else {
-    fail("num_envs differs from the fixed Newton artifact world count")
-  }
-  let physical = @gpu_protocol.TrackingProtocol::new(
-    adapter,
-    kin,
+  let physical = @tracking.Environment::new(
+    runtimes,
     motion,
-    {
-      asset_path: scene,
-      asset_sha256: @artifacts.sha256(@fs.read_file(scene).binary()),
-      gamma: settings.gamma,
-      self_collisions: settings.self_collisions,
-      reset_noise: settings.reset_noise,
-      max_episode_steps: settings.max_episode_steps,
-      context_resampling: settings.context_resampling,
-      physics_dt: settings.physics_dt,
-    },
-    eval_mode=settings.eval_mode,
+    config=settings,
     seed~,
   )
-  {
+  return {
     inspect_fn: () => physical.inspect(),
-    step_fn: actions => physical.step(actions).transitions,
+    step_fn: actions => physical.step(actions),
     snapshot_fn: () => Json(physical.snapshot()),
-    restore_fn: saved => {
-      ignore(physical.restore(@json.from_json(saved)))
-      false
-    },
-    evaluation_reset_fn: frame => physical.evaluation_reset(frame),
-    evaluation_step_fn: action => physical.evaluation_step(action),
-    close_fn: () => native.close(),
+    restore_fn: saved => physical.restore(@json.from_json(saved)),
+    evaluation_reset_fn: frame => physical.reset(ids=[0], frames=[frame]),
+    evaluation_step_fn: action => physical.step([action])[0],
+    close_fn: () => (),
     replicas: n,
-    backend: "isaac-newton-warp-apic-native",
-    native_identity: native.identity(),
+    backend: prototype.version(),
+    native_identity: prototype.physics_profile(),
   }
 }

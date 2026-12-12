@@ -29,24 +29,12 @@ pub fn IterationMetrics::report_json(self : IterationMetrics) -> Json {
 }
 
 ///|
-/// Hash the preserved comparison sources and the native implementation separately.
-pub async fn source_provenance(
-  python_root : String,
-  native_root : String,
-) -> (Json, Json) {
-  let python : Map[String, Json] = Map([])
-  for name in @fs.readdir(python_root, sort=true) {
-    if name.has_suffix(".py") {
-      python[name] = Json(
-        @artifacts.sha256(@fs.read_file(python_root + "/" + name).binary()),
-      )
-    }
-  }
+pub async fn source_provenance(native_root : String) -> Json {
   let native : Map[String, Json] = Map([])
   for
     subdir in [
       "", "assets/", "physics/", "cmd/", "usd/", "native/", "gpu_protocol/", "gpu_native/",
-      "producer/", "producer/native/", "storage/",
+      "storage/",
     ] {
     let dir = native_root + "/" + subdir
     for name in @fs.readdir(dir, sort=true) {
@@ -63,7 +51,7 @@ pub async fn source_provenance(
       }
     }
   }
-  (Json::object(python), Json::object(native))
+  Json::object(native)
 }
 
 ///|
@@ -124,6 +112,11 @@ pub fn Learner::training_report(
     "motion_frames": Json(self.motion.states.length()),
     "dependencies": dependencies,
     "initialization": initialization.unwrap_or(Json::null()),
-    "numerical_parity": "MoonBit float64; RNG and reduction order differ from Torch; differential execution deferred",
+    "numerical_parity": if identity
+      is { "numeric_backend": "lunagrad-supermimic-fp32-v1", .. } {
+      "MoonBit Float64 collector and LunaGrad CUDA FP32 updates. End-to-end parity remains unqualified."
+    } else {
+      "MoonBit float64; RNG and reduction order differ from Torch; differential execution deferred"
+    },
   }
 }

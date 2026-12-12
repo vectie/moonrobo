@@ -1,5 +1,9 @@
 # Native Isaac-aligned physics and APIC artifacts
 
+This page covers the explicit Isaac simulator. Native G1 training uses
+MoonPhys simulation by default. The full SMC learner defaults to
+[LunaGrad](LUNAGRAD.md), independently of the simulator selection.
+
 The preserved `isaac_env.py` uses the pinned **kit-less IsaacLab / Newton /
 MuJoCo-Warp** backend. It does not use Kit or a PhysX simulation solver. The new
 production path preserves that selection: MoonBit owns the environment protocol
@@ -44,8 +48,8 @@ only after that stream has synchronized.
 
 `cmd` supports `backend: "isaac"` with the same `train`, `evaluate`, `--evaluate`
 and weights-only import commands as CPU. Add `--physics-library` and
-`--physics-artifact`. The numerical learner still uses `device: "cpu"` and
-`amp: "none"`; `physics_device_id` selects the separate CUDA physics device.
+`--physics-artifact`. Set `device: "cpu"` and `amp: "none"` for the
+collector. `physics_device_id` selects the separate CUDA physics device.
 `num_envs` must equal the fixed exported batch. `--library` remains the genuine
 MuJoCo library used to obtain static kinematics from `--scene`; no MuJoCo CPU
 stepping substitutes for the selected CUDA backend.
@@ -60,6 +64,36 @@ and `replay_refill_required=true`; restore starts fresh physical episodes and
 clears/refills learner replay and history. Evaluations use deterministic resets,
 all allocated physical slots and one measured slot. Training allocations are
 closed before a separate post-training evaluation allocation is created.
+
+### Exact-continuation qualification components
+
+The optional APIC checkpoint ABI captures the registered numeric allocation
+union from the graph role that last owned it. The stream uses a single 64 KiB
+pinned transfer buffer and restores into the same role without launching
+reset, context, or refresh. It does not serialize pointers, graph objects, or
+role-specific scratch. Old plugins still load and report the capability as
+unavailable. An incomplete restore that wrote any bytes invalidates that
+runtime.
+
+The separate host continuation records the active episode and motion cursors,
+previous actions, randomized context, returns, return-bin sampler and RNG at
+a paused training boundary. Trusted-local files use raw `i32le`/`f64le`
+sidecars with fixed schemas and no payload digest. Numeric JSON was rejected
+because it lost the sign of a saved `-0.0` action. The host restore makes no
+adapter calls. Callers must pair these files with the solver capture from the
+same boundary and publish both descriptors only after the files are complete.
+
+On `.191`, 34 protocol/loader tests pass. The continuation regression restores
+preserved bits through the file codec and matches the next synthetic transition,
+timeout, reset and sampler state. The APIC C++ source passed a syntax-only
+check against the actual Warp 1.17 APIC and CUDA 13.0 headers. Neither check
+executes the CUDA G1 graphs. The retained G1 bundles carry sm121 modules, while
+`.191` has an sm75 GPU. Do not advertise `exact_resume` or enable the APIC
+trainer recovery route until a compatible Spark proves cold restore followed
+by matching transitions across step and context/reset role switches. A good
+archive or the existing warm reset is not evidence of physical continuation.
+Use the [three-process cold-restart comparison](gpu_audit/README.md#cold-restart-comparison)
+to separate nondeterminism from differences caused by importing a checkpoint.
 
 ## Real API evidence and pinned build
 

@@ -2,32 +2,17 @@
 package "vectie/moonrobo/src/learning_aligned_gpu/inference"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "vectie/moonrobo/src/learning_aligned",
-  "vectie/moonrobo/src/learning_aligned_gpu",
-  "vectie/moonrobo/src/learning_tensor",
 }
 
 // Values
-pub fn evaluate_policy(ActorSpec, (Array[Array[Double]], Array[Double]) -> Array[Double] raise, @learning_aligned.MotionLibrary, @learning_aligned.EvaluationSettings, (Int32) -> Unit raise, () -> @learning_aligned.CollectorFrame raise, (Array[Double]) -> @learning_aligned.Transition raise, clip_indices? : Array[Int32], default_q? : Array[Double], strict_kin? : @learning_aligned.Kinematics, active_axes? : Int32) -> @learning_aligned.EvaluationSummary raise
+pub fn evaluate_policy(ActorSpec, (Array[Array[Double]], Array[Double]) -> Array[Double] raise, @learning_aligned.MotionLibrary, @learning_aligned.EvaluationSettings, (Int32) -> Unit raise, () -> @learning_aligned.CollectorFrame raise, (Array[Double]) -> @learning_aligned.Transition raise, clip_indices? : Array[Int32], default_q? : Array[Double], strict_kin? : @learning_aligned.Kinematics, active_axes? : Int32, tracking_pre_action? : Bool) -> @learning_aligned.EvaluationSummary raise
 
 // Errors
 
 // Types and methods
-pub struct Actor {
-  policy : @learning_aligned_gpu.Policy
-  spec : ActorSpec
-  device : Int32
-  archive_parameters : Array[@learning_tensor.Tensor]
-}
-pub fn Actor::evaluate(Self, @learning_aligned.MotionLibrary, @learning_aligned.EvaluationSettings, (Int32) -> Unit raise, () -> @learning_aligned.CollectorFrame raise, (Array[Double]) -> @learning_aligned.Transition raise, clip_indices? : Array[Int32], default_q? : Array[Double], strict_kin? : @learning_aligned.Kinematics, active_axes? : Int32) -> @learning_aligned.EvaluationSummary raise
-pub fn Actor::forward(Self, Array[Array[Double]], Array[Double]) -> Array[Double] raise
-pub fn Actor::load_archive(@learning_tensor.Backend, String, ActorSpec, cuda_device? : Int32) -> Self raise
-pub fn Actor::parameter_count(Self) -> Int32
-pub fn Actor::parameter_digests(Self) -> Array[@learning_aligned_gpu.TensorStateDigest] raise
-pub fn Actor::parameter_values(Self, Int32) -> Array[Double] raise
-pub fn Actor::save_archive(Self, String) -> Unit raise
-
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct ActorSpec {
   format : String
@@ -35,15 +20,25 @@ pub(all) struct ActorSpec {
   hist : Int32
   goal_frames : Int32
   hidden : Array[Int32]
-  mlp_precision : @learning_aligned_gpu.MlpPrecision?
-  policy_linear_mode : @learning_aligned_gpu.LinearMode?
+  mlp_precision : MlpPrecision?
+  policy_linear_mode : LinearMode?
   obs_norm : @learning_aligned.NormSnapshot
   goal_norm : @learning_aligned.NormSnapshot
 }
-pub fn ActorSpec::contract(Self) -> @json.Json raise
-pub fn ActorSpec::from_checkpoint(@learning_aligned_gpu.CheckpointMetadata) -> Self raise
 pub fn ActorSpec::mode(Self) -> @learning_aligned.ObservationMode raise
 pub fn ActorSpec::validate(Self) -> Unit raise
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum LinearMode {
+  MatmulBias
+  NativeLinear
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum MlpPrecision {
+  Fp32
+  Bf16
+}
 
 // Type aliases
 

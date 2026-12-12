@@ -2,7 +2,7 @@
 fn validate_input(i : Inputs) -> Unit raise {
   guard i.profile == @capacity.Paper4096 && i.checkpoint_format == "stream-v2" else {
     fail(
-      "phase admission is only for explicit paper-4096 plus stream-v2; retain the legacy planner otherwise",
+      "This historical estimate applies only to paper-4096 stream-v2 archives.",
     )
   }
   let c = i.learner
@@ -428,7 +428,7 @@ pub fn plan_paper_stream(
     capacity_profile: i.profile.name(),
     checkpoint_format: i.checkpoint_format,
     restore_phases_included: include_restore,
-    accounting_scope: "per-rank combined host/device envelope; full replay capacity; no summation of disjoint optimizer-archive and replay-decode phases",
+    accounting_scope: "Historical stream-v2 three-archive estimate only. It cannot admit a LunaGrad run.",
     phases,
     peak_bytes,
     peak_phase,

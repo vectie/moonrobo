@@ -1,35 +1,4 @@
 ///|
-/// Full clips at 50 Hz, deterministic actor inputs and unchanged reference-
-/// relative physical reward/termination. Only the designated evaluation slot
-/// contributes metrics; a fixed GPU batch may still simulate extra replicas.
-pub fn Actor::evaluate(
-  self : Actor,
-  motion : @aligned.MotionLibrary,
-  settings : @aligned.EvaluationSettings,
-  reset_frame : (Int32) -> Unit raise,
-  inspect_frame : () -> @aligned.CollectorFrame raise,
-  step_action : (Array[Double]) -> @aligned.Transition raise,
-  clip_indices? : Array[Int32],
-  default_q~ : Array[Double] = @aligned.default_joint_positions(),
-  strict_kin? : @aligned.Kinematics,
-  active_axes~ : Int32 = 29,
-) -> @aligned.EvaluationSummary raise {
-  evaluate_policy(
-    self.spec,
-    (history, goals) => self.forward(history, goals),
-    motion,
-    settings,
-    reset_frame,
-    inspect_frame,
-    step_action,
-    clip_indices?,
-    default_q~,
-    strict_kin?,
-    active_axes~,
-  )
-}
-
-///|
 /// Backend-independent full-clip protocol. A frozen policy supplies numeric
 /// actions; inference runtime selection does not change observations or scoring.
 pub fn evaluate_policy(
@@ -44,8 +13,63 @@ pub fn evaluate_policy(
   default_q~ : Array[Double] = @aligned.default_joint_positions(),
   strict_kin? : @aligned.Kinematics,
   active_axes~ : Int32 = 29,
+  tracking_pre_action~ : Bool = false,
 ) -> @aligned.EvaluationSummary raise {
   spec.validate()
+  let clips = evaluation_clips(motion, settings, clip_indices)
+  let summaries : Array[@aligned.ClipSummary] = []
+  guard active_axes > 0 && active_axes <= 29 else {
+    fail("invalid active joint count")
+  }
+  for index in clips {
+    let start = motion.clip_start[index]
+    let expected = motion.clip_end[index] - start
+    reset_frame(start)
+    let mut history : Array[Array[Double]] = []
+    let rewards = []
+    let tracking = strict_kin.map(_ => TrackingErrors::new())
+    let mut terminated = false
+    let mut termination_frame : Int32? = None
+    for step in 0..<expected {
+      let frame = inspect_frame()
+      history = evaluation_history(
+        spec, motion, frame, history, default_q, start, step,
+      )
+      let action = forward(history, motion.goal(frame.frame, spec.goal_frames))
+      let tr = step_action(action)
+      check_evaluation_transition(tr, frame.frame, frame.episode_step)
+      rewards.push(tr.r)
+      if (tracking, strict_kin) is (Some(errors), Some(kin)) {
+        errors.record(kin, motion, tr, active_axes, tracking_pre_action)
+      }
+      terminated = tr.terminated
+      if terminated {
+        termination_frame = Some(step + 1)
+      }
+      if tr.done() {
+        break
+      }
+    }
+    let trial : @aligned.ClipEvaluation = {
+      clip_id: motion.names[index],
+      expected_steps: expected,
+      rewards,
+      terminated,
+      strict_rmse: tracking.map(errors => errors.rmse(rewards.length())),
+      termination_frame,
+    }
+    // Reduce and release this clip's rewards before reading the next clip.
+    summaries.push(@aligned.summarize_evaluations([trial]).per_clip[0])
+  }
+  summarize_clips(summaries)
+}
+
+///|
+fn evaluation_clips(
+  motion : @aligned.MotionLibrary,
+  settings : @aligned.EvaluationSettings,
+  clip_indices : Array[Int32]?,
+) -> Array[Int32] raise {
   guard settings.eval_mode &&
     !settings.auto_reset &&
     settings.timeout_disabled &&
@@ -80,122 +104,56 @@ pub fn evaluate_policy(
     }
     planned_steps += length.to_int64()
   }
-  guard planned_steps * settings.simulated_replica_count.to_int64() <=
-    2147483647L else {
+  guard planned_steps <=
+    2147483647L / settings.simulated_replica_count.to_int64() else {
     fail(
       "evaluation exceeds report counter capacity; select smaller full-clip sets",
     )
   }
-  let summaries : Array[@aligned.ClipSummary] = []
-  guard active_axes > 0 && active_axes <= 29 else {
-    fail("invalid active joint count")
-  }
-  for index in clips {
-    let start = motion.clip_start[index]
-    let expected = motion.clip_end[index] - start
-    reset_frame(start)
-    let mut history : Array[Array[Double]] = []
-    let rewards = []
-    let squared : Map[String, Double] = Map([])
-    let mut terminated = false
-    let mut termination_frame : Int32? = None
-    for step in 0..<expected {
-      let frame = inspect_frame()
-      guard frame.frame == start + step && frame.episode_step == step else {
-        fail(
-          "evaluation adapter reset or frame progression differs from full clip",
-        )
-      }
-      let obs = @aligned.observation(
-        frame.state,
-        frame.previous,
-        frame.xi,
-        default_q,
-        motion.states[frame.frame],
-        spec.mode(),
-      )
-      history = if history.is_empty() {
-        Array::makei(spec.hist, _ => obs.copy())
-      } else {
-        let next = history[1:].to_owned()
-        next.push(obs)
-        next
-      }
-      let action = forward(history, motion.goal(frame.frame, spec.goal_frames))
-      let tr = step_action(action)
-      guard tr.frame == frame.frame &&
-        tr.ep_step == frame.episode_step &&
-        @numeric.finite(tr.r) else {
-        fail("evaluation transition does not match inspected frame")
-      }
-      rewards.push(tr.r)
-      if strict_kin is Some(kin) {
-        let state = @aligned.unflatten_state(tr.s1)
-        let reference = motion.states[tr.frame + 1]
-        let joint = Array::makei(active_axes, j => state.q[j] - reference.q[j])
-        let root = @aligned.vec_sub(state.p, reference.p)
-        let rotation = @aligned.so3_log(
-          @aligned.mat_mul(
-            @aligned.transpose(state.rotation),
-            reference.rotation,
-          ),
-        )
-        let bodies = kin.forward(state)
-        let refs = motion.bodies[tr.frame + 1]
-        let mut world = 0.0
-        let mut relative = 0.0
-        for b, body in bodies {
-          let difference = @aligned.vec_sub(body.p, refs[b].p)
-          world += norm_squared(difference)
-          relative += norm_squared(@aligned.vec_sub(difference, root))
-        }
-        for
-          (name, value) in [
-            ("joint_rmse_rad", norm_squared(joint) / active_axes.to_double()),
-            ("root_position_rmse_m", norm_squared(root)),
-            ("root_orientation_rmse_rad", norm_squared(rotation)),
-            ("body_position_rmse_m", world / bodies.length().to_double()),
-            (
-              "root_relative_body_position_rmse_m",
-              relative / bodies.length().to_double(),
-            ),
-          ] {
-          squared[name] = squared.get(name).unwrap_or(0.0) + value
-        }
-      }
-      terminated = tr.terminated
-      if terminated {
-        termination_frame = Some(step + 1)
-      }
-      if tr.done() {
-        break
-      }
-    }
-    let trial : @aligned.ClipEvaluation = {
-      clip_id: motion.names[index],
-      expected_steps: expected,
-      rewards,
-      terminated,
-      strict_rmse: if strict_kin is Some(_) {
-        for name, value in squared {
-          squared[name] = (value / rewards.length().to_double()).sqrt()
-        }
-        Some(squared)
-      } else {
-        None
-      },
-      termination_frame,
-    }
-    // Reduce and release this clip's rewards before reading the next clip.
-    // Never retain a corpus-sized per-frame reward list.
-    summaries.push(@aligned.summarize_evaluations([trial]).per_clip[0])
-  }
-  summarize_clips(summaries)
+  clips
 }
 
 ///|
-fn norm_squared(values : Array[Double]) -> Double {
-  values.fold(init=0.0, (total, x) => total + x * x)
+fn evaluation_history(
+  spec : ActorSpec,
+  motion : @aligned.MotionLibrary,
+  frame : @aligned.CollectorFrame,
+  history : Array[Array[Double]],
+  default_q : Array[Double],
+  start : Int32,
+  step : Int32,
+) -> Array[Array[Double]] raise {
+  guard frame.frame == start + step && frame.episode_step == step else {
+    fail("evaluation adapter reset or frame progression differs from full clip")
+  }
+  let obs = @aligned.observation(
+    frame.state,
+    frame.previous,
+    frame.xi,
+    default_q,
+    motion.states[frame.frame],
+    spec.mode(),
+  )
+  if history.is_empty() {
+    Array::makei(spec.hist, _ => obs.copy())
+  } else {
+    let next = history[1:].to_owned()
+    next.push(obs)
+    next
+  }
+}
+
+///|
+fn check_evaluation_transition(
+  transition : @aligned.Transition,
+  frame : Int32,
+  step : Int32,
+) -> Unit raise {
+  guard transition.frame == frame &&
+    transition.ep_step == step &&
+    @numeric.finite(transition.r) else {
+    fail("evaluation transition does not match inspected frame")
+  }
 }
 
 ///|

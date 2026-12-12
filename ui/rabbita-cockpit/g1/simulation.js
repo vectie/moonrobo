@@ -7,7 +7,6 @@ import {
   integrate,
   flatten,
 } from "./model.js";
-const range = (n) => Array.from({ length: n }, (_, i) => i);
 export function quaternion(r) {
   const parts = [
     1 + r[0] + r[4] + r[8],
@@ -45,52 +44,33 @@ function pushHistory(prev, obs) {
   return [...prev.slice(1), obs];
 }
 export class Simulation {
-  constructor(mj, model, policy, world) {
-    this.mj = mj;
+  constructor(model, policy, world) {
     this.model = model;
     this.policy = policy;
     this.world = world;
-    const c = policy.meta.contract;
-    if (
-      model.nq !== 36 ||
-      model.nu !== 29 ||
-      Math.abs(model.opt.timestep - 0.005) > 1e-10
-    )
-      throw Error("G1 physics contract mismatch");
-    this.joints = c.joints.map((name) =>
-      mj.mj_name2id(model, mj.mjtObj.mjOBJ_JOINT.value, name),
-    );
-    this.actuators = this.joints.map((j) =>
-      range(model.nu).find((i) => model.actuator_trnid[2 * i] === j),
-    );
-    if (
-      this.joints.some((i) => i < 1) ||
-      new Set(this.joints).size !== 29 ||
-      this.actuators.some((i) => i === undefined)
-    )
-      throw Error("G1 actuator mapping mismatch");
-    this.pelvis = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, "pelvis");
-    this.data = new mj.MjData(model);
-    this.refData = new mj.MjData(model);
-    this.wmData = new mj.MjData(model);
+    this.bindJoints();
+    this.data = model.createState();
+    this.refData = model.createState();
+    this.wmData = model.createState();
     this.power = true;
     this.noise = 0;
     this.friction = 1;
     this.prediction = true;
     this.stopOnFall = true;
   }
+  bindJoints() {
+    const { joints, default_q, action_scales } = this.policy.meta.contract;
+    this.joints = joints.map((name) => this.model.joints.indexOf(name));
+    if (this.joints.length !== 29 || this.joints.includes(-1) ||
+        new Set(this.joints).size !== 29 || default_q.length !== 29 || action_scales.length !== 29)
+      throw Error("G1 actuator mapping mismatch");
+  }
   dispose() {
-    for (const d of [this.data, this.refData, this.wmData]) d.delete();
-    this.model.delete();
+    this.data = this.refData = this.wmData = this.model = null;
   }
   setFriction(mu) {
+    if (!Number.isFinite(mu) || mu < 0) throw Error("Invalid ground friction");
     this.friction = mu;
-    for (let i = 0; i < this.model.ngeom; i++)
-      this.model.geom_friction[3 * i] = mu;
-    for (let i = 0; i < this.model.npair; i++) {
-      this.model.pair_friction[i * 5] = mu;
-      this.model.pair_friction[i * 5 + 1] = mu;
-    }
   }
   pose(data, s, clamp = false) {
     data.qpos.set(s.p, 0);
@@ -98,17 +78,13 @@ export class Simulation {
     data.qvel.set(s.v, 0);
     data.qvel.set(mv(tr(s.r), s.w), 3);
     this.joints.forEach((j, i) => {
-      const pos = this.model.jnt_qposadr[j],
-        dof = this.model.jnt_dofadr[j];
-      data.qpos[pos] = clamp
-        ? Math.min(
-            this.model.jnt_range[2 * j + 1],
-            Math.max(this.model.jnt_range[2 * j], s.q[i]),
-          )
+      const [lower, upper] = this.model.limits[j];
+      data.qpos[j + 7] = clamp
+        ? Math.min(upper, Math.max(lower, s.q[i]))
         : s.q[i];
-      data.qvel[dof] = s.qd[i];
+      data.qvel[j + 6] = s.qd[i];
     });
-    this.mj.mj_forward(this.model, data);
+    this.model.evaluate(data);
   }
   read() {
     const d = this.data,
@@ -118,8 +94,8 @@ export class Simulation {
       r,
       v: Array.from(d.qvel.slice(0, 3)),
       w: mv(r, d.qvel.slice(3, 6)),
-      q: this.joints.map((j) => d.qpos[this.model.jnt_qposadr[j]]),
-      qd: this.joints.map((j) => d.qvel[this.model.jnt_dofadr[j]]),
+      q: this.joints.map((j) => d.qpos[7 + j]),
+      qd: this.joints.map((j) => d.qvel[6 + j]),
     };
   }
   reset(clip, frame = 0) {
@@ -131,7 +107,8 @@ export class Simulation {
     this.prev = Array(29).fill(0);
     this.rng = 178;
     this.tick = 0;
-    this.mj.mj_resetData(this.model, this.data);
+    this.bindJoints();
+    this.data.ctrl.fill(0);
     this.pose(this.data, clip[frame], true);
     this.setFriction(this.friction);
     this.pred = this.read();
@@ -185,17 +162,11 @@ export class Simulation {
       );
       this.predPrev = a;
     }
-    this.actuators.forEach((j, i) => {
+    this.joints.forEach((j, i) => {
       this.data.ctrl[j] = c.default_q[i] + c.action_scales[i] * action[i];
     });
-    this.data.xfrc_applied.fill(0);
-    if (this.impulse) {
-      this.data.xfrc_applied[this.pelvis * 6] = this.impulse.x;
-      this.data.xfrc_applied[this.pelvis * 6 + 1] = this.impulse.y;
-      if (--this.impulse.n === 0) this.impulse = null;
-    }
-    for (let k = 0; k < 4; k++) this.mj.mj_step(this.model, this.data);
-    this.mj.mj_forward(this.model, this.data);
+    this.model.evaluate(this.data, 4, this.friction, this.impulse);
+    if (this.impulse && --this.impulse.n === 0) this.impulse = null;
     this.prev = action;
     this.i++;
     this.tick++;
@@ -203,7 +174,7 @@ export class Simulation {
       now = this.read();
     this.pose(this.refData, next);
     if (!flatten(now).every(Number.isFinite))
-      throw Error("Nonfinite MuJoCo state");
+      throw Error("Nonfinite MoonPhys state");
     if (this.prediction) {
       if (!flatten(this.pred).every(Number.isFinite))
         throw Error("Nonfinite learned prediction");

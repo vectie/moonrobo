@@ -88,7 +88,8 @@ fn teacher_source(
       None =>
         match charter_fields.get("teacher_provider_source") {
           Some(value) => @json.from_json(value)
-          None => "providers/motion_learning/balance_teacher.py"
+          None =>
+            fail("teacher provenance requires an explicit provider source")
         }
     }
   }

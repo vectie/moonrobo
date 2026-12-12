@@ -81,6 +81,9 @@ pub fn NativeBatch::audit_readback_selected(Self, Array[Int32]) -> AuditReadback
 pub fn NativeBatch::close(Self) -> Unit
 pub fn NativeBatch::identity(Self) -> @json.Json
 pub fn NativeBatch::refresh(Self) -> Unit raise
+pub async fn NativeBatch::restore_union_checkpoint(Self, String, UnionCheckpoint) -> Unit
+pub fn NativeBatch::supports_union_checkpoint(Self) -> Bool
+pub async fn NativeBatch::write_union_checkpoint(Self, String) -> UnionCheckpoint
 
 type NativeHandle
 
@@ -89,6 +92,11 @@ type SharedRegion
 
 #derive(@json.FromJson, @json.ToJson)
 type SolverConfig
+
+#derive(@json.FromJson, @json.ToJson)
+pub struct UnionCheckpoint {
+  // private fields
+}
 
 #derive(@json.FromJson, @json.ToJson)
 type Versions

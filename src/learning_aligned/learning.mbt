@@ -66,6 +66,7 @@ pub fn Learner::new(
   mode~ : ObservationMode = Paper,
   reward_cfg~ : RewardConfig = RewardConfig::default(),
   seed~ : UInt32 = 1U,
+  physical_defaults? : Array[Double],
 ) -> Learner raise {
   guard config.hist > 0 &&
     config.goal_frames > 0 &&
@@ -79,7 +80,22 @@ pub fn Learner::new(
     fail("aligned training requires reference FK body cache")
   }
   let rng = @numeric.Rng::new(seed)
-  let wm = WorldModel::new(rng, hidden=config.wm_hidden)
+  let defaults = physical_defaults.unwrap_or(default_joint_positions())
+  guard (
+      physical_defaults is None ||
+      defaults.length() == 23 ||
+      defaults.length() == 24
+    ) &&
+    defaults.all(finite) &&
+    (defaults.length() == 29 || !config.observation_noise) else {
+    fail(
+      "An E1 profile requires 23 or 24 finite positions and noise-free padded observations",
+    )
+  }
+  let wm = {
+    ..WorldModel::new(rng, hidden=config.wm_hidden),
+    active_joints: defaults.length(),
+  }
   let policy = Policy::new(
     mode.dim(),
     73 * config.goal_frames,
@@ -98,7 +114,7 @@ pub fn Learner::new(
     motion,
     mode,
     reward_cfg,
-    default_q: default_joint_positions(),
+    default_q: Array::makei(29, i => defaults.get(i).unwrap_or(0.0)),
     wm,
     policy,
     critic,
@@ -175,6 +191,9 @@ pub fn Learner::action(
   let action = self.policy
     .forward(history, goal)
     .map(x => (x + action_noise * self.rng.normal()).max(-20.0).min(20.0))
+  for j in self.wm.active_joints..<29 {
+    action[j] = 0.0
+  }
   (action, history)
 }
 
@@ -305,6 +324,9 @@ pub fn Learner::update_policy(
         latent.append(self.policy.obs_norm.apply_ad(t, row))
       }
       let action = self.policy.decoder.forward(t, dec, latent)
+      for j in self.wm.active_joints..<29 {
+        action[j] = t.scalar(0.0)
+      }
       state = self.wm.step_ad(t, wm, state, action, xi_n)
       frame += 1
       let reward = fixed_reward(

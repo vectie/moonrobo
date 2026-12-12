@@ -32,6 +32,8 @@ pub(all) struct BatchStep {
   reset_ids : Array[Int32]
 }
 
+type ContinuationWorld
+
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct ProtocolConfig {
   asset_path : String
@@ -42,6 +44,16 @@ pub(all) struct ProtocolConfig {
   max_episode_steps : Int32
   context_resampling : String
   physics_dt : Double
+}
+
+pub struct ProtocolContinuation {
+  // private fields
+}
+pub async fn ProtocolContinuation::write_local(Self, String) -> ProtocolContinuationFile
+
+#derive(@json.FromJson, @json.ToJson)
+pub struct ProtocolContinuationFile {
+  // private fields
 }
 
 #derive(@json.FromJson, @json.ToJson)
@@ -77,13 +89,18 @@ pub struct TrackingProtocol {
   reuse_pre_step_state : Bool
   mut pending_inspection : Array[@learning_aligned.CollectorFrame]?
 }
+pub fn TrackingProtocol::capture_continuation(Self) -> ProtocolContinuation raise
 pub fn TrackingProtocol::evaluation_reset(Self, Int32) -> Unit raise
+pub fn TrackingProtocol::evaluation_reset_batch(Self, Array[Int32]) -> Unit raise
 pub fn TrackingProtocol::evaluation_step(Self, Array[Double]) -> @learning_aligned.Transition raise
+pub fn TrackingProtocol::evaluation_step_batch(Self, Array[Array[Double]]) -> Array[@learning_aligned.Transition] raise
 pub fn TrackingProtocol::for_evaluation(Self) -> Unit raise
 pub fn TrackingProtocol::inspect(Self) -> Array[@learning_aligned.CollectorFrame] raise
 pub fn TrackingProtocol::new(BatchAdapter, @learning_aligned.Kinematics, @learning_aligned.MotionLibrary, ProtocolConfig, eval_mode? : Bool, seed? : UInt32, reuse_pre_step_state? : Bool) -> Self raise
+pub async fn TrackingProtocol::read_local_continuation(Self, String, ProtocolContinuationFile) -> ProtocolContinuation
 pub fn TrackingProtocol::reset(Self, ids? : Array[Int32], frames? : Array[Int32]) -> Unit raise
 pub fn TrackingProtocol::restore(Self, WarmState) -> @json.Json raise
+pub fn TrackingProtocol::restore_continuation(Self, ProtocolContinuation) -> Unit raise
 pub async fn TrackingProtocol::restore_v2(Self, String, ProtocolSnapshotV2) -> Bool
 pub fn TrackingProtocol::snapshot(Self) -> WarmState
 pub fn TrackingProtocol::step(Self, Array[Array[Double]]) -> BatchStep raise

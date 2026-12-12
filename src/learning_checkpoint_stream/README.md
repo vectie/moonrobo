@@ -27,3 +27,13 @@ checkpoint format or training memory guard. Roots are resolved to canonical
 paths; final filenames must be safe basenames of at most 247 UTF-8 bytes to
 leave room for the `.partial` staging suffix. This is not a security boundary
 against a malicious process concurrently replacing filesystem entries.
+
+### Trusted local collector sidecars
+
+`local_only=true` selects an extent-only codec for a private, immutable
+collector journal. Its descriptor has an empty digest, and default
+digest-checked readers reject it. The collector reads each sidecar in
+bounded chunks into isolated storage, checks its semantic schema and
+finiteness, and publishes state only after the complete checkpoint and
+its simulator snapshot are available. This mode does not detect arbitrary
+same-length modifications and is not for external checkpoint transport.

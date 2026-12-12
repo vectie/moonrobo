@@ -1,5 +1,26 @@
 # G1 CPU Physics Collection And Evaluation
 
+## Current native route
+
+[MoonPhys](../src/learning_physics/MOONPHYS.md) is the default CPU engine.
+The model files still come from Unitree G1 Menagerie. With the local model
+checkout in `target/mujoco_menagerie`, run the following from MoonRobo.
+
+```sh
+moon run --target native src/learning_physics/cli -- \
+  --scene target/mujoco_menagerie/unitree_g1/scene_mjx.xml \
+  --experiment examples/learning/g1-cpu-experiment.json \
+  --output target/learning/g1-moonphys
+moon run --target native scripts/verify_g1_physics.mbtx \
+  "$PWD" "$PWD/target/learning/g1-moonphys-verification"
+```
+
+The verifier checks transition repeatability, training windows, truncation
+and noisy actions. Historical results retain their original engine labels.
+See the [MoonPhys verification reports](project/MOONPHYS_EVIDENCE.md).
+
+## Historical MuJoCo baseline
+
 Implemented: 2026-10-23. This is partial SM-2 development: a real MuJoCo
 floating-base G1 produces numeric transitions consumed by the SM-1 reader.
 It includes a repeatable scoring harness and traces. A [PPO baseline](G1_PPO_BASELINE.md)
@@ -14,11 +35,8 @@ the [MoonData experiment registry](LEARNING_EXPERIMENT_REGISTRY.md).
 
 ## Inputs And Implementation Route
 
-The numerical runtime is our independent implementation in
-[`cpu_physics.py`](../providers/motion_learning/cpu_physics.py). It uses official
-[MuJoCo Python bindings](https://mujoco.readthedocs.io/en/stable/python.html).
-Job invocation and cross-language verification use the MoonBit
-[`verify_g1_physics.mbtx`](../scripts/verify_g1_physics.mbtx) script.
+This original study used the Python MuJoCo bindings. The native verifier above
+uses MoonPhys and generates a separate dataset.
 
 The G1 model comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1),
 revision `cda5236f98383f6fbaa4820c6b18dba892cd087f`, using
@@ -30,39 +48,9 @@ No SuperMimic Demo assets are used.
 References are original procedural standing, waist sway, and arm-wave commands,
 not human motion capture. Distinct reference families are assigned to train,
 validation, and test. This small split exercises the data path and does not
-establish broad motion generalization. NumPy and MuJoCo versions are pinned in
-[`requirements.txt`](../providers/motion_learning/requirements.txt).
+establish broad motion generalization.
 
-## Setup And Run
-
-From the repository root, using Python 3.12 (replace `python3.12` below with
-the path to that interpreter if it is not on PATH. The verified environment
-uses Codex's bundled Python 3.12):
-
-```sh
-python3.12 -m venv target/learning-venv
-target/learning-venv/bin/python -m pip install -r providers/motion_learning/requirements.txt
-git clone --depth 1 --filter=blob:none --sparse https://github.com/google-deepmind/mujoco_menagerie.git target/mujoco_menagerie
-git -C target/mujoco_menagerie fetch --depth 1 origin cda5236f98383f6fbaa4820c6b18dba892cd087f
-git -C target/mujoco_menagerie checkout --detach cda5236f98383f6fbaa4820c6b18dba892cd087f
-git -C target/mujoco_menagerie sparse-checkout set unitree_g1
-moon build --target native
-```
-
-Run a single experiment, without a viewer or GPU:
-
-```sh
-target/learning-venv/bin/python providers/motion_learning/cpu_physics.py --scene target/mujoco_menagerie/unitree_g1/scene_mjx.xml --experiment examples/learning/g1-cpu-experiment.json --output target/learning/g1-cpu
-moon run cmd/motion_dataset --target native -- target/learning/g1-cpu/dataset.json train 8
-```
-
-Run the end-to-end verification using absolute source and output directories:
-
-```sh
-moon run scripts/verify_g1_physics.mbtx /absolute/path/to/moonrobo /absolute/path/to/moonrobo/target/learning/g1-verification
-```
-
-The script runs the experiment twice, compares the exact transition payloads,
+The native verifier runs the experiment twice, compares the exact transition payloads,
 checks state continuity and report/episode bindings, reads all three splits
 through the actual MoonBit executable, and exercises both time-limit truncation
 and noisy-action collection. Repeatability is checked on the current environment,

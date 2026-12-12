@@ -160,14 +160,13 @@ pub async fn run_supervised(
     guard teacher is Some(teacher) else {
       fail("dataset aggregation needs teacher parameters")
     }
-    let original_teacher = @fs.read_file(
-      "providers/motion_learning/balance_teacher.py",
+    let native_teacher = @fs.read_file(
+      "src/learning_balance/physics/teacher.mbt",
     ).binary()
-    guard field(teacher, "provider_sha256") ==
-      Json(@artifacts.sha256(original_teacher)) else {
-      fail(
-        "teacher fitted Python source digest differs; cross-language parity still requires validation",
-      )
+    guard field(teacher, "source_language") == Json("moonbit") &&
+      field(teacher, "provider_sha256") ==
+      Json(@artifacts.sha256(native_teacher)) else {
+      fail("dataset aggregation requires the current MoonBit teacher digest")
     }
   }
   if !@fs.exists(output) {

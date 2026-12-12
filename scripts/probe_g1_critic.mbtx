@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
 }
+----
 
 ///|
 async fn main {
@@ -17,14 +18,14 @@ async fn main {
   let root = args[1]
   @fs.mkdir(args[3], recursive=true)
   @fs.write_file(
-    args[3] + "/critic_probe.py",
-    @fs.read_file(root + "/providers/motion_learning/critic_probe.py").binary(),
+    args[3] + "/critic_probe.mbt",
+    @fs.read_file(root + "/src/learning_probes/study/critic.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let (code, stdout, stderr) = native_collect_output(
     root + "/scripts/run_native_learning.mbtx",
     [
-      root + "/providers/motion_learning/critic_probe.py",
+      "critic_probe.py",
       "--policies",
       args[2],
       "--scene",

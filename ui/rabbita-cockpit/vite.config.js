@@ -13,7 +13,7 @@ const moonroboHost =
   'http://127.0.0.1:5290'
 
 // Rabbita's resolver refreshes the MoonBit build for every JavaScript import.
-// Only our generated entry belongs to that resolver; Three and UI modules
+// Only our generated entry belongs to that resolver. MoonRend and UI modules
 // should use Vite's normal resolution without hundreds of redundant builds.
 const cockpit = rabbita({ mainPkgDir: 'main' })
 const resolveCockpitEntry = cockpit.resolveId

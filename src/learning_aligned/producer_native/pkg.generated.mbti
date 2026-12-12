@@ -86,8 +86,6 @@ pub(all) struct MassLayoutRequest {
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct ModelRequest {
-  model_adapter : String
-  mujoco_library : String
   source_mjcf : String
   output : String
 }

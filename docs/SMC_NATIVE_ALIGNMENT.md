@@ -1,5 +1,8 @@
 # SMC 与 MoonBit native 的训练配置及语义对照
 
+> **历史记录。** 旧版训练器和外部物理引擎已停用。当前 G1 训练使用
+> [MoonPhys 与 LunaGrad](../src/learning_aligned/LUNAGRAD.md)。本文中的旧命令和容量数据仅供历史对照。
+
 ## 2026-10-28：编码器批量化与 SO3 完整融合均未准入
 
 继续单 agent 对照原 SMC 源码、保持4096=8×512/H32及原数值/内存门槛。

@@ -1,13 +1,14 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -77,7 +78,7 @@ async fn main {
       let (code, stdout, stderr) = native_collect_output(
         root + "/scripts/run_native_learning.mbtx",
         [
-          root + "/providers/motion_learning/policy.py",
+          "policy.py",
           "evaluate",
           "--checkpoint",
           folder + "/actor-seed-\{seed}.moon.json",
@@ -126,15 +127,15 @@ async fn main {
         }
       }
       let row : Json = {
-        "algorithm": algorithm.to_json(),
-        "seed": seed.to_json(),
+        "algorithm": Json(algorithm),
+        "seed": Json(seed),
         "baseline": field(field(result, "baseline"), "summary"),
         "candidate": summary,
         "checkpoint_sha256": field(result, "checkpoint_sha256"),
-        "physics_path": (destination + "/physics.json").to_json(),
-        "physics_sha256": @crypto.bytes_to_hex_string(
+        "physics_path": Json((destination + "/physics.json")),
+        "physics_sha256": Json(@crypto.bytes_to_hex_string(
           @crypto.sha256(bytes.binary()),
-        ).to_json(),
+        )),
         "action_delta_rad": field(actual_config, "action_delta_rad"),
       }
       if ablation {
@@ -171,7 +172,7 @@ async fn main {
     } else {
       "Final checkpoint quality on the same physics suite. Training histories, budgets, normalization data and warm starts differ; no learning-speed comparison."
     },
-    "runs": runs.to_json(),
+    "runs": Json(runs),
   }
   @fs.write_file(
     output + "/report.json",

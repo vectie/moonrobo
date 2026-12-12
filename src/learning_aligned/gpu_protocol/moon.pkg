@@ -8,4 +8,5 @@ import {
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/core/json",
 } for "wbtest"

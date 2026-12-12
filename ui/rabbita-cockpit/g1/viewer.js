@@ -1,5 +1,5 @@
-import * as T from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import * as T from "../moonrend-v1.mjs";
+const { OrbitControls } = T;
 const rot = new T.Matrix4();
 // Both overlays keep their physical world positions. A depth-only pass per
 // ghost prevents the rear panels from showing through its front surface.

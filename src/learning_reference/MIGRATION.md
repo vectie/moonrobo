@@ -1,5 +1,9 @@
 # Parallel reference-provider migration
 
+> **Historical record.** The original external simulator, tensor trainer and
+> RNG bridges have been retired. Consult the current MoonRobo guides for
+> active commands. This record preserves earlier results and limitations.
+
 All Python sources and tests are retained. The MoonBit tree runs alongside them;
 none of these entry points starts Python. Only static checking/formatting and
 interface generation have run. Training, simulation, regression tests and

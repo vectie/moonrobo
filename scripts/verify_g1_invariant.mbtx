@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -49,7 +50,7 @@ async fn main {
     let output = study + "/incoming-evaluation-\{seed}"
     ignore(
       run_command(root + "/scripts/run_native_learning.mbtx", [
-        root + "/providers/motion_learning/policy.py",
+        "policy.py",
         "evaluate",
         "--checkpoint",
         args[2] + "/actor-seed-\{seed}.moon.json",
@@ -88,7 +89,7 @@ async fn main {
       }
     }
     comparisons.push({
-      "seed": seed.to_json(),
+      "seed": Json(seed),
       "selected_update": field(run, "selected_update"),
       "incoming": field(old_candidate, "summary"),
       "selected": field(new_candidate, "summary"),
@@ -97,7 +98,7 @@ async fn main {
   }
   let summary : Json = {
     "format": "moonrobo.g1-invariant-comparison.v1",
-    "comparisons": comparisons.to_json(),
+    "comparisons": Json(comparisons),
     "tail_probe": read(study + "/tail-probe/summary.json"),
     "translation_probe": read(study + "/translation-probe/summary.json"),
     "physical_execution_allowed": false,
@@ -107,7 +108,7 @@ async fn main {
     summary.stringify(indent=2),
     create_mode=CreateOrTruncate,
   )
-  println(comparisons.to_json().stringify(indent=2))
+  println(Json(comparisons).stringify(indent=2))
 }
 
 ///|

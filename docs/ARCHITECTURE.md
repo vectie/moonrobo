@@ -112,7 +112,7 @@ The current URDF viewport boundary is split deliberately:
   operator-facing status.
 - `src/desktop_host` serves the projection plus scoped read-only model assets
   for browser rendering. It does not expose arbitrary filesystem access.
-- `ui/rabbita-cockpit` renders the cockpit projection and hosts the Three.js
+- `ui/rabbita-cockpit` renders the cockpit projection and hosts the MoonRend
   URDF/STL scene. It should not own URDF parsing, transform calculation, safety
   policy, or bridge execution.
 

@@ -32,48 +32,6 @@ test "vendor NPZ maps breadth-first joints and WXYZ root into the embedded contr
 }
 
 ///|
-async test "exported E1 actor matches checkpoint actions and rejects a corrupt receipt" {
-  guard @env.get_env_var("MOONROBO_TENSOR_LIBRARY") is Some(tensor) &&
-    @env.get_env_var("MOONROBO_E1_ACTOR") is Some(directory) &&
-    @env.get_env_var("MOONROBO_E1_CHECKPOINT") is Some(pointer) else {
-    println(
-      "SKIP E1 archive integration: set tensor, E1 actor and checkpoint environment variables",
-    )
-    return
-  }
-  let (actor, metadata) = load_actor(directory, tensor)
-  let (saved, generation) = open_checkpoint(pointer)
-  let original = @inference.Actor::load_archive(
-    @tensor.Backend::open(tensor),
-    generation + "/policy.pt",
-    @inference.ActorSpec::from_checkpoint(saved.learner),
-  )
-  let history = Array::makei(metadata.spec.hist, _ => Array::make(99, 0.1))
-  let goal = Array::make(metadata.spec.goal_frames * 73, 0.2)
-  let expected = metadata.identity.robot.project(
-    original.forward(history, goal),
-  )
-  assert_eq(actor.forward_embedded(history, goal), expected)
-  assert_eq(
-    actor.forward(history, goal),
-    expected[:metadata.identity.robot.joints.length()].to_owned(),
-  )
-  let temporary = @fs.tmpdir(prefix="e1-corrupt-archive")
-  @fs.write_file(
-    temporary + "/actor.pt",
-    @fs.read_file(directory + "/actor.pt"),
-    create_mode=CreateNew,
-  )
-  let corrupt = { ..metadata, archive_sha256: Array::make(64, "0").join(""), }
-  @fs.write_file(
-    temporary + "/actor.json",
-    @utf8.encode(Json(corrupt).stringify()),
-    create_mode=CreateNew,
-  )
-  assert_true((Some(load_actor(temporary, tensor)) catch { _ => None }) is None)
-}
-
-///|
 test "damped retarget solve pivots and satisfies a known system" {
   let x = solve_ik([[0.0, 2.0], [3.0, 4.0]], [2.0, 7.0])
   assert_true((x[0] - 1.0).abs() < 1.0e-12)

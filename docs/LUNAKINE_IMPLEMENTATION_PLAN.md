@@ -1,5 +1,9 @@
 # LunaKine implementation phases
 
+> **Historical record.** The original external simulator, tensor trainer and
+> RNG bridges have been retired. Consult the current MoonRobo guides for
+> active commands. This record preserves earlier results and limitations.
+
 ## Current record, 19 November 2026
 
 The [E1 commissioning findings](E1_COMMISSIONING_FINDINGS.md) supersede earlier

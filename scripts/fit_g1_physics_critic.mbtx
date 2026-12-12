@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -44,10 +45,15 @@ async fn main {
   let output = args[4]
   @fs.mkdir(output, recursive=true)
   @fs.mkdir(output + "/provider-sources", recursive=true)
-  for name in ["policy.py", "dynamics.py", "cpu_physics.py"] {
+  for
+    (name, path) in [
+      ("policy.mbt", "src/learning_training/physics/runner.mbt"),
+      ("dynamics.mbt", "src/learning_training/dynamics.mbt"),
+      ("cpu_physics.mbt", "src/learning_physics/dynamics.mbt"),
+    ] {
     @fs.write_file(
       output + "/provider-sources/" + name,
-      @fs.read_file(root + "/providers/motion_learning/" + name).binary(),
+      @fs.read_file(root + "/" + path).binary(),
       create_mode=CreateOrTruncate,
     )
   }
@@ -86,10 +92,10 @@ async fn main {
     )
     fields.set("actor_critic_bootstrap", true)
     fields.set("critic_horizontal_translation_invariant", true)
-    fields.set("critic_training_source", mode.to_json())
+    fields.set("critic_training_source", Json(mode))
     fields.set(
       "critic_collection_experiment",
-      (output + "/collection-experiment.json").to_json(),
+      Json((output + "/collection-experiment.json")),
     )
     fields.set(
       "critic_collect_seed_base",
@@ -125,16 +131,16 @@ async fn main {
       config.stringify(indent=2),
       create_mode=CreateOrTruncate,
     )
-    configs.push({ "id": id.to_json(), "config": config })
+    configs.push({ "id": Json(id), "config": config })
   }
   @fs.write_file(
     output + "/charter.json",
     (
       {
         "format": "moonrobo.g1-physics-critic-charter.v1",
-        "cells": configs.to_json(),
-        "data_run": source.to_json(),
-        "warm_policy": args[3].to_json(),
+        "cells": Json(configs),
+        "data_run": Json(source),
+        "warm_policy": Json(args[3]),
         "selection": if small_step {
           "Validation seeds 30-32 at updates 0/1/5/10/20/50/100/150/200; test seeds 8000-8002 never select weights."
         } else {
@@ -189,8 +195,8 @@ async fn main {
     guard field(report, "runs") is Array(runs) else { fail("missing runs") }
     let rows : Array[Json] = []
     for result in runs {
-      assert_eq(field(result, "dynamics_unchanged"), true.to_json())
-      assert_eq(field(result, "reload_matches"), true.to_json())
+      assert_eq(field(result, "dynamics_unchanged"), Json(true))
+      assert_eq(field(result, "reload_matches"), Json(true))
       rows.push({
         "seed": field(result, "seed"),
         "selected_update": field(result, "selected_update"),
@@ -200,15 +206,15 @@ async fn main {
         "critic_physics": field(result, "critic_physics"),
       })
     }
-    cells.push({ "id": id.to_json(), "runs": rows.to_json() })
-    println(id + ": " + rows.to_json().stringify())
+    cells.push({ "id": Json(id), "runs": Json(rows) })
+    println(id + ": " + Json(rows).stringify())
   }
   @fs.write_file(
     output + "/summary.json",
     (
       {
         "format": "moonrobo.g1-physics-critic-study.v1",
-        "cells": cells.to_json(),
+        "cells": Json(cells),
         "physical_execution_allowed": false,
       } : Json).stringify(indent=2),
     create_mode=CreateOrTruncate,

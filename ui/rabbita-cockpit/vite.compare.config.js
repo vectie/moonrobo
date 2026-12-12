@@ -124,7 +124,6 @@ export default defineConfig({
           copy(dir + license);
           for (const mesh of Object.values(meshes)) copy(dir + mesh.file, mesh.sha256);
         }
-        emit("licenses/three.txt", readFileSync(new URL("./node_modules/three/LICENSE", import.meta.url)));
         for (const name of ["inter-OFL.txt", "intertight-OFL.txt"]) copy("g1/licenses/" + name);
       },
     },

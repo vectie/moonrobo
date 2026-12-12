@@ -25,7 +25,7 @@ Implemented:
 - The host reads the selected URDF and projects links, joints, origins, axes,
   limits, visuals, collisions, inertials, mesh readiness, model diagnostics,
   and telemetry mapping.
-- Rabbita renders the selected model through a Three.js STL viewport.
+- Rabbita renders the selected model through a MoonRend STL viewport.
 - Extracted URDF folders are imported as MoonData robot-model artifacts and
   update RoboBook's active model ref when activation is requested.
 - The cockpit can render the local Noetix E1 assembly package with STL meshes.
@@ -141,12 +141,12 @@ Implemented:
   viewport link, joint, visual, collision, inertial, and world visual-instance
   rows now select the same editor session and hydrate the edit form from that
   selected node.
-- The Three.js STL viewer tags each rendered visual mesh with the same editor
+- The MoonRend STL viewer tags each rendered visual mesh with the same editor
   node ID and emits `moonrobo:urdf-editor-select` when a mesh is clicked.
   Rabbita registers an idempotent mesh-pick bridge on startup, consumes that
   event, selects the matching editor node, and hydrates the edit form through
   the same session path as viewport rows.
-- The Three.js viewer also renders collision geometry as a transparent
+- The MoonRend viewer also renders collision geometry as a transparent
   wireframe overlay. Collision meshes and primitives are tagged with
   `collision:<link>:<index>` editor node IDs, can be selected from the viewport,
   and preview collision-origin drags before those drags are normalized into
@@ -240,7 +240,7 @@ URDF files and mesh assets
   -> UrdfEditorSession selection/history state
   -> editable robot model projection
   -> Rabbita URDF editor panels
-  -> Three.js viewport selection and transform handles
+  -> MoonRend viewport selection and transform handles
   -> typed edit commands
   -> source patches
   -> validation projection
@@ -567,7 +567,7 @@ The first practical slice should be small:
 3. implement `update-visual-origin`
 4. add host validation and save receipts
 5. add a Rabbita inspector for joints and visuals
-6. reload the current Three.js viewport after each saved edit
+6. reload the current MoonRend viewport after each saved edit
 7. record before/after source snapshots and revert the latest saved edit
 8. project inertials and materials as selectable editor components
 9. implement `update-inertial` preview/save for mass and inertia matrix fields

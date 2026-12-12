@@ -1,63 +1,23 @@
 ///|
 /// Offline authoring is explicit, never invoked by static checks or replay.
-/// `export` retains its original semantics for immutable historical wrappers.
 async fn main {
   let args = @env.args()
   match args {
-    [_, "diagnose-sdk", config, tape, manifest, output] => {
-      let config : @producer.ExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
+    [
+      _,
+      "diagnose-sdk"
+      | "trace-sdk"
+      | "export"
+      | "export-reference"
+      | "export-native-io"
+      | "export-native-schedule"
+      | "export-native-physics-host"
+      | "export-native-constants-host",
+      ..,
+    ] =>
+      fail(
+        "MoonPhys does not create or execute external GPU graphs. Use prepare-model with a source_mjcf and output directory.",
       )
-      let result = @producer.trace_sdk(
-        config,
-        tape,
-        manifest,
-        output,
-        diagnostic=true,
-      )
-      println(result.stringify(indent=2))
-      guard result is { "success": true, .. } else {
-        fail("SDK diagnostic failed; see preserved report")
-      }
-    }
-    [_, "trace-sdk", config, tape, manifest, output] => {
-      let config : @producer.ExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(
-        @producer.trace_sdk(config, tape, manifest, output).stringify(indent=2),
-      )
-    }
-    [_, "export" | "export-reference", config] => {
-      let config : @producer.ExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(@producer.export_bundle(config).stringify(indent=2))
-    }
-    [_, "export-native-io", config] => {
-      let config : @hybrid.ExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(@hybrid.export_bundle(config).stringify(indent=2))
-    }
-    [_, "export-native-schedule", config] => {
-      let config : @hybrid.ScheduledExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(@hybrid.export_scheduled_bundle(config).stringify(indent=2))
-    }
-    [_, "export-native-physics-host", config] => {
-      let config : @hybrid.ScheduledExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(@hybrid.export_physics_host_bundle(config).stringify(indent=2))
-    }
-    [_, "export-native-constants-host", config] => {
-      let config : @hybrid.ScheduledExportConfig = @json.from_json(
-        @json.parse(@fs.read_file(config).text()),
-      )
-      println(@hybrid.export_constants_host_bundle(config).stringify(indent=2))
-    }
     [_, "prepare-finalize", config] => {
       let config : @native.FinalizeRequest = @json.from_json(
         @json.parse(@fs.read_file(config).text()),
@@ -340,7 +300,7 @@ async fn main {
     }
     _ =>
       fail(
-        "usage: reference_apic_export {export-native-io|export-native-schedule|export-native-physics-host|export-native-constants-host|export-reference|prepare-model|prepare-scene|prepare-builder|prepare-finalize|prepare-collision-finalize|prepare-constants|prepare-mass-layout|prepare-factorization|prepare-convergence|prepare-set-constants|prepare-mesh|cook-host-mesh|cook-native-geometry|prepare-schema|prepare-equalities|compile-cuda|compile-kernels|compile-physics-kernels|compile-narrowphase|compile-convex-gjk|compile-convex-contacts|compile-mathdx-tile|compile-sparse-solver|compile-sparse-lu|compile-device-convergence|compile-newton-solver|prepare-newton-program|prepare-newton-operator-program|compile-solver-metrics|prepare-solver-preconditioner|prepare-solver-backbone|compile-solver-adapters|prepare-compact-smooth|prepare-compact-constraints|prepare-incremental-newton|prepare-effective-cg|capture-kernel|collide-native|run-gpu-pipeline} CONFIG.json; export is the preserved reference alias; no command is run by static checks",
+        "usage: reference_apic_export {prepare-model|prepare-scene|prepare-builder|prepare-finalize|prepare-collision-finalize|prepare-constants|prepare-mass-layout|prepare-factorization|prepare-convergence|prepare-set-constants|prepare-mesh|cook-host-mesh|cook-native-geometry|prepare-schema|prepare-equalities|compile-cuda|compile-kernels|compile-physics-kernels|compile-narrowphase|compile-convex-gjk|compile-convex-contacts|compile-mathdx-tile|compile-sparse-solver|compile-sparse-lu|compile-device-convergence|compile-newton-solver|prepare-newton-program|prepare-newton-operator-program|compile-solver-metrics|prepare-solver-preconditioner|prepare-solver-backbone|compile-solver-adapters|prepare-compact-smooth|prepare-compact-constraints|prepare-incremental-newton|prepare-effective-cg|capture-kernel|collide-native|run-gpu-pipeline} CONFIG.json; export is the preserved reference alias; no command is run by static checks",
       )
   }
 }

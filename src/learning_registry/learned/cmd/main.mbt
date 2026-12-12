@@ -20,7 +20,7 @@ async fn main {
   let metadata = @learned.export_learned(
     argument(args, "--study"),
     argument(args, "--long"),
-    argument(args, "--library"),
+    argument(args, "--library", fallback="moonphys"),
     argument(args, "--scene"),
     argument(args, "--output"),
     teacher_provider_source=argument(

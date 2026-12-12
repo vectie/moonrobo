@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-12",
+  "scope": "G1 MoonPhys simulation, CUDA FP32 single-device integration only",
+  "profile": {
+    "profile": "lunagrad-native-qualification",
+    "backend": "moonphys",
+    "numeric_backend": "lunagrad-supermimic-fp32-v1",
+    "device": "cpu",
+    "amp": "none",
+    "observation_mode": "smc",
+    "wm_only_iters": 1,
+    "num_envs": 1,
+    "warmup_steps": 16,
+    "buffer_steps": 128,
+    "utd": 0.4,
+    "checkpoint_every": 1,
+    "source_fps": 30,
+    "iterations": 1,
+    "seed": 7
+  },
+  "scene_sha256": "5230533e1aea5593de5d57146412cb4ae62ca356eef2bbee63224a165d0ce699",
+  "motions": [
+    {
+      "name": "dance1_subject1",
+      "sha256": "e2a369e92e5ad076c5acffff7bce53157a0e6cd9e7e9f6a08dadfb1eb2928d8f"
+    }
+  ],
+  "parameters": {
+    "wm": 8822854,
+    "pi": 9116477,
+    "critic": 267265
+  },
+  "dependencies": {
+    "torch": null,
+    "mujoco": null,
+    "numeric_backend": "lunagrad-supermimic-fp32-v1",
+    "physics_artifact": {
+      "engine": "moonphys.articulation.v1",
+      "contact_model": "capsule, convex mesh, sphere, box-corner and sampled cylinder supports",
+      "contact_pairs": 0,
+      "floor_pairs": 0,
+      "supports": 72,
+      "mesh_colliders": 24,
+      "packed_meshes": 0,
+      "self_contact": "nonadjacent spheres and convex meshes plus configured pairs"
+    },
+    "module_metadata_sha256": "287bc40e03e3c91498b0a40c007b162bce9ddb86bce50412cd833413b372f3e0",
+    "mujoco_library_sha256": null
+  },
+  "moonphys_source_sha256": {
+    "articulation/constraints.mbt": "0546ecbd18bd7a4900b73b7f86d1f811acacbf7672e893af70bf9c47520b732c",
+    "articulation/dynamics.mbt": "acf90dad25a6d8c0726550ce2b23a364661d5c66ece0a2a74dd5b49f1fe7bb8a",
+    "articulation/pairs.mbt": "b0f208cc394de059260cbee763626c0575eac0213b4ecf4b8af88d804e7e0343"
+  },
+  "fresh": {
+    "resume_kind": "fresh",
+    "iteration": 2,
+    "counters": {
+      "physical_transitions": 21,
+      "imagined_transitions": 131072,
+      "actor_updates": 1,
+      "model_updates": 20,
+      "critic_updates": 20,
+      "model_fit_transition_slots": 327680
+    },
+    "wall_seconds_this_invocation": 156.578,
+    "updates": [
+      {
+        "iteration": 1,
+        "learning_rate": 0.0002,
+        "backend": "lunagrad-supermimic-fp32-v1",
+        "world_model": {
+          "wm_updates": 10,
+          "logical_losses": [
+            61.47471618652344,
+            49.79121780395508,
+            33.79456329345703,
+            21.7179012298584,
+            14.397971153259277,
+            10.241604804992676,
+            8.088492393493652,
+            6.743225574493408,
+            5.720097541809082,
+            4.846384525299072
+          ],
+          "wm_loss": 21.68161745071411
+        },
+        "actor_readiness": null
+      },
+      {
+        "iteration": 2,
+        "learning_rate": 0.0001999999999923412,
+        "backend": "lunagrad-supermimic-fp32-v1",
+        "world_model": {
+          "wm_updates": 10,
+          "logical_losses": [
+            6.729007244110107,
+            5.333249092102051,
+            4.297415256500244,
+            3.706096649169922,
+            3.243677854537964,
+            2.86397385597229,
+            2.538154363632202,
+            2.278132677078247,
+            2.092362880706787,
+            1.910902738571167
+          ],
+          "wm_loss": 3.499297261238098
+        },
+        "policy": {
+          "pi_loss": -0.4506450295448303,
+          "pi_gradnorm": 0.4231839179992676,
+          "critic_updates": 20,
+          "v_loss": 0.013459268189035357,
+          "actor_updates": 1,
+          "imagined_steps": 131072,
+          "critic_tail": true
+        },
+        "actor_readiness": [
+          {
+            "initial_candidates": 21,
+            "candidates": 21,
+            "replay_rows": 21,
+            "horizon": 32,
+            "max_remaining_steps": 4474,
+            "extra_collection_steps": 0,
+            "extra_physical_transitions": "0",
+            "collection_step_budget": 128
+          }
+        ]
+      }
+    ],
+    "checkpoint_sha256": "bd7fa90963e4e75ac1e539149bd580e68684828d6c173c2ddfdf0bc528201572",
+    "initialization": null
+  },
+  "same_iteration": {
+    "resume_kind": "exact",
+    "iteration": 2,
+    "counters": {
+      "physical_transitions": 21,
+      "imagined_transitions": 131072,
+      "actor_updates": 1,
+      "model_updates": 20,
+      "critic_updates": 20,
+      "model_fit_transition_slots": 327680
+    },
+    "wall_seconds_this_invocation": 10.293,
+    "updates": [],
+    "checkpoint_sha256": "bd7fa90963e4e75ac1e539149bd580e68684828d6c173c2ddfdf0bc528201572",
+    "initialization": {
+      "mode": "exact",
+      "source_sha256": "bd7fa90963e4e75ac1e539149bd580e68684828d6c173c2ddfdf0bc528201572",
+      "optimizer_restored": true,
+      "rng_restored": true,
+      "replay_restored": true,
+      "physical_state_restored": true
+    }
+  },
+  "cold_continuation": {
+    "resume_kind": "exact",
+    "iteration": 3,
+    "counters": {
+      "physical_transitions": 23,
+      "imagined_transitions": 262144,
+      "actor_updates": 2,
+      "model_updates": 30,
+      "critic_updates": 40,
+      "model_fit_transition_slots": 491520
+    },
+    "wall_seconds_this_invocation": 150.801,
+    "updates": [
+      {
+        "iteration": 3,
+        "learning_rate": 0.00019999999996936477,
+        "backend": "lunagrad-supermimic-fp32-v1",
+        "world_model": {
+          "wm_updates": 10,
+          "logical_losses": [
+            2.31868314743042,
+            2.0527563095092773,
+            1.8344899415969849,
+            1.6337112188339233,
+            1.5218546390533447,
+            1.473647952079773,
+            1.3260241746902466,
+            1.2260916233062744,
+            1.142467975616455,
+            1.0172172784805298
+          ],
+          "wm_loss": 1.5546944260597229
+        },
+        "policy": {
+          "pi_loss": -0.1369301974773407,
+          "pi_gradnorm": 0.6601126194000244,
+          "critic_updates": 20,
+          "v_loss": 0.005380049510858953,
+          "actor_updates": 1,
+          "imagined_steps": 131072,
+          "critic_tail": true
+        },
+        "actor_readiness": [
+          {
+            "initial_candidates": 23,
+            "candidates": 23,
+            "replay_rows": 23,
+            "horizon": 32,
+            "max_remaining_steps": 4474,
+            "extra_collection_steps": 0,
+            "extra_physical_transitions": "0",
+            "collection_step_budget": 128
+          }
+        ]
+      }
+    ],
+    "checkpoint_sha256": "91c2acf63ad5fc40aa5643cec8260fda72c74429c7ddd57f4155318b3a6d0be0",
+    "initialization": {
+      "mode": "exact",
+      "source_sha256": "bd7fa90963e4e75ac1e539149bd580e68684828d6c173c2ddfdf0bc528201572",
+      "optimizer_restored": true,
+      "rng_restored": true,
+      "replay_restored": true,
+      "physical_state_restored": true
+    }
+  }
+}

@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn f(v : Json, k : String) -> Json raise {
@@ -283,7 +284,7 @@ async fn main {
       }
     }
   }
-  for name in ["reference_learning_export.py", "reference_learning_probe.py"] {
+  for name in ["reference_learning_export.mbt", "reference_learning_probe.mbt"] {
     copy(
       study + "/provider-sources/" + name,
       "provider-sources/" + name,
@@ -292,11 +293,12 @@ async fn main {
     )
   }
   for
-    name in [
-      "reference_registry_export.py", "reference_learning_registry_export.py",
+    (name, path) in [
+      ("reference_registry_export.mbt", "src/learning_reference/reference_registry.mbt"),
+      ("reference_learning_registry_export.mbt", "src/learning_reference/reference_registry_learning.mbt"),
     ] {
     copy(
-      root + "/providers/motion_learning/" + name,
+      root + "/" + path,
       "provider-sources/" + name,
       "learning-reference-provider",
       "",

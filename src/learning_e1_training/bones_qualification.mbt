@@ -129,7 +129,8 @@ pub async fn prepare_bones_supplement(
       json_field(admission, "model_validation_sha256") : String),
     "g1_scene_sha256": hash_file(g1_scene),
     "e1_scene_sha256": dataset.scene_sha256,
-    "mujoco_sha256": hash_file(library),
+    "mujoco_sha256": Json::null(),
+    "physics_version": Json(Moonphys_version),
     "rules": reference_rules(),
   }
   @fs.write_file(

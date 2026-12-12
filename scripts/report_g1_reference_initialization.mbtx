@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -198,10 +199,8 @@ async fn main {
   let export_provider = study +
     "/provider-sources/reference_initialization_export.py"
   @fs.write_file(
-    export_provider,
-    @fs.read_file(
-      root + "/providers/motion_learning/reference_initialization_export.py",
-    ).binary(),
+    study + "/provider-sources/reference_initialization_export.mbt",
+    @fs.read_file(root + "/src/learning_reference/reference_initialization_export.mbt").binary(),
     create_mode=CreateOrTruncate,
   )
   let mut transitions = 0

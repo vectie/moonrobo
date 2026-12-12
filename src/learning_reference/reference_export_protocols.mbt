@@ -278,7 +278,7 @@ async fn verify_learning_protocols(
       } else {
         guard legacy_indices is Some(generate) else {
           fail(
-            "Torch seeded replay draw verification requires MOONROBO_TORCH_RNG_ADAPTER",
+            "This archive requires an unavailable random stream. Native sampling cannot certify it.",
           )
         }
         generate((70000 + seed).to_int64(), requests)
@@ -373,7 +373,7 @@ async fn verify_learning_protocols(
       } else {
         guard legacy_indices is Some(generate) else {
           fail(
-            "Torch seeded actor origin verification requires MOONROBO_TORCH_RNG_ADAPTER",
+            "This archive requires an unavailable random stream. Native sampling cannot certify it.",
           )
         }
         generate((23000 + seed).to_int64(), requests)

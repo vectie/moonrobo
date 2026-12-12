@@ -29,14 +29,39 @@ async fn main {
   let args = @env.args()
   guard args.length() >= 2 else {
     fail(
-      "usage: e1-train <prepare|prepare-bones-supplement|prepare-qualified|prepare-locomotion|prepare-moving-locomotion|validate-model|config|train|export|export-lunakine|export-lunakine-reference|compare-lunakine|shadow-lunakine|shadow-portable|serve-shadow-lunakine|serve-shadow-portable|evaluate|evaluate-lunakine|evaluate-portable|benchmark|benchmark-panel|compare-panel|orientation-panel|orientation-controls|arm-ik-study|trace-panel|inspect|retarget|retarget-legacy> [--option VALUE]",
+      "usage: e1-train <train|prepare|prepare-bones-supplement|prepare-qualified|prepare-locomotion|prepare-moving-locomotion|validate-model|config|export-lunakine-reference|shadow-lunakine|shadow-portable|serve-shadow-lunakine|serve-shadow-portable|evaluate-lunakine|evaluate-portable|orientation-panel|orientation-controls|arm-ik-study|inspect|retarget> [--option VALUE]",
     )
   }
   let command = args[1]
+  guard ![
+    "export", "export-lunakine", "compare-lunakine", "evaluate", "benchmark", "benchmark-panel",
+    "compare-panel", "trace-panel", "heldout-panel",
+  ].contains(command) else {
+    fail(
+      "E1 tensor checkpoint conversion is retired. Use an existing LunaKine bundle with evaluate-portable or evaluate-lunakine.",
+    )
+  }
+  if command == "train" {
+    guard args.length() == 10 && option(args, "--profile") == Some("scalar") else {
+      fail(
+        "E1 supports train --profile scalar --dataset DIR --iterations N --output NEW_FILE only",
+      )
+    }
+    let report = @e1.train_scalar(
+      required(args, "--dataset"),
+      required(args, "--output"),
+      @string.parse_int(required(args, "--iterations")),
+    )
+    println(report.stringify())
+    return
+  }
+  guard option(args, "--library").unwrap_or("moonphys") == "moonphys" else {
+    fail("E1 simulation requires MoonPhys")
+  }
   let allowed = [
-    "--lab-assets", "--output", "--joints", "--profile", "--dataset", "--tensor-library",
-    "--library", "--config", "--iterations", "--device", "--resume", "--checkpoint",
-    "--actor", "--split", "--clip-indices", "--g1-scene", "--g1-csv", "--fps", "--model-validation",
+    "--lab-assets", "--output", "--joints", "--profile", "--dataset", "--library",
+    "--config", "--iterations", "--device", "--resume", "--checkpoint", "--actor",
+    "--split", "--clip-indices", "--g1-scene", "--g1-csv", "--fps", "--model-validation",
     "--g1-directory", "--diagnostic", "--evaluate-every", "--training-dataset", "--initialize-from",
     "--panel", "--comparison-actor", "--panel-bind", "--selection", "--record-poses",
     "--record-workflow", "--recorded", "--arm-orientation", "--record-references",
@@ -64,7 +89,7 @@ async fn main {
     "policy-tracking-study" =>
       @e1.policy_tracking_study(
         required(args, "--dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--cases"),
         required(args, "--recorded"),
         required(args, "--output"),
@@ -74,7 +99,7 @@ async fn main {
         required(args, "--training-dataset"),
         required(args, "--dataset"),
         required(args, "--lab-assets"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--g1-directory"),
         required(args, "--bones-directory"),
         required(args, "--g1-scene"),
@@ -84,7 +109,7 @@ async fn main {
     "prepare-arm-finetune" =>
       @e1.prepare_arm_finetune(
         required(args, "--training-dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--g1-directory"),
         required(args, "--bones-directory"),
         required(args, "--g1-scene"),
@@ -93,7 +118,7 @@ async fn main {
     "arm-ik-study" =>
       @e1.arm_ik_study(
         required(args, "--training-dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--cases"),
         required(args, "--recorded"),
         required(args, "--geometry"),
@@ -103,7 +128,7 @@ async fn main {
     "orientation-controls" =>
       @e1.orientation_controls(
         required(args, "--training-dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--geometry"),
         required(args, "--recorded"),
         required(args, "--cases"),
@@ -113,7 +138,7 @@ async fn main {
     "orientation-panel" =>
       @e1.orientation_panel(
         required(args, "--training-dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--g1-scene"),
         required(args, "--g1-directory"),
         required(args, "--panel"),
@@ -123,57 +148,12 @@ async fn main {
     "prepare-bones-supplement" =>
       @e1.prepare_bones_supplement(
         required(args, "--dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--g1-directory"),
         required(args, "--g1-scene"),
         required(args, "--selection"),
         required(args, "--panel"),
         required(args, "--output"),
-      )
-    "benchmark-panel" | "compare-panel" | "trace-panel" | "heldout-panel" =>
-      @e1.benchmark_panel(
-        required(args, "--training-dataset"),
-        required(args, "--tensor-library"),
-        required(args, "--library"),
-        required(args, "--g1-scene"),
-        required(args, "--g1-directory"),
-        required(args, "--panel"),
-        required(args, "--actor"),
-        required(args, "--output"),
-        g1_checkpoint?=if command == "compare-panel" {
-          Some(required(args, "--checkpoint"))
-        } else {
-          None
-        },
-        arms~,
-        external_holdout=command == "heldout-panel",
-        record_references=match option(args, "--record-references") {
-          None | Some("false") => false
-          Some("true") => true
-          _ => fail("--record-references must be true or false")
-        },
-        record_workflow=match option(args, "--record-workflow") {
-          None | Some("false") => false
-          Some("true") => true
-          _ => fail("--record-workflow must be true or false")
-        },
-        record_poses=match option(args, "--record-poses") {
-          None | Some("false") => false
-          Some("true") => true
-          _ => fail("--record-poses must be true or false")
-        },
-        comparison_actor?=option(args, "--comparison-actor"),
-        legacy_zero_bind=match
-          option(args, "--panel-bind").unwrap_or("anatomical") {
-          "anatomical" => false
-          "legacy-zero" => true
-          _ => fail("--panel-bind must be anatomical or legacy-zero")
-        },
-        trace_indices?=if command == "trace-panel" {
-          Some(@json.from_json(@json.parse(required(args, "--clip-indices"))))
-        } else {
-          None
-        },
       )
     "prepare-qualified" | "prepare-locomotion" | "prepare-moving-locomotion" =>
       @e1.prepare_qualified(
@@ -183,7 +163,7 @@ async fn main {
         } else {
           ""
         },
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--model-validation"),
         required(args, "--g1-directory"),
         required(args, "--g1-scene"),
@@ -194,7 +174,7 @@ async fn main {
     "validate-model" =>
       @e1.validate_model(
         required(args, "--lab-assets"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--dataset"),
         required(args, "--output"),
       ) catch {
@@ -223,39 +203,17 @@ async fn main {
       value
     }
     "inspect" => Json(@e1.open_dataset(required(args, "--dataset")))
-    "retarget" | "retarget-legacy" =>
+    "retarget" =>
       @e1.retarget_file(
         required(args, "--dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--g1-scene"),
         required(args, "--g1-csv"),
         @string.parse_double(required(args, "--fps")),
         required(args, "--output"),
         arms~,
-        legacy_positional=command == "retarget-legacy",
+        legacy_positional=false,
       )
-    "train" => {
-      let config : @e1.Config = @json.from_json(
-        @json.parse(
-          @utf8.decode(@e1.read_bounded(required(args, "--config"), 1048576L)),
-        ),
-      )
-      @e1.train(
-        required(args, "--dataset"),
-        required(args, "--tensor-library"),
-        required(args, "--library"),
-        config,
-        required(args, "--output"),
-        iterations=@string.parse_int(required(args, "--iterations")),
-        device=@string.parse_int(option(args, "--device").unwrap_or("-1")),
-        resume_state=option(args, "--resume"),
-        initialize_from?=option(args, "--initialize-from"),
-        diagnostic=option(args, "--diagnostic").unwrap_or("false") == "true",
-        evaluate_every=@string.parse_int(
-          option(args, "--evaluate-every").unwrap_or("500"),
-        ),
-      )
-    }
     "serve-shadow-lunakine" | "serve-shadow-portable" => {
       let actor = if command == "serve-shadow-lunakine" {
         @e1.load_lunakine_actor(
@@ -302,7 +260,7 @@ async fn main {
       @e1.evaluate_deployed_actor(
         actor,
         required(args, "--dataset"),
-        required(args, "--library"),
+        option(args, "--library").unwrap_or("moonphys"),
         required(args, "--output"),
         backend=if command == "evaluate-lunakine" {
           "lunakine-ascend"
@@ -313,15 +271,10 @@ async fn main {
         clip_indices?=option(args, "--clip-indices").map(s => {
           @json.from_json(@json.parse(s))
         }),
+        record_poses?=option(args, "--record-poses"),
+        record_workflow=option(args, "--record-workflow") == Some("true"),
       )
     }
-    "compare-lunakine" =>
-      @e1.compare_lunakine(
-        required(args, "--actor"),
-        required(args, "--tensor-library"),
-        required(args, "--bundle"),
-        required(args, "--output"),
-      )
     "export-lunakine-reference" =>
       @e1.export_lunakine_reference(
         required(args, "--dataset"),
@@ -330,37 +283,8 @@ async fn main {
         required(args, "--output"),
         split=option(args, "--split").unwrap_or("validation"),
       )
-    "export-lunakine" =>
-      @e1.export_lunakine(
-        required(args, "--actor"),
-        required(args, "--tensor-library"),
-        required(args, "--output"),
-      )
-    "export" =>
-      @e1.export_actor(
-        required(args, "--checkpoint"),
-        required(args, "--tensor-library"),
-        required(args, "--output"),
-      )
-    "evaluate" | "benchmark" =>
-      @e1.evaluate(
-        required(args, "--actor"),
-        required(args, "--dataset"),
-        required(args, "--tensor-library"),
-        required(args, "--library"),
-        required(args, "--output"),
-        split=option(args, "--split").unwrap_or("validation"),
-        training_dataset?=if command == "benchmark" {
-          Some(required(args, "--training-dataset"))
-        } else {
-          None
-        },
-        clip_indices=match option(args, "--clip-indices") {
-          None => None
-          Some(value) => Some(@json.from_json(@json.parse(value)))
-        },
-      )
     _ => fail("unknown E1 command: " + command)
   }
+
   println(result.stringify())
 }

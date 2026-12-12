@@ -1,0 +1,13 @@
+import {
+  "vectie/moonrobo/src/learning_physics/tree",
+  "vectie/moonphys/articulation" @art,
+  "vectie/moonnum/geometry" @geo,
+}
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")

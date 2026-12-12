@@ -1,0 +1,175 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn read_metadata(path : String, maximum : Int64) -> Json {
+  let file = @fs.open(path, mode=ReadOnly)
+  defer file.close()
+  let size = file.size()
+  guard file.kind() is Regular && size > 0L && size <= maximum else {
+    fail("unexpected metadata extent: \{path}")
+  }
+  let data = file.read_exactly_at(size.to_int(), position=0L)
+  @json.parse(@utf8.decode(data))
+}
+
+///|
+fn require_pin(label : String) -> Unit raise {
+  // Carry the export's declared pin into the normal startup check. This
+  // preparation script does not read or hash any payloads.
+  guard label.length() == 64 &&
+    label.iter().all(c => c is ('0'..<='9' | 'a'..<='f')) else {
+    fail("supply the APIC export's declared 64-digit lowercase manifest pin")
+  }
+}
+
+///|
+fn require_full_bundle(manifest : Json) -> Unit raise {
+  guard manifest is { "num_envs": 4096, .. } else {
+    fail(
+      "full SuperMimic needs a 4,096-world APIC bundle; smaller exports are audits only",
+    )
+  }
+  guard manifest
+    is {
+      "format": "moonrobo.aligned-apic-bundle.v1",
+      "capacity_profile": "paper-4096",
+      "self_collisions": False,
+      "control_dt_s": 0.02,
+      "physics_dt_s": 0.005,
+      "num_substeps": 4,
+      "capture_contract": {
+        "uses_single_state": True,
+        "persistent_numeric_union_complete": True,
+        ..
+      },
+      ..
+    } else {
+    fail(
+      "APIC bundle differs from the SuperMimic physics mode or lacks declared persistent state",
+    )
+  }
+}
+
+///|
+fn full_config(recipe : Json, bundle : Json, pin : String) -> Json raise {
+  require_pin(pin)
+  require_full_bundle(bundle)
+  let schedule : Map[String, Json] = {
+    "num_envs": 4096,
+    "iterations": 320000,
+    "seed": 0,
+    "buffer_steps": 1000,
+    "warmup_steps": 64,
+    "wm_only_iters": 500,
+    "wm_window": 8,
+    "wm_batches": 10,
+    "wm_batch": 2048,
+    "pi_batch": 4096,
+    "horizon": 32,
+    "hist": 10,
+    "goal_frames": 10,
+    "critic_epochs": 5,
+    "critic_minibatches": 4,
+    "lr": 0.0002,
+    "lr_decay_iters": 250000,
+    "utd": 0.4,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "action_noise": 0.1,
+    "observation_noise": true,
+    "observation_mode": "smc",
+    "physics_dt": 0.005,
+    "self_collisions": false,
+    "context_resampling": "environment",
+    "checkpoint_every": 2000,
+    "wm_hidden": [2048, 2048, 2048],
+    "pi_hidden": [2048, 1024, 512, 256],
+    "critic_hidden": [256, 128],
+  }
+  guard recipe is Object(fields) &&
+    schedule.iter().all(entry => fields.get(entry.0) == Some(entry.1)) else {
+    fail("input recipe differs from the original full SuperMimic schedule")
+  }
+  // Pin only the matched FP32 campaign. The original stock BF16 run is a
+  // separate reference. Microbatching changes physical execution, not draws.
+  let execution : Map[String, Json] = {
+    "profile": "supermimic-full-n4096-ieee-fp32-lunarein-v1",
+    "backend": "isaac",
+    "capacity_profile": "paper-4096",
+    "device": "cuda:0",
+    "physics_device_id": 0,
+    "physics_artifact_sha256": Json(pin),
+    "memory_admission_percent": 80,
+    "reference_storage": "mmap",
+    "precision": "float32",
+    "amp": "none",
+    "allow_tf32": false,
+    "serial_optimizer_save_workspace": true,
+    "wm_microbatch": 128,
+    "pi_microbatch": 128,
+    "randomization": true,
+    "reset_noise": true,
+    "max_episode_steps": 500,
+  }
+  for key, value in execution {
+    schedule[key] = value
+  }
+  Json(schedule)
+}
+
+///|
+test "full training rejects both a smaller Spark audit and warm-only physics" {
+  let manifests : Array[Json] = [
+    { "num_envs": 256 },
+    {
+      "num_envs": 4096,
+      "format": "moonrobo.aligned-apic-bundle.v1",
+      "capacity_profile": "paper-4096",
+      "self_collisions": false,
+      "control_dt_s": 0.02,
+      "physics_dt_s": 0.005,
+      "num_substeps": 4,
+      "capture_contract": {
+        "uses_single_state": true,
+        "persistent_numeric_union_complete": false,
+      },
+    },
+  ]
+  for manifest in manifests {
+    try require_full_bundle(manifest) catch {
+      _ => ()
+    } noraise {
+      _ => fail("admitted an invalid full-training APIC bundle")
+    }
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, recipe, bundle, pin, output] else {
+    fail(
+      "usage: prepare_supermimic_full_run FULL_RECIPE_JSON APIC_MANIFEST_JSON DECLARED_MANIFEST_PIN NEW_CONFIG_JSON",
+    )
+  }
+  let config = full_config(
+    read_metadata(recipe, 65536L),
+    read_metadata(bundle, 67108864L),
+    pin,
+  )
+  @fs.write_file(
+    output,
+    config.stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+    sync=Full,
+  )
+  println(
+    "prepared=\{output} local_stop=501 external_stop=320000 qualified=false",
+  )
+}

@@ -1,6 +1,11 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 8 && args[1] == "long" {
+    args.insert(2, "moonphys")
+  } else if args.length() == 9 && args[1] != "long" {
+    args.insert(1, "moonphys")
+  }
   if args.length() == 9 && args[1] == "long" {
     println(
       @intervention.run_long(
@@ -17,7 +22,7 @@ async fn main {
   }
   guard args.length() == 10 else {
     fail(
-      "usage: libmujoco scene.xml config.json collection.json experiment.json teacher.json policies provider.mbt output",
+      "usage: [library] scene.xml config.json collection.json experiment.json teacher.json policies provider.mbt output",
     )
   }
   println(

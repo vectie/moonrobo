@@ -18,10 +18,8 @@ priv struct Pose {
 ///|
 async fn main {
   guard @env.args()[1:]
-    is [bundle_path, ref_path, config_path, pose_path, library, scene, report] else {
-    fail(
-      "usage: BUNDLE REFERENCE CONFIG SAVED_POSE MUJOCO_LIBRARY SUSPENDED_SCENE NEW_REPORT",
-    )
+    is [bundle_path, ref_path, config_path, pose_path, scene, report] else {
+    fail("usage: BUNDLE REFERENCE CONFIG SAVED_POSE SUSPENDED_SCENE NEW_REPORT")
   }
   guard !@fs.exists(report) else { fail("simulation report exists") }
   let bundle = @actor.Bundle::read(bundle_path)
@@ -71,7 +69,10 @@ async fn main {
     }
   }
   let control = @adapter.Adapter::new(config.adapter, hold[:])
-  let rt = @physics.Runtime::open(library, scene)
+  let rt = @physics.Runtime::open("moonphys", scene)
+  guard rt.physics_profile() is { "fixed_root": True, .. } else {
+    fail("suspended experiment requires a root-to-world weld")
+  }
   assert_eq(rt.joint_names(), pose.names)
   let (nq, nv, _) = (rt.dimensions().0, rt.dimensions().1, rt.dimensions().2)
   let qi = rt.q_indices()
@@ -287,8 +288,9 @@ async fn main {
   assert_true(rt.root_height() > 0.5)
   let report_value : Json = {
     "passed": true,
-    "backend": "frozen LunaKine CPU reference with real MuJoCo feedback",
-    "mujoco_version": rt.version(),
+    "backend": "frozen LunaKine CPU reference with fixed-base MoonPhys feedback",
+    "physics_version": rt.version(),
+    "model_identity": rt.model_identity().unwrap(),
     "ticks": Json(ticks),
     "policy_ticks": Json(policy_ticks),
     "fixed_motor_records": 22,

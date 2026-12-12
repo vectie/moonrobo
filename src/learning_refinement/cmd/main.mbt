@@ -1,9 +1,12 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 10 {
+    args.insert(2, "moonphys")
+  }
   guard args.length() == 11 else {
     fail(
-      "usage: refine|value MUJOCO_LIBRARY SCENE CONFIG EXPERIMENT COLLECTION TEACHER_DATA POLICIES DYNAMICS OUTPUT",
+      "usage: refine|value SCENE CONFIG EXPERIMENT COLLECTION TEACHER_DATA POLICIES DYNAMICS OUTPUT",
     )
   }
   match args[1] {

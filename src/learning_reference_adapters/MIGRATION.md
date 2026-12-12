@@ -1,5 +1,9 @@
 # Native reference and aligned entrypoints
 
+> **Historical record.** The original external simulator, tensor trainer and
+> RNG bridges have been retired. Consult the current MoonRobo guides for
+> active commands. This record preserves earlier results and limitations.
+
 The default entrypoints in the table below run MoonBit implementations. The
 29 original scripts are preserved byte for byte in
 [`scripts/python_reference`](../../../scripts/python_reference), with their

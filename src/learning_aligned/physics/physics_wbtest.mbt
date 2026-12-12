@@ -1,10 +1,6 @@
 ///|
-/// Deferred REAL MuJoCo tests. Set the library, matching G1 scene and real CSV
-/// fixture explicitly; missing prerequisites fail rather than claiming physics.
 async fn physics_test_fixture() -> (String, String, @aligned.MotionLibrary) {
-  guard @env.get_env_var("MOONROBO_MUJOCO_LIBRARY") is Some(library) else {
-    fail("deferred aligned physics tests require MOONROBO_MUJOCO_LIBRARY")
-  }
+  let library = "moonphys"
   let scene = @env.get_env_var("MOONROBO_ALIGNED_SCENE").unwrap_or(
     "target/learning/g1-aligned-data/g1_description/scene.xml",
   )
@@ -262,7 +258,7 @@ fn physics_test_norm2(values : Array[Double]) -> Double {
 }
 
 ///|
-async test "parent MDP FK poses velocities and joint pullbacks match real MuJoCo" {
+async test "parent MDP FK poses velocities and joint pullbacks match MoonPhys" {
   let (library, scene, _) = physics_test_fixture()
   let rt = @native_physics.Runtime::open(
     library,

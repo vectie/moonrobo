@@ -44,9 +44,9 @@ fn layout(runtime : @sim.Runtime, dt : Double) -> Json raise {
     "root_body_index": Json(runtime.root_body() - 1),
     "dt_s": Json(dt),
     "goal_axes": Json(goal_axes(runtime.joint_names(), bodies)),
-    "state_convention": "MuJoCo qpos then qvel then act; free-root quaternion wxyz; world Z up; root angular qvel local",
-    "integration_convention": "mjSTATE_INTEGRATION, including solver warm start and user inputs; pinned MuJoCo only",
-    "body_velocity_convention": "mj_objectVelocity(mjOBJ_BODY, flg_local=0), angular xyz then linear xyz",
+    "state_convention": "qpos then qvel then act, free-root quaternion wxyz, world Z up, root angular qvel local",
+    "integration_convention": "MoonPhys articulation integration state v1",
+    "body_velocity_convention": "world angular xyz then world COM linear xyz",
     "preview_convention": "at action i use frames i+1..i+K; repeat end only with valid=false mask",
     "actor_goal_excludes": [
       "source_setpoint", "source_goal", "integration", "actual_robot_global_pose",

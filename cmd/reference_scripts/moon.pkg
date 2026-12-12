@@ -7,7 +7,6 @@ import {
   "vectie/moonrobo/src/learning_balance/reference_study" @collection,
   "vectie/moonrobo/src/learning_physics" @physics,
   "vectie/moonrobo/src/learning_artifacts" @artifacts,
-  "vectie/moonrobo/src/learning_torch_rng" @torch_rng,
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/string",

@@ -174,6 +174,11 @@ pub async fn arm_ik_study(
         (json_field(frozen, key) : Json),
       )
     }
+    guard library == "moonphys" else { fail("E1 requires MoonPhys") }
+    assert_eq(
+      (json_field(final_state, "physics_version") : String),
+      Moonphys_version,
+    )
     let r : Array[Json] = json_field(final_state, "per_clip")
     let v : Array[Json] = json_field(reference, "clips")
     assert_eq(r.length(), 40)
@@ -226,8 +231,8 @@ pub async fn arm_ik_study(
     })
   }
   assert_eq(
-    (json_field(frozen, "mujoco_library_sha256") : String),
-    hash_file(library),
+    (json_field(frozen, "physics_version") : String),
+    Moonphys_version,
   )
   assert_eq(
     (json_field(frozen_refs, "target_scene_sha256") : String),
