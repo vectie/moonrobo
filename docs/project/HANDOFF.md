@@ -2,16 +2,20 @@
 
 ## 2026-12-12 · Comparing evidence across attempts
 
-- The executions API rechecks outcome evidence. The loop check can still
-  count saved verification flags when the feedback file is missing. Filename
-  order can select an older task. Check every open attempt by identity,
-  including `outcome-unconfirmed`, before interpreting the latest row.
-- Console changes compare against the newest check in the entire book.
-  Verify the board ID before attributing a firmware change to a handset.
-- G1 First difference picked frame one on 486 pairs. Missing fields on both
-  rows compare equal. Keep pairing, scoring and replay navigation distinct.
-  See the [reproductions](../qualification/MOONROBO_EVIDENCE_20261212.md)
-  and [proposed changes](MOONROBO_NEXT_DECISIONS.md).
+- Reuse the host execution report for display. Saved flags can outlive the
+  supporting files. Filename order mixes task ID and time. Older attempts
+  can remain unresolved even when the newest one is verified. Keep the
+  snapshot producer's telemetry source and the current refresh revision.
+- Compare the same handset only. Fn/Pause ends the monitor before an
+  accepted sample. R2 has 14 ordinary button checks plus that stop check.
+  New panel records retain the send offset. Older ones have the reply offset.
+- The T1 interruption stops the hand with a suspended object. Preserve
+  recovery status and operator drafts after failed save acknowledgements.
+  A matching attempt reference is idempotent only with identical details.
+- G1 First difference picked frame one on 486 pairs. All lack a separate
+  body digest despite a bound scene and joint map. Keep comparison status,
+  replay bookmarks and scoring separate. See the [baseline](../qualification/MOONROBO_EVIDENCE_20261212.md)
+  and [verification](MOONROBO_NEXT_DECISIONS.md#verification).
 
 ## 2026-12-12 · Operator workflow verification
 

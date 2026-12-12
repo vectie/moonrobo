@@ -1,7 +1,8 @@
-# What MoonRobo should improve next
+# MoonRobo evidence and operator refactor
 
-12 December 2026 · Product review after the [operator workflow](../OPERATOR_WORKFLOW.md)
-shipped · [Reproductions and measurements](../qualification/MOONROBO_EVIDENCE_20261212.md)
+12 December 2026 · [Operator guide](../OPERATOR_WORKFLOW.md) ·
+[Original measurements](../qualification/MOONROBO_EVIDENCE_20261212.md) ·
+[Verification](#verification)
 
 **Start with one question. Did this robot achieve the intended result on this
 attempt, and what evidence would change that answer?** An operator returning
@@ -10,10 +11,10 @@ is disconnected and another job ran overnight.
 
 The [original review](OPERATOR_WORKFLOW_REVIEW.md) prioritized navigation.
 The [shipped checks](../qualification/OPERATOR_WORKFLOW_20261212.md) brought
-console inspection to two clicks and zero application switches. We still
-depend on a person to notice when different reports refer to different
-attempts. Fix that first. The sections below preserve the baseline and
-the reasoning for each change.
+console inspection to two clicks and zero application switches. Operators
+still had to notice when different reports referred to different attempts.
+That was the first problem addressed. The sections after the plan preserve
+the original rationale and proposed experiments.
 
 ## Delivery plan
 
@@ -30,7 +31,43 @@ authority and evidence paths. Limit hardening to inputs or failures that
 could change the displayed conclusion, lose observations or cause an
 unintended action.
 
-## 1. Keep every unresolved command visible
+## Verification
+
+All five software phases were implemented and checked on 12 December 2026.
+The selected packages passed 243 native MoonBit tests and 91 MoonBit tests
+on the JS target. All 170 JavaScript tests passed with the native and G1
+integrations enabled. The remaining bench and operator studies are listed below.
+
+| Phase | Evidence | Remaining limit |
+|---|---|---|
+| 1 | [Native report regressions](../../src/host_api/task_execution_report_test.mbt) remove or replace evidence, reverse ID ordering, check tied and unknown times, and reopen earlier attempts after success. [Cockpit tests](../../ui/rabbita-cockpit/main/operator_evidence_wbtest.mbt) check source, refresh order, runtime identity and attempt count. | A malformed snapshot produces an explicit report error. Missing evidence cannot be reconstructed by the reader. |
+| 2 | [Native checks](../../src/console_check/coverage_wbtest.mbt) and [cockpit tests](../../ui/rabbita-cockpit/console-checks.test.mjs) cover control travel, release, two boards and panel discrepancies. The missing-port CLI run exited 1 with zero samples. | No connected Feather was available. A real VID/PID, handshake, input sweep and timed OLED or TFT observation still need the board. |
+| 3 | [Object checks](../../src/t1_console_sim/job_wbtest.mbt) use the same closing input with the object at 0 and 250 µm. The interrupted case keeps its recovery flag. [Saved attempts](../../src/host_api/job_observations_test.mbt) survive duplicate submissions and reject conflicts. | The tabletop fixture uses a ±100 µm capture window and 200 µm lift. Payload dynamics and physical job success remain unmeasured. |
+| 4 | [Recorded G1 integration](../../ui/rabbita-cockpit/reference-registry.integration.test.mjs) checked all 486 pairs, including 318 early failures. The six studies resolve the scene, joint map, clips, simulator, clock, scoring and nine training IDs. | Every pair lacks an independent body digest and remains provisional. No policy was trained or qualified. |
+| 5 | The [read-only browser journey](../../scripts/verify_operator.mjs) checked the production E1 example and the macOS package's seeded book. It saw 50 and 6 geometry instances respectively, zero writes, zero off-origin requests and zero page errors. | Chrome exercised the bundled host and UI. Operator diagnosis speed and error rate require human observation. |
+
+In a separate disposable book at 390 px, adding a manual non-start created a
+draft. Explicit save sent one POST to `/api/moonrobo/job-observations`. A
+reload and language switch preserved the entry. In the G1 registry the
+trajectory-origin trial inspector opened on the final interval, jumped to
+the exact first difference and returned to the interval. The completed
+`pose-offset` case at the 20 s origin showed four exceeded limits.
+
+For the browser and JS integrations use the [existing fixture setup](../qualification/OPERATOR_WORKFLOW_20261212.md#reproduce)
+with the six archived studies. The native checks for this phase were run
+with the following package selection.
+
+```sh
+moon test --target native src/core src/bridge_execution src/resident \
+  src/moondata_learning src/host_api src/desktop_host src/t1_console_sim \
+  src/console_check src/t1_console_usb cmd/t1_console_bench src/desktop_bundle \
+  src/robot_console_sim src/product_status src/gateway src/cockpit src/runtime
+(cd ui/rabbita-cockpit && moon test --target js main)
+```
+
+## Original design decisions
+
+### 1. Keep every unresolved command visible
 
 **Why first.** In a disposable E1 book the loop check reported verified
 physical feedback while the executions API counted zero verified attempts.
@@ -60,11 +97,12 @@ attempt must remain unconfirmed, with a direct link to the missing evidence.
 Reverse the task names, test tied and unknown times, then reload. Expect zero
 unintended requests and no positive claim based only on cached flags.
 
-## 2. Make a Feather check answer exactly what worked
+### 2. Make a Feather check answer exactly what worked
 
 The [bench path](../../examples/t1-console/README.md#save-a-bench-check-in-a-robobook)
 already records immutable captures. Use them to answer three questions per
-handset. Today a newer board B can cause a configuration warning on A.
+handset. In the original build, a newer board B could cause a configuration
+warning on A.
 
 - **Was this the intended device?** Compare the native host's observed USB
   identity and handshake with the declared assembly. Compare older captures
@@ -82,12 +120,12 @@ firmware recheck on A1. Replay neutral-only input and a blank-panel observation.
 Preserve both findings after reload. Real USB enumeration and visible pixels
 still require the named physical board.
 
-## 3. Make the T1 job capable of surprising us
+### 3. Make the T1 job capable of surprising us
 
-In the [current fixture](../../src/t1_console_sim/job.mbt), the missed-grasp
-case omits the grip command. The success case checks a simulated latch and
-cursor. One completion in three scripted paths describes regression coverage.
-It cannot estimate how often a gripper picks up an object.
+In the original [tabletop fixture](../../src/t1_console_sim/job.mbt), the
+missed-grasp case omitted the grip command. The success case checked a
+simulated latch and cursor. One completion in three scripted paths describes
+regression coverage. It cannot estimate how often a gripper picks up an object.
 
 **Next product experiment.** Use the same recorded grip command twice in a
 stationary simulation. Change only the object's starting pose. Observe object
@@ -105,7 +143,7 @@ same object, route and finish condition with a manual baseline. Count every
 scheduled attempt, including non-starts, active minutes through recovery and
 interventions. Report each platform separately.
 
-## 4. Spend less time finding useful G1 evidence
+### 4. Spend less time finding useful G1 evidence
 
 **For a fall**, try opening the last two seconds with the baseline, candidate
 and reference synchronized. The exact numerical difference was on frame one
@@ -116,8 +154,8 @@ limits**, lead with the failed metric. The marker missed 20 of 29 such trials
 and appeared in one passing trial. Keep scoring unchanged.
 
 **Before a longer run**, resolve baseline and candidate conditions independently
-from their sealed reports and parent studies. The [current pairing code](../../ui/rabbita-cockpit/trial-review.js)
-accepts equality when both rows omit a field. Label that pair provisional
+from their sealed reports and parent studies. The original [pairing code](../../ui/rabbita-cockpit/trial-review.js)
+accepted equality when both rows omitted a field. Label that pair provisional
 until the body, scene, joint map, reference, simulator, clock and scoring are
 accounted for. Ask the operator only for missing information. Check held-out
 IDs against the full training set. Reuse unchanged evidence by digest.

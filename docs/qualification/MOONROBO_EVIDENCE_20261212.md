@@ -6,6 +6,9 @@ These checks used the existing local native debug host, the cockpit's JavaScript
 functions and recorded simulations. The host received only GET requests.
 There was no device session, physical execution, firmware change or training run.
 
+This is the pre-refactor baseline. See [the follow-up checks](../project/MOONROBO_NEXT_DECISIONS.md#verification)
+for current behavior. The two reporting discrepancies below are regression cases.
+
 ## Two host reports disagree about one attempt
 
 Use the [disposable example and loopback host](READ_ONLY_COCKPIT_20261212.md#scope-and-reproduction).
