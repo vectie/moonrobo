@@ -12,12 +12,19 @@ test('the packaged E1 base OBJ loads as twelve triangles without external materi
 })
 
 test('visual and collision primitives use the recorded size and URDF cylinder axis', () => {
-  const cylinder = primitiveGeometry({ geometry_kind: 'cylinder', radius: .035, length: .12 })
-  cylinder.computeBoundingBox()
-  assert.ok(Math.abs(cylinder.boundingBox.max.x - .035) < 1e-6)
-  assert.ok(Math.abs(cylinder.boundingBox.max.z - .06) < 1e-6)
-  assert.equal(primitiveGeometry({ geometry_kind: 'box', size: '.22 .16 .18' }).parameters.height, .16)
-  assert.equal(primitiveGeometry({ geometry_kind: 'sphere', radius: .02 }).parameters.radius, .02)
+  // Inspect the generated vertices through MoonRend's bounds on all three axes.
+  function checkBounds(shape, halfSize) {
+    const geometry = primitiveGeometry(shape)
+    geometry.computeBoundingBox()
+    const { min, max } = geometry.boundingBox
+    for (const axis of ['x', 'y', 'z']) {
+      assert.ok(Math.abs(min[axis] + halfSize[axis]) < 1e-6, shape.geometry_kind + ' min ' + axis)
+      assert.ok(Math.abs(max[axis] - halfSize[axis]) < 1e-6, shape.geometry_kind + ' max ' + axis)
+    }
+  }
+  checkBounds({ geometry_kind: 'cylinder', radius: .035, length: .12 }, { x: .035, y: .035, z: .06 })
+  checkBounds({ geometry_kind: 'box', size: '.22 .16 .18' }, { x: .11, y: .08, z: .09 })
+  checkBounds({ geometry_kind: 'sphere', radius: .02 }, { x: .02, y: .02, z: .02 })
   assert.throws(() => primitiveGeometry({ geometry_kind: 'box', size: '.22 0 .18' }))
 })
 
