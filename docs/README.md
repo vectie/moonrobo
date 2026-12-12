@@ -13,6 +13,9 @@ durable robot data artifacts.
 
 - [Operator guide](OPERATOR_WORKFLOW.md) covers the current decision flow,
   console records, failure comparisons and workload reports.
+- [What MoonRobo should improve next](project/MOONROBO_NEXT_DECISIONS.md)
+  prioritizes unresolved commands, Feather checks, T1 object handling and
+  G1 replay using [measured examples](qualification/MOONROBO_EVIDENCE_20261212.md).
 - [Operator workflow review](project/OPERATOR_WORKFLOW_REVIEW.md) and
   [read-only cockpit observations](qualification/READ_ONLY_COCKPIT_20261212.md)
   cover proposed improvements to readiness, console checks, replay and training.

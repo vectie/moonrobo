@@ -40,6 +40,11 @@ operator must reconcile the receipt with feedback before any retry. A
 refresh only reads status. A changed stage requires another explicit
 decision. Editing a motion invalidates preceding command evidence.
 
+**Known reporting issue.** Check the exact task ID, receipt and feedback
+before relying on a result. The latest label can select an older task and
+the loop summary can count saved flags when feedback is unavailable.
+Treat conflicting results as unresolved. See the [two-task reproduction](qualification/MOONROBO_EVIDENCE_20261212.md#two-host-reports-disagree-about-one-attempt).
+
 ## Does the handheld work?
 
 In **Robot → Simulator**, check both the selected workspace and offline
@@ -51,7 +56,8 @@ exports the frames, negative input, expected result and actual observations.
 
 Use the [bench procedure](../examples/t1-console/README.md#save-a-bench-check-in-a-robobook)
 for real inventory, input and panel checks. Older records show differences
-against the newest inventory in the book. Firmware and MoonLink references
+against the newest inventory in the book. Check that the board IDs match
+before interpreting a firmware change. Firmware and MoonLink references
 are declared by the operator. Recheck after any change. A closed input
 session does not establish that every control was exercised, a pixel was
 rendered, or the robot moved. The browser never opens USB.

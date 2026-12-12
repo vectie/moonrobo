@@ -1,5 +1,18 @@
 # MoonRobo handoff
 
+## 2026-12-12 · Comparing evidence across attempts
+
+- The executions API rechecks outcome evidence. The loop check can still
+  count saved verification flags when the feedback file is missing. Filename
+  order can select an older task. Check every open attempt by identity,
+  including `outcome-unconfirmed`, before interpreting the latest row.
+- Console changes compare against the newest check in the entire book.
+  Verify the board ID before attributing a firmware change to a handset.
+- G1 First difference picked frame one on 486 pairs. Missing fields on both
+  rows compare equal. Keep pairing, scoring and replay navigation distinct.
+  See the [reproductions](../qualification/MOONROBO_EVIDENCE_20261212.md)
+  and [proposed changes](MOONROBO_NEXT_DECISIONS.md).
+
 ## 2026-12-12 · Operator workflow verification
 
 - A status fetch used to dispatch a ready task. Keep passive responses

@@ -2,6 +2,8 @@
 
 2026-12-12 · Product proposal · [Implementation and limits](../OPERATOR_WORKFLOW.md) · [Observed baseline](../qualification/READ_ONLY_COCKPIT_20261212.md)
 
+For priorities after implementation, see [what MoonRobo should improve next](MOONROBO_NEXT_DECISIONS.md).
+
 **What can this particular robot do, under which conditions, and what is
 the cheapest safe way to find out more?** MoonRobo should make that question
 easy to answer after a week away, on a different machine, or after a failed run.
