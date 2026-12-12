@@ -1888,13 +1888,16 @@ input {
   #learning-experiments-panel > header { top: -16px; }
 }
 .telemetry-review-launcher { bottom: 116px; }
-#telemetry-review-panel { padding: 1rem; }
-#telemetry-review-panel label { display: block; margin: 0.75rem 0; }
-#telemetry-review-panel input, #telemetry-review-panel select { margin: 0.3rem; max-width: 100%; }
+#telemetry-review-panel { overflow-wrap: anywhere; }
+#telemetry-review-panel label { display: grid; gap: 6px; min-width: 0; }
+#telemetry-review-panel :is(input, select, button) { margin: 0; min-width: 0; max-width: 100%; white-space: normal; }
+#telemetry-review-panel :is(input, select) { width: 100%; padding-inline: 8px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+#telemetry-review-panel .recording-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: 12px; margin: 12px 0; }
+#telemetry-review-panel .recording-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 #tr-plot svg { display: block; width: 100%; height: auto; min-width: 600px; }
 #tr-plot svg + svg { margin-top: 1rem; }
 #tr-plot { overflow-x: auto; }
-#tr-details { white-space: pre-wrap; overflow-wrap: anywhere; }
+#tr-details, #tr-measurement { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; line-height: 1.6; }
 .design-workbench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .design-workbench-grid > section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .design-workbench-grid label { margin-top: 8px; font-weight: 700; font-size: 13px; }

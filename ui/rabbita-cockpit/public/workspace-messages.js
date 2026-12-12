@@ -3,6 +3,7 @@ import { taskMessages } from './task-messages.js'
 import { diagnosticsMessages } from './diagnostics-messages.js'
 import { t1Messages } from './t1-messages.js'
 import { g1Messages } from './g1-messages.js'
+import { telemetryMessages } from './telemetry-messages.js'
 
 export const workspaceMessages = {
   ...attemptMessages,
@@ -10,6 +11,7 @@ export const workspaceMessages = {
   ...diagnosticsMessages,
   ...t1Messages,
   ...g1Messages,
+  ...telemetryMessages,
   'Last known unresolved attempts. Current status is unconfirmed.': '上次核对时仍待确认的执行记录，当前状态未知。',
   'Workspace robot': '工作区机器人',
   'Forward (X)': '前进 (X)',

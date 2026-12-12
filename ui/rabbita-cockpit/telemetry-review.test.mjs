@@ -25,6 +25,20 @@ function harness() {
   const load = async (text = fixtureText) => { el('file').files = [{ size: new TextEncoder().encode(text).length, text: async () => text }]; await el('file').dispatch('change') }
   return { root, dialog, launcher, el, load, click: id => el(id).dispatch('click') }
 }
+test('Chinese replay preserves recorded labels and clears the previous range on a failed import', async () => {
+  const h = harness()
+  h.root.ownerDocument.documentElement = { lang: 'zh-Hans' }
+  await h.load()
+  await h.click('pin')
+  await h.click('next')
+  assert.match(h.el('measurement').textContent, /时间差（当前 − 参考）：100 ms/)
+  assert.match(h.el('details').textContent, /历史观测 2\/6/)
+  assert.match(h.el('plot').innerHTML, /遥测记录曲线: motor.current.a/)
+  assert.match(h.el('plot').innerHTML, /参考观测: 9007199254740993 ms/)
+  await h.load('invalid')
+  for (const field of ['start', 'end', 'exact']) assert.equal(h.el(field).value, '')
+  assert.ok(h.el('measurement').hidden && h.el('details').hidden)
+})
 test('pinned reference measures exact signed elapsed time and both channel endpoints through mounted controls', async () => {
   const h = harness(); assert.equal(h.el('pin').disabled, true)
   await h.load(); await h.click('pin')

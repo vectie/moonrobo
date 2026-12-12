@@ -45,7 +45,7 @@ export function selectTelemetryWindow(projection, start, end) {
   return projection.samples.filter(s => time(s.timestamp_ms) >= a && time(s.timestamp_ms) <= b)
 }
 
-export function telemetrySVG(samples, channel, channelIndex, selectedIndex, reference = null) {
+export function telemetrySVG(samples, channel, channelIndex, selectedIndex, reference = null, zh = false) {
   if (!samples.length) return ''
   const first = time(samples[0].timestamp_ms), span = time(samples.at(-1).timestamp_ms) - first
   let min = Infinity, max = -Infinity
@@ -57,35 +57,48 @@ export function telemetrySVG(samples, channel, channelIndex, selectedIndex, refe
   let shapes = ''
   samples.forEach((s, i) => {
     const previous = samples[i - 1]
-    if (previous) shapes += s.connected ? `<line x1="${x(previous)}" y1="${y(previous)}" x2="${x(s)}" y2="${y(s)}" stroke="#44bce8"/>` : `<rect x="${x(previous)}" y="35" width="${x(s) - x(previous)}" height="160" fill="#c98d24" opacity="0.2"><title>Unobserved gap: ${escape((time(s.timestamp_ms) - time(previous.timestamp_ms)).toString())} ms</title></rect>`
-    shapes += `<circle cx="${x(s)}" cy="${y(s)}" r="${i === selectedIndex ? 6 : 3}" fill="${i === selectedIndex ? '#ffd166' : '#44bce8'}"><title>${escape(s.timestamp_ms)} ms; value ${s.values[channelIndex]}; source sample ${s.source_sample_index}; segment ${s.segment}</title></circle>`
+    if (previous) shapes += s.connected ? `<line x1="${x(previous)}" y1="${y(previous)}" x2="${x(s)}" y2="${y(s)}" stroke="#44bce8"/>` : `<rect x="${x(previous)}" y="35" width="${x(s) - x(previous)}" height="160" fill="#c98d24" opacity="0.2"><title>${zh ? '缺失区间' : 'Unobserved gap'}: ${escape((time(s.timestamp_ms) - time(previous.timestamp_ms)).toString())} ms</title></rect>`
+    shapes += `<circle cx="${x(s)}" cy="${y(s)}" r="${i === selectedIndex ? 6 : 3}" fill="${i === selectedIndex ? '#ffd166' : '#44bce8'}"><title>${escape(s.timestamp_ms)} ms · ${zh ? '观测值' : 'value'} ${s.values[channelIndex]} · ${zh ? '原始样本' : 'source sample'} ${s.source_sample_index} · ${zh ? '分段' : 'segment'} ${s.segment}</title></circle>`
   })
-  const referenceMarker = reference ? `<path d="M ${x(reference)} 30 V 200" stroke="#e98df0" stroke-width="2" stroke-dasharray="8 3"><title>Pinned reference: ${escape(reference.timestamp_ms)} ms</title></path>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" role="img" aria-label="Recorded telemetry plot: ${escape(channel.channel)}"><text x="20" y="20" fill="currentColor">${escape(channel.channel)} (${escape(channel.unit_label)}) · ${min === max ? 'constant' : `${min} to ${max}`}</text>${shapes}${referenceMarker}<path d="M ${x(samples[selectedIndex] || samples[0])} 35 V 195" stroke="#ffd166" stroke-dasharray="4 4"><title>Shared recorded observation cursor</title></path><text x="20" y="222" fill="currentColor">${escape(samples[0].timestamp_ms)} → ${escape(samples.at(-1).timestamp_ms)} ms</text><text x="20" y="244" fill="currentColor">Elapsed span ${span} ms · dots are observations; lines are guides only</text></svg>`
+  const referenceMarker = reference ? `<path d="M ${x(reference)} 30 V 200" stroke="#e98df0" stroke-width="2" stroke-dasharray="8 3"><title>${zh ? '参考观测' : 'Pinned reference'}: ${escape(reference.timestamp_ms)} ms</title></path>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" role="img" aria-label="${zh ? '遥测记录曲线' : 'Recorded telemetry plot'}: ${escape(channel.channel)}"><text x="20" y="20" fill="currentColor">${escape(channel.channel)} (${escape(channel.unit_label)}) · ${min === max ? (zh ? '恒定' : 'constant') : `${min} – ${max}`}</text>${shapes}${referenceMarker}<path d="M ${x(samples[selectedIndex] || samples[0])} 35 V 195" stroke="#ffd166" stroke-dasharray="4 4"><title>${zh ? '共享观测游标' : 'Shared recorded observation cursor'}</title></path><text x="20" y="222" fill="currentColor">${escape(samples[0].timestamp_ms)} → ${escape(samples.at(-1).timestamp_ms)} ms</text><text x="20" y="244" fill="currentColor">${zh ? `时间跨度 ${span} ms · 圆点为观测数据，连线仅供参考` : `Elapsed span ${span} ms · dots are observations, lines are guides only`}</text></svg>`
 }
 
 export function mountTelemetryReview({ root, dialog, launcher }) {
   if (!root || !dialog || !launcher) return null
-  root.innerHTML = `<header><h2 id="telemetry-review-title">Historical telemetry · offline inspection</h2><button id="tr-close" type="button">Close</button></header>
-    <p>Open a compact moonrobo.telemetry-plot.v1 JSON exported by telemetry_plot. No raw CSV, live stream, hardware control, upload or evidence acceptance. This is not the trajectory replay protocol.</p>
+  root.innerHTML = `<header class="digital-trials-heading"><h2 id="telemetry-review-title">Historical telemetry · offline inspection</h2><button id="tr-close" type="button">Close</button></header>
+    <p>Choose a moonrobo.telemetry-plot.v1 JSON file exported by telemetry_plot. It stays on this device.</p>
     <label>Local projection (2 MiB maximum)<input id="tr-file" type="file" accept=".json,application/json"></label>
     <p id="tr-status" role="status" aria-live="polite">Choose a local projection.</p>
-    <label>Primary channel<select id="tr-channel"></select></label>
-    <label>Compare channel<select id="tr-compare"></select></label>
-    <label>Recorded window start (ms)<input id="tr-start" type="text" inputmode="numeric"></label>
-    <label>Recorded window end (ms)<input id="tr-end" type="text" inputmode="numeric"></label>
-    <button id="tr-window" type="button">Apply window</button><button id="tr-reset" type="button">Full projection</button>
-    <div id="tr-plot"></div><p>Amber bands mark unobserved gaps. Each channel uses its own visible range. Both plots share the recorded window and observation cursor; vertical scales and units are independent. No interpolation, correlation or safety conclusion.</p>
-    <button id="tr-prev" type="button">Previous observation</button><button id="tr-next" type="button">Next observation</button>
-    <label>Observation position<input id="tr-cursor" type="range" min="0" max="0" step="1"></label>
-    <label>Exact recorded timestamp (ms)<input id="tr-exact" type="text" inputmode="numeric"></label><button id="tr-seek" type="button">Find exact observation</button>
+    <div class="recording-fields">
+      <label>Primary channel<select id="tr-channel"></select></label>
+      <label>Compare channel<select id="tr-compare"></select></label>
+      <label>Recorded window start (ms)<input id="tr-start" type="text" inputmode="numeric"></label>
+      <label>Recorded window end (ms)<input id="tr-end" type="text" inputmode="numeric"></label>
+    </div>
+    <div class="recording-actions">
+      <button id="tr-window" type="button">Apply window</button><button id="tr-reset" type="button">Full projection</button>
+    </div>
+    <div id="tr-plot" translate="no"></div><p>Amber bands mark gaps. Channels share a cursor and time range. Each plot has its own scale and units.</p>
+    <div class="recording-actions">
+      <button id="tr-prev" type="button">Previous observation</button><button id="tr-next" type="button">Next observation</button>
+    </div>
+    <div class="recording-fields">
+      <label>Observation position<input id="tr-cursor" type="range" min="0" max="0" step="1"></label>
+      <label>Exact recorded timestamp (ms)<input id="tr-exact" type="text" inputmode="numeric"></label><button id="tr-seek" type="button">Find exact observation</button>
+    </div>
     <pre id="tr-details"></pre>
-    <button id="tr-pin" type="button">Pin current observation as reference</button><button id="tr-unpin" type="button">Clear reference</button>
-    <p>Purple dashed line: pinned reference. Gold dashed line: current observation. Measurements are current minus reference; gaps remain unobserved.</p>
+    <div class="recording-actions">
+      <button id="tr-pin" type="button">Pin current observation as reference</button><button id="tr-unpin" type="button">Clear reference</button>
+    </div>
+    <p>Purple marks the reference and gold marks the current observation. Differences use the two endpoints only.</p>
     <pre id="tr-measurement" aria-live="polite"></pre>`
   const el = id => root.querySelector(`#tr-${id}`)
   let projection = null, samples = [], cursor = 0, generation = 0, reference = null
   function render() {
+    // Numeric readouts and SVG contain original channel names and units.
+    // Keep them out of the page-wide text translator.
+    const zh = root.ownerDocument.documentElement?.lang === 'zh-Hans'
     for (const id of ['channel', 'compare', 'start', 'end', 'window', 'reset']) el(id).disabled = !projection
     for (const id of ['cursor', 'exact', 'seek']) el(id).disabled = !samples.length
     el('prev').disabled = !samples.length || cursor === 0
@@ -100,17 +113,57 @@ export function mountTelemetryReview({ root, dialog, launcher }) {
     const channels = compared === '' ? [channel] : [channel, Number(compared)]
     el('compare').disabled = !projection || projection.channels.length < 2
     for (const option of el('compare').children) option.disabled = option.value === String(channel)
-    el('plot').innerHTML = s ? channels.map(i => telemetrySVG(samples, projection.channels[i], i, cursor, reference)).join('') : ''
-    el('measurement').textContent = s && reference
-      ? `Reference timestamp: ${reference.timestamp_ms} ms; source sample ${reference.source_sample_index}\nCurrent timestamp: ${s.timestamp_ms} ms; source sample ${s.source_sample_index}\nSigned elapsed (current − reference): ${time(s.timestamp_ms) - time(reference.timestamp_ms)} ms\nUnobserved gaps crossed: ${Math.abs(s.segment - reference.segment)}\n${channels.map(i => {
+    el('plot').innerHTML = s ? channels.map(i => telemetrySVG(samples, projection.channels[i], i, cursor, reference, zh)).join('') : ''
+    const measurements = el('measurement'), details = el('details')
+    if (s && reference) {
+      const elapsed = time(s.timestamp_ms) - time(reference.timestamp_ms)
+      const gaps = Math.abs(s.segment - reference.segment)
+      const lines = zh ? [
+        `参考时间戳：${reference.timestamp_ms} ms，原始样本 ${reference.source_sample_index}`,
+        `当前时间戳：${s.timestamp_ms} ms，原始样本 ${s.source_sample_index}`,
+        `时间差（当前 − 参考）：${elapsed} ms`, `跨越的缺失区间：${gaps}`,
+      ] : [
+        `Reference timestamp: ${reference.timestamp_ms} ms · source sample ${reference.source_sample_index}`,
+        `Current timestamp: ${s.timestamp_ms} ms · source sample ${s.source_sample_index}`,
+        `Signed elapsed (current − reference): ${elapsed} ms`, `Unobserved gaps crossed: ${gaps}`,
+      ]
+      for (const i of channels) {
         const c = projection.channels[i], delta = s.values[i] - reference.values[i]
-        return `${c.channel} (${c.unit_label}): reference ${reference.values[i]}; current ${s.values[i]}; difference ${Number.isFinite(delta) ? String(delta) : 'outside representable range'}`
-      }).join('\n')}\nEndpoint differences only. Numeric differences use floating-point arithmetic. No interpolation, rate, correlation or physical conclusion.`
-      : 'Pin an observation to measure recorded before/after change.'
-    el('details').textContent = s ? `Historical observation ${cursor + 1}/${samples.length}\nRecorded timestamp: ${s.timestamp_ms} ms\nSource sample index: ${s.source_sample_index}\nOriginal segment: ${s.segment}; connected to prior artifact observation: ${s.connected}\n${channels.map(i => `${projection.channels[i].channel}: ${s.values[i]} ${projection.channels[i].unit_label}`).join('\n')}\nSource recording samples: ${projection.source_sample_count}; loaded projection observations: ${projection.samples.length}` : 'No observations in this window.'
+        const difference = Number.isFinite(delta) ? String(delta) : (zh ? '超出数值范围' : 'outside representable range')
+        lines.push(zh
+          ? `${c.channel} (${c.unit_label})：参考 ${reference.values[i]}，当前 ${s.values[i]}，差值 ${difference}`
+          : `${c.channel} (${c.unit_label}): reference ${reference.values[i]}; current ${s.values[i]}; difference ${difference}`)
+      }
+      lines.push(zh ? '仅比较端点。差值采用浮点运算。未进行插值、速率计算、相关性分析或物理推断。'
+        : 'Endpoint differences only. Numeric differences use floating-point arithmetic. No interpolation, rate, correlation or physical conclusion.')
+      measurements.textContent = lines.join('\n')
+    } else {
+      measurements.textContent = zh ? '请先选取参考观测，再查看前后变化。' : 'Pin an observation to measure recorded before/after change.'
+    }
+    if (s) {
+      const values = channels.map(i => `${projection.channels[i].channel}: ${s.values[i]} ${projection.channels[i].unit_label}`)
+      const counts = zh ? `原始样本数：${projection.source_sample_count}，加载的观测数：${projection.samples.length}`
+        : `Source recording samples: ${projection.source_sample_count} · loaded projection observations: ${projection.samples.length}`
+      const fields = zh ? [
+        `历史观测 ${cursor + 1}/${samples.length}`, `记录时间戳：${s.timestamp_ms} ms`,
+        `原始样本序号：${s.source_sample_index}`, `原始分段：${s.segment}，与上一条观测相连：${s.connected ? '是' : '否'}`,
+      ] : [
+        `Historical observation ${cursor + 1}/${samples.length}`, `Recorded timestamp: ${s.timestamp_ms} ms`,
+        `Source sample index: ${s.source_sample_index}`, `Original segment: ${s.segment}; connected to prior artifact observation: ${s.connected}`,
+      ]
+      details.textContent = [...fields, ...values, counts].join('\n')
+    } else {
+      details.textContent = zh ? '此时间范围内没有观测数据。' : 'No observations in this window.'
+    }
+    details.hidden = measurements.hidden = !s
     el('exact').value = s?.timestamp_ms || ''
   }
-  function clear() { projection = null; samples = []; cursor = 0; reference = null; el('channel').replaceChildren(); el('compare').replaceChildren(); el('compare').value = ''; render() }
+  function clear() {
+    projection = null; samples = []; cursor = 0; reference = null
+    el('start').value = el('end').value = ''
+    el('channel').replaceChildren(); el('compare').replaceChildren(); el('compare').value = ''
+    render()
+  }
   function applyWindow() {
     reference = null
     try { samples = selectTelemetryWindow(projection, el('start').value, el('end').value); cursor = 0; render(); el('status').textContent = samples.length ? `${samples.length} recorded observations in the inclusive window.` : 'No observations in this window. Widen the window or choose Full projection.' }
@@ -127,9 +180,9 @@ export function mountTelemetryReview({ root, dialog, launcher }) {
       const text = await file.text()
       if (token !== generation) return
       projection = inspectTelemetryProjection(text)
-      el('channel').replaceChildren(...projection.channels.map((c, i) => { const option = root.ownerDocument.createElement('option'); option.value = String(i); option.textContent = `${c.channel} (${c.unit_label})`; return option }))
+      el('channel').replaceChildren(...projection.channels.map((c, i) => { const option = root.ownerDocument.createElement('option'); option.translate = false; option.value = String(i); option.textContent = `${c.channel} (${c.unit_label})`; return option }))
       const none = root.ownerDocument.createElement('option'); none.value = ''; none.textContent = 'None (single channel)'
-      el('compare').replaceChildren(none, ...projection.channels.map((c, i) => { const option = root.ownerDocument.createElement('option'); option.value = String(i); option.textContent = `${c.channel} (${c.unit_label})`; return option }))
+      el('compare').replaceChildren(none, ...projection.channels.map((c, i) => { const option = root.ownerDocument.createElement('option'); option.translate = false; option.value = String(i); option.textContent = `${c.channel} (${c.unit_label})`; return option }))
       el('channel').value = '0'; el('compare').value = ''; reset()
     } catch (error) { if (token !== generation) return; clear(); el('status').textContent = error.message }
   })

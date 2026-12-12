@@ -120,6 +120,7 @@ export const statusMessages = {
 }
 
 export const statusTemplates = [
+  ['{count} recorded observations in the inclusive window.', '所选时间范围内共 {count} 条观测（含起止时刻）。'],
   ['Geometry {loaded}/{total} · collisions {collisions}', '几何体 {loaded}/{total} · 碰撞体 {collisions}'],
   ['Loading geometry {loaded}/{total}', '正在加载几何体 {loaded}/{total}'],
   ['Loading STL {loaded}/{total}', '正在读取模型 {loaded}/{total}'],

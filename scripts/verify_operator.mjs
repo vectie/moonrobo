@@ -2,6 +2,7 @@
 // any write request, including when a regression would otherwise submit one.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const host = new URL(process.argv[2])
@@ -136,6 +137,43 @@ try {
   const objects = Number(await preview.getAttribute('data-mesh-viewer-loaded'))
   assert.ok(objects > 0)
   if (process.env.MOONROBO_SEED === '1') assert.equal(objects, 6)
+  await click('#section-telemetry')
+  const viewerLinks = page.locator('.camera-viewer-links a')
+  assert.deepEqual(await viewerLinks.evaluateAll(links => links.map(a => [a.href, a.target])), [
+    ['http://127.0.0.1:4195/', '_blank'], ['http://127.0.0.1:4196/', '_blank'],
+  ])
+  const replay = '[data-open-workspace-tool="telemetry-review"]'
+  const projection = fileURLToPath(new URL('../fixtures/cockpit-telemetry-plot.json', import.meta.url))
+  for (const [language, width] of [['zh-Hans', 320], ['en-US', 390]]) {
+    await page.setViewportSize({ width, height: 720 })
+    await languages.selectOption(language)
+    await click(replay)
+    const zh = language === 'zh-Hans'
+    await wait(zh ? '历史遥测 · 离线查看' : 'Historical telemetry · offline inspection')
+    assert.equal(await page.locator('#tr-start').inputValue(), '')
+    await page.locator('#tr-file').setInputFiles(projection)
+    await wait(zh ? '所选时间范围内共 6 条观测' : '6 recorded observations')
+    await page.locator('#tr-compare').selectOption('1')
+    await click('#tr-pin')
+    await click('#tr-next')
+    const measurement = await page.locator('#tr-measurement').textContent()
+    assert.ok(measurement.includes(zh ? '时间差（当前 − 参考）：100 ms' : 'Signed elapsed (current − reference): 100 ms'))
+    assert.ok(measurement.includes('9007199254740993'))
+    assert.ok(measurement.includes('temperature.c (°C)'))
+    assert.equal(await page.locator('#tr-plot svg').count(), 2)
+    assert.ok(await page.locator('#telemetry-review-dialog').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await page.locator('#tr-start').fill('9')
+    await page.locator('#tr-end').fill('2')
+    await click('#tr-window')
+    await wait(zh ? '起始时间不能晚于结束时间' : 'Window start must not exceed end')
+    await click('#tr-reset')
+    assert.equal(await page.locator('#tr-start').inputValue(), '9007199254740993')
+    await page.keyboard.press('Escape')
+    await page.locator(replay + ':focus').waitFor()
+  }
+  await page.setViewportSize({ width: 1360, height: 890 })
+  await click('#section-activity')
+  await wait('Latest Receipt')
   await click('#section-control')
   const started = performance.now()
   await click('.operator-next-action')
