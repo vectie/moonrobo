@@ -1,5 +1,31 @@
 # MoonRobo handoff
 
+## 2026-12-13 · Packaged cockpit workflows
+
+- Launch the macOS bundle with an isolated home and the bundled E1 book.
+  The sample frame stays at zero. Submit two different questions, then
+  evaluate and preview two different commands. Check that both messages,
+  four receipts and two dry runs survive. Activity uses the latest action
+  time because the book lists files alphabetically.
+- Verify draft switching inside WebKit. The packaged runtime silently
+  declines browser confirmation prompts. The in-app dialog covers robot
+  changes, T1 reports, Design and Trials. Rabbita also captures ordinary
+  anchor clicks, including links that request a new window. The camera and
+  headset links need the browser's default click action.
+- Run `scripts/verify_operator.mjs` against the packaged loopback URL with
+  `MOONROBO_SEED=1`. It checks both languages, phone layouts, offline
+  telemetry, draft recovery and history without sending writes. For editor
+  save, restore, trial import and report persistence, use disposable books.
+  After Preview, change the size again before Save Edit and check both the
+  saved source and the geometry panel.
+- For a recording-only book, select `?robot=g1-simulation` explicitly.
+  The archived example has its own 48-study index. An empty workspace
+  registry must leave it intact. Check the replay cursor above the phone
+  navigation and reopen the same recording after reload.
+- The package pass used local simulation, recordings and dry runs. It
+  exercised viewer links with stand-in pages. Live bridges, physical motion,
+  camera feeds and headset tracking were outside this pass.
+
 ## 2026-12-13 · Compact E1 simulation training
 
 - The native [E1 CPU profile](../../src/learning_e1_training/README.md)
