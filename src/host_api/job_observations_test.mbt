@@ -66,3 +66,103 @@ test "job observations are append only, scoped to this book and idempotent" {
   assert_eq(save([first]).status, 500)
   clear_json_files(dir)
 }
+
+///|
+test "prospective plans bind conditions and references before observed outcomes" {
+  let root = "target/test-host-planned-jobs"
+  prepare_submission_root(root)
+  let dir = root + "/runs/job-observations"
+  clear_json_files(dir)
+  let path = @host_api.job_observations_path()
+  let read = () => @host_api.route(root, "GET", path)
+  let save = (batch : Json) => {
+    @host_api.route_with_body(root, "POST", path, batch.stringify()).status
+  }
+  let plan : Json = {
+    "name": "cup delivery",
+    "object": "cup",
+    "route": "shelf to table",
+    "finish": "stable on table",
+    "attempts": [
+      { "reference": "m1", "source": "Manual" },
+      { "reference": "t1", "source": "Physical T1" },
+    ],
+  }
+  let schedule : Json = { "observations": [], "plans": [plan] }
+  let manual = observed_job("m1")
+  let physical = observed_job("t1", source="Physical T1")
+  assert_eq(save({ "observations": [manual], "plans": [plan] }), 400)
+  assert_eq(save(schedule), 200)
+  assert_eq(save(schedule), 200)
+  assert_eq(@fsx.read_dir(dir).length(), 1)
+  assert_true(
+    @json.parse(read().body)
+    is {
+      "observations": [],
+      "plans": [{ "name": "cup delivery", "attempts": [_, _], .. }],
+      ..
+    },
+  )
+  assert_eq(save({ "observations": [manual, observed_job("t1")] }), 409)
+  assert_eq(
+    save({
+      "observations": [
+        {
+          "reference": "m1",
+          "source": "Manual",
+          "minutes": 3,
+          "interventions": 0,
+          "object": "plate",
+          "route": "shelf to table",
+          "finish": "stable on table",
+          "failure_stage": "",
+          "completed": true,
+        },
+      ],
+    }),
+    409,
+  )
+  assert_eq(@fsx.read_dir(dir).length(), 1)
+  assert_eq(save({ "observations": [physical, manual] }), 200)
+  assert_eq(save({ "observations": [physical] }), 200)
+  assert_eq(save(schedule), 200)
+  assert_eq(@fsx.read_dir(dir).length(), 2)
+  assert_true(
+    @json.parse(read().body)
+    is {
+      "plans": [_],
+      "observations": [
+        { "reference": "t1", "failure_stage": "unstarted", .. },
+        { "reference": "m1", .. },
+      ],
+      ..
+    },
+  )
+  assert_eq(save({ "observations": [observed_job("legacy")] }), 200)
+  for
+    (name, id) in [
+      ("another plan", "legacy"),
+      ("another plan", "m1"),
+      ("cup delivery", "m2"),
+    ] {
+    assert_eq(
+      save({
+        "observations": [],
+        "plans": [
+          {
+            "name": ToJson::to_json(name),
+            "object": "cup",
+            "route": "shelf to table",
+            "finish": "stable on table",
+            "attempts": [
+              { "reference": ToJson::to_json(id), "source": "Manual" },
+            ],
+          },
+        ],
+      }),
+      409,
+    )
+  }
+  assert_eq(@fsx.read_dir(dir).length(), 3)
+  clear_json_files(dir)
+}
