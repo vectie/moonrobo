@@ -79,7 +79,7 @@ fn operator_flow_action(
       ("Refresh evidence", "refresh", RefreshSnapshot, false)
     Some(OutcomeUnknown) =>
       ("Review attempt", "history", OpenInspection("history"), false)
-    Some(MissingBridge | SampleOnly) =>
+    Some(MissingBridge | SampleOnly | RecordedOnly) =>
       ("Open simulator", "operate", OpenInspection("simulator"), false)
     Some(ReadOnly | Unverified) =>
       ("Check readiness", "shield", OpenInspection("readiness"), false)
@@ -156,7 +156,8 @@ fn render_operator_flow(
         ]),
         @html.div(class="operator-flow-next", [
           operator_flow_action(dispatch, model, stage),
-          if operator_block(model) is Some(MissingBridge | SampleOnly) {
+          if operator_block(model)
+            is Some(MissingBridge | SampleOnly | RecordedOnly) {
             @html.button(
               class="header-action",
               type_="button",

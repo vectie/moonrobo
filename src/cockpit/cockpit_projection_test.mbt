@@ -86,8 +86,10 @@ test "cockpit projection composes first-screen state" {
     telemetry(book),
     safety,
     receipts,
+    telemetry_source=Recorded,
     urdf_model=urdf_model(book),
   )
+  assert_true(snapshot.telemetry_source is Some(Recorded))
   assert_eq(snapshot.robot.robot_id, "noetix-e1-lab-01")
   assert_eq(snapshot.product_status.service, "moonrobo")
   assert_eq(snapshot.product_status.status, "needs-foundation")

@@ -442,6 +442,7 @@ fn cockpit(root : String) -> Unit {
         frame,
         walk_safety(book.profile, health),
         receipts_or_empty(root),
+        telemetry_source=Sample,
         urdf_model~,
       )
       println(@cockpit.snapshot_json(snapshot))
@@ -491,6 +492,7 @@ fn cockpit_sdk_file(root : String, snapshot_path : String) -> Unit {
         frame,
         walk_safety(book.profile, health),
         receipts_or_empty(root),
+        telemetry_source=Recorded,
         urdf_model~,
       )
       println(@cockpit.snapshot_json(snapshot))

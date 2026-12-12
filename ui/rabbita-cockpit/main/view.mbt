@@ -1990,7 +1990,7 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
   let telemetry_available = runtime.ready &&
     model.error is None &&
     model.last_source != "sample fallback" &&
-    !sample_frame(snapshot) &&
+    snapshot.telemetry_source is Some(Live) &&
     snapshot.telemetry.captured_at_ms > 0L
   let health_rows = match model.latest_runtime_health {
     Some(health) =>
@@ -4070,12 +4070,13 @@ fn render_telemetry(snapshot : @cockpit.CockpitSnapshot) -> Html {
   panel(
     "telemetry-panel",
     "Telemetry",
-    if sample_frame(snapshot) {
-      "Sample telemetry"
-    } else {
-      "Latest Frame"
+    match snapshot.telemetry_source {
+      Some(Sample) => "Sample telemetry"
+      Some(Recorded) => "Recorded telemetry"
+      Some(Live) => "Latest Frame"
+      None => "Unknown telemetry source"
     },
-    if sample_frame(snapshot) {
+    if !(snapshot.telemetry_source is Some(Live)) {
       badge("Offline", "neutral")
     } else {
       badge(

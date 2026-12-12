@@ -901,6 +901,7 @@ pub fn cockpit_snapshot(
           frame,
           walk_safety(book.profile, health),
           receipts_or_empty(root),
+          telemetry_source=Sample,
           product_status~,
           urdf_model~,
         ),

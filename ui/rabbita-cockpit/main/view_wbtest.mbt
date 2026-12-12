@@ -4583,6 +4583,7 @@ fn verified_operator(initial : AppModel) -> AppModel {
     },
     snapshot: {
       ..snap,
+      telemetry_source: Some(Live),
       read_only: false,
       telemetry: {
         ..snap.telemetry,

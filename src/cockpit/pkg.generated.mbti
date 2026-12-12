@@ -42,7 +42,7 @@ pub fn sidecar_state_text(@bridge_sidecar.SidecarState) -> String
 
 pub fn sidecar_summary(@bridge_sidecar.BridgeSidecarStatus) -> CockpitSidecarSummary
 
-pub fn snapshot(@runtime.LoadedRoboBook, @core.BridgeHealth, @bridge_sidecar.BridgeSidecarStatus, @core.TelemetryFrame, @pipeline.PipelineResult, Array[@core.RunReceipt], product_status? : @product_status.MoonroboProductStatus, urdf_model? : @urdf.UrdfModel?) -> CockpitSnapshot
+pub fn snapshot(@runtime.LoadedRoboBook, @core.BridgeHealth, @bridge_sidecar.BridgeSidecarStatus, @core.TelemetryFrame, @pipeline.PipelineResult, Array[@core.RunReceipt], telemetry_source? : TelemetrySource, product_status? : @product_status.MoonroboProductStatus, urdf_model? : @urdf.UrdfModel?) -> CockpitSnapshot
 
 pub fn snapshot_json(CockpitSnapshot, indent? : Int32) -> String
 
@@ -143,6 +143,7 @@ pub(all) struct CockpitSidecarSummary {
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CockpitSnapshot {
+  telemetry_source : TelemetrySource?
   robot : CockpitRobotSummary
   product_status : @product_status.MoonroboProductStatus
   bridge : CockpitBridgeSummary
@@ -229,6 +230,13 @@ pub(all) struct CockpitViewportVisual {
   origin : @urdf.UrdfOrigin
   resolved_mesh_path : String
   asset_status : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum TelemetrySource {
+  Sample
+  Recorded
+  Live
 }
 
 // Type aliases

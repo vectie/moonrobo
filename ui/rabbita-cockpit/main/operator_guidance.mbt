@@ -6,6 +6,7 @@ enum OperatorBlock {
   OutcomeUnknown
   MissingBridge
   SampleOnly
+  RecordedOnly
   StaleFrame
   ReadOnly
   Unverified
@@ -13,7 +14,7 @@ enum OperatorBlock {
 
 ///|
 fn sample_frame(snapshot : @cockpit.CockpitSnapshot) -> Bool {
-  snapshot.telemetry.frame_id.has_prefix("mock-")
+  snapshot.telemetry_source is Some(Sample)
 }
 
 ///|
@@ -38,8 +39,11 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
   if !s.sidecar.command_available {
     return Some(MissingBridge)
   }
-  if sample_frame(s) {
-    return Some(SampleOnly)
+  match s.telemetry_source {
+    Some(Sample) => return Some(SampleOnly)
+    Some(Recorded) => return Some(RecordedOnly)
+    None => return Some(Unverified)
+    Some(Live) => ()
   }
   if s.bridge.telemetry_stale ||
     s.bridge.telemetry_age_ms is None ||
@@ -81,6 +85,8 @@ fn OperatorBlock::guidance(self : OperatorBlock) -> String {
     MissingBridge =>
       "Robot bridge unavailable. Check the installation or use the offline simulator."
     SampleOnly => "Sample data only. No live robot telemetry."
+    RecordedOnly =>
+      "Recorded telemetry. Connect to a live source to check readiness."
     StaleFrame => "No fresh telemetry. Refresh before continuing."
     ReadOnly =>
       "Read-only workspace. Inspect readiness before requesting control."

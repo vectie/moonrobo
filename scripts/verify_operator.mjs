@@ -28,6 +28,7 @@ try {
       if (scenario === 'stale') {
         const snapshot = await (await route.fetch()).json()
         snapshot.sidecar.command_available = true
+        snapshot.telemetry_source = 'Live'
         snapshot.telemetry.frame_id = 'stale-fixture'
         snapshot.bridge.telemetry_stale = true
         return route.fulfill({ json: snapshot })

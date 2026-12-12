@@ -177,7 +177,16 @@ pub(all) struct CockpitReceiptSummary {
 
 ///|
 #derive(Debug, Eq, ToJson, FromJson)
+pub(all) enum TelemetrySource {
+  Sample
+  Recorded
+  Live
+}
+
+///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CockpitSnapshot {
+  telemetry_source : TelemetrySource?
   robot : CockpitRobotSummary
   product_status : @product_status.MoonroboProductStatus
   bridge : CockpitBridgeSummary
@@ -1040,12 +1049,14 @@ pub fn snapshot(
   telemetry : @core.TelemetryFrame,
   safety : @pipeline.PipelineResult,
   receipts : Array[@core.RunReceipt],
+  telemetry_source? : TelemetrySource,
   product_status~ : @product_status.MoonroboProductStatus = initial_product_status(
     book,
   ),
   urdf_model~ : @urdf.UrdfModel? = None,
 ) -> CockpitSnapshot {
   {
+    telemetry_source,
     robot: robot_summary(book),
     product_status,
     bridge: bridge_summary(book.profile, health),

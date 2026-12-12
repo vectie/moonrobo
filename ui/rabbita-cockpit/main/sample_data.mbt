@@ -30,6 +30,7 @@ fn sample_origin() -> @urdf.UrdfOrigin {
 ///|
 fn sample_snapshot() -> @cockpit.CockpitSnapshot {
   {
+    telemetry_source: Some(Sample),
     robot: {
       root: "examples/noetix-e1",
       robot_id: "noetix-e1-lab-01",

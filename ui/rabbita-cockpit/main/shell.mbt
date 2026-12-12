@@ -62,6 +62,10 @@ fn render_cockpit_header(
     ("read-only", "Recorded simulation")
   } else if sample_frame(snapshot) {
     ("read-only", "Sample workspace")
+  } else if snapshot.telemetry_source is Some(Recorded) {
+    ("read-only", "Recorded telemetry")
+  } else if snapshot.telemetry_source is None {
+    ("read-only", "Unknown telemetry source")
   } else if operator_flow_blocked(model) {
     ("read-only", read_only_label(true))
   } else {
