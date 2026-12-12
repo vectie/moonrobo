@@ -1381,6 +1381,15 @@ pub fn route_with_body(
     }
     return learning_physics_response(root, path)
   }
+  if http_method == "GET" && path == "/api/moonrobo/console-checks" {
+    let results = @console_check.catalogue(root) catch {
+      _ =>
+        return error_response(
+          500, "console-checks-unavailable", path, "Could not read saved console checks",
+        )
+    }
+    return json_response(200, results)
+  }
   if http_method == "GET" && path == "/api/moonrobo/digital-trials" {
     return json_response(200, @runtime.digital_trial_catalogue(root))
   }

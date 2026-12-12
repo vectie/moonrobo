@@ -5,8 +5,7 @@ import {
   "moonbitlang/core/string",
 }
 
-supported_targets = "native"
-
 options(
+  targets: { "monitor.mbt": [ "native" ] },
   "native-stub": [ "usb_cdc.c" ],
 )

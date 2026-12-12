@@ -1,4 +1,7 @@
 import {
+  "moonbitlang/async",
+  "moonbitlang/core/json",
+  "vectie/moonrobo/src/console_check",
   "vectie/moonrobo/src/t1_console_usb",
   "moonbitlang/core/env",
   "moonbitlang/core/string",

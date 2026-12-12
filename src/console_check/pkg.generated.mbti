@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/console_check"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn catalogue(String) -> @json.Json raise
+
+pub fn observe(String, String, Int32, String, Int64) -> String raise
+
+pub fn save(String, Inventory, Int64, String, Array[@json.Json]) -> String raise
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Inventory {
+  host : String
+  enumeration : String
+  usb_identity : String
+  board_id : String
+  revision : String
+  firmware : String
+  moonlink_build : String
+  port : String
+  seconds : Int32
+}
+pub fn Inventory::validate(Self) -> Unit raise
+
+// Type aliases
+
+// Traits

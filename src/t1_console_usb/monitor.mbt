@@ -58,8 +58,9 @@ pub fn monitor(
   board_id : String,
   seconds : Int32,
   emit : (Json) -> Unit,
+  record_wire~ : Bool = false,
 ) -> Unit raise BenchError {
-  monitor_protocol(device, board_id, seconds, emit, r2=false)
+  monitor_protocol(device, board_id, seconds, emit, record_wire~, r2=false)
 }
 
 ///|
@@ -69,8 +70,9 @@ pub fn monitor_r2(
   board_id : String,
   seconds : Int32,
   emit : (Json) -> Unit,
+  record_wire~ : Bool = false,
 ) -> Unit raise BenchError {
-  monitor_protocol(device, board_id, seconds, emit, r2=true)
+  monitor_protocol(device, board_id, seconds, emit, record_wire~, r2=true)
 }
 
 ///|
@@ -79,6 +81,7 @@ fn monitor_protocol(
   board_id : String,
   seconds : Int32,
   emit : (Json) -> Unit,
+  record_wire~ : Bool,
   r2~ : Bool,
 ) -> Unit raise BenchError {
   if !valid_id(board_id[:]) {
@@ -96,8 +99,12 @@ fn monitor_protocol(
   let start = now()
   let stop = start + seconds.to_int64() * 1000
   let failure = try {
+    let hello = read_line(fd, start + 2000)
+    if record_wire {
+      emit({ "event": "hello", "reply": ToJson::to_json(hello) })
+    }
     check_hello(
-      read_line(fd, start + 2000),
+      hello,
       board_id,
       prefix=if r2 { "T1B2 HELLO " } else { "T1B1 HELLO " },
     )
@@ -135,6 +142,19 @@ fn monitor_protocol(
       let line = read_line(fd, deadline)
       let echo = @utf8.decode_lossy(nonce[:])
       let at = (now() - start).to_int()
+      let sent_panel = match previous {
+        Ready => "Ready"
+        Enabled => "Enabled"
+        _ => "Unverified"
+      }
+      if record_wire {
+        emit({
+          "event": "wire",
+          "at_ms": ToJson::to_json(at),
+          "nonce": ToJson::to_json(echo),
+          "reply": ToJson::to_json(line),
+        })
+      }
       let (observed, fields) = if r2 {
         let sample = read_r2(line, echo)
         let simulated = sample.simulate(console, at)
@@ -171,6 +191,9 @@ fn monitor_protocol(
       }
       if observed.status is TimedOut {
         raise ResponseTimeout
+      }
+      if record_wire {
+        fields["sent_panel"] = ToJson::to_json(sent_panel)
       }
       fields["event"] = Json::string("sample")
       fields["at_ms"] = ToJson::to_json(at)

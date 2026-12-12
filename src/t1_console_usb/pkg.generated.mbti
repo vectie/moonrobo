@@ -8,9 +8,9 @@ import {
 }
 
 // Values
-pub fn monitor(String, String, Int32, (@json.Json) -> Unit) -> Unit raise BenchError
+pub fn monitor(String, String, Int32, (@json.Json) -> Unit, record_wire? : Bool) -> Unit raise BenchError
 
-pub fn monitor_r2(String, String, Int32, (@json.Json) -> Unit) -> Unit raise BenchError
+pub fn monitor_r2(String, String, Int32, (@json.Json) -> Unit, record_wire? : Bool) -> Unit raise BenchError
 
 pub fn replay_r2(String) -> Array[@t1_console_sim.R2Observation] raise
 

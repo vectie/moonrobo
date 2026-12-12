@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/fs",
+  "vectie/moonrobo/src/moondata_blob" @blob,
+  "vectie/moonrobo/src/moondata_core" @data,
+}
+
+supported_targets = "native"
