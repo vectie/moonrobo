@@ -1033,24 +1033,6 @@ fn observation_sessions_or_empty(
 }
 
 ///|
-fn task_execution_snapshots_or_empty(
-  root : String,
-) -> Array[@core.TaskExecutionSnapshot] {
-  let paths = match @runtime.list_task_execution_snapshot_paths(root) {
-    Ok(paths) => paths
-    Err(_) => return []
-  }
-  let snapshots : Array[@core.TaskExecutionSnapshot] = []
-  for path in paths {
-    match @runtime.read_task_execution_snapshot_file(path) {
-      Ok(snapshot) => snapshots.push(snapshot)
-      Err(_) => ()
-    }
-  }
-  snapshots
-}
-
-///|
 fn product_json_paths(dir : String) -> Array[String] {
   if !@fsx.path_exists(dir) {
     return []
@@ -1121,15 +1103,24 @@ fn resident_projection(
   sidecar : @bridge_sidecar.BridgeSidecarStatus,
   root : String,
 ) -> @resident.ResidentRobotAgent {
-  @resident.project(
+  let resident = @resident.project(
     book,
     sidecar,
     receipts_or_empty(root),
     observation_sessions_or_empty(root),
     reviews_or_empty(root),
-    executions=task_execution_snapshots_or_empty(root),
     proof_sessions=proof_session_summaries_or_empty(root),
   )
+  match task_execution_proof_report(root) {
+    Ok(report) =>
+      {
+        ..resident,
+        execution_count: report.execution_count,
+        verified_execution_count: report.verified_count,
+        latest_execution: report.latest.map(resident_execution),
+      }
+    Err(_) => resident
+  }
 }
 
 ///|

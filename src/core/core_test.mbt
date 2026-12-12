@@ -187,6 +187,13 @@ test "Safety gate requires dry run then approval for high control" {
   let checked_proof = @core.task_execution_proof(checked)
   assert_eq(checked_proof.status, "verified")
   assert_true(checked_proof.verified)
+  let unsupported = @core.command_outcome_evidence(
+    { ..checked, command_capability: "custom.unchecked", },
+    Some(checked_frame),
+    intent=Some(intent),
+  )
+  assert_false(unsupported.verified)
+  assert_eq(unsupported.status, "feedback-observed")
   let stale = @core.task_execution_snapshot(
     "task-execution-stale",
     "message-walk",

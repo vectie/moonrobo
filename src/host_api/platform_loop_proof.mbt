@@ -50,41 +50,34 @@ fn latest_path(paths : Array[String]) -> String {
 }
 
 ///|
-fn verified_execution_count(root : String) -> Int32 {
-  let paths = match @runtime.list_task_execution_snapshot_paths(root) {
-    Ok(paths) => paths
-    Err(_) => return 0
+/// A proof session records its own history. A successful binding request
+/// does not establish that its evidence can still be verified.
+fn execution_feedback_check(
+  report : TaskExecutionProofReport,
+) -> PlatformLoopProofCheck {
+  let pending = report.executions
+    .rev_iter()
+    .find_first(r => r.unresolved == Some(true))
+  let (ready, path, message) = match (pending, report.latest) {
+    (Some(record), _) =>
+      (
+        false,
+        record.snapshot_path,
+        "Review unresolved attempts (\{report.unresolved_count}). \{record.message}",
+      )
+    (None, Some(record)) =>
+      (record.verified, record.snapshot_path, record.message)
+    (None, None) =>
+      (false, "", "No execution with a known capture time is available.")
   }
-  let mut count = 0
-  for path in paths {
-    let snapshot = match @runtime.read_task_execution_snapshot_file(path) {
-      Ok(snapshot) => snapshot
-      Err(_) => continue
-    }
-    if @core.task_execution_proof(snapshot).verified {
-      count += 1
-    }
+  {
+    code: "physical-feedback-verified",
+    label: "Physical execution feedback is verified",
+    ready,
+    evidence_route: task_executions_path(),
+    evidence_path: path,
+    message,
   }
-  count
-}
-
-///|
-fn latest_feedback_proof_session_path(root : String) -> String {
-  let paths = match list_proof_session_paths(root) {
-    Ok(paths) => paths
-    Err(_) => return ""
-  }
-  let mut latest = ""
-  for path in paths {
-    let session = match read_proof_session_file(path) {
-      Ok(session) => session
-      Err(_) => continue
-    }
-    if session.feedback_binding_success_count > 0 {
-      latest = session.session_path
-    }
-  }
-  latest
 }
 
 ///|
@@ -154,10 +147,9 @@ pub fn platform_loop_proof(
     Ok(paths) => paths
     Err(_) => []
   }
-  let execution_paths = match
-    @runtime.list_task_execution_snapshot_paths(root) {
-    Ok(paths) => paths
-    Err(_) => []
+  let executions = match task_execution_proof_report(root) {
+    Ok(report) => report
+    Err(response) => return Err(response)
   }
   let gateway_command_paths = match
     @runtime.list_moonrobo_gateway_command_paths(root) {
@@ -168,20 +160,9 @@ pub fn platform_loop_proof(
     Ok(paths) => paths
     Err(_) => []
   }
-  let verified_executions = verified_execution_count(root)
-  let latest_execution_path = latest_path(execution_paths)
-  let feedback_session_path = latest_feedback_proof_session_path(root)
-  let feedback_verified = verified_executions > 0 || feedback_session_path != ""
-  let feedback_evidence_path = if feedback_session_path != "" {
-    feedback_session_path
-  } else {
-    latest_execution_path
-  }
-  let feedback_evidence_route = if feedback_session_path != "" {
-    platform_proof_sessions_path()
-  } else {
-    task_executions_path()
-  }
+  let latest_execution_path = executions.latest
+    .map(record => record.snapshot_path)
+    .unwrap_or("")
   let latest_gateway_command_path = latest_path(gateway_command_paths)
   let latest_robo_loop_path = latest_path(robo_loop_paths)
   let checks = [
@@ -230,11 +211,7 @@ pub fn platform_loop_proof(
       "A Robo loop artifact records task ingress, MoonClaw work, session state, and decision evidence.",
       "Run the canonical Robo loop after MoonClaw submits a gateway command.",
     ),
-    proof_check(
-      "physical-feedback-verified", "Physical execution feedback is verified", feedback_verified,
-      feedback_evidence_route, feedback_evidence_path, "At least one task execution has verified runtime and physical feedback.",
-      "Capture matched runtime/telemetry feedback for an executed task.",
-    ),
+    execution_feedback_check(executions),
   ]
   let completed = completed_count(checks)
   let total = checks.length()

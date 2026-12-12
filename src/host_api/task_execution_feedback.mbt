@@ -31,11 +31,6 @@ fn default_feedback_session_id() -> String {
 }
 
 ///|
-fn dispatch_id_for_snapshot(snapshot : @core.TaskExecutionSnapshot) -> String {
-  "dispatch-\{snapshot.bridge_request_id}"
-}
-
-///|
 fn normalize_feedback_request(
   request : TaskExecutionFeedbackRequest,
 ) -> TaskExecutionFeedbackRequest {
@@ -210,6 +205,20 @@ pub fn task_execution_feedback_response(
     Err(issue) =>
       return error_response(500, issue.code, issue.path, issue.message)
   }
+  if execution_binding_issue(
+      snapshot,
+      receipt,
+      dispatch,
+      @runtime.load_robot_profile(root).to_option(),
+    )
+    is Some(issue) {
+    return error_response(
+      409,
+      issue.status,
+      task_execution_feedback_path(),
+      issue.message,
+    )
+  }
   match feedback_identity_response(request, snapshot, receipt) {
     Some(response) => return response
     None => ()
@@ -237,10 +246,17 @@ pub fn task_execution_feedback_response(
     Ok(memory) => memory
     Err(response) => return response
   }
-  let execution = task_execution_proof_record(snapshot_path, updated)
   let report = match task_execution_proof_report(root) {
     Ok(report) => report
     Err(response) => return response
+  }
+  guard report.executions
+    .iter()
+    .find_first(r => r.snapshot_path == snapshot_path)
+    is Some(execution) else {
+    return error_response(
+      409, "feedback-snapshot-missing", snapshot_path, "The updated execution could not be reopened.",
+    )
   }
   json_response(
     200,

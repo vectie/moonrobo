@@ -91,22 +91,6 @@ fn robo_session_conversation(
 }
 
 ///|
-fn robo_execution_proof(
-  root : String,
-) -> Result[RoboExecutionProof, HostApiResponse] {
-  match task_execution_proof_report(root) {
-    Ok(report) =>
-      Ok({
-        execution_count: report.execution_count,
-        verified_count: report.verified_count,
-        latest_snapshot_id: report.latest_snapshot_id,
-        latest: report.latest,
-      })
-    Err(response) => Err(response)
-  }
-}
-
-///|
 fn robo_session_latest_turn(
   conversation : @moonbook.MoonBookConversationThread,
   task_id : String,
@@ -125,9 +109,15 @@ fn robo_session_latest_turn(
 }
 
 ///|
-fn robo_execution_verified(proof : RoboExecutionProof) -> Bool {
-  match proof.latest {
-    Some(record) => record.verified
-    None => false
-  }
+fn robo_execution_verified(
+  status : @moonbook.TaskMessageExecutionStatus,
+  report : TaskExecutionProofReport,
+) -> Bool {
+  guard status.executed && status.dispatched else { return false }
+  let attempts = report.executions.filter(r => {
+    r.snapshot.task_id == status.task_id &&
+    r.snapshot.receipt_id == status.receipt_id
+  })
+  attempts.last() is Some({ verified: true, .. }) &&
+  !attempts.any(r => r.unresolved == Some(true))
 }

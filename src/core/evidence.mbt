@@ -241,9 +241,9 @@ pub fn command_outcome_evidence(
             }
           _ =>
             {
-              status: snapshot.command_outcome_status,
-              verified: snapshot.command_outcome_verified,
-              message: "command outcome uses snapshot-level feedback classification",
+              status: "feedback-observed",
+              verified: false,
+              message: "feedback is present but this capability has no command outcome check",
             }
         }
       }

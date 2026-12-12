@@ -1193,12 +1193,16 @@ pub(all) struct TaskExecutionProofRecord {
   command_outcome_status : String
   command_outcome_verified : Bool
   command_outcome_message : String
+  robot_id : String?
+  bridge_id : String?
+  unresolved : Bool?
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskExecutionProofReport {
   execution_count : Int32
   verified_count : Int32
+  unresolved_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
   executions : Array[TaskExecutionProofRecord]

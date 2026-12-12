@@ -9,6 +9,10 @@ pub(all) struct TaskExecutionProofRecord {
   command_outcome_status : String
   command_outcome_verified : Bool
   command_outcome_message : String
+  // Old Robo loop recordings embed this record without the following fields.
+  robot_id : @core.RobotId?
+  bridge_id : @core.BridgeId?
+  unresolved : Bool?
 }
 
 ///|
@@ -16,6 +20,7 @@ pub(all) struct TaskExecutionProofRecord {
 pub(all) struct TaskExecutionProofReport {
   execution_count : Int32
   verified_count : Int32
+  unresolved_count : Int32
   latest_snapshot_id : String
   latest : TaskExecutionProofRecord?
   executions : Array[TaskExecutionProofRecord]
@@ -28,37 +33,45 @@ pub fn task_executions_path() -> String {
 
 ///|
 fn task_execution_proof_record(
+  root : String,
+  profile : @core.RobotProfile?,
   snapshot_path : String,
   snapshot : @core.TaskExecutionSnapshot,
 ) -> TaskExecutionProofRecord {
   let proof = @core.task_execution_proof(snapshot)
-  let frame = if snapshot.physical_feedback_path == "" {
-    None
-  } else {
-    match @runtime.read_telemetry_frame_file(snapshot.physical_feedback_path) {
-      Ok(frame) => Some(frame)
-      Err(_) => None
-    }
+  let receipt = @runtime.read_run_receipt_file(snapshot.receipt_path).to_option()
+  let dispatch = @runtime.read_bridge_dispatch_evidence(
+    root,
+    dispatch_id_for_snapshot(snapshot),
+  ).to_option()
+  let (robot_id, bridge_id) = match (receipt, dispatch) {
+    (Some(r), _) if r.receipt_id == snapshot.receipt_id =>
+      (r.robot_id, r.bridge_id)
+    (_, Some(d)) if d.request_id == snapshot.bridge_request_id =>
+      (d.robot_id, d.bridge_id)
+    _ => ("", "")
   }
-  let intent = if snapshot.receipt_path == "" {
-    None
+  let outcome = checked_execution_outcome(snapshot, receipt, dispatch, profile)
+  let verified = proof.verified && outcome.verified
+  let status = if proof.verified && !verified {
+    "outcome-unconfirmed"
   } else {
-    match @runtime.read_run_receipt_file(snapshot.receipt_path) {
-      Ok(receipt) => Some(receipt.intent)
-      Err(_) => None
-    }
+    proof.status
   }
-  let outcome = @core.command_outcome_evidence(snapshot, frame, intent~)
   {
     snapshot_path,
     snapshot,
-    status: if proof.verified && !outcome.verified {
-      "outcome-unconfirmed"
+    robot_id: Some(robot_id),
+    bridge_id: Some(bridge_id),
+    status,
+    verified,
+    unresolved: Some(!verified && status != "failed"),
+    message: if !outcome.verified &&
+      (proof.verified || proof.status == "runtime-healthy") {
+      outcome.message
     } else {
-      proof.status
+      proof.message
     },
-    verified: proof.verified && outcome.verified,
-    message: proof.message,
     command_outcome_status: outcome.status,
     command_outcome_verified: outcome.verified,
     command_outcome_message: outcome.message,
@@ -66,6 +79,31 @@ fn task_execution_proof_record(
 }
 
 ///|
+fn resident_execution(
+  record : TaskExecutionProofRecord,
+) -> @resident.ResidentExecutionSummary {
+  let summary = @resident.execution_summary(record.snapshot)
+  {
+    ..summary,
+    status: record.status,
+    verified: record.verified,
+    message: record.message,
+    physical_feedback_status: if record.status == "outcome-unconfirmed" {
+      "unconfirmed"
+    } else {
+      summary.physical_feedback_status
+    },
+    physical_feedback_verified: record.verified &&
+    summary.physical_feedback_verified,
+    command_outcome_status: record.command_outcome_status,
+    command_outcome_verified: record.command_outcome_verified,
+  }
+}
+
+///|
+/// Reopen each attempt in this book without updating any artifact.
+/// Times at or below zero are unknown. Keep these attempts visible but
+/// exclude them from the latest selection.
 pub fn task_execution_proof_report(
   root : String,
 ) -> Result[TaskExecutionProofReport, HostApiResponse] {
@@ -75,28 +113,31 @@ pub fn task_execution_proof_report(
       return Err(error_response(500, issue.code, issue.path, issue.message))
   }
   let executions : Array[TaskExecutionProofRecord] = []
+  let profile = @runtime.load_robot_profile(root).to_option()
   for path in paths {
     let snapshot = match @runtime.read_task_execution_snapshot_file(path) {
       Ok(snapshot) => snapshot
       Err(issue) =>
         return Err(error_response(500, issue.code, issue.path, issue.message))
     }
-    executions.push(task_execution_proof_record(path, snapshot))
+    executions.push(task_execution_proof_record(root, profile, path, snapshot))
   }
-  let mut verified_count = 0
-  for execution in executions {
-    if execution.verified {
-      verified_count += 1
+  executions.sort_by((a, b) => {
+    let time = a.snapshot.captured_at_ms.compare(b.snapshot.captured_at_ms)
+    if time != 0 {
+      time
+    } else {
+      a.snapshot.snapshot_id.compare(b.snapshot.snapshot_id)
     }
-  }
-  let latest = if executions.is_empty() {
-    None
-  } else {
-    Some(executions[executions.length() - 1])
+  })
+  let latest = match executions.last() {
+    Some(record) if record.snapshot.captured_at_ms > 0L => Some(record)
+    _ => None
   }
   Ok({
     execution_count: executions.length(),
-    verified_count,
+    verified_count: executions.count_if(r => r.verified),
+    unresolved_count: executions.count_if(r => r.unresolved == Some(true)),
     latest_snapshot_id: match latest {
       Some(record) => record.snapshot.snapshot_id
       None => ""

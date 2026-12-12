@@ -2356,6 +2356,7 @@ test "host api reports task execution proof snapshots" {
     checked_command_outcome_verified=true,
   )
   ignore(@runtime.write_run_receipt(root, receipt).unwrap())
+  ignore(@runtime.write_bridge_dispatch_evidence(root, dispatch).unwrap())
   ignore(@runtime.write_task_execution_snapshot(root, partial).unwrap())
   ignore(@runtime.write_task_execution_snapshot(root, verified).unwrap())
   let response = @host_api.route(root, "GET", @host_api.task_executions_path())

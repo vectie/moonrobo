@@ -64,9 +64,9 @@ fn latest_robo_loop(
 fn session_status(
   has_task : Bool,
   mapping : @resident.DigitalPhysicalMapping,
-  proof : RoboExecutionProof,
+  execution_verified : Bool,
 ) -> String {
-  if robo_execution_verified(proof) {
+  if execution_verified {
     "verified"
   } else if has_task {
     "active"
@@ -113,7 +113,7 @@ fn session_from_state(
   conversation : @moonbook.MoonBookConversationThread,
   resident : @resident.ResidentRobotAgent,
   mapping : @resident.DigitalPhysicalMapping,
-  proof : RoboExecutionProof,
+  proof : TaskExecutionProofReport,
   latest_turn : RoboTurnResponse?,
 ) -> RoboSessionState {
   let latest = robo_session_latest_turn(conversation, status.task_id)
@@ -149,7 +149,7 @@ fn session_from_state(
     },
     dispatch_requested,
     dispatch_ready: status.stage == "ready-to-dispatch",
-    execution_verified: robo_execution_verified(proof),
+    execution_verified: robo_execution_verified(status, proof),
     recovery_kind: "",
     recovery_path: "",
   }
@@ -175,7 +175,7 @@ pub fn robo_session_response(root : String) -> HostApiResponse {
     runtime_status~,
     runtime_bridge_base_url~,
   )
-  let proof = match robo_execution_proof(root) {
+  let proof = match task_execution_proof_report(root) {
     Ok(proof) => proof
     Err(response) => return response
   }
@@ -220,13 +220,18 @@ pub fn robo_session_response(root : String) -> HostApiResponse {
   json_response(
     200,
     Json(RoboSessionResponse::{
-      status: session_status(has_task, mapping, proof),
+      status: session_status(has_task, mapping, session.execution_verified),
       has_task_message: has_task,
       session,
       conversation,
       resident,
       mapping,
-      execution_proof: proof,
+      execution_proof: {
+        execution_count: proof.execution_count,
+        verified_count: proof.verified_count,
+        latest_snapshot_id: proof.latest_snapshot_id,
+        latest: proof.latest,
+      },
       handoff,
       latest_loop,
       loop_count,
