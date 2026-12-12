@@ -2,15 +2,25 @@
 
 ## 2026-12-12 · Reopening recorded work
 
-- A timer advances the same revision as an explicit report refresh.
-  Returning every executions reply just after the next poll kept History
-  waiting. The UI also drops closed attempts other than the latest. Include
-  a single undated failure when testing an empty history.
-- T1 counts entered observations in `scheduled`. Missing reports cannot be
-  inferred from those rows. Keep explicit non-starts in the workload totals.
-- All 15 failed G1 candidates in the six archived studies fell on their first
-  trial. Preserve the fixed study budgets and full coverage for a pass.
-  See the [reproductions](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md).
+- A timer tick used to discard slow execution replies. Let each live group
+  finish. Invalidate it on deliberate refresh or a changed selection. Keep
+  parsed evidence within one host request so missing feedback is detected
+  on the next one.
+- Reusing a native `<details>` by list position can expand someone else's
+  receipt after filtering. Key by the record and check the single undated
+  failure as well as a large book.
+- Console tests must create their own book even when `target/` is absent.
+  Running the receipt tests alone exposed an accidental dependency on other
+  suites. Only native tests can use the USB monitor's entropy and port APIs.
+  Use `moon test --target js main` in the cockpit to select the UI package.
+- Legacy T1 `scheduled` counts recorded rows. Only a saved plan can identify
+  missing reports. An observed non-start consumes its reference and counts
+  toward active minutes.
+- G1 scene and joint names can stay identical when an included mass changes.
+  Compare the model actually loaded for each side. Debug and Release also
+  produced different numeric replay hashes on the same actor. Match build
+  profiles and keep the complete schedule for fixed studies and passes.
+  See the [follow-up checks](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification).
 
 ## 2026-12-12 · Comparing evidence across attempts
 

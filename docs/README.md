@@ -13,9 +13,9 @@ durable robot data artifacts.
 
 - [Operator guide](OPERATOR_WORKFLOW.md) covers the current decision flow,
   console records, failure comparisons and workload reports.
-- [Next decisions](project/MOONROBO_NEXT_DECISIONS.md#next-decisions)
-  prioritizes reopening attempts, measuring labor and choosing the scope of
-  a simulation using [post-refactor checks](qualification/MOONROBO_AFTER_REFACTOR_20261212.md).
+- The [five-phase follow-up](project/MOONROBO_NEXT_DECISIONS.md#next-decisions)
+  and [verification results](qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification)
+  cover search and refresh, planned T1 work and frozen G1 diagnostics.
 - [Evidence refactor plan and verification](project/MOONROBO_NEXT_DECISIONS.md)
   covers unresolved commands, Feather checks, T1 object handling and G1
   replay using [measured examples](qualification/MOONROBO_EVIDENCE_20261212.md).
