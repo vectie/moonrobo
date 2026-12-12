@@ -1,5 +1,7 @@
 # MoonRobo
 
+[中文文档](README_CN.md)
+
 > **Domain product · experimental hardware boundary.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for the corrected MoonFlow /
 > MoonClaw / MoonRobo call chain, physical authority and validation gates.
