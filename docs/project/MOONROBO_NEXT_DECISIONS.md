@@ -18,6 +18,20 @@ for software. The following proposals draw on the [post-refactor checks](../qual
 
 ## Next decisions
 
+### Implementation sequence
+
+Keep the existing cockpit, RoboBook paths, device authority and study rules.
+Use the [December baseline](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md)
+to judge progress. Each phase has a check that can fail independently.
+
+| Phase | Work | Check before shipping |
+|---|---|---|
+| 1 · History | Retain closed and undated attempts. Find them by task or receipt in Tasks and System. | Reopen all four receipts and the undated failure with zero writes. |
+| 2 · Refresh | Remove redundant polling, let slow reads finish and limit repeated host work. | Delay reads across timer ticks, invalidate obsolete selections and measure 0, 100 and 1,000 attempts. |
+| 3 · Workload | Save comparison plans once. Match observations to the intended jobs. | Reload the six-job example. Keep missing and non-start distinct and count recovery time. |
+| 4 · Simulation | Bind model inputs at load time and add an optional frozen-candidate diagnostic. | Exercise matched, conflicting and absent identities and first, later and no failures without changing fixed studies. |
+| 5 · Integration | Exercise the built cockpit, localization and existing studies. Update the operator guide. | Check cold start, reload, small screens, failure recovery, legacy data and explicit saves. Record the limits of software-only checks. |
+
 **Start by making any attempt easy to reopen.** A second operator should be
 able to find yesterday's failed job, see the receipt, explain what happened
 and choose a next check without repeating the job. Keep the five workspaces
