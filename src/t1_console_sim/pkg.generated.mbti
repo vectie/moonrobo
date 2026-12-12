@@ -29,8 +29,19 @@ pub(all) struct JobAttempt {
   completed : Bool
   failure_stage : String
   stopped : Bool
+  recovery_required : Bool
   inputs : Array[@json.Json]
   observations : Array[Observation]
+  object_trace : Array[ObjectObservation]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ObjectObservation {
+  x_um : Int32
+  y_um : Int32
+  z_um : Int32
+  contact : Bool
+  supported : Bool
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
