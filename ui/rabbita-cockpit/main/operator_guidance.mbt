@@ -55,6 +55,9 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
     model.latest_moonrobo_live_readiness is Some(live) &&
     live.robot_id == s.robot.robot_id &&
     live.bridge_id == s.bridge.bridge_id &&
+    live.runtime_bridge_base_url != "" &&
+    live.runtime_bridge_base_url ==
+    model.runtime_supervisor_status.bridge_base_url &&
     live.physical_execution_allowed == "true" &&
     live.can_submit_gateway_command == "true" &&
     live.ready_for_live_sdk == "true" &&
@@ -68,6 +71,7 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
     proof.error is None &&
     model.latest_platform_readiness is Some(report) &&
     report.ready &&
+    report.task_execution_count == proof.execution_count &&
     report.root == s.robot.root &&
     report.robot_id == s.robot.robot_id else {
     return Some(Unverified)

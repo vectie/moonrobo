@@ -22,6 +22,7 @@ priv struct ExecutionAttempt {
   snapshot_path : String?
   robot_id : String?
   bridge_id : String?
+  command_outcome_status : String?
   verified : Bool?
   unresolved : Bool?
 }
@@ -53,9 +54,13 @@ fn TaskExecutionProofResult::needs_review(
   robot : String,
 ) -> Bool {
   self.open_attempts.any(attempt => {
-    match attempt.robot_id {
-      None | Some("") => true
-      Some(id) => id == robot
+    match (attempt.command_outcome_status, attempt.robot_id) {
+      (
+        Some("identity-unconfirmed" | "receipt-mismatch" | "dispatch-mismatch"),
+        _,
+      ) => true
+      (_, None | Some("")) => true
+      (_, Some(id)) => id == robot
     }
   })
 }
@@ -104,10 +109,10 @@ fn fetch_task_execution_proof(dispatch : (Msg) -> Cmd, url : String) -> Cmd {
 }
 
 ///|
-fn attempt_value(value : String?) -> String {
+fn attempt_reference(label : String, value : String?) -> Html {
   match value {
-    None | Some("") => "Unavailable"
-    Some(s) => s
+    None | Some("") => key_value(label, "Unavailable")
+    Some(s) => key_value(label, s, technical=true)
   }
 }
 
@@ -116,12 +121,12 @@ fn render_attempt(attempt : ExecutionAttempt) -> Html {
   let s = attempt.snapshot
   div(class="execution-attempt", [
     div(class="evidence-strip", [
-      key_value("Task", s.task_id),
+      attempt_reference("Task ID", Some(s.task_id)),
       key_value("Execution Proof", attempt.status),
-      key_value("Snapshot", attempt_value(s.snapshot_id)),
+      attempt_reference("Snapshot", s.snapshot_id),
       key_value("Captured", recorded_time(s.captured_at_ms.unwrap_or(""))),
-      key_value("Robot", attempt_value(attempt.robot_id)),
-      key_value("Bridge", attempt_value(attempt.bridge_id)),
+      attempt_reference("Robot", attempt.robot_id),
+      attempt_reference("Bridge", attempt.bridge_id),
     ]),
     if attempt.message is Some(message) {
       p(class="detail-copy", message)
@@ -129,12 +134,12 @@ fn render_attempt(attempt : ExecutionAttempt) -> Html {
       span("")
     },
     disclosure("Evidence references", [
-      key_value("Receipt", attempt_value(s.receipt_id)),
-      key_value("Bridge request", attempt_value(s.bridge_request_id)),
-      key_value("Snapshot file", attempt_value(attempt.snapshot_path)),
-      key_value("Receipt file", attempt_value(s.receipt_path)),
-      key_value("Dispatch file", attempt_value(s.dispatch_path)),
-      key_value("Physical feedback", attempt_value(s.physical_feedback_path)),
+      attempt_reference("Receipt", s.receipt_id),
+      attempt_reference("Bridge request", s.bridge_request_id),
+      attempt_reference("Snapshot file", attempt.snapshot_path),
+      attempt_reference("Receipt file", s.receipt_path),
+      attempt_reference("Dispatch file", s.dispatch_path),
+      attempt_reference("Physical feedback", s.physical_feedback_path),
     ]),
   ])
 }
@@ -165,7 +170,7 @@ fn render_execution_history(model : AppModel, summary~ : Bool = false) -> Html {
           "Verified",
           "\{proof.verified_count} / \{proof.execution_count}",
         ),
-        key_value("Latest Snapshot", compact_route(proof.latest_snapshot_id)),
+        attempt_reference("Latest Snapshot", Some(proof.latest_snapshot_id)),
         key_value(
           "Execution Proof",
           match proof.latest {

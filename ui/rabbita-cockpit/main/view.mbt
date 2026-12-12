@@ -18,10 +18,18 @@ fn metric(label : String, value : String) -> Html {
 }
 
 ///|
-fn key_value(label : String, value : String) -> Html {
+fn key_value(label : String, value : String, technical~ : Bool = false) -> Html {
   div(class="key-value", [
     span(class="key-label", label),
-    span(class="key-text", value),
+    if technical {
+      span(
+        class="key-text",
+        attrs=@html.Attrs::build().data_set("i18n-scope", "technical"),
+        value,
+      )
+    } else {
+      span(class="key-text", value)
+    },
   ])
 }
 

@@ -133,3 +133,42 @@ test "a later success cannot close a different attempt and missing time is not a
   assert_true(undated.needs_review("any"))
   assert_eq(undated.open_attempts[0].snapshot.task_id, "unknown")
 }
+
+///|
+test "the active runtime endpoint and counted attempts must match the current readiness reports" {
+  let ready = verified_operator(init_model())
+  let changed = {
+    ..ready.runtime_supervisor_status,
+    bridge_base_url: "http://127.0.0.1:8888",
+  }
+  assert_true(
+    operator_block({ ..ready, runtime_supervisor_status: changed, })
+    is Some(Unverified),
+  )
+  let added = {
+    ..ready.latest_platform_readiness.unwrap(),
+    task_execution_count: 1,
+  }
+  assert_true(
+    operator_block({ ..ready, latest_platform_readiness: Some(added), })
+    is Some(Unverified),
+  )
+  let foreign = parse_task_execution_proof_payload({
+    "latest_snapshot_id": "",
+    "execution_count": 1,
+    "verified_count": 0,
+    "executions": [
+      {
+        "status": "outcome-unconfirmed",
+        "unresolved": true,
+        "command_outcome_status": "identity-unconfirmed",
+        "robot_id": "another-robot",
+        "snapshot": { "task_id": "unbound" },
+      },
+    ],
+  }).unwrap()
+  assert_true(
+    operator_block({ ..ready, latest_task_execution_proof: Some(foreign), })
+    is Some(OutcomeUnknown),
+  )
+}
