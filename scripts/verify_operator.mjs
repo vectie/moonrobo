@@ -60,7 +60,10 @@ try {
   const languages = page.locator('#moonsuite-language select')
   await languages.selectOption('en-US')
   await wait('Sample workspace')
-  await wait('Open simulator')
+  await wait('Open Vectie T1 simulator')
+  assert.equal(await page.locator('.moonrobo-mesh-viewer,.command-editor').count(), 0)
+  await click('#section-command')
+  await page.locator('.command-editor').waitFor()
   const preview = page.locator('[data-mesh-viewer-loaded]').first()
   await preview.waitFor()
   // The optional E1 assembly has 50 geometry instances. Wait for the
@@ -70,6 +73,7 @@ try {
   const objects = Number(await preview.getAttribute('data-mesh-viewer-loaded'))
   assert.ok(objects > 0)
   if (process.env.MOONROBO_SEED === '1') assert.equal(objects, 6)
+  await click('#section-control')
   const started = performance.now()
   await click('.operator-next-action')
   await click('.console-check > summary')
@@ -103,7 +107,7 @@ try {
   await click('#section-readiness')
   await enter('operate')
   for (const [mode, text] of [['stale', 'No fresh telemetry'], ['missing', 'Workspace unavailable'],
-    ['example', 'Open simulator'], ['uncertain', 'Review attempt']]) {
+    ['example', 'Open Vectie T1 simulator'], ['uncertain', 'Review attempt']]) {
     scenario = mode
     await page.reload({ waitUntil: 'domcontentloaded' })
     await wait(text)

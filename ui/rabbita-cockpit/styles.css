@@ -19,7 +19,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   color: var(--ink);
   background: var(--bg);
@@ -186,89 +185,6 @@ input {
   font-weight: 720;
 }
 
-.cockpit-header {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  border-bottom: 1px solid var(--line);
-  background: rgba(245, 247, 244, 0.96);
-  box-shadow: 0 4px 14px rgba(27, 41, 37, 0.06);
-  backdrop-filter: blur(12px);
-}
-
-.cockpit-header-inner,
-.cockpit-header-meta,
-.cockpit-nav,
-.cockpit-main {
-  width: min(100%, 1920px);
-  margin-inline: auto;
-}
-
-.cockpit-header-inner {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.8fr) minmax(320px, 1.4fr) auto;
-  gap: 18px;
-  align-items: center;
-  padding: 13px 20px 8px;
-}
-
-.cockpit-identity {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: baseline;
-  column-gap: 10px;
-  min-width: 0;
-}
-
-.cockpit-identity .eyebrow {
-  grid-column: 1 / -1;
-}
-
-.cockpit-identity h1 {
-  margin: 0;
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.robot-identity,
-.robot-id,
-.header-route {
-  min-width: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.cockpit-health,
-.cockpit-global-actions,
-.cockpit-header-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.cockpit-health {
-  flex-wrap: wrap;
-}
-
-.cockpit-global-actions {
-  justify-content: flex-end;
-}
-
-.cockpit-header-meta {
-  justify-content: flex-end;
-  min-height: 26px;
-  padding: 0 20px 8px;
-}
-
-.cockpit-header-meta .source-status {
-  flex: 1;
-  justify-content: flex-start;
-}
-
 .header-action,
 .cockpit-tab {
   min-height: 44px;
@@ -287,32 +203,6 @@ input {
   opacity: 0.54;
 }
 
-.header-action.emergency {
-  border-color: rgba(180, 35, 24, 0.38);
-  color: #8c241b;
-  background: #fff1ef;
-}
-
-.cockpit-nav {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 0 20px 8px;
-  scrollbar-width: thin;
-}
-
-.cockpit-tab {
-  min-width: 108px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
 .header-action.icon-action {
   width: 44px;
   padding: 0;
@@ -320,50 +210,6 @@ input {
   align-items: center;
   justify-content: center;
 }
-
-.cockpit-tab:hover {
-  background: rgba(35, 100, 170, 0.06);
-  color: var(--ink);
-}
-
-.cockpit-tab.active {
-  border-color: rgba(35, 100, 170, 0.22);
-  background: #eef5ff;
-  color: var(--blue);
-}
-
-.cockpit-main {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-  padding: 16px 20px 28px;
-}
-
-.cockpit-main > .panel {
-  grid-area: auto;
-  grid-column: span 6;
-}
-
-.cockpit-main > .twin-panel,
-.cockpit-main > .model-workspace-panel,
-.cockpit-main > .moondata-panel {
-  grid-column: 1 / -1;
-}
-
-.view-operate > .safety-panel {
-  grid-column: span 8;
-}
-
-.view-operate > .robot-panel {
-  grid-column: span 4;
-}
-
-.view-operate > .product-status-panel,
-.view-operate > .telemetry-panel,
-.view-operate > .receipt-panel {
-  grid-column: span 4;
-}
-
 .operator-flow {
   grid-column: 1 / -1;
   display: grid;
@@ -1814,35 +1660,6 @@ input {
 }
 
 @media (max-width: 980px) {
-  .cockpit-header-inner {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding-inline: 14px;
-  }
-
-  .cockpit-global-actions,
-  .cockpit-header-meta {
-    justify-content: flex-start;
-  }
-
-  .cockpit-header-meta {
-    flex-wrap: wrap;
-    padding-inline: 14px;
-  }
-
-  .cockpit-nav {
-    padding-inline: 14px;
-  }
-
-  .cockpit-main {
-    grid-template-columns: 1fr;
-    padding: 14px;
-  }
-
-  .cockpit-main > .panel {
-    grid-column: 1;
-  }
-
   .operator-flow-head,
   .operator-flow-result {
     grid-template-columns: 1fr;
@@ -1932,42 +1749,11 @@ input {
     grid-template-columns: 1fr;
   }
 
-  .cockpit-health,
-  .cockpit-global-actions,
   .moondata-toolbar {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .cockpit-health {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .cockpit-health .badge {
-    max-width: none;
-  }
-
-  .cockpit-global-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cockpit-header-meta,
-  .cockpit-health .robot-id {
-    display: none;
-  }
-
-  .cockpit-tab {
-    flex: 1;
-    min-width: 0;
-    padding-inline: 6px;
-    font-size: 12px;
-  }
-
-  .cockpit-tab-label {
-    font-size: 10px;
-  }
 
   .operator-flow {
     padding: 14px;

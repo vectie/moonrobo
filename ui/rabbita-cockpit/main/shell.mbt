@@ -131,7 +131,6 @@ fn render_cockpit_header(
         )
       None => span("")
     },
-    render_cockpit_navigation(dispatch, model),
   ])
 }
 
@@ -272,8 +271,9 @@ fn render_active_cockpit_view(
     ]
   }
   if model.robot_context == "g1-simulation" && model.active_view != "data" {
-    return if (model.active_view == "robot" && section == "model") ||
-      (model.active_view == "operate" && section == "control") {
+    return if model.active_view == "operate" && section == "control" {
+      [recorded_overview(dispatch)]
+    } else if model.active_view == "robot" && section == "model" {
       [render_recorded_robot(dispatch)]
     } else {
       [
@@ -382,13 +382,13 @@ fn render_active_cockpit_view(
       panels
     }
     (_, "activity") => [render_receipt(snapshot)]
-    _ =>
+    (_, "command") =>
       [
         render_operator_flow(dispatch, model),
-        render_attempt_overview(dispatch, model),
         render_twin(model),
         render_safety(dispatch, model),
       ]
+    _ => [render_operator_overview(dispatch, model)]
   }
 }
 
@@ -430,9 +430,14 @@ fn render_cockpit_shell(
 ) -> Html {
   div(
     class="app-shell",
-    attrs=@html.Attrs::build().data_set("robot-context", model.robot_context),
+    attrs=@html.Attrs::build()
+      .data_set("robot-context", model.robot_context)
+      .data_set("book", if model.last_source == "sample fallback" { "" } else { model.snapshot.robot.root })
+      .data_set("robot-id", model.snapshot.robot.robot_id)
+      .data_set("snapshot-state", if model.loading { "loading" } else if model.error is Some(_) { "error" } else { "ready" }),
     [
       render_cockpit_header(dispatch, model),
+      render_cockpit_navigation(dispatch, model),
       main_(class="cockpit-main view-\{model.active_view}", [
         render_workspace_tabs(dispatch, model),
         div(

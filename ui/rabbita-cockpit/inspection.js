@@ -11,6 +11,8 @@ export function installInspectionFocus(app, win = window) {
       id: trigger.id,
       primary: trigger.classList.contains('operator-next-action'),
       all: trigger.classList.contains('attempt-all'),
+      link: trigger.dataset.workLink,
+      secondary: trigger.classList.contains('work-secondary'),
       scroll: win.scrollY,
     }
   }, true)
@@ -32,6 +34,10 @@ export function installInspectionFocus(app, win = window) {
       target = [...page.querySelectorAll('[data-attempt-key]')].find(el => el.dataset.attemptKey === previous.key)
     } else if (previous?.id) {
       target = page.ownerDocument.getElementById(previous.id)
+    } else if (previous?.link) {
+      target = [...page.querySelectorAll('[data-work-link]')].find(el => el.dataset.workLink === previous.link)
+    } else if (previous?.secondary) {
+      target = page.querySelector('.work-secondary')
     } else if (previous?.primary || previous?.all) {
       target = page.querySelector(previous.primary ? '.operator-next-action:not(.is-danger)' : '.attempt-all')
     }

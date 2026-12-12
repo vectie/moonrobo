@@ -4,6 +4,7 @@ enum OperatorBlock {
   LoadingEvidence
   HostUnavailable
   OutcomeUnknown
+  HistoryUnavailable
   MissingBridge
   SampleOnly
   RecordedOnly
@@ -32,6 +33,10 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
   if model.latest_task_execution_proof is Some(proof) &&
     proof.needs_review(s.robot.robot_id) {
     return Some(OutcomeUnknown)
+  }
+  if model.latest_task_execution_proof is Some(proof) &&
+    (proof.error is Some(_) || !proof.complete) {
+    return Some(HistoryUnavailable)
   }
   if !s.sidecar.command_available {
     return Some(MissingBridge)
@@ -86,6 +91,7 @@ fn OperatorBlock::guidance(self : OperatorBlock) -> String {
     HostUnavailable => "Workspace unavailable. Refresh to check the connection."
     OutcomeUnknown =>
       "Execution outcome unknown. Reconcile the existing attempt before retrying."
+    HistoryUnavailable => "Check the execution history before continuing."
     MissingBridge =>
       "Robot bridge unavailable. Check the installation or use the offline simulator."
     SampleOnly => "Sample data only. No live robot telemetry."
@@ -115,7 +121,8 @@ fn current_restriction(model : AppModel) -> Html {
 ///|
 fn open_inspection(model : AppModel, section : String) -> AppModel {
   match section {
-    "simulator" => { ..model, active_view: "robot", robot_section: section, }
+    "chat" => { ..model, active_view: "tasks", tasks_section: section, }
+    "simulator" | "model" => { ..model, active_view: "robot", robot_section: section, }
     "history" =>
       {
         ..model,

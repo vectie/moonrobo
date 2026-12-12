@@ -215,7 +215,8 @@ test "ticks wait for slow reports and keep health independent from the history r
   )
   let (_, retry) = update(send, PollRuntimeHealth, last)
   assert_eq(retry.pending_reports, 4)
-  assert_true(operator_block(retry) is Some(Unverified))
+  assert_true(operator_block(retry) is Some(HistoryUnavailable))
+  assert_true(operator_flow_blocked(retry))
 }
 
 ///|

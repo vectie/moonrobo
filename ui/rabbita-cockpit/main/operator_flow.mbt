@@ -75,16 +75,20 @@ fn operator_flow_action(
     model.approving ||
     model.executing
   let (label, glyph, message, danger) = match operator_block(model) {
-    Some(HostUnavailable | StaleFrame | LoadingEvidence) =>
+    Some(HostUnavailable | StaleFrame | LoadingEvidence | HistoryUnavailable) =>
       ("Refresh evidence", "refresh", RefreshSnapshot, false)
     Some(OutcomeUnknown) =>
-      ("Review attempt", "history", FilterHistory(review_filter(model)), false)
+      (
+        if review_count(model) == 1 { "Review attempt" } else { "Review attempts" },
+        "history", FilterHistory(review_filter(model)), false,
+      )
     Some(MissingBridge | SampleOnly | RecordedOnly) =>
-      ("Open simulator", "operate", OpenInspection("simulator"), false)
+      ("Open Vectie T1 simulator", "operate", OpenInspection("simulator"), false)
     Some(ReadOnly | Unverified) =>
       ("Check readiness", "shield", OpenInspection("readiness"), false)
     None =>
       match stage {
+        0 => ("Prepare a command", "edit", SelectCockpitSection("command"), false)
         2 => ("Check command", "shield", EvaluateWalk, false)
         3 => ("Dry run", "flask", CollectDryRun, false)
         4 => ("Approve command", "approve", ApproveWalk, false)

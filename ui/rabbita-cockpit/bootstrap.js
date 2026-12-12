@@ -16,6 +16,7 @@ import './learning-replay.css'
 import './workbench.css'
 import './replay-stage.css'
 import './moonvis.css'
+import './cockpit.css'
 import './attempt-review.css'
 
 mountTelemetryReview({

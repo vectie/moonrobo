@@ -27,11 +27,12 @@ fn cockpit_sections(view : String) -> Array[(String, String, String)] {
       [
         ("connection", "Connection", "connection"),
         ("readiness", "Readiness", "shield"),
-        ("system", "System", "diagnostics"),
+        ("system", "Technical details", "diagnostics"),
       ]
     _ =>
       [
-        ("control", "Control", "operate"),
+        ("control", "Overview", "operate"),
+        ("command", "Command", "shield"),
         ("telemetry", "Telemetry", "diagnostics"),
         ("activity", "Activity", "history"),
       ]

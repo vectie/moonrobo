@@ -1,16 +1,6 @@
 /* The workbench and Results share a quiet, neutral surface. */
 :root { --bg: #fff; --panel: #fff; --ink: #202124; --muted: #686970; --line: #e4e4e7; --blue: #2363d6; --soft-accent: #f5f5f7; --shadow: none; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
 body { background: #fff; }
-.cockpit-header { border-bottom: 1px solid var(--line); }
-.cockpit-header-inner, .cockpit-nav, .cockpit-main { max-width: 1200px; }
-.cockpit-header-inner { padding-block: 18px; }
-.cockpit-identity h1 { font-weight: 650; }
-.brand-mark { width: 32px; height: 32px; border-radius: 10px; }
-.robot-identity { color: var(--muted); font-size: 12px; }
-.cockpit-tab { min-height: 48px; color: var(--muted); border-bottom-width: 2px; }
-.cockpit-tab.active { color: var(--ink); border-color: var(--ink); }
-.cockpit-tab:hover { background: #f5f5f7; }
-.cockpit-main { padding-top: 28px; }
 .workspace-tabs { border: 0; padding: 4px; border-radius: 24px; background: #f5f5f7; margin-bottom: 28px; }
 .workspace-tab { border-radius: 20px; padding-inline: 20px; font-weight: 500; }
 .workspace-tab.active { border-color: transparent; box-shadow: 0 1px 5px #2021240d; }
@@ -122,13 +112,6 @@ body { background: #fff; }
 #lw-player .lr-provenance pre { font-size: 11px; }
 
 @media(max-width:760px) {
-  .cockpit-header-inner { padding: 14px 18px; }
-  .cockpit-global-actions { display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; }
-  .cockpit-global-actions .header-action { padding: 8px; min-width: 40px; }
-  .cockpit-health { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
-  .cockpit-health .badge { margin-left: auto; }
-  .cockpit-main { padding: 20px 18px 36px; }
-  .cockpit-tab { font-size: 12px; }
   .workspace-tab { padding: 8px 12px; white-space: nowrap; font-size: 12px; }
   .lw-heading { margin: 16px 0 28px; gap: 12px; }
   .lw-heading > .lw-tag { display: none; }

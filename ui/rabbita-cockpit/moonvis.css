@@ -10,7 +10,7 @@
   --glass-structural: rgba(12,16,17,.86);
   --glass-floating: rgba(18,24,23,.66);
   --glass-control: rgba(230,238,233,.10); --glass-blur: 28px;
-  --radius-frame: 12px; --radius-panel: 24px; --radius-control: 18px; --radius-pill: 999px;
+  --radius-frame: 12px; --radius-panel: 12px; --radius-control: 8px; --radius-pill: 999px;
   --bg: var(--obsidian); --panel: var(--carbon); --ink: var(--frost); --muted: var(--mineral);
   --line: rgba(226,235,231,.14); --blue: var(--signal); --green: var(--signal);
   --amber: var(--route); --red: var(--critical); --cyan: var(--mineral);
@@ -39,20 +39,6 @@ button, input, select, textarea { font: inherit; }
 .app-shell :is(button,a) { -webkit-tap-highlight-color: transparent; }
 .app-shell .robo-glyph { width: 18px; height: 18px; flex-basis: 18px; }
 
-/* One stable command bar for every workspace. */
-.app-shell[class] .cockpit-header {
-  position: sticky; top: 8px; z-index: 30; display: grid;
-  grid-template-columns: auto 1fr auto auto; align-items: center;
-  width: calc(100% - 32px); max-width: 1160px; min-height: 56px;
-  margin: 8px auto 0; padding: 6px 16px; gap: 12px;
-  border: 1px solid var(--line); border-radius: var(--radius-panel);
-  background: var(--glass-structural); backdrop-filter: blur(var(--glass-blur)); box-shadow: none;
-}
-.app-shell[class] .cockpit-header-inner { display: contents; }
-.app-shell[class] .cockpit-identity { grid-column: 1; grid-row: 1; }
-.app-shell[class] .cockpit-identity h1 { font-size: 18px; font-weight: 600; letter-spacing: -.5px; }
-.app-shell[class] .cockpit-identity { display: flex; align-items: center; gap: 12px; }
-.app-shell[class] .robot-switch { width: 136px; max-width: 100%; min-height: 44px; padding: 8px 24px 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); background-color: var(--glass-control); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; text-overflow: ellipsis; }
 .recorded-robot-panel { position: relative; border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; background: var(--surface); }
 .recorded-robot-toolbar { position: absolute; z-index: 1; right: 16px; top: 12px; }
 .recorded-robot-toolbar button, .robot-context-empty button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 8px 16px; background: var(--glass-control); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
@@ -71,29 +57,6 @@ button, input, select, textarea { font: inherit; }
 .robot-context-empty h2 { font-size: 20px; font-weight: 500; margin: 0; }
 .robot-context-empty p { font-size: 13px; color: var(--muted); margin: 0; }
 .robot-context-empty button { min-height: 44px; }
-.app-shell[class] :is(.brand-mark,.robot-identity) { display: none; }
-.app-shell[class] .cockpit-nav { grid-column: 2; grid-row: 1; padding: 0; width: auto; gap: 4px; justify-content: center; }
-.app-shell[class] .cockpit-tab { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--radius-pill); font-size: 12px; color: var(--muted); background: transparent; }
-.app-shell[class] .cockpit-tab.active { color: var(--ink); background: var(--glass-control); }
-.app-shell[class] .cockpit-tab:hover { color: var(--ink); }
-.app-shell[class] .cockpit-health { grid-column: 3; grid-row: 1; gap: 6px; }
-.app-shell[class] .cockpit-health .badge { border: 0; background: transparent; padding: 0; font-weight: 400; }
-.app-shell[class] .cockpit-global-actions { grid-column: 4; grid-row: 1; display: flex; gap: 4px; }
-.app-shell[class] .cockpit-global-actions .header-action { min-width: 44px; min-height: 44px; padding: 10px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); }
-.app-shell[class] .cockpit-global-actions .header-action:hover { color: var(--ink); background: var(--glass-control); }
-.app-shell[class] .header-action.emergency { color: var(--critical); }
-.app-shell[class] .header-action.emergency span:not(.robo-glyph) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.app-shell[class] .cockpit-header > .intent-status { grid-column: 1/-1; margin: 0; }
-.app-shell .cockpit-main { max-width: 1200px; padding: 12px 32px 32px; }
-.app-shell .cockpit-main > .workspace-tabs {
-  position: sticky; top: var(--cockpit-header-edge,80px); z-index: 20;
-  display: flex; width: max-content; max-width: 100%; margin: 0 auto 16px; padding: 4px;
-  min-height: 52px; gap: 4px; background: var(--glass-structural); backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--line); border-radius: var(--radius-pill); box-shadow: none;
-}
-.app-shell .workspace-tabs .workspace-tab { min-height: 44px; padding: 8px 16px; font-size: 12px; color: var(--muted); background: transparent; border: 0; box-shadow: none; border-radius: var(--radius-pill); }
-.app-shell .workspace-tabs .workspace-tab.active { color: var(--ink); background: var(--glass-control); }
-.workspace-content { scroll-margin-top: calc(var(--cockpit-header-edge,80px) + 72px); }
 .app-shell .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: none; }
 .app-shell .panel-heading { padding: 16px 24px; border-color: var(--line); }
 .app-shell .panel-heading h2 { font-size: 15px; font-weight: 500; letter-spacing: 0; }
@@ -218,24 +181,14 @@ button, input, select, textarea { font: inherit; }
 #lw-player .lr-timeline-heading { color: var(--muted); }
 #lw-player #lr-time { accent-color: var(--signal); }
 #lw-player .lr-details { border-color: var(--line); }
-body #moonsuite-language { position: static !important; display: flex; width: max-content; margin: 16px 24px 20px auto; z-index: auto !important; box-shadow: none !important; }
 body #moonsuite-language { background: var(--panel) !important; border-color: var(--line) !important; }
-/* Keep the shared language widget clear of cockpit controls and dialogs. */
-body:has(#app) #moonsuite-language { position: static !important; display: flex; width: max-content; margin: 0 24px 20px auto; z-index: auto !important; box-shadow: none !important; }
 .lw-overview-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; color: var(--signal); }
-body #moonsuite-language select { color: var(--muted) !important; min-height: 32px; }
 .digital-trials-dialog :is(input,select,textarea,button,.design-library,#dw-preview,pre) { color: var(--ink); background: var(--bg); border-color: var(--line); }
 .digital-trials-dialog :is(.digital-trials-boundary,.digital-trials-warning) { color: var(--route); background: #d8b56a0d; }
 .digital-trials-dialog .workspace-tabs { background: var(--bg); }
 .digital-trials-dialog .workspace-tab.active { background: var(--smoke); color: var(--ink); }
 
-@media(max-width:1000px) and (min-width:761px) {
-  .app-shell[class] .cockpit-identity h1 { display: none; }
-  .app-shell[class] .cockpit-tab:not(.active) .cockpit-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .app-shell[class] .cockpit-tab.active .cockpit-tab-label { position: static; width: auto; height: auto; clip-path: none; }
-}
 @media(max-width:760px) {
-  .app-shell .cockpit-main { padding-inline: 16px; }
   .app-shell .panel-body { padding: 16px; }
   .app-shell .panel-heading { padding: 16px; }
   #learning-workspace .lw-filters { flex-wrap: wrap; gap: 8px; }
@@ -253,27 +206,7 @@ body #moonsuite-language select { color: var(--muted) !important; min-height: 32
   .message-panel > .panel-body > .message-editor, .message-panel > .panel-body > .observation-actions { grid-column: 1; }
   .message-panel > .panel-body > .observation-actions { order: 2; justify-content: flex-end; }
   .task-conversation { max-height: max(180px,calc(100svh - 430px)); padding-right: 0; }
-  .app-shell[class] .cockpit-header { width: calc(100% - 24px); grid-template-columns: minmax(0,1fr) auto auto; padding: 4px 10px; gap: 2px 4px; border-radius: var(--radius-control); }
-  .app-shell[class] .cockpit-identity h1 { display: none; }
-  .app-shell[class] .cockpit-identity { min-width: 0; }
-  .app-shell[class] .robot-switch { width: 116px; padding-left: 8px; }
-  .app-shell[class] .cockpit-global-actions { gap: 0; }
   .recorded-robot-viewport { height: max(260px,calc(100svh - 210px)); }
-  .app-shell[class] .cockpit-nav { grid-column: 1/-1; grid-row: 2; justify-content: space-between; width: 100%; }
-  .app-shell[class] .cockpit-tab { flex: 1; min-height: 44px; padding: 6px; }
-  .app-shell[class] .cockpit-tab-label { position: static; width: auto; height: auto; clip-path: none; font-size: 11px; }
-  .app-shell[class] .cockpit-tab .robo-glyph { display: none; }
-  .app-shell[class] .cockpit-health { grid-column: 2; grid-row: 1; }
-  .cockpit-health .mode-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .cockpit-health .mode-status.unavailable .mode-label { position: static; width: auto; height: auto; clip-path: none; }
-  .cockpit-health .mode-status::before { content: ''; display: block; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat; }
-  .cockpit-health .mode-status.read-only::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V6a4 4 0 0 1 8 0v4m-4 5v2'/%3E%3C/svg%3E"); }
-  .cockpit-health .mode-status.unavailable::before { display: none; }
-  .cockpit-health .mode-status.live::before { background: var(--critical); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4' fill='black'/%3E%3C/svg%3E"); }
-  .app-shell[class] .cockpit-global-actions { grid-column: 3; grid-row: 1; }
-  .app-shell .cockpit-main { padding: 10px 12px 24px; }
-  .app-shell .cockpit-main > .workspace-tabs { width: 100%; margin-bottom: 12px; }
-  .app-shell .workspace-tabs .workspace-tab { padding: 8px 10px; }
   .operator-flow-head { grid-template-columns: 1fr auto; }
   .operator-flow-next { min-width: 0; }
   .operator-flow .operator-flow-copy { font-size: 12px; }
