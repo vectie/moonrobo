@@ -22,6 +22,14 @@
   profiles and keep the complete schedule for fixed studies and passes.
   See the [follow-up checks](../qualification/MOONROBO_AFTER_REFACTOR_20261212.md#follow-up-verification).
 
+## 2026-12-12 · Receipt visibility
+
+- A passing text lookup can still leave the operator looking at the wrong
+  part of the page. After Review attempt and expanding Evidence references,
+  the receipt began below the viewport on both laptop and phone. Measure
+  visibility before any test helper scrolls. The [redesign proposal](COCKPIT_REDESIGN.md)
+  records both layouts and the exact fixture.
+
 ## 2026-12-12 · Comparing evidence across attempts
 
 - Reuse the host execution report for display. Saved flags can outlive the
