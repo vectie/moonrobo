@@ -46,8 +46,9 @@ the recorded handset or the physical robot.
 On the named bench host, copy this inventory to a local JSON file and
 replace the example values with the USB inventory and the actual
 assembly record. The host, USB identity, firmware and MoonLink build
-reference are operator declarations. The monitor independently checks
-the board ID and protocol and captures the replies.
+reference are operator declarations. Use four hexadecimal digits each for
+the expected vendor and product ID in `usb_identity` (`VID:PID`). Legacy
+free-text descriptions remain readable but cannot establish a match.
 
 ```json
 {
@@ -76,10 +77,17 @@ moon run --target native cmd/t1_console_bench -- --observe BOOK CHECK_ID SEQUENC
   MoonLink build reference. Use R1 for OLED, R2 for TFT and R01 for
   input-only. R2 and R01 both use T1B2. Saved sessions last 1–60 seconds.
   The original streaming options remain available.
+* For a named CDC port, the recorder reads USB descriptors using macOS
+  `ioreg` or Linux `udevadm` before opening the port. A missing port, a
+  different VID/PID or an R2/R01 product that conflicts with the declared
+  assembly stops the check before any poll. Unavailable metadata leaves
+  USB identity unverified. The monitor separately checks the protocol and
+  board ID in the actual HELLO before it sends any sample request.
 * Note the sequence while looking at the panel, or identify it from an
   independently timed recording. Record the observed state with the second
   command using Ready, Enabled, Unverified, Blank or Other. The receipt
-  links the poll offset, sent indication and observation entry time.
+  links the poll send offset, reply offset, sent indication and observation
+  entry time. Older captures have only the reply offset.
   Local faults may override the sent indication. No observation leaves the
   display unverified. R01 rejects this step. Its separate video display
   still needs its own test.
@@ -90,3 +98,19 @@ moon run --target native cmd/t1_console_bench -- --observe BOOK CHECK_ID SEQUENC
   endpoint GET /api/moonrobo/console-checks checks digests and excludes
   damaged entries. Hashes detect changes and do not authenticate a person.
   Keep these local files private when sharing a RoboBook.
+
+## Interpret one saved check
+
+Select the host, revision, board ID and capture time in **Saved bench checks**.
+Configuration changes are relative to the newest inventory for the same
+board ID. A different handset in the same book cannot change that comparison.
+Firmware and MoonLink references still come from the inventory.
+
+Expand **Control coverage** for that session. A neutral stream alone
+demonstrates a link. For each stick axis the monitor looks for neutral
+(−80 through +80), travel beyond the deadband in both directions and
+a return to neutral. For each ordinary button it looks for an initial
+release, a press and a final release. R1 has two axes plus Enable and Grip.
+R2 and R01 have four axes and fourteen ordinary buttons. Fn/Pause stops
+the session and needs a separate check. These counts describe observed
+inputs only. They cannot verify calibration, panel pixels or robot motion.

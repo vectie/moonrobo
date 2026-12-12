@@ -46,6 +46,7 @@ priv struct Receipt {
   terminal : String
   samples : Int32
   last_sample : Json
+  evidence : Json
   raw_uri : String
   checksum : String
 }
@@ -116,6 +117,7 @@ pub fn save(
     terminal,
     samples: samples.length(),
     last_sample: samples.last().unwrap_or(Json::null()),
+    evidence: input_evidence(inventory, events),
     raw_uri: blob.uri,
     checksum: blob.data_ref.checksum,
   }
@@ -138,7 +140,11 @@ fn read_checked(root : String, id : String, suffix : String) -> Json raise {
 
 ///|
 fn read_receipt(root : String, id : String) -> (Receipt, String) raise {
-  let receipt : Receipt = @json.from_json(read_checked(root, id, ".json"))
+  let body = read_checked(root, id, ".json")
+  if body is Object(fields) && !fields.contains("evidence") {
+    fields["evidence"] = Json::null()
+  }
+  let receipt : Receipt = @json.from_json(body)
   receipt.inventory.validate()
   guard @data.moondata_payload_uri_relative_path(receipt.raw_uri)
     is Some(relative) else {
@@ -149,7 +155,22 @@ fn read_receipt(root : String, id : String) -> (Receipt, String) raise {
     checksum == receipt.checksum else {
     fail("Capture missing or changed")
   }
+  // Old receipts predate the summary. Derive from the verified capture
+  // without rewriting either immutable record.
+  if receipt.evidence is Null {
+    let evidence = input_evidence(receipt.inventory, read_events(path))
+    return ({ ..receipt, evidence, }, path)
+  }
   (receipt, path)
+}
+
+///|
+fn read_events(path : String) -> Array[Json] raise {
+  guard @json.parse(@fs.read_file_to_string(path))
+    is { "events": Array(events), .. } else {
+    fail("Invalid capture")
+  }
+  events
 }
 
 ///|
@@ -168,11 +189,7 @@ pub fn observe(
     recorded_ms >= receipt.started_ms else {
     fail("Invalid display observation")
   }
-  guard @json.parse(@fs.read_file_to_string(path))
-    is { "events": Array(events), .. } else {
-    fail("Invalid capture")
-  }
-  for event in events {
+  for event in read_events(path) {
     if event
       is {
         "event": "sample",
@@ -182,12 +199,17 @@ pub fn observe(
         ..
       } &&
       seq == ToJson::to_json(sequence) {
+      let sent_at = match event {
+        { "sent_at_ms": sent, .. } => sent
+        _ => Json::null()
+      }
       return persist(
         root,
         {
           "check_id": ToJson::to_json(id),
           "sequence": seq,
           "at_ms": at,
+          "sent_at_ms": sent_at,
           "sent": ToJson::to_json(expected),
           "observed": ToJson::to_json(observed),
           "recorded_ms": ToJson::to_json(recorded_ms),

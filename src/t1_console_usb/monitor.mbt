@@ -194,6 +194,7 @@ fn monitor_protocol(
       }
       if record_wire {
         fields["sent_panel"] = ToJson::to_json(sent_panel)
+        fields["sent_at_ms"] = ToJson::to_json((sent - start).to_int())
       }
       fields["event"] = Json::string("sample")
       fields["at_ms"] = ToJson::to_json(at)

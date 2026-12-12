@@ -1,5 +1,5 @@
 ///|
-fn run() -> Unit raise {
+async fn run() -> Unit {
   match @env.args() {
     [_, "--record", root, config] => record(root, config)
     [_, "--observe", root, id, sequence, observed] =>
@@ -36,7 +36,7 @@ fn run() -> Unit raise {
 }
 
 ///|
-fn main {
+async fn main {
   run() catch {
     error => {
       eprintln(({ "error": error.to_string() } : Json).stringify())
@@ -46,7 +46,7 @@ fn main {
 }
 
 ///|
-fn record(root : String, config : String) -> Unit raise {
+async fn record(root : String, config : String) -> Unit {
   let input : @console_check.Inventory = @json.from_json(
     @json.parse(@fs.read_file_to_string(config), reject_duplicate_keys=true),
   )
@@ -61,11 +61,17 @@ fn record(root : String, config : String) -> Unit raise {
       println(event.stringify())
     }
   }
+  let usb = inspect_port(input)
+  emit(usb)
   let start = @async.now()
   let reason = if input.enumeration != "present" {
     input.enumeration
   } else if input.revision == "unknown" {
     "unknown-revision"
+  } else if usb is { "status": "mismatch", .. } {
+    "wrong-device"
+  } else if usb is { "status": "absent", .. } {
+    "absent"
   } else {
     try {
       if input.revision == "R1" {

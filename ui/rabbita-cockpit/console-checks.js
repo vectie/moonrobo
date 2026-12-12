@@ -15,21 +15,68 @@ export function replayCheck(decode, frames) {
     passed: Object.keys(expected).every(key => expected[key] === result[key]) }
 }
 
+// The picker is newest first. A different handset cannot supersede this one.
+function changedInventory(checks, current) {
+  if (!/^[a-f0-9]{16}$/.test(current.board_id)) return []
+  const other = checks.find(({ receipt }) => receipt.inventory.board_id === current.board_id &&
+    receipt.inventory.enumeration === 'present' && receipt.inventory.revision !== 'unknown' &&
+    !['absent', 'wrong-device', 'DeviceMismatch'].includes(receipt.terminal) &&
+    receipt.evidence?.handshake_verified !== false)
+  if (!other) return []
+  return ['host', 'revision', 'firmware', 'moonlink_build', 'usb_identity']
+    .filter(key => current[key] !== other.receipt.inventory[key])
+}
+
+const usbLabels = {
+  matched: 'USB VID/PID matches',
+  mismatch: 'USB identity or assembly mismatch',
+  observed: 'Observed USB identity',
+  absent: 'Selected port absent',
+}
+
 export function consoleEvidence(checks, observations, index) {
   const { id, receipt } = checks[index]
-  const { inventory, samples, terminal } = receipt
-  const latest = checks[0].receipt.inventory
-  const changed = ['host', 'board_id', 'revision', 'firmware', 'moonlink_build', 'usb_identity']
-    .filter(key => inventory[key] !== latest[key])
+  const { inventory, samples, terminal, evidence } = receipt
+  const changed = changedInventory(checks, inventory)
   const panel = ({ R1: 'OLED', R2: 'TFT', R01: 'Input only' })[inventory.revision] || 'Unknown revision'
   const observed = observations.filter(entry => entry.check_id === id)
   const matched = inventory.enumeration === 'present' && ['R1','R2','R01'].includes(inventory.revision)
     && terminal === 'closed' && samples > 0 && receipt.last_sample?.event === 'sample'
+    && evidence?.handshake_verified === true && !['mismatch', 'absent'].includes(evidence.usb?.status)
   const display = inventory.revision === 'R01' ? 'No Feather panel. Check video separately.'
     : inventory.revision === 'unknown' ? 'Identify the assembly before checking its display.'
-    : !observed.length ? 'Panel unverified. Record a timed observation.'
-    : observed.some(entry => entry.sent !== entry.observed) ? 'Panel differs from sent status.' : 'Observed status matches the selected polls.'
+    : observed.some(entry => entry.observed !== 'Unverified' && entry.sent !== entry.observed) ? 'Panel differs from sent status.'
+    : !observed.length || observed.some(entry => !['Ready', 'Enabled'].includes(entry.observed))
+      ? 'Panel unverified. Record a timed observation.' : 'Observed status matches the selected polls.'
   return { id, receipt, inventory, panel, observed, matched, changed, display }
+}
+
+function showCoverage(doc, area, evidence, row) {
+  if (!evidence?.axes?.length) return
+  const { axes, buttons } = evidence
+  const details = doc.createElement('details')
+  const summary = doc.createElement('summary')
+  summary.textContent = 'Control coverage'
+  const count = doc.createElement('code')
+  const remaining = [...axes.filter(a => !a.neutral || !a.negative || !a.positive || !a.returned),
+    ...buttons.filter(b => !b.pressed || !b.released)]
+  const total = axes.length + buttons.length
+  count.textContent = (total - remaining.length) + ' / ' + total
+  summary.append(' ', count)
+  details.append(summary)
+  const list = (label, controls, key) => {
+    const names = controls.filter(control => control[key]).map(control => control.name)
+    row(label, names.join(' · ') || '—', details)
+  }
+  list('Neutral', axes, 'neutral')
+  list('Negative travel', axes, 'negative')
+  list('Positive travel', axes, 'positive')
+  list('Returned to neutral', axes, 'returned')
+  list('Pressed', buttons, 'pressed')
+  list('Released', buttons, 'released')
+  if (remaining.length) row('Still to check', remaining.map(c => c.name).join(' · '), details)
+  row(evidence.pause_fault ? 'Pause stopped the session.' : 'Pause requires a separate stop check.', undefined, details)
+  area.append(details)
 }
 
 export function mountConsoleChecks({ app, hostUrl, frames, fetchImpl = fetch, slot }) {
@@ -63,7 +110,7 @@ export function mountConsoleChecks({ app, hostUrl, frames, fetchImpl = fetch, sl
     const { receipt, inventory, matched, observed, changed, display, panel } = evidence
     const area = el('evidence')
     area.replaceChildren()
-    function row(label, value) {
+    function row(label, value, parent = area) {
       const p = doc.createElement('p')
       const title = doc.createElement('span')
       title.textContent = label
@@ -74,16 +121,23 @@ export function mountConsoleChecks({ app, hostUrl, frames, fetchImpl = fetch, sl
         raw.textContent = value
         p.append(' ', raw)
       }
-      area.append(p)
+      parent.append(p)
     }
     row('Recorded on', inventory.host + ' · ' + new Date(Number(receipt.started_ms)).toLocaleString())
     if (changed.length) row('Configuration changed. Recheck affected evidence.', changed.join(', '))
-    row('Recorded USB inventory', [inventory.enumeration, inventory.usb_identity, inventory.board_id].filter(Boolean).join(' · '))
+    row('Declared USB inventory', [inventory.enumeration, inventory.usb_identity, inventory.board_id].filter(Boolean).join(' · '))
+    const usb = receipt.evidence?.usb
+    row(usbLabels[usb?.status] || 'USB identity unverified',
+      [usb?.identity, usb?.product, inventory.port].filter(Boolean).join(' · ') || undefined)
+    row(receipt.evidence?.handshake_verified ? 'Board ID and protocol matched' : 'Handshake unverified',
+      receipt.evidence?.hello || undefined)
     row(matched ? 'Input samples recorded' : 'Input unconfirmed', receipt.samples + ' · ' + receipt.terminal)
     if (receipt.last_sample) row('Last sample', '#' + receipt.last_sample.sequence + ' · ' + receipt.last_sample.at_ms + ' ms')
+    showCoverage(doc, area, receipt.evidence, row)
     row(panel)
     row(display)
-    for (const entry of observed) row('Sent / observed', '#' + entry.sequence + ' · +' + entry.at_ms + ' ms · ' + entry.sent + ' / ' + entry.observed)
+    for (const entry of observed) row('Sent / observed', '#' + entry.sequence + ' · +' +
+      (entry.sent_at_ms ?? entry.at_ms) + ' ms · ' + entry.sent + ' / ' + entry.observed)
     row('Firmware / MoonLink build', [inventory.firmware, inventory.moonlink_build].filter(Boolean).join(' · ') || '—')
     const refs = doc.createElement('details')
     refs.innerHTML = '<summary>Evidence references</summary><code translate="no"></code>'
@@ -106,7 +160,8 @@ export function mountConsoleChecks({ app, hostUrl, frames, fetchImpl = fetch, sl
       el('record').replaceChildren(...checks.map(({ receipt }, index) => {
         const opt = doc.createElement('option')
         opt.value = String(index)
-        opt.textContent = [receipt.inventory.host, receipt.inventory.revision, new Date(Number(receipt.started_ms)).toLocaleString()].join(' · ')
+        opt.textContent = [receipt.inventory.host, receipt.inventory.revision, receipt.inventory.board_id,
+          new Date(Number(receipt.started_ms)).toLocaleString()].filter(Boolean).join(' · ')
         return opt
       }))
       el('record').hidden = false
