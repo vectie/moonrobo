@@ -12,7 +12,23 @@ The [original review](OPERATOR_WORKFLOW_REVIEW.md) prioritized navigation.
 The [shipped checks](../qualification/OPERATOR_WORKFLOW_20261212.md) brought
 console inspection to two clicks and zero application switches. We still
 depend on a person to notice when different reports refer to different
-attempts. Fix that first. The changes below are proposals.
+attempts. Fix that first. The sections below preserve the baseline and
+the reasoning for each change.
+
+## Delivery plan
+
+| Phase | Change | Exit check |
+|---|---|---|
+| 1 · Execution | Share one evidence interpretation across reports and expose open attempts in the existing cockpit. | Missing feedback cannot be hidden by a newer task. Reload and reads cause no execution. |
+| 2 · Feather | Compare the same board and separate device identity, control coverage and panel observations. | Check two boards, neutral-only input, partial coverage and missing or conflicting panel evidence. |
+| 3 · T1 | Evaluate object state independently and save observed work in the current RoboBook on request. | Identical grip inputs can succeed or miss. Interruptions retain recovery work. Reopen observations without duplicating rows. |
+| 4 · G1 | Navigate to useful replay intervals and resolve comparison conditions independently. | Cover failed, completed and passing trials, incomplete metadata and held-out overlap. Preserve recorded scores. |
+| 5 · Integration | Check the production cockpit, desktop host and documentation. | Exercise reload, language and target changes, small screens and empty or partial evidence. Record test scope and remaining physical checks. |
+
+Keep each change independently reviewable. Reuse the current platform,
+authority and evidence paths. Limit hardening to inputs or failures that
+could change the displayed conclusion, lose observations or cause an
+unintended action.
 
 ## 1. Keep every unresolved command visible
 
