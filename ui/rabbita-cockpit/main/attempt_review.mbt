@@ -229,6 +229,14 @@ fn render_attempt_overview(
   let robot = model.snapshot.robot.robot_id
   let pending = proof.open_attempts.filter(row => row.relevant(robot))
   let overview : Array[Html] = []
+  if !proof.complete && !pending.is_empty() {
+    overview.push(
+      p(
+        class="attempt-reason",
+        "Last known unresolved attempts. Current status is unconfirmed.",
+      ),
+    )
+  }
   if pending is [only] {
     overview.push(h2([attempt_value(Some(only.snapshot.task_id))]))
     overview.push(attempt_facts(only))
@@ -260,7 +268,11 @@ fn render_attempt_overview(
           class="attempt-all",
           type_="button",
           on_click=dispatch(OpenInspection("history")),
-          [span("View all attempts"), span(" (\{proof.execution_count})")],
+          if proof.complete {
+            [span("View all attempts"), span(" (\{proof.execution_count})")]
+          } else {
+            [span("View history")]
+          },
         ),
       ]),
     )

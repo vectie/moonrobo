@@ -2196,6 +2196,23 @@ fn render_bridge(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
 }
 
 ///|
+fn motion_axis(
+  label_text : String,
+  value : String,
+  change : (String) -> @rabbita.Cmd,
+) -> Html {
+  label(class="command-field", [
+    span(class="key-label", label_text),
+    input(
+      input_type=Number,
+      value~,
+      attrs=@html.Attrs::build().attribute("step", "any"),
+      on_input=change,
+    ),
+  ])
+}
+
+///|
 fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
   let snapshot = model.snapshot
   let safety = snapshot.safety
@@ -2215,16 +2232,17 @@ fn render_safety(dispatch : @rabbita.Emit[Msg], model : AppModel) -> Html {
     ),
     [
       div(class="command-editor", [
-        command_field("X", model.walk_x, 1, value => {
+        motion_axis("Forward (X)", model.walk_x, value => {
           dispatch(UpdateWalkX(value))
         }),
-        command_field("Yaw", model.walk_yaw, 1, value => {
+        motion_axis("Turn (yaw)", model.walk_yaw, value => {
           dispatch(UpdateWalkYaw(value))
         }),
-        command_field("Duration ms", model.walk_duration_ms, 100, value => {
+        command_field("Duration (ms)", model.walk_duration_ms, 100, value => {
           dispatch(UpdateWalkDuration(value))
         }),
       ]),
+      p(class="detail-copy", "Check the selected bridge for X and yaw units."),
       p(
         class="detail-copy",
         if operator_flow_blocked(model) {

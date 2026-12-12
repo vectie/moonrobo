@@ -93,6 +93,29 @@ fn ExecutionAttempt::relevant(self : ExecutionAttempt, robot : String) -> Bool {
 }
 
 ///|
+// Keep the last unresolved rows visible through a failed refresh. Never
+// carry a prior success, a verified count or permission into the new read.
+fn interrupted_history(
+  model : AppModel,
+  error : String?,
+) -> TaskExecutionProofResult {
+  let pending = match model.latest_task_execution_proof {
+    Some(previous) => previous.open_attempts
+    None => []
+  }
+  {
+    error,
+    execution_count: pending.length(),
+    verified_count: 0,
+    latest_snapshot_id: "",
+    latest: None,
+    open_attempts: pending,
+    closed_attempts: [],
+    complete: false,
+  }
+}
+
+///|
 fn TaskExecutionProofResult::needs_review(
   self : TaskExecutionProofResult,
   robot : String,

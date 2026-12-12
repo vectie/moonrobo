@@ -82,8 +82,11 @@ try {
   await wait('Sample workspace')
   await wait('Open Vectie T1 simulator')
   assert.equal(await page.locator('.moonrobo-mesh-viewer,.command-editor').count(), 0)
-  await click('#section-command')
+  await page.locator('#section-control').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('#section-command[aria-selected=true]:focus').waitFor()
   await page.locator('.command-editor').waitFor()
+  assert.equal(await page.locator('.command-editor input:invalid').count(), 0)
   const preview = page.locator('[data-mesh-viewer-loaded]').first()
   await preview.waitFor()
   // The optional E1 assembly has 50 geometry instances. Wait for the
@@ -207,6 +210,13 @@ try {
   await click('.history-clear')
   await cards.nth(3).waitFor()
   assert.equal(await cards.count(), 4)
+  await enter('operate')
+  scenario = 'missing'
+  await click('.cockpit-global-actions [aria-label="Refresh evidence"]')
+  await wait('Workspace unavailable')
+  await wait('Last known unresolved attempts')
+  assert.equal(await page.locator('.attempt-overview .attempt-receipt').textContent(), 'receipt-1')
+  assert.equal(await page.locator('.attempt-overview').getByText('receipt-latest').count(), 0)
   scenario = 'undated'
   await page.reload({ waitUntil: 'domcontentloaded' })
   await enter('tasks')

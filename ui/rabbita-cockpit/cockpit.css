@@ -227,6 +227,8 @@
 .app-shell .overview .operator-next-action:hover { background: var(--signal); border-color: var(--signal); }
 .app-shell .resume-action {
   min-height: 46px;
+  border-radius: 24px;
+  font-weight: 600;
   flex-shrink: 0;
   font-size: 14px;
   padding: 10px 20px;
@@ -329,6 +331,14 @@ body:has(#app) #moonsuite-language select { color: var(--muted) !important; min-
   .work-link { font-size: 14px; gap: 8px; }
   .work-value { max-width: 15ch; text-align: end; }
   .app-shell .operator-flow-step { min-width: 0; overflow-wrap: anywhere; }
+}
+/* At 200% browser zoom the laptop has a phone-width, landscape viewport.
+   Keep the first action above the bottom tabs without shrinking targets. */
+@media (max-width: 760px) and (max-height: 440px) {
+  .cockpit-main > .workspace-tabs { margin-bottom: 6px; }
+  .work-lead, .saved-view { padding-block: 4px 12px; gap: 10px; }
+  .work-title { font-size: 21px; }
+  .work-reason { margin-top: 4px; line-height: 1.35; }
 }
 @media (max-width: 760px), (max-height: 440px) {
   body:has(#app) #moonsuite-language {

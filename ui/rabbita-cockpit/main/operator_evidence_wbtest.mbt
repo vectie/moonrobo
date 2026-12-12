@@ -121,6 +121,31 @@ test "a later success cannot close a different attempt and missing time is not a
     operator_block({ ..ready, latest_task_execution_proof: Some(report), })
     is Some(OutcomeUnknown),
   )
+  let send = (_ : Msg) => @rabbita.none
+  let (_, loading) = update(send, RefreshSnapshot, {
+    ..ready,
+    latest_task_execution_proof: Some(report),
+  })
+  assert_eq(review_count(loading), 1)
+  let (_, offline) = update(send, SnapshotLoaded(Err("offline")), loading)
+  assert_true(operator_block(offline) is Some(HostUnavailable))
+  assert_true(robot_context_test_html(offline).contains("earlier"))
+  let (_, failed) = update(send, TaskExecutionProofLoaded(Err("interrupted")), {
+    ..ready,
+    latest_task_execution_proof: Some(report),
+  })
+  let stale = failed.latest_task_execution_proof.unwrap()
+  assert_true(operator_block(failed) is Some(HistoryUnavailable))
+  assert_false(stale.complete)
+  assert_true(stale.latest is None && stale.closed_attempts.is_empty())
+  assert_eq(review_count(failed), 1)
+  let robot = { ..ready.snapshot.robot, root: "different/book", }
+  let (_, switched) = update(
+    send,
+    SnapshotLoaded(Ok({ ..ready.snapshot, robot, })),
+    failed,
+  )
+  assert_true(switched.latest_task_execution_proof is None)
   let undated = parse_task_execution_proof_payload({
     "latest_snapshot_id": "",
     "execution_count": 1,

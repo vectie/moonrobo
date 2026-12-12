@@ -52,14 +52,15 @@ fn render_cockpit_header(
   model : AppModel,
 ) -> Html {
   let snapshot = model.snapshot
-  let (mode, mode_label) = if model.last_source == "sample fallback" {
+  let recorded = model.robot_context == "g1-simulation"
+  let (mode, mode_label) = if recorded {
+    ("read-only", "Recorded simulation")
+  } else if model.last_source == "sample fallback" {
     if model.loading {
       ("unavailable", "Connecting")
     } else {
       ("unavailable", "Offline")
     }
-  } else if model.robot_context == "g1-simulation" {
-    ("read-only", "Recorded simulation")
   } else if sample_frame(snapshot) {
     ("read-only", "Sample workspace")
   } else if snapshot.telemetry_source is Some(Recorded) {
@@ -101,7 +102,7 @@ fn render_cockpit_header(
           type_="button",
           title="Refresh evidence",
           attrs=@html.Attrs::build().aria_label("Refresh evidence"),
-          disabled=model.loading,
+          disabled=if recorded { model.loading_moondata } else { model.loading },
           on_click=dispatch(RefreshSnapshot),
           [robo_glyph("refresh"), span(class="visually-hidden", "Refresh")],
         ),
@@ -455,7 +456,15 @@ fn render_cockpit_shell(
       )
       .data_set(
         "snapshot-state",
-        if model.loading {
+        if model.robot_context == "g1-simulation" {
+          if model.loading_moondata {
+            "loading"
+          } else if model.latest_moondata is None {
+            "error"
+          } else {
+            "ready"
+          }
+        } else if model.loading {
           "loading"
         } else if model.error is Some(_) {
           "error"

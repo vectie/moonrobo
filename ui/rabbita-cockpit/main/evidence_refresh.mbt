@@ -21,7 +21,11 @@ fn load_operator_snapshot(
       latest_moonrobo_live_readiness: None,
       latest_platform_readiness: None,
       latest_platform_readiness_plan: None,
-      latest_task_execution_proof: None,
+      latest_task_execution_proof: if review_count(model) > 0 {
+        Some(interrupted_history(model, None))
+      } else {
+        None
+      },
     },
   )
 }

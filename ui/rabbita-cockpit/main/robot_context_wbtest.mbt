@@ -38,6 +38,11 @@ test "recorded robot remains selected across every workspace and section" {
 ///|
 test "recorded overview points to the model without preloading it and keeps E1 separate" {
   let recorded = { ..init_model(), robot_context: "g1-simulation", }
+  let (_, checking) = update(_ => @rabbita.none, RefreshSnapshot, recorded)
+  assert_false(checking.loading)
+  assert_true(checking.loading_moondata)
+  assert_true(robot_context_test_html(checking).contains("Recorded simulation"))
+  assert_false(robot_context_test_html(checking).contains("Noetix E1 Lab 01"))
   assert_false(
     robot_context_test_html(recorded).contains("recorded-robot-slot"),
   )

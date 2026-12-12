@@ -30,17 +30,29 @@ fn render_robot_selector(
   dispatch : @rabbita.Emit[Msg],
   model : AppModel,
 ) -> Html {
+  let workspace = if model.last_source == "sample fallback" {
+    "Workspace robot"
+  } else {
+    model.snapshot.robot.label
+  }
   let name = if model.robot_context == "g1-simulation" {
     "Unitree G1"
   } else {
-    model.snapshot.robot.label
+    workspace
   }
   @html.label(class="robot-picker", [
     @html.span(
       class="robot-name",
       attrs=@html.Attrs::build()
         .aria_hidden("true")
-        .data_set("i18n-scope", "content"),
+        .data_set(
+          "i18n-scope",
+          if model.last_source == "sample fallback" {
+            "system"
+          } else {
+            "content"
+          },
+        ),
       name,
     ),
     @html.select(
@@ -57,9 +69,16 @@ fn render_robot_selector(
         ),
         @html.option(
           value="workspace",
-          attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+          attrs=@html.Attrs::build().data_set(
+            "i18n-scope",
+            if model.last_source == "sample fallback" {
+              "system"
+            } else {
+              "content"
+            },
+          ),
           selected=model.robot_context == "workspace",
-          model.snapshot.robot.label,
+          workspace,
         ),
       ],
     ),

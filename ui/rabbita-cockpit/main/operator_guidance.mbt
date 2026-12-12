@@ -30,13 +30,18 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
   if model.last_source == "sample fallback" {
     return Some(HostUnavailable)
   }
-  if model.latest_task_execution_proof is Some(proof) &&
-    proof.needs_review(s.robot.robot_id) {
-    return Some(OutcomeUnknown)
-  }
-  if model.latest_task_execution_proof is Some(proof) &&
-    (proof.error is Some(_) || !proof.complete) {
-    return Some(HistoryUnavailable)
+  if model.latest_task_execution_proof is Some(proof) {
+    if proof.error is Some(_) {
+      return Some(HistoryUnavailable)
+    }
+    // A legacy report can identify a pending attempt even when it
+    // cannot establish the full history. It can never authorize work.
+    if proof.needs_review(s.robot.robot_id) {
+      return Some(OutcomeUnknown)
+    }
+    if !proof.complete {
+      return Some(HistoryUnavailable)
+    }
   }
   if !s.sidecar.command_available {
     return Some(MissingBridge)

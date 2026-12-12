@@ -2143,6 +2143,7 @@ fn update(
             remember_robot_context(robot_context),
             {
               ..selected,
+              loading: false,
               evidence_revision: model.evidence_revision + 1,
               ledger_revision: model.ledger_revision + 1,
               pending_reports: 0,
@@ -2200,13 +2201,15 @@ fn update(
         (@rabbita.none, model)
       }
     RefreshSnapshot => {
+      if model.robot_context == "g1-simulation" {
+        // A research RoboBook may contain only MoonData. The absence of
+        // a live workspace snapshot says nothing about its recordings.
+        return update(dispatch, RefreshMoonData, { ..model, loading: false, })
+      }
       let (cmd, snapshot) = load_operator_snapshot(
         dispatch,
         clear_pending_task_message(model),
       )
-      if model.robot_context != "workspace" {
-        return (cmd, snapshot)
-      }
       let (ledger, next) = update(dispatch, RefreshTaskMessages, snapshot)
       (@rabbita.batch([cmd, ledger]), next)
     }
@@ -2252,6 +2255,7 @@ fn update(
         {
           ..model,
           loading_moondata: false,
+          latest_moondata: None,
           moondata_status: "MoonData status unavailable: \{error}",
         },
       )
@@ -2261,6 +2265,7 @@ fn update(
       let workspace = if switched {
         {
           ..reset_command(model),
+          latest_task_execution_proof: None,
           history_filter: empty_history_filter(),
           inspection_path: [],
         }
@@ -2583,16 +2588,9 @@ fn update(
         @rabbita.none,
         {
           ..model,
-          latest_task_execution_proof: Some({
-            error: Some(error),
-            execution_count: 0,
-            verified_count: 0,
-            latest_snapshot_id: "",
-            latest: None,
-            open_attempts: [],
-            closed_attempts: [],
-            complete: false,
-          }),
+          latest_task_execution_proof: Some(
+            interrupted_history(model, Some(error)),
+          ),
         },
       )
     BootstrapPlatform =>
