@@ -31,8 +31,6 @@ fn main {
             emit(RefreshMoonData),
             emit(PollRuntimeHealth),
             emit(RefreshTaskMessages),
-            emit(RefreshUrdfEditorDocument),
-            emit(RefreshUrdfEditorHistory),
           ]),
         )
       },

@@ -21,3 +21,70 @@ test "the producer declares the telemetry source independently of frame names" {
     operator_block({ ..ready, snapshot: unknown, }) is Some(Unverified),
   )
 }
+
+///|
+test "late reports and failed reads cannot restore the previous ready state" {
+  let ready = verified_operator(init_model())
+  let send = (_ : Msg) => @rabbita.none
+  let (_, first) = update(send, RefreshReports, ready)
+  let (_, second) = update(send, RefreshReports, first)
+  assert_true(operator_block(second) is Some(Unverified))
+  let deliver = (msg : Msg, model : AppModel) => {
+    update(send, EvidenceReply(second.evidence_revision, msg), model).1
+  }
+  let supervisor = deliver(
+    RuntimeSupervisorLoaded(Ok(ready.runtime_supervisor_status)),
+    second,
+  )
+  let proof = deliver(
+    TaskExecutionProofLoaded(Ok(ready.latest_task_execution_proof.unwrap())),
+    supervisor,
+  )
+  let live = deliver(MoonroboLiveReadinessLoaded(Err("unavailable")), proof)
+  let last = deliver(PlatformReadinessLoaded(Err("missing")), live)
+  assert_eq(last.pending_reports, 0)
+  assert_true(last.latest_platform_readiness is None)
+  let (_, late) = update(
+    send,
+    EvidenceReply(
+      first.evidence_revision,
+      MoonroboLiveReadinessLoaded(
+        Ok(ready.latest_moonrobo_live_readiness.unwrap()),
+      ),
+    ),
+    last,
+  )
+  assert_true(late.latest_moonrobo_live_readiness is None)
+  assert_true(operator_block(late) is Some(Unverified))
+}
+
+///|
+test "active snapshots are scoped to a book and an in-flight refresh survives a poll" {
+  let ready = verified_operator(init_model())
+  let other = {
+    ..ready.latest_platform_readiness.unwrap(),
+    root: "other/book",
+  }
+  assert_true(
+    operator_block({ ..ready, latest_platform_readiness: Some(other), })
+    is Some(Unverified),
+  )
+  let send = (_ : Msg) => @rabbita.none
+  let (_, first) = update(send, RefreshSnapshot, ready)
+  let (_, next) = update(send, RefreshSnapshot, first)
+  let (_, poll) = update(send, RefreshReports, next)
+  assert_eq(poll.evidence_revision, next.evidence_revision)
+  let (_, old) = update(
+    send,
+    EvidenceReply(first.evidence_revision, SnapshotLoaded(Ok(ready.snapshot))),
+    poll,
+  )
+  assert_true(old.loading)
+  assert_true(old.latest_task_execution_proof is None)
+  let (_, current) = update(
+    send,
+    EvidenceReply(next.evidence_revision, SnapshotLoaded(Err("offline"))),
+    old,
+  )
+  assert_true(operator_block(current) is Some(HostUnavailable))
+}

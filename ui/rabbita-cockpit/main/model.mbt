@@ -747,6 +747,8 @@ struct UrdfEditorTransformCommit {
 #warnings("-unused_field")
 struct AppModel {
   snapshot : @cockpit.CockpitSnapshot
+  evidence_revision : Int32
+  pending_reports : Int32
   robot_context : String
   active_view : String
   operate_section : String
@@ -985,6 +987,9 @@ enum Msg {
   SelectCockpitView(String)
   SelectCockpitSection(String)
   RefreshSnapshot
+  LoadSnapshot
+  RefreshReports
+  EvidenceReply(Int32, Msg)
   SnapshotLoaded(Result[@cockpit.CockpitSnapshot, String])
   RefreshMoonData
   MoonDataLoaded(Result[MoonDataStatusResult, String])
@@ -1428,6 +1433,8 @@ fn default_urdf_import_source() -> String {
 fn init_model() -> AppModel {
   {
     snapshot: sample_snapshot(),
+    evidence_revision: 0,
+    pending_reports: 0,
     robot_context: initial_robot_context(),
     active_view: "operate",
     operate_section: "control",
@@ -2175,16 +2182,23 @@ fn update(
         (@rabbita.none, model)
       }
     RefreshSnapshot =>
-      (
-        fetch_snapshot(dispatch, model.source_url),
-        {
-          ..clear_pending_task_message(model),
-          loading: true,
-          error: None,
-          latest_moonrobo_live_readiness: None,
-          latest_platform_readiness: None,
-        },
-      )
+      update(dispatch, LoadSnapshot, clear_pending_task_message(model))
+    LoadSnapshot => load_operator_snapshot(dispatch, model)
+    RefreshReports => refresh_operator_reports(dispatch, model)
+    EvidenceReply(revision, reply) =>
+      if revision == model.evidence_revision {
+        let (cmd, next) = update(dispatch, reply, model)
+        match reply {
+          RuntimeSupervisorLoaded(_)
+          | PlatformReadinessLoaded(_)
+          | MoonroboLiveReadinessLoaded(_)
+          | TaskExecutionProofLoaded(_) =>
+            (cmd, { ..next, pending_reports: model.pending_reports - 1, })
+          _ => (cmd, next)
+        }
+      } else {
+        (@rabbita.none, model)
+      }
     RefreshMoonData =>
       (
         fetch_moondata_status(dispatch, model.moondata_url),
@@ -2215,7 +2229,7 @@ fn update(
       )
     SnapshotLoaded(Ok(snapshot)) =>
       (
-        fetch_runtime_supervisor_status(dispatch, model.runtime_supervisor_url),
+        read_workspace_evidence(dispatch, model),
         {
           ..model,
           snapshot,
@@ -2225,13 +2239,10 @@ fn update(
         },
       )
     RuntimeSupervisorLoaded(Ok(status)) =>
-      (
-        read_workspace_evidence(dispatch, model),
-        { ..model, runtime_supervisor_status: status, },
-      )
+      (@rabbita.none, { ..model, runtime_supervisor_status: status, })
     RuntimeSupervisorLoaded(Err(error)) =>
       (
-        read_workspace_evidence(dispatch, model),
+        @rabbita.none,
         {
           ..model,
           runtime_supervisor_status: {
@@ -2254,24 +2265,11 @@ fn update(
           fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_runtime_log(dispatch, model.runtime_log_url),
           fetch_runtime_validation(dispatch, model.runtime_validation_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
           fetch_robo_session(dispatch, model.robo_session_url),
           fetch_robo_loop_history(dispatch, model.robo_loops_url),
           fetch_robo_turn_history(dispatch, model.robo_turns_url),
           schedule_runtime_health_poll(dispatch),
-          fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
         ]),
         {
           ..model,
@@ -2356,19 +2354,7 @@ fn update(
           fetch_runtime_calibration(
             dispatch, "/api/moonclaw/runtime-calibration/latest",
           ),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
         ]),
         {
           ..model,
@@ -2402,6 +2388,8 @@ fn update(
         @rabbita.none,
         {
           ..model,
+          latest_platform_readiness: None,
+          latest_platform_readiness_plan: None,
           platform_readiness_status: "Platform readiness rejected: \{error}",
         },
       )
@@ -2419,6 +2407,7 @@ fn update(
         @rabbita.none,
         {
           ..model,
+          latest_moonrobo_live_readiness: None,
           moonrobo_live_readiness_status: "Live readiness rejected: \{error}",
         },
       )
@@ -2511,19 +2500,7 @@ fn update(
     ProofSessionRan(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
           fetch_robo_session(dispatch, model.robo_session_url),
@@ -2564,18 +2541,7 @@ fn update(
     LoopProven(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
           fetch_robo_session(dispatch, model.robo_session_url),
@@ -2632,19 +2598,7 @@ fn update(
     PlatformBootstrapped(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_live_closure(dispatch, model.live_closure_url),
-          fetch_live_exercises(dispatch, model.live_exercises_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
           fetch_moongate_status(dispatch, model.moongate_url),
@@ -2680,17 +2634,7 @@ fn update(
     RuntimeProven(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_platform_proof_sessions(
-            dispatch,
-            model.platform_proof_sessions_url,
-          ),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
+          dispatch(RefreshReports),
           fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
@@ -2732,13 +2676,7 @@ fn update(
     UrdfModelImported(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_snapshot(dispatch, model.source_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_moonrobo_live_readiness(
-            dispatch,
-            model.moonrobo_live_readiness_url,
-          ),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
+          dispatch(LoadSnapshot),
           fetch_moongate_status(dispatch, model.moongate_url),
           fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
           fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
@@ -3035,7 +2973,7 @@ fn update(
       )
     RuntimeLaunchPrepared(Ok(result)) =>
       (
-        fetch_snapshot(dispatch, model.source_url),
+        dispatch(LoadSnapshot),
         {
           ..model,
           loading: true,
@@ -3064,7 +3002,7 @@ fn update(
     RuntimeStarted(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_runtime_log(dispatch, model.runtime_log_url),
           fetch_runtime_validation(dispatch, model.runtime_validation_url),
@@ -3097,7 +3035,7 @@ fn update(
     RuntimeStopped(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_runtime_log(dispatch, model.runtime_log_url),
           fetch_runtime_validation(dispatch, model.runtime_validation_url),
@@ -3140,7 +3078,7 @@ fn update(
     RuntimeEmergencyStopped(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_runtime_health(dispatch, model.runtime_health_url),
           fetch_runtime_log(dispatch, model.runtime_log_url),
           fetch_runtime_validation(dispatch, model.runtime_validation_url),
@@ -3254,8 +3192,7 @@ fn update(
             result.next_validation_route,
           ),
           fetch_platform_queue(dispatch, model.platform_queue_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
+          dispatch(RefreshReports),
         ]),
         {
           ..model,
@@ -3616,7 +3553,7 @@ fn update(
       let commands = if auto_review {
         if inline_loaded {
           [
-            fetch_snapshot(dispatch, model.source_url),
+            dispatch(LoadSnapshot),
             fetch_task_message_review(
               dispatch,
               task_message_detail_route(result.task_id),
@@ -3624,7 +3561,7 @@ fn update(
           ]
         } else {
           [
-            fetch_snapshot(dispatch, model.source_url),
+            dispatch(LoadSnapshot),
             fetch_task_message_review(
               dispatch,
               task_message_detail_route(result.task_id),
@@ -3635,12 +3572,12 @@ fn update(
         }
       } else if inline_loaded {
         [
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
         ]
       } else {
         [
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
         ]
@@ -3738,15 +3675,12 @@ fn update(
     RoboLoopRan(Ok(result)) =>
       (
         @rabbita.batch([
-          fetch_snapshot(dispatch, model.source_url),
+          dispatch(LoadSnapshot),
           fetch_robo_session(dispatch, model.robo_session_url),
           fetch_robo_loop_history(dispatch, model.robo_loops_url),
           fetch_robo_turn_history(dispatch, model.robo_turns_url),
           fetch_task_messages(dispatch, model.task_message_ledger_url),
           fetch_task_conversation(dispatch, model.task_conversation_url),
-          fetch_platform_readiness(dispatch, model.platform_readiness_url),
-          fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-          fetch_task_execution_proof(dispatch, model.task_executions_url),
           fetch_moongate_status(dispatch, model.moongate_url),
           fetch_platform_queue(dispatch, model.platform_queue_url),
         ]),
@@ -3877,7 +3811,7 @@ fn update(
       )
     ObservationRunCompleted(Ok(result)) =>
       (
-        fetch_snapshot(dispatch, model.source_url),
+        dispatch(LoadSnapshot),
         {
           ..model,
           loading: true,
@@ -4882,7 +4816,7 @@ fn reviewed_status_or_snapshot(
   match active_task_message_id(model) {
     Some(task_id) =>
       fetch_task_message_status(dispatch, task_message_status_route(task_id))
-    None => fetch_snapshot(dispatch, model.source_url)
+    None => dispatch(LoadSnapshot)
   }
 }
 
@@ -4894,28 +4828,6 @@ fn task_message_action_route(task_id : String, action : String) -> String {
     action
   }
   "/api/moonbook/task-messages/\{task_id}/\{route_action}"
-}
-
-///|
-fn read_workspace_evidence(
-  dispatch : (Msg) -> @rabbita.Cmd,
-  model : AppModel,
-) -> @rabbita.Cmd {
-  @rabbita.batch([
-    fetch_moongate_status(dispatch, model.moongate_url),
-    fetch_platform_readiness(dispatch, model.platform_readiness_url),
-    fetch_moonrobo_live_readiness(dispatch, model.moonrobo_live_readiness_url),
-    fetch_platform_loop_proof(dispatch, model.platform_loop_proof_url),
-    fetch_platform_proof_sessions(dispatch, model.platform_proof_sessions_url),
-    fetch_live_closure(dispatch, model.live_closure_url),
-    fetch_live_exercises(dispatch, model.live_exercises_url),
-    fetch_task_execution_proof(dispatch, model.task_executions_url),
-    fetch_robo_session(dispatch, model.robo_session_url),
-    fetch_robo_loop_history(dispatch, model.robo_loops_url),
-    fetch_robo_turn_history(dispatch, model.robo_turns_url),
-    fetch_urdf_editor_document(dispatch, model.urdf_editor_document_url),
-    fetch_urdf_editor_history(dispatch, model.urdf_editor_history_url),
-  ])
 }
 
 ///|

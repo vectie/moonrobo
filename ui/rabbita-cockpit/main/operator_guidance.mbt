@@ -54,7 +54,8 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
   if s.read_only {
     return Some(ReadOnly)
   }
-  guard model.latest_moonrobo_live_readiness is Some(live) &&
+  guard model.pending_reports == 0 &&
+    model.latest_moonrobo_live_readiness is Some(live) &&
     live.robot_id == s.robot.robot_id &&
     live.bridge_id == s.bridge.bridge_id &&
     live.physical_execution_allowed == "true" &&
@@ -69,6 +70,7 @@ fn operator_block(model : AppModel) -> OperatorBlock? {
     proof.latest_status != "error" &&
     model.latest_platform_readiness is Some(report) &&
     report.ready &&
+    report.root == s.robot.root &&
     report.robot_id == s.robot.robot_id else {
     return Some(Unverified)
   }
