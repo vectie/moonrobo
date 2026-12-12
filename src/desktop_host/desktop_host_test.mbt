@@ -157,6 +157,14 @@ test "desktop host describes browser burst routes" {
     }),
   )
   assert_true(routes.any(route => route.path == "/api/moonrobo/executions"))
+  for verb in ["GET", "POST"] {
+    assert_true(
+      routes.any(route => {
+        route.path == "/api/moonrobo/job-observations" &&
+        route.http_method == verb
+      }),
+    )
+  }
   assert_true(
     routes.any(route => route.path == "/api/moonrobo/executions/feedback"),
   )

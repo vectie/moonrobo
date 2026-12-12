@@ -53,7 +53,7 @@ async function startCockpit() {
   const { ready, loadRegistry } = installRobotContext({ hostUrl })
   await ready
   await import('/main.js')
-  const panels = reviewPanels(app)
+  const panels = reviewPanels(app, hostUrl)
   const syncEvidence = () => {
     panels.attach('#console-checks', slot => mountConsoleChecks({ app, hostUrl, frames, slot }))
     panels.attach('#evidence-review', panels.mount)

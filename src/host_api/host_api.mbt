@@ -1362,6 +1362,9 @@ pub fn route_with_body(
     )
   }
   let digital_prefix = "/api/moonrobo/digital-trials/"
+  if path == job_observations_path() && http_method is ("GET" | "POST") {
+    return job_observations_response(root, http_method, body)
+  }
   if http_method == "GET" && path.has_prefix(learning_experiments_path() + "/") {
     if learning_replay_parts(path) is Some([_, "replay", ..]) {
       return learning_replay_response(root, path)

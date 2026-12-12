@@ -34,6 +34,7 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/x/fs" @fsx,
+  "moonbitlang/core/encoding/utf8",
 }
 
 supported_targets = "native"
@@ -41,5 +42,4 @@ supported_targets = "native"
 import {
   "vectie/moonrobo/src/moondata_blob",
   "vectie/moonrobo/src/moondata_index",
-  "moonbitlang/core/encoding/utf8",
 } for "test"

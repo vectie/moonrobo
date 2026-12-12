@@ -177,6 +177,16 @@ pub fn route_catalog() -> Array[DesktopRoute] {
     },
     {
       http_method: "GET",
+      path: @host_api.job_observations_path(),
+      body: "read observed pick, carry and place attempts from this RoboBook",
+    },
+    {
+      http_method: "POST",
+      path: @host_api.job_observations_path(),
+      body: "save operator observations without submitting a robot task",
+    },
+    {
+      http_method: "GET",
       path: @host_api.task_executions_path(),
       body: "task execution proof report from persisted RoboBook snapshots",
     },

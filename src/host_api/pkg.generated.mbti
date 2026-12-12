@@ -78,6 +78,8 @@ pub fn is_learning_replay_asset_path(String) -> Bool
 
 pub fn is_moonbook_task_message_status_path(String) -> Bool
 
+pub fn job_observations_path() -> String
+
 pub fn learning_experiments_path() -> String
 
 pub fn learning_experiments_response(String) -> HostApiResponse
