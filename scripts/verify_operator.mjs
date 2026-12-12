@@ -139,9 +139,20 @@ try {
   if (process.env.MOONROBO_SEED === '1') assert.equal(objects, 6)
   await click('#section-telemetry')
   const viewerLinks = page.locator('.camera-viewer-links a')
+  await viewerLinks.first().waitFor()
   assert.deepEqual(await viewerLinks.evaluateAll(links => links.map(a => [a.href, a.target])), [
     ['http://127.0.0.1:4195/', '_blank'], ['http://127.0.0.1:4196/', '_blank'],
   ])
+  // Exercise the click without reaching either optional local service.
+  await page.context().route(/^http:\/\/127\.0\.0\.1:419[56]\//, route =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Viewer fixture</title>' }))
+  for (const link of await viewerLinks.all()) {
+    const [viewer] = await Promise.all([page.waitForEvent('popup'), link.click()])
+    await viewer.waitForLoadState('domcontentloaded')
+    assert.equal(await viewer.title(), 'Viewer fixture')
+    await viewer.close()
+    assert.ok(await page.locator('#section-telemetry[aria-selected=true]').isVisible())
+  }
   const replay = '[data-open-workspace-tool="telemetry-review"]'
   const projection = fileURLToPath(new URL('../fixtures/cockpit-telemetry-plot.json', import.meta.url))
   for (const [language, width] of [['zh-Hans', 320], ['en-US', 390]]) {

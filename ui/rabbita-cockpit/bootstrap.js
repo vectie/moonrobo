@@ -55,6 +55,12 @@ mountDesignWorkbench({
 const app = document.getElementById('app')
 installInspectionFocus(app)
 
+// Rabbita routes every anchor click through the SPA, including target="_blank".
+// Let the web view open these two viewer links with its normal browser action.
+app.addEventListener('click', event => {
+  if (event.target.closest?.('.camera-viewer-links a[target="_blank"]')) event.stopPropagation()
+}, true)
+
 async function startCockpit() {
   const hostUrl = globalThis.__MOONROBO_HOST_URL
   const parking = document.getElementById('learning-workspace-parking')
