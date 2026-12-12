@@ -70,6 +70,19 @@ fn urdf_model(book : @runtime.LoadedRoboBook) -> @urdf.UrdfModel? {
 }
 
 ///|
+test "activity uses receipt time even when file order differs" {
+  let book = loaded_book()
+  let health = @core.bridge_ok(book.profile.bridge.id, book.profile.id)
+  let receipt = pipeline_result(book, health).receipt
+  let recent = { ..receipt, receipt_id: "a", started_at_ms: 200L, }
+  let earlier = { ..receipt, receipt_id: "z", started_at_ms: 100L, }
+  assert_eq(@cockpit.latest_receipt([recent, earlier]).unwrap().receipt_id, "a")
+  let tied = { ..earlier, started_at_ms: 200L, }
+  assert_eq(@cockpit.latest_receipt([recent, tied]).unwrap().receipt_id, "z")
+  assert_true(@cockpit.latest_receipt([]) is None)
+}
+
+///|
 test "cockpit projection composes first-screen state" {
   let book = loaded_book()
   let health = @core.bridge_ok(

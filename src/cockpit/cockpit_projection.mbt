@@ -1037,7 +1037,15 @@ pub fn latest_receipt(
   if receipts.is_empty() {
     None
   } else {
-    Some(receipt_summary(receipts[receipts.length() - 1]))
+    // RoboBook lists files by name. Use the time of the action, keeping the
+    // previous last-entry tie break for undated and simultaneous receipts.
+    let mut latest = receipts[0]
+    for receipt in receipts {
+      if receipt.started_at_ms >= latest.started_at_ms {
+        latest = receipt
+      }
+    }
+    Some(receipt_summary(latest))
   }
 }
 
