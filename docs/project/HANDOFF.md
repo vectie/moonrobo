@@ -43,6 +43,11 @@
 - The default X value of 0.10 failed native number-input validation with
   the integer step. Check fractional axes and keyboard tab focus in the
   [operator smoke test](../../scripts/verify_operator.mjs).
+- The picker can change before the workspace URL and book have caught up.
+  In reload tests wait for both `robot=workspace` and the ready library.
+  Check the simulator action on a first visit and the saved comparison
+  action on return. At compact heights the secondary action can be below
+  the fold.
 
 ## 2026-12-12 · Comparing evidence across attempts
 

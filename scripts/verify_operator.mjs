@@ -12,7 +12,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 890 }, serviceWorkers: 'block' })
   page.setDefaultTimeout(20000)
   const writes = [], errors = [], external = []
-  let scenario = 'example'
+  let scenario = 'long-name'
+  const longName = 'Noetix E1 Lab 01 · North entrance calibration table 2026 / 左侧试验台'
   const conditions = { object: 'Cup', route: 'A → B', finish: 'Upright' }
   const attempts = ['m1', 'm2', 'm3', 't1', 't2', 't3'].map(reference => ({
     reference, source: reference.startsWith('m') ? 'Manual' : 'Physical T1',
@@ -44,6 +45,11 @@ try {
         latest_snapshot_id: 'snapshot-999', latest: executions.at(-1), executions } })
     }
     if (url.pathname === '/api/cockpit/snapshot') {
+      if (scenario === 'long-name') {
+        const snapshot = await (await route.fetch()).json()
+        snapshot.robot.label = longName
+        return route.fulfill({ json: snapshot })
+      }
       if (scenario === 'missing') return route.fulfill({ status: 503, json: { message: 'unavailable' } })
       if (scenario === 'stale') {
         const snapshot = await (await route.fetch()).json()
@@ -54,7 +60,7 @@ try {
         return route.fulfill({ json: snapshot })
       }
     }
-    if (['uncertain', 'undated'].includes(scenario) && url.pathname === '/api/moonrobo/executions') {
+    if (['uncertain', 'undated', 'shared-id'].includes(scenario) && url.pathname === '/api/moonrobo/executions') {
       const closed = { status: 'verified', unresolved: false, verified: true,
         snapshot: { task_id: 'example-attempt', snapshot_id: 'try-1', receipt_id: 'receipt-old', captured_at_ms: '1000' } }
       const failed = { status: 'failed', unresolved: false, verified: false,
@@ -67,6 +73,12 @@ try {
           bridge_request_id: 'bridge-1', captured_at_ms: '3000' } }
       const latest = { status: 'verified', unresolved: false, verified: true,
         snapshot: { task_id: 'independent', snapshot_id: 'closed-2', receipt_id: 'receipt-latest', captured_at_ms: '4000' } }
+      if (scenario === 'shared-id') {
+        const other = { ...open, command_outcome_status: 'feedback-mismatch',
+          snapshot: { ...open.snapshot, receipt_id: 'receipt-2', bridge_request_id: 'bridge-2', captured_at_ms: '3500' } }
+        return route.fulfill({ json: { execution_count: 3, verified_count: 1,
+          latest_snapshot_id: 'closed-2', latest, executions: [open, other, latest] } })
+      }
       return route.fulfill({ json: { execution_count: 4, verified_count: 2,
         latest_snapshot_id: 'closed-2', latest, executions: [closed, failed, open, latest] } })
     }
@@ -76,9 +88,37 @@ try {
   const enter = name => click('[data-workspace="' + name + '"]')
   const wait = text => page.getByText(text, { exact: false }).first().waitFor()
   const fits = async () => assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
+  const inView = async selector => {
+    const element = page.locator(selector).first()
+    await element.waitFor()
+    assert.ok(await element.evaluate(node => {
+      const { left, right, top, bottom } = node.getBoundingClientRect()
+      const header = document.querySelector('.cockpit-header').getBoundingClientRect()
+      const nav = document.querySelector('.cockpit-nav').getBoundingClientRect()
+      return left >= 0 && right <= innerWidth && top >= (node.closest('.cockpit-header') ? 0 : header.bottom) &&
+        bottom <= (nav.top > innerHeight / 2 ? nav.top : innerHeight)
+    }), selector + ' must be visible before scrolling at ' + page.viewportSize().width + 'px')
+  }
+  const checkOverview = async action => {
+    const identity = page.locator('.robot-name')
+    for (const [width, height] of [[1280, 720], [640, 360], [390, 844], [320, 620]]) {
+      await page.setViewportSize({ width, height })
+      await fits()
+      assert.equal(await identity.textContent(), longName)
+      assert.ok(await identity.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight))
+      await inView('.header-action.emergency')
+      await inView(action)
+      assert.ok(await page.locator('.header-action.emergency').evaluate(el => el.getBoundingClientRect().height >= 44))
+    }
+  }
   await page.goto(host.href, { waitUntil: 'domcontentloaded' })
   const languages = page.locator('#moonsuite-language select')
   await languages.selectOption('en-US')
+  await wait('Open Vectie T1 simulator')
+  await checkOverview('.operator-next-action')
+  await page.setViewportSize({ width: 1360, height: 890 })
+  scenario = 'example'
+  await page.reload({ waitUntil: 'domcontentloaded' })
   await wait('Sample workspace')
   await wait('Open Vectie T1 simulator')
   assert.equal(await page.locator('.moonrobo-mesh-viewer,.command-editor').count(), 0)
@@ -122,12 +162,20 @@ try {
   await click('[data-hold] summary')
   await wait('影子测试通过')
   await fits()
-  await page.locator('#workspace-robot').selectOption('g1-simulation')
+  const picker = page.locator('#workspace-robot')
+  const returnToWorkspace = async () => {
+    await picker.selectOption('workspace')
+    // A robot change is persisted after rendering. Reload only once that
+    // navigation has committed and the book is available again.
+    await page.waitForURL(url => url.searchParams.get('robot') === 'workspace')
+    await page.locator('.app-shell[data-robot-context="workspace"][data-snapshot-state="ready"] [data-job]').waitFor()
+  }
+  await picker.selectOption('g1-simulation')
   await wait('此 RoboBook 暂无 G1 实验')
   assert.equal(await page.locator('.review-panel').count(), 0)
   await click('#section-replay')
   assert.equal(await page.locator('#lw-show-recordings').isHidden(), true)
-  await page.locator('#workspace-robot').selectOption('workspace')
+  await returnToWorkspace()
   await languages.selectOption('en-US')
   await page.reload({ waitUntil: 'domcontentloaded' })
   await wait('Continue comparison')
@@ -138,6 +186,30 @@ try {
   assert.deepEqual(await page.locator('[data-choose-ref]').evaluateAll(
     nodes => nodes.map(node => node.dataset.chooseRef)), ['t2', 't3'])
   await fits()
+  // Keep an unfinished observation across navigation and a canceled robot switch.
+  await click('[data-choose-ref="t2"]')
+  const minutes = page.locator('[data-job] [name="minutes"]')
+  await minutes.fill('1.75')
+  await enter('operate')
+  await click('.resume-action')
+  await minutes.waitFor()
+  assert.equal(await entry.inputValue(), 'ref:t2')
+  assert.equal(await minutes.inputValue(), '1.75')
+  const switchWithDraft = async discard => {
+    const handled = page.waitForEvent('dialog').then(async dialog => {
+      const message = dialog.message()
+      if (discard) await dialog.accept()
+      else await dialog.dismiss()
+      assert.match(message, /Discard unsaved comparison entries/)
+    })
+    await Promise.all([handled, picker.selectOption('g1-simulation')])
+  }
+  await switchWithDraft(false)
+  assert.equal(await picker.inputValue(), 'workspace')
+  assert.equal(await minutes.inputValue(), '1.75')
+  await switchWithDraft(true)
+  await wait('No G1 experiments in this RoboBook')
+  await returnToWorkspace()
   saved = 6
   await page.reload({ waitUntil: 'domcontentloaded' })
   await wait('View completed comparison')
@@ -163,17 +235,6 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await wait(text)
     assert.equal(await page.locator('.operator-next-action.is-danger').count(), 0)
-  }
-  const inView = async selector => {
-    const element = page.locator(selector).first()
-    await element.waitFor()
-    assert.ok(await element.evaluate(node => {
-      const { left, right, top, bottom } = node.getBoundingClientRect()
-      const header = document.querySelector('.cockpit-header').getBoundingClientRect()
-      const nav = document.querySelector('.cockpit-nav').getBoundingClientRect()
-      return left >= 0 && right <= innerWidth && top >= (node.closest('.cockpit-header') ? 0 : header.bottom) &&
-        bottom <= (nav.top > innerHeight / 2 ? nav.top : innerHeight)
-    }), selector + ' must be visible before scrolling')
   }
   for (const [width, height] of [[1280,720],[390,844]]) {
     await page.setViewportSize({ width, height })
@@ -238,6 +299,39 @@ try {
   await wait('receipt-0')
   assert.equal(await cards.count(), 1)
   await fits()
+
+  // Both pending rows share their task and snapshot. Follow the receipt
+  // through a language change and two keyboard returns to the original view.
+  scenario = 'shared-id'
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await wait('Review attempts')
+  await page.locator('.operator-next-action').press('Enter')
+  await cards.nth(1).waitFor()
+  assert.equal(await cards.count(), 2)
+  assert.equal(await page.locator('.attempt-detail').count(), 0)
+  const conflict = cards.filter({ hasText: 'receipt-2' }).locator('.attempt-link')
+  await conflict.press('Enter')
+  await page.locator('.attempt-detail:focus').waitFor()
+  const detail = page.locator('.attempt-detail')
+  assert.equal(await detail.locator('.attempt-receipt').textContent(), 'receipt-2')
+  assert.equal(await detail.locator('.attempt-feedback').textContent(), 'Conflicting evidence')
+  assert.equal(await detail.getByText('bridge-2', { exact: true }).count(), 1)
+  await languages.selectOption('zh-Hans')
+  await wait('返回')
+  assert.equal(await detail.locator('.attempt-receipt').textContent(), 'receipt-2')
+  await page.locator('.inspection-back').press('Enter')
+  await conflict.waitFor()
+  assert.equal(await conflict.evaluate(el => el === document.activeElement), true)
+  assert.equal(await cards.count(), 2)
+  await page.locator('.inspection-back').press('Enter')
+  await page.locator('.operator-next-action:focus').waitFor()
+  await languages.selectOption('en-US')
+
+  scenario = 'long-name'
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await wait('Open Vectie T1 simulator')
+  await wait('Continue comparison')
+  await checkOverview('.resume-action')
   assert.deepEqual(errors, [])
   assert.deepEqual(writes, [])
   assert.deepEqual(external, [])
