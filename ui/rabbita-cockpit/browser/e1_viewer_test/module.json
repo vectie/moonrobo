@@ -1,0 +1,13 @@
+{
+  "target": "e1/viewer.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs/promises",
+    "node:crypto",
+    "./viewer.js"
+  ],
+  "dynamic": {}
+}

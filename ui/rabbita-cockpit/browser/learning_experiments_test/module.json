@@ -1,0 +1,14 @@
+{
+  "target": "learning-experiments.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "jsdom",
+    "./learning-workspace.js",
+    "./recorded-robot.js",
+    "./learning-experiments.js"
+  ],
+  "dynamic": {}
+}

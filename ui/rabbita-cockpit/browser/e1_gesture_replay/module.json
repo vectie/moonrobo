@@ -1,0 +1,11 @@
+{
+  "target": "e1/gesture-replay.js",
+  "suspend": false,
+  "exports": [
+    "parseGestureReplay",
+    "replayFrameAt",
+    "replayCurves"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

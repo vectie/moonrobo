@@ -1,14 +1,2 @@
-export const g1Messages = {
-  'Archived G1 example · Recorded results only': '已归档的 G1 示例 · 仅含评测记录',
-  'Experiment type': '实验类型',
-  'Review results': '查看评测结果',
-  'G1 demo': 'G1 演示',
-  'E1 demo': 'E1 演示',
-  'G1 · 14,000 rounds': 'G1 · 14,000 轮实测',
-  'Noetix E1 · Retrained 36/40': 'Noetix E1 · 重训 36/40',
-  'The requested experiment is unavailable in this RoboBook. Choose an experiment or refresh.': '当前 RoboBook 中找不到该实验。请选择其他实验或刷新。',
-  'This experiment no longer lists the saved candidate. Choose another experiment.': '该实验中已找不到保存的候选。请选择其他实验。',
-  'The saved trial or sample has changed or is missing. Choose a candidate to inspect its current trials.': '保存的试验或采样已变更或缺失。请选择候选查看当前试验。',
-  'This experiment no longer has the saved 3D recording. Choose another experiment.': '该实验中已找不到保存的 3D 回放。请选择其他实验。',
-  'The saved recording or time is unavailable. Choose a recorded action to start again.': '保存的回放或时间点不可用。请选择已录制的动作重新查看。',
-}
+// Generated from browser/public_g1_messages by moon run build-browser.mbtx
+function g(t){this.val=t}var P=(t,e,o)=>{t[e]=o},j=()=>new Object,y=()=>{};function c(t,e){this.buf=t,this.len=e}var m=R(E());function R(t){return new g(t)}function x(){return y()}function w(t,e,o){P(t,e,o)}function E(){return x()}function b(t){let e=j(),o=t.len,a=t.buf,n=0;for(;;){let i=n;if(i<o){let _=a[i],r=_._0,s=_._1;w(e,r,s),n=i+1|0;continue}else break}return e}function p(t){let o={_0:"Archived G1 example · Recorded results only",_1:"已归档的 G1 示例 · 仅含评测记录"},n={_0:"Experiment type",_1:"实验类型"},_={_0:"Review results",_1:"查看评测结果"},s={_0:"G1 demo",_1:"G1 演示"},u={_0:"E1 demo",_1:"E1 演示"},d={_0:"G1 · 14,000 rounds",_1:"G1 · 14,000 轮实测"},l={_0:"Noetix E1 · Retrained 36/40",_1:"Noetix E1 · 重训 36/40"},$={_0:"The requested experiment is unavailable in this RoboBook. Choose an experiment or refresh.",_1:"当前 RoboBook 中找不到该实验。请选择其他实验或刷新。"},h={_0:"This experiment no longer lists the saved candidate. Choose another experiment.",_1:"该实验中已找不到保存的候选。请选择其他实验。"},f={_0:"The saved trial or sample has changed or is missing. Choose a candidate to inspect its current trials.",_1:"保存的试验或采样已变更或缺失。请选择候选查看当前试验。"},v={_0:"This experiment no longer has the saved 3D recording. Choose another experiment.",_1:"该实验中已找不到保存的 3D 回放。请选择其他实验。"},M="保存的回放或时间点不可用。请选择已录制的动作重新查看。";return m.val=b(new c([o,n,_,s,u,d,l,$,h,f,v,{_0:"The saved recording or time is unavailable. Choose a recorded action to start again.",_1:M}],12)),b(new c([{_0:"g1Messages",_1:m.val}],1))}var{g1Messages:B}=p({meta:{url:import.meta.url,env:import.meta.env}});export{B as g1Messages};

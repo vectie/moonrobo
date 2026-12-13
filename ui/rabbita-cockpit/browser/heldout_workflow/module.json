@@ -1,0 +1,9 @@
+{
+  "target": "heldout/workflow.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "./playback.js"
+  ],
+  "dynamic": {}
+}

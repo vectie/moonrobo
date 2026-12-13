@@ -1,0 +1,12 @@
+{
+  "target": "public/moonsuite-i18n.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "./workspace-messages.js",
+    "./learning-messages.js",
+    "./status-messages.js",
+    "./translate-copy.js"
+  ],
+  "dynamic": {}
+}

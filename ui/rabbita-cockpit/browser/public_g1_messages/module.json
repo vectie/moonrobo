@@ -1,0 +1,9 @@
+{
+  "target": "public/g1-messages.js",
+  "suspend": false,
+  "exports": [
+    "g1Messages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

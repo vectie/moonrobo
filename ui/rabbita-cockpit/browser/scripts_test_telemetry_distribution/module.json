@@ -1,0 +1,16 @@
+{
+  "target": "../../scripts/test-telemetry-distribution.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs",
+    "node:os",
+    "node:path",
+    "node:child_process",
+    "node:crypto",
+    "./telemetry-distribution.mjs"
+  ],
+  "dynamic": {}
+}

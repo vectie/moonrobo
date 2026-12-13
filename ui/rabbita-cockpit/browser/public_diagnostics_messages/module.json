@@ -1,0 +1,9 @@
+{
+  "target": "public/diagnostics-messages.js",
+  "suspend": false,
+  "exports": [
+    "diagnosticsMessages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

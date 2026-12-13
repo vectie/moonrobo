@@ -61,7 +61,7 @@ fn print_usage() -> Unit {
   println("moon run cmd/main -- resident [robobook-root]")
   println("moon run cmd/main -- runtime-supervisor [robobook-root]")
   println(
-    "moon run cmd/main -- runtime-sdk-spec [robobook-root] [native|python-reference] [executable] [sdk-root] [native-adapter]",
+    "moon run cmd/main -- runtime-sdk-spec [robobook-root] [native] [executable] [sdk-root] [native-adapter]",
   )
   println(
     "moon run cmd/main -- runtime-supervisor-script [robobook-root] [bridge-host] [bridge-port]",
@@ -1215,7 +1215,7 @@ fn runtime_supervisor(root : String) -> Unit {
 }
 
 ///|
-/// Read-only command construction; selecting a backend never launches it.
+/// This only constructs a specification. No SDK process is started.
 fn runtime_sdk_spec(
   root : String,
   backend_name : String,
@@ -1223,39 +1223,27 @@ fn runtime_sdk_spec(
   sdk_root : String?,
   library_path : String?,
 ) -> Unit {
-  guard @bridge_sidecar.sdk_e1_backend(backend_name) is Some(backend) else {
+  guard backend_name == "native" else {
     println(
-      (
-        {
-          "code": "invalid-sdk-e1-backend",
-          "message": "expected native or python-reference",
-        } : Json).stringify(),
+      ({ "code": "invalid-sdk-e1-backend", "message": "expected native" } : Json).stringify(),
     )
     return
   }
   match load_or_print(root) {
     None => ()
-    Some(book) => {
-      let native_path = if backend == Native { executable } else { None }
+    Some(book) =>
       println(
         @bridge_sidecar.runtime_spec_json(
           @bridge_sidecar.runtime_spec_for_profile(
             book.profile,
             root,
-            backend~,
-            collector_path?=native_path,
-            writer_path?=native_path,
-            python_path=if backend == PythonReference {
-              executable.unwrap_or(@bridge_sidecar.default_python_path())
-            } else {
-              @bridge_sidecar.default_python_path()
-            },
+            collector_path?=executable,
+            writer_path?=executable,
             sdk_root=sdk_root.unwrap_or(@bridge_sidecar.default_sdk_root()),
             library_path?,
           ),
         ),
       )
-    }
   }
 }
 

@@ -1,0 +1,11 @@
+import {
+  "vectie/moonrobo-rabbita-cockpit/browser/host",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

@@ -1,0 +1,11 @@
+{
+  "target": "tool-tabs.js",
+  "suspend": false,
+  "exports": [
+    "toolTabs",
+    "selectToolTab",
+    "installToolTabs"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

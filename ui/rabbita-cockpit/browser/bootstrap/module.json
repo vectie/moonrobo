@@ -1,0 +1,34 @@
+{
+  "target": "bootstrap.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "/styles.css",
+    "./console-checks.js",
+    "./evidence-review.js",
+    "./inspection.js",
+    "../../examples/t1-console/r2-wire-replay.json",
+    "/workspace.css",
+    "./tool-tabs.js",
+    "/viewer/urdf-stl-viewer.js",
+    "./digital-trials.js",
+    "./design-workbench.js",
+    "./telemetry-review.js",
+    "./learning-workspace.js",
+    "./work-memory.js",
+    "./robot-context.js",
+    "./recorded-robot.js",
+    "./learning-replay.css",
+    "./workbench.css",
+    "./replay-stage.css",
+    "./moonvis.css",
+    "./cockpit.css",
+    "./attempt-review.css",
+    "./diagnostics.css",
+    "./tasks.css",
+    "./t1-work.css"
+  ],
+  "dynamic": {
+    "load_0": "/main.js"
+  }
+}

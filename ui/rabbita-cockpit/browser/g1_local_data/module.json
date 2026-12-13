@@ -1,0 +1,13 @@
+{
+  "target": "g1/local-data.mjs",
+  "suspend": false,
+  "exports": [
+    "localModelData"
+  ],
+  "imports": [
+    "node:fs",
+    "node:path",
+    "node:crypto"
+  ],
+  "dynamic": {}
+}

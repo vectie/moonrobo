@@ -1,0 +1,77 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/cpython/bridge"
+
+// Values
+pub fn assign(V, String, V) -> Unit raise Dependency
+
+pub fn attr(V, String) -> V raise Dependency
+
+pub fn boot(String, String) -> Unit raise
+
+pub fn built(String) -> V raise Dependency
+
+pub fn call(V, String, FixedArray[V], kw? : V) -> V raise Dependency
+
+pub fn callback((V, V) -> V raise) -> V raise Dependency
+
+pub fn decode(Error) -> V raise
+
+pub fn dependency(String) -> V raise Dependency
+
+pub fn dict(Array[(V, V)]) -> V raise Dependency
+
+pub fn ensure(Bool, String) -> Unit raise Dependency
+
+pub fn fields(Array[(String, V)]) -> V raise Dependency
+
+pub fn flag(Bool) -> V
+
+pub fn get(V, V) -> V raise Dependency
+
+pub fn int(Int64) -> V
+
+pub fn invoke(V, FixedArray[V], kw? : V) -> V raise Dependency
+
+pub fn iterator(V) -> V raise Dependency
+
+pub fn obj_none() -> V
+
+pub fn op(String, FixedArray[V]) -> V raise Dependency
+
+pub fn raw(Bytes) -> V
+
+pub fn real(Double) -> V
+
+pub fn report(V) -> Unit
+
+pub fn repr_value(V) -> String
+
+pub fn same(V, V) -> Bool
+
+pub fn sequence(FixedArray[V]) -> V raise Dependency
+
+pub fn set(V, V, V) -> Unit raise Dependency
+
+pub fn slice(V, V, V) -> V raise Dependency
+
+pub fn step(V) -> V? raise Dependency
+
+pub fn truth(V) -> Bool raise Dependency
+
+pub fn tuple(FixedArray[V]) -> V raise Dependency
+
+pub fn txt(String) -> V
+
+pub fn verify(V, String) -> Unit raise Dependency
+
+// Errors
+pub(all) suberror Dependency {
+  Dependency(V)
+}
+
+// Types and methods
+pub type V
+
+// Type aliases
+
+// Traits

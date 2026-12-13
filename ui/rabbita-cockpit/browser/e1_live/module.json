@@ -1,0 +1,14 @@
+{
+  "target": "e1/live.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "./elbow-reference.json",
+    "./raised-drums.js",
+    "./viewer.js",
+    "./gesture-replay.js",
+    "./elbow-transfer.js",
+    "./policy-replay.js"
+  ],
+  "dynamic": {}
+}

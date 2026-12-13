@@ -1,0 +1,13 @@
+{
+  "target": "robot-context.js",
+  "suspend": false,
+  "exports": [
+    "RECORDED_ROBOT",
+    "resolveRobotContext",
+    "experimentsForRobot",
+    "assertRobotReplay",
+    "installRobotContext"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

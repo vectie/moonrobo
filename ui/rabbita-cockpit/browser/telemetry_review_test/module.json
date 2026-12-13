@@ -1,0 +1,12 @@
+{
+  "target": "telemetry-review.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs/promises",
+    "./telemetry-review.js"
+  ],
+  "dynamic": {}
+}

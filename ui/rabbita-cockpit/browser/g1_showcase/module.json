@@ -1,0 +1,10 @@
+{
+  "target": "g1/showcase.js",
+  "suspend": true,
+  "exports": [
+    "standalone",
+    "drawReturns"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

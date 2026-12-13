@@ -1,116 +1,23 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { distribution, parseRecording, toCsv, toSvg } from './telemetry-distribution.mjs';
+// Generated from browser/scripts_test_telemetry_distribution by moon run build-browser.mbtx
+function p(n,_){this.buf=n,this.len=_}function ln(n){this.val=n}var bn=()=>globalThis,qt=(n,_)=>n[_],yn=(n,_,m)=>{n[_]=m},ot=(n,_)=>n(..._),Ft=(n,_,m)=>n[_](...m),fn=(n,_)=>new n(..._),wn=()=>new Object,vn=()=>null,Pn=(n,_,m)=>{try{_(n())}catch(q){m(q)}},xt=()=>{};function hn(n){this.val=n}function Gt(n){this._0=n}Gt.prototype.$tag=0;function ft(n){this._0=n}ft.prototype.$tag=1;function St(n){this._0=n}St.prototype.$tag=0;function Ot(n){this._0=n}Ot.prototype.$tag=0;function Ct(n){this._0=n}Ct.prototype.$tag=1;var tt=n=>Object.is(typeof n,"number"),Et=n=>Object.is(typeof n,"string");function Nt(n){this._0=n}Nt.prototype.$tag=0;function Tt(n){this._0=n}Tt.prototype.$tag=1;var Mn=bn(),Rt=i(new p([],0)),gn=Tn(),Vt=gn,v=At(k()),h=At(k()),e=i(new p([],0));function At(n){return new ln(n)}function jn(n){return n}function En(n,_){return qt(n,_)}function Rn(n,_){return qt(n,_)}function Vn(n,_){return ot(n,_)}function kn(n,_){return ot(n,_)}function qn(n,_){return ot(n,_)}function Fn(n,_){return ot(n,_)}function xn(n,_,m){return Ft(n,_,m)}function Bt(n,_,m){return Ft(n,_,m)}function Gn(n,_){return fn(n,_)}function Sn(n,_){let m=new hn(new ft(xt()));Pn(n,g=>{m.val=new ft(g)},g=>{m.val=new Gt(new St(g))});let q=m.val;if(q.$tag===1){let F=q._0;return new Ct(_(F))}else{let F=q._0;return new Ot(F)}}function On(n,_){let m;return _===void 0?m=jn:m=_,Sn(n,m)}function Cn(){return xt()}function Nn(n,_,m){yn(n,_,m)}function Tn(){return vn()}function t(n,_){return En(n,_)}function r(n){return t(Mn,n)}function k(){return Cn()}function o(n,_,m){return xn(n,_,m)}function s(n,_){return Vn(n,_)}function T(n,_){return Gn(n,_)}function nt(n){return kn(r("String"),[n])}function Q(n,_){return tt(_)?Rn(n,_):t(n,nt(_))}function yt(n){return Fn(r("Boolean"),[n])}function et(n){return tt(n)?n:qn(r("Number"),[n])}function X(n,_){return tt(n)&&tt(_)?et(n)===et(_):Bt(r("Object"),"is",[n,_])}function An(n,_){return Et(n)||Et(_)?`${nt(n)}${nt(_)}`:et(n)+et(_)}function i(n){let _=wn(),m=n.len,q=n.buf,g=0;for(;;){let F=g;if(F<m){let Y=q[F],wt=Y._0,_t=Y._1;Nn(_,wt,_t),g=F+1|0;continue}else break}return _}function A(n){return o(r("Object"),"assign",n)}function Z(n){return Bt(r("Array"),"isArray",[n])?n:o(r("Array"),"from",[n])}function kt(n){return o(n,"flat",[])}function Bn(n){let _=o(r("AbortSignal"),"abort",[n]);return o(_,"throwIfAborted",[])}function Dn(n){let _;t:{let g=On(n,void 0),F;if(g.$tag===1)F=g._0;else{_=g._0;break t}return new Tt(F)}let q=_._0;return new Nt(q)}function Dt(n){A([e,n]);let _=`timestamp_ms,load,other
+1000,-1,10
+1001,0,20
+1002,1,30
 
-const input = 'timestamp_ms,load,other\n1000,-1,10\n1001,0,20\n1002,1,30\n\n1003,2,40\n9000,3,50\n9001,4,60\n9002,5,70\n';
-const recipe = { channel: 'load', unit: 'N', edges: [0, 2, 4] };
-
-test('explicit bins include internal boundary on right, final endpoint, underflow and overflow', () => {
-  const r = distribution(input, recipe);
-  assert.deepEqual(r.bins.map(b => b.count), [2, 3]);
-  assert.equal(r.underflow, 1); assert.equal(r.overflow, 1);
-  assert.equal(r.sample_count, 7);
-  assert.equal(r.bins[0].fraction_of_selected_samples, 2 / 7);
-  assert.deepEqual(r.quantiles.map(q => q.value), [-1, 0, 2, 4, 5, 5, 5]);
-  assert.equal(r.source_sha256, createHash('sha256').update(input).digest('hex'));
-  assert.equal(r.samples[3].source_line, 6);
-  assert.equal(r.samples[3].sample_index, 3);
-});
-
-test('irregular gaps do not give samples extra weight or create inferred observations', () => {
-  const r = distribution(input, recipe);
-  const regular = distribution(input.replace('9000', '1004').replace('9001', '1005').replace('9002', '1006'), recipe);
-  assert.deepEqual(r.bins, regular.bins); assert.deepEqual(r.quantiles, regular.quantiles);
-});
-
-test('inclusive Int64 window beyond Number safe range preserves timestamps and source positions', () => {
-  const large = 'timestamp_ms,load\n9007199254740992,1\n9007199254740993,2\n9223372036854775807,3\n';
-  const r = distribution(large, { ...recipe, window: ['9007199254740993', '9223372036854775807'] });
-  assert.deepEqual(r.samples.map(s => s.timestamp_ms), ['9007199254740993', '9223372036854775807']);
-  assert.deepEqual(r.samples.map(s => s.sample_index), [1, 2]);
-  assert.equal(parseRecording(toCsv(r)).rows[1].timestamp_ms, '9223372036854775807');
-});
-
-test('empty and singleton windows have explicit distribution semantics', () => {
-  const empty = distribution(input, { ...recipe, window: ['20', '30'] });
-  assert.equal(empty.sample_count, 0); assert.equal(empty.bins[0].fraction_of_selected_samples, null);
-  assert.ok(empty.quantiles.every(q => q.value === null));
-  assert.match(toSvg(empty), /0 selected samples/);
-  const one = distribution(input, { ...recipe, window: ['1002', '1002'] });
-  assert.ok(one.quantiles.every(q => q.value === 1));
-});
-
-test('reusable window CSV retains every channel and numeric sample', () => {
-  const r = distribution(input, { ...recipe, window: ['1002', '9000'] });
-  const parsed = parseRecording(toCsv(r));
-  assert.deepEqual(parsed.channels, ['load', 'other']);
-  assert.deepEqual(parsed.rows.map(s => [s.timestamp_ms, s.values]), [['1002', [1, 30]], ['1003', [2, 40]], ['9000', [3, 50]]]);
-  assert.deepEqual(distribution(toCsv(r), recipe).bins, r.bins);
-});
-
-test('whole recording validation never conceals missing values outside a window', () => {
-  for (const bad of ['10000,,1', '10000,2,NaN', '10000,2', '1000,2,1', '9223372036854775808,2,1']) {
-    assert.throws(() => distribution(input + bad, { ...recipe, window: ['1001', '1002'] }));
-  }
-  assert.throws(() => distribution('timestamp_ms,load,load\n0,1,2', recipe), /duplicate/);
-  assert.throws(() => distribution('timestamp_ms,load\n0,"1"', recipe), /quoted/);
-});
-
-test('edges, units, channels and windows must be explicit and valid', () => {
-  for (const edges of [[], [1], [0, 0], [2, 1], [0, Infinity], ['0', 1]]) assert.throws(() => distribution(input, { ...recipe, edges }));
-  assert.throws(() => distribution(input, { ...recipe, channel: 'missing' }), /unknown channel/);
-  assert.throws(() => distribution(input, { ...recipe, unit: '' }), /unit/);
-  assert.throws(() => distribution(input, { ...recipe, window: ['2', '1'] }), /start exceeds/);
-});
-
-test('CRLF, scientific values, blank lines and no final newline import without filling', () => {
-  const r = distribution('\r\n timestamp_ms , load \r\n0,-1e-2\r\n\r\n1,+.5', { ...recipe, edges: [-1, 0, 1] });
-  assert.deepEqual(r.bins.map(b => b.count), [1, 1]);
-  assert.deepEqual(r.samples.map(s => s.source_line), [3, 5]);
-});
-
-test('portable SVG escapes source-controlled labels and states count semantics', () => {
-  const r = distribution('timestamp_ms,<sensor&>\n0,1\n', { channel: '<sensor&>', unit: '<N&>', edges: [0, 2] });
-  const svg = toSvg(r);
-  assert.ok(svg.startsWith('<svg ')); assert.match(svg, /&lt;sensor&amp;&gt;/);
-  assert.doesNotMatch(svg, /<sensor/); assert.match(svg, /Counts, not duration/);
-  assert.match(svg, /Underflow and overflow included/);
-});
-
-test('actual CLI writes/reopens JSON, SVG and reusable CSV without touching source', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'robo-distribution-'));
-  try {
-    const path = join(dir, 'recorded.csv'); writeFileSync(path, input);
-    const args = ['scripts/telemetry-distribution.mjs', path, '--channel', 'load', '--unit', 'N', '--edges', '0,2,4'];
-    for (const format of ['json', 'svg', 'csv']) {
-      const result = spawnSync(process.execPath, [...args, '--format', format], { encoding: 'utf8' });
-      assert.equal(result.status, 0, result.stderr); assert.equal(result.stderr, '');
-      const output = join(dir, `report.${format}`); writeFileSync(output, result.stdout);
-      const reopened = readFileSync(output, 'utf8');
-      if (format === 'json') assert.equal(JSON.parse(reopened).samples.length, 7);
-      if (format === 'svg') assert.match(reopened, /<title id="title">load/);
-      if (format === 'csv') assert.deepEqual(parseRecording(reopened).rows.map(r => r.values), parseRecording(input).rows.map(r => r.values));
-    }
-    assert.equal(readFileSync(path, 'utf8'), input);
-    for (const extra of [['--window', '2', '1'], ['--unit', 'N'], ['--format', 'bad'], ['--window', '2', '3', '--format', 'csv']]) {
-      const result = spawnSync(process.execPath, [...args, ...extra], { encoding: 'utf8' });
-      assert.equal(result.status, 2); assert.equal(result.stdout, ''); assert.ok(JSON.parse(result.stderr).error);
-    }
-    writeFileSync(path, Buffer.from([0xff]));
-    const invalidUtf8 = spawnSync(process.execPath, args, { encoding: 'utf8' });
-    assert.equal(invalidUtf8.status, 2); assert.equal(invalidUtf8.stdout, '');
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('existing product synthetic telemetry recording is directly consumable', () => {
-  const text = readFileSync('examples/telemetry/joints.csv', 'utf8');
-  const parsed = parseRecording(text);
-  const r = distribution(text, { channel: parsed.channels[0], unit: 'caller-declared', edges: [-10, 0, 10] });
-  assert.equal(r.sample_count, parsed.rows.length);
-  assert.deepEqual(parseRecording(toCsv(r)).channels, parsed.channels);
-});
+1003,2,40
+9000,3,50
+9001,4,60
+9002,5,70
+`;h.val=_;let q={_0:"channel",_1:"load"},g="N";v.val=i(new p([q,{_0:"unit",_1:g},{_0:"edges",_1:[0,2,4]}],3));let F=t(t(e,"dependency_0"),"default");s(F,["explicit bins include internal boundary on right, final endpoint, underflow and overflow",()=>{let a=s(t(t(e,"dependency_7"),"distribution"),[h.val,v.val]),y=t(t(e,"dependency_1"),"default"),b=t(a,"bins");o(y,"deepEqual",[o(b,"map",[V=>t(V,"count")]),[2,3]]),o(t(t(e,"dependency_1"),"default"),"equal",[t(a,"underflow"),1]),o(t(t(e,"dependency_1"),"default"),"equal",[t(a,"overflow"),1]),o(t(t(e,"dependency_1"),"default"),"equal",[t(a,"sample_count"),7]),o(t(t(e,"dependency_1"),"default"),"equal",[t(Q(t(a,"bins"),0),"fraction_of_selected_samples"),.2857142857142857]);let $=t(t(e,"dependency_1"),"default"),l=t(a,"quantiles");o($,"deepEqual",[o(l,"map",[V=>t(V,"value")]),[-1,0,2,4,5,5,5]]);let d=t(t(e,"dependency_1"),"default"),u=t(a,"source_sha256"),w=t(t(e,"dependency_6"),"createHash"),j=o(s(w,["sha256"]),"update",[h.val]);return o(d,"equal",[u,o(j,"digest",["hex"])]),o(t(t(e,"dependency_1"),"default"),"equal",[t(Q(t(a,"samples"),3),"source_line"),6]),o(t(t(e,"dependency_1"),"default"),"equal",[t(Q(t(a,"samples"),3),"sample_index"),3]),k()}]);let _t=t(t(e,"dependency_0"),"default");s(_t,["irregular gaps do not give samples extra weight or create inferred observations",()=>{let a=s(t(t(e,"dependency_7"),"distribution"),[h.val,v.val]),y=t(t(e,"dependency_7"),"distribution"),b=h.val,l=o(b,"replace",["9000","1004"]),u=o(l,"replace",["9001","1005"]),j=s(y,[o(u,"replace",["9002","1006"]),v.val]);return o(t(t(e,"dependency_1"),"default"),"deepEqual",[t(a,"bins"),t(j,"bins")]),o(t(t(e,"dependency_1"),"default"),"deepEqual",[t(a,"quantiles"),t(j,"quantiles")]),k()}]);let It=t(t(e,"dependency_0"),"default");s(It,["inclusive Int64 window beyond Number safe range preserves timestamps and source positions",()=>{let y=`timestamp_ms,load
+9007199254740992,1
+9007199254740993,2
+9223372036854775807,3
+`,b=t(t(e,"dependency_7"),"distribution"),f=i(new p([],0)),$=v.val,l="9007199254740993",c="9223372036854775807",d=s(b,[y,A([f,$,i(new p([{_0:"window",_1:[l,c]}],1))])]),u=t(t(e,"dependency_1"),"default"),w=t(d,"samples"),j=o(w,"map",[E=>t(E,"timestamp_ms")]);o(u,"deepEqual",[j,["9007199254740993","9223372036854775807"]]);let B=t(t(e,"dependency_1"),"default"),O=t(d,"samples");o(B,"deepEqual",[o(O,"map",[E=>t(E,"sample_index")]),[1,2]]);let D=t(t(e,"dependency_1"),"default"),P=t(Q(t(s(t(t(e,"dependency_7"),"parseRecording"),[s(t(t(e,"dependency_7"),"toCsv"),[d])]),"rows"),1),"timestamp_ms");return o(D,"equal",[P,"9223372036854775807"]),k()}]);let zt=t(t(e,"dependency_0"),"default");s(zt,["empty and singleton windows have explicit distribution semantics",()=>{let a=t(t(e,"dependency_7"),"distribution"),y=h.val,b=i(new p([],0)),f=v.val,$="20",l="30",c=s(a,[y,A([b,f,i(new p([{_0:"window",_1:[$,l]}],1))])]);o(t(t(e,"dependency_1"),"default"),"equal",[t(c,"sample_count"),0]),o(t(t(e,"dependency_1"),"default"),"equal",[t(Q(t(c,"bins"),0),"fraction_of_selected_samples"),Vt]);let d=t(t(e,"dependency_1"),"default"),u=t(c,"quantiles");o(d,"ok",[o(u,"every",[R=>X(t(R,"value"),Vt)])]);let x=t(t(e,"dependency_1"),"default"),j=s(t(t(e,"dependency_7"),"toSvg"),[c]),I=r("RegExp");o(x,"match",[j,T(I,["0 selected samples",""])]);let O=t(t(e,"dependency_7"),"distribution"),C=h.val,D=i(new p([],0)),P=v.val,G="1002",E="1002",N=s(O,[C,A([D,P,i(new p([{_0:"window",_1:[G,E]}],1))])]),z=t(t(e,"dependency_1"),"default"),U=t(N,"quantiles");return o(z,"ok",[o(U,"every",[R=>X(t(R,"value"),1)])]),k()}]);let Jt=t(t(e,"dependency_0"),"default");s(Jt,["reusable window CSV retains every channel and numeric sample",()=>{let a=t(t(e,"dependency_7"),"distribution"),y=h.val,b=i(new p([],0)),f=v.val,$="1002",l="9000",c=s(a,[y,A([b,f,i(new p([{_0:"window",_1:[$,l]}],1))])]),d=s(t(t(e,"dependency_7"),"parseRecording"),[s(t(t(e,"dependency_7"),"toCsv"),[c])]),u=t(t(e,"dependency_1"),"default"),w=t(d,"channels");o(u,"deepEqual",[w,["load","other"]]);let I=t(t(e,"dependency_1"),"default"),V=t(d,"rows"),O=o(V,"map",[N=>[t(N,"timestamp_ms"),t(N,"values")]]),D=["1002",[1,30]],G=["1003",[2,40]];return o(I,"deepEqual",[O,[D,G,["9000",[3,50]]]]),o(t(t(e,"dependency_1"),"default"),"deepEqual",[t(s(t(t(e,"dependency_7"),"distribution"),[s(t(t(e,"dependency_7"),"toCsv"),[c]),v.val]),"bins"),t(c,"bins")]),k()}]);let Lt=t(t(e,"dependency_0"),"default");s(Lt,["whole recording validation never conceals missing values outside a window",()=>{let l=Z(["10000,,1","10000,2,NaN","10000,2","1000,2,1","9223372036854775808,2,1"]),c=l.length,d=0;for(;;){let P=d;if(P<c){let G=l[P],E=t(t(e,"dependency_1"),"default");o(E,"throws",[()=>{let z=t(t(e,"dependency_7"),"distribution"),U=An(h.val,G),M=i(new p([],0)),R=v.val,S="1001",J="1002";return s(z,[U,A([M,R,i(new p([{_0:"window",_1:[S,J]}],1))])])}]),d=P+1|0;continue}else break}let u=t(t(e,"dependency_1"),"default"),w=()=>{let P=t(t(e,"dependency_7"),"distribution");return s(P,[`timestamp_ms,load,load
+0,1,2`,v.val])},x=r("RegExp");o(u,"throws",[w,T(x,["duplicate",""])]);let V=t(t(e,"dependency_1"),"default"),B=()=>{let P=t(t(e,"dependency_7"),"distribution");return s(P,[`timestamp_ms,load
+0,"1"`,v.val])},O=r("RegExp");return o(V,"throws",[B,T(O,["quoted",""])]),k()}]);let Ut=t(t(e,"dependency_0"),"default");s(Ut,["edges, units, channels and windows must be explicit and valid",()=>{let a=[],y=[1],b=[0,0],f=[2,1],$=[0,r("Infinity")],c=Z([a,y,b,f,$,["0",1]]),d=c.length,u=0;for(;;){let M=u;if(M<d){let R=c[M],S=t(t(e,"dependency_1"),"default");o(S,"throws",[()=>s(t(t(e,"dependency_7"),"distribution"),[h.val,A([i(new p([],0)),v.val,i(new p([{_0:"edges",_1:R}],1))])])]),u=M+1|0;continue}else break}let w=t(t(e,"dependency_1"),"default"),x=()=>{let M=t(t(e,"dependency_7"),"distribution"),R=h.val,S=i(new p([],0)),J=v.val,K="missing";return s(M,[R,A([S,J,i(new p([{_0:"channel",_1:K}],1))])])},j=r("RegExp");o(w,"throws",[x,T(j,["unknown channel",""])]);let B=t(t(e,"dependency_1"),"default"),O=()=>{let M=t(t(e,"dependency_7"),"distribution"),R=h.val,S=i(new p([],0)),J=v.val,K="";return s(M,[R,A([S,J,i(new p([{_0:"unit",_1:K}],1))])])},C=r("RegExp");o(B,"throws",[O,T(C,["unit",""])]);let G=t(t(e,"dependency_1"),"default"),E=()=>{let M=t(t(e,"dependency_7"),"distribution"),R=h.val,S=i(new p([],0)),J=v.val,K="2",st="1";return s(M,[R,A([S,J,i(new p([{_0:"window",_1:[K,st]}],1))])])},N=r("RegExp");return o(G,"throws",[E,T(N,["start exceeds",""])]),k()}]);let Ht=t(t(e,"dependency_0"),"default");s(Ht,["CRLF, scientific values, blank lines and no final newline import without filling",()=>{let a=t(t(e,"dependency_7"),"distribution"),b=s(a,[`\r
+ timestamp_ms , load \r
+0,-1e-2\r
+\r
+1,+.5`,A([i(new p([],0)),v.val,i(new p([{_0:"edges",_1:[-1,0,1]}],1))])]),f=t(t(e,"dependency_1"),"default"),$=t(b,"bins");o(f,"deepEqual",[o($,"map",[w=>t(w,"count")]),[1,1]]);let c=t(t(e,"dependency_1"),"default"),d=t(b,"samples");return o(c,"deepEqual",[o(d,"map",[w=>t(w,"source_line")]),[3,5]]),k()}]);let Wt=t(t(e,"dependency_0"),"default");s(Wt,["portable SVG escapes source-controlled labels and states count semantics",()=>{let a=t(t(e,"dependency_7"),"distribution"),y=`timestamp_ms,<sensor&>
+0,1
+`,f={_0:"channel",_1:"<sensor&>"},$="<N&>",l=s(a,[y,i(new p([f,{_0:"unit",_1:$},{_0:"edges",_1:[0,2]}],3))]),c=s(t(t(e,"dependency_7"),"toSvg"),[l]),d=t(t(e,"dependency_1"),"default");o(d,"ok",[o(c,"startsWith",["<svg "])]);let w=t(t(e,"dependency_1"),"default"),x=r("RegExp");o(w,"match",[c,T(x,["&lt;sensor&amp;&gt;",""])]);let V=t(t(e,"dependency_1"),"default"),B=r("RegExp");o(V,"doesNotMatch",[c,T(B,["<sensor",""])]);let D=t(t(e,"dependency_1"),"default"),P=r("RegExp");o(D,"match",[c,T(P,["Counts, not duration",""])]);let N=t(t(e,"dependency_1"),"default"),z=r("RegExp");return o(N,"match",[c,T(z,["Underflow and overflow included",""])]),k()}]);let Kt=t(t(e,"dependency_0"),"default");s(Kt,["actual CLI writes/reopens JSON, SVG and reusable CSV without touching source",()=>{let a=t(t(e,"dependency_2"),"mkdtempSync"),y=t(t(e,"dependency_4"),"join"),b=s(t(t(e,"dependency_3"),"tmpdir"),[]),$=s(a,[s(y,[b,"robo-distribution-"])]),l=Dn(()=>{let c=t(t(e,"dependency_4"),"join"),u=s(c,[$,"recorded.csv"]);s(t(t(e,"dependency_2"),"writeFileSync"),[u,h.val]);let C=["scripts/telemetry-distribution.mjs",u,"--channel","load","--unit","N","--edges","0,2,4"],E=Z(["json","svg","csv"]),N=E.length,z=0;for(;;){let H=z;if(H<N){let W=E[H],ct=t(t(e,"dependency_5"),"spawnSync"),pt=t(r("process"),"execPath"),it=o(r("Array"),"from",[C]),rt=kt([it,["--format"],[W]]),at="utf8",L=s(ct,[pt,rt,i(new p([{_0:"encoding",_1:at}],1))]);o(t(t(e,"dependency_1"),"default"),"equal",[t(L,"status"),0,t(L,"stderr")]);let dt=t(t(e,"dependency_1"),"default"),mt=t(L,"stderr");o(dt,"equal",[mt,""]);let cn=t(t(e,"dependency_4"),"join"),pn=`report.${nt(W)}`,gt=s(cn,[$,pn]);s(t(t(e,"dependency_2"),"writeFileSync"),[gt,t(L,"stdout")]);let rn=t(t(e,"dependency_2"),"readFileSync"),ut=s(rn,[gt,"utf8"]),an=X(W,"json");yt(an)&&o(t(t(e,"dependency_1"),"default"),"equal",[t(t(o(r("JSON"),"parse",[ut]),"samples"),"length"),7]);let dn=X(W,"svg");if(yt(dn)){let $t=t(t(e,"dependency_1"),"default"),lt=r("RegExp");o($t,"match",[ut,T(lt,['<title id="title">load',""])])}let mn=X(W,"csv");if(yt(mn)){let $t=t(t(e,"dependency_1"),"default"),lt=t(s(t(t(e,"dependency_7"),"parseRecording"),[ut]),"rows"),jt=o(lt,"map",[bt=>t(bt,"values")]),$n=t(s(t(t(e,"dependency_7"),"parseRecording"),[h.val]),"rows");o($t,"deepEqual",[jt,o($n,"map",[bt=>t(bt,"values")])])}z=H+1|0;continue}else break}let U=t(t(e,"dependency_1"),"default"),M=t(t(e,"dependency_2"),"readFileSync");o(U,"equal",[s(M,[u,"utf8"]),h.val]);let st=["--window","2","1"],Xt=["--unit","N"],Yt=["--format","bad"],vt=Z([st,Xt,Yt,["--window","2","3","--format","csv"]]),Zt=vt.length,Pt=0;for(;;){let H=Pt;if(H<Zt){let W=vt[H],ct=t(t(e,"dependency_5"),"spawnSync"),pt=t(r("process"),"execPath"),it=o(r("Array"),"from",[C]),Mt=o(r("Array"),"from",[W]),rt=kt([it,Mt]),at="utf8",L=s(ct,[pt,rt,i(new p([{_0:"encoding",_1:at}],1))]);o(t(t(e,"dependency_1"),"default"),"equal",[t(L,"status"),2]);let dt=t(t(e,"dependency_1"),"default"),mt=t(L,"stdout");o(dt,"equal",[mt,""]),o(t(t(e,"dependency_1"),"default"),"ok",[t(o(r("JSON"),"parse",[t(L,"stderr")]),"error")]),Pt=H+1|0;continue}else break}s(t(t(e,"dependency_2"),"writeFileSync"),[u,o(r("Buffer"),"from",[[255]])]);let tn=t(t(e,"dependency_5"),"spawnSync"),nn=t(r("process"),"execPath"),en="utf8",ht=s(tn,[nn,C,i(new p([{_0:"encoding",_1:en}],1))]);o(t(t(e,"dependency_1"),"default"),"equal",[t(ht,"status"),2]);let on=t(t(e,"dependency_1"),"default"),_n=t(ht,"stdout");return o(on,"equal",[_n,""]),Rt});if(s(t(t(e,"dependency_2"),"rmSync"),[$,i(new p([{_0:"recursive",_1:!0},{_0:"force",_1:!0}],2))]),l.$tag===1){let d=l._0;if(!X(d,Rt))return d}else{let d=l._0;return Bn(d)}return k()}]);let Qt=t(t(e,"dependency_0"),"default");return s(Qt,["existing product synthetic telemetry recording is directly consumable",()=>{let a=t(t(e,"dependency_2"),"readFileSync"),f=s(a,["examples/telemetry/joints.csv","utf8"]),$=s(t(t(e,"dependency_7"),"parseRecording"),[f]),l=t(t(e,"dependency_7"),"distribution"),c={_0:"channel",_1:Q(t($,"channels"),0)},d="caller-declared",u=s(l,[f,i(new p([c,{_0:"unit",_1:d},{_0:"edges",_1:[-10,0,10]}],3))]);return o(t(t(e,"dependency_1"),"default"),"equal",[t(u,"sample_count"),t(t($,"rows"),"length")]),o(t(t(e,"dependency_1"),"default"),"deepEqual",[t(s(t(t(e,"dependency_7"),"parseRecording"),[s(t(t(e,"dependency_7"),"toCsv"),[u])]),"channels"),t($,"channels")]),k()}]),i(new p([],0))}import*as zn from"node:test";import*as Jn from"node:assert/strict";import*as Ln from"node:fs";import*as Un from"node:os";import*as Hn from"node:path";import*as Wn from"node:child_process";import*as Kn from"node:crypto";import*as Qn from"./telemetry-distribution.mjs";Dt({meta:{url:import.meta.url,env:import.meta.env},dependency_0:zn,dependency_1:Jn,dependency_2:Ln,dependency_3:Un,dependency_4:Hn,dependency_5:Wn,dependency_6:Kn,dependency_7:Qn});

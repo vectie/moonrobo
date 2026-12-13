@@ -1,0 +1,12 @@
+{
+  "target": "g1/physics.js",
+  "suspend": false,
+  "exports": [
+    "dynamics",
+    "visuals"
+  ],
+  "imports": [
+    "../_build/js/release/build/vectie/moonrobo/cmd/g1_physics/g1_physics.js"
+  ],
+  "dynamic": {}
+}

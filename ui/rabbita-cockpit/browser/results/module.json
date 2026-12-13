@@ -1,0 +1,13 @@
+{
+  "target": "results.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "./learning-replay.css",
+    "./results.css",
+    "./results-data.js",
+    "./learning-experiments.js",
+    "./learning-replay.js"
+  ],
+  "dynamic": {}
+}

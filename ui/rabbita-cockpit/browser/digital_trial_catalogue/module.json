@@ -1,0 +1,16 @@
+{
+  "target": "digital-trial-catalogue.js",
+  "suspend": false,
+  "exports": [
+    "inspectRetainedTrial",
+    "compareRetainedTrials",
+    "RETAINED_TRIAL_PANEL",
+    "mountRetainedTrials"
+  ],
+  "imports": [
+    "./trial-comparison-dossier.js",
+    "./retained-trial-evidence.js",
+    "./retained-trial-evidence.js"
+  ],
+  "dynamic": {}
+}

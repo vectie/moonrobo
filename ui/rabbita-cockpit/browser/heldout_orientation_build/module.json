@@ -1,0 +1,13 @@
+{
+  "target": "heldout/orientation-build.js",
+  "suspend": false,
+  "exports": [
+    "orientationEvidence"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "./orientation-math.js"
+  ],
+  "dynamic": {}
+}

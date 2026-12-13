@@ -8,7 +8,6 @@ fn runtime(snapshot_path : String) -> @bridge_sidecar.PhysicalRuntimeSpec {
     sidecar_path="/bin/sh",
     collector_path="/bin/sh",
     writer_path="/bin/sh",
-    backend=Native,
     library_path="/bin/sh",
     snapshot_path~,
   )
@@ -149,7 +148,6 @@ test "supervisor resolves PATH files and executable permissions without launchin
   let absent_library = @bridge_sidecar.runtime_spec_for_profile(
     @core.noetix_e1_profile("missing-adapter-fixture", "Fixture"),
     "examples/noetix-e1",
-    backend=Native,
     sidecar_path="/bin/sh",
     collector_path="/bin/sh",
     writer_path="/bin/sh",

@@ -1,0 +1,12 @@
+{
+  "target": "mission-rehearsal.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./mission-rehearsal.js",
+    "./design-workbench.js"
+  ],
+  "dynamic": {}
+}

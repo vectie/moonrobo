@@ -1,0 +1,12 @@
+{
+  "target": "retained-trial-evidence.js",
+  "suspend": false,
+  "exports": [
+    "METRICS",
+    "metric",
+    "inspectRetainedTrial",
+    "compareRetainedTrials"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

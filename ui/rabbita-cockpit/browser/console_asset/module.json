@@ -1,0 +1,15 @@
+{
+  "target": "console-asset.mjs",
+  "suspend": false,
+  "exports": [
+    "robotConsoleAsset"
+  ],
+  "imports": [
+    "node:child_process",
+    "node:fs",
+    "node:os",
+    "node:path",
+    "node:url"
+  ],
+  "dynamic": {}
+}

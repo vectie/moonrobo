@@ -1,0 +1,13 @@
+{
+  "target": "telemetry-review.js",
+  "suspend": false,
+  "exports": [
+    "PROJECTION_BYTES",
+    "inspectTelemetryProjection",
+    "selectTelemetryWindow",
+    "telemetrySVG",
+    "mountTelemetryReview"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

@@ -1,0 +1,10 @@
+{
+  "target": "../../adapters/pico4/app.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "./pose.mjs",
+    "./xr-view.mjs"
+  ],
+  "dynamic": {}
+}

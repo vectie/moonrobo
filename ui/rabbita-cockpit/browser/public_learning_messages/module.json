@@ -1,0 +1,10 @@
+{
+  "target": "public/learning-messages.js",
+  "suspend": false,
+  "exports": [
+    "learningMessages",
+    "learningTemplates"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

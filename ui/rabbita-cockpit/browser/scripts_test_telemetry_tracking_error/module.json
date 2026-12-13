@@ -1,0 +1,18 @@
+{
+  "target": "../../scripts/test-telemetry-tracking-error.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:crypto",
+    "node:fs",
+    "node:os",
+    "node:path",
+    "node:child_process",
+    "./telemetry-tracking-error.mjs",
+    "./telemetry-recording.mjs",
+    "./telemetry-distribution.mjs"
+  ],
+  "dynamic": {}
+}

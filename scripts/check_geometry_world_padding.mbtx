@@ -1,9 +1,10 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
 }
+----
 
 ///|
 async fn main {
@@ -11,39 +12,22 @@ async fn main {
   let base = "/home/wlc004s/moonrobo/private/shared-compute-20261026-a"
   let host = "wlc004s@192.168.2.179"
   let socket = "/tmp/moonrobo-math-179.sock"
-  let adapter = @fs.read_file(out + "/geometry_world_backward_check_b.py")
-    .text()
-    .replace_all(
-      old="from compiler_reference_contract_f import frozen_original_compilation",
-      new="from compiler_reference_contract_f import reference_compilation",
-    )
-    .replace_all(
-      old="with frozen_original_compilation(code, root/'choices.json', out/'replay-decisions.json')",
-      new="with reference_compilation(code.parents[3]/'inductor-cache/cache/f92a497d48fc1e801d19741fe9400d6fec3acb29f7fe6611804a20fa1dda1c24', code, root/'choices.json', out/'replay-decisions.json')",
-    )
-  let runner = @fs.read_file(out + "/run_geometry_world_backward_check_b.mbtx")
-    .text()
-    .replace_all(
-      old="geometry_world_backward_check_b.py",
-      new="geometry_world_padding_a.py",
-    )
-    .replace_all(
-      old="run_geometry_world_backward_check_b.mbtx",
-      new="run_geometry_world_padding_a.mbtx",
-    )
-  for
-    (name, content) in [
-      ("geometry_world_padding_a.py", adapter),
-      ("run_geometry_world_padding_a.mbtx", runner),
-    ] {
-    @fs.write_file(out + "/" + name, content, create_mode=CreateNew)
+  assert_eq(
+    @process.run("moon", [
+      "run", "--target", "native", "scripts/stage_trial_control.mbtx", "--", "padding",
+      out,
+    ]),
+    0,
+  )
+  for name in ["trial-control-padding", "run_geometry_world_padding_a.mbtx"] {
     assert_eq(
       @process.run("scp", [
         "-q",
+        "-r",
         "-o",
         "ControlPath=" + socket,
         out + "/" + name,
-        host + ":" + base + "/" + name,
+        host + ":" + base + "/",
       ]),
       0,
     )
@@ -58,7 +42,7 @@ async fn main {
       host,
       "env PATH=/home/wlc004s/moonrobo/toolchain/bin:/usr/bin:/bin MOON_HOME=/home/wlc004s/moonrobo/toolchain /home/wlc004s/moonrobo/toolchain/bin/moon run --target native " +
       base +
-      "/run_geometry_world_padding_a.mbtx -- world geometry-world-padding-a",
+      "/run_geometry_world_padding_a.mbtx -- padding world geometry-world-padding-a",
     ],
     stdout=@process.redirect_to_file(
       folder + "/controller.stdout.log",

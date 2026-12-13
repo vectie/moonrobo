@@ -1,0 +1,17 @@
+{
+  "target": "../../scripts/test-telemetry-state-duration.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs",
+    "node:crypto",
+    "node:child_process",
+    "node:os",
+    "node:path",
+    "./telemetry-distribution.mjs",
+    "./telemetry-state-duration.mjs"
+  ],
+  "dynamic": {}
+}

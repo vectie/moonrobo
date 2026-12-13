@@ -1,0 +1,16 @@
+{
+  "target": "reference-registry.integration.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./learning-experiments.js",
+    "./viewer/pose-replay-channel.js",
+    "./trial-review.js"
+  ],
+  "dynamic": {
+    "load_0": "./robot-context.js",
+    "load_1": "node:crypto"
+  }
+}

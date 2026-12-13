@@ -1,0 +1,11 @@
+{
+  "target": "e1/raised-drums.js",
+  "suspend": false,
+  "exports": [
+    "RAISED_LAST",
+    "raisedPair",
+    "raisedPhase"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

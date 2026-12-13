@@ -1,0 +1,9 @@
+{
+  "target": "evidence-export.js",
+  "suspend": false,
+  "exports": [
+    "downloadEvidence"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

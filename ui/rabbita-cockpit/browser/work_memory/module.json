@@ -1,0 +1,12 @@
+{
+  "target": "work-memory.js",
+  "suspend": false,
+  "exports": [
+    "viewReference",
+    "workMemory"
+  ],
+  "imports": [
+    "./discard-dialog.js"
+  ],
+  "dynamic": {}
+}

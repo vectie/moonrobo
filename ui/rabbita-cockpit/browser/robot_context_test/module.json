@@ -1,0 +1,11 @@
+{
+  "target": "robot-context.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./robot-context.js"
+  ],
+  "dynamic": {}
+}

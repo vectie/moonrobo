@@ -2,6 +2,8 @@
 import {
   "moonbitlang/async@0.22.4/process",
   "moonbitlang/core/env",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/fs",
 }
 ----
@@ -24,7 +26,13 @@ async fn main {
   let index = @fs.read_file_to_string(directory + "index.html")
   let camera = @fs.read_file_to_string(directory + "camera.js")
   let ui = @fs.read_file_to_string(directory + "console.js")
-  let script = "<script type='module'>\nconst sourceURL=URL.createObjectURL(new Blob([\{Json::string(model).stringify()}],{type:'text/javascript'}));\nconst model=await import(sourceURL);URL.revokeObjectURL(sourceURL);\n\{camera}\n\{ui}\n</script>"
+  // Preserve the browser module graph in a single file. All three inputs are
+  // compiler outputs. The import map needs no runtime loader or network.
+  fn asset(code:String)->String {
+    "data:text/javascript;base64," + @base64.encode(@utf8.encode(code)[:])
+  }
+  let imports:Json = {"imports":{"moonrobo-model":Json::string(asset(model)),"moonrobo-camera":Json::string(asset(camera))}}
+  let script="<script type='importmap'>"+imports.stringify()+"</script>\n<script type='module' src='"+asset(ui)+"'></script>"
   @fs.write_string_to_file(
     output,
     index.replace(old="<!-- MODEL_AND_PRESENTATION -->", new=script),

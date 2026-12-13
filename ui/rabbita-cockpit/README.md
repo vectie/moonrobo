@@ -1,5 +1,19 @@
 # MoonRobo Rabbita Cockpit
 
+## Building browser code
+
+Edit MoonBit in `browser/<package>/main.mbt` and the typed host bindings in
+`browser/host`. Each `module.json` describes imports, exports and the destination
+used by Vite, Node, the PICO adapter, the camera viewer or a packaged simulator.
+The adjacent JavaScript files carry a generated header. MoonRend has its own
+release bundle.
+
+Run `npm ci` in this directory, then `npm run build:browser`. The build uses
+the installed MoonBit compiler and Vite's esbuild. Run `npm run check:browser`
+to compare all emitted files byte for byte without rewriting them. For one
+package, use `moon run build-browser.mbtx -- bootstrap`. The default development
+and production commands regenerate browser code before preparing Rabbita.
+
 ## Local results and read-only smoke
 
 `results.html` is the presentation view: overview, full-motion failures,

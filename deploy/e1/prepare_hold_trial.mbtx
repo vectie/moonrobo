@@ -1,11 +1,12 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/x@0.5.5/crypto",
 }
+----
 
 ///|
 fn sha(bytes : Bytes) -> String {

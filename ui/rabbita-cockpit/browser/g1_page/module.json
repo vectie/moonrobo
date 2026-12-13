@@ -1,0 +1,16 @@
+{
+  "target": "g1/page.js",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "./motion-picker.js",
+    "./showcase.js"
+  ],
+  "dynamic": {
+    "load_0": "./model.js",
+    "load_1": "./dense.wasm?url",
+    "load_2": "./physics.js",
+    "load_3": "./simulation.js",
+    "load_4": "./viewer.js"
+  }
+}

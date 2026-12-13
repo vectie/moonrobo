@@ -1230,17 +1230,21 @@ fn default_moonrobo_gateway_url() -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_moonrobo_gateway_url() -> String =
-  #| () => {
-  #|   const configured = globalThis.__MOONROBO_HOST_URL;
-  #|   if (typeof configured === "string" && configured.trim()) {
-  #|     return configured.trim().replace(/\/+$/, "");
-  #|   }
-  #|   if (globalThis.location?.origin) {
-  #|     return globalThis.location.origin.replace(/\/+$/, "");
-  #|   }
-  #|   return "http://127.0.0.1:5290";
-  #| }
+fn browser_moonrobo_gateway_url() -> String {
+  let configured = @host.global_value("__MOONROBO_HOST_URL")
+  if configured.is_string() {
+    let host = @host.string(configured).trim()
+    if !host.is_empty() {
+      return host.trim_end(chars="/").to_owned()
+    }
+  }
+  let origin = @host.opt(@host.global_value("location"), "origin")
+  if @host.truthy(origin) {
+    @host.string(origin).trim_end(chars="/").to_owned()
+  } else {
+    "http://127.0.0.1:5290"
+  }
+}
 
 ///|
 #cfg(not(target="js"))

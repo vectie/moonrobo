@@ -1,0 +1,18 @@
+{
+  "target": "learning-replay.js",
+  "suspend": false,
+  "exports": [
+    "replayAssetUrl",
+    "replaySampleTimes",
+    "adjacentReplayTime",
+    "mountLearningReplay"
+  ],
+  "imports": [
+    "./learning-experiments.js",
+    "./robot-context.js"
+  ],
+  "dynamic": {
+    "load_0": "./viewer/pose-replay-viewer.js",
+    "load_1": "./viewer/pose-replay-channel.js"
+  }
+}

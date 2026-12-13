@@ -1,0 +1,10 @@
+{
+  "target": "../../scripts/telemetry-histogram.mjs",
+  "suspend": false,
+  "exports": [
+    "validateEdges",
+    "histogram"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

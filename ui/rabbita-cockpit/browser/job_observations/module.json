@@ -1,0 +1,13 @@
+{
+  "target": "job-observations.js",
+  "suspend": false,
+  "exports": [
+    "conditions",
+    "attemptFields",
+    "sources",
+    "assignments",
+    "attemptBook"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

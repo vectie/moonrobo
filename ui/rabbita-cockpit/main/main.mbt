@@ -7,11 +7,16 @@ impl Eq for RenderModel with fn equal(_, _) {
 }
 
 ///|
-extern "js" fn install_console_decoder(
+fn install_console_decoder(
   decode : (String) -> String,
   jobs : () -> String,
-) -> Unit =
-  #| (decode, jobs) => Object.assign(document.getElementById("app"), { replayConsole: decode, simulateJobs: jobs })
+) -> Unit {
+  let app = @host.call(@host.global_value("document"), "getElementById", [
+    @host.v("app"),
+  ])
+  ignore(@host.put(app, "replayConsole", @host.v(decode)))
+  ignore(@host.put(app, "simulateJobs", @host.v(jobs)))
+}
 
 ///|
 fn main {

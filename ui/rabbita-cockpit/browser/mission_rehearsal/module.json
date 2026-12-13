@@ -1,0 +1,12 @@
+{
+  "target": "mission-rehearsal.js",
+  "suspend": false,
+  "exports": [
+    "REHEARSAL_PANEL",
+    "createRehearsal",
+    "transitionRehearsal",
+    "mountMissionRehearsal"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

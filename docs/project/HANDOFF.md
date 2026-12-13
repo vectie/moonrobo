@@ -1,5 +1,43 @@
 # MoonRobo handoff
 
+## 2026-12-13 · Shared-compute diagnostics
+
+- `scripts/stage_trial_control.mbtx` writes the standalone MoonBit control
+  and guard into a fresh staging folder. It accepts `saved`, `padding` or
+  `precision` and a destination. This step uses only checkout files. The
+  three experiment launchers also transfer and run on the original host.
+- The host needs a compatible native MoonBit toolchain and the original
+  October dataset, checkpoint and image. `scripts/trial_runner.mbtx` checks
+  the reference adapter hashes before launching. The PyTorch comparison
+  depends on that installation's SharedProbe. The two geometry checks also
+  depend on its compiler contract and two corrected geometry modules.
+  These frozen references cannot be recreated from the application alone.
+- For offline validation, run
+  `moon -C scripts/trial_control run --target native . -- cpu-check`.
+  Set `MOONROBO_TRIAL_LIBPYTHON` and `MOONROBO_TRIAL_PYTHON` to a matching
+  shared library and Python executable with PyTorch installed. The CPU test
+  checks saved tensors, backward hooks, FX names, strides, MLP compilation
+  selection and comparison metrics. CUDA replay, timing and precision
+  comparisons remain unverified.
+
+## 2026-12-13 · MoonBit browser, E1 and learning tools
+
+- Edit browser logic under `ui/rabbita-cockpit/browser`. Run
+  `npm run build:browser` followed by `npm run check:browser` there. The
+  checked-in JavaScript and external Playwright probes are generated.
+  Renderer assets are a separate MoonRend release. Exercise the standalone
+  console with a real browser clock. Virtual time can outpace frame delivery
+  and trigger the camera timeout.
+- Desktop E1 sidecars use the native CLI. The January deployment has its own
+  compiled MoonBit driver. See `deploy/e1/README.md` for build paths and the
+  required CPython and pinned CycloneDDS binding. Run `verify-codec` before
+  interpreting wire captures. Passing offline guards and matching IDL type
+  IDs does not establish hardware timing or physical handback.
+- `providers/motion_learning` contains the native memory planner, streaming
+  boundary comparison and static FX diagnostics. The latter use CPython AST
+  APIs only for syntax and canonicalization. No models, GPUs, devices or DDS
+  participants were exercised during this migration.
+
 ## 2026-12-13 · Packaged cockpit workflows
 
 - Launch the macOS bundle with an isolated home and the bundled E1 book.
@@ -315,3 +353,47 @@ These local builds do not publish the site or connect to a live robot.
   replay evidence to the engine release and scene assets. Reports are in the
   ignored `target/mujoco-upgrade-4.0.1/` directory. The CPU dependency pin and
   the separate Isaac Lab/Newton/MuJoCo Warp stack retain their current versions.
+
+## 2026-12-03 · SuperMimic APIC continuation
+
+- Keep physical state and host episode/sampler state paired at one boundary.
+  Use binary sidecars for numeric state; a JSON round-trip dropped the sign
+  of zero in a saved action. The host fixture verifies continuation without
+  reapplying context or resetting worlds.
+- Retained sm121 G1 graph bundles are under `output/spark-runtime-20261024/`.
+  The RTX 2080 validation host can check the native ABI source, but the graph
+  continuation gate needs a Spark with safe memory headroom. Do not treat an
+  exported numeric union as proof of exact physics resume.
+- In bounded external learner mode, keep two applied outers rather than one:
+  recovering the newest reruns the receipt verifier against its predecessor's
+  three optimizer banks. Do not use a segment's absence from the newest
+  replay manifest alone to authorize deletion. The four-outer retirement
+  fixture protects segments that remain in the previous recovery window.
+- A LunaRein APIC run must start from an opt-in paired `stream-v2` checkpoint
+  (`--checkpoint-exact-apic`) produced by local training. A warm checkpoint
+  does not become exact by changing a flag on resume. The pending external
+  journal keeps the solver union and host episode sidecars together; expiry
+  checks both protected pairs. Test the actual GPU cold restore before a
+  sustained Spark run. Do not classify metadata-only or mock checks as
+  simulator restart evidence.
+- Evaluate an applied LunaRein generation from its own actor bank, not
+  the local startup checkpoint. Use `--external-outer` with a retained
+  collector journal; its per-outer normalizers are part of the policy.
+  The parameter reader is shared with collector adoption. Bitwise matches
+  on recorded actions do not establish full-clip policy quality.
+- The opt-in GPU `evaluate --batched-clips` path assigns one clip per
+  active world, like stock SMC, while retaining the scalar actor forward and
+  shared per-clip scoring. Keep measured transitions distinct from all
+  simulated steps, which include idle and finished worlds. A host fixture
+  tests the schedule; qualify serial-versus-batched on physical APIC before
+  interpreting performance or quality.
+- `evaluate --tracking-rmse` uses the same post-action tracking calculation
+  on serial and batched paths. The falling transition is included; idle
+  slots are not. Stock `evaluate.py --record` stores pre-action states and
+  omits the final post-action state, so align samples explicitly before
+  comparing RMSE. Return and fall comparison is unaffected by that boundary.
+- Use `--tracking-rmse-pre-action` with `cmd/supermimic_tracking` to pair
+  stock NPZ and native tracking results. The comparison checks clip
+  names, horizons and boundary, and does not subtract errors for unequal
+  active prefix lengths. Keep the input motion catalog and scene provenance
+  with both outputs; a score report is not proof of their identity.

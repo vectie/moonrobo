@@ -1,0 +1,14 @@
+{
+  "target": "g1/panel-check.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:fs/promises",
+    "node:path",
+    "node:assert/strict",
+    "./physics.js",
+    "./model.js",
+    "./simulation.js"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo-rabbita-cockpit/browser/g1_simulation"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn initialize(@js.Value) -> @js.Value
+
+pub fn simulation_bind_joints(@js.Value) -> @js.Value
+
+pub fn simulation_dispose(@js.Value) -> @js.Value
+
+pub fn simulation_init(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn simulation_pose(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn simulation_push(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn simulation_read(@js.Value) -> @js.Value
+
+pub fn simulation_reset(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn simulation_set_friction(@js.Value, @js.Value) -> @js.Value
+
+pub fn simulation_step(@js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

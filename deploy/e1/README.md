@@ -1,8 +1,8 @@
 # E1 commissioning deployment
 
 This directory preserves the January-protocol E1 transport and isolated
-fixtures used on the Atlas host. MoonBit owns reference generation and checks;
-`january_transport.py` independently publishes DDS frames. The live website is
+fixtures used on the Atlas host. MoonBit owns reference generation, checks and the independent
+`january_transport` DDS publisher. The live website is
 read-only. This is deterministic commissioning, separate from LunaKine actor
 inference and LunaFlux/MiniCPM planning.
 
@@ -20,12 +20,33 @@ moon build cmd/e1_commission --target native
 moon test src/e1_elbow_control tests/e1_ankle_shadow cmd/e1_elbow_shadow --target native
 ```
 
-Python 3 with the pinned `requirements.txt` is needed on Linux. Install into a
-dedicated environment (`python3 -m venv .venv`, then
-`.venv/bin/pip install -r requirements.txt`); Cyclone DDS may require its native
-runtime/headers when a wheel is unavailable. The verified deployment used
-Python 3.10 and cyclonedds 11.1.0. Set `MOONROBO_E1_PYTHON` to the environment's
-absolute Python path. MoonBit async is pinned at 0.20.2 in the scripts.
+Build the standalone driver in the checkout before deployment. The driver
+uses the CPython shared library to call the pinned CycloneDDS 11.1.0 binding.
+This preserves its dynamic type discovery and exact January IDL identifiers.
+The dependency exposes those APIs through Python. No application script or
+source evaluator is loaded. The desktop SDK collector and writer use their
+separate native adapter. The deployment scripts pin async 0.22.11.
+
+From `deploy/e1`, install the matching SDK environment. The deployment used
+Linux CPython 3.10. The shared library and virtual environment must match.
+When a wheel is unavailable, CycloneDDS also needs its native runtime and
+headers. The following checks do not create a participant or open a device.
+
+```sh
+python3.10 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+export MOONROBO_E1_DIR="$PWD"
+export MOONROBO_E1_PYTHON="$PWD/.venv/bin/python"
+export MOONROBO_E1_LIBPYTHON=libpython3.10.so.1.0
+export MOONROBO_E1_BIN="$PWD/native/_build/native/release/build/vectie/e1-commission/driver/driver.exe"
+(cd native && moon test driver --target native && moon build driver --target native --release)
+"$MOONROBO_E1_BIN" verify-codec
+```
+
+Copy the built binary and deployment data together. When installed elsewhere,
+point `MOONROBO_E1_BIN` at that executable and `MOONROBO_E1_DIR` at the
+directory containing the joint map and profiles. Each command is explicit.
+The codec check validates both type IDs and does not qualify hardware timing.
 
 Packet inspection additionally needs `tcpdump`, `iproute2`, the compiled
 status decoder library and capture privileges. SDK-free decoder/guard tests:
@@ -52,10 +73,10 @@ From this directory, with the robot link already configured:
 
 ```sh
 export CYCLONEDDS_URI="file://$PWD/dds-robot.example.xml"
-python3 receive.py /tmp/e1-mirror
+"$MOONROBO_E1_BIN" receive /tmp/e1-mirror
 ```
 
-`receive.py` dynamically resolves the advertised status schema, validates IDs
+`receive` dynamically resolves the advertised status schema, validates IDs
 0–23 and writes 23 named joint positions plus IMU to an atomic local pose file.
 It creates no motor or mode publishers. The website fixes root position; IMU
 provides orientation. For an SSH relay, run `follow.mbtx` remotely and pipe its
@@ -96,7 +117,7 @@ typing reference, live-shadow measurements and remaining control qualification.
 
 ## Shadow and explicit powered stages
 
-`preflight.py NEW_PREFLIGHT_JSON` is receive-only: it discovers the exact
+`$MOONROBO_E1_BIN preflight NEW_PREFLIGHT_JSON` is receive-only: it discovers the exact
 January motor/mode subscriber types, rejects existing command publishers and
 requires complete healthy status. A preflight is valid for 120 seconds.
 Run `start_stage.mbtx` from this directory with all paths explicit:
@@ -195,10 +216,10 @@ capture credentials through sudo's terminal and stores no password.
 
 On `.191`, the private native `e1-actor-stage.mbtx` wrapper is installed under
 `/home/jiaanguo/lunakine-deployment-20261117/actor-elbows-20261121` with these paths
-preconfigured. Nothing starts automatically. A receive-only fresh `preflight.py`
+preconfigured. Nothing starts automatically. A receive-only fresh `$MOONROBO_E1_BIN preflight`
 receipt is required before either live shadow or a powered stage.
 
-`audit_actor_targets.py CONFIG TARGET_TRACE NEW_REPORT` checks every saved
+`$MOONROBO_E1_BIN audit_actor_targets CONFIG TARGET_TRACE NEW_REPORT` checks every saved
 proposal, model sequence, original model-input age, affine conversion, applied
 previous action, authority/filter/slew, fixed records and exact return. It does
 not open network sockets or assert that a proposal reached the physical wire.
@@ -208,7 +229,7 @@ Only matching raw CDR bytes and source timestamps are suppressed, and the first
 kernel receipt remains authoritative. Conflicting duplicates and unknown old
 samples fail; missing unique sequences still reach the continuity guard as gaps.
 The bounded identity cache does not reorder, interpolate or refresh telemetry.
-`test_status_packets.py` exercises those cases without SDK or network access.
+`native/driver/test_status_packets_wbtest.mbt` exercises those cases without SDK or network access.
 `extract_e1_actor_inference.mbtx` preserves exact observed model inputs for
 sampled CPU ONNX comparison; `compare_e1_live_shadow_onnx.mbtx prepare-phased`
 selects baseline and advancing-reference frames without changing tolerances.
@@ -233,8 +254,8 @@ sample with `power_qualified:false`. This does not establish torque validity.
 The launcher/owners/sender prohibit promoting this hypothesis to live control.
 Default powered gains, zero feedforward and admission limits are unchanged.
 
-`audit_shadow_hold_effort.py RUN NEW_REPORT` checks the hold. For actor traces
-with this marker, `audit_actor_targets.py CONFIG TARGETS NEW_REPORT --status STATUS`
+`$MOONROBO_E1_BIN audit_shadow_hold_effort RUN NEW_REPORT` checks the hold. For actor traces
+with this marker, `$MOONROBO_E1_BIN audit_actor_targets CONFIG TARGETS NEW_REPORT --status STATUS`
 requires a captured-status match in addition to the original model/target
 checks. `prepare_hold_trial.mbtx` preserves both hypotheses and remains unarmed
 until a reliable active effort source and the physical transition are qualified.
@@ -257,7 +278,7 @@ two-elbow reference against decoded wire commands and simulated feedback.
 `recorded-only` additionally needs `MOONROBO_E1_RECORDED_STATUS`, an external
 saved capture. Repeated runs use fresh ignored `runs/` subdirectories.
 
-`measure_trial.mbtx`, `measure_strokes.mbtx` and the Python transport auditors
+`measure_trial.mbtx`, `measure_strokes.mbtx` and the MoonBit transport auditors
 analyze completed archives; they do not publish commands. Retain raw archives
 outside Git and record their hashes alongside a sanitized report.
 
@@ -272,7 +293,7 @@ Live and actor stages reject this experiment. Its target marker is also
 rejected by the independent live transport, even with the shadow flag removed.
 Do not combine it with `MOONROBO_E1_REPORTED_EFFORT_SHADOW=1`.
 
-After a completed run, `audit_shadow_hold_effort.py RUN NEW_REPORT` independently
+After a completed run, `$MOONROBO_E1_BIN audit_shadow_hold_effort RUN NEW_REPORT` independently
 checks every proposal against the captured inputs. See the
 [implementation, parameters and live evidence](../../docs/E1_POSITION_HOLD_SHADOW_20261123.md).
 The successful shadow does not prove powered holding or handback.
@@ -327,7 +348,7 @@ and a successful actual supported-elbow transport receipt supplied through
 `HANDBACK_OR_DASH`. This separate commissioning evidence is not an old default
 hold/handback certificate. Set neither reported-effort nor hold-shadow flags.
 
-Audit with `audit_actor_targets.py CONFIG TARGETS NEW_REPORT --status STATUS
+Audit with `$MOONROBO_E1_BIN audit_actor_targets CONFIG TARGETS NEW_REPORT --status STATUS
 --hold-profile supported-elbow-5deg.json`. The audit verifies both original
 actor mathematics and the fixed-position leg integral against captured inputs.
 `test_actor_transport.mbtx TRACE CONFIG NEW_DIRECTORY SUPPORTED_HOLD_PROFILE`

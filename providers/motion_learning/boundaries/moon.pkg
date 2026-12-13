@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/x/crypto",
+}
+
+pkgtype(kind: "executable")
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
+options(
+  targets: { "main.mbt": [ "native" ], "compare_wbtest.mbt": [ "native" ] },
+)

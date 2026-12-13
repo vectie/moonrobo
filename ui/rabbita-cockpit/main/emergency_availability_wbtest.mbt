@@ -1,7 +1,9 @@
 ///|
 // These tests construct deferred commands only. No command is executed and no
 // network, runtime supervisor, bridge, or physical device is contacted.
-extern "js" fn same_command(a : Cmd, b : Cmd) -> Bool = "(a, b) => a === b"
+fn same_command(a : Cmd, b : Cmd) -> Bool {
+  @host.same(@host.v(a), @host.v(b))
+}
 
 ///|
 fn emergency_test_html(model : AppModel, bridge~ : Bool = false) -> String {

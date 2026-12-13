@@ -1,0 +1,12 @@
+{
+  "target": "results-data.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs/promises",
+    "./results-data.js"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,24 @@
+{
+  "target": "viewer/check-moonrend.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:assert/strict",
+    "node:fs/promises",
+    "node:module",
+    "node:url"
+  ],
+  "dynamic": {},
+  "probes": [
+    "moonrobo_rend_probe_0",
+    "moonrobo_rend_probe_1",
+    "moonrobo_rend_probe_2",
+    "moonrobo_rend_probe_3",
+    "moonrobo_rend_probe_4",
+    "moonrobo_rend_probe_5",
+    "moonrobo_rend_probe_6",
+    "moonrobo_rend_probe_7",
+    "moonrobo_rend_probe_8",
+    "moonrobo_rend_probe_9"
+  ]
+}

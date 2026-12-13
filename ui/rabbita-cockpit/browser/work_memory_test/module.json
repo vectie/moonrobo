@@ -1,0 +1,13 @@
+{
+  "target": "work-memory.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "./test-dom-harness.mjs",
+    "node:test",
+    "node:assert/strict",
+    "jsdom",
+    "./work-memory.js"
+  ],
+  "dynamic": {}
+}

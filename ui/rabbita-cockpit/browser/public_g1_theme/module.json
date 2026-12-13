@@ -1,0 +1,7 @@
+{
+  "target": "public/g1-theme.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [],
+  "dynamic": {}
+}

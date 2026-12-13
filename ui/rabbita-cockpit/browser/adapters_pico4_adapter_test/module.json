@@ -1,0 +1,13 @@
+{
+  "target": "../../adapters/pico4/adapter.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:assert/strict",
+    "node:events",
+    "node:test",
+    "./server.mjs",
+    "./pose.mjs"
+  ],
+  "dynamic": {}
+}

@@ -1,12 +1,13 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
-  "moonbitlang/async@0.20.2/io",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/io",
 }
+----
 
 ///|
 async fn main {
@@ -16,7 +17,9 @@ async fn main {
   }
   let dir = "runs/" + scenario + "-" + @env.now().to_string()
   @fs.mkdir(dir)
-  let python = @env.get_env_var("MOONROBO_E1_PYTHON").unwrap_or("python3")
+  let driver = @env.get_env_var("MOONROBO_E1_BIN").unwrap_or(
+    "native/_build/native/release/build/vectie/e1-commission/driver/driver.exe",
+  )
   let moon = @env.get_env_var("MOONROBO_MOON").unwrap_or("moon")
   let controller = @env.get_env_var("MOONROBO_E1_CONTROLLER").unwrap_or(
     "../../_build/native/debug/build/cmd/e1_commission/e1_commission.exe",
@@ -46,8 +49,16 @@ async fn main {
       @async.with_task_group(g => {
         let fixture = @process.spawn(
           g,
-          python,
-          ["-B", "robot_fixture.py", dir + "/wire.json", if scenario == "position-hold" { scenario } else { stage }],
+          driver,
+          [
+            "robot_fixture",
+            dir + "/wire.json",
+            if scenario == "position-hold" {
+              scenario
+            } else {
+              stage
+            },
+          ],
           stderr=@process.redirect_to_file(
             dir + "/fixture.log",
             create_mode=CreateNew,
@@ -59,24 +70,33 @@ async fn main {
         let (commands, command_feed) = @process.write_to_process()
         let (command_read, planner_output) = @process.read_from_process()
         let sender_args = [
-            "-B", "january_transport.py", "--stage", stage,
-            "--ready", dir + "/ready.json", "--receipt", dir + "/transport.json",
+          "january_transport",
+          "--stage",
+          stage,
+          "--ready",
+          dir + "/ready.json",
+          "--receipt",
+          dir + "/transport.json",
         ]
         if scenario == "position-hold" {
           sender_args.append([
-            "--position-hold-trial", @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL").unwrap(),
-            "--position-hold-shadow-audit", @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT").unwrap(),
+            "--position-hold-trial",
+            @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL").unwrap(),
+            "--position-hold-shadow-audit",
+            @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT").unwrap(),
           ])
         }
         if scenario == "supported-elbow" {
           sender_args.append([
-            "--supported-elbow-profile", @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_PROFILE").unwrap(),
-            "--supported-elbow-shadow-audit", @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_SHADOW_AUDIT").unwrap(),
+            "--supported-elbow-profile",
+            @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_PROFILE").unwrap(),
+            "--supported-elbow-shadow-audit",
+            @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_SHADOW_AUDIT").unwrap(),
           ])
         }
         let sender = @process.spawn(
           g,
-          python,
+          driver,
           sender_args,
           stdin=commands,
           stderr=@process.redirect_to_file(
@@ -202,12 +222,18 @@ async fn main {
         }
         let wire = @fs.read_file(dir + "/wire.json").json()
         if scenario == "supported-elbow" {
-          guard @fs.read_file(dir + "/planner.json").json() is { "startup_restarts": 1, .. } else {
-            fail("passive startup gap did not restart full stationary qualification")
+          guard @fs.read_file(dir + "/planner.json").json()
+            is { "startup_restarts": 1, .. } else {
+            fail(
+              "passive startup gap did not restart full stationary qualification",
+            )
           }
         }
         if scenario == "position-hold" {
-          guard wire is { "maximum_position_hold_bias_nm": Number(bias, ..), .. } && bias > 0.02 && bias < 0.1 else {
+          guard wire
+            is { "maximum_position_hold_bias_nm": Number(bias, ..), .. } &&
+            bias > 0.02 &&
+            bias < 0.1 else {
             fail("isolated position feedback did not reach the DDS wire")
           }
         }
@@ -220,7 +246,9 @@ async fn main {
           } else {
           fail("mode or isolation mismatch")
         }
-        if scenario == "elbow" || scenario == "elbow90" || scenario == "supported-elbow" {
+        if scenario == "elbow" ||
+          scenario == "elbow90" ||
+          scenario == "supported-elbow" {
           guard wire
             is {
               "elbow_peak_deg": Number(peak, ..),

@@ -1,0 +1,12 @@
+{
+  "target": "viewer/urdf-stl-viewer.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs",
+    "./urdf-geometry.js",
+    "./urdf-transform-controls.js"
+  ],
+  "dynamic": {}
+}

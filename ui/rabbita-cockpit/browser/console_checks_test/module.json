@@ -1,0 +1,12 @@
+{
+  "target": "console-checks.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "jsdom",
+    "./console-checks.js"
+  ],
+  "dynamic": {}
+}

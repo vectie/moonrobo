@@ -1,0 +1,12 @@
+{
+  "target": "test-dom-harness.mjs",
+  "suspend": false,
+  "exports": [
+    "renderWithDOM",
+    "installTestDialogs"
+  ],
+  "imports": [
+    "jsdom"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,10 @@
+{
+  "target": "prepare-rabbita-build.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:fs",
+    "node:path"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,9 @@
+{
+  "target": "g1/viewer.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "../moonrend-v1.mjs"
+  ],
+  "dynamic": {}
+}

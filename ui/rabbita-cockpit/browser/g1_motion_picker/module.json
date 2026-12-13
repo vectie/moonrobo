@@ -1,0 +1,10 @@
+{
+  "target": "g1/motion-picker.js",
+  "suspend": false,
+  "exports": [
+    "experiments",
+    "motionPicker"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

@@ -1,0 +1,11 @@
+{
+  "target": "e1/elbow-transfer.js",
+  "suspend": false,
+  "exports": [
+    "TRANSFER_LAST",
+    "elbowTransferPair",
+    "elbowTransferPhase"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

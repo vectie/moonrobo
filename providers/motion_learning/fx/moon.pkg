@@ -1,0 +1,7 @@
+import {
+  "vectie/cpython/bridge",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")

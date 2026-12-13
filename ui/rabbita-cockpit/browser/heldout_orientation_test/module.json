@@ -1,0 +1,11 @@
+{
+  "target": "heldout/orientation.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:assert/strict",
+    "node:test",
+    "./orientation-math.js"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,9 @@
+{
+  "target": "public/attempt-messages.js",
+  "suspend": false,
+  "exports": [
+    "attemptMessages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

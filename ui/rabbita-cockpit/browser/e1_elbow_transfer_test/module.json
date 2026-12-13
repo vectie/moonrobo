@@ -1,0 +1,11 @@
+{
+  "target": "e1/elbow-transfer.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./elbow-transfer.js"
+  ],
+  "dynamic": {}
+}

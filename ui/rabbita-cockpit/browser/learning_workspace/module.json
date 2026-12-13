@@ -1,0 +1,15 @@
+{
+  "target": "learning-workspace.js",
+  "suspend": false,
+  "exports": [
+    "validateG1View",
+    "mountLearningWorkspace"
+  ],
+  "imports": [
+    "./learning-experiments.js",
+    "./learning-replay.js",
+    "./results-data.js",
+    "./robot-context.js"
+  ],
+  "dynamic": {}
+}

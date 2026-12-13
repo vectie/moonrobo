@@ -1,0 +1,12 @@
+{
+  "target": "../../scripts/telemetry-recording.mjs",
+  "suspend": false,
+  "exports": [
+    "numeric",
+    "time",
+    "label",
+    "parseRecording"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

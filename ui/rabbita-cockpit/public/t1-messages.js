@@ -1,12 +1,2 @@
-export const t1Messages = {
-  'Saved comparison unavailable. Choose another plan or refresh.': '原对比计划已不可用。请选择其他计划或刷新。',
-  'Choose a comparison': '选择对比计划',
-  'Choose a missing report': '选择待填报告',
-  'Discard the unfinished entry and switch reports?': '放弃尚未录入的内容并切换报告？',
-  'Reports saved': '已保存报告',
-  'All reports saved': '已保存全部报告',
-  'More missing reports': '更多待填报告',
-  'Comparison results': '对比结果',
-  'Unplanned observations': '计划外实测记录',
-  'Offline tabletop simulation': '离线桌面仿真',
-}
+// Generated from browser/public_t1_messages by moon run build-browser.mbtx
+function v(t){this.val=t}var P=(t,o,n)=>{t[o]=n},h=()=>new Object,j=()=>{};function c(t,o){this.buf=t,this.len=o}var b=y(g());function y(t){return new v(t)}function w(){return j()}function R(t,o,n){P(t,o,n)}function g(){return w()}function m(t){let o=h(),n=t.len,a=t.buf,e=0;for(;;){let _=e;if(_<n){let i=a[_],r=i._0,s=i._1;R(o,r,s),e=_+1|0;continue}else break}return o}function p(t){let n={_0:"Saved comparison unavailable. Choose another plan or refresh.",_1:"原对比计划已不可用。请选择其他计划或刷新。"},e={_0:"Choose a comparison",_1:"选择对比计划"},i={_0:"Choose a missing report",_1:"选择待填报告"},s={_0:"Discard the unfinished entry and switch reports?",_1:"放弃尚未录入的内容并切换报告？"},u={_0:"Reports saved",_1:"已保存报告"},l={_0:"All reports saved",_1:"已保存全部报告"},d={_0:"More missing reports",_1:"更多待填报告"},f={_0:"Comparison results",_1:"对比结果"},$={_0:"Unplanned observations",_1:"计划外实测记录"},M="离线桌面仿真";return b.val=m(new c([n,e,i,s,u,l,d,f,$,{_0:"Offline tabletop simulation",_1:M}],10)),m(new c([{_0:"t1Messages",_1:b.val}],1))}var{t1Messages:F}=p({meta:{url:import.meta.url,env:import.meta.env}});export{F as t1Messages};

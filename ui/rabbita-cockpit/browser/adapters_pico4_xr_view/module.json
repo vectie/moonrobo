@@ -1,0 +1,9 @@
+{
+  "target": "../../adapters/pico4/xr-view.mjs",
+  "suspend": false,
+  "exports": [
+    "createXrView"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

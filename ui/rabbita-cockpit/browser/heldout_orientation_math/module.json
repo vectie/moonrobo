@@ -1,0 +1,18 @@
+{
+  "target": "heldout/orientation-math.js",
+  "suspend": false,
+  "exports": [
+    "bodyNames",
+    "frameWidth",
+    "radToDeg",
+    "controlHz",
+    "orientations",
+    "frameErrors",
+    "bodyReward",
+    "gapShares",
+    "firstPersistent",
+    "summarizePoseStream"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

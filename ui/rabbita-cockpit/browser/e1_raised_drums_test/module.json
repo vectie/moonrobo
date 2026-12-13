@@ -1,0 +1,11 @@
+{
+  "target": "e1/raised-drums.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./raised-drums.js"
+  ],
+  "dynamic": {}
+}

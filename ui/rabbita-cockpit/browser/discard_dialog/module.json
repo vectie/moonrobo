@@ -1,0 +1,9 @@
+{
+  "target": "discard-dialog.js",
+  "suspend": false,
+  "exports": [
+    "askToDiscard"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

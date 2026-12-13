@@ -1,0 +1,219 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+#derive(FromJson)
+priv struct Interface {
+  target : String?
+  suspend : Bool?
+  imports : Array[String]
+  exports : Array[String]
+  probes : Array[String]?
+  dynamic : Map[String, String]
+}
+
+///|
+/// Assemble the compiler exports and module metadata into the public ESM ABI.
+/// The browser, Vite and Node keep their existing relative import paths.
+fn link(pkg : String, spec : Interface, declarations : String) -> String raise {
+  let lines = ["import * as api from './" + pkg + ".js';"]
+  let bindings = if pkg == "public_theme" ||
+    pkg == "public_g1_theme" ||
+    pkg.has_suffix("_probes") {
+    []
+  } else {
+    ["meta:{url:import.meta.url,env:import.meta.env}"]
+  }
+  // Playwright serializes the callback alone. Keep generated forwarding
+  // stubs free of local captures and execute the compiled probe in the tab.
+  for name in spec.probes.unwrap_or([]) {
+    bindings.push(name + ":node=>globalThis." + name + "(node)")
+  }
+  let inheritance : Array[String] = []
+  let classes : Map[String, Array[String]] = Map([])
+  for line in declarations.split("\n") {
+    if !line.has_prefix("export function ") {
+      continue
+    }
+    let symbol = line[16:].split("(").next().unwrap().to_owned()
+    if symbol == "initialize" {
+      continue
+    }
+    guard symbol.split("__").map(x => x.to_owned()).to_array()
+      is [kind, name, member_name, arity] else {
+      fail("Unknown browser binding " + symbol)
+    }
+    let init = kind == "ctor" || kind == "base"
+    if init && member_name != "Object" {
+      inheritance.push(
+        "Object.setPrototypeOf(" +
+        name +
+        ".prototype," +
+        member_name +
+        ".prototype);",
+      )
+    }
+    let method_name = if init {
+      "constructor"
+    } else if kind == "get" || kind == "set" {
+      kind + " " + member_name
+    } else {
+      member_name
+    }
+    let rest = arity == "rest"
+    let count : Int32 = if rest {
+      0
+    } else {
+      @json.from_json(@json.parse(arity))
+    }
+    let args = if rest {
+      ["...items"]
+    } else {
+      Array::makei(count, i => "a" + i.to_string())
+    }
+    let pass = if rest { ["this", "items"] } else { ["this", ..args] }
+    let forward = if init { "" } else { "return " }
+    if !classes.contains(name) {
+      classes[name] = []
+    }
+    classes[name].push(
+      method_name +
+      "(" +
+      args.join(",") +
+      "){" +
+      forward +
+      "api." +
+      symbol +
+      "(" +
+      pass.join(",") +
+      ");}",
+    )
+  }
+  for name, adapters in classes {
+    lines.push("export class " + name + "{" + adapters.join("\n") + "}")
+    bindings.push(name)
+  }
+  for proto in inheritance {
+    lines.push(proto)
+  }
+  for i, source in spec.imports {
+    let name = "dependency_" + i.to_string()
+    if source.has_suffix(".css") {
+      lines.push("import " + Json::string(source).stringify() + ";")
+      continue
+    }
+    let attrs = if source.has_suffix(".json") {
+      " with {type:'json'}"
+    } else {
+      ""
+    }
+    lines.push(
+      "import * as " +
+      name +
+      " from " +
+      Json::string(source).stringify() +
+      attrs +
+      ";",
+    )
+    bindings.push(name)
+  }
+  for key, source in spec.dynamic {
+    bindings.push(key + ":()=>import(" + Json::string(source).stringify() + ")")
+  }
+  let init = (if spec.suspend.unwrap_or(false) { "await " } else { "" }) +
+    "api.initialize({" +
+    bindings.join(",") +
+    "});"
+  if spec.exports == ["default"] {
+    lines.push(
+      "export default (" +
+      init.strip_suffix(";").unwrap().to_owned() +
+      ").default;",
+    )
+  } else if spec.exports.is_empty() {
+    lines.push(init)
+  } else {
+    lines.push("export const {" + spec.exports.join(",") + "}=" + init)
+  }
+  lines.join("\n")
+}
+
+///|
+async fn main {
+  let check = @env.args().contains("--check")
+  let selected = @env.args()[1:].to_owned().filter(arg => !arg.has_prefix("--"))
+  let names = @fs.readdir("browser", sort=true).filter(name => {
+    name != "host" &&
+    !name.has_prefix(".") &&
+    (selected.is_empty() || selected.contains(name))
+  })
+  guard @process.run(
+      "moon",
+      [
+        "build",
+        "--release",
+        "--target",
+        "js",
+        "--deny-warn",
+        ..names.map(name => "browser/" + name),
+      ],
+    ) ==
+    0 else {
+    fail("MoonBit browser build failed")
+  }
+  for pkg in names {
+    let base = "_build/js/release/build/vectie/moonrobo-rabbita-cockpit/browser/" +
+      pkg +
+      "/"
+    let spec : Interface = @json.from_json(
+      @json.parse(@fs.read_file("browser/" + pkg + "/module.json").text()),
+    )
+    let target = spec.target.unwrap()
+    let options = [
+      "--bundle", "--format=esm", "--target=esnext", "--minify", "--log-level=warning",
+      "--charset=utf8", "--platform=neutral",
+    ]
+    if pkg == "public_theme" ||
+      pkg == "public_g1_theme" ||
+      pkg.has_suffix("_probes") {
+      options[1] = "--format=iife"
+    }
+    for dep in spec.imports {
+      options.push("--external:" + dep)
+    }
+    for _, dep in spec.dynamic {
+      options.push("--external:" + dep)
+    }
+    let input = base + "entry.mjs"
+    @fs.write_file(
+      input,
+      link(pkg, spec, @fs.read_file(base + pkg + ".d.ts").text()),
+    )
+    let file = base + "package.mjs"
+    guard @process.run(
+        "node_modules/.bin/esbuild",
+        [input, ..options, "--outfile=" + file],
+      ) ==
+      0 else {
+      fail("Cannot bundle " + pkg)
+    }
+    let source = "// Generated from browser/" +
+      pkg +
+      " by moon run build-browser.mbtx\n" +
+      @fs.read_file(file).text()
+    if check {
+      guard @fs.read_file(target).text() == source else {
+        fail("Stale bundle " + target)
+      }
+    } else {
+      @fs.write_file(target, source)
+    }
+  }
+  println("Verified " + names.length().to_string() + " MoonBit modules")
+}

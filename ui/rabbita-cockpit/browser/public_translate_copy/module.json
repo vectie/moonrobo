@@ -1,0 +1,9 @@
+{
+  "target": "public/translate-copy.js",
+  "suspend": false,
+  "exports": [
+    "createCopyTranslator"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

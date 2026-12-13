@@ -1,117 +1,21 @@
-#!/usr/bin/env node
-// Recorded-data inspection only. No device, provider or MoonData writes.
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
-
-import { numeric, time, label, parseRecording } from './telemetry-recording.mjs';
-export { parseRecording } from './telemetry-recording.mjs';
-import { stateDuration, stateRunsCsv, stateDurationSvg } from './telemetry-state-duration.mjs';
-import { validateEdges, histogram } from './telemetry-histogram.mjs';
-import { conditionedDistribution, conditionedSvg, selectedGroupCsv } from './telemetry-conditioned.mjs';
-
-export function distribution(text, { channel, unit, edges, window = null }) {
-  label(channel, 'channel');
-  label(unit, 'unit');
-  validateEdges(edges);
-  let bounds = null;
-  if (window !== null) {
-    if (!Array.isArray(window) || window.length !== 2 || window.some(v => typeof v !== 'string')) throw new Error('window: expected two decimal-string millisecond bounds');
-    bounds = window.map(v => time(v, 'window'));
-    if (bounds[0] > bounds[1]) throw new Error('window: start exceeds end');
-  }
-  const recording = parseRecording(text);
-  const selectedChannel = recording.channels.indexOf(channel);
-  if (selectedChannel < 0) throw new Error(`unknown channel: ${channel}`);
-  const rows = recording.rows.filter(row => !bounds || (BigInt(row.timestamp_ms) >= bounds[0] && BigInt(row.timestamp_ms) <= bounds[1]));
-  const summary = histogram(rows.map(row => row.values[selectedChannel]), edges);
-  return {
-    format: 'moonrobo.telemetry-distribution.v1',
-    interpretation: 'sample-count distribution; not duration, probability of safety, or physical proof',
-    source_sha256: createHash('sha256').update(text).digest('hex'),
-    timebase: 'milliseconds-as-recorded', channel, unit,
-    window: bounds?.map(v => v.toString()) ?? null,
-    total_source_samples: recording.rows.length, sample_count: rows.length,
-    bin_rule: '[lower,upper), final bin includes upper',
-    quantile_method: 'nearest-rank: max(1, ceil(percentile/100 * n)); includes out-of-bin samples',
-    ...summary, channels: recording.channels, samples: rows,
-  };
-}
-
-export function toCsv(report) {
-  return [['timestamp_ms', ...report.channels].join(','), ...report.samples.map(row => [row.timestamp_ms, ...row.values].join(','))].join('\n') + '\n';
-}
-const escapeXml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
-export function toSvg(report) {
-  const bars = [
-    { name: `< ${report.bins[0].lower}`, count: report.underflow },
-    ...report.bins.map(bin => ({ name: `[${bin.lower}, ${bin.upper}${bin.upper_inclusive ? ']' : ')'}`, count: bin.count })),
-    { name: `> ${report.bins.at(-1).upper}`, count: report.overflow },
-  ];
-  const maximum = Math.max(1, ...bars.map(bin => bin.count));
-  const height = 150 + bars.length * 32;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 ${height}" role="img" aria-labelledby="title desc">
-<title id="title">${escapeXml(report.channel)} recorded sample distribution</title>
+// Generated from browser/scripts_telemetry_distribution by moon run build-browser.mbtx
+function F(t,o){this.buf=t,this.len=o}function mo(t,o){return(t>=o)-(t<=o)}function uo(t){this.val=t}var bo=()=>globalThis,At=(t,o)=>t[o],Dt=(t,o,_)=>{t[o]=_},jt=(t,o)=>t(...o),Lt=(t,o,_)=>t[o](..._),$o=(t,o)=>new t(...o),lo=()=>new Object,fo=()=>null,yo=(t,o,_)=>{try{o(t())}catch(b){_(b)}},Ut=()=>{};function vo(t){this.val=t}function qt(t){this._0=t}qt.prototype.$tag=0;function Rt(t){this._0=t}Rt.prototype.$tag=1;function Jt(t){this._0=t}Jt.prototype.$tag=0;function zt(t){this._0=t}zt.prototype.$tag=0;function Ht(t){this._0=t}Ht.prototype.$tag=1;var ho=t=>Object.is(typeof t,"boolean"),Qt=t=>Object.is(t,null),Gt=t=>Object.is(t,void 0),it=t=>Object.is(typeof t,"number"),K=t=>Object.is(typeof t,"string"),wo=t=>Object.is(typeof t,"symbol");function Wt(t){this._0=t}Wt.prototype.$tag=0;function Kt(t){this._0=t}Kt.prototype.$tag=1;function Po(t){this.val=t}var go=bo(),f=G(new F([],0)),Mo=Lo(),et=Mo,dt=Yt(ft()),xt=Yt(ft()),Nt=G(new F([],0));function jo(t,o){return Xt(t,o)<0}function Eo(t,o){return Xt(t,o)<=0}function Xt(t,o){let _=t.length,b=mo(_,o.length);if(b===0){let m=0;for(;;){let i=m;if(i<_){let a=t.charCodeAt(i),w=o.charCodeAt(i);if(a!==w)return a<w?-1:1;m=i+1|0;continue}else break}return 0}else return b}function Yt(t){return new uo(t)}function ko(t){return t}function Vo(t,o){return At(t,o)}function Ro(t,o){return At(t,o)}function xo(t,o,_){Dt(t,o,_)}function Fo(t,o){return jt(t,o)}function Go(t,o){return jt(t,o)}function Oo(t,o){return jt(t,o)}function Bo(t,o){return jt(t,o)}function So(t,o,_){return Lt(t,o,_)}function Co(t,o,_){return Lt(t,o,_)}function No(t,o){return $o(t,o)}function Io(t,o){let _=new vo(new Rt(Ut()));yo(t,m=>{_.val=new Rt(m)},m=>{_.val=new qt(new Jt(m))});let b=_.val;if(b.$tag===1){let i=b._0;return new Ht(o(i))}else{let i=b._0;return new zt(i)}}function To(t,o){let _;return o===void 0?_=ko:_=o,Io(t,_)}function Ao(){return Ut()}function Do(t,o,_){Dt(t,o,_)}function Lo(){return fo()}function n(t,o){return Vo(t,o)}function r(t){return n(go,t)}function ft(){return Ao()}function yt(t){return!Qt(t)&&!Gt(t)}function Ot(t,o){return yt(t)?n(t,o):ft()}function e(t,o,_){return So(t,o,_)}function d(t,o){return Fo(t,o)}function P(t,o){return No(t,o)}function Z(t,o,_){return xo(t,o,_),_}function p(t){return Go(r("String"),[t])}function E(t,o){return it(o)?Ro(t,o):n(t,p(o))}function s(t){return Bo(r("Boolean"),[t])}function y(t){return it(t)?t:Oo(r("Number"),[t])}function u(t,o){return it(t)&&it(o)?y(t)===y(o):Co(r("Object"),"is",[t,o])}function Vt(t,o){return K(t)||K(o)?`${p(t)}${p(o)}`:y(t)+y(o)}function G(t){let o=lo(),_=t.len,b=t.buf,m=0;for(;;){let i=m;if(i<_){let a=b[i],w=a._0,$=a._1;Do(o,w,$),m=i+1|0;continue}else break}return o}function Zt(t){return e(r("Object"),"assign",t)}function lt(t){return e(t,"flat",[])}function N(t,o){return s(t)?t:o()}function Uo(t,o){return yt(t)?t:o()}function st(t,o){return s(t)?o():t}function qo(t,o){return Gt(t)?o():t}function Jo(t,o,_){return yt(Ot(t,o))?e(t,o,_):ft()}function zo(t){return it(t)?"number":ho(t)?"boolean":K(t)?"string":Gt(t)?"undefined":wo(t)?"symbol":!Qt(t)&&yt(Ot(t,"call"))?"function":"object"}function Ho(t,o){return y(n(t,o))}function x(t){let o=e(r("AbortSignal"),"abort",[t]);return e(o,"throwIfAborted",[])}function Qo(t){let o;t:{let m=To(t,void 0),i;if(m.$tag===1)i=m._0;else{o=m._0;break t}return new Kt(i)}let b=o._0;return new Wt(b)}function vt(t){return!it(t)&&yt(t)&&u(n(t,"constructor"),r("BigInt"))}function Bt(t){return e(r("BigInt"),"asIntN",[64,t])}function I(t,o){return K(t)||K(o)?`${p(t)}${p(o)}`:vt(t)?Bt(BigInt.asUintN(64,t+o)):y(t)+y(o)}function Wo(t,o){return vt(t)?Bt(BigInt.asUintN(64,t-o)):y(t)-y(o)}function $t(t,o){return vt(t)?Bt(BigInt.asUintN(64,t*o)):y(t)*y(o)}function Ft(t,o){return vt(t)?BigInt.asIntN(64,t)<BigInt.asIntN(64,o):K(t)&&K(o)?jo(p(t),p(o)):y(t)<y(o)}function It(t,o){return vt(t)?BigInt.asIntN(64,t)<=BigInt.asIntN(64,o):K(t)&&K(o)?Eo(p(t),p(o)):y(t)<=y(o)}function to(t,o){let _=n(o,"channel"),b=n(o,"unit"),m=n(o,"edges"),i=qo(n(o,"window"),()=>et),a=n(n(f,"dependency_3"),"label");d(a,[_,"channel"]);let $=n(n(f,"dependency_3"),"label");d($,[b,"unit"]),d(n(n(f,"dependency_5"),"validateEdges"),[m]);let v=new Po(et),U=!u(i,et);if(s(U)){let R=!s(e(r("Array"),"isArray",[i]));if(s(N(N(R,()=>!u(n(i,"length"),2)),()=>e(i,"some",[Q=>{let W=zo(Q);return!u(W,"string")}])))){let L=r("Error");return x(P(L,["window: expected two decimal-string millisecond bounds"]))}let D=L=>{let Q=n(n(f,"dependency_3"),"time");return d(Q,[L,"window"])};v.val=e(i,"map",[D]),v.val;let H=Ft(E(v.val,1),E(v.val,0));if(s(H)){let L=r("Error");return x(P(L,["window: start exceeds end"]))}}let B=d(n(n(f,"dependency_3"),"parseRecording"),[t]),q=e(n(B,"channels"),"indexOf",[_]),tt=Ft(q,0);if(s(tt)){let R=r("Error"),D=`unknown channel: ${p(_)}`;return x(P(R,[D]))}let X=n(B,"rows"),S=e(X,"filter",[R=>{let D=!s(v.val);return N(D,()=>{let H=It(E(v.val,0),d(r("BigInt"),[n(R,"timestamp_ms")]));return st(H,()=>It(d(r("BigInt"),[n(R,"timestamp_ms")]),E(v.val,1)))})}]),Y=n(n(f,"dependency_5"),"histogram"),_t=d(Y,[e(S,"map",[R=>E(n(R,"values"),q)]),m]),ot={_0:"format",_1:"moonrobo.telemetry-distribution.v1"},wt={_0:"interpretation",_1:"sample-count distribution; not duration, probability of safety, or physical proof"},Pt=n(n(f,"dependency_1"),"createHash"),M=e(d(Pt,["sha256"]),"update",[t]),h={_0:"source_sha256",_1:e(M,"digest",["hex"])},z={_0:"timebase",_1:"milliseconds-as-recorded"},j={_0:"channel",_1:_},O={_0:"unit",_1:b},k=v.val,gt={_0:"window",_1:Uo(Jo(k,"map",[R=>e(R,"toString",[])]),()=>et)},at={_0:"total_source_samples",_1:n(n(B,"rows"),"length")},V={_0:"sample_count",_1:n(S,"length")},mt={_0:"bin_rule",_1:"[lower,upper), final bin includes upper"},Mt="nearest-rank: max(1, ceil(percentile/100 * n)); includes out-of-bin samples";return Zt([G(new F([ot,wt,h,z,j,O,gt,at,V,mt,{_0:"quantile_method",_1:Mt}],11)),_t,G(new F([{_0:"channels",_1:n(B,"channels")},{_0:"samples",_1:S}],2))])}function oo(t){let _=["timestamp_ms"],b=e(r("Array"),"from",[n(t,"channels")]),m=lt([_,b]),a=[e(m,"join",[","])],w=r("Array"),$=n(t,"samples"),v=e(w,"from",[e($,"map",[X=>{let T=[n(X,"timestamp_ms")],S=e(r("Array"),"from",[n(X,"values")]),Y=lt([T,S]);return e(Y,"join",[","])}])]),U=lt([a,v]),q=e(U,"join",[`
+`]);return I(q,`
+`)}function no(t){let o=`< ${p(n(E(n(t,"bins"),0),"lower"))}`,_=[G(new F([{_0:"name",_1:o},{_0:"count",_1:n(t,"underflow")}],2))],b=r("Array"),m=n(t,"bins"),a=e(b,"from",[e(m,"map",[h=>{let A=p(n(h,"lower")),z=p(n(h,"upper")),j;s(n(h,"upper_inclusive"))?j="]":j=")";let O=`[${A}, ${z}${p(j)}`;return G(new F([{_0:"name",_1:O},{_0:"count",_1:n(h,"count")}],2))}])]),w=n(t,"bins"),$=-y(1),l=`> ${p(n(e(w,"at",[$]),"upper"))}`,v=lt([_,a,[G(new F([{_0:"name",_1:l},{_0:"count",_1:n(t,"overflow")}],2))]]),U=r("Math"),B=[1],q=r("Array"),X=e(q,"from",[e(v,"map",[h=>n(h,"count")])]),T=e(U,"max",lt([B,X])),S=I(150,$t(n(v,"length"),32)),Y=p(S),J=p(d(dt.val,[n(t,"channel")])),_t=p(S),ht=p(d(dt.val,[n(t,"channel")])),ot=p(d(dt.val,[n(t,"unit")])),ct=p(n(t,"sample_count")),wt=p(n(t,"total_source_samples")),c=e(v,"map",[(h,A)=>{let z=p(I(92,$t(A,32))),j=p(d(dt.val,[n(h,"name")])),O=p(I(76,$t(A,32))),k=y(n(h,"count"))/y(T);return`<text x="20" y="${z}" font-size="13">${j}</text><rect x="400" y="${O}" width="${p($t(k,600))}" height="22" fill="#386bc0"/><text x="1020" y="${p(I(92,$t(A,32)))}">${p(n(h,"count"))}</text>`}]);return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 ${Y}" role="img" aria-labelledby="title desc">
+<title id="title">${J} recorded sample distribution</title>
 <desc id="desc">Explicit value bins. Bar width represents sample count, not elapsed time. Underflow and overflow included. No physical safety inference.</desc>
-<rect width="1100" height="${height}" fill="white"/>
+<rect width="1100" height="${_t}" fill="white"/>
 <g font-family="sans-serif" fill="#182b49">
-<text x="20" y="30" font-size="20">${escapeXml(report.channel)} (${escapeXml(report.unit)})</text>
-<text x="20" y="57">${report.sample_count} selected samples; ${report.total_source_samples} source samples. Counts, not duration.</text>
-${bars.map((bar, i) => `<text x="20" y="${92 + i * 32}" font-size="13">${escapeXml(bar.name)}</text><rect x="400" y="${76 + i * 32}" width="${bar.count / maximum * 600}" height="22" fill="#386bc0"/><text x="1020" y="${92 + i * 32}">${bar.count}</text>`).join('\n')}
-<text x="20" y="${height - 18}" font-size="12">Offline observations only. Quantiles and exact source mapping are in the JSON report.</text>
-</g></svg>\n`;
-}
-
-const usage = [
-  'node scripts/telemetry-distribution.mjs INPUT.csv --channel NAME --unit UNIT --edges E0,E1,... [--window START_MS END_MS] [--format json|svg|csv]',
-  '  Add --group-by CHANNEL --groups CODE=LABEL,... to compare a measured channel by recorded code; group CSV also requires --select-group CODE|undeclared.',
-  '  Or replace --unit/--edges with --states CODE=LABEL,... --max-gap-ms MS for recorded-state duration modeling (cannot combine with group comparison).',
-].join('\n');
-export function main(args) {
-  if (args.length === 1 && args[0] === '--help') return usage + '\n';
-  if (!args.length || args[0].startsWith('--')) throw new Error(usage);
-  const [input, ...rest] = args;
-  const options = {}, seen = new Set();
-  let format = 'json';
-  for (let i = 0; i < rest.length; i++) {
-    const key = rest[i];
-    if (!['--channel', '--unit', '--edges', '--states', '--max-gap-ms', '--window', '--format', '--group-by', '--groups', '--select-group'].includes(key) || seen.has(key)) throw new Error(`unknown or repeated option: ${key}`);
-    seen.add(key);
-    const value = rest[++i];
-    if (value === undefined) throw new Error(`missing value for ${key}`);
-    if (key === '--format') format = value;
-    else if (key === '--edges') options.edges = value.split(',').map(v => numeric(v.trim(), 'edges'));
-    else if (key === '--states' || key === '--groups') options[key === '--states' ? 'states' : 'groups'] = value.split(',').map(entry => {
-      const equals = entry.indexOf('=');
-      if (equals < 1) throw new Error(`${key.slice(2)}: expected CODE=LABEL,...`);
-      return { value: numeric(entry.slice(0, equals).trim(), `${key.slice(2)} code`), label: entry.slice(equals + 1).trim() };
-    });
-    else if (key === '--max-gap-ms') options.maxGapMs = value;
-    else if (key === '--group-by') options.groupBy = value;
-    else if (key === '--select-group') options.selectGroup = value;
-    else if (key === '--window') options.window = [value, rest[++i]];
-    else options[key.slice(2)] = value;
-  }
-  if (!['json', 'svg', 'csv'].includes(format)) throw new Error('format must be json, svg or csv');
-  // Decode strictly: never hash replacement characters as if they were raw capture bytes.
-  const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(input));
-  if (seen.has('--group-by') || seen.has('--groups') || seen.has('--select-group')) {
-    if (seen.has('--states') || seen.has('--max-gap-ms')) throw new Error('group comparison does not accept state-duration options');
-    if (format !== 'csv' && seen.has('--select-group')) throw new Error('select-group requires format csv; JSON and SVG compare all groups');
-    if (format === 'csv' && !seen.has('--select-group')) throw new Error('group CSV requires explicit select-group code or undeclared');
-    const report = conditionedDistribution(text, options);
-    return format === 'svg' ? conditionedSvg(report) : format === 'csv' ? selectedGroupCsv(report, options.selectGroup) : JSON.stringify(report, null, 2) + '\n';
-  }
-  if (seen.has('--states') || seen.has('--max-gap-ms')) {
-    if (seen.has('--edges') || seen.has('--unit')) throw new Error('states mode does not accept edges or unit; labels are caller-declared states');
-    const report = stateDuration(text, options);
-    return format === 'svg' ? stateDurationSvg(report) : format === 'csv' ? stateRunsCsv(report) : JSON.stringify(report, null, 2) + '\n';
-  }
-  const report = distribution(text, options);
-  if (format === 'csv' && !report.sample_count) throw new Error('empty window: no reusable CSV samples; inspect JSON or SVG instead');
-  return format === 'svg' ? toSvg(report) : format === 'csv' ? toCsv(report) : JSON.stringify(report, null, 2) + '\n';
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { process.stdout.write(main(process.argv.slice(2))); }
-  catch (error) { process.stderr.write(JSON.stringify({ error: error.message }) + '\n'); process.exitCode = 2; }
-}
+<text x="20" y="30" font-size="20">${ht} (${ot})</text>
+<text x="20" y="57">${ct} selected samples; ${wt} source samples. Counts, not duration.</text>
+${p(e(c,"join",[`
+`]))}
+<text x="20" y="${p(Wo(S,18))}" font-size="12">Offline observations only. Quantiles and exact source mapping are in the JSON report.</text>
+</g></svg>
+`}function Tt(t){let o=u(n(t,"length"),1);if(s(st(o,()=>{let c=E(t,0);return u(c,"--help")}))){let c=xt.val;return I(c,`
+`)}let _=!s(n(t,"length"));if(s(N(_,()=>{let c=E(t,0);return e(c,"startsWith",["--"])})))return x(P(r("Error"),[xt.val]));let b=Ot(t,"0"),m=e(t,"slice",[1]),i=G(new F([],0)),a=P(r("Set"),[]),$="json",l=0;for(;y(l)<Ho(m,"length");){let c=E(m,l);l=Vt(l,1);let at=!s(e(["--channel","--unit","--edges","--states","--max-gap-ms","--window","--format","--group-by","--groups","--select-group"],"includes",[c]));if(s(N(at,()=>e(a,"has",[c])))){let D=r("Error"),H=`unknown or repeated option: ${p(c)}`;return x(P(D,[H]))}e(a,"add",[c]);let V=l;l=Vt(l,1);let g=E(m,V),mt=u(g,ft());if(s(mt)){let D=r("Error"),H=`missing value for ${p(c)}`;return x(P(D,[H]))}let R=u(c,"--format");if(s(R))$=g;else{let H=u(c,"--edges");if(s(H)){let Q=e(g,"split",[","]);Z(i,"edges",e(Q,"map",[rt=>{let ut=n(n(f,"dependency_3"),"numeric"),bt=e(rt,"trim",[]);return d(ut,[bt,"edges"])}]))}else{let Q=u(c,"--states");if(s(N(Q,()=>u(c,"--groups")))){let W,ut=u(c,"--states");s(ut)?W="states":W="groups";let bt=p(W),Et=e(g,"split",[","]);Z(i,bt,e(Et,"map",[nt=>{let kt=e(nt,"indexOf",["="]),ro=Ft(kt,1);if(s(ro)){let po=r("Error"),ao=`${p(e(c,"slice",[2]))}: expected CODE=LABEL,...`;return x(P(po,[ao]))}let so=n(n(f,"dependency_3"),"numeric"),io=e(e(nt,"slice",[0,kt]),"trim",[]),co=`${p(e(c,"slice",[2]))} code`;return G(new F([{_0:"value",_1:d(so,[io,co])},{_0:"label",_1:e(e(nt,"slice",[I(kt,1)]),"trim",[])}],2))}]))}else{let rt=u(c,"--max-gap-ms");if(s(rt))Z(i,"maxGapMs",g);else{let bt=u(c,"--group-by");if(s(bt))Z(i,"groupBy",g);else{let Et=u(c,"--select-group");if(s(Et))Z(i,"selectGroup",g);else{let nt=u(c,"--window");if(s(nt)){let Ct=l;l=Vt(l,1),Z(i,"window",[g,E(m,Ct)])}else Z(i,p(e(c,"slice",[2])),g)}}}}}}continue}let q=!s(e(["json","svg","csv"],"includes",[$]));if(s(q)){let c=r("Error");return x(P(c,["format must be json, svg or csv"]))}let tt=r("TextDecoder"),T=e(P(tt,["utf-8",G(new F([{_0:"fatal",_1:!0},{_0:"ignoreBOM",_1:!0}],2))]),"decode",[d(n(n(f,"dependency_0"),"readFileSync"),[b])]);if(s(N(N(e(a,"has",["--group-by"]),()=>e(a,"has",["--groups"])),()=>e(a,"has",["--select-group"])))){if(s(N(e(a,"has",["--states"]),()=>e(a,"has",["--max-gap-ms"])))){let V=r("Error");return x(P(V,["group comparison does not accept state-duration options"]))}let h=!u($,"csv");if(s(st(h,()=>e(a,"has",["--select-group"])))){let V=r("Error");return x(P(V,["select-group requires format csv; JSON and SVG compare all groups"]))}let j=u($,"csv");if(s(st(j,()=>!s(e(a,"has",["--select-group"]))))){let V=r("Error");return x(P(V,["group CSV requires explicit select-group code or undeclared"]))}let O=d(n(n(f,"dependency_6"),"conditionedDistribution"),[T,i]),k,at=u($,"svg");if(s(at))k=d(n(n(f,"dependency_6"),"conditionedSvg"),[O]);else{let mt=u($,"csv");if(s(mt))k=d(n(n(f,"dependency_6"),"selectedGroupCsv"),[O,n(i,"selectGroup")]);else{let Mt=e(r("JSON"),"stringify",[O,et,2]);k=I(Mt,`
+`)}}return k}if(s(N(e(a,"has",["--states"]),()=>e(a,"has",["--max-gap-ms"])))){if(s(N(e(a,"has",["--edges"]),()=>e(a,"has",["--unit"])))){let j=r("Error");return x(P(j,["states mode does not accept edges or unit; labels are caller-declared states"]))}let M=d(n(n(f,"dependency_4"),"stateDuration"),[T,i]),C,z=u($,"svg");if(s(z))C=d(n(n(f,"dependency_4"),"stateDurationSvg"),[M]);else{let k=u($,"csv");if(s(k))C=d(n(n(f,"dependency_4"),"stateRunsCsv"),[M]);else{let pt=e(r("JSON"),"stringify",[M,et,2]);C=I(pt,`
+`)}}return C}let J=to(T,i),ot=u($,"csv");if(s(st(ot,()=>!s(n(J,"sample_count"))))){let c=r("Error");return x(P(c,["empty window: no reusable CSV samples; inspect JSON or SVG instead"]))}let Pt=u($,"svg");if(s(Pt))return no(J);{let C=u($,"csv");if(s(C))return oo(J);{let h=e(r("JSON"),"stringify",[J,et,2]);return I(h,`
+`)}}}function eo(t){Zt([f,t]);let o=w=>{let $=d(r("String"),[w]),l=r("RegExp"),B=P(l,[`[&<>"']`,"g"]);return e($,"replace",[B,tt=>{let T={_0:"&",_1:"&amp;"},Y={_0:"<",_1:"&lt;"},_t={_0:">",_1:"&gt;"},ot={_0:'"',_1:"&quot;"},ct="&apos;";return E(G(new F([T,Y,_t,ot,{_0:"'",_1:ct}],5)),tt)}])};dt.val=o;let i=["node scripts/telemetry-distribution.mjs INPUT.csv --channel NAME --unit UNIT --edges E0,E1,... [--window START_MS END_MS] [--format json|svg|csv]","  Add --group-by CHANNEL --groups CODE=LABEL,... to compare a measured channel by recorded code; group CSV also requires --select-group CODE|undeclared.","  Or replace --unit/--edges with --states CODE=LABEL,... --max-gap-ms MS for recorded-state duration modeling (cannot combine with group comparison)."],a=`
+`;if(xt.val=e(i,"join",[a]),s(st(E(n(r("process"),"argv"),1),()=>u(n(n(f,"meta"),"url"),n(d(n(n(f,"dependency_2"),"pathToFileURL"),[E(n(r("process"),"argv"),1)]),"href"))))){let w=Qo(()=>(e(n(r("process"),"stdout"),"write",[Tt(e(n(r("process"),"argv"),"slice",[2]))]),Nt));if(w.$tag===1){let l=w._0;if(!u(l,Nt))return l}else{let l=w._0,v=n(r("process"),"stderr"),U=e(r("JSON"),"stringify",[G(new F([{_0:"error",_1:n(l,"message")}],1))]);e(v,"write",[I(U,`
+`)]),Z(r("process"),"exitCode",2)}}return G(new F([{_0:"parseRecording",_1:n(n(f,"dependency_7"),"parseRecording")},{_0:"distribution",_1:to},{_0:"toCsv",_1:oo},{_0:"toSvg",_1:no},{_0:"main",_1:Tt}],5))}import*as Xo from"node:fs";import*as Yo from"node:crypto";import*as Zo from"node:url";import*as tn from"./telemetry-recording.mjs";import*as on from"./telemetry-state-duration.mjs";import*as nn from"./telemetry-histogram.mjs";import*as en from"./telemetry-conditioned.mjs";import*as _n from"./telemetry-recording.mjs";var{parseRecording:rn,distribution:sn,toCsv:cn,toSvg:pn,main:an}=eo({meta:{url:import.meta.url,env:import.meta.env},dependency_0:Xo,dependency_1:Yo,dependency_2:Zo,dependency_3:tn,dependency_4:on,dependency_5:nn,dependency_6:en,dependency_7:_n});export{sn as distribution,an as main,rn as parseRecording,cn as toCsv,pn as toSvg};

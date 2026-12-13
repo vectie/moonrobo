@@ -1,0 +1,16 @@
+{
+  "target": "trial-comparison-dossier.js",
+  "suspend": false,
+  "exports": [
+    "DOSSIER_CONTRACT",
+    "DOSSIER_LIMIT",
+    "dossierDigest",
+    "createTrialComparisonDossier",
+    "verifyTrialComparisonDossier",
+    "downloadComparisonDossier"
+  ],
+  "imports": [
+    "./retained-trial-evidence.js"
+  ],
+  "dynamic": {}
+}

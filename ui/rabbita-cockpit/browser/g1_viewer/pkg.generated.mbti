@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo-rabbita-cockpit/browser/g1_viewer"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn initialize(@js.Value) -> @js.Value
+
+pub fn viewer_dispose(@js.Value) -> @js.Value
+
+pub fn viewer_frame_clip(@js.Value, @js.Value) -> @js.Value
+
+pub fn viewer_init(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn viewer_render(@js.Value) -> @js.Value
+
+pub fn viewer_update(@js.Value, @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

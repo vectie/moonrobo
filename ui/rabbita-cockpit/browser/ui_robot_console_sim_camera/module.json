@@ -1,0 +1,7 @@
+{
+  "target": "../robot-console-sim/camera.js",
+  "suspend": false,
+  "exports": ["cameraScene"],
+  "imports": [],
+  "dynamic": {}
+}

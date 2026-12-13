@@ -1,26 +1,2 @@
-// Static workspace definitions only; no user content is interpolated here.
-export function toolTabs(prefix, sections) {
-  return `<div class="workspace-tabs" role="tablist" aria-label="Tool sections">${sections.map(([key, label, icon], index) => `<button class="workspace-tab tool-tab${index === 0 ? ' active' : ''}" id="${prefix}-tab-${key}" type="button" role="tab" aria-controls="${prefix}-panel-${key}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}"><span class="robo-glyph glyph-${icon}" aria-hidden="true"></span><span>${label}</span></button>`).join('')}</div>`
-}
-
-export function selectToolTab(root, panelId) {
-  const tabs = [...(root.querySelectorAll?.('.tool-tab') || [])]
-  if (!tabs.some(tab => tab.getAttribute('aria-controls') === panelId)) return
-  const focusedPanel = root.ownerDocument?.activeElement?.closest?.('[role="tabpanel"]')
-  for (const tab of tabs) {
-    const selected = tab.getAttribute('aria-controls') === panelId
-    tab.setAttribute('aria-selected', String(selected))
-    tab.tabIndex = selected ? 0 : -1
-    tab.classList.toggle('active', selected)
-    const panel = root.querySelector(`#${tab.getAttribute('aria-controls')}`)
-    if (panel) panel.hidden = !selected
-  }
-  if (focusedPanel?.hidden) tabs.find(tab => tab.getAttribute('aria-controls') === panelId)?.focus()
-}
-
-export function installToolTabs(document) {
-  document.addEventListener('click', event => {
-    const tab = event.target.closest?.('.tool-tab')
-    if (tab) selectToolTab(tab.closest('[data-tool-workspace]'), tab.getAttribute('aria-controls'))
-  })
-}
+// Generated from browser/tool_tabs by moon run build-browser.mbtx
+var C=()=>globalThis,H=(t,o)=>t[o],z=(t,o,n)=>{t[o]=n},k=(t,o)=>t(...o),x=(t,o,n)=>t[o](...n),J=()=>new Object,K=()=>{},Q=t=>Object.is(t,null),W=t=>Object.is(t,void 0),R=t=>Object.is(typeof t,"number");function X(t,o){this.buf=t,this.len=o}var Y=C();function Z(t,o){return H(t,o)}function tt(t,o,n){z(t,o,n)}function ot(t,o){return k(t,o)}function nt(t,o){return k(t,o)}function it(t,o){return k(t,o)}function rt(t,o){return k(t,o)}function et(t,o,n){return x(t,o,n)}function B(t,o,n){return x(t,o,n)}function _t(){return K()}function at(t,o,n){z(t,o,n)}function v(t,o){return Z(t,o)}function m(t){return v(Y,t)}function P(){return _t()}function L(t){return!Q(t)&&!W(t)}function f(t,o){return L(t)?v(t,o):P()}function i(t,o,n){return et(t,o,n)}function bt(t,o){return ot(t,o)}function S(t,o,n){return tt(t,o,n),n}function e(t){return nt(m("String"),[t])}function a(t){return rt(m("Boolean"),[t])}function q(t){return R(t)?t:it(m("Number"),[t])}function M(t,o){return R(t)&&R(o)?q(t)===q(o):B(m("Object"),"is",[t,o])}function ct(t){let o=J(),n=t.len,p=t.buf,l=0;for(;;){let b=l;if(b<n){let r=p[b],c=r._0,s=r._1;at(o,c,s),l=b+1|0;continue}else break}return o}function st(t){return B(m("Array"),"isArray",[t])?t:i(m("Array"),"from",[t])}function ut(t){return i(t,"flat",[])}function mt(t,o){return a(t)?t:o()}function w(t,o,n){return L(f(t,o))?i(t,o,n):P()}function lt(t,o){let p=i(o,"map",[(r,c)=>{let s=f(r,"0"),V=f(r,"1"),F=f(r,"2"),d,g=M(c,0);a(g)?d=" active":d="";let j=e(d),u=e(t),_=e(s),h=e(t),T=e(s),$=M(c,0),A=e($),y,G=M(c,0);return a(G)?y=0:y=-1,`<button class="workspace-tab tool-tab${j}" id="${u}-tab-${_}" type="button" role="tab" aria-controls="${h}-panel-${T}" aria-selected="${A}" tabindex="${e(y)}"><span class="robo-glyph glyph-${e(F)}" aria-hidden="true"></span><span>${e(V)}</span></button>`}]);return`<div class="workspace-tabs" role="tablist" aria-label="Tool sections">${e(i(p,"join",[""]))}</div>`}function D(t,o){let n=m("Array"),l=i(n,"from",[mt(w(t,"querySelectorAll",[".tool-tab"]),()=>[])]),b=ut([l]),c=!a(i(b,"some",[u=>M(i(u,"getAttribute",["aria-controls"]),o)]));if(a(c))return P();let s=f(v(t,"ownerDocument"),"activeElement"),F=w(s,"closest",['[role="tabpanel"]']),d=st(b),g=d.length,j=0;for(;;){let u=j;if(u<g){let _=d[u],$=M(i(_,"getAttribute",["aria-controls"]),o);i(_,"setAttribute",["aria-selected",bt(m("String"),[$])]),S(_,"tabIndex",a($)?0:-1);let y=v(_,"classList");i(y,"toggle",["active",$]);let E=`#${e(i(_,"getAttribute",["aria-controls"]))}`,O=i(t,"querySelector",[E]);if(a(O)){let U=!a($);S(O,"hidden",U)}j=u+1|0;continue}else break}return a(f(F,"hidden"))&&w(i(b,"find",[_=>M(i(_,"getAttribute",["aria-controls"]),o)]),"focus",[]),P()}function pt(t){return i(t,"addEventListener",["click",p=>{let l=v(p,"target"),r=w(l,"closest",[".tool-tab"]);if(a(r)){let s=i(r,"closest",["[data-tool-workspace]"]);D(s,i(r,"getAttribute",["aria-controls"]))}return P()}]),P()}function I(t){return ct(new X([{_0:"toolTabs",_1:lt},{_0:"selectToolTab",_1:D},{_0:"installToolTabs",_1:pt}],3))}var{toolTabs:$t,selectToolTab:ft,installToolTabs:Mt}=I({meta:{url:import.meta.url,env:import.meta.env}});export{Mt as installToolTabs,ft as selectToolTab,$t as toolTabs};

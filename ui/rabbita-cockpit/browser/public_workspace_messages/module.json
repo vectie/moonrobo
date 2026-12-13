@@ -1,0 +1,16 @@
+{
+  "target": "public/workspace-messages.js",
+  "suspend": false,
+  "exports": [
+    "workspaceMessages"
+  ],
+  "imports": [
+    "./attempt-messages.js",
+    "./task-messages.js",
+    "./diagnostics-messages.js",
+    "./t1-messages.js",
+    "./g1-messages.js",
+    "./telemetry-messages.js"
+  ],
+  "dynamic": {}
+}

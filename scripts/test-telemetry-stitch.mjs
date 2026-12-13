@@ -1,157 +1,23 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { stitch, stitchCsv } from './telemetry-stitch.mjs';
-import { parseRecording, distribution } from './telemetry-distribution.mjs';
-
-const options = { clock: 'same-recorded-clock', overlap: 'require-equal', maxGapMs: '100' };
-const source = (name, text) => ({ name, text });
-const fragment = (name, rows) => source(name, `timestamp_ms,load.n,temperature.c\n${rows}\n`);
-const a = fragment('a', '1000,1,20\n1100,2,21\n1200,3,22');
-const b = source('b', 'timestamp_ms,temperature.c,load.n\n1200,22,3\n1300,23,4\n5000,24,5\n5100,25,6\n');
-const c = fragment('c', '5100,6,25\n5200,7,26');
-
-function run(args) {
-  return spawnSync(process.execPath, ['scripts/telemetry-stitch.mjs', ...args], { encoding: 'utf8' });
-}
-
-const policyArgs = ['--clock', 'same-recorded-clock', '--overlap', 'require-equal', '--max-gap-ms', '100'];
-
-test('rotated files reopen as one chronological recording with every original channel', () => {
-  const report = stitch([a, b, c], options);
-  assert.deepEqual(report.channels, ['load.n', 'temperature.c']);
-  assert.deepEqual(report.samples.map(row => [row.timestamp_ms, ...row.values]), [
-    ['1000', 1, 20], ['1100', 2, 21], ['1200', 3, 22], ['1300', 4, 23],
-    ['5000', 5, 24], ['5100', 6, 25], ['5200', 7, 26],
-  ]);
-  assert.equal(report.input_sample_count, 9); assert.equal(report.sample_count, 7);
-  assert.equal(report.collapsed_overlap_samples, 2); assert.equal(report.overlap_timestamp_count, 2);
-  assert.deepEqual(parseRecording(stitchCsv(report)).rows.map(row => row.values), report.samples.map(row => row.values));
-});
-
-test('input order does not set the time origin and first input sets column order', () => {
-  const report = stitch([b, c, a], options);
-  assert.deepEqual(report.channels, ['temperature.c', 'load.n']);
-  assert.deepEqual(report.samples.map(row => row.timestamp_ms), ['1000', '1100', '1200', '1300', '5000', '5100', '5200']);
-  assert.deepEqual(report.samples[0].values, [20, 1]);
-  assert.deepEqual(report.samples[0].sources, [{ source_index: 2, source_sample_index: 0, source_line: 2 }]);
-});
-
-test('all contributing source rows survive as source references, including three-way overlap', () => {
-  const duplicate = source('copy', '\r\n timestamp_ms , load.n , temperature.c\r\n\r\n1200,3e0,2.2e1');
-  const report = stitch([a, b, duplicate], options);
-  assert.equal(report.sources[2].source_sha256, createHash('sha256').update(duplicate.text).digest('hex'));
-  assert.deepEqual(report.sources[1].source_channels, ['temperature.c', 'load.n']);
-  assert.deepEqual(report.samples[2].sources, [
-    { source_index: 0, source_sample_index: 2, source_line: 4 },
-    { source_index: 1, source_sample_index: 0, source_line: 2 },
-    { source_index: 2, source_sample_index: 0, source_line: 4 },
-  ]);
-  assert.equal(report.samples.reduce((sum, row) => sum + row.sources.length, 0), report.input_sample_count);
-  assert.equal(report.collapsed_overlap_samples, 2); assert.equal(report.overlap_timestamp_count, 1);
-});
-
-test('exact timestamps above 2^53 and at Int64 max sort, deduplicate and compute gaps exactly', () => {
-  const report = stitch([
-    fragment('later', '9007199254740993,2,21\n9223372036854775807,3,22'),
-    fragment('earlier', '9007199254740992,1,20\n9007199254740993,2,21'),
-  ], { ...options, maxGapMs: '1' });
-  assert.deepEqual(report.samples.map(row => row.timestamp_ms), ['9007199254740992', '9007199254740993', '9223372036854775807']);
-  assert.equal(report.gaps[0].observed_interval_ms, (9223372036854775807n - 9007199254740993n).toString());
-  assert.equal(parseRecording(stitchCsv(report)).rows.at(-1).timestamp_ms, '9223372036854775807');
-});
-
-test('gap inspection uses the combined observed timeline without inventing absent samples', () => {
-  const report = stitch([a, b, c], options);
-  assert.deepEqual(report.gaps, [{ left_sample_index: 3, right_sample_index: 4, left_timestamp_ms: '1300', right_timestamp_ms: '5000', observed_interval_ms: '3700' }]);
-  assert.deepEqual(report.segments.map(s => [s.first_timestamp_ms, s.last_timestamp_ms, s.sample_count]), [['1000', '1300', 4], ['5000', '5200', 3]]);
-  assert.deepEqual(report.samples.map(row => row.segment_index), [0, 0, 0, 0, 1, 1, 1]);
-  // Another real fragment can fill part of a fragment's own gap.
-  const filled = stitch([fragment('outer', '0,1,20\n200,3,22'), fragment('inside', '100,2,21')], options);
-  assert.equal(filled.gaps.length, 0); assert.equal(filled.sample_count, 3);
-});
-
-test('gap-separated segment exports reopen and reanalyze through the existing explorer', () => {
-  const report = stitch([a, b, c], options);
-  const csv = stitchCsv(report, 1);
-  const parsed = parseRecording(csv);
-  assert.deepEqual(parsed.rows.map(row => row.timestamp_ms), ['5000', '5100', '5200']);
-  const explored = distribution(csv, { channel: 'load.n', unit: 'N', edges: [0, 4, 8] });
-  assert.deepEqual(explored.bins.map(bin => bin.count), [0, 3]);
-  assert.equal(explored.quantiles.find(q => q.percentile === 50).value, 6);
-  assert.throws(() => stitchCsv(report, 2), /index does not exist/);
-});
-
-test('disjoint fragments with reject policy preserve all observations and singleton segments', () => {
-  const report = stitch([fragment('end', '1000,3,22'), fragment('start', '0,1,20')], { ...options, overlap: 'reject' });
-  assert.equal(report.collapsed_overlap_samples, 0);
-  assert.deepEqual(report.segments.map(s => s.sample_count), [1, 1]);
-  assert.equal(parseRecording(stitchCsv(report, 0)).rows[0].timestamp_ms, '0');
-});
-
-test('overlap choices never prefer one conflicting value or silently shift a reset clock', () => {
-  assert.throws(() => stitch([a, b], { ...options, overlap: 'reject' }), /overlap at 1200/);
-  assert.throws(() => stitch([a, fragment('different', '1200,99,22')], options), /conflicting overlap at 1200 ms, channel load.n/);
-  const zero = stitch([fragment('zero', '0,0,20'), fragment('minus-zero', '0,-0,2e1')], options);
-  assert.equal(zero.sample_count, 1);
-  assert.throws(() => stitch([a, b], { overlap: 'require-equal', maxGapMs: '100' }), /explicitly declare/);
-});
-
-test('schema differences and incomplete source rows stop the whole import', () => {
-  assert.throws(() => stitch([a, source('changed', 'timestamp_ms,load.n,other\n2000,1,2')], options), /channel set differs/);
-  assert.throws(() => stitch([a, source('broken', 'timestamp_ms,load.n,temperature.c\n1300,4,23\n5000,5,')], options), /source broken: line 3/);
-  assert.throws(() => stitch([a, source('reset', 'timestamp_ms,load.n,temperature.c\n100,1,20\n0,2,21')], options), /strictly increase/);
-  assert.throws(() => stitch([a, a], options), /repeated source name/);
-});
-
-test('real CLI generates traceability JSON, whole-session CSV and selected-segment CSV for the product explorer', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'robo-stitch-'));
-  try {
-    const paths = [a, b, c].map((part, i) => { const path = join(dir, `part-${i}.csv`); writeFileSync(path, part.text); return path; });
-    const args = [...paths.flatMap(path => ['--input', path]), ...policyArgs];
-    const json = run(args);
-    assert.equal(json.status, 0, json.stderr); assert.equal(json.stderr, '');
-    const jsonPath = join(dir, 'session.json'); writeFileSync(jsonPath, json.stdout);
-    assert.equal(JSON.parse(readFileSync(jsonPath, 'utf8')).collapsed_overlap_samples, 2);
-    for (const segment of [null, 1]) {
-      const stitched = run([...args, '--format', 'csv', ...(segment === null ? [] : ['--segment', String(segment)])]);
-      assert.equal(stitched.status, 0, stitched.stderr); assert.equal(stitched.stderr, '');
-      const output = join(dir, `stitched-${segment}.csv`); writeFileSync(output, stitched.stdout);
-      const explored = spawnSync(process.execPath, ['scripts/telemetry-distribution.mjs', output, '--channel', 'load.n', '--unit', 'N', '--edges', '0,4,8'], { encoding: 'utf8' });
-      assert.equal(explored.status, 0, explored.stderr);
-      const report = JSON.parse(explored.stdout);
-      assert.equal(report.sample_count, segment === null ? 7 : 3);
-      assert.deepEqual(report.bins.map(bin => bin.count), segment === null ? [3, 4] : [0, 3]);
-    }
-    paths.forEach((path, i) => assert.equal(readFileSync(path, 'utf8'), [a, b, c][i].text));
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('CLI reports an overlap conflict atomically and requires an explicit output segment', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'robo-stitch-error-'));
-  try {
-    const first = join(dir, 'first.csv'), second = join(dir, 'second.csv');
-    writeFileSync(first, a.text); writeFileSync(second, fragment('different', '1200,9,22').text);
-    const args = ['--input', first, '--input', second, ...policyArgs];
-    const conflict = run([...args, '--format', 'csv']);
-    assert.equal(conflict.status, 2); assert.equal(conflict.stdout, ''); assert.match(JSON.parse(conflict.stderr).error, /conflicting overlap/);
-    writeFileSync(second, b.text);
-    const wrongFormat = run([...args, '--segment', '0']);
-    assert.equal(wrongFormat.status, 2); assert.equal(wrongFormat.stdout, ''); assert.match(JSON.parse(wrongFormat.stderr).error, /requires --format csv/);
-    writeFileSync(second, Buffer.from([0xff]));
-    const invalidUtf8 = run(args);
-    assert.equal(invalidUtf8.status, 2); assert.equal(invalidUtf8.stdout, ''); assert.ok(JSON.parse(invalidUtf8.stderr).error);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('checked-in rotated captures compose directly with the checked-in distribution workflow', () => {
-  const parts = ['a', 'b', 'c'].map(part => source(part, readFileSync(`examples/telemetry/rotated-part-${part}.csv`, 'utf8')));
-  const report = stitch(parts, options);
-  assert.equal(report.sample_count, 7); assert.equal(report.gaps[0].observed_interval_ms, '3700');
-  const explored = distribution(stitchCsv(report), { channel: 'load.n', unit: 'N', edges: [0, 4, 8] });
-  assert.equal(explored.quantiles.find(q => q.percentile === 50).value, 4);
-});
+// Generated from browser/scripts_test_telemetry_stitch by moon run build-browser.mbtx
+function b(e,c){this.buf=e,this.len=c}function Ie(e){this.val=e}var ze=()=>globalThis,Lt=(e,c)=>e[c],De=(e,c,r)=>{e[c]=r},vt=(e,c)=>e(...c),Ut=(e,c,r)=>e[c](...r),Je=(e,c)=>new e(...c),Le=()=>new Object,Ue=()=>null,He=(e,c,r)=>{try{c(e())}catch(L){r(L)}},Ht=()=>{};function Ke(e){this.val=e}function Kt(e){this._0=e}Kt.prototype.$tag=0;function xt(e){this._0=e}xt.prototype.$tag=1;function Qt(e){this._0=e}Qt.prototype.$tag=0;function Wt(e){this._0=e}Wt.prototype.$tag=0;function Xt(e){this._0=e}Xt.prototype.$tag=1;var Qe=e=>Object.is(e,null),We=e=>Object.is(e,void 0),$t=e=>Object.is(typeof e,"number"),zt=e=>Object.is(typeof e,"string");function Yt(e){this._0=e}Yt.prototype.$tag=0;function Zt(e){this._0=e}Zt.prototype.$tag=1;var Xe=ze(),nt=st(q()),bt=y(new b([],0)),n=y(new b([],0)),A=st(q()),Ye=$n(),yt=Ye,qt=st(q()),C=st(q()),Q=st(q()),Z=st(q()),U=st(q());function st(e){return new Ie(e)}function Ze(e){return e}function tn(e,c){return Lt(e,c)}function en(e,c){return Lt(e,c)}function nn(e,c){return vt(e,c)}function _n(e,c){return vt(e,c)}function on(e,c){return vt(e,c)}function cn(e,c){return vt(e,c)}function sn(e,c,r){return Ut(e,c,r)}function te(e,c,r){return Ut(e,c,r)}function pn(e,c){return Je(e,c)}function rn(e,c){let r=new Ke(new xt(Ht()));He(e,N=>{r.val=new xt(N)},N=>{r.val=new Kt(new Qt(N))});let L=r.val;if(L.$tag===1){let z=L._0;return new Xt(c(z))}else{let z=L._0;return new Wt(z)}}function an(e,c){let r;return c===void 0?r=Ze:r=c,rn(e,r)}function mn(){return Ht()}function dn(e,c,r){De(e,c,r)}function $n(){return Ue()}function t(e,c){return tn(e,c)}function p(e){return t(Xe,e)}function q(){return mn()}function un(e){return!Qe(e)&&!We(e)}function _(e,c,r){return sn(e,c,r)}function o(e,c){return nn(e,c)}function W(e,c){return pn(e,c)}function ot(e){return _n(p("String"),[e])}function X(e,c){return $t(c)?en(e,c):t(e,ot(c))}function Rt(e){return cn(p("Boolean"),[e])}function ct(e){return $t(e)?e:on(p("Number"),[e])}function tt(e,c){return $t(e)&&$t(c)?ct(e)===ct(c):te(p("Object"),"is",[e,c])}function y(e){let c=Le(),r=e.len,L=e.buf,N=0;for(;;){let z=N;if(z<r){let Y=L[z],rt=Y._0,ht=Y._1;dn(c,rt,ht),N=z+1|0;continue}else break}return c}function ft(e){return _(p("Object"),"assign",e)}function ln(e){return te(p("Array"),"isArray",[e])?e:_(p("Array"),"from",[e])}function _t(e){return _(e,"flat",[])}function Dt(e){let c=_(p("AbortSignal"),"abort",[e]);return _(c,"throwIfAborted",[])}function Jt(e){let c;t:{let N=an(e,void 0),z;if(N.$tag===1)z=N._0;else{c=N._0;break t}return new Zt(z)}let L=c._0;return new Yt(L)}function ee(e){return!$t(e)&&un(e)&&tt(t(e,"constructor"),p("BigInt"))}function ne(e){return _(p("BigInt"),"asIntN",[64,e])}function bn(e,c){return zt(e)||zt(c)?`${ot(e)}${ot(c)}`:ee(e)?ne(BigInt.asUintN(64,e+c)):ct(e)+ct(c)}function yn(e,c){return ee(e)?ne(BigInt.asUintN(64,e-c)):ct(e)-ct(c)}function dt(e){let c=t(t(n,"dependency_5"),"spawnSync"),r=t(p("process"),"execPath"),N=["scripts/telemetry-stitch.mjs"],z=_(p("Array"),"from",[e]),Y=_t([N,z]),rt="utf8";return o(c,[r,Y,y(new b([{_0:"encoding",_1:rt}],1))])}function _e(e){ft([n,e]);let r={_0:"clock",_1:"same-recorded-clock"},N={_0:"overlap",_1:"require-equal"},z="100";C.val=y(new b([r,N,{_0:"maxGapMs",_1:z}],3));let Y=(s,m)=>y(new b([{_0:"name",_1:s},{_0:"text",_1:m}],2));Z.val=Y;let rt=(s,m)=>{let h=Z.val,R=`timestamp_ms,load.n,temperature.c
+${ot(m)}
+`;return o(h,[s,R])};U.val=rt;let ht=U.val,oe="a",ce=`1000,1,20
+1100,2,21
+1200,3,22`;A.val=o(ht,[oe,ce]);let se=Z.val,pe="b",re=`timestamp_ms,temperature.c,load.n
+1200,22,3
+1300,23,4
+5000,24,5
+5100,25,6
+`;Q.val=o(se,[pe,re]);let ae=U.val,ie="c",me=`5100,6,25
+5200,7,26`;nt.val=o(ae,[ie,me]);let de="--clock",$e="same-recorded-clock",ue="--overlap",le="require-equal",be="--max-gap-ms",ye="100";qt.val=[de,$e,ue,le,be,ye];let fe=t(t(n,"dependency_0"),"default");o(fe,["rotated files reopen as one chronological recording with every original channel",()=>{let s=o(t(t(n,"dependency_7"),"stitch"),[[A.val,Q.val,nt.val],C.val]),m=t(t(n,"dependency_1"),"default"),h=t(s,"channels");_(m,"deepEqual",[h,["load.n","temperature.c"]]);let d=t(t(n,"dependency_1"),"default"),i=t(s,"samples"),w=_(i,"map",[G=>{let J=[t(G,"timestamp_ms")],O=_(p("Array"),"from",[t(G,"values")]);return _t([J,O])}]),g=["1000",1,20],l=["1100",2,21],f=["1200",3,22],P=["1300",4,23],B=["5000",5,24],v=["5100",6,25];_(d,"deepEqual",[w,[g,l,f,P,B,v,["5200",7,26]]]),_(t(t(n,"dependency_1"),"default"),"equal",[t(s,"input_sample_count"),9]),_(t(t(n,"dependency_1"),"default"),"equal",[t(s,"sample_count"),7]),_(t(t(n,"dependency_1"),"default"),"equal",[t(s,"collapsed_overlap_samples"),2]),_(t(t(n,"dependency_1"),"default"),"equal",[t(s,"overlap_timestamp_count"),2]);let M=t(t(n,"dependency_1"),"default"),x=t(o(t(t(n,"dependency_8"),"parseRecording"),[o(t(t(n,"dependency_7"),"stitchCsv"),[s])]),"rows"),I=_(x,"map",[G=>t(G,"values")]),V=t(s,"samples");return _(M,"deepEqual",[I,_(V,"map",[G=>t(G,"values")])]),q()}]);let ve=t(t(n,"dependency_0"),"default");o(ve,["input order does not set the time origin and first input sets column order",()=>{let s=o(t(t(n,"dependency_7"),"stitch"),[[Q.val,nt.val,A.val],C.val]),m=t(t(n,"dependency_1"),"default"),h=t(s,"channels");_(m,"deepEqual",[h,["temperature.c","load.n"]]);let d=t(t(n,"dependency_1"),"default"),i=t(s,"samples"),w=_(i,"map",[P=>t(P,"timestamp_ms")]);return _(d,"deepEqual",[w,["1000","1100","1200","1300","5000","5100","5200"]]),_(t(t(n,"dependency_1"),"default"),"deepEqual",[t(X(t(s,"samples"),0),"values"),[20,1]]),_(t(t(n,"dependency_1"),"default"),"deepEqual",[t(X(t(s,"samples"),0),"sources"),[y(new b([{_0:"source_index",_1:2},{_0:"source_sample_index",_1:0},{_0:"source_line",_1:2}],3))]]),q()}]);let he=t(t(n,"dependency_0"),"default");o(he,["all contributing source rows survive as source references, including three-way overlap",()=>{let s=Z.val,R=o(s,["copy",`\r
+ timestamp_ms , load.n , temperature.c\r
+\r
+1200,3e0,2.2e1`]),a=o(t(t(n,"dependency_7"),"stitch"),[[A.val,Q.val,R],C.val]),d=t(t(n,"dependency_1"),"default"),i=t(X(t(a,"sources"),2),"source_sha256"),$=t(t(n,"dependency_6"),"createHash"),F=_(o($,["sha256"]),"update",[t(R,"text")]);_(d,"equal",[i,_(F,"digest",["hex"])]);let u=t(t(n,"dependency_1"),"default"),l=t(X(t(a,"sources"),1),"source_channels");_(u,"deepEqual",[l,["temperature.c","load.n"]]),_(t(t(n,"dependency_1"),"default"),"deepEqual",[t(X(t(a,"samples"),2),"sources"),[y(new b([{_0:"source_index",_1:0},{_0:"source_sample_index",_1:2},{_0:"source_line",_1:4}],3)),y(new b([{_0:"source_index",_1:1},{_0:"source_sample_index",_1:0},{_0:"source_line",_1:2}],3)),y(new b([{_0:"source_index",_1:2},{_0:"source_sample_index",_1:0},{_0:"source_line",_1:4}],3))]]);let S=t(t(n,"dependency_1"),"default"),P=t(a,"samples");return _(S,"equal",[_(P,"reduce",[(B,E)=>bn(B,t(t(E,"sources"),"length")),0]),t(a,"input_sample_count")]),_(t(t(n,"dependency_1"),"default"),"equal",[t(a,"collapsed_overlap_samples"),2]),_(t(t(n,"dependency_1"),"default"),"equal",[t(a,"overlap_timestamp_count"),1]),q()}]);let we=t(t(n,"dependency_0"),"default");o(we,["exact timestamps above 2^53 and at Int64 max sort, deduplicate and compute gaps exactly",()=>{let s=t(t(n,"dependency_7"),"stitch"),m=U.val,a=o(m,["later",`9007199254740993,2,21
+9223372036854775807,3,22`]),d=U.val,w=[a,o(d,["earlier",`9007199254740992,1,20
+9007199254740993,2,21`])],F=y(new b([],0)),g=C.val,u="1",l=o(s,[w,ft([F,g,y(new b([{_0:"maxGapMs",_1:u}],1))])]),j=t(t(n,"dependency_1"),"default"),f=t(l,"samples"),P=_(f,"map",[I=>t(I,"timestamp_ms")]);_(j,"deepEqual",[P,["9007199254740992","9007199254740993","9223372036854775807"]]),_(t(t(n,"dependency_1"),"default"),"equal",[t(X(t(l,"gaps"),0),"observed_interval_ms"),_(yn(9223372036854775807n,9007199254740993n),"toString",[])]);let v=t(t(n,"dependency_1"),"default"),k=t(o(t(t(n,"dependency_8"),"parseRecording"),[o(t(t(n,"dependency_7"),"stitchCsv"),[l])]),"rows"),M=-ct(1),x=t(_(k,"at",[M]),"timestamp_ms");return _(v,"equal",[x,"9223372036854775807"]),q()}]);let Pe=t(t(n,"dependency_0"),"default");o(Pe,["gap inspection uses the combined observed timeline without inventing absent samples",()=>{let s=o(t(t(n,"dependency_7"),"stitch"),[[A.val,Q.val,nt.val],C.val]),m=t(t(n,"dependency_1"),"default"),h=t(s,"gaps"),R={_0:"left_sample_index",_1:3},a={_0:"right_sample_index",_1:4},i={_0:"left_timestamp_ms",_1:"1300"},w={_0:"right_timestamp_ms",_1:"5000"},F="3700";_(m,"deepEqual",[h,[y(new b([R,a,i,w,{_0:"observed_interval_ms",_1:F}],5))]]);let g=t(t(n,"dependency_1"),"default"),u=t(s,"segments"),j=_(u,"map",[K=>[t(K,"first_timestamp_ms"),t(K,"last_timestamp_ms"),t(K,"sample_count")]]),P=["1000","1300",4];_(g,"deepEqual",[j,[P,["5000","5200",3]]]);let E=t(t(n,"dependency_1"),"default"),v=t(s,"samples");_(E,"deepEqual",[_(v,"map",[K=>t(K,"segment_index")]),[0,0,0,0,1,1,1]]);let M=t(t(n,"dependency_7"),"stitch"),x=U.val,V=o(x,["outer",`0,1,20
+200,3,22`]),H=U.val,O=o(M,[[V,o(H,["inside","100,2,21"])],C.val]);return _(t(t(n,"dependency_1"),"default"),"equal",[t(t(O,"gaps"),"length"),0]),_(t(t(n,"dependency_1"),"default"),"equal",[t(O,"sample_count"),3]),q()}]);let Me=t(t(n,"dependency_0"),"default");o(Me,["gap-separated segment exports reopen and reanalyze through the existing explorer",()=>{let s=o(t(t(n,"dependency_7"),"stitch"),[[A.val,Q.val,nt.val],C.val]),m=o(t(t(n,"dependency_7"),"stitchCsv"),[s,1]),h=o(t(t(n,"dependency_8"),"parseRecording"),[m]),R=t(t(n,"dependency_1"),"default"),a=t(h,"rows"),i=_(a,"map",[V=>t(V,"timestamp_ms")]);_(R,"deepEqual",[i,["5000","5100","5200"]]);let g=t(t(n,"dependency_8"),"distribution"),l={_0:"channel",_1:"load.n"},j="N",f=o(g,[m,y(new b([l,{_0:"unit",_1:j},{_0:"edges",_1:[0,4,8]}],3))]),S=t(t(n,"dependency_1"),"default"),P=t(f,"bins");_(S,"deepEqual",[_(P,"map",[V=>t(V,"count")]),[0,3]]);let B=t(t(n,"dependency_1"),"default"),E=t(f,"quantiles");_(B,"equal",[t(_(E,"find",[V=>tt(t(V,"percentile"),50)]),"value"),6]);let k=t(t(n,"dependency_1"),"default"),M=()=>o(t(t(n,"dependency_7"),"stitchCsv"),[s,2]),x=p("RegExp");return _(k,"throws",[M,W(x,["index does not exist",""])]),q()}]);let ge=t(t(n,"dependency_0"),"default");o(ge,["disjoint fragments with reject policy preserve all observations and singleton segments",()=>{let s=t(t(n,"dependency_7"),"stitch"),m=U.val,a=o(m,["end","1000,3,22"]),d=U.val,w=[a,o(d,["start","0,1,20"])],F=y(new b([],0)),g=C.val,u="reject",l=o(s,[w,ft([F,g,y(new b([{_0:"overlap",_1:u}],1))])]);_(t(t(n,"dependency_1"),"default"),"equal",[t(l,"collapsed_overlap_samples"),0]);let j=t(t(n,"dependency_1"),"default"),f=t(l,"segments");_(j,"deepEqual",[_(f,"map",[E=>t(E,"sample_count")]),[1,1]]);let P=t(t(n,"dependency_1"),"default"),D=t(X(t(o(t(t(n,"dependency_8"),"parseRecording"),[o(t(t(n,"dependency_7"),"stitchCsv"),[l,0])]),"rows"),0),"timestamp_ms");return _(P,"equal",[D,"0"]),q()}]);let je=t(t(n,"dependency_0"),"default");o(je,["overlap choices never prefer one conflicting value or silently shift a reset clock",()=>{let s=t(t(n,"dependency_1"),"default"),m=()=>{let T=t(t(n,"dependency_7"),"stitch"),I=[A.val,Q.val],V=y(new b([],0)),H=C.val,G="reject";return o(T,[I,ft([V,H,y(new b([{_0:"overlap",_1:G}],1))])])},h=p("RegExp");_(s,"throws",[m,W(h,["overlap at 1200",""])]);let d=t(t(n,"dependency_1"),"default"),i=()=>{let T=t(t(n,"dependency_7"),"stitch"),I=A.val,V=U.val;return o(T,[[I,o(V,["different","1200,99,22"])],C.val])},$=p("RegExp");_(d,"throws",[i,W($,["conflicting overlap at 1200 ms, channel load.n",""])]);let g=t(t(n,"dependency_7"),"stitch"),u=U.val,f=o(u,["zero","0,0,20"]),S=U.val,B=o(g,[[f,o(S,["minus-zero","0,-0,2e1"])],C.val]);_(t(t(n,"dependency_1"),"default"),"equal",[t(B,"sample_count"),1]);let E=t(t(n,"dependency_1"),"default"),v=()=>{let T=t(t(n,"dependency_7"),"stitch"),I=[A.val,Q.val],H={_0:"overlap",_1:"require-equal"},G="100";return o(T,[I,y(new b([H,{_0:"maxGapMs",_1:G}],2))])},k=p("RegExp");return _(E,"throws",[v,W(k,["explicitly declare",""])]),q()}]);let Ee=t(t(n,"dependency_0"),"default");o(Ee,["schema differences and incomplete source rows stop the whole import",()=>{let s=t(t(n,"dependency_1"),"default"),m=()=>{let v=t(t(n,"dependency_7"),"stitch"),k=A.val,M=Z.val;return o(v,[[k,o(M,["changed",`timestamp_ms,load.n,other
+2000,1,2`])],C.val])},h=p("RegExp");_(s,"throws",[m,W(h,["channel set differs",""])]);let d=t(t(n,"dependency_1"),"default"),i=()=>{let v=t(t(n,"dependency_7"),"stitch"),k=A.val,M=Z.val;return o(v,[[k,o(M,["broken",`timestamp_ms,load.n,temperature.c
+1300,4,23
+5000,5,`])],C.val])},$=p("RegExp");_(d,"throws",[i,W($,["source broken: line 3",""])]);let g=t(t(n,"dependency_1"),"default"),u=()=>{let v=t(t(n,"dependency_7"),"stitch"),k=A.val,M=Z.val;return o(v,[[k,o(M,["reset",`timestamp_ms,load.n,temperature.c
+100,1,20
+0,2,21`])],C.val])},l=p("RegExp");_(g,"throws",[u,W(l,["strictly increase",""])]);let S=t(t(n,"dependency_1"),"default"),P=()=>o(t(t(n,"dependency_7"),"stitch"),[[A.val,A.val],C.val]),D=p("RegExp");return _(S,"throws",[P,W(D,["repeated source name",""])]),q()}]);let ke=t(t(n,"dependency_0"),"default");o(ke,["real CLI generates traceability JSON, whole-session CSV and selected-segment CSV for the product explorer",()=>{let s=t(t(n,"dependency_2"),"mkdtempSync"),m=t(t(n,"dependency_4"),"join"),h=o(t(t(n,"dependency_3"),"tmpdir"),[]),a=o(s,[o(m,[h,"robo-stitch-"])]),d=Jt(()=>{let i=[A.val,Q.val,nt.val],w=_(i,"map",[(J,O)=>{let K=t(t(n,"dependency_4"),"join"),pt=`part-${ot(O)}.csv`,et=o(K,[a,pt]);return o(t(t(n,"dependency_2"),"writeFileSync"),[et,t(J,"text")]),et}]),F=p("Array"),u=_(F,"from",[_(w,"flatMap",[J=>["--input",J]])]),l=_(p("Array"),"from",[qt.val]),j=_t([u,l]),f=dt(j);_(t(t(n,"dependency_1"),"default"),"equal",[t(f,"status"),0,t(f,"stderr")]);let S=t(t(n,"dependency_1"),"default"),P=t(f,"stderr");_(S,"equal",[P,""]);let B=t(t(n,"dependency_4"),"join"),v=o(B,[a,"session.json"]);o(t(t(n,"dependency_2"),"writeFileSync"),[v,t(f,"stdout")]);let k=t(t(n,"dependency_1"),"default"),M=p("JSON"),x=t(t(n,"dependency_2"),"readFileSync");_(k,"equal",[t(_(M,"parse",[o(x,[v,"utf8"])]),"collapsed_overlap_samples"),2]);let I=ln([yt,1]),V=I.length,H=0;for(;;){let J=H;if(J<V){let O=I[J],K=_(p("Array"),"from",[j]),et=["--format"],Ft=["csv"],St=p("Array"),at,Gt=tt(O,yt);Rt(Gt)?at=[]:at=["--segment",o(p("String"),[O])];let wt=_(St,"from",[at]),it=dt(_t([K,et,Ft,wt]));_(t(t(n,"dependency_1"),"default"),"equal",[t(it,"status"),0,t(it,"stderr")]);let mt=t(t(n,"dependency_1"),"default"),Pt=t(it,"stderr");_(mt,"equal",[Pt,""]);let At=t(t(n,"dependency_4"),"join"),Mt=`stitched-${ot(O)}.csv`,ut=o(At,[a,Mt]);o(t(t(n,"dependency_2"),"writeFileSync"),[ut,t(it,"stdout")]);let gt=t(t(n,"dependency_5"),"spawnSync"),Ct=t(p("process"),"execPath"),Fe=["scripts/telemetry-distribution.mjs",ut,"--channel","load.n","--unit","N","--edges","0,4,8"],Se="utf8",jt=o(gt,[Ct,Fe,y(new b([{_0:"encoding",_1:Se}],1))]);_(t(t(n,"dependency_1"),"default"),"equal",[t(jt,"status"),0,t(jt,"stderr")]);let Tt=_(p("JSON"),"parse",[t(jt,"stdout")]),Ge=t(t(n,"dependency_1"),"default"),Oe=t(Tt,"sample_count"),Et,Ae=tt(O,yt);Rt(Ae)?Et=7:Et=3,_(Ge,"equal",[Oe,Et]);let Ce=t(t(n,"dependency_1"),"default"),Ne=t(Tt,"bins"),Be=_(Ne,"map",[It=>t(It,"count")]),kt,Te=tt(O,yt);Rt(Te)?kt=[3,4]:kt=[0,3],_(Ce,"deepEqual",[Be,kt]),H=J+1|0;continue}else break}return _(w,"forEach",[(J,O)=>{let K=t(t(n,"dependency_1"),"default"),pt=t(t(n,"dependency_2"),"readFileSync");return _(K,"equal",[o(pt,[J,"utf8"]),t(X([A.val,Q.val,nt.val],O),"text")])}]),bt});if(o(t(t(n,"dependency_2"),"rmSync"),[a,y(new b([{_0:"recursive",_1:!0},{_0:"force",_1:!0}],2))]),d.$tag===1){let $=d._0;if(!tt($,bt))return $}else{let $=d._0;return Dt($)}return q()}]);let qe=t(t(n,"dependency_0"),"default");o(qe,["CLI reports an overlap conflict atomically and requires an explicit output segment",()=>{let s=t(t(n,"dependency_2"),"mkdtempSync"),m=t(t(n,"dependency_4"),"join"),h=o(t(t(n,"dependency_3"),"tmpdir"),[]),a=o(s,[o(m,[h,"robo-stitch-error-"])]),d=Jt(()=>{let i=t(t(n,"dependency_4"),"join"),w=o(i,[a,"first.csv"]),F=t(t(n,"dependency_4"),"join"),u=o(F,[a,"second.csv"]);o(t(t(n,"dependency_2"),"writeFileSync"),[w,t(A.val,"text")]);let l=t(t(n,"dependency_2"),"writeFileSync"),j=U.val;o(l,[u,t(o(j,["different","1200,9,22"]),"text")]);let D=["--input"],B=[w],v=["--input"],k=[u],M=_(p("Array"),"from",[qt.val]),x=_t([D,B,v,k,M]),T=_(p("Array"),"from",[x]),V=["--format"],G=dt(_t([T,V,["csv"]]));_(t(t(n,"dependency_1"),"default"),"equal",[t(G,"status"),2]);let J=t(t(n,"dependency_1"),"default"),O=t(G,"stdout");_(J,"equal",[O,""]);let pt=t(t(n,"dependency_1"),"default"),et=t(_(p("JSON"),"parse",[t(G,"stderr")]),"error"),Vt=p("RegExp");_(pt,"match",[et,W(Vt,["conflicting overlap",""])]),o(t(t(n,"dependency_2"),"writeFileSync"),[u,t(Q.val,"text")]);let at=_(p("Array"),"from",[x]),wt=["--segment"],mt=dt(_t([at,wt,["0"]]));_(t(t(n,"dependency_1"),"default"),"equal",[t(mt,"status"),2]);let Pt=t(t(n,"dependency_1"),"default"),Ot=t(mt,"stdout");_(Pt,"equal",[Ot,""]);let Mt=t(t(n,"dependency_1"),"default"),ut=t(_(p("JSON"),"parse",[t(mt,"stderr")]),"error"),gt=p("RegExp");_(Mt,"match",[ut,W(gt,["requires --format csv",""])]),o(t(t(n,"dependency_2"),"writeFileSync"),[u,_(p("Buffer"),"from",[[255]])]);let lt=dt(x);_(t(t(n,"dependency_1"),"default"),"equal",[t(lt,"status"),2]);let Nt=t(t(n,"dependency_1"),"default"),Bt=t(lt,"stdout");return _(Nt,"equal",[Bt,""]),_(t(t(n,"dependency_1"),"default"),"ok",[t(_(p("JSON"),"parse",[t(lt,"stderr")]),"error")]),bt});if(o(t(t(n,"dependency_2"),"rmSync"),[a,y(new b([{_0:"recursive",_1:!0},{_0:"force",_1:!0}],2))]),d.$tag===1){let $=d._0;if(!tt($,bt))return $}else{let $=d._0;return Dt($)}return q()}]);let Re=t(t(n,"dependency_0"),"default");return o(Re,["checked-in rotated captures compose directly with the checked-in distribution workflow",()=>{let R=["a","b","c"],d=_(R,"map",[E=>{let v=Z.val,k=t(t(n,"dependency_2"),"readFileSync"),M=`examples/telemetry/rotated-part-${ot(E)}.csv`;return o(v,[E,o(k,[M,"utf8"])])}]),i=o(t(t(n,"dependency_7"),"stitch"),[d,C.val]);_(t(t(n,"dependency_1"),"default"),"equal",[t(i,"sample_count"),7]);let $=t(t(n,"dependency_1"),"default"),w=t(X(t(i,"gaps"),0),"observed_interval_ms");_($,"equal",[w,"3700"]);let g=t(t(n,"dependency_8"),"distribution"),u=o(t(t(n,"dependency_7"),"stitchCsv"),[i]),j={_0:"channel",_1:"load.n"},f="N",S=o(g,[u,y(new b([j,{_0:"unit",_1:f},{_0:"edges",_1:[0,4,8]}],3))]),P=t(t(n,"dependency_1"),"default"),D=t(S,"quantiles");return _(P,"equal",[t(_(D,"find",[E=>tt(t(E,"percentile"),50)]),"value"),4]),q()}]),y(new b([],0))}import*as vn from"node:test";import*as hn from"node:assert/strict";import*as wn from"node:fs";import*as Pn from"node:os";import*as Mn from"node:path";import*as gn from"node:child_process";import*as jn from"node:crypto";import*as En from"./telemetry-stitch.mjs";import*as kn from"./telemetry-distribution.mjs";_e({meta:{url:import.meta.url,env:import.meta.env},dependency_0:vn,dependency_1:hn,dependency_2:wn,dependency_3:Pn,dependency_4:Mn,dependency_5:gn,dependency_6:jn,dependency_7:En,dependency_8:kn});

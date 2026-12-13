@@ -1,0 +1,15 @@
+{
+  "target": "trial-review.js",
+  "suspend": false,
+  "exports": [
+    "pairLearningTrial",
+    "firstDifference",
+    "trialHorizon",
+    "incomplete",
+    "failureWindow",
+    "reviewDraft",
+    "trainingReview"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

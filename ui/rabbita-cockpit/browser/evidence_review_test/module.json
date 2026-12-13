@@ -1,0 +1,13 @@
+{
+  "target": "evidence-review.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "./test-dom-harness.mjs",
+    "node:test",
+    "node:assert/strict",
+    "jsdom",
+    "./evidence-review.js"
+  ],
+  "dynamic": {}
+}

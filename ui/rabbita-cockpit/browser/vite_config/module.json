@@ -1,0 +1,17 @@
+{
+  "target": "vite.config.js",
+  "suspend": false,
+  "exports": [
+    "default"
+  ],
+  "imports": [
+    "vite",
+    "@rabbita/vite",
+    "./g1/local-data.mjs",
+    "./e1/status-server.mjs",
+    "./e1/live-server.mjs",
+    "./console-asset.mjs",
+    "./heldout/orientation-build.js"
+  ],
+  "dynamic": {}
+}

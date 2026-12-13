@@ -1,22 +1,25 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/io",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/io",
+  "moonbitlang/async@0.22.11/process",
+}
+----
+
+///|
+#derive(FromJson)
+priv struct Arrival {
+  arrival_ns : Int64
 }
 
 ///|
-priv struct Arrival {
-  arrival_ns : Int64
-} derive(FromJson)
-
-///|
+#derive(FromJson)
 priv struct TimedStatus {
   packet : Arrival
-} derive(FromJson)
+}
 
 ///|
 async fn main {
@@ -91,11 +94,12 @@ async fn main {
   }
   guard !@fs.exists(dir) else { fail("run directory already exists") }
   @fs.mkdir(dir, recursive=true)
-  let python = @env.get_env_var("MOONROBO_E1_PYTHON").unwrap_or("python3")
+  let driver = @env.get_env_var("MOONROBO_E1_BIN").unwrap_or(
+    "native/_build/native/release/build/vectie/e1-commission/driver/driver.exe",
+  )
   let sender_args = if live {
     [
-      "-B",
-      "january_transport.py",
+      "january_transport",
       "--live",
       "--execute",
       "--stage",
@@ -255,16 +259,14 @@ async fn main {
           ),
         )
         defer capture.cancel()
-        let decoder_args = [
-          "-B", "e1_status_packets.py", decoder_library, writer,
-        ]
+        let decoder_args = ["e1_status_packets", decoder_library, writer]
         if mirror_dir != "-" {
           decoder_args.push("--mirror-dir")
           decoder_args.push(mirror_dir)
         }
         let decoder = @process.spawn(
           g,
-          python,
+          driver,
           decoder_args,
           stdin=pcap_input,
           stdout=decoded_output,
@@ -327,7 +329,7 @@ async fn main {
         let sender = @process.spawn(
           g,
           if live {
-            python
+            driver
           } else {
             "/usr/bin/tee"
           },
@@ -414,7 +416,7 @@ async fn main {
         feeding = true
         monitor_active = true
         // Independent receive-only reader keeps status flowing after the sender closes.
-        let observer_args = ["-B", "observe.py", dir + "/observed.json"]
+        let observer_args = ["observe", dir + "/observed.json"]
         if live {
           observer_args.push(dir + "/ready.json")
         }
@@ -435,7 +437,7 @@ async fn main {
         )
         let observer = @process.spawn(
           g,
-          python,
+          driver,
           observer_args,
           stderr=@process.redirect_to_file(
             dir + "/observer.log",

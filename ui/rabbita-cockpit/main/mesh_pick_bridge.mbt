@@ -1,144 +1,119 @@
 ///|
 #cfg(target="js")
-extern "js" fn register_mesh_pick_bridge(handler : (String) -> Unit) =
-  #| (handler) => {
-  #|   const eventName = 'moonrobo:urdf-editor-select';
-  #|   const previous = globalThis.__moonroboUrdfEditorMeshPickListener;
-  #|   if (typeof previous === 'function') {
-  #|     globalThis.removeEventListener(eventName, previous);
-  #|   }
-  #|   const dispatch = (nodeId) => {
-  #|     if (typeof nodeId !== 'string') return;
-  #|     const trimmed = nodeId.trim();
-  #|     if (trimmed.length === 0) return;
-  #|     handler(trimmed);
-  #|   };
-  #|   const listener = (event) => dispatch(event?.detail?.nodeId);
-  #|   globalThis.__moonroboUrdfEditorMeshPickListener = listener;
-  #|   globalThis.__moonroboSelectUrdfEditorNode = dispatch;
-  #|   globalThis.addEventListener(eventName, listener);
-  #| }
+fn register_mesh_pick_bridge(handler : (String) -> Unit) -> Unit {
+  let dispatch = (value : @host.V) => {
+    let id = mesh_label(value)
+    if !id.is_empty() {
+      handler(id)
+    }
+  }
+  let listener = (event : @host.V) => {
+    dispatch(@host.get(event, "detail.nodeId"))
+  }
+  install_mesh_listener(
+    "moonrobo:urdf-editor-select", "__moonroboUrdfEditorMeshPickListener", listener,
+  )
+  ignore(
+    @host.put(
+      @host.global_value("globalThis"),
+      "__moonroboSelectUrdfEditorNode",
+      @host.v(dispatch),
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn notify_mesh_viewer_selection(node_id : String) =
-  #| (nodeId) => {
-  #|   const trimmed = typeof nodeId === 'string' ? nodeId.trim() : '';
-  #|   if (trimmed.length === 0) return;
-  #|   globalThis.dispatchEvent(
-  #|     new CustomEvent('moonrobo:urdf-editor-selection-changed', {
-  #|       detail: { nodeId: trimmed, focus: true },
-  #|     }),
-  #|   );
-  #| }
+fn notify_mesh_viewer_selection(node_id : String) -> Unit {
+  let selected = node_id.trim().to_owned()
+  if selected.is_empty() {
+    return
+  }
+  let detail = @host.obj([
+    ("nodeId", @host.v(selected)),
+    ("focus", @host.v(true)),
+  ])
+  let event = @host.create("CustomEvent", [
+    @host.v("moonrobo:urdf-editor-selection-changed"),
+    @host.obj([("detail", detail)]),
+  ])
+  ignore(@host.call(@host.global_value("globalThis"), "dispatchEvent", [event]))
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn register_transform_commit_bridge(
+fn register_transform_commit_bridge(
   handler : (String, String, String, String, String, String, String, String) -> Unit,
-) =
-  #| (handler) => {
-  #|   const eventName = 'moonrobo:urdf-editor-transform-commit';
-  #|   const previous = globalThis.__moonroboUrdfTransformCommitListener;
-  #|   if (typeof previous === 'function') {
-  #|     globalThis.removeEventListener(eventName, previous);
-  #|   }
-  #|   const text = (value) => (typeof value === 'string' ? value.trim() : '');
-  #|   const numberText = (value) => {
-  #|     const number = Number(value);
-  #|     if (!Number.isFinite(number)) return '0';
-  #|     return Number(number.toFixed(6)).toString();
-  #|   };
-  #|   const vectorText = (value) =>
-  #|     [value?.x, value?.y, value?.z].map(numberText).join(' ');
-  #|   const rpyText = (value) =>
-  #|     [value?.roll, value?.pitch, value?.yaw].map(numberText).join(' ');
-  #|   const visualIndex = (nodeId) => {
-  #|     const parts = text(nodeId).split(':');
-  #|     return parts.length >= 3 ? text(parts[2]) : '0';
-  #|   };
-  #|   const collisionIndex = (detail) => {
-  #|     const explicit = text(detail?.collisionIndex);
-  #|     if (explicit.length > 0) return explicit;
-  #|     const parts = text(detail?.sourceNodeId || detail?.nodeId).split(':');
-  #|     return parts.length >= 3 ? text(parts[2]) : '0';
-  #|   };
-  #|   const jointName = (detail) => {
-  #|     const explicit = text(detail?.jointName);
-  #|     if (explicit.length > 0) return explicit;
-  #|     const parts = text(detail?.sourceNodeId || detail?.nodeId).split(':');
-  #|     return parts[0] === 'joint' && parts.length >= 2 ? text(parts[1]) : '';
-  #|   };
-  #|   const listener = (event) => {
-  #|     const detail = event?.detail || {};
-  #|     if (detail.editable === false) return;
-  #|     const nodeId = text(detail.sourceNodeId || detail.nodeId);
-  #|     const kind = text(detail.kind);
-  #|     const xyz = vectorText(detail.local?.xyz);
-  #|     const rpy = rpyText(detail.local?.rpy);
-  #|     if (kind === 'visual-origin') {
-  #|       const selected = nodeId.length > 0 ? nodeId : text(detail.nodeId);
-  #|       if (selected.length === 0) return;
-  #|       handler(
-  #|         'update-visual-origin',
-  #|         selected,
-  #|         text(detail.linkName),
-  #|         '',
-  #|         visualIndex(selected),
-  #|         '',
-  #|         xyz,
-  #|         rpy,
-  #|       );
-  #|       return;
-  #|     }
-  #|     if (kind === 'collision-origin') {
-  #|       const selected = nodeId.length > 0 ? nodeId : text(detail.nodeId);
-  #|       if (selected.length === 0) return;
-  #|       handler(
-  #|         'update-collision-origin',
-  #|         selected,
-  #|         text(detail.linkName),
-  #|         '',
-  #|         '',
-  #|         collisionIndex(detail),
-  #|         xyz,
-  #|         rpy,
-  #|       );
-  #|       return;
-  #|     }
-  #|     if (kind === 'inertial-origin') {
-  #|       const selected = nodeId.length > 0 ? nodeId : text(detail.nodeId);
-  #|       if (selected.length === 0) return;
-  #|       handler(
-  #|         'update-inertial',
-  #|         selected,
-  #|         text(detail.linkName),
-  #|         '',
-  #|         '',
-  #|         '',
-  #|         xyz,
-  #|         rpy,
-  #|       );
-  #|       return;
-  #|     }
-  #|     if (kind === 'joint-origin') {
-  #|       const name = jointName(detail);
-  #|       if (name.length === 0) return;
-  #|       handler(
-  #|         'update-joint-origin',
-  #|         `joint:${name}`,
-  #|         text(detail.linkName),
-  #|         name,
-  #|         '',
-  #|         '',
-  #|         xyz,
-  #|         rpy,
-  #|       );
-  #|     }
-  #|   };
-  #|   globalThis.__moonroboUrdfTransformCommitListener = listener;
-  #|   globalThis.addEventListener(eventName, listener);
-  #| }
+) -> Unit {
+  let listener = (event : @host.V) => {
+    let detail = @host.opt(event, "detail")
+    if @host.same(@host.opt(detail, "editable"), @host.v(false)) {
+      return
+    }
+    fn read(key : String) -> String {
+      mesh_label(@host.opt(detail, key))
+    }
+    let source = read("sourceNodeId")
+    let id = if source.is_empty() { read("nodeId") } else { source }
+    let parts = id.split(":").map(s => s.trim().to_owned()).to_array()
+    let index = if parts.length() >= 3 { parts[2] } else { "0" }
+    let link = read("linkName")
+    let xyz = mesh_vector(@host.get(detail, "local.xyz"), ["x", "y", "z"])
+    let rpy = mesh_vector(@host.get(detail, "local.rpy"), [
+      "roll", "pitch", "yaw",
+    ])
+    match read("kind") {
+      "joint-origin" => {
+        let explicit = read("jointName")
+        let joint = if !explicit.is_empty() {
+          explicit
+        } else if parts is ["joint", name, ..] {
+          name
+        } else {
+          ""
+        }
+        if !joint.is_empty() {
+          handler(
+            "update-joint-origin",
+            "joint:" + joint,
+            link,
+            joint,
+            "",
+            "",
+            xyz,
+            rpy,
+          )
+        }
+      }
+      "visual-origin" if !id.is_empty() =>
+        handler("update-visual-origin", id, link, "", index, "", xyz, rpy)
+      "collision-origin" if !id.is_empty() => {
+        let explicit = read("collisionIndex")
+        handler(
+          "update-collision-origin",
+          id,
+          link,
+          "",
+          "",
+          if !explicit.is_empty() {
+            explicit
+          } else {
+            index
+          },
+          xyz,
+          rpy,
+        )
+      }
+      "inertial-origin" if !id.is_empty() =>
+        handler("update-inertial", id, link, "", "", "", xyz, rpy)
+      _ => ()
+    }
+  }
+  install_mesh_listener(
+    "moonrobo:urdf-editor-transform-commit", "__moonroboUrdfTransformCommitListener",
+    listener,
+  )
+}
 
 ///|
 #cfg(target="js")
@@ -196,5 +171,48 @@ fn register_urdf_transform_commit_bridge(
       })
     },
     kind=@cmd.after_render,
+  )
+}
+
+///|
+fn mesh_label(value : @host.V) -> String {
+  if value.is_string() {
+    @host.string(value).trim().to_owned()
+  } else {
+    ""
+  }
+}
+
+///|
+fn mesh_vector(value : @host.V, keys : Array[String]) -> String {
+  keys
+  .map(key => {
+    let n = @host.number(@host.opt(value, key))
+    if !n.is_finite() {
+      "0"
+    } else {
+      let rounded = @host.call(@host.v(n), "toFixed", [@host.v(6)])
+      @host.string(@host.v(@host.number(rounded)))
+    }
+  })
+  .join(" ")
+}
+
+///|
+fn install_mesh_listener(
+  event : String,
+  key : String,
+  listener : (@host.V) -> Unit,
+) -> Unit {
+  let window = @host.global_value("globalThis")
+  let previous = @host.prop(window, key)
+  if @host.type_name(previous) == "function" {
+    ignore(
+      @host.call(window, "removeEventListener", [@host.v(event), previous]),
+    )
+  }
+  ignore(@host.put(window, key, @host.v(listener)))
+  ignore(
+    @host.call(window, "addEventListener", [@host.v(event), @host.v(listener)]),
   )
 }

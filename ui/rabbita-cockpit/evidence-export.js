@@ -1,8 +1,2 @@
-export function downloadEvidence(document, filename, value) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+// Generated from browser/evidence_export by moon run build-browser.mbtx
+var f=()=>globalThis,y=(t,o)=>t[o],d=(t,o,i)=>{t[o]=i},j=(t,o)=>t(...o),v=(t,o,i)=>t[o](...i),w=(t,o)=>new t(...o),V=()=>new Object,h=()=>null,k=()=>{};function l(t,o){this.buf=t,this.len=o}var R=L(),F=R,E=f();function g(t,o){return y(t,o)}function $(t,o,i){d(t,o,i)}function G(t,o){return j(t,o)}function O(t,o,i){return v(t,o,i)}function T(t,o){return w(t,o)}function U(){return k()}function x(t,o,i){d(t,o,i)}function L(){return h()}function z(t,o){return g(t,o)}function e(t){return z(E,t)}function B(){return U()}function b(t,o,i){return O(t,o,i)}function N(t,o){return G(t,o)}function q(t,o){return T(t,o)}function s(t,o,i){return $(t,o,i),i}function p(t){let o=V(),i=t.len,c=t.buf,a=0;for(;;){let n=a;if(n<i){let r=c[n],_=r._0,u=r._1;x(o,_,u),a=n+1|0;continue}else break}return o}function A(t,o,i){let c=e("URL"),a=e("Blob"),n=[b(e("JSON"),"stringify",[i,F,2])],r="application/json",_=b(c,"createObjectURL",[q(a,[n,p(new l([{_0:"type",_1:r}],1))])]),m=b(t,"createElement",["a"]);s(m,"href",_),s(m,"download",o),b(m,"click",[]);let P=e("setTimeout");return N(P,[()=>b(e("URL"),"revokeObjectURL",[_]),1e3]),B()}function M(t){return p(new l([{_0:"downloadEvidence",_1:A}],1))}var{downloadEvidence:C}=M({meta:{url:import.meta.url,env:import.meta.env}});export{C as downloadEvidence};

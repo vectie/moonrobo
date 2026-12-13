@@ -1,0 +1,14 @@
+{
+  "target": "recorded-robot.js",
+  "suspend": false,
+  "exports": [
+    "mountRecordedRobot"
+  ],
+  "imports": [
+    "./viewer/pose-replay-viewer.js",
+    "./viewer/pose-replay-channel.js",
+    "./learning-replay.js",
+    "./robot-context.js"
+  ],
+  "dynamic": {}
+}

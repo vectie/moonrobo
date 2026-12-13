@@ -95,30 +95,6 @@ pub fn default_sdk_e1_sidecar_path() -> String {
 }
 
 ///|
-#derive(Debug, Eq, ToJson, FromJson)
-pub(all) enum SdkE1Backend {
-  Native
-  PythonReference
-}
-
-///|
-pub fn sdk_e1_backend(name : String) -> SdkE1Backend? {
-  match name {
-    "native" => Some(Native)
-    "python-reference" => Some(PythonReference)
-    _ => None
-  }
-}
-
-///|
-/// Reference execution is opt-in. Unknown settings retain the native default.
-pub fn default_sdk_e1_backend() -> SdkE1Backend {
-  sdk_e1_backend(
-    @env.get_env_var("MOONROBO_SDK_E1_BACKEND").unwrap_or("native"),
-  ).unwrap_or(Native)
-}
-
-///|
 pub fn default_sdk_e1_native_path() -> String {
   @env.get_env_var("MOONROBO_SDK_E1_NATIVE").unwrap_or("moonrobo-sdk-e1-native")
 }
@@ -131,21 +107,6 @@ pub fn default_sdk_e1_collector_path() -> String {
 ///|
 pub fn default_sdk_e1_writer_path() -> String {
   default_sdk_e1_native_path()
-}
-
-///|
-pub fn reference_sdk_e1_collector_path() -> String {
-  "bridges/sdk_e1/sdk_e1_readonly_bridge.py"
-}
-
-///|
-pub fn reference_sdk_e1_writer_path() -> String {
-  "bridges/sdk_e1/sdk_e1_high_control_writer.py"
-}
-
-///|
-pub fn default_python_path() -> String {
-  @env.get_env_var("MOONROBO_SDK_E1_REFERENCE_PYTHON").unwrap_or("python3")
 }
 
 ///|
@@ -245,19 +206,12 @@ pub fn sdk_e1_command(
 ///|
 pub fn sdk_e1_collector_command(
   collector_path? : String,
-  python_path~ : String = default_python_path(),
-  backend~ : SdkE1Backend = default_sdk_e1_backend(),
   library_path? : String,
   sdk_root~ : String = default_sdk_root(),
   snapshot_path~ : String = default_snapshot_path(),
   interval_ms~ : Int32 = 100,
 ) -> Array[String] {
-  let command = match backend {
-    Native =>
-      [collector_path.unwrap_or(default_sdk_e1_collector_path()), "read"]
-    PythonReference =>
-      [python_path, collector_path.unwrap_or(reference_sdk_e1_collector_path())]
-  }
+  let command=[collector_path.unwrap_or(default_sdk_e1_collector_path()), "read"]
   command.append([
     "--live",
     "--sdk-root",
@@ -267,31 +221,23 @@ pub fn sdk_e1_collector_command(
     "--interval-ms",
     interval_ms.to_string(),
   ])
-  if backend == Native {
     command.append([
       "--library",
       library_path.unwrap_or(default_sdk_e1_library_path(sdk_root)),
     ])
-  }
   command
 }
 
 ///|
 pub fn sdk_e1_writer_command(
   writer_path? : String,
-  python_path~ : String = default_python_path(),
-  backend~ : SdkE1Backend = default_sdk_e1_backend(),
   library_path? : String,
   sdk_root~ : String = default_sdk_root(),
   command_path~ : String = default_command_path(),
   poll_ms~ : Int32 = 50,
   dry_run~ : Bool = false,
 ) -> Array[String] {
-  let command = match backend {
-    Native => [writer_path.unwrap_or(default_sdk_e1_writer_path()), "write"]
-    PythonReference =>
-      [python_path, writer_path.unwrap_or(reference_sdk_e1_writer_path())]
-  }
+  let command=[writer_path.unwrap_or(default_sdk_e1_writer_path()),"write"]
   command.append([
     "--watch",
     "--input",
@@ -301,12 +247,10 @@ pub fn sdk_e1_writer_command(
     "--poll-ms",
     poll_ms.to_string(),
   ])
-  if backend == Native {
     command.append([
       "--library",
       library_path.unwrap_or(default_sdk_e1_library_path(sdk_root)),
     ])
-  }
   if dry_run {
     command.push("--dry-run")
   }
@@ -358,8 +302,6 @@ fn collector_process(
   profile : @core.RobotProfile,
   snapshot_path : String,
   collector_path : String?,
-  python_path : String,
-  backend : SdkE1Backend,
   library_path : String?,
   sdk_root : String,
 ) -> RuntimeProcessSpec {
@@ -368,8 +310,6 @@ fn collector_process(
     role: SnapshotCollector,
     command: sdk_e1_collector_command(
       collector_path?,
-      python_path~,
-      backend~,
       library_path?,
       sdk_root~,
       snapshot_path~,
@@ -388,8 +328,6 @@ fn writer_process(
   profile : @core.RobotProfile,
   command_path : String,
   writer_path : String?,
-  python_path : String,
-  backend : SdkE1Backend,
   library_path : String?,
   sdk_root : String,
 ) -> RuntimeProcessSpec {
@@ -398,8 +336,6 @@ fn writer_process(
     role: HighControlWriter,
     command: sdk_e1_writer_command(
       writer_path?,
-      python_path~,
-      backend~,
       library_path?,
       sdk_root~,
       command_path~,
@@ -455,8 +391,6 @@ pub fn runtime_spec_for_profile(
   sidecar_path~ : String = default_sdk_e1_sidecar_path(),
   collector_path? : String,
   writer_path? : String,
-  python_path~ : String = default_python_path(),
-  backend~ : SdkE1Backend = default_sdk_e1_backend(),
   library_path? : String,
   sdk_root~ : String = default_sdk_root(),
   host~ : String = default_bridge_host(),
@@ -473,11 +407,11 @@ pub fn runtime_spec_for_profile(
     bridge_base_url: "http://\{host}:\{port}",
     processes: [
       collector_process(
-        profile, snapshot_path, collector_path, python_path, backend, library_path,
+        profile, snapshot_path, collector_path, library_path,
         sdk_root,
       ),
       writer_process(
-        profile, command_path, writer_path, python_path, backend, library_path, sdk_root,
+        profile, command_path, writer_path, library_path, sdk_root,
       ),
       bridge_process(
         profile, robobook_root, sidecar_path, host, port, snapshot_path, command_path,

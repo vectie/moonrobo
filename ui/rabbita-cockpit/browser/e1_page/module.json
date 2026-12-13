@@ -1,0 +1,12 @@
+{
+  "target": "e1/page.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "./status.js"
+  ],
+  "dynamic": {
+    "load_0": "./viewer.js",
+    "load_1": "./viewer.js"
+  }
+}

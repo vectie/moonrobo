@@ -1,10 +1,11 @@
-///|
+----
 import {
   "moonbitlang/core/env",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
 }
+----
 
 ///|
 fn required(name : String) -> String raise {
@@ -82,7 +83,15 @@ async fn main {
     },
   )
   let decoder = required("MOONROBO_E1_DECODER_LIBRARY")
-  for path in [coordinator, controller, decoder, deploy + "/preflight.py"] {
+  for
+    path in [
+      coordinator,
+      controller,
+      decoder,
+      @env.get_env_var("MOONROBO_E1_BIN").unwrap_or(
+        deploy + "/native/_build/native/release/build/vectie/e1-commission/driver/driver.exe",
+      ),
+    ] {
     guard @fs.exists(path) else { fail("deployment file unavailable: " + path) }
   }
   if stage == "actor-elbows" {

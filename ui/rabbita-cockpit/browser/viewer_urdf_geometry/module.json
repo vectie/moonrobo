@@ -1,0 +1,15 @@
+{
+  "target": "viewer/urdf-geometry.js",
+  "suspend": false,
+  "exports": [
+    "loadMeshGeometry",
+    "parseMesh",
+    "primitiveGeometry",
+    "meshAssetPath"
+  ],
+  "imports": [
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs"
+  ],
+  "dynamic": {}
+}

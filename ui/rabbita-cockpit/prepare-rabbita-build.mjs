@@ -1,14 +1,2 @@
-import fs from "node:fs";
-import path from "node:path";
-
-const mode = process.argv[2] || "release";
-const root = process.cwd();
-const buildRoot = path.join(root, "_build");
-const source = path.join(buildRoot, "js", mode, "build", "all_pkgs.json");
-const target = path.join(buildRoot, "packages.json");
-
-if (!fs.existsSync(source)) {
-  throw new Error(`Missing Rabbita package metadata: ${source}`);
-}
-
-fs.copyFileSync(source, target);
+// Generated from browser/prepare_rabbita_build by moon run build-browser.mbtx
+function w(o,t){this.buf=o,this.len=t}function S(o){this.val=o}var x=()=>globalThis,h=(o,t)=>o[t],z=(o,t,i)=>{o[t]=i},V=(o,t)=>o(...t),A=(o,t,i)=>o[t](...i),B=(o,t)=>new o(...t),C=()=>new Object,I=()=>{},U=o=>Object.is(typeof o,"number"),q=x(),s=_(c()),P=_(c()),y=_(c()),j=_(c()),e=g(new w([],0)),f=_(c());function _(o){return new S(o)}function D(o,t){return h(o,t)}function H(o,t){return h(o,t)}function J(o,t){return V(o,t)}function K(o,t){return V(o,t)}function L(o,t,i){return A(o,t,i)}function N(o,t){return B(o,t)}function Q(){return I()}function W(o,t,i){z(o,t,i)}function n(o,t){return D(o,t)}function a(o){return n(q,o)}function c(){return Q()}function r(o,t,i){return L(o,t,i)}function X(o,t){return N(o,t)}function k(o){return J(a("String"),[o])}function Y(o,t){return U(t)?H(o,t):n(o,k(t))}function M(o){return K(a("Boolean"),[o])}function g(o){let t=C(),i=o.len,d=o.buf,m=0;for(;;){let b=m;if(b<i){let u=d[b],l=u._0,p=u._1;W(t,l,p),m=b+1|0;continue}else break}return t}function Z(o){return r(a("Object"),"assign",o)}function oo(o,t){return M(o)?o:t()}function to(o){let t=r(a("AbortSignal"),"abort",[o]);return r(t,"throwIfAborted",[])}function F(o){Z([e,o]),j.val=oo(Y(n(a("process"),"argv"),2),()=>"release"),y.val=r(a("process"),"cwd",[]);let t=n(n(e,"dependency_1"),"default"),i=y.val,d="_build";f.val=r(t,"join",[i,d]);let m=n(n(e,"dependency_1"),"default"),b=f.val,u="js",l=j.val,p="build",R="all_pkgs.json";s.val=r(m,"join",[b,u,l,p,R]);let $=n(n(e,"dependency_1"),"default"),E=f.val,G="packages.json";P.val=r($,"join",[E,G]);let O=!M(r(n(n(e,"dependency_0"),"default"),"existsSync",[s.val]));if(M(O)){let v=a("Error"),T=`Missing Rabbita package metadata: ${k(s.val)}`;return to(X(v,[T]))}return r(n(n(e,"dependency_0"),"default"),"copyFileSync",[s.val,P.val]),g(new w([],0))}import*as no from"node:fs";import*as ro from"node:path";F({meta:{url:import.meta.url,env:import.meta.env},dependency_0:no,dependency_1:ro});

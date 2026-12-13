@@ -1,0 +1,17 @@
+{
+  "target": "../../scripts/test-telemetry-stitch.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs",
+    "node:os",
+    "node:path",
+    "node:child_process",
+    "node:crypto",
+    "./telemetry-stitch.mjs",
+    "./telemetry-distribution.mjs"
+  ],
+  "dynamic": {}
+}

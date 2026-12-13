@@ -1,0 +1,14 @@
+{
+  "target": "../../scripts/test-telemetry-hysteresis.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs",
+    "node:child_process",
+    "./telemetry-hysteresis.mjs",
+    "./telemetry-recording.mjs"
+  ],
+  "dynamic": {}
+}

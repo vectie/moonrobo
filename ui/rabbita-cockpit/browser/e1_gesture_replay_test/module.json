@@ -1,0 +1,11 @@
+{
+  "target": "e1/gesture-replay.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./gesture-replay.js"
+  ],
+  "dynamic": {}
+}

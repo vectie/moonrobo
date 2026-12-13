@@ -1,0 +1,9 @@
+{
+  "target": "public/telemetry-messages.js",
+  "suspend": false,
+  "exports": [
+    "telemetryMessages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

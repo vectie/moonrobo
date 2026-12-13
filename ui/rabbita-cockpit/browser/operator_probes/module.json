@@ -1,0 +1,7 @@
+{
+  "target": "../../scripts/operator-probes.generated.js",
+  "suspend": false,
+  "imports": [],
+  "exports": [],
+  "dynamic": {}
+}

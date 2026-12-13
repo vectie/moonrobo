@@ -1,0 +1,19 @@
+{
+  "target": "../../scripts/test-telemetry-lag.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs",
+    "node:os",
+    "node:path",
+    "node:url",
+    "node:child_process",
+    "node:crypto",
+    "./telemetry-lag.mjs",
+    "./telemetry-distribution.mjs",
+    "./telemetry-stitch.mjs"
+  ],
+  "dynamic": {}
+}

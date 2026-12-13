@@ -1,0 +1,12 @@
+{
+  "target": "../../adapters/pico4/pose.mjs",
+  "suspend": false,
+  "exports": [
+    "angleLimit",
+    "ticksPerDegree",
+    "headTarget",
+    "testOrientation"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

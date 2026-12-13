@@ -1,0 +1,7 @@
+{
+  "target": "../../cmd/neck_camera/viewer.generated.js",
+  "suspend": true,
+  "exports": [],
+  "imports": [],
+  "dynamic": {}
+}

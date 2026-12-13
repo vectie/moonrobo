@@ -1,0 +1,22 @@
+{
+  "target": "../../scripts/telemetry-distribution.mjs",
+  "suspend": false,
+  "exports": [
+    "parseRecording",
+    "distribution",
+    "toCsv",
+    "toSvg",
+    "main"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "node:url",
+    "./telemetry-recording.mjs",
+    "./telemetry-state-duration.mjs",
+    "./telemetry-histogram.mjs",
+    "./telemetry-conditioned.mjs",
+    "./telemetry-recording.mjs"
+  ],
+  "dynamic": {}
+}

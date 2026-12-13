@@ -1,0 +1,17 @@
+{
+  "target": "localization.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "jsdom",
+    "./public/translate-copy.js",
+    "./public/workspace-messages.js",
+    "./public/learning-messages.js",
+    "./public/status-messages.js"
+  ],
+  "dynamic": {
+    "load_0": "./public/moonsuite-i18n.js"
+  }
+}

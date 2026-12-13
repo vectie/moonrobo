@@ -1,0 +1,18 @@
+{
+  "target": "../../scripts/telemetry-lag.mjs",
+  "suspend": false,
+  "exports": [
+    "scanLag",
+    "selectLag",
+    "lagCsv",
+    "lagSvg",
+    "main"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "node:url",
+    "./telemetry-distribution.mjs"
+  ],
+  "dynamic": {}
+}

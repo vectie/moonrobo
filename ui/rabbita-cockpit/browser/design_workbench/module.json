@@ -1,0 +1,20 @@
+{
+  "target": "design-workbench.js",
+  "suspend": false,
+  "exports": [
+    "compareDesigns",
+    "reuseDesignItems",
+    "excavationDraft",
+    "parseDesignFields",
+    "inspectSimulationInput",
+    "inspectPortableConcept",
+    "downloadSimulationInput",
+    "mountDesignWorkbench"
+  ],
+  "imports": [
+    "./discard-dialog.js",
+    "./mission-rehearsal.js",
+    "./tool-tabs.js"
+  ],
+  "dynamic": {}
+}

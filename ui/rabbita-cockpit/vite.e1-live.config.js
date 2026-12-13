@@ -1,17 +1,2 @@
-import { defineConfig, loadEnv } from "vite";
-import { e1LivePose } from "./e1/live-server.mjs";
-
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "MOONROBO_E1_");
-  return {
-    server: { host: "127.0.0.1", port: 5300, strictPort: true },
-    preview: { host: "127.0.0.1", port: 4300, strictPort: true },
-    plugins: [e1LivePose(process.env.MOONROBO_E1_LIVE_FILE ?? env.MOONROBO_E1_LIVE_FILE,
-      process.env.MOONROBO_E1_REPLAY_FILE ?? env.MOONROBO_E1_REPLAY_FILE,
-      process.env.MOONROBO_E1_POLICY_FILE ?? env.MOONROBO_E1_POLICY_FILE)],
-    build: {
-      outDir: "dist-e1-live",
-      rollupOptions: { input: "e1-live.html" },
-    },
-  };
-});
+// Generated from browser/vite_e1_live_config by moon run build-browser.mbtx
+function n(t,o){this.buf=t,this.len=o}var h=()=>globalThis,F=(t,o)=>t[o],V=(t,o,i)=>{t[o]=i},g=(t,o)=>t(...o),R=(t,o,i)=>t[o](...i),k=()=>new Object,$=t=>Object.is(t,null),L=t=>Object.is(t,void 0),m=e(new n([],0)),I=h();function B(t,o){return F(t,o)}function N(t,o){return g(t,o)}function G(t,o,i){return R(t,o,i)}function T(t,o,i){V(t,o,i)}function _(t,o){return B(t,o)}function a(t){return _(I,t)}function Y(t){return!$(t)&&!L(t)}function M(t,o,i){return G(t,o,i)}function d(t,o){return N(t,o)}function e(t){let o=k(),i=t.len,u=t.buf,c=0;for(;;){let r=c;if(r<i){let s=u[r],l=s._0,b=s._1;T(o,l,b),c=r+1|0;continue}else break}return o}function x(t){return M(a("Object"),"assign",t)}function p(t,o){return Y(t)?t:o()}function v(t){x([m,t]);let o=_(_(m,"dependency_0"),"defineConfig"),i=u=>{let c=_(u,"mode"),r=_(_(m,"dependency_0"),"loadEnv"),s=M(a("process"),"cwd",[]),b=d(r,[c,s,"MOONROBO_E1_"]),f="127.0.0.1",P={_0:"server",_1:e(new n([{_0:"host",_1:f},{_0:"port",_1:5300},{_0:"strictPort",_1:!0}],3))},O="127.0.0.1",y={_0:"preview",_1:e(new n([{_0:"host",_1:O},{_0:"port",_1:4300},{_0:"strictPort",_1:!0}],3))},j={_0:"plugins",_1:[d(_(_(m,"dependency_1"),"e1LivePose"),[p(_(_(a("process"),"env"),"MOONROBO_E1_LIVE_FILE"),()=>_(b,"MOONROBO_E1_LIVE_FILE")),p(_(_(a("process"),"env"),"MOONROBO_E1_REPLAY_FILE"),()=>_(b,"MOONROBO_E1_REPLAY_FILE")),p(_(_(a("process"),"env"),"MOONROBO_E1_POLICY_FILE"),()=>_(b,"MOONROBO_E1_POLICY_FILE"))])]},w={_0:"outDir",_1:"dist-e1-live"},E="e1-live.html";return e(new n([P,y,j,{_0:"build",_1:e(new n([w,{_0:"rollupOptions",_1:e(new n([{_0:"input",_1:E}],1))}],2))}],4))};return e(new n([{_0:"default",_1:d(o,[i])}],1))}import*as A from"vite";import*as C from"./e1/live-server.mjs";var D=v({meta:{url:import.meta.url,env:import.meta.env},dependency_0:A,dependency_1:C}).default;export{D as default};

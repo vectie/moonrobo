@@ -1,0 +1,16 @@
+{
+  "target": "viewer/pose-replay-channel.js",
+  "suspend": false,
+  "exports": [
+    "POSE_REPLAY_FORMAT",
+    "POSE_REPLAY_LIMITS",
+    "validatePoseModel",
+    "validatePoseFrame",
+    "validatePoseReplay",
+    "slerpQuaternionWxyz",
+    "createReplaySampler",
+    "createPoseFrameChannel"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

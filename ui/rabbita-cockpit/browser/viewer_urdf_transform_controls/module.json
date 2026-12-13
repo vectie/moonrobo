@@ -1,0 +1,14 @@
+{
+  "target": "viewer/urdf-transform-controls.js",
+  "suspend": false,
+  "exports": [
+    "URDF_TRANSFORM_DRAFT_EVENT",
+    "URDF_TRANSFORM_COMMIT_EVENT",
+    "createUrdfTransformEditor"
+  ],
+  "imports": [
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs"
+  ],
+  "dynamic": {}
+}

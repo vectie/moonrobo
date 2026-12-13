@@ -1,0 +1,11 @@
+{
+  "target": "e1/status.js",
+  "suspend": false,
+  "exports": [
+    "estimateRate",
+    "chartPoints",
+    "validateStatus"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

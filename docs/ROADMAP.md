@@ -166,7 +166,7 @@ The SDK E1
 bridge can now run in `control-gated` mode and translate allowlisted high-control
 walk/run intents into the reference SDK command envelope. That envelope is now
 persisted to a supervised command outbox consumed by
-`bridges/sdk_e1/sdk_e1_high_control_writer.py`, which can dry-run for fixture
+`moonrobo-sdk-e1-native write`, which can dry-run for fixture
 smoke checks or publish through the SDK `HighController` binding when launched
 against a live SDK. The bridge also exposes `POST /emergency/stop`, which
 writes a zero-motion SDK `DEFAULT` command envelope and returns an executed

@@ -1,0 +1,16 @@
+{
+  "target": "../../scripts/telemetry-stitch.mjs",
+  "suspend": false,
+  "exports": [
+    "stitch",
+    "stitchCsv",
+    "main"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "node:url",
+    "./telemetry-distribution.mjs"
+  ],
+  "dynamic": {}
+}

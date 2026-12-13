@@ -1,7 +1,13 @@
 ///|
 #cfg(target="js")
-extern "js" fn initial_robot_context() -> String =
-  #| () => globalThis.__MOONROBO_ROBOT_CONTEXT || 'workspace'
+fn initial_robot_context() -> String {
+  let preference = @host.global_value("__MOONROBO_ROBOT_CONTEXT")
+  if @host.truthy(preference) {
+    @host.string(preference)
+  } else {
+    "workspace"
+  }
+}
 
 ///|
 #cfg(not(target="js"))
@@ -11,8 +17,13 @@ fn initial_robot_context() -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn persist_robot_context(value : String) =
-  #| value => globalThis.__moonroboRememberRobot?.(value)
+fn persist_robot_context(value : String) -> Unit {
+  ignore(
+    @host.optional_invoke(@host.global_value("__moonroboRememberRobot"), [
+      @host.v(value),
+    ]),
+  )
+}
 
 ///|
 #cfg(not(target="js"))

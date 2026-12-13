@@ -1,0 +1,23 @@
+{
+  "target": "learning-experiments.js",
+  "suspend": false,
+  "exports": [
+    "pairLearningTrial",
+    "learningTrialQuality",
+    "inspectLearningExperiments",
+    "readLearningRegistry",
+    "savedCandidate",
+    "inspectLearningPhysics",
+    "learningObservation",
+    "learningTraceSVG",
+    "mountLearningExperiments"
+  ],
+  "imports": [
+    "./evidence-export.js",
+    "./robot-context.js",
+    "./tool-tabs.js",
+    "./trial-review.js",
+    "./trial-review.js"
+  ],
+  "dynamic": {}
+}

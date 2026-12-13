@@ -1,0 +1,12 @@
+{
+  "target": "heldout/arm-ik-stats.js",
+  "suspend": false,
+  "exports": [
+    "modes",
+    "labels",
+    "reasons",
+    "summarize"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

@@ -1,11 +1,12 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x/crypto",
+  "moonbitlang/x@0.5.9/crypto",
 }
+----
 
 ///|
 fn digest(bytes : Bytes) -> String {
@@ -23,7 +24,8 @@ fn field(value : Json, name : String) -> Json raise {
 ///|
 fn ignored(name : String) -> Bool {
   [
-    ".git", "_build", "target", "node_modules", "dist", "output", ".mooncakes", "python_reference",
+    ".git", "_build", "target", "node_modules", "dist", "dist-e1-live", "dist-e1-review",
+    "output", ".mooncakes", ".repos", "python_reference",
   ].contains(name)
 }
 
@@ -37,7 +39,9 @@ async fn source_paths(
     return
   }
   for name in @fs.readdir(root + "/" + folder, sort=true) {
-    if ignored(name) {
+    if ignored(name) ||
+      (folder == "deploy" && name.has_suffix("-hosted.yaml")) ||
+      (folder == "deploy/e1" && name == "runs") {
       continue
     }
     let path = folder + "/" + name
@@ -66,6 +70,7 @@ fn marker(line : String) -> String? {
   }
   if line.contains("Python.h") ||
     line.contains("Py_Initialize") ||
+    line.contains("libpython3") ||
     line.contains("Python3::Python") ||
     line.contains("find_package(Python") {
     Some("cpython-embedding-or-build")
@@ -89,13 +94,22 @@ fn marker(line : String) -> String? {
 }
 
 ///|
-async fn archive_identities(root : String) -> Array[Json] {
+async fn archive_identities(root : String) -> (Array[Json], Array[Json]) {
   let folder = root + "/scripts/python_reference"
   let output : Array[Json] = []
-  if !@fs.exists(folder) {
-    return output
+  let retired : Array[Json] = []
+  let ledger = @json.parse(@fs.read_file(folder + "/retired.json").text())
+  guard ledger
+    is {
+      "retired_in": "4a30fc492a87038f95458684ff86577d2010eef3",
+      "source_sha256": Object(identities),
+      ..
+    } &&
+    identities.length() == 70 else {
+    fail("Expected the 70 archived launcher retirements")
   }
-  let recorded : Map[String, String] = {}
+  let seen : Map[String, String] = Map([])
+  let recorded : Map[String, String] = Map([])
   for name in @fs.readdir(folder, sort=true) {
     if !name.has_suffix("-sources.json") {
       continue
@@ -109,6 +123,28 @@ async fn archive_identities(root : String) -> Array[Json] {
       let expected : String = @json.from_json(field(entry, "sha256"))
       guard !script.contains("/") && script.has_suffix(".mbtx") else {
         fail("archive basename required")
+      }
+      if identities.get(script) is Some(original) {
+        let current = "scripts/" + script
+        guard original == Json(expected) &&
+          !@fs.exists(folder + "/" + script) &&
+          @fs.kind(root + "/" + current, follow_symlink=false) == Regular else {
+          fail("Retirement or replacement changed: " + script)
+        }
+        if !seen.contains(script) {
+          seen[script] = expected
+          retired.push({
+            "path": "scripts/python_reference/" + script,
+            "sha256": expected,
+            "identity_manifest": name,
+            "retired_in": field(ledger, "retired_in"),
+            "replacement": current,
+            "replacement_sha256": digest(
+              @fs.read_file(root + "/" + current).binary(),
+            ),
+          })
+        }
+        continue
       }
       let actual = digest(@fs.read_file(folder + "/" + script).binary())
       guard expected == actual else {
@@ -136,7 +172,10 @@ async fn archive_identities(root : String) -> Array[Json] {
       }
     }
   }
-  output
+  guard seen.length() == identities.length() && recorded.length() == 29 else {
+    fail("Incomplete historical source inventory")
+  }
+  (output, retired)
 }
 
 ///|
@@ -151,7 +190,11 @@ async fn main {
     @env.current_dir().unwrap() + "/" + requested
   }
   let paths : Array[String] = []
-  for folder in ["src", "cmd", "scripts", "ui", ".github", "deploy"] {
+  for
+    folder in [
+      "src", "cmd", "scripts", "ui", ".github", "deploy", "providers/motion_learning",
+      "adapters/pico4",
+    ] {
     source_paths(root, folder, paths)
   }
   if @fs.exists(root + "/providers/motion_learning/requirements.txt") {
@@ -181,7 +224,7 @@ async fn main {
       }
     }
   }
-  let preserved = archive_identities(root)
+  let (preserved, retired) = archive_identities(root)
   let original = @json.parse(
     @fs.read_file(root + "/docs/PYTHON_MIGRATION_INVENTORY.json").text(),
   )
@@ -192,15 +235,27 @@ async fn main {
     "source_files": sources,
     "marker_candidates": candidates,
     "preserved_launchers": preserved,
+    "retired_launchers": retired,
     "python_source_files": field(original, "source_files"),
     "python_source_count_basis": "historical baseline; not a scan of current Python sources",
     "python_source_baseline": "docs/PYTHON_MIGRATION_INVENTORY.json",
     "python_source_preservation_status": "docs/PYTHON_SOURCE_PRESERVATION_STATUS.md",
     "runtime_dependencies": [
       {
-        "component": "SDK E1 PythonReference",
-        "activation": "explicit backend=python-reference",
-        "kind": "optional-reference-interpreter",
+        "component": "January E1 MoonBit deployment driver",
+        "activation": "CycloneDDS 11.1.0 deployment binding",
+        "kind": "external-sdk-cpython-abi",
+      },
+      {
+        "component": "FX compilation diagnostics",
+        "activation": "explicit graph inspection",
+        "kind": "cpython-ast",
+      },
+      {
+        "component": "MoonBit saved-tensor, padding and precision controls",
+        "activation": "explicit historical shared-compute comparison",
+        "kind": "cpython-abi-pytorch-frozen-reference",
+        "reference_hashes": "scripts/trial_runner.mbtx",
       },
       {
         "component": "scripts/python_reference and preserved Python providers",
@@ -269,6 +324,8 @@ async fn main {
     paths.length().to_string() +
     " active-source identities and verified " +
     preserved.length().to_string() +
-    " preserved launcher identities; no workloads executed",
+    " preserved launcher identities and " +
+    retired.length().to_string() +
+    " retired launcher identities. No workloads executed.",
   )
 }

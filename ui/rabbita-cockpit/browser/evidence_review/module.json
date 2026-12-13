@@ -1,0 +1,17 @@
+{
+  "target": "evidence-review.js",
+  "suspend": false,
+  "exports": [
+    "jobSummary",
+    "jobReview",
+    "reviewPanels"
+  ],
+  "imports": [
+    "./evidence-export.js",
+    "./discard-dialog.js",
+    "./job-observations.js"
+  ],
+  "dynamic": {
+    "load_0": "./hold-review.js"
+  }
+}

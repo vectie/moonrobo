@@ -1,0 +1,47 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Offline staging is deliberately separate from transport and execution.
+/// Do not transfer an existing build directory or any local experiment data.
+async fn main {
+  guard @env.args() is [_, mode, folder] &&
+    ["padding", "saved", "precision"].contains(mode) else {
+    fail("Expected saved, padding or precision and a staging directory")
+  }
+  if !@fs.exists(folder) {
+    @fs.mkdir(folder, recursive=true)
+  }
+  let dir = folder + "/trial-control-" + mode
+  @fs.mkdir(dir)
+  for
+    file in [
+      "moon.mod", "moon.pkg", "abi.c", "ffi.mbt", "geometry.mbt", "main.mbt", "pair.mbt",
+      "precision.mbt", "saved.mbt", "values.mbt",
+    ] {
+    let source = @fs.read_file("scripts/trial_control/" + file)
+    @fs.write_file(dir + "/" + file, source, create_mode=CreateNew)
+  }
+  let runner = if mode == "precision" {
+    "run_precision_graph_a.mbtx"
+  } else {
+    "run_geometry_world_" + mode + "_a.mbtx"
+  }
+  @fs.write_file(
+    folder + "/" + runner,
+    @fs.read_file("scripts/trial_runner.mbtx"),
+    create_mode=CreateNew,
+  )
+  if mode == "precision" {
+    let invoke = "invoke_precision_graph_a.mbtx"
+    @fs.write_file(
+      folder + "/" + invoke,
+      @fs.read_file("scripts/" + invoke),
+      create_mode=CreateNew,
+    )
+  }
+}

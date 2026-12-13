@@ -10,8 +10,14 @@ priv struct InspectionOrigin {
 }
 
 ///|
-extern "js" fn focus_inspection(depth : Int32, returning : Bool) -> Unit =
-  #| (depth, returning) => globalThis.__moonroboInspection?.(depth, returning)
+fn focus_inspection(depth : Int32, returning : Bool) -> Unit {
+  ignore(
+    @host.optional_invoke(@host.global_value("__moonroboInspection"), [
+      @host.v(depth),
+      @host.v(returning),
+    ]),
+  )
+}
 
 ///|
 fn inspection_focus(depth : Int32, returning~ : Bool = false) -> @rabbita.Cmd {

@@ -1,112 +1,18 @@
-// Compare actual same-row measurement observations by a caller-declared recorded code.
-// No time model, interpolation, robot-state authority, or physical inference.
-import { createHash } from 'node:crypto';
-import { label, numeric, time, parseRecording } from './telemetry-recording.mjs';
-import { validateEdges, histogram } from './telemetry-histogram.mjs';
-
-const anchor = row => ({ sample_index: row.sample_index, source_line: row.source_line, timestamp_ms: row.timestamp_ms });
-function sourceBlocks(rows) {
-  const blocks = [];
-  for (const row of rows) {
-    const last = blocks.at(-1);
-    if (last && row.sample_index === last.last.sample_index + 1) {
-      last.last = anchor(row);
-      last.sample_count++;
-    } else blocks.push({ first: anchor(row), last: anchor(row), sample_count: 1 });
-  }
-  return blocks;
-}
-
-export function conditionedDistribution(text, { channel, unit, edges, groupBy, groups, window = null }) {
-  label(channel, 'channel'); label(unit, 'unit'); label(groupBy, 'group-by');
-  if (channel === groupBy) throw new Error('group-by must differ from measured channel');
-  validateEdges(edges);
-  if (!Array.isArray(groups) || groups.length < 1 || groups.length > 64) throw new Error('groups: declare 1 to 64 numeric codes with labels');
-  const byValue = new Map(), labels = new Set();
-  const buckets = groups.map(group => {
-    if (!group || typeof group.value !== 'number' || !Number.isFinite(group.value)) throw new Error('group code: expected finite number');
-    label(group.label, 'group label');
-    if (byValue.has(group.value)) throw new Error('groups: duplicate numeric code');
-    if (labels.has(group.label)) throw new Error('groups: duplicate label');
-    const bucket = { value: group.value, label: group.label, samples: [] };
-    byValue.set(group.value, bucket); labels.add(group.label);
-    return bucket;
-  });
-  let bounds = null;
-  if (window !== null) {
-    if (!Array.isArray(window) || window.length !== 2 || window.some(v => typeof v !== 'string')) throw new Error('window: expected two decimal-string millisecond bounds');
-    bounds = window.map(v => time(v, 'window'));
-    if (bounds[0] > bounds[1]) throw new Error('window: start exceeds end');
-  }
-  const recording = parseRecording(text);
-  const column = recording.channels.indexOf(channel), codeColumn = recording.channels.indexOf(groupBy);
-  if (column < 0) throw new Error(`unknown channel: ${channel}`);
-  if (codeColumn < 0) throw new Error(`unknown group-by channel: ${groupBy}`);
-  const unknown = [], unknownValues = new Map();
-  let selectedCount = 0;
-  for (const row of recording.rows) {
-    const timestamp = BigInt(row.timestamp_ms);
-    if (bounds && (timestamp < bounds[0] || timestamp > bounds[1])) continue;
-    selectedCount++;
-    const code = row.values[codeColumn], bucket = byValue.get(code);
-    if (bucket) bucket.samples.push(row);
-    else { unknown.push(row); unknownValues.set(code, (unknownValues.get(code) ?? 0) + 1); }
-  }
-  const summarize = samples => ({
-    sample_count: samples.length,
-    fraction_of_window_samples: selectedCount ? samples.length / selectedCount : null,
-    ...histogram(samples.map(row => row.values[column]), edges),
-    source_blocks: sourceBlocks(samples), samples,
-  });
-  return {
-    format: 'moonrobo.telemetry-conditioned-distribution.v1',
-    interpretation: 'same-row recorded-code association; observation counts, not duration, causality, readiness or physical proof',
-    source_sha256: createHash('sha256').update(text).digest('hex'),
-    timebase: 'milliseconds-as-recorded', channel, unit, group_by: groupBy,
-    grouping_rule: 'exact binary64 code equality in the same original row; no hold, interpolation or alignment',
-    bin_rule: '[lower,upper), final bin includes upper',
-    quantile_method: 'nearest-rank: max(1, ceil(percentile/100 * n)); within group, includes out-of-bin samples',
-    fraction_rule: 'bin fractions divide by all observations in that group, including tails; empty group fractions are null',
-    source_block_rule: 'consecutive original sample indices only; recording gaps may remain inside a block; no continuity claim',
-    export_warning: 'group filtering removes other observations; do not treat neighboring exported rows as continuous recording intervals',
-    window: bounds?.map(v => v.toString()) ?? null,
-    source_span: [recording.rows[0].timestamp_ms, recording.rows.at(-1).timestamp_ms],
-    total_source_samples: recording.rows.length, sample_count: selectedCount,
-    channels: recording.channels,
-    groups: buckets.map(({ value, label, samples }) => ({ value, label, ...summarize(samples) })),
-    undeclared: { codes: [...unknownValues].map(([value, sample_count]) => ({ value, sample_count })), ...summarize(unknown) },
-  };
-}
-
-// Export helpers accept a successful, unmodified report returned by the API above.
-export function selectedGroupCsv(report, selector) {
-  if (typeof selector !== 'string') throw new Error('select-group: expected a declared numeric code or undeclared');
-  const code = selector === 'undeclared' ? null : numeric(selector.trim(), 'select-group');
-  const group = code === null ? report.undeclared : report.groups.find(group => group.value === code);
-  if (!group) throw new Error('select-group: code is not declared; use undeclared to inspect unassigned observations');
-  if (!group.sample_count) throw new Error('selected group is empty: no reusable CSV samples; inspect JSON or SVG instead');
-  return [['timestamp_ms', ...report.channels].join(','), ...group.samples.map(row => [row.timestamp_ms, ...row.values].join(','))].join('\n') + '\n';
-}
-
-const escapeXml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
-export function conditionedSvg(report) {
-  const groups = [...report.groups.map(group => ({ ...group, name: `${group.value}: ${group.label}` })), { ...report.undeclared, name: 'Undeclared recorded codes' }];
-  const panelHeight = 86 + (report.groups[0].bins.length + 2) * 27;
-  const height = 140 + groups.length * panelHeight;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 ${height}" role="img" aria-labelledby="title desc">
-<title id="title">${escapeXml(report.channel)} observations grouped by ${escapeXml(report.group_by)}</title>
+// Generated from browser/scripts_telemetry_conditioned by moon run build-browser.mbtx
+function l(t,n){this.buf=t,this.len=n}function Mo(t,n){return(t>=n)-(t<=n)}function Po(t){this.val=t}var go=()=>globalThis,oo=(t,n)=>t[n],no=(t,n,_)=>{t[n]=_},gt=(t,n)=>t(...n),eo=(t,n,_)=>t[n](..._),jo=(t,n)=>new t(...n),ko=()=>new Object,xo=()=>null,Fo=()=>{},Vo=t=>Object.is(typeof t,"boolean"),_o=t=>Object.is(t,null),At=t=>Object.is(t,void 0),ct=t=>Object.is(typeof t,"number"),bt=t=>Object.is(typeof t,"string"),Eo=t=>Object.is(typeof t,"symbol");function Xt(t){this.val=t}var Ro=go(),Go=Ho(),tt=Go,A=$(new l([],0)),U=so(jt()),Mt=so(jt());function Ao(t,n){return Oo(t,n)<0}function Oo(t,n){let _=t.length,y=Mo(_,n.length);if(y===0){let w=0;for(;;){let a=w;if(a<_){let f=t.charCodeAt(a),h=n.charCodeAt(a);if(f!==h)return f<h?-1:1;w=a+1|0;continue}else break}return 0}else return y}function so(t){return new Po(t)}function Bo(t,n){return oo(t,n)}function Io(t,n){return oo(t,n)}function No(t,n,_){no(t,n,_)}function So(t,n){return gt(t,n)}function zo(t,n){return gt(t,n)}function Co(t,n){return gt(t,n)}function To(t,n){return gt(t,n)}function qo(t,n,_){return eo(t,n,_)}function co(t,n,_){return eo(t,n,_)}function Uo(t,n){return jo(t,n)}function Do(){return Fo()}function Jo(t,n,_){no(t,n,_)}function Ho(){return xo()}function o(t,n){return Bo(t,n)}function i(t){return o(Ro,t)}function jt(){return Do()}function lt(t){return!_o(t)&&!At(t)}function Pt(t,n){return lt(t)?o(t,n):jt()}function e(t,n,_){return qo(t,n,_)}function p(t,n){return So(t,n)}function g(t,n){return Uo(t,n)}function Yt(t,n,_){return No(t,n,_),_}function c(t){return zo(i("String"),[t])}function N(t,n){return ct(n)?Io(t,n):o(t,c(n))}function r(t){return To(i("Boolean"),[t])}function v(t){return ct(t)?t:Co(i("Number"),[t])}function E(t,n){return ct(t)&&ct(n)?v(t)===v(n):co(i("Object"),"is",[t,n])}function $(t){let n=ko(),_=t.len,y=t.buf,w=0;for(;;){let a=w;if(a<_){let f=y[a],h=f._0,m=f._1;Jo(n,h,m),w=a+1|0;continue}else break}return n}function _t(t){return e(i("Object"),"assign",t)}function io(t){return co(i("Array"),"isArray",[t])?t:e(i("Array"),"from",[t])}function st(t){return e(t,"flat",[])}function Y(t,n){return r(t)?t:n()}function Zt(t,n){return lt(t)?t:n()}function ro(t,n){return r(t)?n():t}function Lo(t,n){return At(t)?n():t}function Ko(t,n,_){return lt(Pt(t,n))?e(t,n,_):jt()}function Gt(t){return ct(t)?"number":Vo(t)?"boolean":bt(t)?"string":At(t)?"undefined":Eo(t)?"symbol":!_o(t)&&lt(Pt(t,"call"))?"function":"object"}function V(t){let n=e(i("AbortSignal"),"abort",[t]);return e(n,"throwIfAborted",[])}function kt(t){return!ct(t)&&lt(t)&&E(o(t,"constructor"),i("BigInt"))}function Ot(t){return e(i("BigInt"),"asIntN",[64,t])}function P(t,n){return bt(t)||bt(n)?`${c(t)}${c(n)}`:kt(t)?Ot(BigInt.asUintN(64,t+n)):v(t)+v(n)}function to(t,n){return kt(t)?Ot(BigInt.asUintN(64,t-n)):v(t)-v(n)}function q(t,n){return kt(t)?Ot(BigInt.asUintN(64,t*n)):v(t)*v(n)}function Z(t,n){return kt(t)?BigInt.asIntN(64,t)<BigInt.asIntN(64,n):bt(t)&&bt(n)?Ao(c(t),c(n)):v(t)<v(n)}function Qo(t){let n=[],_=io(t),y=_.length,w=0;for(;;){let a=w;if(a<y){let f=_[a],h=-v(1),m=e(n,"at",[h]);r(ro(m,()=>E(o(f,"sample_index"),P(o(o(m,"last"),"sample_index"),1))))?(Yt(m,"last",p(Mt.val,[f])),o(m,"sample_count"),Yt(m,"sample_count",P(o(m,"sample_count"),1))):e(n,"push",[$(new l([{_0:"first",_1:p(Mt.val,[f])},{_0:"last",_1:p(Mt.val,[f])},{_0:"sample_count",_1:1}],3))]),w=a+1|0;continue}else break}return n}function Wo(t,n){let _=o(n,"channel"),y=o(n,"unit"),w=o(n,"edges"),a=o(n,"groupBy"),f=o(n,"groups"),h=Lo(o(n,"window"),()=>tt),m=o(o(A,"dependency_1"),"label");p(m,[_,"channel"]);let S=o(o(A,"dependency_1"),"label");p(S,[y,"unit"]);let ot=o(o(A,"dependency_1"),"label");p(ot,[a,"group-by"]);let J=E(_,a);if(r(J)){let s=i("Error");return V(g(s,["group-by must differ from measured channel"]))}p(o(o(A,"dependency_2"),"validateEdges"),[w]);let nt=!r(e(i("Array"),"isArray",[f]));if(r(Y(Y(nt,()=>Z(o(f,"length"),1)),()=>Z(64,o(f,"length"))))){let s=i("Error");return V(g(s,["groups: declare 1 to 64 numeric codes with labels"]))}let z=g(i("Map"),[]),H=g(i("Set"),[]),L=e(f,"map",[s=>{let d=!r(s);if(r(Y(Y(d,()=>{let x=Gt(o(s,"value"));return!E(x,"number")}),()=>!r(e(i("Number"),"isFinite",[o(s,"value")]))))){let x=i("Error");return V(g(x,["group code: expected finite number"]))}let j=o(o(A,"dependency_1"),"label"),M=o(s,"label");if(p(j,[M,"group label"]),r(e(z,"has",[o(s,"value")]))){let x=i("Error");return V(g(x,["groups: duplicate numeric code"]))}if(r(e(H,"has",[o(s,"label")]))){let x=i("Error");return V(g(x,["groups: duplicate label"]))}let T=$(new l([{_0:"value",_1:o(s,"value")},{_0:"label",_1:o(s,"label")},{_0:"samples",_1:[]}],3));return e(z,"set",[o(s,"value"),T]),e(H,"add",[o(s,"label")]),T}]),O=new Xt(tt),at=!E(h,tt);if(r(at)){let s=!r(e(i("Array"),"isArray",[h]));if(r(Y(Y(s,()=>!E(o(h,"length"),2)),()=>e(h,"some",[G=>{let T=Gt(G);return!E(T,"string")}])))){let M=i("Error");return V(g(M,["window: expected two decimal-string millisecond bounds"]))}let d=M=>{let G=o(o(A,"dependency_1"),"time");return p(G,[M,"window"])};O.val=e(h,"map",[d]),O.val;let j=Z(N(O.val,1),N(O.val,0));if(r(j)){let M=i("Error");return V(g(M,["window: start exceeds end"]))}}let B=p(o(o(A,"dependency_1"),"parseRecording"),[t]),$t=e(o(B,"channels"),"indexOf",[_]),b=e(o(B,"channels"),"indexOf",[a]),K=Z($t,0);if(r(K)){let s=i("Error"),d=`unknown channel: ${c(_)}`;return V(g(s,[d]))}let u=Z(b,0);if(r(u)){let s=i("Error"),d=`unknown group-by channel: ${c(a)}`;return V(g(s,[d]))}let F=[],I=g(i("Map"),[]),R=new Xt(0),pt=io(o(B,"rows")),Bt=pt.length,dt=0;for(;;){let s=dt;if(s<Bt){let d=pt[s];t:{let j=p(i("BigInt"),[o(d,"timestamp_ms")]);if(r(ro(O.val,()=>{let T=Z(j,N(O.val,0));return Y(T,()=>Z(N(O.val,1),j))})))break t;R.val=P(R.val,1),R.val;let M=N(o(d,"values"),b),G=e(z,"get",[M]);r(G)?e(o(G,"samples"),"push",[d]):(e(F,"push",[d]),e(I,"set",[M,P(Zt(e(I,"get",[M]),()=>0),1)]));break t}dt=s+1|0;continue}else break}let ft=s=>{let d={_0:"sample_count",_1:o(s,"length")},j;r(R.val)?j=v(o(s,"length"))/v(R.val):j=tt;let M=$(new l([d,{_0:"fraction_of_window_samples",_1:j}],2)),G=o(o(A,"dependency_2"),"histogram");return _t([M,p(G,[e(s,"map",[x=>N(o(x,"values"),$t)]),w]),$(new l([{_0:"source_blocks",_1:Qo(s)},{_0:"samples",_1:s}],2))])},xt={_0:"format",_1:"moonrobo.telemetry-conditioned-distribution.v1"},Ft={_0:"interpretation",_1:"same-row recorded-code association; observation counts, not duration, causality, readiness or physical proof"},Vt=o(o(A,"dependency_0"),"createHash"),mt=e(p(Vt,["sha256"]),"update",[t]),Tt={_0:"source_sha256",_1:e(mt,"digest",["hex"])},Ut={_0:"timebase",_1:"milliseconds-as-recorded"},Dt={_0:"channel",_1:_},k={_0:"unit",_1:y},Q={_0:"group_by",_1:a},W={_0:"grouping_rule",_1:"exact binary64 code equality in the same original row; no hold, interpolation or alignment"},X={_0:"bin_rule",_1:"[lower,upper), final bin includes upper"},ut={_0:"quantile_method",_1:"nearest-rank: max(1, ceil(percentile/100 * n)); within group, includes out-of-bin samples"},Et={_0:"fraction_rule",_1:"bin fractions divide by all observations in that group, including tails; empty group fractions are null"},Rt={_0:"source_block_rule",_1:"consecutive original sample indices only; recording gaps may remain inside a block; no continuity claim"},Kt={_0:"export_warning",_1:"group filtering removes other observations; do not treat neighboring exported rows as continuous recording intervals"},C=O.val,Wt={_0:"window",_1:Zt(Ko(C,"map",[s=>e(s,"toString",[])]),()=>tt)},po=o(N(o(B,"rows"),0),"timestamp_ms"),mo=o(B,"rows"),uo=-v(1),bo={_0:"source_span",_1:[po,o(e(mo,"at",[uo]),"timestamp_ms")]},lo={_0:"total_source_samples",_1:o(o(B,"rows"),"length")},$o={_0:"sample_count",_1:R.val},fo={_0:"channels",_1:o(B,"channels")},vo={_0:"groups",_1:e(L,"map",[s=>{let d=o(s,"value"),j=o(s,"label"),M=o(s,"samples");return _t([$(new l([{_0:"value",_1:d},{_0:"label",_1:j}],2)),p(ft,[M]),$(new l([],0))])}])},yo=e(i("Array"),"from",[I]),wo=st([yo]),ho=s=>{let d=Pt(s,"0"),j=Pt(s,"1");return $(new l([{_0:"value",_1:d},{_0:"sample_count",_1:j}],2))};return $(new l([xt,Ft,Tt,Ut,Dt,k,Q,W,X,ut,Et,Rt,Kt,Wt,bo,lo,$o,fo,vo,{_0:"undeclared",_1:_t([$(new l([{_0:"codes",_1:e(wo,"map",[ho])}],1)),p(ft,[F]),$(new l([],0))])}],20))}function Xo(t,n){let _=Gt(n),w=!E(_,"string");if(r(w)){let u=i("Error");return V(g(u,["select-group: expected a declared numeric code or undeclared"]))}let a,h=E(n,"undeclared");if(r(h))a=tt;else{let u=o(o(A,"dependency_1"),"numeric"),F=e(n,"trim",[]);a=p(u,[F,"select-group"])}let m,D=E(a,tt);if(r(D))m=o(t,"undeclared");else{let u=o(t,"groups");m=e(u,"find",[I=>E(o(I,"value"),a)])}let S=!r(m);if(r(S)){let u=i("Error");return V(g(u,["select-group: code is not declared; use undeclared to inspect unassigned observations"]))}let it=!r(o(m,"sample_count"));if(r(it)){let u=i("Error");return V(g(u,["selected group is empty: no reusable CSV samples; inspect JSON or SVG instead"]))}let rt=["timestamp_ms"],J=e(i("Array"),"from",[o(t,"channels")]),nt=st([rt,J]),H=[e(nt,"join",[","])],et=i("Array"),L=o(m,"samples"),at=e(et,"from",[e(L,"map",[u=>{let F=[o(u,"timestamp_ms")],I=e(i("Array"),"from",[o(u,"values")]),R=st([F,I]);return e(R,"join",[","])}])]),B=st([H,at]),b=e(B,"join",[`
+`]);return P(b,`
+`)}function Yo(t){let n=i("Array"),_=o(t,"groups"),w=e(n,"from",[e(_,"map",[b=>{let K=$(new l([],0)),u=`${c(o(b,"value"))}: ${c(o(b,"label"))}`;return _t([K,b,$(new l([{_0:"name",_1:u}],1))])}])]),a=$(new l([],0)),f=o(t,"undeclared"),h="Undeclared recorded codes",m=st([w,[_t([a,f,$(new l([{_0:"name",_1:h}],1))])]]),D=P(86,q(P(o(o(N(o(t,"groups"),0),"bins"),"length"),2),27)),S=P(140,q(o(m,"length"),D)),it=c(S),ot=c(p(U.val,[o(t,"channel")])),rt=c(p(U.val,[o(t,"group_by")])),J=c(S),nt=c(p(U.val,[o(t,"channel")])),z=c(p(U.val,[o(t,"unit")])),H=c(p(U.val,[o(t,"group_by")])),et=c(o(t,"sample_count")),L=c(o(t,"total_source_samples")),at=e(m,"map",[(b,K)=>{let u=P(90,q(K,D)),F=`< ${c(o(N(o(b,"bins"),0),"lower"))}`,I=[$(new l([{_0:"name",_1:F},{_0:"count",_1:o(b,"underflow")}],2))],R=i("Array"),pt=o(b,"bins"),dt=e(R,"from",[e(pt,"map",[k=>{let Q=c(o(k,"lower")),vt=c(o(k,"upper")),W;r(o(k,"upper_inclusive"))?W="]":W=")";let yt=`[${Q}, ${vt}${c(W)}`;return $(new l([{_0:"name",_1:yt},{_0:"count",_1:o(k,"count")}],2))}])]),It=o(b,"bins"),ft=-v(1),Nt=`> ${c(o(e(It,"at",[ft]),"upper"))}`,xt=st([I,dt,[$(new l([{_0:"name",_1:Nt},{_0:"count",_1:o(b,"overflow")}],2))]]),St=c(u),Ft=c(p(U.val,[o(b,"name")])),Vt=c(o(b,"sample_count")),zt=c(P(u,22)),mt;r(o(b,"sample_count"))?mt="Each bar: fraction of this group, 0–100% scale":mt="No observations; fractions and quantiles unavailable";let Ct=c(mt),qt=e(xt,"map",[(k,Q)=>{let vt=c(P(P(u,48),q(Q,27))),W=c(p(U.val,[o(k,"name")])),yt=c(P(P(u,32),q(Q,27))),X;if(r(o(b,"sample_count"))){let C=v(o(k,"count"))/v(o(b,"sample_count"));X=q(C,500)}else X=0;let Jt=c(X),ut,Ht=E(K,to(o(m,"length"),1));r(Ht)?ut="#866632":ut="#386bc0";let Et=c(ut),Lt=c(P(P(u,48),q(Q,27))),Rt=c(o(k,"count")),wt;if(r(o(b,"sample_count"))){let C=v(q(100,o(k,"count")))/v(o(b,"sample_count")),Qt=e(C,"toFixed",[1]);wt=P(Qt,"%")}else wt="n/a";return`<text x="20" y="${vt}" font-size="13">${W}</text><rect x="390" y="${yt}" width="${Jt}" height="19" fill="${Et}"/><text x="910" y="${Lt}" font-size="13">${Rt} (${c(wt)})</text>`}]);return`<text x="20" y="${St}" font-size="17">${Ft}: n=${Vt}</text>
+<text x="20" y="${zt}" font-size="12">${Ct}</text>
+${c(e(qt,"join",[`
+`]))}`}]);return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 ${it}" role="img" aria-labelledby="title desc">
+<title id="title">${ot} observations grouped by ${rt}</title>
 <desc id="desc">Each group uses the same bins and a zero to one hundred percent scale. Percentages divide by that group's observations, including tails. Recorded association is not duration or causality. No physical safety inference.</desc>
-<rect width="1100" height="${height}" fill="white"/>
+<rect width="1100" height="${J}" fill="white"/>
 <g font-family="sans-serif" fill="#182b49">
-<text x="20" y="30" font-size="20">${escapeXml(report.channel)} (${escapeXml(report.unit)}) by ${escapeXml(report.group_by)}</text>
-<text x="20" y="55">${report.sample_count} window observations; ${report.total_source_samples} source observations. Counts, not duration.</text>
-${groups.map((group, index) => {
-    const top = 90 + index * panelHeight;
-    const bars = [{ name: `< ${group.bins[0].lower}`, count: group.underflow }, ...group.bins.map(bin => ({ name: `[${bin.lower}, ${bin.upper}${bin.upper_inclusive ? ']' : ')'}`, count: bin.count })), { name: `> ${group.bins.at(-1).upper}`, count: group.overflow }];
-    return `<text x="20" y="${top}" font-size="17">${escapeXml(group.name)}: n=${group.sample_count}</text>
-<text x="20" y="${top + 22}" font-size="12">${group.sample_count ? 'Each bar: fraction of this group, 0–100% scale' : 'No observations; fractions and quantiles unavailable'}</text>
-${bars.map((bar, i) => `<text x="20" y="${top + 48 + i * 27}" font-size="13">${escapeXml(bar.name)}</text><rect x="390" y="${top + 32 + i * 27}" width="${group.sample_count ? bar.count / group.sample_count * 500 : 0}" height="19" fill="${index === groups.length - 1 ? '#866632' : '#386bc0'}"/><text x="910" y="${top + 48 + i * 27}" font-size="13">${bar.count} (${group.sample_count ? (100 * bar.count / group.sample_count).toFixed(1) + '%' : 'n/a'})</text>`).join('\n')}`;
-  }).join('\n')}
-<text x="20" y="${height - 18}" font-size="12">Same-row association only. Original source anchors and full processing choices are in JSON.</text>
-</g></svg>\n`;
-}
+<text x="20" y="30" font-size="20">${nt} (${z}) by ${H}</text>
+<text x="20" y="55">${et} window observations; ${L} source observations. Counts, not duration.</text>
+${c(e(at,"join",[`
+`]))}
+<text x="20" y="${c(to(S,18))}" font-size="12">Same-row association only. Original source anchors and full processing choices are in JSON.</text>
+</g></svg>
+`}function ao(t){_t([A,t]);let n=y=>$(new l([{_0:"sample_index",_1:o(y,"sample_index")},{_0:"source_line",_1:o(y,"source_line")},{_0:"timestamp_ms",_1:o(y,"timestamp_ms")}],3));Mt.val=n;let _=y=>{let w=p(i("String"),[y]),a=i("RegExp"),m=g(a,[`[&<>"']`,"g"]);return e(w,"replace",[m,S=>{let ot={_0:"&",_1:"&amp;"},J={_0:"<",_1:"&lt;"},z={_0:">",_1:"&gt;"},et={_0:'"',_1:"&quot;"},L="&apos;";return N($(new l([ot,J,z,et,{_0:"'",_1:L}],5)),S)}])};return U.val=_,$(new l([{_0:"conditionedDistribution",_1:Wo},{_0:"selectedGroupCsv",_1:Xo},{_0:"conditionedSvg",_1:Yo}],3))}import*as tn from"node:crypto";import*as on from"./telemetry-recording.mjs";import*as nn from"./telemetry-histogram.mjs";var{conditionedDistribution:sn,selectedGroupCsv:cn,conditionedSvg:rn}=ao({meta:{url:import.meta.url,env:import.meta.env},dependency_0:tn,dependency_1:on,dependency_2:nn});export{sn as conditionedDistribution,rn as conditionedSvg,cn as selectedGroupCsv};

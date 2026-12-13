@@ -1,0 +1,18 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+}
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
+options(
+  targets: {
+    "memory_budget.mbt": [ "native" ],
+    "memory_sources.mbt": [ "native" ],
+    "memory_budget_wbtest.mbt": [ "native" ],
+  },
+)

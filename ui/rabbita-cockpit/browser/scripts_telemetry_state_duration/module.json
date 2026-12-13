@@ -1,0 +1,14 @@
+{
+  "target": "../../scripts/telemetry-state-duration.mjs",
+  "suspend": false,
+  "exports": [
+    "stateDuration",
+    "stateRunsCsv",
+    "stateDurationSvg"
+  ],
+  "imports": [
+    "node:crypto",
+    "./telemetry-recording.mjs"
+  ],
+  "dynamic": {}
+}

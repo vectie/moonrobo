@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo-rabbita-cockpit/browser/digital_trials_test"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn element_add_event_listener(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn element_close(@js.Value) -> @js.Value
+
+pub fn element_dispatch(@js.Value, @js.Value) -> @js.Value
+
+pub fn element_init(@js.Value) -> @js.Value
+
+pub fn element_set_attribute(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn element_show_modal(@js.Value) -> @js.Value
+
+pub fn initialize(@js.Value) -> @js.Value
+
+pub fn root_get_inner_h_t_m_l(@js.Value) -> @js.Value
+
+pub fn root_init(@js.Value) -> @js.Value
+
+pub fn root_query_selector(@js.Value, @js.Value) -> @js.Value
+
+pub fn root_set_inner_h_t_m_l(@js.Value, @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

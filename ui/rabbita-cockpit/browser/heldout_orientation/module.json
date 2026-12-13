@@ -1,0 +1,10 @@
+{
+  "target": "heldout/orientation.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "virtual:orientation-evidence",
+    "./orientation-math.js"
+  ],
+  "dynamic": {}
+}

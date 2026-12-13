@@ -1,29 +1,4 @@
 <!doctype html><meta charset="utf-8">
 <canvas width="780" height="520" style="width:780px;height:520px"></canvas>
 <output>starting</output>
-<script type="module">
-import {loadReplayAssets,E1Viewer} from './viewer.js'
-const out=document.querySelector('output'),canvas=document.querySelector('canvas')
-try{
-  const read=async (path,kind='json')=>(await fetch('../public/e1/assets/'+path))[kind]()
-  const assets=await loadReplayAssets(await read('manifest.json'),read)
-  const viewer=new E1Viewer(canvas,assets)
-  const gl=viewer.renderer.getContext()
-  const pixels=()=>{
-    const data=new Uint8Array(canvas.width*canvas.height*4)
-    gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,data)
-    return new Uint32Array(data.buffer)
-  }
-  viewer.setView('side')
-  const side=pixels()
-  viewer.setView('front')
-  const front=pixels()
-  const diff=side.reduce((n,p,i)=>n+(p!==front[i]),0)
-  const colors=new Set(front).size
-  const {calls,triangles}=viewer.renderer.info.render
-  const err=gl.getError()
-  if(err||colors<100||calls<25||diff<5000)throw Error(JSON.stringify({err,colors,calls,triangles,diff}))
-  out.value='Passed '+JSON.stringify({colors,calls,triangles,diff})
-  document.title=out.value
-}catch(e){out.value='Failed '+e.stack}
-</script>
+<script type="module" src="./moonrend-fixture.js"></script>

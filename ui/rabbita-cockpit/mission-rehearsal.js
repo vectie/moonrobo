@@ -1,5 +1,5 @@
-// Local operator practice only. Deliberately has no network or bridge dependency.
-export const REHEARSAL_PANEL = `
+// Generated from browser/mission_rehearsal by moon run build-browser.mbtx
+function G(t,n){this.buf=t,this.len=n}function hn(t){this.val=t}var fn=()=>globalThis,yn=(t,n)=>t[n],qt=(t,n,s)=>{t[n]=s},ut=(t,n)=>t(...n),Ht=(t,n,s)=>t[n](...s),vn=(t,n)=>new t(...n),Pn=()=>new Object,Mn=()=>null,wn=(t,n,s)=>{try{n(t())}catch(e){s(e)}},Ut=()=>{};function gn(t){this.val=t}function It(t){this._0=t}It.prototype.$tag=0;function wt(t){this._0=t}wt.prototype.$tag=1;function Kt(t){this._0=t}Kt.prototype.$tag=0;function Wt(t){this._0=t}Wt.prototype.$tag=0;function Zt(t){this._0=t}Zt.prototype.$tag=1;var jn=t=>Object.is(typeof t,"boolean"),Jt=t=>Object.is(t,null),Et=t=>Object.is(t,void 0),pt=t=>Object.is(typeof t,"number"),gt=t=>Object.is(typeof t,"string"),kn=t=>Object.is(typeof t,"symbol");function Qt(t){this._0=t}Qt.prototype.$tag=0;function Xt(t){this._0=t}Xt.prototype.$tag=1;function Rn(t){this.val=t}var En=fn(),Ct=Fn(V()),ct=O(new G([],0)),Vn=Hn(),St=Vn;function Fn(t){return new hn(t)}function Gn(t){return t}function On(t,n){return yn(t,n)}function zn(t,n,s){qt(t,n,s)}function Tn(t,n){return ut(t,n)}function xn(t,n){return ut(t,n)}function An(t,n){return ut(t,n)}function Ln(t,n){return ut(t,n)}function Nn(t,n,s){return Ht(t,n,s)}function Yt(t,n,s){return Ht(t,n,s)}function Cn(t,n){return vn(t,n)}function Sn(t,n){let s=new gn(new wt(Ut()));wn(t,d=>{s.val=new wt(d)},d=>{s.val=new It(new Kt(d))});let e=s.val;if(e.$tag===1){let m=e._0;return new Zt(n(m))}else{let m=e._0;return new Wt(m)}}function Dn(t,n){let s;return n===void 0?s=Gn:s=n,Sn(t,s)}function Bn(){return Ut()}function qn(t,n,s){qt(t,n,s)}function Hn(){return Mn()}function o(t,n){return On(t,n)}function $(t){return o(En,t)}function V(){return Bn()}function tn(t){return!Jt(t)&&!Et(t)}function w(t,n){return tn(t)?o(t,n):V()}function b(t,n,s){return Nn(t,n,s)}function i(t,n){return Tn(t,n)}function jt(t,n){return Cn(t,n)}function h(t,n,s){return zn(t,n,s),s}function f(t){return xn($("String"),[t])}function r(t){return Ln($("Boolean"),[t])}function v(t){return pt(t)?t:An($("Number"),[t])}function a(t,n){return pt(t)&&pt(n)?v(t)===v(n):Yt($("Object"),"is",[t,n])}function Dt(t,n){return gt(t)||gt(n)?`${f(t)}${f(n)}`:v(t)+v(n)}function O(t){let n=Pn(),s=t.len,e=t.buf,d=0;for(;;){let m=d;if(m<s){let l=e[m],I=l._0,X=l._1;qn(n,I,X),d=m+1|0;continue}else break}return n}function Pt(t){return b($("Object"),"assign",t)}function Mt(t){return Yt($("Array"),"isArray",[t])?t:b($("Array"),"from",[t])}function nn(t){return b(t,"flat",[])}function p(t,n){return r(t)?t:n()}function y(t,n){return r(t)?n():t}function Un(t,n){return Et(t)?n():t}function In(t){return pt(t)?"number":jn(t)?"boolean":gt(t)?"string":Et(t)?"undefined":kn(t)?"symbol":!Jt(t)&&tn(w(t,"call"))?"function":"object"}function kt(t,n){return v(o(t,n))}function Rt(t){let n=b($("AbortSignal"),"abort",[t]);return b(n,"throwIfAborted",[])}function Bt(t){let n;t:{let d=Dn(t,void 0),m;if(d.$tag===1)m=d._0;else{n=d._0;break t}return new Xt(m)}let e=n._0;return new Qt(e)}function on(t){let n=w(w(t,"constraints"),"commanded_speed_mps"),s=w(w(t,"mission"),"authority"),d=!a(s,"digital-only");if(r(p(p(p(p(p(p(p(p(p(p(d,()=>{let u=o(o(t,"mission"),"robot_class");return!a(u,"excavation-haul-rover")}),()=>!r(b($("Array"),"isArray",[o(t,"task_loop")]))),()=>kt(o(t,"task_loop"),"length")<4),()=>kt(o(t,"task_loop"),"length")>24),()=>{let u=o(t,"task_loop");return b(u,"some",[P=>{let g=In(P),_=!a(g,"string");return p(_,()=>!r(b(P,"trim",[])))}])}),()=>!r(b($("Number"),"isFinite",[w(n,"min")]))),()=>!r(b($("Number"),"isFinite",[w(n,"max")]))),()=>v(o(n,"min"))<=0),()=>v(o(n,"max"))<v(o(n,"min"))),()=>v(o(n,"max"))>.5))){let u=$("Error");return Rt(jt(u,["Load a valid bounded digital design first."]))}let l={_0:"identity",_1:`${f(o(t,"design_id"))} / ${f(o(t,"revision"))}`},I=b($("Array"),"from",[o(t,"task_loop")]),X={_0:"steps",_1:nn([I])},et={_0:"min",_1:o(n,"min")},bt={_0:"max",_1:o(n,"max")},rt={_0:"speed",_1:o(n,"min")},z={_0:"cursor",_1:0},T="ready";return O(new G([l,X,et,bt,rt,z,{_0:"state",_1:T},{_0:"hazard",_1:!1},{_0:"connected",_1:!0},{_0:"unknown",_1:!1},{_0:"physical_execution_allowed",_1:!1}],11))}function ot(t,n,s){let e=Pt([O(new G([],0)),t,O(new G([],0))]),m=(z,T)=>{let u=!r(z);return r(u)?Rt(jt($("Error"),[T])):V()},I=a(n,"reset");if(r(I)){let z=O(new G([],0)),T={_0:"cursor",_1:0},u="ready";return Pt([z,e,O(new G([T,{_0:"state",_1:u},{_0:"hazard",_1:!1},{_0:"connected",_1:!0},{_0:"unknown",_1:!1}],5))])}let et=a(n,"speed");if(r(et)){let z=o(e,"state"),u=!a(z,"running");i(m,[u,"Hold the rehearsal before changing speed."]);let P=y(y(b($("Number"),"isFinite",[s]),()=>v(s)>=v(o(e,"min"))),()=>v(s)<=v(o(e,"max"))),g=`Practice speed must be within ${f(o(e,"min"))}–${f(o(e,"max"))} m/s.`;return i(m,[P,g]),Pt([O(new G([],0)),e,O(new G([{_0:"speed",_1:s}],1))])}let rt=a(n,"start");if(r(rt)){let u=y(b(["ready","held"],"includes",[o(e,"state")]),()=>v(o(e,"cursor"))<kt(o(e,"steps"),"length"));i(m,[u,"Reset a finished rehearsal before starting again."]);let P=!r(o(e,"hazard")),g=y(y(P,()=>o(e,"connected")),()=>!r(o(e,"unknown")));i(m,[g,"Clear the hazard, restore telemetry and reconcile any unknown step first."]),h(e,"state","running")}else{let T=a(n,"next");if(r(T)){let u=o(e,"state"),P=a(u,"running"),g=y(y(y(P,()=>!r(o(e,"unknown"))),()=>!r(o(e,"hazard"))),()=>o(e,"connected"));i(m,[g,"The rehearsal must be running with known conditions to advance."]),h(e,"cursor",Dt(o(e,"cursor"),1));let _=a(o(e,"cursor"),o(o(e,"steps"),"length"));r(_)&&h(e,"state","completed")}else{let C=a(n,"hold");if(r(p(p(C,()=>a(n,"hazard")),()=>a(n,"gap")))){let P=o(e,"state"),k=!a(P,"completed");i(m,[k,"Reset the finished rehearsal first."]);let j=a(n,"hazard");r(j)&&h(e,"hazard",!0);let K=a(n,"gap");r(K)&&(h(e,"connected",!1),h(e,"unknown",p(o(e,"unknown"),()=>{let _t=o(e,"state");return a(_t,"running")}))),h(e,"state","held")}else{let g=a(n,"clear");if(r(g)){let k=o(e,"hazard");i(m,[k,"There is no simulated hazard to clear."]),h(e,"hazard",!1)}else{let _=a(n,"restore");if(r(_)){let x=!r(o(e,"connected"));i(m,[x,"The simulated link is already connected."]),h(e,"connected",!0)}else{let j=a(n,"done");if(r(p(j,()=>a(n,"not-started")))){let S=o(e,"state"),Y=a(S,"held"),_t=y(y(Y,()=>o(e,"connected")),()=>o(e,"unknown"));i(m,[_t,"Restore telemetry for an unknown held step before reconciling it."]),h(e,"unknown",!1);let Ft=a(n,"done");r(Ft)&&h(e,"cursor",Dt(o(e,"cursor"),1));let Gt=a(o(e,"cursor"),o(o(e,"steps"),"length"));r(Gt)&&h(e,"state","completed")}else{let S=$("Error");return Rt(jt(S,["Unsupported rehearsal action."]))}}}}}}return e}function Kn(t){let n=o(t,"root"),s=o(t,"dialog"),e=o(t,"readDesign"),d=Un(o(t,"blocked"),()=>()=>!1),l=R=>{let M=`#mr-${f(R)}`;return b(n,"querySelector",[M])},k=["load","start","next","hold","hazard","clear","gap","restore","done","not-started","reset"],_=new Rn(St),j=R=>{let M=Mt(k),L=M.length,E=0;for(;;){let c=E;if(c<L){let F=M[c];h(i(l,[F]),"disabled",p(i(d,[]),()=>{let D=!a(F,"load");return y(D,()=>!r(_.val))})),E=c+1|0;continue}else break}if(h(i(l,["speed"]),"disabled",p(p(i(d,[]),()=>!r(_.val)),()=>{let c=o(_.val,"state");return a(c,"running")})),r(_.val)){let c=_.val,F=$("Object"),A={_0:"start",_1:y(y(y(b(["ready","held"],"includes",[o(c,"state")]),()=>!r(o(c,"hazard"))),()=>o(c,"connected")),()=>!r(o(c,"unknown")))},q=o(c,"state"),H={_0:"next",_1:a(q,"running")},U=o(c,"state"),nt={_0:"hold",_1:a(U,"running")},yt=o(c,"state"),vt=!a(yt,"completed"),xt={_0:"hazard",_1:y(vt,()=>!r(o(c,"hazard")))},N={_0:"clear",_1:o(c,"hazard")},pn=o(c,"state"),un=!a(pn,"completed"),bn={_0:"gap",_1:y(un,()=>o(c,"connected"))},mn=!r(o(c,"connected")),At=Mt(b(F,"entries",[O(new G([A,H,nt,xt,N,bn,{_0:"restore",_1:mn},{_0:"done",_1:y(o(c,"unknown"),()=>o(c,"connected"))},{_0:"not-started",_1:y(o(c,"unknown"),()=>o(c,"connected"))}],9))])),ln=At.length,Lt=0;for(;;){let Q=Lt;if(Q<ln){let Nt=At[Q],$n=w(Nt,"0"),dn=w(Nt,"1");h(i(l,[$n]),"disabled",p(i(d,[]),()=>!r(dn))),Lt=Q+1|0;continue}else break}}h(i(l,["status"]),"textContent",p(R,()=>{if(r(_.val)){let c=f(o(_.val,"identity")),F=f(o(_.val,"state")),tt=f(o(_.val,"cursor")),D=f(o(o(_.val,"steps"),"length")),A=f(o(_.val,"speed")),q;r(o(_.val,"hazard"))?q=" · HAZARD":q="";let it=f(q),J,H=!r(o(_.val,"connected"));r(H)?J=" · telemetry missing":J="";let U=f(J),at;r(o(_.val,"unknown"))?at=" · current step UNKNOWN; reconcile before resume":at="";let Tt=f(at),nt,yt=o(_.val,"state"),vt=a(yt,"completed");return r(vt)?nt=" · Tabletop sequence finished; no mission outcome was validated.":nt="",`${c} · ${F} · ${tt}/${D} steps · ${A} m/s (practice only)${it}${U}${Tt}${f(nt)}`}else return"Load the current design to begin. No rehearsal is active."})),h(i(l,["progress"]),"value",p(w(_.val,"cursor"),()=>0)),h(i(l,["progress"]),"max",p(w(w(_.val,"steps"),"length"),()=>1));let $t=p(o(n,"ownerDocument"),()=>o($("globalThis"),"document")),dt=i(l,["steps"]),ht=$("Array"),ft=p(w(_.val,"steps"),()=>[]),an=b(ht,"from",[b(ft,"map",[(c,F)=>{let D=b($t,"createElement",["li"]),A,q=v(F)<v(o(_.val,"cursor"));if(r(q))A="Completed in practice";else{let H=a(F,o(_.val,"cursor"));r(H)?r(o(_.val,"unknown"))?A="Unknown":A="Current":A="Pending"}let it=`${f(A)}: ${f(c)}`;h(D,"textContent",it);let J=a(F,o(_.val,"cursor"));return r(J)&&b(D,"setAttribute",["aria-current","step"]),D}])]);return b(dt,"replaceChildren",nn([an])),V()},S=Mt(k),K=S.length,Y=0;for(;;){let R=Y;if(R<K){let M=S[R],L=i(l,[M]);b(L,"addEventListener",["click",()=>{if(r(p(i(d,[]),()=>o(i(l,[M]),"disabled"))))return V();let Z=Bt(()=>{let B=a(M,"load");if(r(B))_.val=on(i(e,[])),_.val,h(i(l,["speed"]),"value",i($("String"),[o(_.val,"speed")]));else{let Ot=a(M,"start");if(r(Ot)){let dt=_.val,ht="speed",ft=$("Number"),zt="speed";_.val=ot(dt,ht,i(ft,[o(i(l,[zt]),"value")])),_.val}_.val=ot(_.val,M,V()),_.val}return i(j,[]),ct});if(Z.$tag===1){let B=Z._0;if(!a(B,ct))return B}else{let B=Z._0;i(j,[o(B,"message")])}return V()}]),Y=R+1|0;continue}else break}let mt=i(l,["speed"]);b(mt,"addEventListener",["input",()=>{let R=!r(_.val);if(r(p(R,()=>i(d,[]))))return V();let M=Bt(()=>{let L=_.val,E="speed",W=$("Number"),Z="speed";return _.val=ot(L,E,i(W,[o(i(l,[Z]),"value")])),_.val,i(j,[]),ct});if(M.$tag===1){let E=M._0;if(!a(E,ct))return E}else{let E=M._0;i(j,[o(E,"message")]),h(i(l,["start"]),"disabled",!0)}return V()}]);let st=()=>{let R=w(_.val,"state"),L=a(R,"running");if(r(L)){let E=_.val,W="hold";_.val=ot(E,W,V()),_.val,i(j,[])}return V()};b(s,"addEventListener",["close",st]),b(s,"addEventListener",["cancel",st]),i(j,[]);let rn={_0:"refresh",_1:()=>i(j,[])},_n={_0:"pause",_1:st},sn=()=>(_.val=St,_.val,i(j,[]),V());return O(new G([rn,_n,{_0:"invalidate",_1:sn}],3))}function en(t){let n=`
 <section class="mission-rehearsal" aria-labelledby="mr-title">
   <h3 id="mr-title">Rehearse the task loop</h3>
   <p>Practice sequencing and interruption recovery with the current editable design. This is a manual digital tabletop exercise, not physics, scenario validation, telemetry evidence or hardware readiness. Nothing is dispatched or saved.</p>
@@ -22,91 +22,4 @@ export const REHEARSAL_PANEL = `
   <button id="mr-not-started" type="button">Practice evidence: step never started</button>
   <button id="mr-reset" type="button">Reset rehearsal to beginning</button>
   <p>Closing holds an active rehearsal. Editing the design clears it. Reloading the page clears all practice state. Simulation-only; physical authority remains false.</p>
-</section>`
-
-export function createRehearsal(design) {
-  const speed = design?.constraints?.commanded_speed_mps
-  if (design?.mission?.authority !== 'digital-only' || design.mission.robot_class !== 'excavation-haul-rover' || !Array.isArray(design.task_loop) || design.task_loop.length < 4 || design.task_loop.length > 24 || design.task_loop.some((s) => typeof s !== 'string' || !s.trim()) || !Number.isFinite(speed?.min) || !Number.isFinite(speed?.max) || speed.min <= 0 || speed.max < speed.min || speed.max > 0.5) throw new Error('Load a valid bounded digital design first.')
-  return { identity: `${design.design_id} / ${design.revision}`, steps: [...design.task_loop], min: speed.min, max: speed.max, speed: speed.min, cursor: 0, state: 'ready', hazard: false, connected: true, unknown: false, physical_execution_allowed: false }
-}
-
-export function transitionRehearsal(previous, action, value) {
-  const s = { ...previous }
-  const require = (condition, message) => { if (!condition) throw new Error(message) }
-  if (action === 'reset') return { ...s, cursor: 0, state: 'ready', hazard: false, connected: true, unknown: false }
-  if (action === 'speed') {
-    require(s.state !== 'running', 'Hold the rehearsal before changing speed.')
-    require(Number.isFinite(value) && value >= s.min && value <= s.max, `Practice speed must be within ${s.min}–${s.max} m/s.`)
-    return { ...s, speed: value }
-  }
-  if (action === 'start') {
-    require(['ready', 'held'].includes(s.state) && s.cursor < s.steps.length, 'Reset a finished rehearsal before starting again.')
-    require(!s.hazard && s.connected && !s.unknown, 'Clear the hazard, restore telemetry and reconcile any unknown step first.')
-    s.state = 'running'
-  } else if (action === 'next') {
-    require(s.state === 'running' && !s.unknown && !s.hazard && s.connected, 'The rehearsal must be running with known conditions to advance.')
-    s.cursor += 1
-    if (s.cursor === s.steps.length) s.state = 'completed'
-  } else if (action === 'hold' || action === 'hazard' || action === 'gap') {
-    require(s.state !== 'completed', 'Reset the finished rehearsal first.')
-    if (action === 'hazard') s.hazard = true
-    if (action === 'gap') { s.connected = false; s.unknown ||= s.state === 'running' }
-    s.state = 'held'
-  } else if (action === 'clear') {
-    require(s.hazard, 'There is no simulated hazard to clear.'); s.hazard = false
-  } else if (action === 'restore') {
-    require(!s.connected, 'The simulated link is already connected.'); s.connected = true
-  } else if (action === 'done' || action === 'not-started') {
-    require(s.state === 'held' && s.connected && s.unknown, 'Restore telemetry for an unknown held step before reconciling it.')
-    s.unknown = false
-    if (action === 'done') s.cursor += 1
-    if (s.cursor === s.steps.length) s.state = 'completed'
-  } else throw new Error('Unsupported rehearsal action.')
-  return s
-}
-
-export function mountMissionRehearsal({ root, dialog, readDesign, blocked = () => false }) {
-  const el = (id) => root.querySelector(`#mr-${id}`)
-  const actions = ['load', 'start', 'next', 'hold', 'hazard', 'clear', 'gap', 'restore', 'done', 'not-started', 'reset']
-  let state = null
-  const render = (message) => {
-    for (const id of actions) el(id).disabled = blocked() || (id !== 'load' && !state)
-    el('speed').disabled = blocked() || !state || state.state === 'running'
-    if (state) {
-      const s = state
-      for (const [id, allowed] of Object.entries({ start: ['ready', 'held'].includes(s.state) && !s.hazard && s.connected && !s.unknown, next: s.state === 'running', hold: s.state === 'running', hazard: s.state !== 'completed' && !s.hazard, clear: s.hazard, gap: s.state !== 'completed' && s.connected, restore: !s.connected, done: s.unknown && s.connected, 'not-started': s.unknown && s.connected })) el(id).disabled = blocked() || !allowed
-    }
-    el('status').textContent = message || (state ? `${state.identity} · ${state.state} · ${state.cursor}/${state.steps.length} steps · ${state.speed} m/s (practice only)${state.hazard ? ' · HAZARD' : ''}${!state.connected ? ' · telemetry missing' : ''}${state.unknown ? ' · current step UNKNOWN; reconcile before resume' : ''}${state.state === 'completed' ? ' · Tabletop sequence finished; no mission outcome was validated.' : ''}` : 'Load the current design to begin. No rehearsal is active.')
-    el('progress').value = state?.cursor || 0
-    el('progress').max = state?.steps.length || 1
-    const document = root.ownerDocument || globalThis.document
-    el('steps').replaceChildren(...(state?.steps || []).map((step, index) => {
-      const li = document.createElement('li')
-      li.textContent = `${index < state.cursor ? 'Completed in practice' : index === state.cursor ? state.unknown ? 'Unknown' : 'Current' : 'Pending'}: ${step}`
-      if (index === state.cursor) li.setAttribute('aria-current', 'step')
-      return li
-    }))
-  }
-  for (const action of actions) el(action).addEventListener('click', () => {
-    if (blocked() || el(action).disabled) return
-    try {
-      if (action === 'load') { state = createRehearsal(readDesign()); el('speed').value = String(state.speed) }
-      else {
-        // Validate the visible speed even if a synthetic event bypassed input handling.
-        if (action === 'start') state = transitionRehearsal(state, 'speed', Number(el('speed').value))
-        state = transitionRehearsal(state, action)
-      }
-      render()
-    } catch (error) { render(error.message) }
-  })
-  el('speed').addEventListener('input', () => {
-    if (!state || blocked()) return
-    try { state = transitionRehearsal(state, 'speed', Number(el('speed').value)); render() }
-    catch (error) { render(error.message); el('start').disabled = true }
-  })
-  const pause = () => { if (state?.state === 'running') { state = transitionRehearsal(state, 'hold'); render() } }
-  dialog.addEventListener('close', pause)
-  dialog.addEventListener('cancel', pause)
-  render()
-  return { refresh: () => render(), pause, invalidate: () => { state = null; render() } }
-}
+</section>`;return Ct.val=n,O(new G([{_0:"REHEARSAL_PANEL",_1:Ct.val},{_0:"createRehearsal",_1:on},{_0:"transitionRehearsal",_1:ot},{_0:"mountMissionRehearsal",_1:Kn}],4))}var{REHEARSAL_PANEL:to,createRehearsal:no,transitionRehearsal:oo,mountMissionRehearsal:eo}=en({meta:{url:import.meta.url,env:import.meta.env}});export{to as REHEARSAL_PANEL,no as createRehearsal,eo as mountMissionRehearsal,oo as transitionRehearsal};

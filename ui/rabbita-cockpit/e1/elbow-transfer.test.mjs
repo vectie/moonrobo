@@ -1,19 +1,2 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { TRANSFER_LAST, elbowTransferPair } from "./elbow-transfer.js";
-test("elbow-only preview uses the commissioning endpoints and smooth exact return", () => {
-  const args = [-1.9, -2.4, -1.4477981791899937*180/Math.PI, -.5434064639344343*180/Math.PI];
-  assert.deepEqual(elbowTransferPair(0, ...args), args.slice(0,2));
-  assert.deepEqual(elbowTransferPair(3000, ...args), args.slice(2));
-  assert.deepEqual(elbowTransferPair(3100, ...args), args.slice(2));
-  assert.deepEqual(elbowTransferPair(TRANSFER_LAST, ...args), args.slice(0,2));
-  let previous = args.slice(0,2);
-  for (let i=1;i<=TRANSFER_LAST;i++) {
-    const actual = elbowTransferPair(i, ...args);
-    actual.forEach((value,j) => {
-      assert.ok(value >= Math.min(args[j],args[j+2])-1e-9 && value <= Math.max(args[j],args[j+2])+1e-9);
-      assert.ok(Math.abs(value-previous[j]) <= Math.abs(args[j+2]-args[j])*1.875/60*.02+1e-9);
-    });
-    previous=actual;
-  }
-});
+// Generated from browser/e1_elbow_transfer_test by moon run build-browser.mbtx
+function E(t,o){this.buf=t,this.len=o}var ct=()=>globalThis,g=(t,o)=>t[o],bt=(t,o,c)=>{t[o]=c},f=(t,o)=>t(...o),st=(t,o,c)=>t[o](...c),mt=()=>new Object,ut=()=>{},R=t=>Object.is(typeof t,"number"),k=t=>Object.is(typeof t,"string");function dt(t){this.val=t}var pt=ct(),_=G(new E([],0));function lt(t,o){return g(t,o)}function ft(t,o){return g(t,o)}function yt(t,o){return f(t,o)}function Mt(t,o){return f(t,o)}function Pt(t,o){return f(t,o)}function $t(t,o){return f(t,o)}function ht(t,o,c){return st(t,o,c)}function vt(){return ut()}function wt(t,o,c){bt(t,o,c)}function n(t,o){return lt(t,o)}function a(t){return n(pt,t)}function F(){return vt()}function e(t,o,c){return ht(t,o,c)}function m(t,o){return yt(t,o)}function v(t){return Mt(a("String"),[t])}function s(t,o){return R(o)?ft(t,o):n(t,v(o))}function T(t){return $t(a("Boolean"),[t])}function r(t){return R(t)?t:Pt(a("Number"),[t])}function d(t,o){return k(t)||k(o)?`${v(t)}${v(o)}`:r(t)+r(o)}function G(t){let o=mt(),c=t.len,w=t.buf,l=0;for(;;){let u=l;if(u<c){let i=w[u],y=i._0,M=i._1;wt(o,y,M),l=u+1|0;continue}else break}return o}function jt(t){return e(a("Object"),"assign",t)}function p(t){return e(t,"flat",[])}function Vt(t,o){return T(t)?o():t}function A(t){jt([_,t]);let o=n(n(_,"dependency_0"),"default");return m(o,["elbow-only preview uses the commissioning endpoints and smooth exact return",()=>{let l=-260.60367225419884/r(n(a("Math"),"PI")),u=-97.81316350819817/r(n(a("Math"),"PI")),i=[-1.9,-2.4,l,u],y=n(n(_,"dependency_1"),"default"),M=n(n(_,"dependency_2"),"elbowTransferPair"),O=[0],q=e(a("Array"),"from",[i]);e(y,"deepEqual",[m(M,p([O,q])),e(i,"slice",[0,2])]);let S=n(n(_,"dependency_1"),"default"),x=n(n(_,"dependency_2"),"elbowTransferPair"),z=[3e3],B=e(a("Array"),"from",[i]);e(S,"deepEqual",[m(x,p([z,B])),e(i,"slice",[2])]);let L=n(n(_,"dependency_1"),"default"),N=n(n(_,"dependency_2"),"elbowTransferPair"),I=[3100],U=e(a("Array"),"from",[i]);e(L,"deepEqual",[m(N,p([I,U])),e(i,"slice",[2])]);let C=n(n(_,"dependency_1"),"default"),D=n(n(_,"dependency_2"),"elbowTransferPair"),H=[n(n(_,"dependency_2"),"TRANSFER_LAST")],J=e(a("Array"),"from",[i]);e(C,"deepEqual",[m(D,p([H,J])),e(i,"slice",[0,2])]);let P=new dt(e(i,"slice",[0,2])),j=1;for(;;){let $=j,K=r($)<=r(n(n(_,"dependency_2"),"TRANSFER_LAST"));if(T(K)){let Q=n(n(_,"dependency_2"),"elbowTransferPair"),W=[$],X=e(a("Array"),"from",[i]),V=m(Q,p([W,X]));e(V,"forEach",[(h,b)=>{let Y=n(n(_,"dependency_1"),"default"),Z=r(h)>=r(e(a("Math"),"min",[s(i,b),s(i,d(b,2))]))-1e-9;e(Y,"ok",[Vt(Z,()=>r(h)<=r(d(e(a("Math"),"max",[s(i,b),s(i,d(b,2))]),1e-9)))]);let tt=n(n(_,"dependency_1"),"default"),ot=a("Math"),nt=r(h)-r(s(P.val,b)),et=r(e(ot,"abs",[nt])),it=a("Math"),rt=r(s(i,d(b,2)))-r(s(i,b)),_t=r(e(it,"abs",[rt]))*1.875/60*.02,at=et<=r(d(_t,1e-9));return e(tt,"ok",[at]),F()}]),P.val=V,P.val,j=r($)+1;continue}else break}return F()}]),G(new E([],0))}import*as Ft from"node:test";import*as Et from"node:assert/strict";import*as gt from"./elbow-transfer.js";A({meta:{url:import.meta.url,env:import.meta.env},dependency_0:Ft,dependency_1:Et,dependency_2:gt});

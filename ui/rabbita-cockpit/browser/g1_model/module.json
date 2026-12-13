@@ -1,0 +1,21 @@
+{
+  "target": "g1/model.js",
+  "suspend": false,
+  "exports": [
+    "bf16",
+    "vec",
+    "mv",
+    "tr",
+    "mm",
+    "frame",
+    "flatten",
+    "observation",
+    "goal",
+    "worldInput",
+    "integrate",
+    "digest",
+    "modelFromBytes"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

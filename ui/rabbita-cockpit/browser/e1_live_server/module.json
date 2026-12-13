@@ -1,0 +1,12 @@
+{
+  "target": "e1/live-server.mjs",
+  "suspend": false,
+  "exports": [
+    "e1LivePose"
+  ],
+  "imports": [
+    "node:fs/promises",
+    "node:path"
+  ],
+  "dynamic": {}
+}

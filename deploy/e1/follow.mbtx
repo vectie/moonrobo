@@ -1,11 +1,12 @@
-///|
+----
 import {
   "moonbitlang/core/env",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/io",
-  "moonbitlang/async@0.20.2/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/io",
+  "moonbitlang/async@0.22.11/stdio",
 }
+----
 
 ///|
 async fn main {

@@ -1,0 +1,12 @@
+{
+  "target": "hold-review.js",
+  "suspend": false,
+  "exports": [
+    "holdReview"
+  ],
+  "imports": [
+    "../../docs/evidence/e1-position-hold-shadow-20261123.json",
+    "../../docs/evidence/e1-position-hold-trial-20261123.json"
+  ],
+  "dynamic": {}
+}

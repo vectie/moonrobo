@@ -1,23 +1,2 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { RAISED_LAST, raisedPair, raisedPhase } from "./raised-drums.js";
-
-test("preview matches the raised, alternating drop, and exact return poses", () => {
-  for (const [frame,pair] of [[0,[-10,-12]],[3000,[-90,-90]],[3500,[-60,-90]],
-    [4300,[-90,-60]],[5100,[-60,-90]],[5900,[-90,-60]],[6300,[-90,-90]],[RAISED_LAST,[-10,-12]]]) {
-    assert.deepEqual(raisedPair(frame,-10,-12),pair);
-  }
-  assert.match(raisedPhase(3500),/左肘/); assert.match(raisedPhase(4300),/右肘/);
-});
-
-test("all preview samples stay in travel and change smoothly between phases", () => {
-  let prior=raisedPair(0,-10,-12);
-  for (let i=1;i<=RAISED_LAST;i++) {
-    const pair=raisedPair(i,-10,-12);
-    pair.forEach((angle,side) => {
-      assert.ok(angle>=-90 && angle<=-10);
-      assert.ok(Math.abs(angle-prior[side])<=30*Math.PI/16*.02+1e-9);
-    });
-    prior=pair;
-  }
-});
+// Generated from browser/e1_raised_drums_test by moon run build-browser.mbtx
+function x(t,o){this.buf=t,this.len=o}var N=()=>globalThis,S=(t,o)=>t[o],U=(t,o,e)=>{t[o]=e},P=(t,o)=>t(...o),z=(t,o,e)=>t[o](...e),C=(t,o)=>new t(...o),H=()=>new Object,J=()=>{},K=t=>Object.is(t,null),Q=t=>Object.is(t,void 0),B=t=>Object.is(typeof t,"number"),O=t=>Object.is(typeof t,"string");function W(t){this.val=t}var X=N(),i=L(new x([],0));function Y(t,o){return S(t,o)}function Z(t,o){return S(t,o)}function tt(t,o){return P(t,o)}function ot(t,o){return P(t,o)}function nt(t,o){return P(t,o)}function et(t,o){return P(t,o)}function it(t,o,e){return z(t,o,e)}function rt(t,o,e){return z(t,o,e)}function _t(t,o){return C(t,o)}function at(){return J()}function bt(t,o,e){U(t,o,e)}function n(t,o){return Y(t,o)}function _(t){return n(X,t)}function M(){return at()}function ct(t){return!K(t)&&!Q(t)}function A(t,o){return ct(t)?n(t,o):M()}function a(t,o,e){return it(t,o,e)}function c(t,o){return tt(t,o)}function T(t,o){return _t(t,o)}function F(t){return ot(_("String"),[t])}function st(t,o){return B(o)?Z(t,o):n(t,F(o))}function I(t){return et(_("Boolean"),[t])}function r(t){return B(t)?t:nt(_("Number"),[t])}function ut(t,o){return O(t)||O(o)?`${F(t)}${F(o)}`:r(t)+r(o)}function L(t){let o=H(),e=t.len,E=t.buf,d=0;for(;;){let p=d;if(p<e){let j=E[p],b=j._0,s=j._1;bt(o,b,s),d=p+1|0;continue}else break}return o}function mt(t){return a(_("Object"),"assign",t)}function dt(t){return rt(_("Array"),"isArray",[t])?t:a(_("Array"),"from",[t])}function pt(t,o){return I(t)?o():t}function q(t){mt([i,t]);let o=n(n(i,"dependency_0"),"default");c(o,["preview matches the raised, alternating drop, and exact return poses",()=>{let b=dt([[0,[-10,-12]],[3e3,[-90,-90]],[3500,[-60,-90]],[4300,[-90,-60]],[5100,[-60,-90]],[5900,[-90,-60]],[6300,[-90,-90]],[n(n(i,"dependency_2"),"RAISED_LAST"),[-10,-12]]]),s=b.length,u=0;for(;;){let m=u;if(m<s){let f=b[m],V=A(f,"0"),k=A(f,"1");a(n(n(i,"dependency_1"),"default"),"deepEqual",[c(n(n(i,"dependency_2"),"raisedPair"),[V,-10,-12]),k]),u=m+1|0;continue}else break}let h=n(n(i,"dependency_1"),"default"),l=c(n(n(i,"dependency_2"),"raisedPhase"),[3500]),R=_("RegExp");a(h,"match",[l,T(R,["左肘",""])]);let v=n(n(i,"dependency_1"),"default"),$=c(n(n(i,"dependency_2"),"raisedPhase"),[4300]),w=_("RegExp");return a(v,"match",[$,T(w,["右肘",""])]),M()}]);let d=n(n(i,"dependency_0"),"default");return c(d,["all preview samples stay in travel and change smoothly between phases",()=>{let b=new W(c(n(n(i,"dependency_2"),"raisedPair"),[0,-10,-12])),s=1;for(;;){let u=s,h=r(u)<=r(n(n(i,"dependency_2"),"RAISED_LAST"));if(I(h)){let l=c(n(n(i,"dependency_2"),"raisedPair"),[u,-10,-12]);a(l,"forEach",[(y,v)=>{let $=n(n(i,"dependency_1"),"default"),w=r(y)>=-90;a($,"ok",[pt(w,()=>r(y)<=-10)]);let g=n(n(i,"dependency_1"),"default"),G=_("Math"),m=r(y)-r(st(b.val,v)),f=r(a(G,"abs",[m])),V=30*r(n(_("Math"),"PI"))/16*.02,k=f<=r(ut(V,1e-9));return a(g,"ok",[k]),M()}]),b.val=l,b.val,s=r(u)+1;continue}else break}return M()}]),L(new x([],0))}import*as yt from"node:test";import*as ft from"node:assert/strict";import*as Mt from"./raised-drums.js";q({meta:{url:import.meta.url,env:import.meta.env},dependency_0:yt,dependency_1:ft,dependency_2:Mt});

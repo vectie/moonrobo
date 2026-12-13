@@ -1,0 +1,11 @@
+{
+  "target": "viewer/pose-replay-channel.test.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "./pose-replay-channel.js"
+  ],
+  "dynamic": {}
+}

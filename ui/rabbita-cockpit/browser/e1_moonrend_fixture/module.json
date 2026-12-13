@@ -1,0 +1,9 @@
+{
+  "target": "e1/moonrend-fixture.js",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "./viewer.js"
+  ],
+  "dynamic": {}
+}

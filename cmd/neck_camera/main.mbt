@@ -97,6 +97,7 @@ async fn main {
     }) else {
     abort("Camera device must be a literal /dev path")
   }
+  let viewer_code = @fs.read_file("cmd/neck_camera/viewer.generated.js").binary()
   let html = @fs.read_file("cmd/neck_camera/viewer.html").binary()
   let camera : Camera = {
     frame: None,
@@ -133,6 +134,8 @@ async fn main {
       match path {
         "/" | "/neck-camera.html" =>
           send_bytes(conn, "text/html; charset=utf-8", html)
+        "/viewer.generated.js" =>
+          send_bytes(conn, "text/javascript; charset=utf-8", viewer_code)
         "/status" => {
           let age = if camera.updated == 0L {
             -1L

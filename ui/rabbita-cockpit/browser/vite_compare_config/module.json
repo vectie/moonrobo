@@ -1,0 +1,14 @@
+{
+  "target": "vite.compare.config.js",
+  "suspend": false,
+  "exports": [
+    "default"
+  ],
+  "imports": [
+    "vite",
+    "node:fs",
+    "node:crypto",
+    "./heldout/orientation-build.js"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,12 @@
+{
+  "target": "vite.e1-live.config.js",
+  "suspend": false,
+  "exports": [
+    "default"
+  ],
+  "imports": [
+    "vite",
+    "./e1/live-server.mjs"
+  ],
+  "dynamic": {}
+}

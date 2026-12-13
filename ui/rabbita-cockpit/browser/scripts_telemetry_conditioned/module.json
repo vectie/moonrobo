@@ -1,0 +1,15 @@
+{
+  "target": "../../scripts/telemetry-conditioned.mjs",
+  "suspend": false,
+  "exports": [
+    "conditionedDistribution",
+    "selectedGroupCsv",
+    "conditionedSvg"
+  ],
+  "imports": [
+    "node:crypto",
+    "./telemetry-recording.mjs",
+    "./telemetry-histogram.mjs"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,12 @@
+{
+  "target": "e1/status-server.mjs",
+  "suspend": false,
+  "exports": [
+    "e1TrainingStatus"
+  ],
+  "imports": [
+    "node:child_process",
+    "node:util"
+  ],
+  "dynamic": {}
+}

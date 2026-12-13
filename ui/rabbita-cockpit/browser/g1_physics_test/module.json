@@ -1,0 +1,14 @@
+{
+  "target": "g1/physics.test.mjs",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert",
+    "node:fs",
+    "node:crypto",
+    "./physics.js",
+    "./simulation.js"
+  ],
+  "dynamic": {}
+}

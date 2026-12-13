@@ -1,19 +1,2 @@
-export const attemptMessages = {
-  'Unknown': '未知',
-  'Needs review': '待核对',
-  'Execution failed': '执行失败',
-  'Feedback': '反馈',
-  'Captured': '采集时间',
-  'Stale': '已过期',
-  'Invalid feedback': '反馈无效',
-  'Conflicting evidence': '证据不一致',
-  'Unconfirmed': '未确认',
-  'The saved evidence does not confirm the outcome.': '现有记录无法确认执行结果。',
-  'Robot on record': '记录中的机器人',
-  'Source files': '源文件',
-  'Open attempt': '查看本次执行',
-  'Recent work': '最近工作',
-  'Select an attempt to inspect its feedback.': '选择一条执行记录，查看对应反馈。',
-  'These records share an identifier. Check each receipt before proceeding.': '这些记录的标识相同。请逐一核对回执后再继续。',
-  'This selection is no longer available. Clear the filter to review the current records.': '找不到已选记录。清除筛选后可查看当前记录。'
-}
+// Generated from browser/public_attempt_messages by moon run build-browser.mbtx
+function R(t){this.val=t}var g=(t,e,o)=>{t[e]=o},E=()=>new Object,V=()=>{};function r(t,e){this.buf=t,this.len=e}var p=C(O());function C(t){return new R(t)}function F(){return V()}function G(t,e,o){g(t,e,o)}function O(){return F()}function m(t){let e=E(),o=t.len,s=t.buf,_=0;for(;;){let n=_;if(n<o){let i=s[n],a=i._0,c=i._1;G(e,a,c),_=n+1|0;continue}else break}return e}function b(t){let o={_0:"Unknown",_1:"未知"},_={_0:"Needs review",_1:"待核对"},i={_0:"Execution failed",_1:"执行失败"},c={_0:"Feedback",_1:"反馈"},u={_0:"Captured",_1:"采集时间"},$={_0:"Stale",_1:"已过期"},d={_0:"Invalid feedback",_1:"反馈无效"},l={_0:"Conflicting evidence",_1:"证据不一致"},f={_0:"Unconfirmed",_1:"未确认"},v={_0:"The saved evidence does not confirm the outcome.",_1:"现有记录无法确认执行结果。"},M={_0:"Robot on record",_1:"记录中的机器人"},P={_0:"Source files",_1:"源文件"},h={_0:"Open attempt",_1:"查看本次执行"},j={_0:"Recent work",_1:"最近工作"},w={_0:"Select an attempt to inspect its feedback.",_1:"选择一条执行记录，查看对应反馈。"},k={_0:"These records share an identifier. Check each receipt before proceeding.",_1:"这些记录的标识相同。请逐一核对回执后再继续。"},y="找不到已选记录。清除筛选后可查看当前记录。";return p.val=m(new r([o,_,i,c,u,$,d,l,f,v,M,P,h,j,w,k,{_0:"This selection is no longer available. Clear the filter to review the current records.",_1:y}],17)),m(new r([{_0:"attemptMessages",_1:p.val}],1))}var{attemptMessages:K}=b({meta:{url:import.meta.url,env:import.meta.env}});export{K as attemptMessages};

@@ -1,22 +1,5 @@
-// The packaged web view has no JavaScript confirm panel. Use the same modal
-// as the browser, including when a Design or Trials dialog is already open.
-export function askToDiscard(doc, question) {
-  const dialog = doc.createElement('dialog')
-  dialog.dataset.discardDialog = ''
-  dialog.setAttribute('aria-labelledby', 'discard-question')
-  dialog.innerHTML = `<p id="discard-question"></p><div>
+// Generated from browser/discard_dialog by moon run build-browser.mbtx
+var h=()=>globalThis,g=(t,o)=>t[o],y=(t,o,i)=>{t[o]=i},f=(t,o)=>t(...o),P=(t,o,i)=>t[o](...i),F=(t,o)=>new t(...o),R=()=>new Object,E=()=>{},u=t=>Object.is(typeof t,"number");function G(t,o){this.buf=t,this.len=o}var T=h();function O(t,o){return g(t,o)}function q(t,o,i){y(t,o,i)}function D(t,o){return f(t,o)}function x(t,o){return f(t,o)}function z(t,o,i){return P(t,o,i)}function S(t,o,i){return P(t,o,i)}function A(t,o){return F(t,o)}function B(){return E()}function C(t,o,i){y(t,o,i)}function b(t,o){return O(t,o)}function s(t){return b(T,t)}function l(){return B()}function a(t,o,i){return z(t,o,i)}function H(t,o){return D(t,o)}function K(t,o){return A(t,o)}function r(t,o,i){return q(t,o,i),i}function M(t){return u(t)?t:x(s("Number"),[t])}function L(t,o){return u(t)&&u(o)?M(t)===M(o):S(s("Object"),"is",[t,o])}function N(t){let o=R(),i=t.len,n=t.buf,e=0;for(;;){let _=e;if(_<i){let c=n[_],m=c._0,d=c._1;C(o,m,d),e=_+1|0;continue}else break}return o}function U(t,o){let n=a(t,"createElement",["dialog"]),e=b(n,"dataset");r(e,"discardDialog",""),a(n,"setAttribute",["aria-labelledby","discard-question"]),r(n,"innerHTML",`<p id="discard-question"></p><div>
     <button type="button" data-keep autofocus>Keep draft</button>
     <button type="button" data-discard>Discard draft</button>
-  </div>`
-  dialog.querySelector('p').textContent = question
-  dialog.querySelector('[data-keep]').onclick = () => dialog.close()
-  dialog.querySelector('[data-discard]').onclick = () => dialog.close('discard')
-  doc.body.append(dialog)
-  dialog.showModal()
-  return new Promise(resolve => {
-    dialog.onclose = () => {
-      dialog.remove()
-      resolve(dialog.returnValue === 'discard')
-    }
-  })
-}
+  </div>`),r(a(n,"querySelector",["p"]),"textContent",o);let $=a(n,"querySelector",["[data-keep]"]);r($,"onclick",()=>a(n,"close",[]));let v=a(n,"querySelector",["[data-discard]"]);r(v,"onclick",()=>a(n,"close",["discard"])),a(b(t,"body"),"append",[n]),a(n,"showModal",[]);let V=s("Promise");return K(V,[p=>(r(n,"onclose",()=>{a(n,"remove",[]);let w=b(n,"returnValue"),k=L(w,"discard");return H(p,[k]),l()}),l())])}function j(t){return N(new G([{_0:"askToDiscard",_1:U}],1))}var{askToDiscard:it}=j({meta:{url:import.meta.url,env:import.meta.env}});export{it as askToDiscard};

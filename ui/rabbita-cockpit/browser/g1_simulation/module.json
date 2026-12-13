@@ -1,0 +1,11 @@
+{
+  "target": "g1/simulation.js",
+  "suspend": false,
+  "exports": [
+    "quaternion"
+  ],
+  "imports": [
+    "./model.js"
+  ],
+  "dynamic": {}
+}

@@ -61,31 +61,59 @@ fn[T] http_post_json(
 }
 
 ///|
-extern "js" fn js_fetch_json(
+fn js_fetch_json(
   http_method : String,
   url : String,
   body~ : String,
   succeed~ : (String) -> Unit,
   failed~ : (String) -> Unit,
-) =
-  #| (method, url, body, succeed, failed) => {
-  #|   const config = { method };
-  #|   if (body !== "") {
-  #|     config.headers = { "Content-Type": "application/json" };
-  #|     config.body = body;
-  #|   }
-  #|   const prefix = (globalThis.__MOONROBO_PUBLIC_BASE || "/").replace(/\/$/, "");
-  #|   const routedUrl = prefix && url.startsWith("/api/") ? `${prefix}${url}` : url;
-  #|   fetch(routedUrl, config)
-  #|     .then(response => response.text().then(text => {
-  #|       if (response.ok) {
-  #|         succeed(text);
-  #|       } else {
-  #|         failed(response.status + " " + response.statusText + ": " + text);
-  #|       }
-  #|     }))
-  #|     .catch(error => failed(String(error)));
-  #| }
+) -> Unit {
+  let config = @host.obj([("method", @host.v(http_method))])
+  if !body.is_empty() {
+    ignore(
+      @host.put(
+        config,
+        "headers",
+        @host.obj([("Content-Type", @host.v("application/json"))]),
+      ),
+    )
+    ignore(@host.put(config, "body", @host.v(body)))
+  }
+  let base = @host.global_value("__MOONROBO_PUBLIC_BASE")
+  let prefix = if @host.truthy(base) {
+    @host.string(base).trim_end(chars="/").to_owned()
+  } else {
+    ""
+  }
+  let target = if url.has_prefix("/api/") { prefix + url } else { url }
+  let receive = (response : @host.V) => {
+    let finish = (raw : @host.V) => {
+      let text = @host.string(raw)
+      if @host.truthy(@host.prop(response, "ok")) {
+        succeed(text)
+      } else {
+        failed(
+          @host.string(@host.prop(response, "status")) +
+          " " +
+          @host.string(@host.prop(response, "statusText")) +
+          ": " +
+          text,
+        )
+      }
+    }
+    @host.call(@host.call(response, "text", []), "then", [@host.v(finish)])
+  }
+  let pending = @host.invoke(@host.global_value("fetch"), [
+    @host.v(target),
+    config,
+  ])
+  let received = @host.call(pending, "then", [@host.v(receive)])
+  ignore(
+    @host.call(received, "catch", [
+      @host.v((error : @host.V) => failed(@host.string(error))),
+    ]),
+  )
+}
 
 ///|
 fn parse_snapshot_payload(
@@ -3084,12 +3112,16 @@ fn observation_run_body(model : AppModel) -> Json {
 ///|
 // The same telemetry frame may back many requests, especially on a sample
 // workspace. Give each submission its own clock and storage key.
-extern "js" fn submission_time() -> String =
-  #| () => String(Date.now())
+fn submission_time() -> String {
+  @host.string(@host.call(@host.global_value("Date"), "now", []))
+}
 
 ///|
-extern "js" fn new_submission_id() -> String =
-  #| () => crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
+fn new_submission_id() -> String {
+  let buffer = @host.create("Uint32Array", [@host.v(1)])
+  ignore(@host.call(@host.global_value("crypto"), "getRandomValues", [buffer]))
+  @host.string(@host.call(@host.prop(buffer, "0"), "toString", [@host.v(36)]))
+}
 
 ///|
 fn task_message_body(

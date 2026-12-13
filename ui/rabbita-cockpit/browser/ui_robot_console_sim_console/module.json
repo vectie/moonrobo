@@ -1,0 +1,7 @@
+{
+  "target": "../robot-console-sim/console.js",
+  "suspend": false,
+  "exports": [],
+  "imports": ["moonrobo-model", "moonrobo-camera"],
+  "dynamic": {}
+}

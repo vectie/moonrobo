@@ -1,0 +1,16 @@
+{
+  "target": "../../scripts/telemetry-tracking-error.mjs",
+  "suspend": false,
+  "exports": [
+    "trackingError",
+    "trackingErrorCsv",
+    "main"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "node:url",
+    "./telemetry-recording.mjs"
+  ],
+  "dynamic": {}
+}

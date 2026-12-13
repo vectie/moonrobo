@@ -1,0 +1,12 @@
+{
+  "target": "results-data.js",
+  "suspend": false,
+  "exports": [
+    "inspectResults",
+    "motionGroup",
+    "failureGroups",
+    "filterExperiments"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

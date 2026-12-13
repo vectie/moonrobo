@@ -1,0 +1,10 @@
+{
+  "target": "heldout/page.js",
+  "suspend": false,
+  "exports": [],
+  "imports": [
+    "../e1/viewer.js",
+    "./playback.js"
+  ],
+  "dynamic": {}
+}

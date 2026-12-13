@@ -16,10 +16,6 @@ pub fn default_command_path() -> String
 
 pub fn default_command_path_for_workspace_root(String) -> String
 
-pub fn default_python_path() -> String
-
-pub fn default_sdk_e1_backend() -> SdkE1Backend
-
 pub fn default_sdk_e1_collector_path() -> String
 
 pub fn default_sdk_e1_library_path(String) -> String
@@ -36,21 +32,15 @@ pub fn default_snapshot_path() -> String
 
 pub fn default_snapshot_path_for_workspace_root(String) -> String
 
-pub fn reference_sdk_e1_collector_path() -> String
-
-pub fn reference_sdk_e1_writer_path() -> String
-
-pub fn runtime_spec_for_profile(@core.RobotProfile, String, sidecar_path? : String, collector_path? : String, writer_path? : String, python_path? : String, backend? : SdkE1Backend, library_path? : String, sdk_root? : String, host? : String, port? : Int32, snapshot_path? : String, command_path? : String) -> PhysicalRuntimeSpec
+pub fn runtime_spec_for_profile(@core.RobotProfile, String, sidecar_path? : String, collector_path? : String, writer_path? : String, library_path? : String, sdk_root? : String, host? : String, port? : Int32, snapshot_path? : String, command_path? : String) -> PhysicalRuntimeSpec
 
 pub fn runtime_spec_json(PhysicalRuntimeSpec, indent? : Int32) -> String
 
-pub fn sdk_e1_backend(String) -> SdkE1Backend?
-
-pub fn sdk_e1_collector_command(collector_path? : String, python_path? : String, backend? : SdkE1Backend, library_path? : String, sdk_root? : String, snapshot_path? : String, interval_ms? : Int32) -> Array[String]
+pub fn sdk_e1_collector_command(collector_path? : String, library_path? : String, sdk_root? : String, snapshot_path? : String, interval_ms? : Int32) -> Array[String]
 
 pub fn sdk_e1_command(String, sidecar_path? : String, host? : String, port? : Int32, snapshot_path? : String, command_path? : String, mode? : String) -> Array[String]
 
-pub fn sdk_e1_writer_command(writer_path? : String, python_path? : String, backend? : SdkE1Backend, library_path? : String, sdk_root? : String, command_path? : String, poll_ms? : Int32, dry_run? : Bool) -> Array[String]
+pub fn sdk_e1_writer_command(writer_path? : String, library_path? : String, sdk_root? : String, command_path? : String, poll_ms? : Int32, dry_run? : Bool) -> Array[String]
 
 pub fn sidecar_id(@core.RobotProfile) -> String
 
@@ -128,12 +118,6 @@ pub(all) struct RuntimeProcessSpec {
   health_path : String
   depends_on : Array[String]
   supervision : SupervisionPolicy
-}
-
-#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
-pub(all) enum SdkE1Backend {
-  Native
-  PythonReference
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)

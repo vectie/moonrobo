@@ -1,0 +1,10 @@
+{
+  "target": "e1/policy-replay.js",
+  "suspend": false,
+  "exports": [
+    "parsePolicyReplay",
+    "policyCurves"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

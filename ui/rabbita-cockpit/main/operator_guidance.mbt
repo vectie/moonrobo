@@ -144,5 +144,13 @@ fn open_inspection(model : AppModel, section : String) -> AppModel {
 }
 
 ///|
-extern "js" fn recorded_time(ms : String) -> String =
-  #| ms => Number(ms)>0 && Number(ms)<8640000000000000 ? new Date(Number(ms)).toLocaleString() : "Unavailable"
+fn recorded_time(ms : String) -> String {
+  let time = @host.number(@host.v(ms))
+  if time > 0 && time < 8640000000000000.0 {
+    @host.string(
+      @host.call(@host.create("Date", [@host.v(time)]), "toLocaleString", []),
+    )
+  } else {
+    "Unavailable"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "target": "digital-trials.js",
+  "suspend": false,
+  "exports": [
+    "readExactTrialFile",
+    "inspectDigitalTrial",
+    "downloadTrialExport",
+    "mountDigitalTrials"
+  ],
+  "imports": [
+    "./discard-dialog.js",
+    "./digital-trial-catalogue.js",
+    "./tool-tabs.js"
+  ],
+  "dynamic": {}
+}

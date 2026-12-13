@@ -1,0 +1,9 @@
+{
+  "target": "public/t1-messages.js",
+  "suspend": false,
+  "exports": [
+    "t1Messages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

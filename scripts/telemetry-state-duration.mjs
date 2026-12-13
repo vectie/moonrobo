@@ -1,151 +1,17 @@
-// Offline recorded codes and caller-selected left-hold model; no hardware authority.
-import { createHash } from 'node:crypto';
-import { label, time, parseRecording } from './telemetry-recording.mjs';
-
-const max = (a, b) => a > b ? a : b;
-const min = (a, b) => a < b ? a : b;
-const anchor = row => ({ sample_index: row.sample_index, source_line: row.source_line, timestamp_ms: row.timestamp_ms });
-
-export function stateDuration(text, { channel, states, maxGapMs, window = null }) {
-  label(channel, 'channel');
-  if (!Array.isArray(states) || states.length < 1 || states.length > 64) throw new Error('states: declare 1 to 64 numeric codes with labels');
-  const byValue = new Map();
-  const summaries = states.map(state => {
-    if (!state || typeof state.value !== 'number' || !Number.isFinite(state.value)) throw new Error('state code: expected finite number');
-    label(state.label, 'state label');
-    if (byValue.has(state.value)) throw new Error('states: duplicate numeric code');
-    if ([...byValue.values()].some(s => s.label === state.label)) throw new Error('states: duplicate label');
-    const summary = { value: state.value, label: state.label, observation_count: 0, modeled_duration_ms: '0' };
-    byValue.set(state.value, summary);
-    return summary;
-  });
-  if (typeof maxGapMs !== 'string') throw new Error('max-gap-ms: required positive Int64 decimal string');
-  const gapLimit = time(maxGapMs, 'max-gap-ms');
-  if (gapLimit === 0n) throw new Error('max-gap-ms: must be positive');
-  let bounds = null;
-  if (window !== null) {
-    if (!Array.isArray(window) || window.length !== 2 || window.some(v => typeof v !== 'string')) throw new Error('window: expected two decimal-string millisecond bounds');
-    bounds = window.map(v => time(v, 'window'));
-    if (bounds[0] > bounds[1]) throw new Error('window: start exceeds end');
-  }
-  const recording = parseRecording(text);
-  const column = recording.channels.indexOf(channel);
-  if (column < 0) throw new Error(`unknown channel: ${channel}`);
-  const first = BigInt(recording.rows[0].timestamp_ms), last = BigInt(recording.rows.at(-1).timestamp_ms);
-  const [start, end] = bounds ?? [first, last];
-  const selected = recording.rows.filter(row => BigInt(row.timestamp_ms) >= start && BigInt(row.timestamp_ms) <= end);
-  let unknownObservations = 0;
-  for (const row of selected) {
-    const state = byValue.get(row.values[column]);
-    if (state) state.observation_count++;
-    else unknownObservations++;
-  }
-  const intervals = [], runs = [], changes = [];
-  let modeled = 0n, unknown = 0n, excluded = 0n;
-  for (let i = 0; i + 1 < recording.rows.length; i++) {
-    const left = recording.rows[i], right = recording.rows[i + 1];
-    const t0 = BigInt(left.timestamp_ms), t1 = BigInt(right.timestamp_ms), gap = t1 - t0;
-    const value = left.values[column], nextValue = right.values[column];
-    const state = byValue.get(value), nextState = byValue.get(nextValue);
-    if (value !== nextValue && t1 >= start && t1 <= end) {
-      changes.push({
-        observed_at_ms: right.timestamp_ms,
-        previous: { ...anchor(left), value, state_label: state?.label ?? null },
-        current: { ...anchor(right), value: nextValue, state_label: nextState?.label ?? null },
-        kind: state && nextState ? 'declared-state-change' : 'unknown-code-boundary',
-        continuity: gap > gapLimit ? 'gap-excluded' : 'within-gap-limit',
-        adjacent_sample_gap_ms: gap.toString(),
-      });
-    }
-    const a = max(t0, start), b = min(t1, end);
-    if (b <= a) continue;
-    const duration = b - a;
-    // Test the original adjacent gap, never the clipped window length.
-    const kind = gap > gapLimit ? 'excluded-recording-gap' : state ? 'modeled-state' : 'unknown-code';
-    const interval = {
-      interval_index: intervals.length, kind,
-      start_ms: a.toString(), end_ms: b.toString(), duration_ms: duration.toString(),
-      left: anchor(left), right: anchor(right), adjacent_sample_gap_ms: gap.toString(),
-      recorded_value: value, state_label: state?.label ?? null,
-    };
-    intervals.push(interval);
-    if (kind === 'excluded-recording-gap') excluded += duration;
-    else if (kind === 'unknown-code') unknown += duration;
-    else {
-      modeled += duration;
-      state.modeled_duration_ms = (BigInt(state.modeled_duration_ms) + duration).toString();
-      const previous = runs.at(-1);
-      if (previous && previous.state_value === value && previous.end_ms === interval.start_ms && previous.last_interval_index === interval.interval_index - 1) {
-        previous.end_ms = interval.end_ms;
-        previous.duration_ms = (BigInt(previous.duration_ms) + duration).toString();
-        previous.last_interval_index = interval.interval_index;
-        previous.right = interval.right;
-      } else {
-        runs.push({ run_index: runs.length, state_value: value, state_label: state.label,
-          start_ms: interval.start_ms, end_ms: interval.end_ms, duration_ms: interval.duration_ms,
-          first_interval_index: interval.interval_index, last_interval_index: interval.interval_index,
-          left: interval.left, right: interval.right });
-      }
-    }
-  }
-  const covered = modeled + unknown + excluded;
-  return {
-    format: 'moonrobo.telemetry-state-duration.v1',
-    interpretation: 'recorded codes plus caller-declared bounded left-hold duration model; not physical state, readiness, or safety proof',
-    source_sha256: createHash('sha256').update(text).digest('hex'),
-    timebase: 'milliseconds-as-recorded', channel, window: bounds?.map(v => v.toString()) ?? null,
-    source_span_ms: [first.toString(), last.toString()], max_gap_ms: gapLimit.toString(),
-    model: {
-      version: 'bounded-left-hold-v1',
-      interval_rule: '[left timestamp,right timestamp); clip to window; never extend before first or beyond last sample',
-      gap_rule: 'exclude the entire adjacent interval when original gap > max_gap_ms, even if clipped shorter',
-      unknown_rule: 'undeclared left code excludes state duration; over-limit gap takes precedence',
-      observation_window: 'inclusive endpoints; predecessor outside window may appear in a change observation or interval anchor',
-      change_rule: 'different adjacent recorded codes, reported at right observation; physical change time is unknown',
-    },
-    total_source_samples: recording.rows.length, observation_count: selected.length,
-    unknown_observation_count: unknownObservations,
-    coverage: { in_recording_span_ms: covered.toString(), modeled_duration_ms: modeled.toString(),
-      unknown_code_duration_ms: unknown.toString(), excluded_gap_duration_ms: excluded.toString(),
-      outside_recording_span_ms: (end - start - covered).toString() },
-    states: summaries.map(s => ({ ...s, fraction_of_modeled_duration: modeled ? Number(BigInt(s.modeled_duration_ms)) / Number(modeled) : null })),
-    changes, intervals, state_runs: runs, channels: recording.channels, samples: selected,
-  };
-}
-
-const csvCell = value => {
-  const text = String(value);
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-};
-
-// A review table, intentionally not raw telemetry CSV. Keep the JSON and source.
-export function stateRunsCsv(report) {
-  const header = ['run_index', 'state_value', 'state_label', 'start_ms', 'end_ms', 'duration_ms',
-    'first_interval_index', 'last_interval_index', 'left_sample_index', 'left_source_line', 'left_timestamp_ms',
-    'right_sample_index', 'right_source_line', 'right_timestamp_ms', 'source_sha256', 'max_gap_ms', 'duration_model'];
-  const rows = report.state_runs.map(run => [run.run_index, run.state_value, run.state_label, run.start_ms, run.end_ms, run.duration_ms,
-    run.first_interval_index, run.last_interval_index, run.left.sample_index, run.left.source_line, run.left.timestamp_ms,
-    run.right.sample_index, run.right.source_line, run.right.timestamp_ms, report.source_sha256, report.max_gap_ms, report.model.version]);
-  return [header, ...rows].map(row => row.map(csvCell).join(',')).join('\n') + '\n';
-}
-
-const xml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
-export function stateDurationSvg(report) {
-  const bars = [...report.states.map(s => ({ label: `${s.label} (${s.value})`, duration: s.modeled_duration_ms, color: '#386bc0' })),
-    { label: 'Unknown recorded codes', duration: report.coverage.unknown_code_duration_ms, color: '#936900' },
-    { label: 'Excluded recording gaps', duration: report.coverage.excluded_gap_duration_ms, color: '#777777' }];
-  const maximum = Math.max(1, ...bars.map(b => Number(b.duration)));
-  const height = 200 + bars.length * 34;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 ${height}" role="img" aria-labelledby="title desc">
-<title id="title">${xml(report.channel)} modeled recorded-state duration</title>
+// Generated from browser/scripts_telemetry_state_duration by moon run build-browser.mbtx
+function l(t,o){this.buf=t,this.len=o}function Tn(t,o){return(t>=o)-(t<=o)}function Un(t){this.val=t}var zn=()=>globalThis,en=(t,o)=>t[o],sn=(t,o,r)=>{t[o]=r},Ht=(t,o)=>t(...o),rn=(t,o,r)=>t[o](...r),Dn=(t,o)=>new t(...o),qn=()=>new Object,Hn=()=>null,Jn=()=>{},Kn=t=>Object.is(typeof t,"boolean"),cn=t=>Object.is(t,null),Yt=t=>Object.is(t,void 0),bt=t=>Object.is(typeof t,"number"),ot=t=>Object.is(typeof t,"string"),Ln=t=>Object.is(typeof t,"symbol");function Qn(t){this.val=t}var Wn=zn(),an=Ft(_t()),Xn=mo(),q=Xn,tt=d(new l([],0)),kt=Ft(_t()),pn=Ft(_t()),zt=Ft(_t()),mn=Ft(_t());function Yn(t,o){return un(t,o)<0}function Zn(t,o){return un(t,o)<=0}function un(t,o){let r=t.length,w=Tn(r,o.length);if(w===0){let j=0;for(;;){let f=j;if(f<r){let p=t.charCodeAt(f),u=o.charCodeAt(f);if(p!==u)return p<u?-1:1;j=f+1|0;continue}else break}return 0}else return w}function Ft(t){return new Un(t)}function to(t,o){return en(t,o)}function no(t,o){return en(t,o)}function oo(t,o,r){sn(t,o,r)}function _o(t,o){return Ht(t,o)}function eo(t,o){return Ht(t,o)}function so(t,o){return Ht(t,o)}function ro(t,o){return Ht(t,o)}function io(t,o,r){return rn(t,o,r)}function ln(t,o,r){return rn(t,o,r)}function co(t,o){return Dn(t,o)}function ao(){return Jn()}function po(t,o,r){sn(t,o,r)}function mo(){return Hn()}function n(t,o){return to(t,o)}function e(t){return n(Wn,t)}function _t(){return ao()}function Vt(t){return!cn(t)&&!Yt(t)}function nt(t,o){return Vt(t)?n(t,o):_t()}function _(t,o,r){return io(t,o,r)}function c(t,o){return _o(t,o)}function I(t,o){return co(t,o)}function lt(t,o,r){return oo(t,o,r),r}function a(t){return eo(e("String"),[t])}function O(t,o){return bt(o)?no(t,o):n(t,a(o))}function i(t){return ro(e("Boolean"),[t])}function $(t){return bt(t)?t:so(e("Number"),[t])}function x(t,o){return bt(t)&&bt(o)?$(t)===$(o):ln(e("Object"),"is",[t,o])}function d(t){let o=qn(),r=t.len,w=t.buf,j=0;for(;;){let f=j;if(f<r){let p=w[f],u=p._0,y=p._1;po(o,u,y),j=f+1|0;continue}else break}return o}function Dt(t){return _(e("Object"),"assign",t)}function uo(t){return ln(e("Array"),"isArray",[t])?t:_(e("Array"),"from",[t])}function qt(t){return _(t,"flat",[])}function dt(t,o){return i(t)?t:o()}function Pt(t,o){return Vt(t)?t:o()}function Z(t,o){return i(t)?o():t}function lo(t,o){return Yt(t)?o():t}function bo(t,o,r){return Vt(nt(t,o))?_(t,o,r):_t()}function Xt(t){return bt(t)?"number":Kn(t)?"boolean":ot(t)?"string":Yt(t)?"undefined":Ln(t)?"symbol":!cn(t)&&Vt(nt(t,"call"))?"function":"object"}function A(t){let o=_(e("AbortSignal"),"abort",[t]);return _(o,"throwIfAborted",[])}function Et(t){return!bt(t)&&Vt(t)&&x(n(t,"constructor"),e("BigInt"))}function Zt(t){return _(e("BigInt"),"asIntN",[64,t])}function v(t,o){return ot(t)||ot(o)?`${a(t)}${a(o)}`:Et(t)?Zt(BigInt.asUintN(64,t+o)):$(t)+$(o)}function H(t,o){return Et(t)?Zt(BigInt.asUintN(64,t-o)):$(t)-$(o)}function xt(t,o){return Et(t)?Zt(BigInt.asUintN(64,t*o)):$(t)*$(o)}function C(t,o){return Et(t)?BigInt.asIntN(64,t)<BigInt.asIntN(64,o):ot(t)&&ot(o)?Yn(a(t),a(o)):$(t)<$(o)}function jt(t,o){return Et(t)?BigInt.asIntN(64,t)<=BigInt.asIntN(64,o):ot(t)&&ot(o)?Zn(a(t),a(o)):$(t)<=$(o)}function $o(t,o){let r=n(o,"channel"),w=n(o,"states"),j=n(o,"maxGapMs"),f=lo(n(o,"window"),()=>q),p=n(n(tt,"dependency_1"),"label");c(p,[r,"channel"]);let y=!i(_(e("Array"),"isArray",[w]));if(i(dt(dt(y,()=>C(n(w,"length"),1)),()=>C(64,n(w,"length"))))){let s=e("Error");return A(I(s,["states: declare 1 to 64 numeric codes with labels"]))}let R=I(e("Map"),[]),J=_(w,"map",[s=>{let g=!i(s);if(i(dt(dt(g,()=>{let P=Xt(n(s,"value"));return!x(P,"number")}),()=>!i(_(e("Number"),"isFinite",[n(s,"value")]))))){let P=e("Error");return A(I(P,["state code: expected finite number"]))}let M=n(n(tt,"dependency_1"),"label"),h=n(s,"label");if(c(M,[h,"state label"]),i(_(R,"has",[n(s,"value")]))){let P=e("Error");return A(I(P,["states: duplicate numeric code"]))}let W=_(e("Array"),"from",[_(R,"values",[])]),X=qt([W]);if(i(_(X,"some",[P=>x(n(P,"label"),n(s,"label"))]))){let P=e("Error");return A(I(P,["states: duplicate label"]))}let z={_0:"value",_1:n(s,"value")},Mt={_0:"label",_1:n(s,"label")},N={_0:"observation_count",_1:0},Ct="0",Tt=d(new l([z,Mt,N,{_0:"modeled_duration_ms",_1:Ct}],4));return _(R,"set",[n(s,"value"),Tt]),Tt}]),et=Xt(j),K=!x(et,"string");if(i(K)){let s=e("Error");return A(I(s,["max-gap-ms: required positive Int64 decimal string"]))}let rt=n(n(tt,"dependency_1"),"time"),G=c(rt,[j,"max-gap-ms"]),$t=x(G,0n);if(i($t)){let s=e("Error");return A(I(s,["max-gap-ms: must be positive"]))}let V=q,ft=!x(f,q);if(i(ft)){let s=!i(_(e("Array"),"isArray",[f]));if(i(dt(dt(s,()=>!x(n(f,"length"),2)),()=>_(f,"some",[E=>{let W=Xt(E);return!x(W,"string")}])))){let h=e("Error");return A(I(h,["window: expected two decimal-string millisecond bounds"]))}V=_(f,"map",[h=>{let E=n(n(tt,"dependency_1"),"time");return c(E,[h,"window"])}]);let M=C(O(V,1),O(V,0));if(i(M)){let h=e("Error");return A(I(h,["window: start exceeds end"]))}}let b=c(n(n(tt,"dependency_1"),"parseRecording"),[t]),S=_(n(b,"channels"),"indexOf",[r]),vt=C(S,0);if(i(vt)){let s=e("Error"),g=`unknown channel: ${a(r)}`;return A(I(s,[g]))}let it=c(e("BigInt"),[n(O(n(b,"rows"),0),"timestamp_ms")]),Bt=e("BigInt"),gt=n(b,"rows"),St=-$(1),ct=c(Bt,[n(_(gt,"at",[St]),"timestamp_ms")]),Gt=Pt(V,()=>[it,ct]),m=nt(Gt,"0"),L=nt(Gt,"1"),Jt=n(b,"rows"),T=_(Jt,"filter",[s=>{let g=jt(m,c(e("BigInt"),[n(s,"timestamp_ms")]));return Z(g,()=>jt(c(e("BigInt"),[n(s,"timestamp_ms")]),L))}]),U=0,at=uo(T),ht=at.length,Nt=0;for(;;){let s=Nt;if(s<ht){let g=at[s],M=_(R,"get",[O(n(g,"values"),S)]);i(M)?(n(M,"observation_count"),lt(M,"observation_count",v(n(M,"observation_count"),1))):U=v(U,1),Nt=s+1|0;continue}else break}let At=[],Ot=[],tn=[],Q=new Qn(0n),wt=0n,yt=0n,nn=0;for(;;){let s=nn,g=C(v(s,1),n(n(b,"rows"),"length"));if(i(g)){t:{let h=O(n(b,"rows"),s),E=O(n(b,"rows"),v(s,1)),W=c(e("BigInt"),[n(h,"timestamp_ms")]),X=c(e("BigInt"),[n(E,"timestamp_ms")]),pt=H(X,W),z=O(n(h,"values"),S),Mt=O(n(E,"values"),S),N=_(R,"get",[z]),Ct=_(R,"get",[Mt]),Tt=!x(z,Mt);if(i(Z(Z(Tt,()=>jt(m,X)),()=>jt(X,L)))){let Y={_0:"observed_at_ms",_1:n(E,"timestamp_ms")},Kt={_0:"previous",_1:Dt([d(new l([],0)),c(kt.val,[h]),d(new l([{_0:"value",_1:z},{_0:"state_label",_1:Pt(nt(N,"label"),()=>q)}],2))])},Lt={_0:"current",_1:Dt([d(new l([],0)),c(kt.val,[E]),d(new l([{_0:"value",_1:Mt},{_0:"state_label",_1:Pt(nt(Ct,"label"),()=>q)}],2))])},F;i(Z(N,()=>Ct))?F="declared-state-change":F="unknown-code-boundary";let Ut={_0:"kind",_1:F},Qt,Cn=C(G,pt);i(Cn)?Qt="gap-excluded":Qt="within-gap-limit",_(tn,"push",[d(new l([Y,Kt,Lt,Ut,{_0:"continuity",_1:Qt},{_0:"adjacent_sample_gap_ms",_1:_(pt,"toString",[])}],6))])}let P=c(pn.val,[W,m]),D=c(an.val,[X,L]),_n=jt(D,P);if(i(_n))break t;let mt=H(D,P),ut,An=C(G,pt);i(An)?ut="excluded-recording-gap":i(N)?ut="modeled-state":ut="unknown-code";let k=d(new l([{_0:"interval_index",_1:n(At,"length")},{_0:"kind",_1:ut},{_0:"start_ms",_1:_(P,"toString",[])},{_0:"end_ms",_1:_(D,"toString",[])},{_0:"duration_ms",_1:_(mt,"toString",[])},{_0:"left",_1:c(kt.val,[h])},{_0:"right",_1:c(kt.val,[E])},{_0:"adjacent_sample_gap_ms",_1:_(pt,"toString",[])},{_0:"recorded_value",_1:z},{_0:"state_label",_1:Pt(nt(N,"label"),()=>q)}],10));_(At,"push",[k]);let On=x(ut,"excluded-recording-gap");if(i(On))yt=v(yt,mt);else{let Kt=x(ut,"unknown-code");if(i(Kt))wt=v(wt,mt);else{Q.val=v(Q.val,mt),Q.val,lt(N,"modeled_duration_ms",_(v(c(e("BigInt"),[n(N,"modeled_duration_ms")]),mt),"toString",[]));let Lt=-$(1),F=_(Ot,"at",[Lt]);i(Z(Z(Z(F,()=>x(n(F,"state_value"),z)),()=>x(n(F,"end_ms"),n(k,"start_ms"))),()=>x(n(F,"last_interval_index"),H(n(k,"interval_index"),1))))?(lt(F,"end_ms",n(k,"end_ms")),lt(F,"duration_ms",_(v(c(e("BigInt"),[n(F,"duration_ms")]),mt),"toString",[])),lt(F,"last_interval_index",n(k,"interval_index")),lt(F,"right",n(k,"right"))):_(Ot,"push",[d(new l([{_0:"run_index",_1:n(Ot,"length")},{_0:"state_value",_1:z},{_0:"state_label",_1:n(N,"label")},{_0:"start_ms",_1:n(k,"start_ms")},{_0:"end_ms",_1:n(k,"end_ms")},{_0:"duration_ms",_1:n(k,"duration_ms")},{_0:"first_interval_index",_1:n(k,"interval_index")},{_0:"last_interval_index",_1:n(k,"interval_index")},{_0:"left",_1:n(k,"left")},{_0:"right",_1:n(k,"right")}],10))])}}break t}nn=$(s)+1;continue}else break}let on=v(v(Q.val,wt),yt),bn={_0:"format",_1:"moonrobo.telemetry-state-duration.v1"},$n={_0:"interpretation",_1:"recorded codes plus caller-declared bounded left-hold duration model; not physical state, readiness, or safety proof"},fn=n(n(tt,"dependency_0"),"createHash"),vn=_(c(fn,["sha256"]),"update",[t]),gn={_0:"source_sha256",_1:_(vn,"digest",["hex"])},hn={_0:"timebase",_1:"milliseconds-as-recorded"},wn={_0:"channel",_1:r},yn={_0:"window",_1:Pt(bo(V,"map",[s=>_(s,"toString",[])]),()=>q)},Mn={_0:"source_span_ms",_1:[_(it,"toString",[]),_(ct,"toString",[])]},Pn={_0:"max_gap_ms",_1:_(G,"toString",[])},xn={_0:"version",_1:"bounded-left-hold-v1"},jn={_0:"interval_rule",_1:"[left timestamp,right timestamp); clip to window; never extend before first or beyond last sample"},kn={_0:"gap_rule",_1:"exclude the entire adjacent interval when original gap > max_gap_ms, even if clipped shorter"},Fn={_0:"unknown_rule",_1:"undeclared left code excludes state duration; over-limit gap takes precedence"},Vn={_0:"observation_window",_1:"inclusive endpoints; predecessor outside window may appear in a change observation or interval anchor"},En="different adjacent recorded codes, reported at right observation; physical change time is unknown",In={_0:"model",_1:d(new l([xn,jn,kn,Fn,Vn,{_0:"change_rule",_1:En}],6))},Rn={_0:"total_source_samples",_1:n(n(b,"rows"),"length")},Bn={_0:"observation_count",_1:n(T,"length")},Sn={_0:"unknown_observation_count",_1:U},Gn={_0:"coverage",_1:d(new l([{_0:"in_recording_span_ms",_1:_(on,"toString",[])},{_0:"modeled_duration_ms",_1:_(Q.val,"toString",[])},{_0:"unknown_code_duration_ms",_1:_(wt,"toString",[])},{_0:"excluded_gap_duration_ms",_1:_(yt,"toString",[])},{_0:"outside_recording_span_ms",_1:_(H(H(L,m),on),"toString",[])}],5))},Nn=s=>{let g=d(new l([],0)),M;return i(Q.val)?M=$(c(e("Number"),[c(e("BigInt"),[n(s,"modeled_duration_ms")])]))/$(c(e("Number"),[Q.val])):M=q,Dt([g,s,d(new l([{_0:"fraction_of_modeled_duration",_1:M}],1))])};return d(new l([bn,$n,gn,hn,wn,yn,Mn,Pn,In,Rn,Bn,Sn,Gn,{_0:"states",_1:_(J,"map",[Nn])},{_0:"changes",_1:tn},{_0:"intervals",_1:At},{_0:"state_runs",_1:Ot},{_0:"channels",_1:n(b,"channels")},{_0:"samples",_1:T}],19))}function fo(t){let $t=["run_index","state_value","state_label","start_ms","end_ms","duration_ms","first_interval_index","last_interval_index","left_sample_index","left_source_line","left_timestamp_ms","right_sample_index","right_source_line","right_timestamp_ms","source_sha256","max_gap_ms","duration_model"],V=n(t,"state_runs"),b=_(V,"map",[m=>[n(m,"run_index"),n(m,"state_value"),n(m,"state_label"),n(m,"start_ms"),n(m,"end_ms"),n(m,"duration_ms"),n(m,"first_interval_index"),n(m,"last_interval_index"),n(n(m,"left"),"sample_index"),n(n(m,"left"),"source_line"),n(n(m,"left"),"timestamp_ms"),n(n(m,"right"),"sample_index"),n(n(m,"right"),"source_line"),n(n(m,"right"),"timestamp_ms"),n(t,"source_sha256"),n(t,"max_gap_ms"),n(n(t,"model"),"version")]]),S=[$t],vt=_(e("Array"),"from",[b]),it=qt([S,vt]),gt=_(it,"map",[m=>{let L=_(m,"map",[mn.val]);return _(L,"join",[","])}]),ct=_(gt,"join",[`
+`]);return v(ct,`
+`)}function vo(t){let o=e("Array"),r=n(t,"states"),j=_(o,"from",[_(r,"map",[B=>{let U={_0:"label",_1:`${a(n(B,"label"))} (${a(n(B,"value"))})`},at={_0:"duration",_1:n(B,"modeled_duration_ms")},ht="#386bc0";return d(new l([U,at,{_0:"color",_1:ht}],3))}])]),p={_0:"label",_1:"Unknown recorded codes"},u={_0:"duration",_1:n(n(t,"coverage"),"unknown_code_duration_ms")},y="#936900",R=[d(new l([p,u,{_0:"color",_1:y}],3))],J={_0:"label",_1:"Excluded recording gaps"},et={_0:"duration",_1:n(n(t,"coverage"),"excluded_gap_duration_ms")},st="#777777",K=qt([j,R,[d(new l([J,et,{_0:"color",_1:st}],3))]]),rt=e("Math"),Rt=[1],G=e("Array"),V=_(G,"from",[_(K,"map",[B=>c(e("Number"),[n(B,"duration")])])]),ft=_(rt,"max",qt([Rt,V])),b=v(200,xt(n(K,"length"),34)),S=a(b),vt=a(c(zt.val,[n(t,"channel")])),it=a(b),Bt=a(c(zt.val,[n(t,"channel")])),gt=a(n(t,"observation_count")),St=a(n(n(t,"changes"),"length")),ct=a(n(t,"max_gap_ms")),m=_(K,"map",[(B,T)=>{let U=a(v(92,xt(T,34))),at=a(c(zt.val,[n(B,"label")])),ht=a(v(76,xt(T,34))),Nt=$(c(e("Number"),[n(B,"duration")]))/$(ft);return`<text x="20" y="${U}" font-size="13">${at}</text><rect x="350" y="${ht}" width="${a(xt(Nt,560))}" height="22" fill="${a(n(B,"color"))}"/><text x="930" y="${a(v(92,xt(T,34)))}">${a(n(B,"duration"))} ms</text>`}]);return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 ${S}" role="img" aria-labelledby="title desc">
+<title id="title">${vt} modeled recorded-state duration</title>
 <desc id="desc">Bounded left-hold model in recorded milliseconds. Unknown codes and entire over-limit gaps excluded from state durations. No duration beyond the last sample. No physical readiness inference.</desc>
-<rect width="1200" height="${height}" fill="white"/>
+<rect width="1200" height="${it}" fill="white"/>
 <g font-family="sans-serif" fill="#182b49">
-<text x="20" y="30" font-size="20">${xml(report.channel)}: modeled duration, not observed physical dwell</text>
-<text x="20" y="56">${report.observation_count} observations; ${report.changes.length} recorded value changes; max adjacent gap ${report.max_gap_ms} ms</text>
-${bars.map((bar, i) => `<text x="20" y="${92 + i * 34}" font-size="13">${xml(bar.label)}</text><rect x="350" y="${76 + i * 34}" width="${Number(bar.duration) / maximum * 560}" height="22" fill="${bar.color}"/><text x="930" y="${92 + i * 34}">${bar.duration} ms</text>`).join('\n')}
-<text x="20" y="${height - 60}">Outside recorded span: ${report.coverage.outside_recording_span_ms} ms. Final observation adds no duration.</text>
-<text x="20" y="${height - 36}">Blue: declared-state model. Amber: unknown codes. Gray: excluded gaps. No state is inferred across either exclusion.</text>
-<text x="20" y="${height - 12}">Keep JSON for exact source anchors, changes and interval coverage; CSV exports modeled state runs.</text>
-</g></svg>\n`;
-}
+<text x="20" y="30" font-size="20">${Bt}: modeled duration, not observed physical dwell</text>
+<text x="20" y="56">${gt} observations; ${St} recorded value changes; max adjacent gap ${ct} ms</text>
+${a(_(m,"join",[`
+`]))}
+<text x="20" y="${a(H(b,60))}">Outside recorded span: ${a(n(n(t,"coverage"),"outside_recording_span_ms"))} ms. Final observation adds no duration.</text>
+<text x="20" y="${a(H(b,36))}">Blue: declared-state model. Amber: unknown codes. Gray: excluded gaps. No state is inferred across either exclusion.</text>
+<text x="20" y="${a(H(b,12))}">Keep JSON for exact source anchors, changes and interval coverage; CSV exports modeled state runs.</text>
+</g></svg>
+`}function dn(t){Dt([tt,t]);let o=(p,u)=>{let y=C(u,p);return i(y)?p:u};pn.val=o;let r=(p,u)=>{let y=C(p,u);return i(y)?p:u};an.val=r;let w=p=>d(new l([{_0:"sample_index",_1:n(p,"sample_index")},{_0:"source_line",_1:n(p,"source_line")},{_0:"timestamp_ms",_1:n(p,"timestamp_ms")}],3));kt.val=w;let j=p=>{let u=c(e("String"),[p]),y=e("RegExp");return i(_(I(y,['[",\\r\\n]',""]),"test",[u]))?`"${a(_(u,"replaceAll",['"','""']))}"`:u};mn.val=j;let f=p=>{let u=c(e("String"),[p]),y=e("RegExp"),J=I(y,[`[&<>"']`,"g"]);return _(u,"replace",[J,st=>{let rt={_0:"&",_1:"&amp;"},G={_0:"<",_1:"&lt;"},V={_0:">",_1:"&gt;"},b={_0:'"',_1:"&quot;"},S="&apos;";return O(d(new l([rt,G,V,b,{_0:"'",_1:S}],5)),st)}])};return zt.val=f,d(new l([{_0:"stateDuration",_1:$o},{_0:"stateRunsCsv",_1:fo},{_0:"stateDurationSvg",_1:vo}],3))}import*as ho from"node:crypto";import*as wo from"./telemetry-recording.mjs";var{stateDuration:Go,stateRunsCsv:No,stateDurationSvg:Ao}=dn({meta:{url:import.meta.url,env:import.meta.env},dependency_0:ho,dependency_1:wo});export{Go as stateDuration,Ao as stateDurationSvg,No as stateRunsCsv};

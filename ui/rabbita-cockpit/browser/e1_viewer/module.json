@@ -1,0 +1,16 @@
+{
+  "target": "e1/viewer.js",
+  "suspend": false,
+  "exports": [
+    "assetURL",
+    "loadFile",
+    "verify",
+    "decodeMesh",
+    "loadAssets",
+    "loadReplayAssets"
+  ],
+  "imports": [
+    "../moonrend-v1.mjs"
+  ],
+  "dynamic": {}
+}

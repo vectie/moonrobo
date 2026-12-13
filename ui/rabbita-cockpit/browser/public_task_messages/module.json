@@ -1,0 +1,9 @@
+{
+  "target": "public/task-messages.js",
+  "suspend": false,
+  "exports": [
+    "taskMessages"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

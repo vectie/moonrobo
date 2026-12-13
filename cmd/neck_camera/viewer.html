@@ -29,61 +29,6 @@
     <div id="notice" role="status" aria-live="polite"></div>
     <footer><p class="hint">The camera shows viewing direction. Check neck, bracket and cable clearance directly while testing movement.</p><div class="connection">ELF 2 · 192.168.2.192<br>Local connection · video only</div></footer>
   </main>
-  <script type="module">
-    const $ = id => document.getElementById(id);
-    const canvas = $('video'), context = canvas.getContext('2d', {alpha:false});
-    let paused = false, active = false, generation = 0, receivedAt = 0;
-    let controller = null, lastSequence = -1, lastStatusAt = 0;
-    // Fetch a continuous multipart stream and decode complete JPEG frames.
-    // A canvas preserves the displayed frame when paused and allows snapshots.
-    async function startStream() {
-      const token = ++generation;
-      controller?.abort(); controller = new AbortController();
-      try {
-        const response = await fetch('/stream.mjpg', {cache:'no-store', signal:controller.signal});
-        if (!response.ok || !response.body) throw new Error('Camera stream unavailable');
-        const reader = response.body.getReader();
-        let bytes = new Uint8Array(0);
-        while (token === generation && !paused) {
-          const {value, done} = await reader.read(); if(done) break;
-          const combined = new Uint8Array(bytes.length + value.length); combined.set(bytes); combined.set(value, bytes.length); bytes = combined;
-          let start = -1, end = -1, frame = null;
-          for(let i = 0; i < bytes.length - 1; i++) {
-            if(start < 0 && bytes[i] === 255 && bytes[i+1] === 216) start = i;
-            if(start >= 0 && bytes[i] === 255 && bytes[i+1] === 217) {end = i+2; frame = bytes.slice(start,end); start = -1; i++;}
-          }
-          if(frame) {
-            bytes = bytes.slice(end);
-            const bitmap = await createImageBitmap(new Blob([frame], {type:'image/jpeg'}));
-            if(token === generation && !paused) {context.drawImage(bitmap,0,0,640,480);receivedAt=performance.now();active=true;$('waiting').hidden=true;}
-            bitmap.close();
-          }
-          if(bytes.length > 2000000) throw new Error('Invalid stream frame');
-        }
-      } catch(error) {if(error.name !== 'AbortError') console.warn('Camera reconnecting:', error.message);}
-      if(token === generation && !paused) setTimeout(startStream,1000);
-    }
-    function connectionState(state, label) {$('status').dataset.state=state;$('status-text').textContent=label;}
-    async function health() {
-      try {
-        const response=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(2000)});
-        if(!response.ok) throw new Error('Status unavailable');
-        const data=await response.json();
-        if(data.sequence !== lastSequence){lastSequence=data.sequence;lastStatusAt=performance.now();}
-        const fresh=data.live && performance.now()-lastStatusAt<2000;
-        $('fps').textContent=fresh ? data.fps : '0';$('age').textContent=data.frame_age_ms<0?'—':`${data.frame_age_ms} ms`;
-        if(paused) connectionState('paused','Paused');
-        else if(fresh && active && performance.now()-receivedAt<2000) connectionState('live','Live');
-        else {connectionState('connecting',active?'Reconnecting':'Connecting');$('waiting').hidden=false;$('waiting-title').textContent=active?'Video interrupted':'Connecting to the camera';$('waiting-detail').textContent='Waiting for a live frame from ELF.';}
-      } catch {if(!paused){connectionState('offline','Disconnected');$('waiting').hidden=false;$('waiting-title').textContent='Connection interrupted';$('waiting-detail').textContent='Reconnecting automatically. Check the ELF connection.';}$('fps').textContent='—';$('age').textContent='—';}
-      setTimeout(health,750);
-    }
-    $('pause').onclick=()=>{paused=!paused;$('paused-label').hidden=!paused;$('pause-text').textContent=paused?'Resume':'Pause';$('pause-symbol').setAttribute('href',paused?'#play-icon':'#pause-icon');if(paused){generation++;controller?.abort();connectionState('paused','Paused');}else startStream();};
-    $('cross').onclick=()=>{const enabled=$('cross').getAttribute('aria-pressed')!=='true';$('cross').setAttribute('aria-pressed',String(enabled));$('crosshair').classList.toggle('visible',enabled);};
-    $('snapshot').onclick=()=>{if(!active){$('notice').textContent='Wait for a camera frame before taking a snapshot.';return;}canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`e1-camera-${new Date().toISOString().replace(/[:.]/g,'-')}.jpg`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('notice').textContent='Snapshot saved.';},'image/jpeg',.94);};
-    $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('viewer').requestFullscreen();}catch{$('notice').textContent='Fullscreen is unavailable in this browser.';}};
-    window.addEventListener('pagehide',()=>{generation++;controller?.abort();});
-    startStream();health();
-  </script>
+  <script type="module" src="/viewer.generated.js"></script>
 </body>
 </html>

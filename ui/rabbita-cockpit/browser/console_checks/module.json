@@ -1,0 +1,13 @@
+{
+  "target": "console-checks.js",
+  "suspend": false,
+  "exports": [
+    "replayCheck",
+    "consoleEvidence",
+    "mountConsoleChecks"
+  ],
+  "imports": [
+    "./evidence-export.js"
+  ],
+  "dynamic": {}
+}

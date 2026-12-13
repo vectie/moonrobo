@@ -1,51 +1,18 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { hysteresis, hysteresisCsv } from './telemetry-hysteresis.mjs';
-import { parseRecording } from './telemetry-recording.mjs';
-const input = new URL('../examples/telemetry/hysteresis-noisy.csv', import.meta.url);
-const text = readFileSync(input, 'utf8');
-const options = { channel: 'load', unit: 'N', enter: 10, exit: 5, maxGapMs: '1000' };
-test('noise between levels stays in one episode; equality triggers transitions', () => {
-  const r = hysteresis(text, options);
-  assert.deepEqual(r.samples.map(s => s.active), [0,1,1,1,1,0,0,1,0,1,1]);
-  assert.deepEqual(r.episodes.map(e => [e.first_timestamp_ms,e.last_timestamp_ms,e.observed_span_ms,e.end_reason,e.boundary_timestamp_ms]),
-    [['100','400','300','exit-level','500'],['700','700','0','gap','2000'],['2100','2200','100','recording-end',null]]);
-  assert.equal(r.episodes[0].sample_count,4);
-  assert.equal(r.episodes[0].min,7);
-  assert.equal(r.episodes[0].max,10);
-  assert.equal(r.segment_count,2);
-});
-test('generated state CSV feeds existing numeric recording parser without losing timestamps', () => {
-  const r = hysteresis(text,options), parsed = parseRecording(hysteresisCsv(r));
-  assert.deepEqual(parsed.channels,['hysteresis_active','hysteresis_segment']);
-  assert.equal(parsed.rows.length,11);
-  assert.deepEqual(parsed.rows[8].values,[0,1]);
-});
-test('exact Int64 time and cutoff boundary; starts in dead band inactive', () => {
-  const r = hysteresis('timestamp_ms,load\n9007199254740993,7\n9007199254740994,10\n9007199254741994,8\n9007199254742995,11\n',options);
-  assert.equal(r.episodes[0].observed_span_ms,'1000');
-  assert.equal(r.samples[0].active,0);
-  assert.equal(r.samples[2].segment,0);
-  assert.equal(r.samples[3].segment,1);
-  assert.equal(r.episodes[1].first_timestamp_ms,'9007199254742995');
-});
-test('no episodes and negative levels are supported', () => {
-  assert.equal(hysteresis('timestamp_ms,load\n0,0\n',options).episode_count,0);
-  assert.deepEqual(hysteresis('timestamp_ms,load\n0,-1\n1,-3\n2,-4\n',{...options,enter:-2,exit:-4}).samples.map(s=>s.active),[1,1,0]);
-});
-test('invalid settings and malformed unrelated source cells fail', () => {
-  for (const change of [{enter:5},{exit:NaN},{maxGapMs:'0'},{maxGapMs:'1.5'},{channel:'absent'}]) assert.throws(()=>hysteresis(text,{...options,...change}));
-  assert.throws(()=>hysteresis('timestamp_ms,load,other\n0,10,nope\n',options));
-  assert.throws(()=>hysteresis('timestamp_ms,load\n1,10\n1,10\n',options));
-});
-test('actual CLI emits reusable CSV and errors without partial stdout', () => {
-  const cli = new URL('./telemetry-hysteresis.mjs', import.meta.url);
-  const args = [cli.pathname,input.pathname,'--channel','load','--unit','N','--enter','10','--exit','5','--max-gap-ms','1000'];
-  const ok = spawnSync(process.execPath,[...args,'--format','csv'],{encoding:'utf8'});
-  assert.equal(ok.status,0); assert.equal(ok.stderr,'');
-  assert.equal(ok.stdout,hysteresisCsv(hysteresis(text,options)));
-  const bad = spawnSync(process.execPath,[...args,'--enter','12'],{encoding:'utf8'});
-  assert.equal(bad.status,2); assert.equal(bad.stdout,''); assert.match(JSON.parse(bad.stderr).error,/repeated/);
-});
+// Generated from browser/scripts_test_telemetry_hysteresis by moon run build-browser.mbtx
+function p(e,o){this.buf=e,this.len=o}function jt(e){this.val=e}var gt=()=>globalThis,W=(e,o)=>e[o],Vt=(e,o,c)=>{e[o]=c},X=(e,o)=>e(...o),Y=(e,o,c)=>e[o](...c),kt=(e,o)=>new e(...o),qt=()=>new Object,Rt=()=>null,Ft=()=>{},Et=e=>Object.is(typeof e,"number"),xt=gt(),V=L(v()),$=L(v()),N=L(v()),n=i(new p([],0)),Gt=Bt(),Ct=Gt;function L(e){return new jt(e)}function Ot(e,o){return W(e,o)}function St(e,o){return W(e,o)}function At(e,o){return X(e,o)}function Nt(e,o){return X(e,o)}function Tt(e,o,c){return Y(e,o,c)}function zt(e,o,c){return Y(e,o,c)}function Lt(e,o){return kt(e,o)}function Ut(){return Ft()}function It(e,o,c){Vt(e,o,c)}function Bt(){return Rt()}function t(e,o){return Ot(e,o)}function m(e){return t(xt,e)}function v(){return Ut()}function _(e,o,c){return Tt(e,o,c)}function s(e,o){return At(e,o)}function T(e,o){return Lt(e,o)}function Jt(e){return Nt(m("String"),[e])}function f(e,o){return Et(o)?St(e,o):t(e,Jt(o))}function i(e){let o=qt(),c=e.len,F=e.buf,k=0;for(;;){let g=k;if(g<c){let E=F[g],x=E._0,U=E._1;It(o,x,U),k=g+1|0;continue}else break}return o}function z(e){return _(m("Object"),"assign",e)}function Dt(e){return zt(m("Array"),"isArray",[e])?e:_(m("Array"),"from",[e])}function Q(e){return _(e,"flat",[])}function Z(e){z([n,e]);let o=m("URL"),c="../examples/telemetry/hysteresis-noisy.csv";N.val=T(o,[c,t(t(n,"meta"),"url")]);let F=t(t(n,"dependency_2"),"readFileSync"),k=N.val,g="utf8";V.val=s(F,[k,g]);let x={_0:"channel",_1:"load"},tt={_0:"unit",_1:"N"},et={_0:"enter",_1:10},nt={_0:"exit",_1:5},ot="1000";$.val=i(new p([x,tt,et,nt,{_0:"maxGapMs",_1:ot}],5));let _t=t(t(n,"dependency_0"),"default");s(_t,["noise between levels stays in one episode; equality triggers transitions",()=>{let a=s(t(t(n,"dependency_4"),"hysteresis"),[V.val,$.val]),d=t(t(n,"dependency_1"),"default"),r=t(a,"samples");_(d,"deepEqual",[_(r,"map",[u=>t(u,"active")]),[0,1,1,1,1,0,0,1,0,1,1]]);let l=t(t(n,"dependency_1"),"default"),h=t(a,"episodes"),M=_(h,"map",[u=>[t(u,"first_timestamp_ms"),t(u,"last_timestamp_ms"),t(u,"observed_span_ms"),t(u,"end_reason"),t(u,"boundary_timestamp_ms")]]),O=["100","400","300","exit-level","500"],J=["700","700","0","gap","2000"];return _(l,"deepEqual",[M,[O,J,["2100","2200","100","recording-end",Ct]]]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(a,"episodes"),0),"sample_count"),4]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(a,"episodes"),0),"min"),7]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(a,"episodes"),0),"max"),10]),_(t(t(n,"dependency_1"),"default"),"equal",[t(a,"segment_count"),2]),v()}]);let st=t(t(n,"dependency_0"),"default");s(st,["generated state CSV feeds existing numeric recording parser without losing timestamps",()=>{let a=s(t(t(n,"dependency_4"),"hysteresis"),[V.val,$.val]),d=s(t(t(n,"dependency_5"),"parseRecording"),[s(t(t(n,"dependency_4"),"hysteresisCsv"),[a])]),r=t(t(n,"dependency_1"),"default"),b=t(d,"channels");return _(r,"deepEqual",[b,["hysteresis_active","hysteresis_segment"]]),_(t(t(n,"dependency_1"),"default"),"equal",[t(t(d,"rows"),"length"),11]),_(t(t(n,"dependency_1"),"default"),"deepEqual",[t(f(t(d,"rows"),8),"values"),[0,1]]),v()}]);let at=t(t(n,"dependency_0"),"default");s(at,["exact Int64 time and cutoff boundary; starts in dead band inactive",()=>{let a=t(t(n,"dependency_4"),"hysteresis"),r=s(a,[`timestamp_ms,load
+9007199254740993,7
+9007199254740994,10
+9007199254741994,8
+9007199254742995,11
+`,$.val]),b=t(t(n,"dependency_1"),"default"),l=t(f(t(r,"episodes"),0),"observed_span_ms");_(b,"equal",[l,"1000"]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(r,"samples"),0),"active"),0]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(r,"samples"),2),"segment"),0]),_(t(t(n,"dependency_1"),"default"),"equal",[t(f(t(r,"samples"),3),"segment"),1]);let P=t(t(n,"dependency_1"),"default"),M=t(f(t(r,"episodes"),1),"first_timestamp_ms");return _(P,"equal",[M,"9007199254742995"]),v()}]);let ct=t(t(n,"dependency_0"),"default");s(ct,["no episodes and negative levels are supported",()=>{let a=t(t(n,"dependency_1"),"default"),d=t(t(n,"dependency_4"),"hysteresis");_(a,"equal",[t(s(d,[`timestamp_ms,load
+0,0
+`,$.val]),"episode_count"),0]);let b=t(t(n,"dependency_1"),"default"),l=t(t(n,"dependency_4"),"hysteresis"),P=t(s(l,[`timestamp_ms,load
+0,-1
+1,-3
+2,-4
+`,z([i(new p([],0)),$.val,i(new p([{_0:"enter",_1:-2},{_0:"exit",_1:-4}],2))])]),"samples");return _(b,"deepEqual",[_(P,"map",[j=>t(j,"active")]),[1,1,0]]),v()}]);let pt=t(t(n,"dependency_0"),"default");s(pt,["invalid settings and malformed unrelated source cells fail",()=>{let a=i(new p([{_0:"enter",_1:5}],1)),d=i(new p([{_0:"exit",_1:m("NaN")}],1)),r="0",b=i(new p([{_0:"maxGapMs",_1:r}],1)),l="1.5",h=i(new p([{_0:"maxGapMs",_1:l}],1)),P="absent",M=Dt([a,d,b,h,i(new p([{_0:"channel",_1:P}],1))]),j=M.length,q=0;for(;;){let y=q;if(y<j){let w=M[y],R=t(t(n,"dependency_1"),"default");_(R,"throws",[()=>s(t(t(n,"dependency_4"),"hysteresis"),[V.val,z([i(new p([],0)),$.val,i(new p([],0)),w,i(new p([],0))])])]),q=y+1|0;continue}else break}let G=t(t(n,"dependency_1"),"default");_(G,"throws",[()=>{let y=t(t(n,"dependency_4"),"hysteresis");return s(y,[`timestamp_ms,load,other
+0,10,nope
+`,$.val])}]);let C=t(t(n,"dependency_1"),"default");return _(C,"throws",[()=>{let y=t(t(n,"dependency_4"),"hysteresis");return s(y,[`timestamp_ms,load
+1,10
+1,10
+`,$.val])}]),v()}]);let it=t(t(n,"dependency_0"),"default");return s(it,["actual CLI emits reusable CSV and errors without partial stdout",()=>{let a=m("URL"),r=T(a,["./telemetry-hysteresis.mjs",t(t(n,"meta"),"url")]),b=t(r,"pathname"),l=t(N.val,"pathname"),w=[b,l,"--channel","load","--unit","N","--enter","10","--exit","5","--max-gap-ms","1000"],R=t(t(n,"dependency_3"),"spawnSync"),S=t(m("process"),"execPath"),B=_(m("Array"),"from",[w]),D=["--format"],H=Q([B,D,["csv"]]),K="utf8",u=s(R,[S,H,i(new p([{_0:"encoding",_1:K}],1))]);_(t(t(n,"dependency_1"),"default"),"equal",[t(u,"status"),0]);let mt=t(t(n,"dependency_1"),"default"),dt=t(u,"stderr");_(mt,"equal",[dt,""]),_(t(t(n,"dependency_1"),"default"),"equal",[t(u,"stdout"),s(t(t(n,"dependency_4"),"hysteresisCsv"),[s(t(t(n,"dependency_4"),"hysteresis"),[V.val,$.val])])]);let ut=t(t(n,"dependency_3"),"spawnSync"),bt=t(m("process"),"execPath"),lt=_(m("Array"),"from",[w]),$t=["--enter"],yt=Q([lt,$t,["12"]]),ft="utf8",A=s(ut,[bt,yt,i(new p([{_0:"encoding",_1:ft}],1))]);_(t(t(n,"dependency_1"),"default"),"equal",[t(A,"status"),2]);let vt=t(t(n,"dependency_1"),"default"),Mt=t(A,"stdout");_(vt,"equal",[Mt,""]);let ht=t(t(n,"dependency_1"),"default"),Pt=t(_(m("JSON"),"parse",[t(A,"stderr")]),"error"),wt=m("RegExp");return _(ht,"match",[Pt,T(wt,["repeated",""])]),v()}]),i(new p([],0))}import*as Kt from"node:test";import*as Qt from"node:assert/strict";import*as Wt from"node:fs";import*as Xt from"node:child_process";import*as Yt from"./telemetry-hysteresis.mjs";import*as Zt from"./telemetry-recording.mjs";Z({meta:{url:import.meta.url,env:import.meta.env},dependency_0:Kt,dependency_1:Qt,dependency_2:Wt,dependency_3:Xt,dependency_4:Yt,dependency_5:Zt});

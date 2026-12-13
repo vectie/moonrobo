@@ -1,13 +1,2 @@
-export const TRANSFER_LAST = 6100;
-export function elbowTransferPair(frame, leftStart, rightStart, leftTarget, rightTarget) {
-  if (!Number.isInteger(frame) || frame < 0 || frame > TRANSFER_LAST) throw Error("无效肘部过渡帧");
-  if (frame === 0 || frame === TRANSFER_LAST) return [leftStart, rightStart];
-  if (frame >= 3000 && frame <= 3100) return [leftTarget, rightTarget];
-  const u = frame < 3000 ? frame / 3000 : (frame - 3100) / 3000;
-  const eased = u*u*u*(10+u*(-15+6*u));
-  const weight = frame < 3000 ? eased : 1-eased;
-  return [leftStart+(leftTarget-leftStart)*weight, rightStart+(rightTarget-rightStart)*weight];
-}
-export function elbowTransferPhase(frame) {
-  return frame < 3000 ? "60 秒平滑进入双肘姿态" : frame <= 3100 ? "双肘保持 2 秒" : "60 秒平滑返回起始姿态";
-}
+// Generated from browser/e1_elbow_transfer by moon run build-browser.mbtx
+function S(o){this.val=o}var N=()=>globalThis,z=(o,t)=>o[t],x=(o,t,i)=>{o[t]=i},d=(o,t)=>o(...t),h=(o,t,i)=>o[t](...i),B=()=>new Object,C=()=>{},P=o=>Object.is(typeof o,"number"),j=o=>Object.is(typeof o,"string");function I(o,t){this.buf=o,this.len=t}var l=q(oo()),L=N();function q(o){return new S(o)}function U(o,t){return z(o,t)}function D(o,t){return d(o,t)}function H(o,t){return d(o,t)}function J(o,t){return d(o,t)}function K(o,t){return d(o,t)}function Q(o,t,i){return h(o,t,i)}function W(o,t,i){return h(o,t,i)}function X(){return C()}function Y(o,t,i){x(o,t,i)}function Z(o,t){return U(o,t)}function b(o){return Z(L,o)}function oo(){return X()}function y(o,t,i){return Q(o,t,i)}function to(o,t){return D(o,t)}function w(o){return H(b("String"),[o])}function r(o){return K(b("Boolean"),[o])}function n(o){return P(o)?o:J(b("Number"),[o])}function $(o,t){return P(o)&&P(t)?n(o)===n(t):W(b("Object"),"is",[o,t])}function p(o,t){return j(o)||j(t)?`${w(o)}${w(t)}`:n(o)+n(t)}function no(o){let t=B(),i=o.len,a=o.buf,c=0;for(;;){let s=c;if(s<i){let u=a[s],f=u._0,_=u._1;Y(t,f,_),c=s+1|0;continue}else break}return t}function M(o,t){return r(o)?o:t()}function io(o,t){return r(o)?t():o}function ro(o){let t=y(b("AbortSignal"),"abort",[o]);return y(t,"throwIfAborted",[])}function _o(o,t,i,a,c){let s=!r(y(b("Number"),"isInteger",[o]));if(r(M(M(s,()=>n(o)<0),()=>n(o)>n(l.val)))){let e=b("Error");return ro(to(e,["无效肘部过渡帧"]))}let u=$(o,0);if(r(M(u,()=>$(o,l.val))))return[t,i];let f=n(o)>=3e3;if(r(io(f,()=>n(o)<=3100)))return[a,c];let _,k=n(o)<3e3;r(k)?_=n(o)/3e3:_=(n(o)-3100)/3e3;let F=n(_)*n(_)*n(_),R=n(_),E=6*n(_),g=R*n(p(-15,E)),v=F*n(p(10,g)),m,T=n(o)<3e3;r(T)?m=v:m=1-n(v);let G=(n(a)-n(t))*n(m),A=p(t,G),O=(n(c)-n(i))*n(m);return[A,p(i,O)]}function eo(o){let t=n(o)<3e3;if(r(t))return"60 秒平滑进入双肘姿态";{let i=n(o)<=3100;return r(i)?"双肘保持 2 秒":"60 秒平滑返回起始姿态"}}function V(o){return l.val=6100,no(new I([{_0:"TRANSFER_LAST",_1:l.val},{_0:"elbowTransferPair",_1:_o},{_0:"elbowTransferPhase",_1:eo}],3))}var{TRANSFER_LAST:so,elbowTransferPair:uo,elbowTransferPhase:mo}=V({meta:{url:import.meta.url,env:import.meta.env}});export{so as TRANSFER_LAST,uo as elbowTransferPair,mo as elbowTransferPhase};

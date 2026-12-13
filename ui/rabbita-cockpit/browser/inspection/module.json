@@ -1,0 +1,9 @@
+{
+  "target": "inspection.js",
+  "suspend": false,
+  "exports": [
+    "installInspectionFocus"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

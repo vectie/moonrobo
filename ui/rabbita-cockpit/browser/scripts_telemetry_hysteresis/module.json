@@ -1,0 +1,16 @@
+{
+  "target": "../../scripts/telemetry-hysteresis.mjs",
+  "suspend": false,
+  "exports": [
+    "hysteresis",
+    "hysteresisCsv",
+    "main"
+  ],
+  "imports": [
+    "node:fs",
+    "node:crypto",
+    "node:url",
+    "./telemetry-recording.mjs"
+  ],
+  "dynamic": {}
+}

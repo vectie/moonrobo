@@ -1,0 +1,12 @@
+{
+  "target": "viewer/rend-probes.generated.js",
+  "suspend": false,
+  "imports": [],
+  "exports": [],
+  "dynamic": {
+    "load_0": "../moonrend-v1.mjs",
+    "load_1": "../viewer/urdf-transform-controls.js",
+    "load_2": "./viewer.js",
+    "load_3": "./physics.js"
+  }
+}

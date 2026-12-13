@@ -1,0 +1,15 @@
+{
+  "target": "viewer/pose-replay-viewer.js",
+  "suspend": false,
+  "exports": [
+    "createPoseReplayViewer"
+  ],
+  "imports": [
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs",
+    "../moonrend-v1.mjs",
+    "./pose-replay-channel.js"
+  ],
+  "dynamic": {}
+}

@@ -1,0 +1,10 @@
+{
+  "target": "public/status-messages.js",
+  "suspend": false,
+  "exports": [
+    "statusMessages",
+    "statusTemplates"
+  ],
+  "imports": [],
+  "dynamic": {}
+}

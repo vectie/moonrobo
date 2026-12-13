@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/providers/motion_learning/aligned"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn check_training_memory(Map[String, @json.Json], String, device_free_bytes~ : Int64?, host_free_bytes? : Int64, manifest_path? : String, reference_storage? : String) -> MemoryEstimate
+
+pub fn estimate_training_memory(Map[String, @json.Json], MotionSize, device_free_bytes~ : Int64, host_free_bytes~ : Int64, reference_storage? : String) -> MemoryEstimate raise
+
+pub async fn host_available_memory_bytes() -> Int64?
+
+pub async fn host_memory_observation() -> @json.Json
+
+pub async fn motion_size(String, manifest_path? : String) -> MotionSize
+
+// Errors
+
+// Types and methods
+pub(all) struct MemoryEstimate {
+  motion : MotionSize
+  reference_storage : String
+  free_bytes : Int64
+  budget_bytes : Int64
+  peak_bytes : Int64
+  components : Map[String, Int64]
+}
+pub fn MemoryEstimate::as_dict(Self) -> @json.Json
+
+pub(all) struct MotionSize {
+  source_frames : Int64
+  resampled_frames : Int64
+  largest_source_clip : Int64
+  clips : Int32
+}
+
+// Type aliases
+
+// Traits

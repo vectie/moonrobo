@@ -1,0 +1,12 @@
+{
+  "target": "digital-trials.test.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:test",
+    "node:assert/strict",
+    "node:fs/promises",
+    "./digital-trials.js"
+  ],
+  "dynamic": {}
+}

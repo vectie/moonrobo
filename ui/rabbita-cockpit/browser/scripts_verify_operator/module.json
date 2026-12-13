@@ -1,0 +1,30 @@
+{
+  "target": "../../scripts/verify_operator.mjs",
+  "suspend": true,
+  "exports": [],
+  "imports": [
+    "node:assert/strict",
+    "node:module",
+    "node:url",
+    "node:perf_hooks"
+  ],
+  "dynamic": {},
+  "probes": [
+    "moonrobo_operator_probe_0",
+    "moonrobo_operator_probe_1",
+    "moonrobo_operator_probe_2",
+    "moonrobo_operator_probe_3",
+    "moonrobo_operator_probe_4",
+    "moonrobo_operator_probe_5",
+    "moonrobo_operator_probe_6",
+    "moonrobo_operator_probe_7",
+    "moonrobo_operator_probe_8",
+    "moonrobo_operator_probe_9",
+    "moonrobo_operator_probe_10",
+    "moonrobo_operator_probe_11",
+    "moonrobo_operator_probe_12",
+    "moonrobo_operator_probe_13",
+    "moonrobo_operator_probe_14",
+    "moonrobo_operator_probe_15"
+  ]
+}
