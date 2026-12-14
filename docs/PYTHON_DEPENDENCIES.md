@@ -1,6 +1,6 @@
 # Python 依赖：运行时、构建时与复测边界
 
-本轮沿实际命令调用链检查依赖。MoonBit 文件调用 Python 仍然算 Python 依赖，C++ 动态库来自 Python wheel 的安装目录，或者程序读取 `.py` 做 SHA 溯源，则不同于启动解释器。第一方实现已迁移至 MoonBit。历史证据中的 Python 文件名保留为来源标识，科学验证继续暂缓。
+本轮沿实际命令调用链检查依赖。MoonBit 文件调用 Python 仍然算 Python 依赖，C++ 动态库来自 Python wheel 的安装目录，或者程序读取 `.py` 做 SHA 溯源，则不同于启动解释器。第一方代码已迁移至 MoonBit。历史证据中的 Python 文件名保留为来源标识，科学验证继续暂缓。
 
 ## 依赖分类
 
@@ -36,7 +36,7 @@
 
 一次性的 `migrate_*`、`repair_temporal_native_sources` 等源码改写配方在审计清单存在时拒绝再次改写入口，后续日常收尾使用 `finalize_python_migration.mbtx`，它只做静态检查、格式化和清单生成。
 
-E1 的 native 安装入口为 `cmd/sdk_e1_native` 与 `scripts/install_sdk_e1_native.mbtx`。桌面发布包包含此 CLI，SDK C++ adapter 必须另外按文档构建并显式配置。E1 仅提供原生收发进程，缺少原生库时会停止启动。
+E1 的 native 安装入口为 `cmd/sdk_e1_native` 与 `scripts/install_sdk_e1_native.mbtx`。桌面发布包包含此 CLI，SDK C++ adapter 必须另外按文档构建并显式配置。E1 仅附带原生收发进程，缺少原生库时会停止启动。
 
 ## 为什么还保留构建期 Python
 

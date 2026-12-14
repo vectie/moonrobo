@@ -364,7 +364,7 @@ These local builds do not publish the site or connect to a live robot.
   The RTX 2080 validation host can check the native ABI source, but the graph
   continuation gate needs a Spark with safe memory headroom. Do not treat an
   exported numeric union as proof of exact physics resume.
-- In bounded external learner mode, keep two applied outers rather than one:
+- In bounded external learner mode, keep two applied outers instead of one:
   recovering the newest reruns the receipt verifier against its predecessor's
   three optimizer banks. Do not use a segment's absence from the newest
   replay manifest alone to authorize deletion. The four-outer retirement
