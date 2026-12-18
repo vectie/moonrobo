@@ -187,6 +187,17 @@ async fn handle_request(
   let path = strip_query(request.path)
   if path == readiness_path() {
     send_json(conn, request.meth, 200, "OK", health_json(config))
+  } else if path.has_prefix("/api/e1-observation/") {
+    guard request.meth is (Get | Head) else {
+      send_text_status(conn, 405, "Method Not Allowed", "Method Not Allowed\n")
+      return
+    }
+    guard @env.get_env_var("MOONROBO_E1_OBSERVATIONS") is Some(root) &&
+      observation_path(root, path) is Some(file) else {
+      send_text_status(conn, 404, "Not Found", "No E1 recording\n")
+      return
+    }
+    send_local_file(conn, request.meth, file, private_capture=true)
   } else if path.has_prefix("/api/robobook/assets/") {
     send_robobook_asset_file(conn, request.meth, config.robobook_root, path)
   } else if @host_api.is_learning_replay_asset_path(path) {
@@ -1577,20 +1588,7 @@ async fn send_static_file(
     send_text_status(conn, 404, "Not Found", "Not Found\n")
     return
   }
-  let file = @afs.open(file_path, mode=ReadOnly) catch {
-    _ => {
-      send_text_status(conn, 404, "Not Found", "Not Found\n")
-      return
-    }
-  }
-  defer file.close()
-  conn.send_response(200, "OK", extra_headers={
-    "Content-Type": content_type(file_path),
-  })
-  if !(method_ is Head) {
-    conn.write_reader(file)
-  }
-  conn.end_response()
+  send_local_file(conn, method_, file_path)
 }
 
 ///|
@@ -1612,10 +1610,16 @@ async fn send_robobook_asset_file(
       return
     }
   }
-  guard @fsx.path_exists(file_path) else {
-    send_text_status(conn, 404, "Not Found", "Not Found\n")
-    return
-  }
+  send_local_file(conn, method_, file_path)
+}
+
+///|
+async fn send_local_file(
+  conn : @http.ServerConnection,
+  method_ : @http.RequestMethod,
+  file_path : String,
+  private_capture~ : Bool = false,
+) -> Unit {
   let file = @afs.open(file_path, mode=ReadOnly) catch {
     _ => {
       send_text_status(conn, 404, "Not Found", "Not Found\n")
@@ -1623,9 +1627,13 @@ async fn send_robobook_asset_file(
     }
   }
   defer file.close()
-  conn.send_response(200, "OK", extra_headers={
+  let headers : Map[@http.CaseInsensitiveString, String] = {
     "Content-Type": content_type(file_path),
-  })
+  }
+  if private_capture {
+    headers["Cache-Control"] = "no-store"
+  }
+  conn.send_response(200, "OK", extra_headers=headers)
   if !(method_ is Head) {
     conn.write_reader(file)
   }

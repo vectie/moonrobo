@@ -1,4 +1,26 @@
 ///|
+test "only the active E1 cursor and its numbered frame payloads are exposed" {
+  let root = "/tmp/recording"
+  let prefix = "/api/e1-observation/"
+  assert_eq(
+    observation_path(root, prefix + "latest.json"),
+    Some(root + "/latest.json"),
+  )
+  for name in ["1.json", "294.jpg"] {
+    assert_eq(
+      observation_path(root, prefix + name),
+      Some(root + "/media/imports/" + name),
+    )
+  }
+  for
+    name in [
+      "../1.jpg", ".jpg", "summary.json", "1.json.jpg", "indexes/catalog.json",
+    ] {
+    assert_true(observation_path(root, prefix + name) is None)
+  }
+}
+
+///|
 async test "loopback host can restart after closing an accepted connection" {
   let server = Server::new("127.0.0.1", 0)
   let port = server.port()

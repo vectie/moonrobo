@@ -1,4 +1,21 @@
 ///|
+fn observation_path(root : String, path : String) -> String? {
+  guard root != "" &&
+    path.split("/").collect() is ["", "api", "e1-observation", name] else {
+    return None
+  }
+  if name == "latest.json" {
+    return Some(root + "/latest.json")
+  }
+  guard name.split(".").collect() is [id, "json" | "jpg"] &&
+    !id.is_empty() &&
+    id.iter().all(c => c is ('0'..<='9')) else {
+    return None
+  }
+  Some(root + "/media/imports/" + name.to_owned())
+}
+
+///|
 fn trim_trailing_slash(path : String) -> String {
   if path.length() > 1 && path.has_suffix("/") {
     path.trim(chars=['/']).to_owned()
