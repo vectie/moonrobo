@@ -995,7 +995,12 @@ pub fn initialize(bindings : V) -> V {
         fits,
         prop(prop(api_bindings, "dependency_0"), "default"),
       )
-      verify_e1_observation(page, click, fits, prop(prop(api_bindings, "dependency_0"), "default"))
+      verify_e1_observation(
+        page,
+        click,
+        fits,
+        prop(prop(api_bindings, "dependency_0"), "default"),
+      )
       let simulator : V = call(page, "frameLocator", [
         v("#robot-console-simulator"),
       ])

@@ -23,36 +23,89 @@ using @host {
 pub fn initialize(bindings : V) -> V {
   ignore(bindings)
   // Count distinct decoded image presentations at paint opportunities.
-  ignore(put(global_value("globalThis"), "moonrobo_observation_rate", v((image : V) => {
-    let mut previous = image
-    let ages : Array[Double] = []
-    let now = () => number(call(global_value("performance"), "now", []))
-    let start = now()
-    make(global_value("Promise"), [v((resolve : V) => {
-      fn paint() -> Unit {
-        let current = call(global_value("document"), "getElementById", [v("e1-obs-image")])
-        if !same(previous,current) && number(prop(current, "naturalWidth")) == 640 {
-          previous = current
-          let current_ms = number(call(global_value("Date"),"now",[]))
-          ages.push(current_ms - number(prop(prop(current,"dataset"),"cameraMs")))
-        }
-        let elapsed = now() - start
-        if elapsed >= 3000 {
-          ages.sort()
-          let n = ages.length()
-          let report = @host.obj([("fps", v(n.to_double() * 1000 / elapsed))])
-          if n > 0 {
-            put(report,"p50",v(ages[(n - 1) / 2])) |> ignore
-            put(report,"p95",v(ages[(95 * n - 1) / 100])) |> ignore
-          }
-          invoke(resolve, [report]) |> ignore
+  ignore(
+    put(
+      global_value("globalThis"),
+      "moonrobo_observation_rate",
+      v((image : V) => {
+        let mut previous = image
+        let ages : Array[Double] = []
+        let ingress = []
+        let matching = []
+        let display = []
+        let now = () => number(call(global_value("performance"), "now", []))
+        let start = now()
+        let duration : Double = if @host.text(
+            call(global_value("document"), "getElementById", [
+              v("e1-obs-status"),
+            ]),
+            "textContent",
+          ) ==
+          "Live" {
+          10000
         } else {
-          invoke(global_value("requestAnimationFrame"), [v(paint)]) |> ignore
+          3000
         }
-      }
-      paint()
-    })])
-  })))
+        make(global_value("Promise"), [
+          v((resolve : V) => {
+            fn paint() -> Unit {
+              let current = call(global_value("document"), "getElementById", [
+                v("e1-obs-image"),
+              ])
+              if !same(previous, current) &&
+                number(prop(current, "naturalWidth")) == 640 {
+                previous = current
+                let current_ms = number(call(global_value("Date"), "now", []))
+                let times = prop(current, "dataset")
+                let camera = number(prop(times, "cameraMs"))
+                let received = number(prop(times, "receivedMs"))
+                let paired = number(prop(times, "pairedMs"))
+                ages.push(current_ms - camera)
+                ingress.push(received - camera)
+                if paired >= received {
+                  matching.push(paired - received)
+                  display.push(current_ms - paired)
+                }
+              }
+              let elapsed = now() - start
+              if elapsed >= duration {
+                let n = ages.length()
+                let report = @host.obj([
+                  ("fps", v(n.to_double() * 1000 / elapsed)),
+                ])
+                for
+                  (label, samples) in [
+                    ("total", ages),
+                    ("toRelay", ingress),
+                    ("matching", matching),
+                    ("toPaint", display),
+                  ] {
+                  samples.sort()
+                  let size = samples.length()
+                  if size > 0 {
+                    put(
+                      report,
+                      label,
+                      @host.obj([
+                        ("p50", v(samples[(size - 1) / 2])),
+                        ("p95", v(samples[(95 * size - 1) / 100])),
+                      ]),
+                    )
+                    |> ignore
+                  }
+                }
+                invoke(resolve, [report]) |> ignore
+              } else {
+                invoke(global_value("requestAnimationFrame"), [v(paint)])
+                |> ignore
+              }
+            }
+            paint()
+          }),
+        ])
+      }),
+    ),
+  )
   ignore(
     put(
       global_value("globalThis"),

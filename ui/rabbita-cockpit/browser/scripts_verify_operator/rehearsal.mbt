@@ -38,7 +38,12 @@ async fn verify_e1_rehearsal(
   @host.wait(() => @host.call(at("#e1-adjust"), "fill", [@host.v("-50")]))
   |> ignore
   equal(read("#e1-angle"), "-50.0°")
-  equal(@host.string(@host.wait(() => @host.call(at("#e1-adjust"), "inputValue", []))), "-50")
+  equal(
+    @host.string(
+      @host.wait(() => @host.call(at("#e1-adjust"), "inputValue", [])),
+    ),
+    "-50",
+  )
   @host.call_void(check, "notEqual", [
     @host.v(read("#e1-tip")),
     @host.v(original),
