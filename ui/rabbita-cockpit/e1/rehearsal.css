@@ -42,16 +42,23 @@
 .e1-inspector .e1-tools, .e1-video-controls { align-items: end; }
 .e1-transport input { flex: 1 0 8rem; }
 .e1-bench #e1-play { color: var(--obsidian); background: var(--signal); min-width: 76px; }
-.e1-video { border-top: 1px solid var(--line); padding-top: 12px; }
+.e1-files, .e1-adjust { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.e1-files { border-top: 1px solid var(--line); padding-top: 12px; }
+.e1-adjust { align-items: end; }
+.e1-bench #e1-preview, .e1-bench #e1-miss { color: var(--route); }
+.e1-bench #e1-miss { display: inline-block; }
+.e1-bench button:disabled { cursor: default; opacity: .55; }
+.e1-bench #e1-fit:enabled { border-color: var(--signal); }
 .e1-pair video { display: block; width: 100%; height: 320px; object-fit: contain; background: #080b0d; border-radius: var(--radius-panel); }
 @media (min-width: 761px) {
   .e1-pair:has(video:not([hidden])) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   .e1-pair:has(video:not([hidden])) .e1-inspector { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
-  .e1-pair:has(video:not([hidden])) dl { grid-area: 1/2/4; }
+  .e1-pair:has(video:not([hidden])) dl { grid-area: 1/2/3; }
 }
 @media (max-width: 760px) {
   .e1-pair { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .e1-scene { min-height: 250px; }
   .e1-pair video { height: auto; max-height: 230px; }
   .e1-bench { gap: 8px; }
+  .e1-files { grid-template-columns: minmax(0,1fr); }
 }

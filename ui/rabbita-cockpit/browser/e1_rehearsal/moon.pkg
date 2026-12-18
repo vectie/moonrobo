@@ -2,6 +2,7 @@ import {
   "vectie/moonrobo-rabbita-cockpit/browser/host",
   "vectie/moonrobo/src/learning_physics/tree",
   "vectie/moonnum/geometry" @geo,
+  "vectie/moonnum/linalg",
   "vectie/moonphys/articulation" @art,
   "moonbitlang/core/math",
 }

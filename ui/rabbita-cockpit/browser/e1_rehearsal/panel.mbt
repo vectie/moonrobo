@@ -23,6 +23,7 @@ priv struct Panel {
   video : VideoPair
   names : Array[String]
   rig : Rig
+  reach : Reach
   lift : Recording
   mut source : Recording
   mut cursor : Int32
@@ -37,6 +38,7 @@ fn panel_markup() -> String {
     #|<div class="e1-tools">
     #|  <strong>Noetix E1 · 50 Hz</strong>
     #|  <span id="e1-kind"></span><span id="e1-clip" translate="no"></span>
+    #|  <strong id="e1-preview" hidden>Edited pose · simulation only</strong>
     #|  <button type="button" id="e1-bundled" hidden>Use sample lift</button>
     #|</div>
     #|<div class="e1-pair">
@@ -59,8 +61,26 @@ fn panel_markup() -> String {
     #|      <div><dt>Tip XYZ (mm)</dt><dd id="e1-tip"></dd></div>
     #|      <div id="e1-policy" hidden><dt>Raw / unsent</dt><dd id="e1-candidates"></dd></div>
     #|    </dl>
-    #|    <label class="e1-import">Recorded E1 actor trace<input type="file" id="e1-tape" accept=".json,application/json"></label>
-    #|    <p id="e1-import-status" role="status">Use an unpublished policy replay JSON file.</p>
+    #|    <div class="e1-adjust">
+    #|      <label><span>Simulated joint</span>
+    #|        <select id="e1-axis">
+    #|          <option value="elbow_pitch">Elbow pitch</option><option value="elbow_yaw">Elbow yaw</option>
+    #|          <option value="shoulder_pitch">Shoulder pitch</option><option value="shoulder_roll">Shoulder roll</option>
+    #|          <option value="shoulder_yaw">Shoulder yaw</option><option value="waist_yaw">Waist yaw</option>
+    #|        </select>
+    #|      </label>
+    #|      <label><span id="e1-delta" translate="no"></span>
+    #|        <input id="e1-adjust" type="range" step="0.1" aria-label="Preview angle in degrees">
+    #|      </label>
+    #|    </div>
+    #|    <div class="e1-tools">
+    #|      <button type="button" id="e1-mark">Mark tip</button>
+    #|      <button type="button" id="e1-fit" disabled>Fit arm</button>
+    #|      <button type="button" id="e1-reset" disabled>Discard edits</button>
+    #|    </div>
+    #|    <p id="e1-goal" hidden><span>Target frame · tip distance</span> <strong id="e1-miss" translate="no"></strong></p>
+    #|    <p>Mark the tip, seek to a nearby frame and fit the arm. Seeking clears edits.</p>
+    #|    <p>Geometry only. Contact and grasp are untested.</p>
     #|  </div>
     #|</div>
     #|<div class="e1-transport">
@@ -68,6 +88,11 @@ fn panel_markup() -> String {
     #|  <input type="range" min="0" step="1" value="0" id="e1-time" aria-label="Replay frame">
     #|  <span id="e1-timecode" translate="no"></span>
     #|</div>
+    #|<div class="e1-files">
+    #|  <div>
+    #|    <label>Recorded E1 actor trace<input type="file" id="e1-tape" accept=".json,application/json"></label>
+    #|    <p id="e1-import-status" role="status">Use an unpublished policy replay JSON file.</p>
+    #|  </div>
   )
 }
 
@@ -105,7 +130,7 @@ fn Panel::render(self : Panel) -> Unit {
   } else {
     "r_arm_shoulder_pitch_joint"
   }
-  guard self.rig.preview(self.source.rows[index], {}, self.left)
+  guard self.rig.preview(self.source.rows[index], self.reach.edits, self.left)
     is Some({ row, point, }) else {
     return
   }
@@ -115,6 +140,7 @@ fn Panel::render(self : Panel) -> Unit {
   // so measurements and annotations remain in recording coordinates.
   put(self.viewer, "anchor", v(([row[0], row[1]] : FixedArray[Double])))
   |> ignore
+  self.render_reach(row, point)
   call_void(self.viewer, "pose", [
     v(FixedArray::makei(row.length(), i => row[i])),
   ])
@@ -152,6 +178,7 @@ fn Panel::pause(self : Panel) -> Unit {
 ///|
 fn Panel::seek(self : Panel, frame : Int32) -> Unit {
   self.pause()
+  self.reach.edits.clear()
   self.cursor = frame
   self.render()
 }
@@ -165,6 +192,8 @@ fn Panel::toggle_play(self : Panel) -> Unit {
   let last = self.source.rows.length() - 1
   if self.cursor == last {
     self.seek(0)
+  } else if !self.reach.edits.is_empty() {
+    self.seek(self.cursor)
   }
   let start = @host.number(call(global_value("performance"), "now", [])) -
     self.cursor.to_double() * 20
@@ -190,6 +219,8 @@ fn Panel::toggle_play(self : Panel) -> Unit {
 fn Panel::select(self : Panel, source : Recording) -> Unit {
   self.pause()
   self.video.clear()
+  self.reach.target = None
+  write(self.at("mark"), "Mark tip")
   self.source = source
   let built_in = source.candidates is None
   write(
@@ -258,6 +289,8 @@ fn Panel::connect(self : Panel, parser : V, names : V) -> Unit {
     "onchange",
     v(() => {
       self.left = @host.text(self.at("side"), "value") == "left"
+      self.reach.target = None
+      write(self.at("mark"), "Mark tip")
       self.seek(self.cursor)
     }),
   )
@@ -321,7 +354,8 @@ fn mount(root : V, bindings : V) -> V {
     guard load_rig(xml, names) is Some(rig) else {
       fail("E1 scene unavailable")
     }
-    put(root, "innerHTML", v(panel_markup() + video_markup())) |> ignore
+    put(root, "innerHTML", v(panel_markup() + video_markup() + "</div>"))
+    |> ignore
     let viewer = @host.checked(() => {
       make(prop(engine, "E1Viewer"), [node(root, "canvas"), assets])
     })
@@ -330,6 +364,7 @@ fn mount(root : V, bindings : V) -> V {
       viewer,
       video: mount_video(root),
       rig,
+      reach: new_reach(viewer, prop(bindings, "dependency_2")),
       names,
       lift,
       source: lift,
@@ -339,6 +374,7 @@ fn mount(root : V, bindings : V) -> V {
       request: 0,
     }
     panel.connect(get(bindings, "dependency_1.parsePolicyReplay"), joints)
+    panel.connect_reach()
     v(() => panel.close())
   })
 }
