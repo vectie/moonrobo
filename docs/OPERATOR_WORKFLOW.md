@@ -86,6 +86,40 @@ snapshot with no source cannot establish live readiness. The cockpit ignores
 late reports from earlier refreshes and checks the book, robot, bridge,
 runtime endpoint and execution count before presenting live control.
 
+## Can the E1 arm reach a point from a different pose?
+
+Select a Noetix E1 workspace and expand **Robot → Simulator → Noetix E1 ·
+Replay and reach rehearsal**. This loads the bundled 50 Hz simulated lift
+on demand. The console below still has its own independent offline target.
+
+1. Select **Left arm** and **Peak elbow bend**. The sample reaches frame
+   433 at 8.66 s. Choose **Mark tip** to pin the displayed forearm point
+   in recording coordinates. Drag the scene to inspect it from another angle.
+2. Move the timeline back ten frames to 423. Use the arrow keys for one
+   frame at a time. **Fit arm** adjusts only the five joints on the
+   selected side. Check the remaining distance, including when the marked
+   point is unreachable. Try adjusting **Waist yaw** or an arm joint with
+   the slider. The blue point follows the preview. Orange marks the target.
+3. **Discard edits** restores this sample. Play or seek also clears the
+   pose edits. A mark stays fixed across frames until you clear it or
+   switch arm or recording. Closing the panel discards the session.
+
+For recorded observations choose a local
+[`moonrobo.e1-actor-policy-replay.v1` JSON file](../scripts/prepare_e1_actor_policy_replay.mbtx).
+The pose comes from the measured input, with a fixed display base. The
+separate elbow values are the raw prediction and the constrained, unsent
+candidate. **Use sample lift** returns to the simulated recording.
+
+**Local video** accepts a browser-playable file. A positive offset delays
+the first picture, so +500 ms at 9.52 s shows video time 9.02 s. Outside
+the clip the picture disappears. Selecting another recording removes the
+pairing. Files remain local. Check an identifiable event in both sources
+before drawing conclusions about timing.
+
+This is a [kinematic rehearsal](project/E1_OBSERVATION_AND_REACH.md).
+The model has no gripper. Endpoint distance does not establish clearance,
+balance, contact, payload capacity or safe physical motion.
+
 ## Does the handheld work?
 
 In **Robot → Simulator**, check both the selected workspace and offline

@@ -1,5 +1,22 @@
 # MoonRobo handoff
 
+## 2026-12-18 · E1 replay and reach rehearsal
+
+- The bundled `7k-lift` travels several metres. A view anchored to frame
+  zero goes blank by frame 476. Follow root XY for rendering, subtract the
+  same offset from both markers and measure distances in recording space.
+  Replay quaternions use XYZW. MoonPhys uses WXYZ and a floating base
+  contributes six velocity columns versus seven pose entries.
+- Use the hinge stops for manual angles. The MJCF position servos have
+  unbounded controls. A range input steps from its minimum, so round
+  degree endpoints inward to the slider grid. In WebKit the old minimum
+  made 15° snap to 15.045626°.
+- Build the rehearsal via `npm run build:browser`. Trimming literal tabs
+  and newlines from the generated MJCF lexer changes XML parsing. Keep
+  them escaped by the package's esbuild option.
+- The full example has 50 geometry instances. Only the compact packaged
+  seed uses `MOONROBO_SEED=1` (six). See the [reproduction notes](../qualification/E1_REHEARSAL_20261218.md).
+
 ## 2026-12-13 · Shared-compute diagnostics
 
 - `scripts/stage_trial_control.mbtx` writes the standalone MoonBit control

@@ -32,6 +32,14 @@ suggestion. Let a person scrub or take over at any time. Keep robot timing
 in the local owner. A network model can mark a frame or propose a goal,
 never stream motor writes. Physical control cannot resume on idle.
 
+| Desktop finding | E1 design choice |
+| --- | --- |
+| Host, hotkey helper and native capture have different lifetimes. | The cockpit owns the view. The existing camera relay and robot owner keep their own clocks and lifetimes. Opening a panel starts neither service. |
+| Connection reservation can reduce startup latency. Real-time media and command acknowledgements have different delivery needs. | Load a local replay on demand. Measure live D455 delay before selecting another transport. A late video frame may be skipped, a missing execution receipt still requires reconciliation. |
+| A high-detail screen, thumbnails and structured accessibility data serve different questions. | Keep the selected camera and model visible together. Query joints by name, present angles and highlight one target. Do not infer a motor angle from a video pixel. |
+| Display changes can invalidate pending input. Physical intervention can interrupt a batch. | A seek discards pose edits. Only the operator's explicit spatial mark travels across frames of the same arm and recording. Changing either clears the mark. |
+| Local history can supply selected earlier context. | Keep the existing RoboBook and MoonData split. Share only an explicitly selected time window with a later review service. No new recording store is needed for local practice. |
+
 ```mermaid
 flowchart LR
   R[MoonData or local recording] --> T[Replay time and named joints]
@@ -50,8 +58,10 @@ flowchart LR
 
 ## Delivery order
 
-The first release covers phases 1–2. Subsequent phases depend on named
-captures, calibration or a separately commissioned physical setup.
+Phases 1–2 are implemented in [Robot → Simulator](../OPERATOR_WORKFLOW.md#can-the-e1-arm-reach-a-point-from-a-different-pose).
+The [offline results](../qualification/E1_REHEARSAL_20261218.md) distinguish
+measured residuals from hardware evidence. Phases 3–6 remain planned and
+depend on named captures, calibration or a separately commissioned setup.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |
@@ -82,6 +92,11 @@ captures, calibration or a separately commissioned physical setup.
   can summarize selected structured observations. Video inference needs
   separate qualification. Keep the first two phases local and independent
   of a cloud account, new inference service or transport.
+- The sibling implementation references are `mooncast/editor/captions/timing.mbt`
+  for time offsets, `lunanexa/workspace/webide/video_stream_wbtest.mbt`
+  for seek and interruption tests, and `lunanexa/docs/LUNAFLUX_NODE_ROUTE.md`
+  for the approved text protocols. No hosted inference was required to
+  compute either the elbow events or the fitted pose.
 - Measure seek to visible pose, proposal to visible preview, and manual
   interruption to last automatic update at p50 and p95. Also record wrong
   sample counts and missed events. Do not add nested latency intervals.
