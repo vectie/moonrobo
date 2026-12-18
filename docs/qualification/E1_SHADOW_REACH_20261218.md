@@ -67,9 +67,9 @@ original idle depth format of 256 × 144 was restored, the driver selected
 its advertised 90 Hz interval despite reporting 30 Hz before streaming.
 Select 640 × 480 and 30 Hz together for the next depth run.
 
-This checks sensor delivery on ELF. The production stream still sends RGB
-only. Raw Z16 has its own optics, units and timestamps. The hardware
-test did not establish correspondence to RGB pixels or the robot base.
+This first test checked sensor delivery on ELF. Raw Z16 has its own optics,
+units and timestamps. The [subsequent RGB-D recording](E1_RGBD_20261218.md)
+registered depth to rectified RGB pixels. The robot transform remains open.
 
 ## Aligned depth input
 
@@ -125,7 +125,7 @@ MOONROBO_E1_STROKES=/absolute/path/to/real-raised-drums moon test --target js br
 ## Remaining evidence
 
 The next physical evidence is a visible joint event synchronized with
-telemetry, a measured camera-to-base transform with depth registration,
+telemetry, a measured camera-to-base transform for the registered image,
 and a measured support scene. Moving-camera use also needs time-aligned
 head pose and motion detection. Validate a held-out reach against an
 independent tip measurement before considering supervised physical work.

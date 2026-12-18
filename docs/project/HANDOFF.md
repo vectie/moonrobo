@@ -1,5 +1,19 @@
 # MoonRobo handoff
 
+## 2026-12-18 · E1 registered RGB-D
+
+- The D455 SDK can repeat a stale depth sample across startup color frames.
+  Match increasing global timestamps within half a frame after warmup.
+  The active color profile has nonzero inverse Brown–Conrady coefficients.
+  Rectify color as well as projecting depth. A zero sample stays missing.
+- The [RGB-D run](../qualification/E1_RGBD_20261218.md) spooled 600 KiB
+  per frame in ELF tmpfs. Budget space before recording and copy the
+  verified depth directory beside the local media before clearing the spool.
+  Look up depth by the color timestamp. Frame counters started 29 apart.
+- A floor fit leaves horizontal translation and yaw undetermined. The
+  outward view contained no E1 landmark. Never import the rehearsal's
+  nominal root height or a test mount as a measured camera pose.
+
 ## 2026-12-18 · E1 reach preview
 
 - ELF exposed D455 Z16 on the video capture interface at USB 1.0. The

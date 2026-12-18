@@ -107,6 +107,13 @@ For **Waiting for D455 frames**, point the desktop host at a
 and check that its first frame has been published. The same directory
 supports observation and later replay.
 
+For a [registered RGB-D capture](../cmd/neck_camera/README.md#record-registered-depth),
+choose **Inspect depth** to freeze the pair. Click the image or use the
+arrow keys. Shift moves one pixel at a time. XYZ is in millimetres from
+the color camera, with X right, Y down and Z forward. Z measures depth
+along the optical axis. A blank pixel has no range. Try another spot
+inside the object. **Close depth** restores the measured view.
+
 ## How do I preview a reach from a measured frame?
 
 In **D455 and measured pose**, choose **Preview reach** on a paired frame.
@@ -124,9 +131,10 @@ The measured joint readout stays on the original observation.
    recorded pose. An unpaired frame or a gap disables the preview.
 
 **Use aligned depth for this frame** accepts a [local calibrated JSON file](qualification/E1_SHADOW_REACH_20261218.md#aligned-depth-input).
-Only then can you pick the recorded image directly. Missing depth clears
-the proposal. The current RGB recorder does not generate this file.
-All previews stay in the browser.
+To preview a point on the photograph, import the [surveyed transform
+and depth](../cmd/neck_camera/README.md#fit-a-stationary-camera) for the
+frozen frame. XYZ then uses the E1 base frame. Missing depth clears
+the proposal. All previews stay in the browser.
 
 ## Can the E1 arm reach a point from a different pose?
 

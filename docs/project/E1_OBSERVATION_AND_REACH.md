@@ -53,6 +53,9 @@ flowchart LR
   D[D455 and E1 telemetry] -->|measured clock offsets| P[Pair at camera time]
   P -->|publish complete pictures and poses| T
   P -->|register local payloads| R
+  D -->|color PTS| Z[Registered depth on ELF]
+  Z -->|copy after capture| C[Inspect camera XYZ]
+  C -->|exact frame and measured base transform| S
   H -. separate reviewed request .-> G[Existing MoonRobo gate]
   G -. device owner .-> E[E1]
   E -. measured feedback .-> D
@@ -68,7 +71,11 @@ still and the camera faced the room.
 Phase 4 has a [working simulated reach](../OPERATOR_WORKFLOW.md#how-do-i-preview-a-reach-from-a-measured-frame)
 from a measured pose. The [test record](../qualification/E1_SHADOW_REACH_20261218.md)
 separates sensor throughput, synthetic depth, archival feedback and remaining
-physical calibration. Phases 5–6 remain outside this read-only workflow.
+physical calibration. The [E1 RGB-D run](../qualification/E1_RGBD_20261218.md)
+adds synchronized registered depth and inspection of real pixels at 30 Hz.
+The floor fit and simulated mount do not locate the E1 base. Phase 4
+remains open for the surveyed transform and a held-out real target.
+Phases 5–6 remain outside this read-only workflow.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |
