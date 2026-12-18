@@ -14,6 +14,10 @@ priv struct Observation {
   mut viewer : V
   mut names : Array[String]
   mut row : FixedArray[Double]?
+  mut stamp : String
+  mut xml : String
+  mut rend : V
+  mut shadow : Shadow?
   mut mode : Transport
   mut status : String
   mut latest : Int32
@@ -42,10 +46,17 @@ fn observation_markup() -> String {
     #|<p id="e1-obs-error" role="status" hidden>Frame unavailable. Try another frame or go live.</p>
     #|<div id="e1-obs-body" hidden>
     #|  <div class="e1-pair">
-    #|    <img id="e1-obs-image" alt="D455">
+    #|    <div id="e1-obs-picture">
+    #|      <img id="e1-obs-image" alt="D455">
+    #|      <button type="button" id="e1-obs-board" aria-label="Pick a target with the pointer or arrow keys" hidden>
+    #|        <span id="e1-obs-board-label">Virtual target plane</span>
+    #|        <span id="e1-obs-cross"></span>
+    #|      </button>
+    #|    </div>
     #|    <div id="e1-obs-scene" class="e1-scene">
     #|      <canvas tabindex="0" aria-label="E1 pose · drag to orbit"></canvas>
     #|      <button type="button" id="e1-obs-view">Reset view</button>
+    #|      <strong id="e1-obs-previewing" hidden>Reach preview · simulation only</strong>
     #|      <p id="e1-obs-unpaired" hidden>No paired joint sample for this frame.</p>
     #|    </div>
     #|  </div>
@@ -58,13 +69,15 @@ fn observation_markup() -> String {
     #|  <div class="e1-tools">
     #|    <label><span>Measured joint</span><select id="e1-obs-joint" translate="no"></select></label>
     #|    <strong id="e1-obs-angle" translate="no"></strong>
+    #|    <button type="button" id="e1-obs-reach" disabled>Preview reach</button>
     #|    <dl>
     #|      <div><dt>Camera age at receipt</dt><dd id="e1-obs-age" translate="no"></dd></div>
     #|      <div><dt>Pose − camera</dt><dd id="e1-obs-skew" translate="no"></dd></div>
     #|    </dl>
     #|  </div>
-    #|</div>
-  )
+  ) +
+  shadow_markup() +
+  "</div>"
 }
 
 ///|
@@ -118,12 +131,15 @@ fn Observation::present(self : Observation, frame : V, image : V) -> Unit {
   // Commit the decoded picture, pose and inspector in the same browser turn.
   self.cursor = scalar(frame, "sequence").to_int()
   self.camera_ms = scalar(frame, "camera_ms")
+  self.stamp = @host.text(frame, "camera_us")
   self.row = measured_row(self.names, prop(frame, "pose"))
   call_void(self.at("image"), "replaceWith", [image])
   put(self.at("body"), "hidden", v(false)) |> ignore
   put(self.at("error"), "hidden", v(true)) |> ignore
   put(self.at("gap"), "hidden", v(!truthy(prop(frame, "gap")))) |> ignore
   let missing = self.row is None
+  put(self.at("reach"), "disabled", v(missing || truthy(prop(frame, "gap"))))
+  |> ignore
   put(node(self.root, "canvas"), "hidden", v(missing)) |> ignore
   put(self.at("view"), "hidden", v(missing)) |> ignore
   put(self.at("unpaired"), "hidden", v(!missing)) |> ignore
@@ -161,6 +177,7 @@ async fn Observation::load_viewer(self : Observation) -> Unit {
     ])
   })
   call_void(self.viewer, "setView", [v("front")])
+  self.xml = @host.text(assets, "xml.documentElement.outerHTML")
   self.names = viewer_names(get(assets, "manifest.robot.joints"))
   let select = self.at("joint")
   for name in self.names {
@@ -179,6 +196,10 @@ fn Observation::new(root : V, engine : V) -> Observation {
     viewer: @host.absent,
     names: [],
     row: None,
+    stamp: "",
+    xml: "",
+    rend: @host.absent,
+    shadow: None,
     mode: Follow,
     status: "",
     latest: 0,
@@ -200,6 +221,8 @@ fn Observation::new(root : V, engine : V) -> Observation {
 fn mount_observation(root : V, bindings : V) -> V {
   let panel = Observation::new(root, prop(bindings, "dependency_0"))
   put(root, "innerHTML", v(observation_markup())) |> ignore
+  panel.rend = prop(bindings, "dependency_2")
+  panel.connect_shadow()
   put(panel.at("joint"), "onchange", v(() => panel.angle())) |> ignore
   put(
     panel.at("view"),

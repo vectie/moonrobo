@@ -131,7 +131,7 @@ fn Panel::render(self : Panel) -> Unit {
     "r_arm_shoulder_pitch_joint"
   }
   guard self.rig.preview(self.source.rows[index], self.reach.edits, self.left)
-    is Some({ row, point, }) else {
+    is Some({ row, point, .. }) else {
     return
   }
   let mm = [point.x, point.y, point.z].map(x => fixed(1000 * x, 0))

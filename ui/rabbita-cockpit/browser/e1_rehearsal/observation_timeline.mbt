@@ -38,6 +38,7 @@ async fn read_observation(url : String) -> V {
 
 ///|
 fn Observation::cancel(self : Observation) -> Unit {
+  self.discard_shadow()
   self.request += 1
   self.pending = false
   invoke(global_value("clearTimeout"), [v(self.replay_timer)]) |> ignore

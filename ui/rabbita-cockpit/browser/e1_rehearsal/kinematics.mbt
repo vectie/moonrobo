@@ -12,6 +12,7 @@ priv struct Rig {
 priv struct Preview {
   row : Array[Double]
   point : @geo.Vec3
+  forearm : @geo.Transform3
 }
 
 ///|
@@ -78,9 +79,17 @@ fn Rig::preview(
     _ => return None
   }
   let index = if left { self.left_link } else { self.right_link }
-  // Both packed meshes share the elbow yaw link's local frame. Use the
-  // rounded centroid of the distal 2 mm as a reach proxy, with mirrored Y.
-  let tip = @geo.vec3(0.028, if left { -0.040 } else { 0.040 }, -0.269)
-  let point = motion.frames[index].pose.transform_point(tip)
-  Some({ row: pose, point, })
+  let forearm = motion.frames[index].pose
+  Some({
+    row: pose,
+    point: forearm.transform_point(forearm_tip(left)),
+    forearm,
+  })
+}
+
+///|
+// Both packed meshes share the elbow yaw link's local frame. Use the
+// rounded centroid of the distal 2 mm as a reach proxy, with mirrored Y.
+fn forearm_tip(left : Bool) -> @geo.Vec3 {
+  @geo.vec3(0.028, if left { -0.040 } else { 0.040 }, -0.269)
 }

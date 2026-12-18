@@ -66,6 +66,58 @@ pub fn initialize(bindings : V) -> V {
       ("Latest frame", v("最新帧")),
       ("D455 frame", v("D455 帧")),
       ("Measured joint", v("实测关节")),
+      ("Preview reach", v("预览触达")),
+      ("Discard preview", v("放弃预览")),
+      ("Reach preview · simulation only", v("触达预览 · 仅仿真")),
+      ("Preview arm", v("预览手臂")),
+      ("Virtual target plane", v("虚拟目标平面")),
+      (
+        "Virtual target plane · 350 mm forward",
+        v("虚拟目标平面 · 基座前方 350 毫米"),
+      ),
+      (
+        "Pick a target with the pointer or arrow keys",
+        v("用指针或方向键选择目标"),
+      ),
+      ("Measured pose", v("实测姿态")),
+      ("Approach, reach and return", v("接近、触达和返回")),
+      ("Approach", v("接近")),
+      ("Reach", v("触达")),
+      ("Return", v("返回")),
+      ("Tip miss at reach", v("触达时参考点偏差")),
+      ("Minimum plane clearance", v("与平面的最小间隙")),
+      (
+        "Pick a point or use arrow keys. Scrub the simulated path. Only forearm clearance above a plane is estimated.",
+        v(
+          "点选目标或使用方向键，然后拖动滑块查看仿真路径。仅估算前臂与支撑平面的间隙。",
+        ),
+      ),
+      (
+        "Use aligned depth for this frame",
+        v("使用本帧对齐的深度数据"),
+      ),
+      ("Calibrated depth JSON", v("已标定的深度 JSON 文件")),
+      ("Reading aligned depth…", v("正在读取对齐的深度数据…")),
+      (
+        "Choose calibrated depth for this exact frame with a stationary camera.",
+        v("请选择相机静止时与本帧匹配的已标定深度数据。"),
+      ),
+      (
+        "Imported depth · base coordinates",
+        v("已导入深度 · 基座坐标"),
+      ),
+      (
+        "No valid depth here. Pick another point.",
+        v("该点无有效深度，请选择其他位置。"),
+      ),
+      (
+        "The forearm intersects the support plane.",
+        v("前臂与支撑平面相交。"),
+      ),
+      (
+        "The fitted tip misses the target by more than 2 mm.",
+        v("拟合后的参考点与目标相差超过 2 毫米。"),
+      ),
       (
         "Noetix E1 · Replay and reach rehearsal",
         v("Noetix E1 · 回放与触达演练"),
