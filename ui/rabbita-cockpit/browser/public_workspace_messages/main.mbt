@@ -31,6 +31,42 @@ pub fn initialize(bindings : V) -> V {
       ),
       ("Workspace robot", v("工作区机器人")),
       (
+        "Noetix E1 · D455 and measured pose",
+        v("Noetix E1 · D455 画面与实测姿态"),
+      ),
+      (
+        "Loading D455 and measured pose…",
+        v("正在加载 D455 画面与实测姿态…"),
+      ),
+      (
+        "E1 observation unavailable. Close and reopen to retry.",
+        v("E1 观测暂不可用。收起后重新打开以重试。"),
+      ),
+      ("Waiting for D455 frames", v("正在等待 D455 画面")),
+      (
+        "Observation unavailable. Retrying…",
+        v("暂时无法读取观测数据，正在重试…"),
+      ),
+      ("Read only · fixed base position", v("只读 · 基座位置固定")),
+      ("Capture gap before this frame", v("此帧之前采集中断")),
+      (
+        "Frame unavailable. Try another frame or go live.",
+        v("此帧暂不可用。请选择其他帧或返回实时画面。"),
+      ),
+      (
+        "No paired joint sample for this frame.",
+        v("此帧无配对的关节数据。"),
+      ),
+      ("Camera age at receipt", v("相机采集至接收耗时")),
+      ("Pose − camera", v("姿态时间 − 相机时间")),
+      ("Live", v("实时")),
+      ("Recording", v("采集中")),
+      ("Capture stopped", v("采集已停止")),
+      ("Go live", v("返回实时")),
+      ("Latest frame", v("最新帧")),
+      ("D455 frame", v("D455 帧")),
+      ("Measured joint", v("实测关节")),
+      (
         "Noetix E1 · Replay and reach rehearsal",
         v("Noetix E1 · 回放与触达演练"),
       ),

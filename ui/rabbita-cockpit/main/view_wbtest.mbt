@@ -4293,6 +4293,7 @@ test "robot simulator is reachable independently of the selected workspace robot
   assert_true(html.contains("Robot console simulator"))
   assert_true(html.contains("robot-console-sim.html?embed=1"))
   assert_false(html.contains("e1-rehearsal"))
+  assert_false(html.contains("e1-observation"))
 }
 
 ///|
@@ -4309,6 +4310,8 @@ test "E1 rehearsal shares the offline simulator and leaves console access intact
   ) => render_app(msg => emit(msg), model))
   let html = render_test_dom(page)
   assert_true(html.contains("e1-rehearsal"))
+  assert_true(html.contains("e1-observation"))
+  assert_true(html.contains("Noetix E1 · D455 and measured pose"))
   assert_true(html.contains("robot-console-sim.html?embed=1"))
   assert_false(html.contains("e1-live.html"))
 }

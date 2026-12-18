@@ -333,12 +333,22 @@ fn Panel::close(self : Panel) -> Unit {
   self.request += 1
   self.pause()
   self.video.clear()
+  close_viewer(self.viewer)
+}
+
+///|
+fn close_viewer(viewer : V) -> Unit {
   for name in ["visibility", "observer"] {
-    call_void(prop(self.viewer, name), "disconnect", [])
+    call_void(prop(viewer, name), "disconnect", [])
   }
   for name in ["controls", "renderer"] {
-    @host.optional_method(prop(self.viewer, name), "dispose", []) |> ignore
+    @host.optional_method(prop(viewer, name), "dispose", []) |> ignore
   }
+}
+
+///|
+fn viewer_names(joints : V) -> Array[String] {
+  Array::makei(23, i => @host.string(@host.lookup(joints, v(i))))
 }
 
 ///|
@@ -349,7 +359,7 @@ fn mount(root : V, bindings : V) -> V {
     let lift = bundled_lift(engine)
     guard truthy(prop(root, "isConnected")) else { return @host.undef() }
     let joints = get(assets, "manifest.robot.joints")
-    let names = Array::makei(23, i => @host.string(@host.lookup(joints, v(i))))
+    let names = viewer_names(joints)
     let xml = @host.text(assets, "xml.documentElement.outerHTML")
     guard load_rig(xml, names) is Some(rig) else {
       fail("E1 scene unavailable")
@@ -382,5 +392,8 @@ fn mount(root : V, bindings : V) -> V {
 ///|
 #export_name("initialize")
 pub fn initialize(bindings : V) -> V {
-  obj([("mountRehearsal", v((root : V) => mount(root, bindings)))])
+  obj([
+    ("mountRehearsal", v((root : V) => mount(root, bindings))),
+    ("mountObservation", v((root : V) => mount_observation(root, bindings))),
+  ])
 }

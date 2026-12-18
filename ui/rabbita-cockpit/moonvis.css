@@ -238,8 +238,8 @@ body #moonsuite-language { background: var(--panel) !important; border-color: va
   .simulation-scope { display: grid; grid-template-columns: auto 1fr; }
 }
 #console-checks { grid-column: 1 / -1; min-width: 0; }
-#e1-rehearsal { grid-column: 1 / -1; min-width: 0; }
-#e1-rehearsal > summary { color: var(--ink); font-size: 15px; }
+:is(#e1-rehearsal, #e1-observation) { grid-column: 1 / -1; min-width: 0; }
+:is(#e1-rehearsal, #e1-observation) > summary { color: var(--ink); font-size: 15px; }
 .execution-history { min-width: 0; overflow-wrap: anywhere; }
 .execution-history:empty { display: none; }
 .history-filter { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-block: 12px; }

@@ -70,12 +70,26 @@ fn start_cockpit() -> V {
         prop(memory, "hooks"),
       ])
     })
-    let sync_rehearsal = rehearsal_mount(
+    let load_e1 = prop(api_bindings, "loadRehearsal")
+    let sync_rehearsal = e1_disclosure(
       app.val,
-      prop(api_bindings, "loadRehearsal"),
+      load_e1,
+      "#e1-rehearsal",
+      "mountRehearsal",
+      "Loading the E1 recording…",
+      "E1 replay unavailable. Close and reopen to retry.",
+    )
+    let sync_observation = e1_disclosure(
+      app.val,
+      load_e1,
+      "#e1-observation",
+      "mountObservation",
+      "Loading D455 and measured pose…",
+      "E1 observation unavailable. Close and reopen to retry.",
     )
     let sync_evidence : V = v(() => {
       sync_rehearsal()
+      sync_observation()
       call(memory, "sync", [panels]) |> ignore
       call(panels, "attach", [
         v("#console-checks"),

@@ -279,6 +279,13 @@ fn render_active_cockpit_view(
           div(class="workspace-details-body", ([] : Array[Html])),
         ]),
       )
+      tools.insert(
+        1,
+        @html.details(id="e1-observation", class="workspace-details", [
+          @html.summary([span("Noetix E1 · D455 and measured pose")]),
+          div(class="workspace-details-body", ([] : Array[Html])),
+        ]),
+      )
     }
     return tools
   }
