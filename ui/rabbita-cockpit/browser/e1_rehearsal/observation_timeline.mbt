@@ -137,6 +137,7 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
     fn display() {
       guard current() else { return }
       self.pending = false
+      self.last_display = observation_now()
       put(prop(image, "dataset"), "cameraMs", prop(frame, "camera_ms"))
       |> ignore
       put(prop(image, "dataset"), "receivedMs", prop(frame, "received_ms"))
@@ -163,7 +164,11 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
       self.replay_timer = @host.number(
         invoke(global_value("setTimeout"), [v(display), v(delay)]),
       ).to_int()
-    } else if self.mode == Follow && !self.stopped {
+    } else if self.mode == Follow &&
+      !self.stopped &&
+      observation_now() - self.last_display < 16 {
+      // Only a burst needs to yield to the next paint. An ordinary frame
+      // can update the picture, model and inspector as soon as it decodes.
       invoke(global_value("requestAnimationFrame"), [v(display)]) |> ignore
     } else {
       display()
@@ -175,7 +180,12 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
 
 ///|
 async fn Observation::refresh(self : Observation) -> String {
-  let latest = read_observation(self.api + "latest.json")
+  let query = if self.mode == Follow && !self.stopped && self.latest > 0 {
+    "?after=\{self.latest}"
+  } else {
+    ""
+  }
+  let latest = read_observation(self.api + "latest.json" + query)
   guard self.active() else { return "" }
   guard exists(latest) else {
     if self.latest != 0 {

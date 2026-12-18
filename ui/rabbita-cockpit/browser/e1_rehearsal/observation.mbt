@@ -22,6 +22,7 @@ priv struct Observation {
   mut cursor : Int32
   mut camera_ms : Double
   mut replay_origin : Double
+  mut last_display : Double
   mut request : Int32
   mut pending : Bool
   mut poll_timer : Int32
@@ -186,6 +187,7 @@ fn Observation::new(root : V, engine : V) -> Observation {
     cursor: 0,
     camera_ms: 0,
     replay_origin: 0,
+    last_display: 0,
     request: 0,
     pending: false,
     poll_timer: 0,

@@ -197,6 +197,16 @@ async fn handle_request(
       send_text_status(conn, 404, "Not Found", "No E1 recording\n")
       return
     }
+    if request.meth is Get && next_observation(root, request.path) is Some(next) {
+      // Hold one cursor request until the next frame arrives. A timeout
+      // still returns the last cursor so the UI can report a stop.
+      for _ in 0..<40 {
+        if @fsx.path_exists(next) {
+          break
+        }
+        @async.sleep(3)
+      }
+    }
     send_local_file(conn, request.meth, file, private_capture=true)
   } else if path.has_prefix("/api/robobook/assets/") {
     send_robobook_asset_file(conn, request.meth, config.robobook_root, path)

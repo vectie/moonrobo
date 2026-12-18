@@ -1,4 +1,19 @@
 ///|
+test "only a live cursor waits for the next E1 observation" {
+  let prefix = "/api/e1-observation/"
+  assert_eq(
+    next_observation("/capture", prefix + "latest.json?after=55"),
+    Some("/capture/media/imports/56.json"),
+  )
+  for
+    path in [
+      "latest.json", "1.jpg?after=1", "latest.json?after=bad", "latest.json?after=-1",
+    ] {
+    assert_true(next_observation("/capture", prefix + path) is None)
+  }
+}
+
+///|
 test "only the active E1 cursor and its numbered frame payloads are exposed" {
   let root = "/tmp/recording"
   let prefix = "/api/e1-observation/"

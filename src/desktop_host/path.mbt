@@ -1,4 +1,15 @@
 ///|
+fn next_observation(root : String, request : String) -> String? {
+  guard request.split("?after=").collect()
+    is ["/api/e1-observation/latest.json", cursor] else {
+    return None
+  }
+  let id = @string.parse_int(cursor) catch { _ => return None }
+  guard id >= 1 && id < 2147483647 else { return None }
+  Some("\{root}/media/imports/\{id + 1}.json")
+}
+
+///|
 fn observation_path(root : String, path : String) -> String? {
   guard root != "" &&
     path.split("/").collect() is ["", "api", "e1-observation", name] else {
