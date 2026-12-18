@@ -70,7 +70,12 @@ fn start_cockpit() -> V {
         prop(memory, "hooks"),
       ])
     })
+    let sync_rehearsal = rehearsal_mount(
+      app.val,
+      prop(api_bindings, "loadRehearsal"),
+    )
     let sync_evidence : V = v(() => {
+      sync_rehearsal()
       call(memory, "sync", [panels]) |> ignore
       call(panels, "attach", [
         v("#console-checks"),

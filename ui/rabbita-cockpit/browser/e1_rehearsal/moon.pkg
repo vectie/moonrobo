@@ -1,0 +1,15 @@
+import {
+  "vectie/moonrobo-rabbita-cockpit/browser/host",
+  "vectie/moonrobo/src/learning_physics/tree",
+  "vectie/moonnum/geometry" @geo,
+  "vectie/moonphys/articulation" @art,
+  "moonbitlang/core/math",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

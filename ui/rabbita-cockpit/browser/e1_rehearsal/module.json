@@ -1,0 +1,6 @@
+{
+  "target": "e1/rehearsal.js",
+  "exports": ["mountRehearsal"],
+  "imports": ["./viewer.js", "./policy-replay.js", "../moonrend-v1.mjs", "./rehearsal.css"],
+  "dynamic": {}
+}

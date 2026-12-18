@@ -4292,6 +4292,25 @@ test "robot simulator is reachable independently of the selected workspace robot
   let html = render_test_dom(page)
   assert_true(html.contains("Robot console simulator"))
   assert_true(html.contains("robot-console-sim.html?embed=1"))
+  assert_false(html.contains("e1-rehearsal"))
+}
+
+///|
+#warnings("-alert_unstable")
+test "E1 rehearsal shares the offline simulator and leaves console access intact" {
+  let model = {
+    ..init_model(),
+    active_view: "robot",
+    robot_section: "simulator",
+  }
+  let page = test_pure_component(model~, update=(_ : Msg, model) => model, view=(
+    emit,
+    model,
+  ) => render_app(msg => emit(msg), model))
+  let html = render_test_dom(page)
+  assert_true(html.contains("e1-rehearsal"))
+  assert_true(html.contains("robot-console-sim.html?embed=1"))
+  assert_false(html.contains("e1-live.html"))
 }
 
 ///|

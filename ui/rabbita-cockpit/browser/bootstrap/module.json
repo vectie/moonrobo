@@ -29,6 +29,7 @@
     "./t1-work.css"
   ],
   "dynamic": {
-    "load_0": "/main.js"
+    "load_0": "/main.js",
+    "loadRehearsal": "./e1/rehearsal.js"
   }
 }

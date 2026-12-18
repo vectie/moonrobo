@@ -249,7 +249,7 @@ fn render_active_cockpit_view(
   let snapshot = model.snapshot
   let section = cockpit_section(model)
   if model.active_view == "robot" && section == "simulator" {
-    return [
+    let tools = [
       div(class="simulation-scope", [
         span("Workspace"),
         @html.strong(
@@ -270,6 +270,17 @@ fn render_active_cockpit_view(
         src="./robot-console-sim.html?embed=1",
       ),
     ]
+    if model.robot_context == "workspace" &&
+      snapshot.robot.platform == "noetix-e1" {
+      tools.insert(
+        0,
+        @html.details(id="e1-rehearsal", class="workspace-details", [
+          @html.summary([span("Noetix E1 · Replay and reach rehearsal")]),
+          div(class="workspace-details-body", ([] : Array[Html])),
+        ]),
+      )
+    }
+    return tools
   }
   if model.robot_context == "g1-simulation" && model.active_view != "data" {
     return if model.active_view == "operate" && section == "control" {

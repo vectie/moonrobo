@@ -6,6 +6,8 @@ import {
   "moonbit-community/rabbita@0.17.2",
   "vectie/lepusa@0.1.7",
   "vectie/moonrobo@0.1.0",
+  "vectie/moonnum@0.1.0",
+  "vectie/moonphys@0.2.0",
 }
 
 readme = "README.md"
