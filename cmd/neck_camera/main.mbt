@@ -19,10 +19,28 @@ async fn capture_once(
   camera : Camera,
   ssh_socket : String,
   device : String,
+  recording : Recording?,
 ) -> Unit {
   @async.with_task_group(group => {
     let (reader, output) = @process.read_from_process()
     defer reader.close()
+    let compressed = recording is Some(_)
+    let remote_output = if compressed {
+      let (input, remote) = @process.pipe()
+      ignore(
+        @process.spawn(
+          group,
+          "ffmpeg",
+          decode_args(),
+          stdin=input,
+          stdout=output,
+          no_wait=true,
+        ),
+      )
+      remote
+    } else {
+      output
+    }
     let child = @process.spawn(
       group,
       "ssh",
@@ -38,9 +56,9 @@ async fn capture_once(
         "-o",
         "ServerAliveCountMax=2",
         "elf@192.168.2.192",
-        stamped_command(device),
+        stamped_command(device, compressed~),
       ],
-      stdout=output,
+      stdout=remote_output,
       no_wait=true,
     )
     read_stamped(reader, (pts_us, frame) => {
@@ -49,6 +67,14 @@ async fn capture_once(
       camera.pts_us = pts_us
       camera.updated = now
       camera.sequence += 1
+      if recording is Some(rec) && camera.sequence <= rec.count {
+        rec.pending.push_back({
+          sequence: camera.sequence,
+          pts_us,
+          received_ms: now,
+          jpeg: frame,
+        })
+      }
       camera.window_frames += 1
       if now - camera.window_start >= 1000L {
         camera.fps = (camera.window_frames.to_int64() *
@@ -79,14 +105,14 @@ async fn send_bytes(
 ///|
 async fn main {
   let args = @env.args()
-  let ssh_socket = args
-    .get(1)
-    .unwrap_or("/tmp/moonrobo-elf2-neck-20261125.sock")
-  let device = args
-    .get(2)
-    .unwrap_or(
-      "/dev/v4l/by-id/usb-Intel_R__RealSense_TM__Depth_Camera_455_Intel_R__RealSense_TM__Depth_Camera_455_025523050943-video-index0",
-    )
+  let recording = recording_args(args[1:])
+  let ssh_socket = match recording {
+    Some(rec) => rec.elf_socket
+    None => args.get(1).unwrap_or("/tmp/moonrobo-elf2-neck-20261125.sock")
+  }
+  let device = (if recording is None { args.get(2) } else { None }).unwrap_or(
+    "/dev/v4l/by-id/usb-Intel_R__RealSense_TM__Depth_Camera_455_Intel_R__RealSense_TM__Depth_Camera_455_025523050943-video-index0",
+  )
   // The path is passed through SSH's remote shell; accept only literal device paths.
   guard device.has_prefix("/dev/") &&
     device
@@ -114,10 +140,22 @@ async fn main {
   })
   defer server.close()
   println("MoonRobo live camera: http://127.0.0.1:4195/")
-  @async.with_task_group(group => {
+  let start_ms = @async.with_task_group(group => {
+    if recording is Some(rec) {
+      let elf = measure_clock(rec.elf_socket, "elf@192.168.2.192")
+      let atlas = measure_clock(rec.atlas_socket, "pblaze3-host")
+      let timeline = Timeline::new(elf, atlas)
+      @fs.mkdir(rec.directory, permission=0o700, allow_exist=false)
+      @fs.mkdir(rec.directory + "/media/imports", recursive=true)
+      group.spawn_bg(() => read_mirror(rec, timeline))
+      group.spawn_bg(() => {
+        let start = record_pairs(rec, timeline)
+        group.return_immediately(start)
+      })
+    }
     group.spawn_bg(() => {
       for ;; {
-        capture_once(camera, ssh_socket, device) catch {
+        capture_once(camera, ssh_socket, device, recording) catch {
           err => println("Camera reconnect: \{err}")
         }
         camera.fps = 0
@@ -194,5 +232,10 @@ async fn main {
         }
       }
     })
+    0L
   })
+  if recording is Some(rec) {
+    finish_recording(rec.directory, rec.count, start_ms)
+    println("E1 observations: \{rec.directory}/summary.json")
+  }
 }

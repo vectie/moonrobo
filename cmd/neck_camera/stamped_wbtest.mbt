@@ -77,3 +77,40 @@ async test "FFmpeg tee preserves epoch PTS and JPEG ordering without a camera" {
     1762560000000000L, 1762560000066667L, 1762560000133333L, 1762560000200000L,
   ])
 }
+
+///|
+async test "compressed 30 Hz transport preserves epoch PTS across both FFmpeg processes" {
+  if @env.get_env_var("MOONROBO_FFMPEG_TEST") != Some("1") {
+    return
+  }
+  @async.with_task_group(group => {
+    let (input, output) = @process.pipe()
+    let encoder = @process.spawn(
+      group,
+      "ffmpeg",
+      [
+        "-nostdin", "-loglevel", "error", "-itsoffset", "1762560000", "-f", "lavfi",
+        "-i", "testsrc=size=96x48:rate=30:duration=0.2", "-map", "0:v:0", "-copyts",
+        "-fps_mode", "passthrough", "-enc_time_base", "1:1000000", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-f",
+        "nut", "-flush_packets", "1", "pipe:1",
+      ],
+      stdout=output,
+    )
+    let (code, bytes, errors) = @process.collect_output(
+      "ffmpeg",
+      decode_args(),
+      stdin=input,
+    )
+    guard code == 0 else { fail(errors.text()) }
+    assert_eq(encoder.wait(), 0)
+    let reader = @io.MemoryReader() <| writer => { writer.write(bytes) }
+    defer reader.close()
+    let timestamps = []
+    read_stamped(reader, (pts, _) => timestamps.push(pts))
+    assert_eq(timestamps, [
+      1762560000000000L, 1762560000033333L, 1762560000066667L, 1762560000100000L,
+      1762560000133333L, 1762560000166667L,
+    ])
+  })
+}

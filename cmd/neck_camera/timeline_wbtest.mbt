@@ -1,0 +1,76 @@
+///|
+fn example_pose(stamp : String, commit : Double) -> Mirror {
+  {
+    mirror_ms: commit,
+    status: { source_ns: stamp, names: ["waist"], q: [0.5], ori: [0, 0, 0, 1], },
+  }
+}
+
+///|
+fn example_frame(pts_us : Int64) -> Picture {
+  { sequence: 1, pts_us, received_ms: 1040L, jpeg: b"", }
+}
+
+///|
+test "closest sample uses source time, SSH jitter cannot reorder a pair" {
+  let timeline = Timeline::new({ offset_ms: -5, rtt_ms: 20, }, {
+    offset_ms: 3,
+    rtt_ms: 24,
+  })
+  let frame = example_frame(1005000L)
+  timeline.observe(example_pose("1564960000000", 950), 1020L)
+  assert_false(timeline.ready(frame, 1040L))
+  assert_true(timeline.ready(frame, 1240L))
+  timeline.observe(example_pose("1565040000000", 1034), 1110L)
+  assert_true(timeline.ready(frame, 1110L))
+  assert_true(
+    timeline.pair(frame)
+    is {
+      "camera_us": "1005000",
+      "camera_ms": 1000,
+      "skew_ms": 33,
+      "gap": false,
+      "pose": {
+        "time_ms": 1033,
+        "mirror_ms": 1034,
+        "received_ms": 1110,
+        "source_ns": "1565040000000",
+        ..
+      },
+      ..
+    },
+  )
+}
+
+///|
+test "replay marks lost pictures, missing telemetry and clock resets" {
+  let clock : Clock = { offset_ms: 0, rtt_ms: 2, }
+  let timeline = Timeline::new(clock, clock)
+  timeline.observe(example_pose("2000000000", 1000), 1010L)
+  assert_true(
+    timeline.pair(example_frame(1000000L)) is { "gap": false, "skew_ms": 0, .. },
+  )
+  assert_true(
+    timeline.pair(example_frame(1033333L))
+    is { "gap": false, "skew_ms": -33, .. },
+  )
+  timeline.observe(example_pose("2100000000", 1100), 1125L)
+  assert_true(
+    timeline.pair(example_frame(1100000L)) is { "gap": true, "skew_ms": 0, .. },
+  )
+  assert_true(
+    timeline.pair(example_frame(1190000L))
+    is { "gap": true, "pose": Null, "skew_ms": Null, .. },
+  )
+  timeline.observe(example_pose("88000000000", 1220), 1250L)
+  assert_true(
+    timeline.pair(example_frame(1220000L)) is { "gap": true, "pose": Null, .. },
+  )
+  assert_true(
+    timeline.pair(example_frame(1253333L))
+    is { "gap": false, "skew_ms": -33, .. },
+  )
+  assert_true(
+    timeline.pair(example_frame(1220000L)) is { "gap": true, "pose": Null, .. },
+  )
+}

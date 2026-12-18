@@ -1,4 +1,7 @@
 import {
+  "vectie/moonrobo/src/moondata_capture",
+  "vectie/moonrobo/src/moondata_ingest",
+  "vectie/moonrobo/src/moondata_core",
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/http",
@@ -6,6 +9,8 @@ import {
   "moonbitlang/async/process",
   "moonbitlang/async/socket",
   "moonbitlang/core/env",
+  "moonbitlang/core/deque",
+  "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
 
