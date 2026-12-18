@@ -81,14 +81,12 @@ fn replay_delay(origin : Double, camera_ms : Double, now : Double) -> Double {
 
 ///|
 /// The 80 ms mirror can release three consecutive pictures together.
-/// Start four pictures behind the live edge. Catch up after longer stalls
-/// without accumulating a queue or skipping ordinary bursts.
+/// Enter at the latest frame. Give ordinary bursts one paint per picture
+/// and skip a longer backlog without adding a fixed playout delay.
 fn Observation::next_live(self : Observation) -> Int32? {
   if self.mode == Follow && !self.pending && self.latest > self.cursor {
-    if self.stopped {
+    if self.stopped || self.cursor == 0 || self.latest - self.cursor > 4 {
       Some(self.latest)
-    } else if self.cursor == 0 || self.latest - self.cursor > 10 {
-      Some((self.latest - 4).max(1))
     } else {
       Some(self.cursor + 1)
     }
@@ -139,7 +137,12 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
     fn display() {
       guard current() else { return }
       self.pending = false
-      put(prop(image, "dataset"), "cameraMs", prop(frame, "camera_ms")) |> ignore
+      put(prop(image, "dataset"), "cameraMs", prop(frame, "camera_ms"))
+      |> ignore
+      put(prop(image, "dataset"), "receivedMs", prop(frame, "received_ms"))
+      |> ignore
+      put(prop(image, "dataset"), "pairedMs", prop(frame, "paired_ms"))
+      |> ignore
       self.present(frame, image)
       if self.mode == Replay {
         if self.cursor == self.latest {
@@ -151,17 +154,17 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
         self.show(next)
       }
     }
-    if self.mode == Replay || (self.mode == Follow && !self.stopped) {
-      let camera_ms = scalar(frame, "camera_ms")
-      let now = observation_now()
-      if self.mode == Follow && (sequence != self.cursor + 1 ||
-        self.cursor == 0 || (self.replay_origin + camera_ms - now).abs() > 100) {
-        self.replay_origin = now - camera_ms
-      }
-      let delay = replay_delay(self.replay_origin, camera_ms, now)
+    if self.mode == Replay {
+      let delay = replay_delay(
+        self.replay_origin,
+        scalar(frame, "camera_ms"),
+        observation_now(),
+      )
       self.replay_timer = @host.number(
         invoke(global_value("setTimeout"), [v(display), v(delay)]),
       ).to_int()
+    } else if self.mode == Follow && !self.stopped {
+      invoke(global_value("requestAnimationFrame"), [v(display)]) |> ignore
     } else {
       display()
     }
@@ -221,11 +224,11 @@ async fn Observation::refresh(self : Observation) -> String {
 }
 
 ///|
-/// Aim for 30 Hz including time spent reading latest.json. Never overlap
-/// index requests. An idle disclosure only checks for new recordings.
+/// Check once per display interval including time spent reading latest.json.
+/// An idle disclosure only checks for new recordings.
 fn poll_delay(live : Bool, elapsed : Double) -> Double {
   if live {
-    (1000.0 / 30 - elapsed).max(0)
+    (1000.0 / 60 - elapsed).max(0)
   } else {
     600
   }

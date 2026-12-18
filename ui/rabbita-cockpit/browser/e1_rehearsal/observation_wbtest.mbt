@@ -33,7 +33,7 @@ test "D455 replay preserves camera gaps and compensates for decode time" {
 
 ///|
 test "30 Hz follow paces bursts, skips a backlog and respects a paused cursor" {
-  assert_eq(poll_delay(true, 4) + 4, 1000.0 / 30)
+  assert_eq(poll_delay(true, 4) + 4, 1000.0 / 60)
   assert_eq(poll_delay(true, 48), 0)
   assert_eq(poll_delay(false, 3), 600)
   let panel = Observation::new(@host.absent, @host.absent)
@@ -47,7 +47,9 @@ test "30 Hz follow paces bursts, skips a backlog and respects a paused cursor" {
   panel.pending = false
   assert_eq(panel.next_live(), Some(5))
   panel.latest = 40
-  assert_eq(panel.next_live(), Some(36))
+  assert_eq(panel.next_live(), Some(40))
+  panel.cursor = 0
+  assert_eq(panel.next_live(), Some(40))
   panel.stopped = true
   assert_eq(panel.next_live(), Some(40))
   panel.latest = 6

@@ -33,7 +33,10 @@ test "closest sample uses source time, SSH jitter cannot reorder a pair" {
   let frame = example_frame(1005000L)
   timeline.observe(example_pose("1564960000000", 950), 1020L)
   assert_false(timeline.ready(frame, 1040L))
-  assert_true(timeline.ready(frame, 1240L))
+  assert_false(timeline.ready(frame, 1134L))
+  assert_true(timeline.ready(frame, 1135L))
+  assert_true(timeline.ready({ ..frame, received_ms: 1170L, }, 1170L))
+  assert_true(timeline.ready({ ..frame, pts_us: 3000000L, }, 1140L))
   timeline.observe(example_pose("1565040000000", 1034), 1110L)
   assert_true(timeline.ready(frame, 1110L))
   assert_true(

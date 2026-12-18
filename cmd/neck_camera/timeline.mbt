@@ -94,15 +94,22 @@ fn Timeline::camera_time(self : Timeline, frame : Picture) -> Int64 {
 }
 
 ///|
-// Let the next sample compete with the preceding one. A missing mirror
-// never holds up the RGB stream indefinitely.
+// Allow one mirror interval (~85 ms) plus the observed return trip.
+// Include transit time in that budget. A late image or a stalled mirror
+// should not start another full wait after arrival.
 fn Timeline::ready(self : Timeline, frame : Picture, now_ms : Int64) -> Bool {
-  now_ms - frame.received_ms >= 200L ||
-  (self.poses.back() is Some(last) && last.time_ms >= self.camera_time(frame))
+  let camera_ms = self.camera_time(frame)
+  now_ms - camera_ms >= 135L ||
+  now_ms - frame.received_ms >= 100L ||
+  (self.poses.back() is Some(last) && last.time_ms >= camera_ms)
 }
 
 ///|
-fn Timeline::pair(self : Timeline, frame : Picture) -> Json {
+fn Timeline::pair(
+  self : Timeline,
+  frame : Picture,
+  paired_ms~ : Int64 = now(),
+) -> Json {
   let camera_ms = self.camera_time(frame)
   let elapsed = frame.pts_us - self.previous_us
   let jump = self.previous_us != 0L && (elapsed <= 0L || elapsed > 250000L)
@@ -141,6 +148,7 @@ fn Timeline::pair(self : Timeline, frame : Picture) -> Json {
     "camera_us": Json(frame.pts_us.to_string()),
     "camera_ms": Json(camera_ms.to_double()),
     "received_ms": Json(frame.received_ms.to_double()),
+    "paired_ms": Json(paired_ms.to_double()),
     "clock": {
       "elf_to_relay": Json(self.elf),
       "atlas_to_relay": Json(self.atlas),
