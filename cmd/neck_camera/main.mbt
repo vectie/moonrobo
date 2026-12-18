@@ -1,6 +1,6 @@
 ///|
 struct Camera {
-  mut frame : Bytes?
+  recent : @deque.Deque[Picture]
   mut pts_us : Int64
   mut sequence : Int32
   mut updated : Int64
@@ -12,6 +12,21 @@ struct Camera {
 ///|
 fn now() -> Int64 {
   @env.now().reinterpret_as_int64()
+}
+
+///|
+// SSH can deliver a few pictures in a single read. Preserve short bursts
+// for each MJPEG reader. New and lagging readers start at the live edge.
+fn next_picture(recent : @deque.Deque[Picture], previous : Int32) -> Picture? {
+  guard recent.back() is Some(latest) && latest.sequence != previous else {
+    return None
+  }
+  let index = recent.length() - (latest.sequence - previous)
+  if previous >= 0 && index >= 0 && index < recent.length() {
+    Some(recent[index])
+  } else {
+    Some(latest)
+  }
 }
 
 ///|
@@ -63,17 +78,21 @@ async fn capture_once(
     )
     read_stamped(reader, (pts_us, frame) => {
       let now = now()
-      camera.frame = Some(frame)
       camera.pts_us = pts_us
       camera.updated = now
       camera.sequence += 1
+      let picture : Picture = {
+        sequence: camera.sequence,
+        pts_us,
+        received_ms: now,
+        jpeg: frame,
+      }
+      if camera.recent.length() == 4 {
+        ignore(camera.recent.pop_front())
+      }
+      camera.recent.push_back(picture)
       if recording is Some(rec) && camera.sequence <= rec.count {
-        rec.pending.push_back({
-          sequence: camera.sequence,
-          pts_us,
-          received_ms: now,
-          jpeg: frame,
-        })
+        rec.pending.push_back(picture)
       }
       camera.window_frames += 1
       if now - camera.window_start >= 1000L {
@@ -125,7 +144,7 @@ async fn main {
   let viewer_code = @fs.read_file("cmd/neck_camera/viewer.generated.js").binary()
   let html = @fs.read_file("cmd/neck_camera/viewer.html").binary()
   let camera : Camera = {
-    frame: None,
+    recent: @deque.Deque([]),
     pts_us: 0L,
     sequence: 0,
     updated: 0L,
@@ -190,8 +209,9 @@ async fn main {
           conn.end_response()
         }
         "/snapshot.jpg" =>
-          if camera.frame is Some(frame) && now() - camera.updated < 1500L {
-            send_bytes(conn, "image/jpeg", frame)
+          if camera.recent.back() is Some(frame) &&
+            now() - camera.updated < 1500L {
+            send_bytes(conn, "image/jpeg", frame.jpeg)
           } else {
             conn.send_response(503, "Camera Unavailable")
             conn.end_response()
@@ -205,18 +225,18 @@ async fn main {
           let mut previous = -1
           let mut last_sent = now()
           for ;; {
-            if camera.sequence != previous &&
-              now() - camera.updated < 1500L &&
-              camera.frame is Some(frame) {
-              let sequence = camera.sequence
+            if next_picture(camera.recent, previous) is Some(picture) &&
+              now() - picture.received_ms < 1500L {
+              let frame = picture.jpeg
               conn.write_string(
-                "--moonframe\r\nContent-Type: image/jpeg\r\nContent-Length: \{frame.length()}\r\n\r\n",
+                "--moonframe\r\nContent-Type: image/jpeg\r\nContent-Length: \{frame.length()}\r\nX-Frame-Id: \{picture.sequence}\r\nX-Camera-Us: \{picture.pts_us}\r\n\r\n",
               )
               conn.write(frame)
               conn.write_string("\r\n")
               conn.flush()
-              previous = sequence
+              previous = picture.sequence
               last_sent = now()
+              continue
             }
             if now() - last_sent > 5000L {
               break

@@ -1,4 +1,17 @@
 ///|
+test "MJPEG readers see short bursts in order and skip long backlogs" {
+  let recent = @deque.Deque([])
+  for i in 17..<=20 {
+    recent.push_back({ ..example_frame(1000L), sequence: i, })
+  }
+  assert_eq(next_picture(recent, -1).unwrap().sequence, 20)
+  assert_eq(next_picture(recent, 15).unwrap().sequence, 20)
+  assert_eq(next_picture(recent, 16).unwrap().sequence, 17)
+  assert_eq(next_picture(recent, 18).unwrap().sequence, 19)
+  assert_true(next_picture(recent, 20) is None)
+}
+
+///|
 fn example_pose(stamp : String, commit : Double) -> Mirror {
   {
     mirror_ms: commit,
