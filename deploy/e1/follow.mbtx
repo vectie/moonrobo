@@ -10,24 +10,36 @@ import {
 
 ///|
 async fn main {
-  guard @env.args()[1:] is [file] else {
-    fail("usage: follow.mbtx REMOTE_POSE_JSON")
+  let (file, timed) = match @env.args()[1:] {
+    [file] => (file, false)
+    [file, "--timed"] => (file, true)
+    _ => fail("usage: follow.mbtx REMOTE_POSE_JSON [--timed]")
   }
   let output : &@io.Writer = @stdio.stdout
   let mut previous = ""
   for ;; {
     if @fs.exists(file) {
-      let (seconds, nanos) = @fs.mtime(file)
-      let age = @env.now().reinterpret_as_int64() -
-        (seconds * 1000L + nanos.to_int64() / 1000000L)
+      // The mirror atomically replaces latest.json. Timestamp the same inode
+      // that supplies the joints, even if the next sample arrives mid-read.
+      let sample = @fs.open(file, mode=ReadOnly)
+      defer sample.close()
+      let (seconds, nanos) = sample.mtime()
+      let stamp_ms = seconds * 1000L + nanos.to_int64() / 1000000L
+      let age = @env.now().reinterpret_as_int64() - stamp_ms
       if age >= 0L && age < 800L {
-        let value = @fs.read_file(file).json()
+        let value = sample.read_all().json()
         if value is { "source_ns": String(stamp), .. } && stamp != previous {
-          output.write(value.stringify() + "\n")
+          if timed {
+            output.write(
+              "{\"mirror_ms\":\{stamp_ms},\"status\":\{value.stringify()}}\n",
+            )
+          } else {
+            output.write(value.stringify() + "\n")
+          }
           previous = stamp
         }
       }
     }
-    @async.sleep(80)
+    @async.sleep(if timed { 15 } else { 80 })
   }
 }
