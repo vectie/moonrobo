@@ -8,8 +8,6 @@ package "vectie/moonrobo/cmd/neck_camera"
 // Types and methods
 type Camera
 
-type JpegDecoder
-
 // Type aliases
 
 // Traits

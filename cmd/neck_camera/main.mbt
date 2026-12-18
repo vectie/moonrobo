@@ -1,6 +1,7 @@
 ///|
 struct Camera {
   mut frame : Bytes?
+  mut pts_us : Int64
   mut sequence : Int32
   mut updated : Int64
   mut fps : Int32
@@ -37,28 +38,26 @@ async fn capture_once(
         "-o",
         "ServerAliveCountMax=2",
         "elf@192.168.2.192",
-        "ffmpeg -nostdin -hide_banner -loglevel error -f v4l2 -input_format yuyv422 -video_size 640x480 -framerate 15 -i \{device} -an -c:v mjpeg -q:v 5 -threads 1 -f image2pipe -flush_packets 1 pipe:1",
+        stamped_command(device),
       ],
       stdout=output,
       no_wait=true,
     )
-    let decoder = JpegDecoder::new()
-    while reader.read_some(max_len=65536) is Some(chunk) {
-      for frame in decoder.feed(chunk) {
-        let now = now()
-        camera.frame = Some(frame)
-        camera.updated = now
-        camera.sequence += 1
-        camera.window_frames += 1
-        if now - camera.window_start >= 1000L {
-          camera.fps = (camera.window_frames.to_int64() *
-          1000L /
-          (now - camera.window_start)).to_int()
-          camera.window_start = now
-          camera.window_frames = 0
-        }
+    read_stamped(reader, (pts_us, frame) => {
+      let now = now()
+      camera.frame = Some(frame)
+      camera.pts_us = pts_us
+      camera.updated = now
+      camera.sequence += 1
+      camera.window_frames += 1
+      if now - camera.window_start >= 1000L {
+        camera.fps = (camera.window_frames.to_int64() *
+        1000L /
+        (now - camera.window_start)).to_int()
+        camera.window_start = now
+        camera.window_frames = 0
       }
-    }
+    })
     println("Camera capture exited: \{child.wait()}")
   })
 }
@@ -101,6 +100,7 @@ async fn main {
   let html = @fs.read_file("cmd/neck_camera/viewer.html").binary()
   let camera : Camera = {
     frame: None,
+    pts_us: 0L,
     sequence: 0,
     updated: 0L,
     fps: 0,
@@ -147,7 +147,7 @@ async fn main {
             "Content-Type": "application/json",
           })
           conn.write_string(
-            "{\"live\":\{live},\"sequence\":\{camera.sequence},\"frame_age_ms\":\{age},\"fps\":\{if live { camera.fps } else { 0 }}}",
+            "{\"live\":\{live},\"sequence\":\{camera.sequence},\"camera_us\":\"\{camera.pts_us}\",\"received_ms\":\{camera.updated},\"frame_age_ms\":\{age},\"fps\":\{if live { camera.fps } else { 0 }}}",
           )
           conn.end_response()
         }
@@ -170,13 +170,14 @@ async fn main {
             if camera.sequence != previous &&
               now() - camera.updated < 1500L &&
               camera.frame is Some(frame) {
+              let sequence = camera.sequence
               conn.write_string(
                 "--moonframe\r\nContent-Type: image/jpeg\r\nContent-Length: \{frame.length()}\r\n\r\n",
               )
               conn.write(frame)
               conn.write_string("\r\n")
               conn.flush()
-              previous = camera.sequence
+              previous = sequence
               last_sent = now()
             }
             if now() - last_sent > 5000L {

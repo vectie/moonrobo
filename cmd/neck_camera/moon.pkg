@@ -2,10 +2,11 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/http",
+  "moonbitlang/async/io",
   "moonbitlang/async/process",
   "moonbitlang/async/socket",
-  "moonbitlang/core/buffer",
   "moonbitlang/core/env",
+  "moonbitlang/core/string",
 }
 
 pkgtype(kind: "executable")
