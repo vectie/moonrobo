@@ -54,12 +54,16 @@ async fn capture_once(
         "-o",
         "ServerAliveCountMax=2",
         "elf@192.168.2.192",
-        stamped_command(device),
+        if recording is Some({ rgbd_dir: Some(dir), count, .. }) {
+          "cd \{dir} && mkdir -m700 depth && exec ./capture \{count} depth"
+        } else {
+          stamped_command(device)
+        },
       ],
       stdout=output,
       no_wait=true,
     )
-    read_stamped(reader, (pts_us, frame) => {
+    read_stamped(reader, (pts_us, depth_us, frame) => {
       let now = now()
       camera.pts_us = pts_us
       camera.updated = now
@@ -67,6 +71,7 @@ async fn capture_once(
       let picture : Picture = {
         sequence: camera.sequence,
         pts_us,
+        depth_us,
         received_ms: now,
         jpeg: frame,
       }
@@ -156,6 +161,15 @@ async fn main {
       })
     }
     group.spawn_bg(() => {
+      if recording is Some({ rgbd_dir: Some(_), count, .. }) {
+        capture_once(camera, ssh_socket, device, recording)
+        guard camera.sequence == count else {
+          fail(
+            "D455 RGB-D capture ended at frame \{camera.sequence} of \{count}",
+          )
+        }
+        return
+      }
       for ;; {
         capture_once(camera, ssh_socket, device, recording) catch {
           err => println("Camera reconnect: \{err}")

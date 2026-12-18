@@ -5,6 +5,7 @@ priv struct Recording {
   elf_socket : String
   atlas_socket : String
   mirror_dir : String
+  rgbd_dir : String?
   pending : @deque.Deque[Picture]
 }
 
@@ -12,19 +13,34 @@ priv struct Recording {
 fn recording_args(args : ArrayView[String]) -> Recording? raise {
   guard args is ["--observe", ..] else { return None }
   guard args
-    is ["--observe", directory, frames, elf_socket, atlas_socket, mirror_dir] else {
+    is [
+      "--observe",
+      directory,
+      frames,
+      elf_socket,
+      atlas_socket,
+      mirror_dir,
+      .. options,
+    ] else {
     fail(
-      "usage: --observe NEW_DIRECTORY FRAMES ELF_SOCKET ATLAS_SOCKET ATLAS_MIRROR_DIRECTORY",
+      "usage: --observe NEW_DIRECTORY FRAMES ELF_SOCKET ATLAS_SOCKET ATLAS_MIRROR_DIRECTORY [--rgbd ELF_RUN_DIRECTORY]",
     )
   }
-  let count = @string.parse_int(frames)
-  guard count > 0 &&
-    mirror_dir.has_prefix("/") &&
-    mirror_dir
+  fn remote_dir(path : String) {
+    path.has_prefix("/") &&
+    path
     .iter()
     .all(c => {
       c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '/' | '_' | '-' | '.')
-    }) else {
+    })
+  }
+  let rgbd_dir = match options {
+    [] => None
+    ["--rgbd", dir] if remote_dir(dir) => Some(dir)
+    _ => fail("Provide --rgbd followed by an absolute ELF run directory")
+  }
+  let count = @string.parse_int(frames)
+  guard count > 0 && remote_dir(mirror_dir) else {
     fail(
       "Provide a positive frame count and a literal absolute mirror directory",
     )
@@ -35,6 +51,7 @@ fn recording_args(args : ArrayView[String]) -> Recording? raise {
     elf_socket,
     atlas_socket,
     mirror_dir,
+    rgbd_dir,
     pending: @deque.Deque([]),
   })
 }

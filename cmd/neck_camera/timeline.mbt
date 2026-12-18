@@ -10,6 +10,7 @@ priv struct Clock {
 priv struct Picture {
   sequence : Int32
   pts_us : Int64
+  depth_us : Int64?
   received_ms : Int64
   jpeg : Bytes
 }
@@ -151,7 +152,7 @@ fn Timeline::pair(
       }
     }
   }
-  {
+  let payload : Json = {
     "sequence": Json(frame.sequence),
     "camera_us": Json(frame.pts_us.to_string()),
     "camera_ms": Json(camera_ms.to_double()),
@@ -170,4 +171,8 @@ fn Timeline::pair(
       Json(skew.to_int())
     },
   }
+  if frame.depth_us is Some(stamp) && payload is Object(fields) {
+    fields["depth_us"] = Json(stamp.to_string())
+  }
+  payload
 }

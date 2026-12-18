@@ -21,7 +21,7 @@ fn example_pose(stamp : String, commit : Double) -> Mirror {
 
 ///|
 fn example_frame(pts_us : Int64) -> Picture {
-  { sequence: 1, pts_us, received_ms: 1040L, jpeg: b"", }
+  { sequence: 1, pts_us, depth_us: None, received_ms: 1040L, jpeg: b"", }
 }
 
 ///|

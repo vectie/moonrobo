@@ -16,7 +16,7 @@ fn stamped_command(device : String) -> String {
 ///|
 async fn read_stamped(
   reader : &@io.Reader,
-  yield_frame : (Int64, Bytes) -> Unit,
+  yield_frame : (Int64, Int64?, Bytes) -> Unit,
 ) -> Unit {
   let mut microseconds = false
   while reader.read_until("\n") is Some(line) {
@@ -33,6 +33,11 @@ async fn read_stamped(
     }
     let pts_us = @string.parse_int64(fields[2].trim())
     let size = @string.parse_int(fields[4].trim())
+    let depth = match fields.get(6) {
+      Some(field) if field.trim().has_prefix("depth_us=") =>
+        Some(@string.parse_int64(field.trim()[9:]))
+      _ => None
+    }
     guard size >= 4 && size <= 2_000_000 else {
       fail("Invalid D455 JPEG size \{size}")
     }
@@ -40,6 +45,6 @@ async fn read_stamped(
     guard jpeg.has_prefix(b"\xff\xd8") && jpeg.has_suffix(b"\xff\xd9") else {
       fail("D455 timestamp and JPEG are out of sync")
     }
-    yield_frame(pts_us, jpeg)
+    yield_frame(pts_us, depth, jpeg)
   }
 }
