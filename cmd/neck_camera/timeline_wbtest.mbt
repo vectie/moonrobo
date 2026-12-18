@@ -59,6 +59,33 @@ test "closest sample uses source time, SSH jitter cannot reorder a pair" {
 }
 
 ///|
+test "a delayed mirror write does not shift the DDS clock in either direction" {
+  let clock : Clock = { offset_ms: 0, rtt_ms: 2, }
+  let timeline = Timeline::new(clock, clock)
+  timeline.observe(example_pose("2000000000", 1000), 1020L)
+  // DDS moves 20 ms while a delayed write advances mtime by 125 ms.
+  timeline.observe(example_pose("2020000000", 1125), 1130L)
+  assert_false(
+    timeline.ready({ ..example_frame(1070000L), received_ms: 1125L, }, 1130L),
+  )
+  assert_true(
+    timeline.pair(example_frame(1070000L))
+    is { "pose": { "time_ms": 1020, .. }, "skew_ms": -50, .. },
+  )
+  assert_true(
+    timeline.pair(example_frame(1120000L)) is { "gap": true, "pose": Null, .. },
+  )
+  timeline.observe(example_pose("2160000000", 1160), 1180L)
+  assert_true(
+    timeline.pair(example_frame(1160000L)) is { "gap": false, "skew_ms": 0, .. },
+  )
+  timeline.observe(example_pose("1800000000", 1180), 1200L)
+  assert_true(
+    timeline.pair(example_frame(1180000L)) is { "gap": true, "pose": Null, .. },
+  )
+}
+
+///|
 test "replay marks lost pictures, missing telemetry and clock resets" {
   let clock : Clock = { offset_ms: 0, rtt_ms: 2, }
   let timeline = Timeline::new(clock, clock)

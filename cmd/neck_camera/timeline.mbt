@@ -67,7 +67,15 @@ fn Timeline::observe(
     if last.raw.status.source_ns == raw.status.source_ns {
       return
     }
-    if (last.source_offset_ms - offset).abs() > 100L ||
+    // A late mirror commit increases the apparent offset. Keep mapping
+    // that sample by its DDS time instead of making it look fresh. Compare
+    // recovery against the established clock, not the late commit.
+    let previous_source = last.raw.mirror_ms.to_int64() - last.source_offset_ms
+    let anchor = last.time_ms -
+      previous_source -
+      self.atlas.offset_ms.to_int64()
+    if source_ms < previous_source ||
+      anchor - offset > 100L ||
       mirrored < last.raw.mirror_ms.to_int64() {
       self.poses.clear()
       self.reset = true
