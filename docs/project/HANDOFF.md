@@ -1,5 +1,21 @@
 # MoonRobo handoff
 
+## 2026-12-18 · E1 reach preview
+
+- ELF exposed D455 Z16 on the video capture interface at USB 1.0. The
+  by-ID index 0 was color. Confirm formats before reading either device.
+  Starting color first, then depth a second later with eight buffers,
+  sustained [both streams at 29.96 fps](../qualification/E1_SHADOW_REACH_20261218.md).
+  Matching dimensions alone cannot register depth to color.
+- A straight E1 elbow can trap a local fit at its extension stop. The
+  shadow compares a bent seed and preserves the original first and last
+  samples. A small simulated residual gives no bound on physical error.
+  Archived strokes showed roughly 30 mm p95 separation between commanded
+  and feedback-derived tip positions.
+- The depth importer requires the exact camera and transform timestamps.
+  A pose seek must also invalidate a pending file read. The ordinary RGB
+  recording supplies no calibrated extrinsics or depth.
+
 ## 2026-12-18 · ELF storage
 
 - The 28.9 GiB eMMC is split between root and a persistent `/userdata`

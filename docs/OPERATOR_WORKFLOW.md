@@ -107,6 +107,27 @@ For **Waiting for D455 frames**, point the desktop host at a
 and check that its first frame has been published. The same directory
 supports observation and later replay.
 
+## How do I preview a reach from a measured frame?
+
+In **D455 and measured pose**, choose **Preview reach** on a paired frame.
+This pauses playback. The grid replaces the photo with a virtual target
+plane 350 mm forward of the base. The 3D view shows a copy of the pose.
+The measured joint readout stays on the original observation.
+
+1. Pick the left or right arm. Click a point on the grid, or focus it
+   and use the arrow keys. Hold Shift for single-pixel steps.
+2. Scrub the path slider from the measured start through the reach and
+   back. Blue follows the forearm tip. Orange marks the target. Check
+   the distance at reach and the smallest forearm-to-plane gap along
+   the sampled path. Other obstacles, the hand and contact are unmodelled.
+3. **Discard preview**, seek, play or return to live to restore the
+   recorded pose. An unpaired frame or a gap disables the preview.
+
+**Use aligned depth for this frame** accepts a [local calibrated JSON file](qualification/E1_SHADOW_REACH_20261218.md#aligned-depth-input).
+Only then can you pick the recorded image directly. Missing depth clears
+the proposal. The current RGB recorder does not generate this file.
+All previews stay in the browser.
+
 ## Can the E1 arm reach a point from a different pose?
 
 Select a Noetix E1 workspace and expand **Robot → Simulator → Noetix E1 ·

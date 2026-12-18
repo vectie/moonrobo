@@ -60,11 +60,15 @@ flowchart LR
 
 ## Delivery order
 
-Phases 1–3 are implemented in [Robot → Simulator](../OPERATOR_WORKFLOW.md#what-did-the-e1-see-at-this-pose).
-See the [offline results](../qualification/E1_REHEARSAL_20261218.md) and
-[D455 and E1 timing measurements](../qualification/E1_LOW_LATENCY_20261218.md).
-An independent visible motion event remains unverified. Phases 4–6 depend
-on calibration and a separately commissioned setup.
+Phases 1–2 passed the [offline checks](../qualification/E1_REHEARSAL_20261218.md).
+Phase 3 passed [live pairing, timing and replay](../qualification/E1_LOW_LATENCY_20261218.md).
+Its independent visible motion check remains open. The recorded arms stayed
+still and the camera faced the room.
+
+Phase 4 has a [working simulated reach](../OPERATOR_WORKFLOW.md#how-do-i-preview-a-reach-from-a-measured-frame)
+from a measured pose. The [test record](../qualification/E1_SHADOW_REACH_20261218.md)
+separates sensor throughput, synthetic depth, archival feedback and remaining
+physical calibration. Phases 5–6 remain outside this read-only workflow.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |
