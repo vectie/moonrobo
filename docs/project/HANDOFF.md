@@ -17,10 +17,17 @@
 - The committed mirror file can change between stat and read. The timed
   follower reads both through one open handle. The deployed September
   Moon toolchain needs the [older import syntax](../../cmd/neck_camera/README.md#paired-e1-observations).
-- The existing LunaNexa SSH route carried the 30 fps H.264 stream. Full
-  JPEG at quality 5 fell behind by seconds. A fixed four-frame queue then
-  added another 133 ms to the display path. Keep source cadence for replay
-  and start live viewing at the newest pair. See the [measured intervals](../qualification/E1_OBSERVATION_20261218.md).
+- High-quality JPEG at `-q:v 5` fell behind by seconds on the original
+  route. The [current 30 fps path](../qualification/E1_LOW_LATENCY_20261218.md)
+  uses one 4:2:0 JPEG encode at `-q:v 13`. A fixed four-frame delay adds
+  133 ms. Keep source cadence for replay and follow the newest pair live.
+- Run a single Atlas receiver with `receive DIR --camera` for paired
+  capture. The regular 80 ms mirror skips samples. A late atomic write
+  can make a DDS timestamp look 105 ms newer if the clock is re-anchored
+  to that write. Keep the established mapping through the delay and recovery.
+- Distinguish the Atlas–ELF LAN hop from the Mac access route. This Mac
+  needed LunaNexa to reach Atlas. Check the SSH peer when reusing a socket
+  because the master already selected its route.
 - An ELF filesystem with free inodes can still reject an SSH key write
   when ordinary user blocks reach zero. Check available blocks and verify
   a fresh key-only session with control connection reuse disabled.

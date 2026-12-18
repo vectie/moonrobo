@@ -28,13 +28,27 @@ snapshot and status routes for an immersive camera view and neck preview.
 
 ## Paired E1 observations
 
-Run the existing [receive-only mirror](../../deploy/e1/README.md) once on
-Atlas. Leave the robot in its current mode. Use separate already-open SSH
-control connections to ELF and Atlas via the lab's LunaNexa access route.
-The deployed ELF has V4L2, FFmpeg with libx264 and GNU date. The Mac needs
-FFmpeg with NUT, H.264 and MJPEG support. Atlas runs Moon and the timed
-follower from this checkout. Keep the mirror and capture directories
-separate. The capture directory must be new.
+On Atlas, use the [receive-only setup](../../deploy/e1/README.md#receive-only-telemetry-and-website)
+with a driver built from this checkout. Set `MIRROR` to an absolute Atlas
+directory. Use one receiver and leave the robot in its current mode.
+
+```sh
+"$MOONROBO_E1_BIN" receive "$MIRROR" --camera
+```
+
+The camera option exposes each fresh sample from the 20 ms status loop.
+ELF needs V4L2, FFmpeg with MJPEG and GNU date. The Mac relays JPEG packets
+without invoking FFmpeg. Atlas runs Moon and the timed follower.
+
+On the Mac, set `ATLAS_SOCKET` and `ELF_SOCKET` to two unused local socket
+paths. If the Mac can reach both hosts directly, open a direct SSH control
+connection to each. For the measured route from outside the robot subnet,
+use the existing LunaNexa Atlas profile and let Atlas reach ELF over LAN.
+
+```sh
+ssh -MNf -S "$ATLAS_SOCKET" pblaze3-host
+ssh -MNf -S "$ELF_SOCKET" -o "ProxyCommand=ssh -S $ATLAS_SOCKET -o BatchMode=yes -W %h:%p pblaze3-host" elf@192.168.2.192
+```
 
 For example, from the repository root on the Mac, with `ELF_SOCKET`,
 `ATLAS_SOCKET` and the absolute remote `MIRROR` directory set, stage
@@ -51,7 +65,7 @@ sed -e '/^----$/d' -e 's/@0\.22\.11/@0.20.2/g' deploy/e1/follow.mbtx |
   ssh -S "$ATLAS_SOCKET" pblaze3-host "cat > '$MIRROR/follow.mbtx'"
 ```
 
-Set `CAPTURE` to the same absolute path in both terminals. The recorder
+Set `CAPTURE` to a new absolute Mac directory in both terminals. The recorder
 owns port 4195 and also serves the ordinary camera viewer. A run ends at
 the requested frame count, so 1,500 frames takes about 50 seconds.
 
@@ -71,10 +85,11 @@ At completion, check `summary.json` and the MoonData `indexes/catalog.json`.
 Stop the separately started mirror after use. A capture contains private
 camera images and telemetry. Keep it outside version control.
 
-The paired path uses low-delay H.264 over SSH. NUT carries the source PTS
-to local FFmpeg, which produces JPEG for both the viewer and MoonData.
+ELF encodes each 640 × 480 YUYV frame once as 4:2:0 JPEG at `-q:v 13`.
+The SSH stream carries a microsecond PTS and byte count alongside the
+encoded packet. The viewer, MoonData and the cockpit share those bytes.
 Each pair in `media/imports` has matching numeric JSON and JPEG names.
 The host exposes `/api/e1-observation/latest.json` and those numbered
 payloads. It advertises a frame only after both files are complete.
-Read the [timing results](../../docs/qualification/E1_OBSERVATION_20261218.md)
+Read the [timing results](../../docs/qualification/E1_LOW_LATENCY_20261218.md)
 before interpreting pose skew or frame age.

@@ -14,7 +14,7 @@ durable robot data artifacts.
 - [Noetix E1 replay and reach rehearsal](project/E1_OBSERVATION_AND_REACH.md)
   translates the Skydive study into a phased plan for video, upper-body
   control and manipulation. See the [paired E1 recording](../cmd/neck_camera/README.md#paired-e1-observations)
-  and [live timing results](qualification/E1_OBSERVATION_20261218.md).
+  and [live timing results](qualification/E1_LOW_LATENCY_20261218.md).
 
 - [Cockpit redesign](project/COCKPIT_REDESIGN.md) and its
   [verification results](qualification/COCKPIT_RETURN_20261213.md) show

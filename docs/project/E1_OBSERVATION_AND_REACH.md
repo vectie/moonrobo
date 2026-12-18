@@ -62,7 +62,7 @@ flowchart LR
 
 Phases 1–3 are implemented in [Robot → Simulator](../OPERATOR_WORKFLOW.md#what-did-the-e1-see-at-this-pose).
 See the [offline results](../qualification/E1_REHEARSAL_20261218.md) and
-[D455 and E1 timing measurements](../qualification/E1_OBSERVATION_20261218.md).
+[D455 and E1 timing measurements](../qualification/E1_LOW_LATENCY_20261218.md).
 An independent visible motion event remains unverified. Phases 4–6 depend
 on calibration and a separately commissioned setup.
 

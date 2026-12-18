@@ -1,5 +1,8 @@
 # E1 D455 observation measurements
 
+This is the H.264 baseline. See the [single-encode follow-up](E1_LOW_LATENCY_20261218.md)
+for the current path and the two-route comparison.
+
 2026-12-18 · Noetix E1, D455 RGB, Atlas status mirror, Mac desktop host
 
 [Run a capture](../../cmd/neck_camera/README.md#paired-e1-observations) ·
