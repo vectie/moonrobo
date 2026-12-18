@@ -1,5 +1,13 @@
 # MoonRobo handoff
 
+## 2026-12-18 · ELF storage
+
+- The 28.9 GiB eMMC is split between root and a persistent `/userdata`
+  filesystem. The [verified migration](../qualification/E1_ELF_STORAGE_20261218.md)
+  restored 5.2 GiB of root headroom. Conda and pip keep their home paths.
+  Check both mounts if either appears missing. The x11vnc display retry
+  loop is a noisy syslog source. Its remote access settings are unchanged.
+
 ## 2026-12-18 · E1 paired video and measured pose
 
 - On ELF, V4L2 timestamp auto-detection reported “Unknown timestamps”
