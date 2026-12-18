@@ -179,6 +179,11 @@ async fn main {
       "--bundle", "--format=esm", "--target=esnext", "--minify", "--log-level=warning",
       "--charset=utf8", "--platform=neutral",
     ]
+    if pkg == "e1_rehearsal" {
+      // Keep MJCF whitespace tokens escaped. Editors that trim line ends
+      // would otherwise alter the XML parser inside a template literal.
+      options.push("--supported:template-literal=false")
+    }
     if pkg == "public_theme" ||
       pkg == "public_g1_theme" ||
       pkg.has_suffix("_probes") {
