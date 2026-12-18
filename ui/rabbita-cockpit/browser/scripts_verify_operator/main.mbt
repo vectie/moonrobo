@@ -989,6 +989,12 @@ pub fn initialize(bindings : V) -> V {
           number(started),
         ),
       ])
+      verify_e1_rehearsal(
+        page,
+        click,
+        fits,
+        prop(prop(api_bindings, "dependency_0"), "default"),
+      )
       let simulator : V = call(page, "frameLocator", [
         v("#robot-console-simulator"),
       ])
