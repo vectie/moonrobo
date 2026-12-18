@@ -375,7 +375,6 @@ test "desktop runtime log route returns bounded active run tail" {
       sidecar_path="/bin/sh",
       collector_path="/bin/sh",
       writer_path="/bin/sh",
-      backend=@bridge_sidecar.Native,
       library_path="/bin/sh",
     ),
   )
@@ -475,7 +474,6 @@ test "desktop sidecar execution blocks failed runtime validation" {
       sidecar_path="/bin/sh",
       collector_path="/bin/sh",
       writer_path="/bin/sh",
-      backend=@bridge_sidecar.Native,
       library_path="/bin/sh",
     ),
   )
