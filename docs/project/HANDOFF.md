@@ -1,5 +1,22 @@
 # MoonRobo handoff
 
+## 2026-12-18 · E1 paired video and measured pose
+
+- On ELF, V4L2 timestamp auto-detection reported “Unknown timestamps”
+  after long uptime. Use `mono2abs` for this D455. Converting a wall clock
+  twice, comparing DDS directly to ELF, or using local receipt order all
+  give misleading pairings. The DDS clock differed by about 26 minutes.
+- The committed mirror file can change between stat and read. The timed
+  follower reads both through one open handle. The deployed September
+  Moon toolchain needs the [older import syntax](../../cmd/neck_camera/README.md#paired-e1-observations).
+- The existing LunaNexa SSH route carried the 30 fps H.264 stream. Full
+  JPEG at quality 5 fell behind by seconds. A fixed four-frame queue then
+  added another 133 ms to the display path. Keep source cadence for replay
+  and start live viewing at the newest pair. See the [measured intervals](../qualification/E1_OBSERVATION_20261218.md).
+- An ELF filesystem with free inodes can still reject an SSH key write
+  when ordinary user blocks reach zero. Check available blocks and verify
+  a fresh key-only session with control connection reuse disabled.
+
 ## 2026-12-18 · E1 replay and reach rehearsal
 
 - The bundled `7k-lift` travels several metres. A view anchored to frame

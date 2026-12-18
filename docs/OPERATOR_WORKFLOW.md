@@ -86,6 +86,27 @@ snapshot with no source cannot establish live readiness. The cockpit ignores
 late reports from earlier refreshes and checks the book, robot, bridge,
 runtime endpoint and execution count before presenting live control.
 
+## What did the E1 see at this pose?
+
+In **Robot → Simulator → Noetix E1 · D455 and measured pose**, the D455
+image, the selected joint and the MoonRend model share one frame number.
+Use **Pause** or drag the time slider to inspect a frame. Pick a joint by
+name to see its measured angle. **Play** uses the recorded timestamps.
+**Go live** returns to the newest frame. When capture has stopped, use
+**Latest frame** or **Replay**. Opening this view starts no hardware.
+
+**Camera age at receipt** covers the trip from the camera timestamp to the
+Mac. **Pose − camera** is positive when the selected sample follows the
+picture. A gap label marks missing data. When no sample is close enough,
+the picture stays visible and the pose and angle clear. The model uses
+measured orientation and a fixed base position. The camera looks outward.
+This view cannot establish a camera-to-robot transform or physical clearance.
+
+For **Waiting for D455 frames**, point the desktop host at a
+[recording directory](../cmd/neck_camera/README.md#paired-e1-observations)
+and check that its first frame has been published. The same directory
+supports observation and later replay.
+
 ## Can the E1 arm reach a point from a different pose?
 
 Select a Noetix E1 workspace and expand **Robot → Simulator → Noetix E1 ·

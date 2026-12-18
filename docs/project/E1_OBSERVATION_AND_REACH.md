@@ -50,7 +50,9 @@ flowchart LR
   M --> H[Operator]
   H -->|seek or discard| T
   H -->|adjust a joint| S
-  D[D455 and E1 telemetry] -. future paired capture .-> R
+  D[D455 and E1 telemetry] -->|measured clock offsets| P[Pair at camera time]
+  P -->|publish complete pictures and poses| T
+  P -->|register local payloads| R
   H -. separate reviewed request .-> G[Existing MoonRobo gate]
   G -. device owner .-> E[E1]
   E -. measured feedback .-> D
@@ -58,10 +60,11 @@ flowchart LR
 
 ## Delivery order
 
-Phases 1–2 are implemented in [Robot → Simulator](../OPERATOR_WORKFLOW.md#can-the-e1-arm-reach-a-point-from-a-different-pose).
-The [offline results](../qualification/E1_REHEARSAL_20261218.md) distinguish
-measured residuals from hardware evidence. Phases 3–6 remain planned and
-depend on named captures, calibration or a separately commissioned setup.
+Phases 1–3 are implemented in [Robot → Simulator](../OPERATOR_WORKFLOW.md#what-did-the-e1-see-at-this-pose).
+See the [offline results](../qualification/E1_REHEARSAL_20261218.md) and
+[D455 and E1 timing measurements](../qualification/E1_OBSERVATION_20261218.md).
+An independent visible motion event remains unverified. Phases 4–6 depend
+on calibration and a separately commissioned setup.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |
