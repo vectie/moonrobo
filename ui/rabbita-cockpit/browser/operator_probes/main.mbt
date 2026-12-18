@@ -22,6 +22,37 @@ using @host {
 #export_name("initialize")
 pub fn initialize(bindings : V) -> V {
   ignore(bindings)
+  // Count distinct decoded image presentations at paint opportunities.
+  ignore(put(global_value("globalThis"), "moonrobo_observation_rate", v((image : V) => {
+    let mut previous = image
+    let ages : Array[Double] = []
+    let now = () => number(call(global_value("performance"), "now", []))
+    let start = now()
+    make(global_value("Promise"), [v((resolve : V) => {
+      fn paint() -> Unit {
+        let current = call(global_value("document"), "getElementById", [v("e1-obs-image")])
+        if !same(previous,current) && number(prop(current, "naturalWidth")) == 640 {
+          previous = current
+          let current_ms = number(call(global_value("Date"),"now",[]))
+          ages.push(current_ms - number(prop(prop(current,"dataset"),"cameraMs")))
+        }
+        let elapsed = now() - start
+        if elapsed >= 3000 {
+          ages.sort()
+          let n = ages.length()
+          let report = @host.obj([("fps", v(n.to_double() * 1000 / elapsed))])
+          if n > 0 {
+            put(report,"p50",v(ages[(n - 1) / 2])) |> ignore
+            put(report,"p95",v(ages[(95 * n - 1) / 100])) |> ignore
+          }
+          invoke(resolve, [report]) |> ignore
+        } else {
+          invoke(global_value("requestAnimationFrame"), [v(paint)]) |> ignore
+        }
+      }
+      paint()
+    })])
+  })))
   ignore(
     put(
       global_value("globalThis"),

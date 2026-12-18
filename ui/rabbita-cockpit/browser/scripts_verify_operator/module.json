@@ -25,6 +25,7 @@
     "moonrobo_operator_probe_12",
     "moonrobo_operator_probe_13",
     "moonrobo_operator_probe_14",
-    "moonrobo_operator_probe_15"
+    "moonrobo_operator_probe_15",
+    "moonrobo_observation_rate"
   ]
 }
