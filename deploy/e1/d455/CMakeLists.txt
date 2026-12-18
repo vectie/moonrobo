@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+project(moonrobo_d455 LANGUAGES CXX)
+
+find_package(realsense2 CONFIG REQUIRED)
+find_path(TURBOJPEG_INCLUDE_DIR turbojpeg.h REQUIRED)
+find_library(TURBOJPEG_LIBRARY turbojpeg REQUIRED)
+add_executable(capture capture.cpp)
+target_compile_features(capture PRIVATE cxx_std_17)
+target_include_directories(capture PRIVATE ${TURBOJPEG_INCLUDE_DIR})
+target_link_libraries(capture PRIVATE realsense2::realsense2 ${TURBOJPEG_LIBRARY})
