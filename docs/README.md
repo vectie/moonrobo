@@ -11,6 +11,10 @@ durable robot data artifacts.
 
 ## Reading Map
 
+- [Noetix E1 replay and reach rehearsal](project/E1_OBSERVATION_AND_REACH.md)
+  translates the Skydive study into a phased plan for video, upper-body
+  control and manipulation, starting in the offline simulator.
+
 - [Cockpit redesign](project/COCKPIT_REDESIGN.md) and its
   [verification results](qualification/COCKPIT_RETURN_20261213.md) show
   how to resume work and find a specific receipt on desktop and phone.
