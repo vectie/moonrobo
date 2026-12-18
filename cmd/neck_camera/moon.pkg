@@ -1,4 +1,7 @@
 import {
+  "vectie/moonnum/geometry" @geo,
+  "vectie/moonnum/linalg",
+  "vectie/moonphys/articulation" @art,
   "vectie/moonrobo/src/moondata_capture",
   "vectie/moonrobo/src/moondata_ingest",
   "vectie/moonrobo/src/moondata_core",

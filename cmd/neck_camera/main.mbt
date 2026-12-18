@@ -112,6 +112,10 @@ async fn send_bytes(
 ///|
 async fn main {
   let args = @env.args()
+  if args.get(1) is Some("--fit-base" | "--fit-floor") {
+    calibrate(args[1:])
+    return
+  }
   let recording = recording_args(args[1:])
   let ssh_socket = match recording {
     Some(rec) => rec.elf_socket
