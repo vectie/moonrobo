@@ -78,6 +78,22 @@ async fn verify_e1_observation(
   equal(wait(() => call(at("#e1-obs-angle"), "innerText", [])), v(expected))
   equal(wait(() => call(at("#e1-obs-time"), "inputValue", [])), v(frame))
   let shot = @host.text(env, "MOONROBO_OBSERVATION_SCREENSHOT")
+  async fn read(selector : String) -> V {
+    wait(() => call(at(selector), "innerText", []))
+  }
+  async fn key(key : String) -> Unit {
+    wait(() => call(at("#e1-obs-board"), "press", [v(key)])) |> ignore
+  }
+  press("#e1-obs-reach")
+  equal(visible("#e1-obs-path"), v(true))
+  equal(read("#e1-obs-phase"), v("Reach"))
+  equal(read("#e1-obs-coords"), v("(170, 290) → XYZ 350 / 209 / 79 mm"))
+  equal(read("#e1-obs-angle"), v(expected))
+  @host.call_void(global_value("console"), "log", [
+    v("Simulated left tip miss and plane clearance"),
+    read("#e1-obs-miss"),
+    read("#e1-obs-clearance"),
+  ])
   for width in [320, 390, 1360] {
     wait(() => {
       call(page, "setViewportSize", [
@@ -87,6 +103,93 @@ async fn verify_e1_observation(
     |> ignore
     wait(() => invoke(fits, [])) |> ignore
     if shot != "" && width != 390 {
+      wait(() => {
+        call(at("#e1-observation"), "screenshot", [
+          obj([("path", v("\{shot}-shadow-\{width}.png"))]),
+        ])
+      })
+      |> ignore
+    }
+  }
+  press("#e1-obs-board")
+  @host.call_void(check, "ok", [
+    v(@host.string(read("#e1-obs-coords")).has_prefix("(3")),
+  ])
+  wait(() => call(at("#e1-obs-side"), "selectOption", [v("right")])) |> ignore
+  wait(() => call(at("#e1-obs-step"), "fill", [v("40")])) |> ignore
+  equal(read("#e1-obs-phase"), v("Measured pose"))
+  equal(read("#e1-obs-angle"), v(expected))
+  press("#e1-obs-reach")
+  equal(visible("#e1-obs-board"), v(false))
+  press("#e1-obs-reach")
+  equal(read("#e1-obs-coords"), v("(469, 290) → XYZ 350 / -209 / 79 mm"))
+  @host.call_void(global_value("console"), "log", [
+    v("Simulated right tip miss and plane clearance"),
+    read("#e1-obs-miss"),
+    read("#e1-obs-clearance"),
+  ])
+  key("Shift+ArrowRight")
+  equal(read("#e1-obs-coords"), v("(470, 290) → XYZ 350 / -211 / 79 mm"))
+  // Only one pixel has valid synthetic depth. The rest must clear the fit.
+  let depth = call(make(global_value("Array"), [v(640 * 480)]), "fill", [v(0)])
+  put(depth, (290 * 640 + 470).to_string(), v(350)) |> ignore
+  async fn attach(stamp : String) -> Unit {
+    let fixture = obj([
+      ("camera_us", v(stamp)),
+      ("pose_us", v(stamp)),
+      ("stationary", v(true)),
+      ("fx", v(250)),
+      ("fy", v(250)),
+      ("cx", v(319.5)),
+      ("cy", v(239.5)),
+      ("origin_m", sequence([v(0), v(0), v(0.15)])),
+      ("optical_to_base_xyzw", sequence([v(-0.5), v(0.5), v(-0.5), v(0.5)])),
+      ("support_z_m", v(-0.35)),
+      ("aligned_mm", depth),
+    ])
+    let bytes = call(global_value("Buffer"), "from", [
+      call(global_value("JSON"), "stringify", [fixture]),
+    ])
+    wait(() => {
+      call(at("#e1-obs-depth"), "setInputFiles", [
+        obj([
+          ("name", v("synthetic.json")),
+          ("mimeType", v("application/json")),
+          ("buffer", bytes),
+        ]),
+      ])
+    })
+    |> ignore
+  }
+  attach("different-frame")
+  wait(() => {
+    call(at("#e1-obs-source:has-text('Choose calibrated depth')"), "waitFor", [])
+  })
+  |> ignore
+  equal(visible("#e1-obs-path"), v(false))
+  attach(@host.text(row, "camera_us"))
+  wait(() => {
+    call(at("#e1-obs-source:has-text('Imported depth')"), "waitFor", [])
+  })
+  |> ignore
+  equal(visible("#e1-obs-path"), v(true))
+  key("ArrowLeft")
+  equal(visible("#e1-obs-path"), v(false))
+  equal(visible("#e1-obs-problem"), v(true))
+  key("ArrowRight")
+  equal(visible("#e1-obs-path"), v(true))
+  seek(if frame == "1" { "2" } else { "1" })
+  equal(visible("#e1-obs-shadow"), v(false))
+  seek(frame)
+  if shot != "" {
+    for width in [320, 1360] {
+      wait(() => {
+        call(page, "setViewportSize", [
+          obj([("width", v(width)), ("height", v(890))]),
+        ])
+      })
+      |> ignore
+      wait(() => invoke(fits, [])) |> ignore
       wait(() => {
         call(at("#e1-observation"), "screenshot", [
           obj([("path", v("\{shot}-\{width}.png"))]),
@@ -101,6 +204,7 @@ async fn verify_e1_observation(
     equal(visible("#e1-obs-gap"), v(true))
     equal(visible("#e1-obs-unpaired"), v(true))
     equal(visible("#e1-obs-scene canvas"), v(false))
+    equal(wait(() => call(at("#e1-obs-reach"), "isDisabled", [])), v(true))
   }
   seek("1")
   press("#e1-obs-play")
