@@ -92,7 +92,8 @@ async fn verify_e1_observation(
     let board = at("#e1-obs-board")
     // Probe recorded pixels in the December 18 room capture. Browser
     // pointer coordinates are rounded, so print the actual selected pixel.
-    for (u, y) in [(38, 222), (382, 216), (277, 204)] {
+    let points = [(38, 222), (382, 216), (277, 204)]
+    async fn pick(u : Int32, y : Int32) -> Unit {
       let box = wait(() => call(board, "boundingBox", []))
       let x = number(prop(box, "width")) * (u.to_double() + 0.5) / 640
       let top = number(prop(box, "height")) * (y.to_double() + 0.5) / 480
@@ -102,6 +103,9 @@ async fn verify_e1_observation(
         ])
       })
       |> ignore
+    }
+    for (u, y) in points {
+      pick(u, y)
       equal(visible("#e1-obs-problem"), v(false))
       equal(visible("#e1-obs-coords"), v(true))
       @host.call_void(global_value("console"), "log", [
@@ -128,6 +132,38 @@ async fn verify_e1_observation(
         })
         |> ignore
       }
+    }
+    // Optional test-only output of --fit-base with synthetic base
+    // coordinates. All three room points should remain out of reach.
+    let simulated = @host.text(env, "MOONROBO_VERIFY_SIMULATED_MOUNT")
+    if simulated != "" {
+      let side = at("#e1-obs-side")
+      wait(() => call(at("#e1-obs-depth"), "setInputFiles", [v(simulated)]))
+      |> ignore
+      wait(() => {
+        call(at("#e1-obs-source:has-text('Imported depth')"), "waitFor", [])
+      })
+      |> ignore
+      for arm in ["left", "right"] {
+        wait(() => call(side, "selectOption", [v(arm)])) |> ignore
+        for (u, y) in points {
+          pick(u, y)
+          equal(visible("#e1-obs-path"), v(true))
+          equal(read("#e1-obs-phase"), v("Reach"))
+          equal(
+            read("#e1-obs-problem"),
+            v("The fitted tip misses the target by more than 2 mm."),
+          )
+          equal(read("#e1-obs-angle"), v(expected))
+          @host.call_void(global_value("console"), "log", [
+            v("Simulated mount"),
+            v(arm),
+            read("#e1-obs-coords"),
+            read("#e1-obs-miss"),
+          ])
+        }
+      }
+      wait(() => call(side, "selectOption", [v("left")])) |> ignore
     }
     press("#e1-obs-reach")
     equal(visible("#e1-obs-board"), v(false))
