@@ -50,7 +50,7 @@ async test "FFmpeg tee preserves epoch PTS and JPEG ordering without a camera" {
     "-f",
     "lavfi",
     "-i",
-    "testsrc=size=96x48:rate=15:duration=0.21",
+    "testsrc=size=96x48:rate=30:duration=0.2",
     "-map",
     "0:v:0",
     "-copyts",
@@ -60,8 +60,10 @@ async test "FFmpeg tee preserves epoch PTS and JPEG ordering without a camera" {
     "1:1000000",
     "-c:v",
     "mjpeg",
+    "-pix_fmt",
+    "yuvj420p",
     "-q:v",
-    "5",
+    "13",
     "-threads",
     "1",
     "-f",
@@ -74,43 +76,31 @@ async test "FFmpeg tee preserves epoch PTS and JPEG ordering without a camera" {
   let timestamps = []
   read_stamped(reader, (pts, _) => timestamps.push(pts))
   assert_eq(timestamps, [
-    1762560000000000L, 1762560000066667L, 1762560000133333L, 1762560000200000L,
+    1762560000000000L, 1762560000033333L, 1762560000066667L, 1762560000100000L, 1762560000133333L,
+    1762560000166667L,
   ])
 }
 
 ///|
-async test "compressed 30 Hz transport preserves epoch PTS across both FFmpeg processes" {
-  if @env.get_env_var("MOONROBO_FFMPEG_TEST") != Some("1") {
-    return
-  }
-  @async.with_task_group(group => {
-    let (input, output) = @process.pipe()
-    let encoder = @process.spawn(
-      group,
-      "ffmpeg",
-      [
-        "-nostdin", "-loglevel", "error", "-itsoffset", "1762560000", "-f", "lavfi",
-        "-i", "testsrc=size=96x48:rate=30:duration=0.2", "-map", "0:v:0", "-copyts",
-        "-fps_mode", "passthrough", "-enc_time_base", "1:1000000", "-pix_fmt", "yuv420p",
-        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-f",
-        "nut", "-flush_packets", "1", "pipe:1",
-      ],
-      stdout=output,
-    )
-    let (code, bytes, errors) = @process.collect_output(
-      "ffmpeg",
-      decode_args(),
-      stdin=input,
-    )
-    guard code == 0 else { fail(errors.text()) }
-    assert_eq(encoder.wait(), 0)
-    let reader = @io.MemoryReader() <| writer => { writer.write(bytes) }
-    defer reader.close()
-    let timestamps = []
-    read_stamped(reader, (pts, _) => timestamps.push(pts))
-    assert_eq(timestamps, [
-      1762560000000000L, 1762560000033333L, 1762560000066667L, 1762560000100000L,
-      1762560000133333L, 1762560000166667L,
-    ])
+async test "the JPEG published by the relay is stored unchanged beside its pose" {
+  let root = @fs.tmpdir(prefix="e1-jpeg-")
+  defer @fs.rmdir(root, recursive=true)
+  @fs.mkdir(root + "/media/imports", recursive=true)
+  let rec = recording_args(["--observe", root, "1", "elf", "atlas", "/mirror"]).unwrap()
+  let jpeg = b"\xff\xd8\xff\xe1\x00\x06E1\x00\x01\xff\xd9"
+  rec.pending.push_back({
+    sequence: 1,
+    pts_us: 1000000L,
+    received_ms: 1015L,
+    jpeg,
   })
+  let clock : Clock = { offset_ms: 0, rtt_ms: 1, }
+  let timeline = Timeline::new(clock, clock)
+  timeline.observe(example_pose("2000000000", 1000), 1012L)
+  assert_eq(record_pairs(rec, timeline), 1000L)
+  assert_eq(@fs.read_file(root + "/media/imports/1.jpg").binary(), jpeg)
+  assert_true(
+    @fs.read_file(root + "/media/imports/1.json").json()
+    is { "sequence": 1, "camera_us": "1000000", "skew_ms": 0, .. },
+  )
 }

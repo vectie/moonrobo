@@ -6,52 +6,11 @@ const STAMPED_OUTPUT = "[f=framecrc:flush_packets=1]pipe:1|[f=image2pipe:flush_p
 ///|
 // The commissioned D455 supplies monotonic V4L2 timestamps. Convert to
 // ELF wall time explicitly. Auto-detection fails on ELF after long uptime.
-fn stamped_command(device : String, compressed~ : Bool) -> String {
+fn stamped_command(device : String) -> String {
   let capture = "ffmpeg -nostdin -hide_banner -loglevel error -f v4l2 -input_format yuyv422 -video_size 640x480 -framerate 30 -timestamps mono2abs -i \{device} -map 0:v:0 -copyts -vsync 0 -enc_time_base 1:1000000"
-  if compressed {
-    // NUT carries full epoch PTS. B-frames would delay the matching pose.
-    capture +
-    " -pix_fmt yuv420p -c:v libx264 -preset superfast -tune zerolatency -g 30 -crf 23 -maxrate 1050k -bufsize 200k -threads 2 -f nut -flush_packets 1 pipe:1"
-  } else {
-    // Keep the camera-only viewer usable without a local FFmpeg install.
-    capture + " -c:v mjpeg -q:v 13 -threads 1 -f tee '\{STAMPED_OUTPUT}'"
-  }
-}
-
-///|
-fn decode_args() -> Array[String] {
-  [
-    "-nostdin",
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-probesize",
-    "32",
-    "-analyzeduration",
-    "1",
-    "-threads",
-    "1",
-    "-f",
-    "nut",
-    "-i",
-    "pipe:0",
-    "-map",
-    "0:v:0",
-    "-copyts",
-    "-fps_mode",
-    "passthrough",
-    "-enc_time_base",
-    "1:1000000",
-    "-c:v",
-    "mjpeg",
-    "-q:v",
-    "4",
-    "-threads",
-    "1",
-    "-f",
-    "tee",
-    STAMPED_OUTPUT,
-  ]
+  // One encode on ELF. The same packets go to MJPEG, MoonData and the cockpit.
+  capture +
+  " -pix_fmt yuvj420p -c:v mjpeg -q:v 13 -threads 1 -f tee '\{STAMPED_OUTPUT}'"
 }
 
 ///|

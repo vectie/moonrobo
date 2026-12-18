@@ -39,23 +39,6 @@ async fn capture_once(
   @async.with_task_group(group => {
     let (reader, output) = @process.read_from_process()
     defer reader.close()
-    let compressed = recording is Some(_)
-    let remote_output = if compressed {
-      let (input, remote) = @process.pipe()
-      ignore(
-        @process.spawn(
-          group,
-          "ffmpeg",
-          decode_args(),
-          stdin=input,
-          stdout=output,
-          no_wait=true,
-        ),
-      )
-      remote
-    } else {
-      output
-    }
     let child = @process.spawn(
       group,
       "ssh",
@@ -71,9 +54,9 @@ async fn capture_once(
         "-o",
         "ServerAliveCountMax=2",
         "elf@192.168.2.192",
-        stamped_command(device, compressed~),
+        stamped_command(device),
       ],
-      stdout=remote_output,
+      stdout=output,
       no_wait=true,
     )
     read_stamped(reader, (pts_us, frame) => {
