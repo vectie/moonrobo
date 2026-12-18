@@ -20,7 +20,7 @@ fn receive_save(v_path : V, v_value : V) -> V raise {
 }
 
 ///|
-fn receive_main() -> V raise {
+fn receive_main(camera~ : Bool) -> V raise {
   let mut v_out = obj_none()
   let mut v_mapping = obj_none()
   let mut v_participant = obj_none()
@@ -268,7 +268,11 @@ fn receive_main() -> V raise {
           v_baseline = call(v_q, "copy", [])
           v_orientation0 = invoke(built("list"), [v_orientation])
         }
-        if truth(
+        // The camera consumer pairs 30 Hz pictures against this reader's
+        // existing 20 ms samples. Publish each new sample for that consumer
+        // while keeping the ordinary mirror's 80 ms write interval.
+        if camera ||
+          truth(
             op("ge", [
               op("sub", [
                 call(dependency("time"), "monotonic", []),

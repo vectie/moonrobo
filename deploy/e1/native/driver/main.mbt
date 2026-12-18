@@ -18,7 +18,7 @@ fn run(args : Array[String]) -> Unit raise {
       "audit_actor_targets" => audit_actor_targets_main()
       "audit_shadow_hold_effort" => audit_shadow_hold_effort_main()
       "robot_fixture" => robot_fixture_main()
-      "receive" => receive_main()
+      "receive" => receive_main(camera=args.get(3) == Some("--camera"))
       "observe" => observe_main()
       "preflight" => preflight_main()
       _ => fail("Unknown E1 command")

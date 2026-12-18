@@ -76,6 +76,12 @@ export CYCLONEDDS_URI="file://$PWD/dds-robot.example.xml"
 "$MOONROBO_E1_BIN" receive /tmp/e1-mirror
 ```
 
+For a [paired D455 recording](../../cmd/neck_camera/README.md#paired-e1-observations)
+append `--camera` to this same `receive` invocation. The reader then publishes
+every new sample from its existing 20 ms loop to the same atomic file.
+Without this option the usual 80 ms write interval remains in effect.
+Run one receiver, and point the camera follower at its directory.
+
 `receive` dynamically resolves the advertised status schema, validates IDs
 0–23 and writes 23 named joint positions plus IMU to an atomic local pose file.
 It creates no motor or mode publishers. The website fixes root position; IMU
