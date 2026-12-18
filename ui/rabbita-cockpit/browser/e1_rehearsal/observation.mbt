@@ -221,7 +221,10 @@ fn mount_observation(root : V, bindings : V) -> V {
     "onclick",
     v(() => {
       panel.change(Follow)
-      panel.show(panel.latest)
+      panel.cursor = 0
+      if panel.next_live() is Some(next) {
+        panel.show(next)
+      }
     }),
   )
   |> ignore

@@ -80,11 +80,18 @@ fn replay_delay(origin : Double, camera_ms : Double, now : Double) -> Double {
 }
 
 ///|
-/// Only the newest unpresented frame can follow the in-flight decode.
-/// Replay still presents every sequence, even during a burst of new frames.
+/// The 80 ms mirror can release three consecutive pictures together.
+/// Start four pictures behind the live edge. Catch up after longer stalls
+/// without accumulating a queue or skipping ordinary bursts.
 fn Observation::next_live(self : Observation) -> Int32? {
   if self.mode == Follow && !self.pending && self.latest > self.cursor {
-    Some(self.latest)
+    if self.stopped {
+      Some(self.latest)
+    } else if self.cursor == 0 || self.latest - self.cursor > 10 {
+      Some((self.latest - 4).max(1))
+    } else {
+      Some(self.cursor + 1)
+    }
   } else {
     None
   }
@@ -132,6 +139,7 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
     fn display() {
       guard current() else { return }
       self.pending = false
+      put(prop(image, "dataset"), "cameraMs", prop(frame, "camera_ms")) |> ignore
       self.present(frame, image)
       if self.mode == Replay {
         if self.cursor == self.latest {
@@ -143,12 +151,14 @@ fn Observation::show(self : Observation, sequence : Int32) -> Unit {
         self.show(next)
       }
     }
-    if self.mode == Replay {
-      let delay = replay_delay(
-        self.replay_origin,
-        scalar(frame, "camera_ms"),
-        observation_now(),
-      )
+    if self.mode == Replay || (self.mode == Follow && !self.stopped) {
+      let camera_ms = scalar(frame, "camera_ms")
+      let now = observation_now()
+      if self.mode == Follow && (sequence != self.cursor + 1 ||
+        self.cursor == 0 || (self.replay_origin + camera_ms - now).abs() > 100) {
+        self.replay_origin = now - camera_ms
+      }
+      let delay = replay_delay(self.replay_origin, camera_ms, now)
       self.replay_timer = @host.number(
         invoke(global_value("setTimeout"), [v(display), v(delay)]),
       ).to_int()

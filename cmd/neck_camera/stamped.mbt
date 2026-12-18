@@ -11,7 +11,7 @@ fn stamped_command(device : String, compressed~ : Bool) -> String {
   if compressed {
     // NUT carries full epoch PTS. B-frames would delay the matching pose.
     capture +
-    " -pix_fmt yuv420p -c:v libx264 -preset ultrafast -tune zerolatency -g 30 -crf 21 -maxrate 1600k -bufsize 300k -threads 2 -f nut -flush_packets 1 pipe:1"
+    " -pix_fmt yuv420p -c:v libx264 -preset superfast -tune zerolatency -g 30 -crf 23 -maxrate 1050k -bufsize 200k -threads 2 -f nut -flush_packets 1 pipe:1"
   } else {
     // Keep the camera-only viewer usable without a local FFmpeg install.
     capture + " -c:v mjpeg -q:v 13 -threads 1 -f tee '\{STAMPED_OUTPUT}'"
