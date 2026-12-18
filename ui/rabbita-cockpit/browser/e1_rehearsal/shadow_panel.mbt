@@ -30,7 +30,8 @@ fn shadow_markup() -> String {
     #|      <span>Minimum plane clearance</span><strong id="e1-obs-clearance" translate="no"></strong>
     #|    </div>
     #|  </div>
-    #|  <p>Pick a point or use arrow keys. Scrub the simulated path. Only forearm clearance above a plane is estimated.</p>
+    #|  <p id="e1-obs-instructions">Pick a point or use arrow keys. Scrub the simulated path. Only forearm clearance above a plane is estimated.</p>
+    #|  <p id="e1-obs-optical" hidden>Choose a pixel for camera XYZ. A measured camera-to-base transform is needed to preview this reach.</p>
     #|  <details><summary>Use aligned depth for this frame</summary>
     #|    <label>Calibrated depth JSON<input type="file" id="e1-obs-depth" accept=".json,application/json"></label>
     #|  </details>
@@ -66,6 +67,7 @@ fn Observation::discard_shadow(self : Observation) -> Unit {
     put(self.at(id), "hidden", v(true)) |> ignore
   }
   write(self.at("reach"), "Preview reach")
+  put(self.at("inspect"), "disabled", v(false)) |> ignore
 }
 
 ///|
@@ -107,15 +109,12 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
   |> ignore
   let left = @host.text(self.at("side"), "value") == "left"
   let problem = self.at("problem")
-  guard shadow.plane.lift(shadow.u, shadow.v) is Some(point) &&
-    shadow.rig.shadow(row[:].to_owned(), left, point, shadow.plane.support_z_m)
-    is Some(path) else {
+  guard shadow.plane.lift(shadow.u, shadow.v) is Some(point) else {
     self.measured(shadow)
     put(problem, "hidden", v(false)) |> ignore
     write(problem, "No valid depth here. Pick another point.")
     return
   }
-  shadow.path = Some(path)
   let xyz = [point.x, point.y, point.z].map(x => fixed(1000 * x, 0)).join(" / ")
   write(
     self.at("coords"),
@@ -127,6 +126,21 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
     xyz +
     " mm",
   )
+  put(problem, "hidden", v(true)) |> ignore
+  guard shadow.plane.optical_to_base is Some(_) else { return }
+  guard shadow.rig.shadow(
+      row[:].to_owned(),
+      left,
+      point,
+      shadow.plane.support_z_m,
+    )
+    is Some(path) else {
+    self.measured(shadow)
+    put(problem, "hidden", v(false)) |> ignore
+    write(problem, "Cannot fit this pose.")
+    return
+  }
+  shadow.path = Some(path)
   write(self.at("miss"), fixed(path.miss * 1000, 1) + " mm")
   write(self.at("clearance"), fixed(path.clearance * 1000, 1) + " mm")
   put(problem, "hidden", v(path.clearance > 0 && path.miss <= 0.002)) |> ignore
@@ -140,7 +154,26 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
 }
 
 ///|
-fn Observation::begin_shadow(self : Observation) -> Unit {
+fn Observation::depth_mode(self : Observation, optical : Bool) -> Unit {
+  put(self.at("previewing"), "hidden", v(optical)) |> ignore
+  put(self.at("instructions"), "hidden", v(optical)) |> ignore
+  put(prop(self.at("side"), "parentElement"), "hidden", v(optical)) |> ignore
+  put(self.at("optical"), "hidden", v(!optical)) |> ignore
+  write(
+    self.at("reach"),
+    if optical {
+      "Close depth"
+    } else {
+      "Discard preview"
+    },
+  )
+}
+
+///|
+fn Observation::begin_shadow(
+  self : Observation,
+  inspect~ : Bool = false,
+) -> Unit {
   if self.shadow is Some(_) {
     self.change(Paused)
     return
@@ -160,10 +193,14 @@ fn Observation::begin_shadow(self : Observation) -> Unit {
     u: 0,
     v: 0,
   })
-  for id in ["shadow", "board", "previewing"] {
-    put(self.at(id), "hidden", v(false)) |> ignore
+  put(self.at("shadow"), "hidden", v(false)) |> ignore
+  put(self.at("inspect"), "disabled", v(true)) |> ignore
+  self.depth_mode(inspect)
+  if inspect {
+    self.inspect_depth()
+    return
   }
-  write(self.at("reach"), "Discard preview")
+  put(self.at("board"), "hidden", v(false)) |> ignore
   write(self.at("source"), "Virtual target plane · 350 mm forward")
   put(self.at("board"), "className", v("e1-practice")) |> ignore
   self.pick(
@@ -205,6 +242,7 @@ fn Observation::import_depth(self : Observation, file : V) -> Unit {
       return @host.undef()
     }
     shadow.plane = plane
+    self.depth_mode(false)
     put(self.at("board"), "className", v("")) |> ignore
     put(self.at("board"), "hidden", v(false)) |> ignore
     write(self.at("source"), "Imported depth · base coordinates")
@@ -218,6 +256,8 @@ fn Observation::import_depth(self : Observation, file : V) -> Unit {
 fn Observation::connect_shadow(self : Observation) -> Unit {
   let board = self.at("board")
   put(self.at("reach"), "onclick", v(() => self.begin_shadow())) |> ignore
+  put(self.at("inspect"), "onclick", v(() => self.begin_shadow(inspect=true)))
+  |> ignore
   put(
     self.at("step"),
     "oninput",

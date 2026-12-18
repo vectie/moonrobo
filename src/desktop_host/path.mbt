@@ -18,12 +18,19 @@ fn observation_path(root : String, path : String) -> String? {
   if name == "latest.json" {
     return Some(root + "/latest.json")
   }
-  guard name.split(".").collect() is [id, "json" | "jpg"] &&
+  if name == "profile.json" {
+    return Some(root + "/depth/profile.json")
+  }
+  guard name.split(".").collect() is [id, ext] &&
     !id.is_empty() &&
     id.iter().all(c => c is ('0'..<='9')) else {
     return None
   }
-  Some(root + "/media/imports/" + name.to_owned())
+  match ext {
+    "json" | "jpg" => Some(root + "/media/imports/" + name.to_owned())
+    "z16" => Some(root + "/depth/" + name.to_owned())
+    _ => None
+  }
 }
 
 ///|

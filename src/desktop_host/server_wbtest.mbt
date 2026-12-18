@@ -27,6 +27,12 @@ test "only the active E1 cursor and its numbered frame payloads are exposed" {
       Some(root + "/media/imports/" + name),
     )
   }
+  for name in ["profile.json", "1797593959950560.z16"] {
+    assert_eq(
+      observation_path(root, prefix + name),
+      Some(root + "/depth/" + name),
+    )
+  }
   for
     name in [
       "../1.jpg", ".jpg", "summary.json", "1.json.jpg", "indexes/catalog.json",

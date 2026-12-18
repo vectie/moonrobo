@@ -67,6 +67,22 @@ pub fn initialize(bindings : V) -> V {
       ("D455 frame", v("D455 帧")),
       ("Measured joint", v("实测关节")),
       ("Preview reach", v("预览触达")),
+      ("Inspect depth", v("查看深度")),
+      ("Close depth", v("关闭深度")),
+      ("Cannot fit this pose.", v("无法拟合此姿态。")),
+      ("D455 · camera coordinates", v("D455 · 相机坐标")),
+      (
+        "Depth unavailable. Copy the depth folder from ELF and reopen.",
+        v(
+          "暂无深度数据。请从 ELF 复制 depth 文件夹后重新打开。",
+        ),
+      ),
+      (
+        "Choose a pixel for camera XYZ. A measured camera-to-base transform is needed to preview this reach.",
+        v(
+          "点选像素可查看相机 XYZ 坐标。预览触达需要实测相机到基座的变换。",
+        ),
+      ),
       ("Discard preview", v("放弃预览")),
       ("Reach preview · simulation only", v("触达预览 · 仅仿真")),
       ("Preview arm", v("预览手臂")),

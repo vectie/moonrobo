@@ -84,6 +84,54 @@ async fn verify_e1_observation(
   async fn key(key : String) -> Unit {
     wait(() => call(at("#e1-obs-board"), "press", [v(key)])) |> ignore
   }
+  if @host.text(env, "MOONROBO_VERIFY_DEPTH") == "1" {
+    press("#e1-obs-inspect")
+    wait(() => call(at("#e1-obs-board"), "waitFor", [])) |> ignore
+    equal(visible("#e1-obs-path"), v(false))
+    equal(visible("#e1-obs-previewing"), v(false))
+    let board = at("#e1-obs-board")
+    // Probe recorded pixels in the December 18 room capture. Browser
+    // pointer coordinates are rounded, so print the actual selected pixel.
+    for (u, y) in [(38, 222), (382, 216), (277, 204)] {
+      let box = wait(() => call(board, "boundingBox", []))
+      let x = number(prop(box, "width")) * (u.to_double() + 0.5) / 640
+      let top = number(prop(box, "height")) * (y.to_double() + 0.5) / 480
+      wait(() => {
+        call(board, "click", [
+          obj([("position", obj([("x", v(x)), ("y", v(top))]))]),
+        ])
+      })
+      |> ignore
+      equal(visible("#e1-obs-problem"), v(false))
+      equal(visible("#e1-obs-coords"), v(true))
+      @host.call_void(global_value("console"), "log", [
+        v("D455 measured"),
+        read("#e1-obs-coords"),
+      ])
+      equal(visible("#e1-obs-path"), v(false))
+    }
+    equal(visible("#e1-obs-problem"), v(false))
+    equal(read("#e1-obs-angle"), v(expected))
+    for width in [320, 390, 1360] {
+      wait(() => {
+        call(page, "setViewportSize", [
+          obj([("width", v(width)), ("height", v(890))]),
+        ])
+      })
+      |> ignore
+      wait(() => invoke(fits, [])) |> ignore
+      if shot != "" && width != 390 {
+        wait(() => {
+          call(at("#e1-observation"), "screenshot", [
+            obj([("path", v("\{shot}-depth-\{width}.png"))]),
+          ])
+        })
+        |> ignore
+      }
+    }
+    press("#e1-obs-reach")
+    equal(visible("#e1-obs-board"), v(false))
+  }
   press("#e1-obs-reach")
   equal(visible("#e1-obs-path"), v(true))
   equal(read("#e1-obs-phase"), v("Reach"))

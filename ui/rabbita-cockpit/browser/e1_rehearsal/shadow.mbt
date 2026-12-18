@@ -22,7 +22,7 @@ priv struct TargetPlane {
   fy : Double
   cx : Double
   cy : Double
-  optical_to_base : @geo.Transform3
+  optical_to_base : @geo.Transform3?
   support_z_m : Double
   depth : Array[Int32]?
 }
@@ -36,9 +36,11 @@ fn practice_plane() -> TargetPlane {
     fy: 250,
     cx: 319.5,
     cy: 239.5,
-    optical_to_base: @geo.transform3(
-      { xx: 0, xy: 0, xz: 1, yx: -1, yy: 0, yz: 0, zx: 0, zy: -1, zz: 0, },
-      @geo.vec3(0, 0, 0.15),
+    optical_to_base: Some(
+      @geo.transform3(
+        { xx: 0, xy: 0, xz: 1, yx: -1, yy: 0, yz: 0, zx: 0, zy: -1, zz: 0, },
+        @geo.vec3(0, 0, 0.15),
+      ),
     ),
     support_z_m: -0.35,
     depth: None,
@@ -64,7 +66,7 @@ fn registered_plane(input : RegisteredDepth, stamp : String) -> TargetPlane? {
     fy: input.fy,
     cx: input.cx,
     cy: input.cy,
-    optical_to_base: @geo.transform3(rotation, @geo.vec3(tx, ty, tz)),
+    optical_to_base: Some(@geo.transform3(rotation, @geo.vec3(tx, ty, tz))),
     support_z_m: input.support_z_m,
     depth: Some(input.aligned_mm),
   })
@@ -79,13 +81,15 @@ fn TargetPlane::lift(self : TargetPlane, u : Int32, v : Int32) -> @geo.Vec3? {
   }
   guard mm > 0 else { return None }
   let z = mm.to_double() / 1000
-  let p = self.optical_to_base.transform_point(
-    @geo.vec3(
-      (u.to_double() - self.cx) * z / self.fx,
-      (v.to_double() - self.cy) * z / self.fy,
-      z,
-    ),
+  let ray = @geo.vec3(
+    (u.to_double() - self.cx) * z / self.fx,
+    (v.to_double() - self.cy) * z / self.fy,
+    z,
   )
+  let p = match self.optical_to_base {
+    Some(transform) => transform.transform_point(ray)
+    None => ray
+  }
   if p.length_squared().is_finite() {
     Some(p)
   } else {

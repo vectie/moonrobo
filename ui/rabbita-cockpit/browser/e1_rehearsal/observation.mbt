@@ -69,6 +69,7 @@ fn observation_markup() -> String {
     #|  <div class="e1-tools">
     #|    <label><span>Measured joint</span><select id="e1-obs-joint" translate="no"></select></label>
     #|    <strong id="e1-obs-angle" translate="no"></strong>
+    #|    <button type="button" id="e1-obs-inspect" hidden>Inspect depth</button>
     #|    <button type="button" id="e1-obs-reach" disabled>Preview reach</button>
     #|    <dl>
     #|      <div><dt>Camera age at receipt</dt><dd id="e1-obs-age" translate="no"></dd></div>
@@ -138,6 +139,12 @@ fn Observation::present(self : Observation, frame : V, image : V) -> Unit {
   put(self.at("error"), "hidden", v(true)) |> ignore
   put(self.at("gap"), "hidden", v(!truthy(prop(frame, "gap")))) |> ignore
   let missing = self.row is None
+  put(
+    self.at("inspect"),
+    "hidden",
+    v(!exists(prop(frame, "depth_us")) || missing || truthy(prop(frame, "gap"))),
+  )
+  |> ignore
   put(self.at("reach"), "disabled", v(missing || truthy(prop(frame, "gap"))))
   |> ignore
   put(node(self.root, "canvas"), "hidden", v(missing)) |> ignore
