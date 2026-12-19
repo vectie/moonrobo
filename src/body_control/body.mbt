@@ -16,6 +16,8 @@ pub struct Body {
   joints : Array[Joint]
   cameras : Array[Mount]
   grippers : Array[String]
+  // Whether the model axes already reflect the right arm about Y.
+  mirrored_right_axes : Bool
 }
 
 ///|
@@ -53,6 +55,7 @@ fn arm(left : Bool) -> Array[Joint] {
 pub fn e1() -> Body {
   {
     platform: "noetix-e1",
+    mirrored_right_axes: false,
     joints: [
       ..arm(true),
       ..leg(true),
@@ -89,6 +92,7 @@ pub fn t1() -> Body {
   }
   {
     platform: "vectie-t1",
+    mirrored_right_axes: true,
     joints,
     cameras: t1_cameras(),
     grippers: ["left_gripper", "right_gripper"],

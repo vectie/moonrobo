@@ -3,6 +3,7 @@ package "vectie/moonrobo/firmware/e1/core"
 
 import {
   "moonbitlang/core/debug",
+  "vectie/moonrobo/src/body_control",
 }
 
 // Values
@@ -10,19 +11,6 @@ import {
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
-pub(all) enum Outcome {
-  Completed
-  Stopped
-  FeedbackLost
-}
-
-pub(all) enum Output {
-  Reference(Array[Double])
-  Release(Outcome)
-  Finished(Outcome)
-}
-
 #derive(Eq, @debug.Debug)
 pub(all) enum Phase {
   Hold
@@ -37,10 +25,13 @@ pub struct Session {
 }
 pub fn Session::begin(Int64, ArrayView[Double], settle_ms~ : Int64, band_rad~ : Double) -> Self raise
 pub fn Session::phase(Self) -> Phase
-pub fn Session::released(Self) -> Output raise
-pub fn Session::stop(Self) -> Output
-pub fn Session::tick(Self, Int64, ArrayView[Double]) -> Output raise
+pub fn Session::released(Self) -> @body_control.Output raise
+pub fn Session::stop(Self) -> @body_control.Output
+pub fn Session::tick(Self, Int64, ArrayView[Double]) -> @body_control.Output raise
 
 // Type aliases
+pub using @body_control {type Outcome}
+
+pub using @body_control {type Output}
 
 // Traits

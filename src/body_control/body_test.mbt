@@ -1,4 +1,34 @@
 ///|
+test "the same session tracks 28 axes and confirms the endpoint against feedback" {
+  let q = Array::make(@body_control.t1().joints.length(), 0.0)
+  let session = @body_control.Session::begin(
+    0L,
+    q,
+    settle_ms=40L,
+    band_rad=0.001,
+    prepare=(start, _) => {
+      duration_ms: 100L,
+      at_ms: ms => {
+        let next = start.copy()
+        next[27] = ms.to_double() / 1000
+        next
+      },
+    },
+  )
+  ignore(session.tick(40L, q))
+  guard session.tick(90L, q) is Reference(mid) else { fail("missing motion") }
+  assert_eq(mid[27], 0.05)
+  guard session.tick(140L, q) is Reference(end) else {
+    fail("missing endpoint")
+  }
+  assert_eq(end[27], 0.1)
+  assert_true(session.tick(200L, q) is Reference(_))
+  assert_true(session.tick(240L, end) is Reference(_))
+  assert_true(session.tick(280L, end) is Release(Completed))
+  assert_true(session.released() is Finished(Completed))
+}
+
+///|
 test "body axes bind SDK motor IDs and T1 logical slots to the same roles" {
   let e1 = @body_control.e1()
   let ids : Map[String, Int32] = @json.from_json(

@@ -2,6 +2,7 @@
 package "vectie/moonrobo/src/body_control"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "vectie/moonnum/geometry",
 }
@@ -22,8 +23,10 @@ pub struct Body {
   joints : Array[Joint]
   cameras : Array[Mount]
   grippers : Array[String]
+  mirrored_right_axes : Bool
 }
 pub fn Body::index(Self, String) -> Int32?
+pub fn[R : Kinematics] Body::look_at_hand(Self, R, Array[Double], Bool, slow? : Bool) -> LookAtHand?
 
 #derive(@json.ToJson)
 pub struct Camera {
@@ -49,6 +52,22 @@ pub struct Joint {
   model_name : String
 }
 
+pub struct LookAtHand {
+  camera : Camera
+  left : Bool
+  start : Preview
+  end : Preview
+  rise_ticks : Int32
+}
+pub fn LookAtHand::last(Self) -> Int32
+pub fn LookAtHand::motion(Self) -> Motion
+pub fn[R : Kinematics] LookAtHand::pose(Self, R, Int32) -> Preview?
+
+pub(all) struct Motion {
+  duration_ms : Int64
+  at_ms : (Int64) -> Array[Double]
+}
+
 #derive(@json.ToJson)
 pub struct Mount {
   name : String
@@ -65,6 +84,28 @@ pub struct Mount {
 }
 pub fn Mount::at(Self, @geometry.Transform3) -> Camera
 
+#derive(Eq, @debug.Debug)
+pub(all) enum Outcome {
+  Completed
+  Stopped
+  FeedbackLost
+}
+
+pub(all) enum Output {
+  Reference(Array[Double])
+  Release(Outcome)
+  Finished(Outcome)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Phase {
+  Hold
+  Track
+  Confirm
+  Releasing
+  Released
+}
+
 pub(all) struct Preview {
   row : Array[Double]
   wrist : @geometry.Vec3
@@ -72,6 +113,19 @@ pub(all) struct Preview {
   forearm : @geometry.Transform3
 }
 
+pub struct Session {
+  // private fields
+}
+pub fn Session::begin(Int64, ArrayView[Double], prepare~ : (Array[Double], Array[Double]) -> Motion raise, settle_ms~ : Int64, band_rad~ : Double) -> Self raise
+pub fn Session::phase(Self) -> Phase
+pub fn Session::released(Self) -> Output raise
+pub fn Session::stop(Self) -> Output
+pub fn Session::tick(Self, Int64, ArrayView[Double]) -> Output raise
+
 // Type aliases
 
 // Traits
+pub(open) trait Kinematics {
+  fn preview(Self, Array[Double], Map[String, Double], Bool) -> Preview?
+  fn cameras(Self, Array[Double]) -> Array[Camera]?
+}

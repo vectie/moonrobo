@@ -1,3 +1,4 @@
 import {
+  "vectie/moonrobo/src/body_control" @body,
   "vectie/moonrobo/src/e1_pose" @pose,
 }
