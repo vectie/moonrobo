@@ -301,6 +301,15 @@ pub fn Packet::confirms_standing_start(self : Packet, first : Packet) -> Bool {
 /// Process every adjacent packet, including the ones between elbow ticks.
 /// The caller terminates permanently on Stop. Wait releases no sample.
 pub fn Detector::observe(self : Detector, p : Packet) -> Verdict {
+  self.check_packet(p, None)
+}
+
+///|
+fn Detector::check_packet(
+  self : Detector,
+  p : Packet,
+  replay : Array[Json]?,
+) -> Verdict {
   let health = status_check(p)
   if health is Stop(_, _) {
     return health
@@ -387,6 +396,11 @@ pub fn Detector::observe(self : Detector, p : Packet) -> Verdict {
     }
     for slot in affected {
       if (p.q[slot] - self.good.q[slot]).abs() > 0.1 * RAD {
+        if replay is Some(events) &&
+          settling_recovery(self.good, p, slot) is Some(event) {
+          events.push(event)
+          continue
+        }
         return Stop("ankle did not return to previous pose", slot)
       }
     }

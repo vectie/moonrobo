@@ -13,4 +13,5 @@ supported_targets = "native"
 
 import {
   "moonbitlang/core/math",
+  "moonbitlang/async",
 } for "wbtest"
