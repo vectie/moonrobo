@@ -151,6 +151,7 @@ moon run cmd/main --target native -- bridge-telemetry [robobook-root]
 moon run cmd/main --target native -- sdk-health [robobook-root]
 moon run cmd/main --target native -- sdk-telemetry [robobook-root]
 moon run cmd/main --target native -- sdk-telemetry-file [robobook-root] [snapshot-json]
+moon run cmd/main --target native -- sdk-boundary-pose <robobook-root> <reading-json> [limits-json]
 moon run cmd/main --target native -- receipts [robobook-root]
 moon run cmd/main --target native -- receipt [robobook-root] [receipt-id]
 moon run cmd/sdk_e1_bridge --target native -- route [robobook-root] [method] [path] [body-json] [snapshot-json] [read-only|control-gated] [command-json]
@@ -347,6 +348,8 @@ Command meanings:
 - `sdk-telemetry`: emit a latest-telemetry response from an SDK-shaped snapshot.
 - `sdk-telemetry-file`: convert sidecar snapshot JSON into a bridge telemetry
   response.
+- `sdk-boundary-pose` computes the [nearest in-range E1 pose](../deploy/e1/README.md#nearest-in-range-pose)
+  for a saved reading and prints the changes without sending a command.
 - `receipts`: list decoded RoboBook run receipts.
 - `receipt`: print one decoded RoboBook run receipt as JSON.
 - `cmd/sdk_e1_bridge route`: probe the SDK E1 bridge sidecar protocol routes

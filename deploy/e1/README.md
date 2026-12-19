@@ -11,6 +11,32 @@ using this on a different firmware or unit. The robot exposes 24 motor records
 for 23 modeled joints plus reserved slot 23. Mode 2 is a request, not a reported
 firmware acknowledgement. Endpoint deletion is not physical handback evidence.
 
+## Nearest in-range pose
+
+Run the MoonRobo command from the repository root on a saved preflight
+file (`last_motors[].pos`) or an SDK snapshot (`joints[].position`).
+Both formats use radians and identify rows by `motor_id`.
+
+```sh
+moon run cmd/main --target native -- sdk-boundary-pose examples/noetix-e1 angles.json
+moon run cmd/main --target native -- sdk-boundary-pose examples/noetix-e1 angles.json limits.json
+```
+
+The first form uses the SDK degree table. The second replaces only the
+named intervals for this calculation. For example, with this illustrative
+`limits.json`, a left shoulder reading of −7° becomes −5°, a reading of
+102° becomes 100°, and all values in between the bounds stay unchanged.
+
+```json
+{"limits_deg":{"arm_l2_joint":[-5,100]}}
+```
+
+`changed` lists each correction in degrees with its joint name, ID and
+range source. Compare `measured_rad_sdk_order` and
+`bounded_rad_sdk_order` by motor ID 0–22. The reserved slot is omitted.
+The command computes an endpoint only. It leaves the input file, control
+limits and robot untouched.
+
 ## Build and dependencies
 
 From the repository root:

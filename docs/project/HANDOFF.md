@@ -2,6 +2,16 @@
 
 ## 2026-12-20 · Joint boundaries and the SDK standing pose
 
+- [`sdk-boundary-pose`](../../deploy/e1/README.md#nearest-in-range-pose)
+  joins readings by motor ID. The RoboBook names slot 23
+  `waist_2_joint`, but the January status record reserves that slot.
+  Counting it as a joint produces a spurious correction. Keep the measured
+  radians intact when calculating the 23-joint endpoint. The optional
+  degree ranges apply only to that calculation.
+- The standalone `actor-elbows` source bundle needs `src/e1_pose` for
+  the SDK table. The staging script now uses MoonBit script frontmatter
+  and the workspace's async version. Its older 0.20.2 dependency failed
+  to compile with the current toolchain.
 - Returning an outlying angle to its nearest bound leaves in-range
   targets unchanged. The delivered SDK's `LowController::handleStandMode`
   interpolates a whole-body pose, including hips, knees and ankles.
