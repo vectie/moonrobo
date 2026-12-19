@@ -22,8 +22,9 @@ The solver fits a point 50 mm short of the target where possible and
 then fits the goal. For a straight elbow, a second bent seed reduced one
 fixture's error from 176.8 to 0.27 mm. The path has 21 outward poses,
 including the starting sample, and reverses over those same poses to
-return exactly. Slider steps represent path progress without a physical
-duration. MoonPhys computes the lowest point of a 40 mm radius forearm
+return exactly. The [motion rehearsal](E1_MOTION_REHEARSAL.md) now
+interpolates these keyframes on a four-second simulation timeline.
+MoonPhys computes the lowest point of a 40 mm radius forearm
 capsule against a level support plane at each sample. The virtual support
 is 350 mm below the base origin. This excludes other links, self-contact,
 obstacles, swept volume between samples, loads and dynamics.

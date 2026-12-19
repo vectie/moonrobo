@@ -56,6 +56,9 @@ flowchart LR
   D -->|color PTS| Z[Registered depth on ELF]
   Z -->|copy after capture| C[Inspect camera XYZ]
   C -->|exact frame and measured base transform| S
+  S -->|20 ms joint poses| F[Forearm tip]
+  F -->|sphere and box contact| B[Virtual block on a guide]
+  B -->|touch, travel and release| M
   H -. separate reviewed request .-> G[Existing MoonRobo gate]
   G -. device owner .-> E[E1]
   E -. measured feedback .-> D
@@ -75,7 +78,12 @@ physical calibration. The [E1 RGB-D run](../qualification/E1_RGBD_20261218.md)
 adds synchronized registered depth and inspection of real pixels at 30 Hz.
 The floor fit and simulated mount do not locate the E1 base. Phase 4
 remains open for the surveyed transform and a held-out real target.
-Phases 5–6 remain outside this read-only workflow.
+
+The [offline parts of Phases 5 and 6](../qualification/E1_MOTION_REHEARSAL.md)
+now share **Preview motion** on the measured timeline. The supported elbow
+reference, free reach and guided push all run in the browser. Both hardware
+phases remain open. Replaying a profile cannot supply a fresh live baseline,
+physical handback or measured object contact.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |

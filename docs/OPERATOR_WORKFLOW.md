@@ -116,7 +116,8 @@ inside the object. **Close depth** restores the measured view.
 
 ## How do I preview a reach from a measured frame?
 
-In **D455 and measured pose**, choose **Preview reach** on a paired frame.
+In **D455 and measured pose**, choose **Preview motion** on a paired frame
+and leave **Rehearsal** on **Reach**.
 This pauses playback. The grid replaces the photo with a virtual target
 plane 350 mm forward of the base. The 3D view shows a copy of the pose.
 The measured joint readout stays on the original observation.
@@ -135,6 +136,27 @@ To preview a point on the photograph, import the [surveyed transform
 and depth](../cmd/neck_camera/README.md#fit-a-stationary-camera) for the
 frozen frame. XYZ then uses the E1 base frame. Missing depth clears
 the proposal. All previews stay in the browser.
+
+## How do I rehearse an elbow fold or a push?
+
+Open **Robot → Simulator → Noetix E1 · D455 and measured pose**.
+Choose a paired frame and select **Preview motion**. The camera and
+measured angle stay on that frame while the 3D simulation runs.
+
+- **Elbow flexion · 5°** uses the supported left-elbow reference. The
+  right side mirrors that curve for simulation. If the measured baseline
+  or the fold exceeds a joint limit, choose another frame or arm. In the
+  December 18 room capture, choose the right arm.
+- **Push a block** puts a virtual block on a level guide. Try a
+  **Block start** of 350, 400 and 500 mm. Compare first touch, release,
+  net movement and final X after the arm withdraws. The orange block
+  belongs to the model. Its position is independent of the photograph.
+
+**Play from start** runs the entire simulation. Drag its slider to pause
+on a specific sample. **Stop simulation** resets the simulated arm and
+object. **Discard preview** or a change of camera frame removes the
+simulation. These controls have no connection to the physical stop.
+See the [measured and simulated results](qualification/E1_MOTION_REHEARSAL.md).
 
 ## Can the E1 arm reach a point from a different pose?
 

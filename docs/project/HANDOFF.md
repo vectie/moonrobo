@@ -1,5 +1,19 @@
 # MoonRobo handoff
 
+## E1 upper-body and contact rehearsal
+
+- All 1,725 poses in the December 18 RGB-D capture have a left elbow of
+  +0.000190735 rad. The ordinary angle label rounds to 0.0°. The stricter
+  supported elbow profile requires a starting angle at or below zero.
+  Show the full discrepancy on rejection and leave the recording intact.
+  A right-arm mirror exercises the simulator only.
+- The [trial checks](../qualification/E1_MOTION_REHEARSAL.md) separate
+  command return, feedback and physical handback. The archived left elbow
+  still had a −1.33° offset at the end of the active stage.
+- Reverse the arm keyframes for withdrawal, then advance block dynamics
+  forward at each tick. Reversing a combined arm and object trace would
+  pull the released object back. Use the FK tip at each tick for contact.
+
 ## 2026-12-18 · E1 registered RGB-D
 
 - The D455 SDK can repeat a stale depth sample across startup color frames.
