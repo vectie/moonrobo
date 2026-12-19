@@ -81,26 +81,11 @@ fn review_takeover(
   let seed = status_sample(initial)
   let owner = @elbow.SupportedHoldFeedback::new(settings, seed)
   let stance = @ankle.SupportedStance::for_reference(initial, 0.0)
-  // Validate at full rate. Sampling first loses the packet that confirms
-  // recovery from an isolated ankle glitch.
-  let mut detector = @ankle.Detector::new(initial, confirm_isolated=true)
+  let history = @ankle.review_hold_history(settings, packets)
   let mut next = initial.source_ns
   let mut peak = 0.0
   let mut count = 0
-  for index, packet in packets {
-    match detector.observe(packet) {
-      Stop(reason, motor) =>
-        fail("packet \{packet.seq}, slot \{motor}, \{reason}")
-      Wait => continue
-      Use => ()
-    }
-    packet.validate_sdk_legs()
-    if index == 0 {
-      detector = detector.begin_hold(
-        leg_tolerance_rad=settings.feedback.maximum_error_rad,
-        stationary_tolerance_rad=settings.stationary_tolerance_deg * @ankle.RAD,
-      )
-    }
+  for packet in history.samples {
     stance.observe(packet)
     for slot in 0..<23 {
       peak = peak.max((packet.q[slot] - initial.q[slot]).abs())
@@ -135,9 +120,8 @@ fn review_takeover(
         "elapsed_ms": elapsed.to_double() / 1000000,
         "fixed_position_targets": 23,
         "hold_samples": Json(count),
-        "cleared_ankle_samples": Json(
-          detector.left_events + detector.right_only_events,
-        ),
+        "cleared_ankle_samples": Json(history.cleared),
+        "settling_recoveries": Json(history.settling),
         "peak_measured_change_deg": peak / @ankle.RAD,
         "stance": stance.report(),
         "outgoing_command_supplied": Json(source is Some(_)),

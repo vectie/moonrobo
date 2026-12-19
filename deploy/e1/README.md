@@ -160,6 +160,14 @@ The [comparison](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-b
 holds the measured state fixed to isolate the effect of changing controllers.
 It emits only a report and cannot verify the old command was active.
 
+In the recorded hold, `settling_recoveries` lists ankle changes that
+exceeded the stationary return tolerance but agreed with the direction
+and displacement estimated from both endpoint velocities. The estimate
+spans the withheld packet on the robot clock. The recorded angles remain
+unchanged. A later stop reports the last such recovery separately.
+This comparison runs only in offline hold and hand review. The live
+detector still applies its original return test.
+
 To review the left hand from the same D455 pose as the hold, run from
 the project root with the full-rate recording and one paired frame.
 

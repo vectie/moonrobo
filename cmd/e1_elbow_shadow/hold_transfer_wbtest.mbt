@@ -116,6 +116,7 @@ async test "recorded hold distinguishes unknown effort from a time-matched outgo
       "modeled_transfer": Null,
       "fixed_position_targets": Number(23, ..),
       "hold_samples": Number(151, ..),
+      "settling_recoveries": [],
       "stance": {
         "within_sdk_ranges": False,
         "range_check": {
@@ -128,6 +129,29 @@ async test "recorded hold distinguishes unknown effort from a time-matched outgo
       },
       ..
     },
+  )
+  // A withheld sample lands exactly on a control tick. Replay should
+  // use the following measurement and keep the original position hold.
+  let moving = packets.copy()
+  for i in 3..<=5 {
+    moving[i] = { ..packets[i], q: q.copy(), qd: packets[i].qd.copy(), }
+    moving[i].qd[21] = 0.25
+  }
+  moving[4].q[21] -= 0.14
+  moving[5].q[21] += 0.0025
+  assert_true(
+    review_takeover(settings, moving[:], None)
+    is {
+      "cleared_ankle_samples": Number(1, ..),
+      "settling_recoveries": [
+        { "slot": Number(21, ..), "after_seq": Number(105, ..), .. },
+      ],
+      "hold_samples": Number(151, ..),
+      "peak_measured_change_deg": Number(change, ..),
+      "physical_hold_verified": False,
+      ..
+    } &&
+    (change - 0.0025 / @ankle.RAD).abs() < 1.0e-10,
   )
   let source : TransferSource = {
     telemetry_source_ns: seed.source_ns.to_string(),
