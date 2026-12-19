@@ -57,7 +57,9 @@ pub fn SupportedElbowTrial::new(
   settings.validate()
   let hold = baseline.stand_candidate()
   guard hold[3].position >= -2.44 + 5.0 * RAD && hold[3].position <= 0.0 else {
-    fail("supported elbow path outside limits")
+    fail(
+      "supported elbow path outside limits (left elbow, SDK 3, start \{hold[3].position} rad, fold 5 degrees)",
+    )
   }
   {
     state: PositionHoldState::new(settings.feedback, baseline),
@@ -97,9 +99,12 @@ pub fn SupportedElbowTrial::next(
   }
   let commands = self.state.next(sample, now_ms)
   let actual = sample.motors[3].position
-  guard actual >= -2.44 &&
-    actual <= 0.0 &&
-    (shadow || (actual - self.previous_elbow).abs() <= 5.0 * RAD) else {
+  guard actual >= -2.44 && actual <= 0.0 else {
+    fail(
+      "supported elbow outside joint limits (left elbow, SDK 3, measured \{actual} rad, range [-2.44, 0] rad)",
+    )
+  }
+  guard shadow || (actual - self.previous_elbow).abs() <= 5.0 * RAD else {
     fail("supported elbow following error")
   }
   let frame = if elapsed < 3000L {

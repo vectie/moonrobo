@@ -110,6 +110,41 @@ test "supported profile does not promote old live hold and excess leg drift stil
 }
 
 ///|
+test "measured elbow crossing zero stops even within the following tolerance" {
+  // Both readings from the 19 December mirror round to 0.0 degrees.
+  let baseline = position_sample(0)
+  baseline.motors[3] = { ..baseline.motors[3], position: -0.00019073486328125, }
+  let crossed = position_sample(1)
+  crossed.motors[3] = { ..crossed.motors[3], position: 0.00019073486328125, }
+  let settings = supported_settings()
+  try @e1_elbow_control.SupportedElbowTrial::new(settings, crossed) catch {
+    err =>
+      assert_true(err.to_string().contains("start 0.00019073486328125 rad"))
+  } noraise {
+    _ => fail("positive starting angle accepted")
+  }
+  for shadow in [true, false] {
+    let trial = @e1_elbow_control.SupportedElbowTrial::new(settings, baseline)
+    ignore(trial.next(baseline, baseline.receipt_ms, shadow~))
+    try trial.next(crossed, crossed.receipt_ms, shadow~) catch {
+      err => {
+        assert_true(err.to_string().contains("outside joint limits"))
+        assert_true(
+          err.to_string().contains("measured 0.00019073486328125 rad"),
+        )
+      }
+    } noraise {
+      _ => fail("positive measured elbow angle accepted")
+    }
+    try trial.next(baseline, baseline.receipt_ms, shadow~) catch {
+      err => assert_true(err.to_string().contains("supported elbow stopped"))
+    } noraise {
+      _ => fail("trial resumed after a joint limit stop")
+    }
+  }
+}
+
+///|
 test "operator-approved elbow following envelope remains bounded at five degrees" {
   let trial = @e1_elbow_control.SupportedElbowTrial::new(
     supported_settings(),
