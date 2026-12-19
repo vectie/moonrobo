@@ -4,6 +4,54 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Live support observation · 20 December
+
+The [5° allowance](../E1_SUPPORTED_ELBOW_5DEG_20261123.md) came from
+the operator for the November 23 supported trial. It measures feedback
+error relative to a fixed leg target. The [E1 joint table](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20%E7%BB%BC%E5%90%88%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3/)
+gives absolute left ankle pitch travel of −58° to +24°. Neither value
+measures whether the ankle is still moving.
+
+The [live reader](../../deploy/e1/README.md#observe-support-on-the-live-status-stream)
+used the exact status packet named by each first proposal as the origin
+for the historical comparison. Elbow timing is the difference between
+planner receipt times for the first changed slot 3 target and the first
+proposal. The last three columns use slot 9 feedback on the robot clock.
+Offsets are 100 ms medians relative to the initial sample. Change is
+the difference between the two windows ending at 2.9 and 3.0 seconds.
+
+| Run | Origin sequence | First elbow target change | Offset at 1 s | Offset at 3 s | Change at 3 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nov 19 pipeline | 210004 | 1,022 ms | −5.323° | −5.356° | 0.000° |
+| Nov 19 repeat | 316929 | 1,023 ms | −5.216° | −5.116° | 0.000° |
+| Nov 23 supported 1 | 6022848 | 3,030 ms | +0.509° | +0.509° | 0.000° |
+| Nov 23 supported 2 | 6145974 | 3,021 ms | +0.475° | +0.475° | 0.000° |
+
+In both November 19 runs the left ankle pitch offset exceeded 5°
+before the elbow target changed.
+The final windows had equal left ankle pitch medians while right ankle
+roll still changed by +0.272° and +0.147°. The three seconds included
+an elbow command change. They cannot establish a stationary whole-body
+hold or a transferable offset correction.
+
+### Live run under factory control
+
+The receive-only Atlas subscriber delivered 18,689 consecutive packets
+(5151015–5169703) without motor errors. The application capture produced
+537 complete windows in real time. Reprocessing the same data yielded
+byte-identical output. Across all 23 joints, the largest absolute median
+offset was 0.022°. Left ankle pitch stayed within 0.011° of its initial
+reading by this measure. Raw within-window spans reached 11.195°.
+Shoulder rolls remained at −4.688° and +3.355°.
+
+Capture `cap-e1-d455-1797697342046` recorded 900 frames at 29.964 fps.
+894 matched the full-rate recording by source timestamp and all 23
+positions. Six lacked a matching pose. The D455 saw the room without
+a hand. Only the status publisher was visible before and after the run.
+The [factory holding effort and shoulder mapping](E1_HOLD_LOAD_20261219.md#current-supported-stance)
+remain unresolved. No motor, neck or mode commands were sent. Powered
+hold, hand lift, stop and handback remain unverified in this stance.
+
 ## Ankle recovery review · 20 December
 
 The 0.1° return test is a MoonRobo decision. It compared two readings

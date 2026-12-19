@@ -121,6 +121,26 @@ motion is requested. This entry point does not start an SDK or inference session
 See the [minimum-motion results](../../docs/E1_MINIMUM_MOTION_20261120.md) for the
 typing reference, live-shadow measurements and remaining control qualification.
 
+## Observe support on the live status stream
+
+Feed the full-rate decoder's NDJSON output to standard input. A live
+pipe and a saved status file use the same 24 SDK slots and source clock.
+From the repository root, with `STATUS_STREAM` pointing at the decoded
+pipe or file, run
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- --observe-support < "$STATUS_STREAM"
+```
+
+Each line covers one 100 ms window for all 23 physical joints. A packet
+in the next window closes the preceding one. The final open window is
+omitted. For each joint, `offset_deg` compares the median angle to the
+first raw reading. `change_deg` compares adjacent window medians and is
+null at startup or after a missing window. Check `raw_span_deg` and
+`median_speed_deg_s` alongside both measures. A persistent load offset
+can coexist with little recent movement. This reader sends no commands
+and does not certify a hold. See the [E1 measurements](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#live-support-observation--20-december).
+
 ## Review a recorded supported stance
 
 From the repository root, use full-rate decoded status with original

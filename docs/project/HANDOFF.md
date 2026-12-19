@@ -1,11 +1,21 @@
 # MoonRobo handoff
 
+## 2026-12-20 · E1 support under load
+
+- The [live support reader](../../deploy/e1/README.md#observe-support-on-the-live-status-stream)
+  separates offset from the starting pose and motion between windows.
+  The November 23 operator chose the relative 5° allowance. The November
+  19 suspended runs had already changed the elbow target by 1.023 s.
+  Calling the first three seconds a stationary hold mixes two phases.
+  Compare [the original target times and feedback](../qualification/E1_LOOK_AT_HAND_20261219.md#live-support-observation--20-december)
+  before interpreting an ankle offset as ongoing drift.
+
 ## 2026-12-20 · E1 ankle recovery
 
 - The [November 19 comparison](../qualification/E1_LOOK_AT_HAND_20261219.md#ankle-recovery-review--20-december)
   found two right-roll offsets consistent with measured velocity.
   The recorded hold review now explains both, then stops on sustained
-  left ankle pitch drift. Use the original source timestamps and keep
+  left ankle pitch displacement. Use the original source timestamps and keep
   the pre-switch reference. Do not infer a stationary hold from a
   completed suspended elbow trajectory.
 
