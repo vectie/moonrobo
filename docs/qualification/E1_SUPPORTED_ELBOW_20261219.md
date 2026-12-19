@@ -22,10 +22,30 @@ The fresh readings define zero **change** for this run. They do not
 determine encoder calibration. The new left reading was −0.0806818 rad,
 below the [assembly model](../../ui/rabbita-cockpit/public/e1/assets/scene.xml)
 minimum of −0.08 rad. The [Noetix SDK](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20SDK%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/)
-specifies 0° to 135° left and −135° to 0° right. The full-body hold
-commands both shoulder positions with gain. In the November 23 powered
-logs, fixed left targets still accompanied 1.68° and 1.70° of measured
-shoulder motion. Substituting zero would also request a real movement.
+specifies 0° to 135° left and −135° to 0° right. The 0.039° discrepancy
+with the assembly model alone cannot locate the physical stop. The
+full-body hold commands both shoulder positions with gain. Substituting
+zero would also request a real movement.
+
+### Shoulder movement before the elbow fold
+
+The two [November powered trials](../E1_SUPPORTED_ELBOW_5DEG_20261123.md)
+kept the shoulder targets fixed. Both recorded their largest left roll
+change during the initial three-second hold. Times below are measured
+from the planner's first proposal, using the feedback recorded with
+each proposal in `targets.ndjson`.
+
+| Run | Left roll start | First change over 1° | Largest signed change | First changed elbow target |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | −2.568° | 128 ms | −1.683° at 230 ms | 3,030 ms |
+| 2 | −2.612° | 127 ms | −1.705° at 232 ms | 3,021 ms |
+
+Both changes fit the operator's 5° relative allowance. The new starting
+position is already more negative than either trial's lowest reading.
+These recordings do not establish how much travel remains at this stance.
+Reducing the elbow fold would leave the initial hold unchanged.
+
+### December observation and stop
 
 The live observation completed 18.502 seconds and 1,607 guarded updates
 through frame 750. The internal reference reached −5° and returned to

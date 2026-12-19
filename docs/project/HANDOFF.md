@@ -10,6 +10,9 @@
   baseline changed from −4.579° to −4.623° between recordings. The
   latter falls below the assembly model's −0.08 rad limit. A natural
   pose defines relative movement only. Preserve both raw signs.
+- Compare the [initial powered hold](../qualification/E1_SUPPORTED_ELBOW_20261219.md#shoulder-movement-before-the-elbow-fold)
+  separately from the fold. The two November runs reached peak left
+  shoulder displacement within 232 ms, before any elbow target changed.
 - Frame 750 with zero target events is possible in observation mode.
   The stopped session cannot supply the SDK-stance audit. The following
   1,040 feedback records show continued reception after planner exit.
