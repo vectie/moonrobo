@@ -54,10 +54,34 @@ fn outbound_writer(tag : Int32, body : BytesView) -> String? raise {
 }
 
 ///|
+/// Restore only the omitted field in older status exports. The caller
+/// still checks every position and speed against the same wire record.
+fn recover_torque(raw : Json, records : Map[Int32, Array[Int64]]) -> Unit raise {
+  guard raw is { "packet": Object(packet), .. } &&
+    packet.get("seq") is Some(seq) else {
+    fail("missing status sequence")
+  }
+  guard !packet.contains("tau") else { fail("status already has torque") }
+  guard records.get(@json.from_json(seq)) is Some(bits) else {
+    fail("decoded sequence absent from capture")
+  }
+  packet["tau"] = Json(
+    Array::makei(24, i => bits[3 * i + 2].reinterpret_as_double()),
+  )
+}
+
+///|
 async fn main {
-  guard @env.args()[1:] is [capture, decoded, guid, output] &&
+  guard @env.args()[1:] is [capture, decoded, guid, output, .. options] &&
     guid.length() == 32 else {
-    fail("PCAP DECODED_STATUS WRITER_GUID NEW_REPORT required")
+    fail(
+      "PCAP DECODED_STATUS WRITER_GUID NEW_REPORT [--recover-tau NEW_STATUS]",
+    )
+  }
+  let recovery = match options {
+    [] => None
+    ["--recover-tau", path] => Some(path)
+    _ => fail("expected --recover-tau NEW_STATUS")
   }
   let bytes = @fs.read_file(capture).binary()
   guard bytes.length() >= 24 else { fail("missing pcap header") }
@@ -204,12 +228,18 @@ async fn main {
     }
   }
   let mut matched = 0
+  let restored : Array[String] = []
   let decoded_seen : Set[Int32] = Set([])
   for line in @fs.read_file(decoded).text().split("\n") {
     if line == "" {
       continue
     }
-    let row : Row = @json.from_json(@json.parse(line.to_owned()))
+    let raw = @json.parse(line.to_owned())
+    if recovery is Some(_) {
+      recover_torque(raw, records)
+      restored.push(raw.stringify() + "\n")
+    }
+    let row : Row = @json.from_json(raw)
     guard !decoded_seen.contains(row.packet.seq) else {
       fail("duplicate decoded sequence")
     }
@@ -235,7 +265,10 @@ async fn main {
     "unique_samples": Json(seen.length()),
     "duplicate_deliveries": Json(duplicates),
     "matching_decoded_samples": Json(matched),
-    "matching_motor_fields": Json(matched * 24 * 3),
+    "matching_motor_fields": Json(
+      matched * 24 * (if recovery is None { 3 } else { 2 }),
+    ),
+    "recovered_torque_fields": Json(restored.length() * 24),
     "outbound_udp_datagrams": Json(sent),
     "outbound_data_submessages_by_writer_entity": Json(outbound),
     "writer_guid": guid,
@@ -276,6 +309,9 @@ async fn main {
     "torque_validity_semantics_identified": false,
     "robot_commands_or_calibration_writes": false,
   }
+  if recovery is Some(path) {
+    @fs.write_file(path, restored.join(""), create_mode=CreateNew)
+  }
   @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
   println(
     "Raw IEEE754 torque audit passed: " +
@@ -283,6 +319,32 @@ async fn main {
     " unique samples; " +
     output,
   )
+}
+
+///|
+test "recover archived torque by sequence without replacing existing values" {
+  let bits = Array::make(72, 0L)
+  bits[5] = (-0.75).reinterpret_as_int64()
+  bits[71] = 1.25.reinterpret_as_int64()
+  let records = { 42: bits }
+  let row : Json = { "packet": { "seq": 42, "source_ns": "90001" } }
+  recover_torque(row, records)
+  guard row is { "packet": { "tau": Array(tau), "source_ns": "90001", .. }, .. } else {
+    fail("missing recovery")
+  }
+  assert_eq(tau.length(), 24)
+  assert_true(
+    tau[0] == Json(0.0) && tau[1] == Json(-0.75) && tau[23] == Json(1.25),
+  )
+  for bad in [row, { "packet": { "seq": 43 } }] {
+    let rejected = try {
+      recover_torque(bad, records)
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(rejected)
+  }
 }
 
 ///|
