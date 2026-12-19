@@ -386,13 +386,22 @@ fn january_transport_validate_frame(
       !same(call(v_row, "get", [txt("current_pose_commissioning")]), obj_none()),
       "january_transport_validate_frame guard 6",
     )
-    ignore(
-      january_transport_validate_current_pose_profile(
-        get(v_row, txt("current_pose_commissioning")),
-        get(v_row, txt("motors")),
-        v_stage,
-      ),
-    )
+    let pose = get(v_row, txt("current_pose_commissioning"))
+    if supported_sdk_stance_marker(pose) {
+      // The shared supported validator checks all SDK targets and feedback.
+      ensure(
+        same(attr(v_supported_validator, "sdk_stance"), flag(true)),
+        "SDK stance requires its own supported shadow",
+      )
+    } else {
+      ignore(
+        january_transport_validate_current_pose_profile(
+          pose,
+          get(v_row, txt("motors")),
+          v_stage,
+        ),
+      )
+    }
     if truth(v_previous) {
       ensure(
         truth(
@@ -1287,7 +1296,7 @@ fn january_transport_main() -> V raise {
       truth(attr(v_args, "supported_elbow_shadow_audit")),
       "january_transport_main guard 1",
     )
-    v_supported_profile = supported_elbow_validation_load_profile(
+    let (profile, sdk_stance) = supported_elbow_validation_load_profile(
       call(dependency("pathlib"), "Path", [
         attr(v_args, "supported_elbow_profile"),
       ]),
@@ -1295,10 +1304,12 @@ fn january_transport_main() -> V raise {
         attr(v_args, "supported_elbow_shadow_audit"),
       ]),
     )
+    v_supported_profile = profile
     v_supported_validator = supported_elbow_validation_supported_elbow_validator_new(
       v_supported_profile,
       flag(false),
     )
+    assign(v_supported_validator, "sdk_stance", flag(sdk_stance))
   } else {
     ensure(
       same(attr(v_args, "supported_elbow_profile"), obj_none()) &&

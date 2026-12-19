@@ -228,7 +228,7 @@ fn audit_shadow_hold_effort_main() -> V raise {
       "audit_shadow_hold_effort_main guard 3",
     )
     v_validator = supported_elbow_validation_supported_elbow_validator_new(
-      supported_elbow_validation_load_profile(v_profile_path, obj_none()),
+      supported_elbow_validation_load_profile(v_profile_path, obj_none()).0,
       flag(!truth(v_live)),
     )
     v_reason = obj_none()
@@ -263,7 +263,7 @@ fn audit_shadow_hold_effort_main() -> V raise {
     ensure(
       truth(op("gt", [attr(attr(v_validator, "feedback"), "count"), int(0L)])) &&
       !same(v_reason, obj_none()),
-      "audit_shadow_hold_effort_main guard 7",
+      "supported elbow audit requires target events and a terminal stop",
     )
     ignore(
       call(v_validator, "verify_capture", [
@@ -323,6 +323,7 @@ fn audit_shadow_hold_effort_main() -> V raise {
           ),
         ),
         ("target_heartbeats", attr(attr(v_validator, "feedback"), "count")),
+        ("sdk_stance", attr(v_validator, "sdk_stance")),
         ("final_reference_frame", attr(v_validator, "previous_frame")),
         ("targets_returned_exactly", call(v_validator, "returned", [])),
         ("fixed_leg_position_records", int(12L)),

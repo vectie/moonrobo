@@ -137,7 +137,7 @@ fn supported_elbow_validation_validate_profile(v_profile : V) -> V raise {
 fn supported_elbow_validation_load_profile(
   v_path : V,
   v_proof_path : V,
-) -> V raise {
+) -> (V, Bool) raise {
   let mut v_content = obj_none()
   let mut v_profile = obj_none()
   let mut v_proof = obj_none()
@@ -172,8 +172,13 @@ fn supported_elbow_validation_load_profile(
       same(get(v_proof, txt("targets_returned_exactly")), flag(true)),
       "supported_elbow_validation_load_profile guard 3",
     )
+    // Pre-stance audits can only match the original commissioning path.
+    return (
+      v_profile,
+      same(call(v_proof, "get", [txt("sdk_stance")]), flag(true)),
+    )
   }
-  return v_profile
+  (v_profile, false)
 }
 
 ///|
@@ -191,6 +196,7 @@ fn supported_elbow_validation_supported_elbow_validator_init(
     shadow_effort_validation_position_hold_audit_new(obj_none()),
   )
   assign(v_self, "started", obj_none())
+  assign(v_self, "sdk_stance", obj_none())
   assign(v_self, "previous_frame", op("neg", [int(1L)]))
   assign(v_self, "previous_target", obj_none())
   assign(v_self, "last", obj_none())
@@ -234,6 +240,19 @@ fn supported_elbow_validation_supported_elbow_validator_validate(
     "supported_elbow_validation_supported_elbow_validator_validate guard 4",
   )
   v_meta = get(v_row, txt("supported_elbow_trial"))
+  let sdk = supported_sdk_stance_marker(
+    call(v_row, "get", [txt("current_pose_commissioning")]),
+  )
+  if same(attr(v_self, "sdk_stance"), obj_none()) {
+    assign(v_self, "sdk_stance", flag(sdk))
+  }
+  ensure(
+    same(attr(v_self, "sdk_stance"), flag(sdk)),
+    "supported stance differs from shadow or previous frame",
+  )
+  if sdk {
+    supported_sdk_stance_check(v_row)
+  }
   ensure(
     truth(op("eq", [get(v_meta, txt("profile")), attr(v_self, "profile")])) &&
     truth(
