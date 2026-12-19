@@ -6,6 +6,8 @@ pub const JOINT_COUNT : Int32 = 23
 
 pub const RAD_PER_DEG : Double = 0.017453292519943295
 
+pub const SHOULDER_RETURN_MS : Int64 = 10000
+
 pub fn nearest_pose_rad(ArrayView[Double], limits_deg? : Map[Int32, (Double, Double)]) -> Array[Double] raise
 
 pub fn sdk_travel_deg(Int32) -> (Double, Double)?
@@ -13,6 +15,11 @@ pub fn sdk_travel_deg(Int32) -> (Double, Double)?
 // Errors
 
 // Types and methods
+pub struct ShoulderReturn {
+  // private fields
+}
+pub fn ShoulderReturn::at_ms(Self, Int64) -> Array[Double]
+pub fn ShoulderReturn::new(ArrayView[Double]) -> Self raise
 
 // Type aliases
 
