@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Joint boundaries and the SDK standing pose
+
+- Returning an outlying angle to its nearest bound leaves in-range
+  targets unchanged. The delivered SDK's `LowController::handleStandMode`
+  interpolates a whole-body pose, including hips, knees and ankles.
+  Its `standJointAngles_` comes from `standjointState_` in
+  `include/lowcontroller.h`, in the order defined in `include/common.h`.
+  The user and policy defaults in `ning_user.yaml` and `e1_ac.yaml`
+  describe different poses. None establishes the modified unit's
+  shoulder encoder limits. See the [source identification](../qualification/E1_HOLD_LOAD_20261219.md#who-stopped-the-shoulder-targets).
+
 ## 2026-12-20 · Right shoulder and natural rest
 
 - [Operator movement identified right shoulder roll](../qualification/E1_LOOK_AT_HAND_20261219.md#right-shoulder-identification-and-proposed-ready-pose--20-december)
