@@ -1,0 +1,38 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Export the MoonBit native build as a self-contained source directory for
+/// a Linux host with a C compiler. Device access and SSH are outside staging.
+async fn main {
+  guard @env.args() is [_, output] && !@fs.exists(output) else {
+    fail("usage: stage_e1_core.mbtx NEW_DIRECTORY")
+  }
+  let home = @env.get_env_var("MOON_HOME").unwrap_or(
+    @env.get_env_var("HOME").unwrap() + "/.moon",
+  )
+  guard @process.run("moon", [
+    "build", "--target", "native", "--release", "cmd/e1_core",
+  ]) == 0 else { fail("E1 core native build failed") }
+  let build = "_build/native/release/build/vectie/moonrobo/cmd/e1_core"
+  @fs.mkdir(output, recursive=true)
+  for (dir, names) in [
+    (build, ["e1_core.c"]),
+    ("cmd/e1_core", ["clock.c"]),
+    ("firmware/e1", ["CMakeLists.txt"]),
+    (home + "/lib/runtime", ["runtime.c", "env.c", "utf.c", "backtrace.c"]),
+    (home + "/include", [
+      "moonbit.h", "moonbit_runtime.h", "moonbit_simd.h", "moonbit-fundamental.h",
+    ]),
+  ] {
+    for name in names {
+      @fs.write_file(output + "/" + name, @fs.read_file(dir + "/" + name),
+        create_mode=CreateNew)
+    }
+  }
+}

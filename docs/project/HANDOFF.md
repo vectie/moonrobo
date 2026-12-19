@@ -1,5 +1,19 @@
 # MoonRobo handoff
 
+## 2026-12-20 · ELF control core
+
+- The [native bench](../../firmware/e1/README.md) runs on ELF
+  (`192.168.2.192`, Linux ARM64). It has its own clock and software joint
+  model. The startup position can come from a single saved frame. Later
+  observations, including the initial displacement, come from the model.
+  No physical takeover, motor output or handback occurred.
+- ELF was reachable over Wi-Fi while the Atlas E1 link (`eno1`) reported
+  `NO-CARRIER`. An SSH connection to ELF alone establishes no live motor
+  feedback. The standalone executable has no DDS or motor transport.
+- The staged build needs the matching MoonBit UTF and backtrace sources in
+  addition to the environment and runtime. The source bundle passed the
+  normal, stop and blocked-feedback tests with GCC 11 on ELF.
+
 ## 2026-12-20 · Shoulder roll reference
 
 - [Ten-second return](../../deploy/e1/README.md#ten-second-shoulder-return)
