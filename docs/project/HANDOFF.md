@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Suspended hold and delayed movement
+
+- The [two live zero-feedforward shadows](../qualification/E1_HOLD_LOAD_20261219.md#two-real-time-shadow-runs)
+  completed with current readings and fixed targets. The suspended
+  planner did not encounter the supported elbow profile's 5° check.
+  No command writers existed. The 0.138° historical repeat error
+  measures agreement between two sets of offsets.
+- For the [November 19 short send](../qualification/E1_HOLD_LOAD_20261219.md#what-happened-after-a-36-ms-send),
+  inspect `wire_window.post_send_windows` alongside the raw peaks.
+  Both ankle pitch medians were still about 5.2° from the starting pose
+  600–700 ms after the last of 19 packets.
+
 ## 2026-12-20 · November 19 torque recovery
 
 - The original November 19 JSON exports omit torque. [Recover it](../../deploy/e1/README.md#compare-live-load-with-an-archived-hold)
