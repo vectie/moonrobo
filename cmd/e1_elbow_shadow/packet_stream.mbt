@@ -129,7 +129,12 @@ fn Branch::report(self : Branch) -> Json {
 
 ///|
 fn parse_status_line(line : String) -> @ankle.Packet raise {
-  let status : StatusLine = @json.from_json(@json.parse(line))
+  status_packet(@json.parse(line))
+}
+
+///|
+fn status_packet(value : Json) -> @ankle.Packet raise {
+  let status : StatusLine = @json.from_json(value)
   let p = status.packet
   guard status.motor_ids.length() == 24 &&
     p.q.length() == 24 &&

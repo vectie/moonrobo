@@ -180,6 +180,10 @@ async fn replay(
 
 ///|
 async fn main {
+  if @env.args()[1:] is ["--estimate-hold", recording, start, output] {
+    review_load(recording, @string.parse_int(start), output)
+    return
+  }
   if @env.args()[1:]
     is ["--review-takeover", profile, recording, start, source, output] {
     let packets = recorded_packets(recording)
@@ -227,7 +231,7 @@ async fn main {
   }
   guard @env.args()[1:] is [clip_file, status_file, output] else {
     fail(
-      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT",
+      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT | --estimate-hold STATUS_NDJSON START_SEQUENCE NEW_REPORT",
     )
   }
   let clip = read_reference(clip_file)
