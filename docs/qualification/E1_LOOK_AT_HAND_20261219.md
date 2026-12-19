@@ -4,6 +4,35 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Left hand with both shoulder rolls fixed · physical preflight
+
+The [follow-up recording](../evidence/e1-left-look-20261219.json)
+contains 20 seconds of D455 video with the left arm at rest. No mode,
+motor or neck commands were sent. The video does not demonstrate a lift.
+The original JPEG payloads matched all 600 frames of the local MJPEG
+movie. The MP4 is a viewing copy. Both use the mean source rate of
+29.964 fps. The private capture retains the individual timestamps.
+
+The Atlas subscriber recorded 11,043 consecutive sequence numbers with
+no motor errors. All five left arm positions and the right shoulder roll
+were unchanged throughout, including left and right rolls of −4.645° and
++3.355°. The relay paired 587 images to 225 distinct pose timestamps.
+Every paired left arm and right roll agreed with the full-rate trace.
+The remaining 13 images have no associated pose.
+
+The [supported elbow planner](../../cmd/e1_commission/supported_elbow.mbt)
+ran disconnected on the recording. It rejected the initial hold at slots
+1 and 12 before producing any targets. A separate recorded-time review
+stopped at packet 2647692. The source interval was 2.876 ms but the
+application trace received the packet 15.711 ms after its predecessor.
+That exceeded the standing check's 6 ms interval despite continuous
+sequence numbers. Neither check exercised physical control.
+
+Leaving shoulder roll out of a simulation edit preserves the original
+angle. The full-body sender still commands those two joints with gain.
+The commissioned elbow path cannot execute shoulder pitch, shoulder yaw
+and forearm rotation for this task. No four-axis hardware run took place.
+
 ## Simulation
 
 [LookAtHand](../../ui/rabbita-cockpit/browser/e1_rehearsal/look_at_hand.mbt)

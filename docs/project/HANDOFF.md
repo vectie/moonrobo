@@ -2,6 +2,10 @@
 
 ## 2026-12-19 · LookAtHand
 
+- The [left-arm observation](../qualification/E1_LOOK_AT_HAND_20261219.md#left-hand-with-both-shoulder-rolls-fixed--physical-preflight)
+  has continuous sequence numbers but a 15.711 ms application arrival
+  interval. Check both source and arrival clocks. Zero drift in this
+  passive trace cannot establish roll tracking under power.
 - Leave both shoulder roll joints out of the simulation edits. Repeating
   the current reading as an edit clamps the left roll to the model limit.
   The natural stance replay preserves both signed samples for all 251 ticks.
