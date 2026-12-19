@@ -1,4 +1,34 @@
 ///|
+test "MoonLink T1 single-quoted frames and mixed-quote attributes" {
+  let model = @urdf.parse(
+    (
+      #|<robot name='vectie_t1_upper_body_r01'>
+      #|  <link name='torso_shoulder_frame'/>
+      #|  <link name="left_shoulder_pitch_link"/>
+      #|  <joint description="axis 'one'" name = 'left_shoulder_pitch' type="revolute">
+      #|    <parent link='torso_shoulder_frame'/>
+      #|    <child link='left_shoulder_pitch_link'/>
+      #|    <origin xyz='0 0.185 0' rpy='0 0 0'/>
+      #|    <axis xyz='0 1 0'/>
+      #|    <limit lower='-2.53' upper="1.66" effort='0' velocity='0'/>
+      #|  </joint>
+      #|</robot>
+    ),
+  )
+  assert_eq(model.robot_name, "vectie_t1_upper_body_r01")
+  assert_eq(model.issues.length(), 0)
+  assert_eq(model.link_count, 2)
+  let joint = @urdf.find_joint(model, "left_shoulder_pitch").unwrap()
+  assert_eq(joint.parent_link, "torso_shoulder_frame")
+  assert_eq(joint.child_link, "left_shoulder_pitch_link")
+  assert_eq(joint.origin.y, 0.185)
+  assert_eq(joint.axis, "0 1 0")
+  assert_true(
+    joint.limit is Some({ lower: Some(-2.53), upper: Some(1.66), .. }),
+  )
+}
+
+///|
 fn fixture() -> String raise {
   @fsx.read_file_to_string("examples/noetix-e1/model/robot.urdf") catch {
     _ => fail("failed to read URDF fixture")

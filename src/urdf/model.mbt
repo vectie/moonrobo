@@ -91,14 +91,21 @@ pub(all) struct UrdfModel {
 
 ///|
 fn attr(tag : String, name : String) -> String? {
-  match tag.split_once("\{name}=\"") {
-    Some((_, rest)) =>
-      match rest.split_once("\"") {
-        Some((value, _)) => Some(value.to_owned())
-        None => None
-      }
-    None => None
+  // Walk quoted values. The MoonLink writer uses single quotes and
+  // filenames or descriptions can themselves contain the other quote.
+  let mut rest = tag[tag_name(tag).length():]
+  while rest.split_once("=") is Some((key, rhs)) {
+    let quoted = rhs.trim_start()
+    guard quoted.has_prefix("'") || quoted.has_prefix("\"") else { return None }
+    guard quoted[1:].split_once(quoted[:1]) is Some((value, tail)) else {
+      return None
+    }
+    if key.trim() == name[:] {
+      return Some(value.to_owned())
+    }
+    rest = tail
   }
+  None
 }
 
 ///|

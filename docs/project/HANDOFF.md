@@ -1,5 +1,18 @@
 # MoonRobo handoff
 
+## 2026-12-20 · MoonLink and MoonMold body integration
+
+- MoonLink owns dimensions, joint axes, revisions and assembly evidence.
+  MoonMold evaluates and exports geometry. MoonRobo owns kinematics, task
+  execution and replay. The upper-body R01 scene contains 48 envelopes,
+  including front and forearm cameras. A rendered lens alone supplies no
+  calibrated optical frame.
+- MoonLink's R01 kinematic URDF uses single quotes. A double-quote-only
+  attribute reader discarded the link and joint names. Load the original
+  XML directly. R01 has no collision geometry. The separate Wrist65 R03
+  study has a 66 mm wrist spacing instead of R01's 24 mm. Replaying its
+  1 kg side grasp matched all 1,601 archived samples after the parser fix.
+
 ## 2026-12-20 · Atlas eno1 and ELF
 
 - The E1 Ethernet interface belongs to Atlas (`.191`). ELF (`.192`)
