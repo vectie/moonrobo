@@ -77,8 +77,9 @@ priv struct LookAtHand {
 
 ///|
 /// Flex and turn the forearm, then use projected error to adjust shoulder
-/// pitch and inward rotation. The same rule works on either side. These are
-/// edits to a copy of the measured pose, never a device command.
+/// pitch and inward rotation. Leave both shoulder rolls in the measured
+/// row. Even passing the original roll as an edit would clamp it to the
+/// model stop. Each side starts from its own natural stance.
 fn Rig::look_at_hand(
   self : Rig,
   row : Array[Double],
@@ -95,7 +96,6 @@ fn Rig::look_at_hand(
   let edits : Map[String, Double] = Map([
     (pitch, -0.4),
     (yaw, -sign * 0.25),
-    (arm + "shoulder_roll_joint", sign * 0.14),
     (arm + "elbow_pitch_joint", -@math.PI / 2),
     (arm + "elbow_yaw_joint", sign * 1.1),
   ])

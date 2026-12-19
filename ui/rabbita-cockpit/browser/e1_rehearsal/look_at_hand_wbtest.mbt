@@ -47,6 +47,38 @@ test "LookAtHand follows the torso, centers either distal mesh and restores the 
 }
 
 ///|
+test "LookAtHand preserves the E1's asymmetric shoulder rolls for the entire motion" {
+  let (scene, names, row) = rig_fixture()
+  let rig = load_rig(scene, names).unwrap()
+  // Measured at frame 75. Keep the signed angles, including the left
+  // reading just below the nominal lower stop in the assembly model.
+  row[7 + names.search("l_arm_shoulder_roll_joint").unwrap()] = -0.08106327056884766
+  row[7 + names.search("r_arm_shoulder_roll_joint").unwrap()] = 0.058556556701660156
+  let original = row.copy()
+  for left in [true, false] {
+    let arm = if left { "l_arm_" } else { "r_arm_" }
+    let trial = rig.look_at_hand(row, left).unwrap()
+    let moving = ["shoulder_pitch", "shoulder_yaw", "elbow_pitch", "elbow_yaw"].map(axis => {
+        arm + axis + "_joint"
+      },
+    )
+    for tick in 0..<=250 {
+      let pose = trial.pose(rig, tick).unwrap()
+      for i, name in names {
+        if !moving.contains(name) || tick == 0 || tick == 250 {
+          assert_eq(pose.row[7 + i], original[7 + i])
+        }
+      }
+    }
+    let (x, y) = trial.camera.hand(trial.end).unwrap()
+    assert_true(
+      (x - trial.camera.cx).abs() < 2 && (y - trial.camera.cy).abs() < 2,
+    )
+    assert_eq(row, original)
+  }
+}
+
+///|
 test "the simulated lens looks out from in front of the E1 head shell" {
   let (xml, names, row) = rig_fixture()
   let camera = load_rig(xml, names).unwrap().hand_camera(row).unwrap()
