@@ -89,6 +89,9 @@ The [19 December E1 check](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
 found a different right-knee position from the commissioned hold and one
 positive left-elbow reading. Phase 5 stopped before takeover. Powered
 tracking, physical stop and factory handback still need a supervised trial.
+The subsequent full-rate recording completed a 5° offline replay using
+ordinary SDK ranges. The deployed planner still rejected the same stance
+against its commissioned exception.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |

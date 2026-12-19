@@ -2,6 +2,12 @@
 
 ## 2026-12-19 · E1 supported elbow preflight
 
+- A [full-rate follow-up](../qualification/E1_SUPPORTED_ELBOW_20261219.md#follow-up--fresh-stance-and-full-rate-replay)
+  showed that both knees were within ordinary SDK travel. The installed
+  planner and sender require the separate November exception. Use
+  `e1_elbow_shadow --review-supported` for an offline comparison. The
+  CycloneDDS application trace lacks independent wire evidence. Never
+  use the downsampled mirror to classify a one-packet ankle excursion.
 - [The actual E1](../qualification/E1_SUPPORTED_ELBOW_20261219.md) passed
   DDS discovery with a +10.415° right knee. The supported owner requires
   the exact November raw-pose exception (−0.273°) even in shadow. The

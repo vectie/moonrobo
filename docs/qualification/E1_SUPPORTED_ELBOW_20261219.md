@@ -72,3 +72,53 @@ session. The controller, profiles and permissions on Atlas were unchanged.
 A future attempt needs a fresh preflight and live shadow for the assessed
 setup. Record actual tracking, stop, disconnect and the local operator's
 factory-control observation separately before advancing to a free reach.
+
+## Follow-up · Fresh stance and full-rate replay
+
+The [second observation](../evidence/e1-stance-review-20261219.json)
+separates two questions. Are the legs within ordinary SDK travel and
+stable enough to replay the fold? **Yes, on this recording.** Can the
+deployed controller accept this pose? **No.** Its measured-pose profile
+was made for a particular negative right-knee reading. Using that angle
+as the desired posture for every supported E1 would be a mistake.
+
+The initial and final discovery checks received 687 and 690 samples
+respectively. Neither saw a competing publisher. On Atlas the CycloneDDS
+subscriber logged 8,325 consecutive status packets in 24.003 s. The
+observer processed 8,239 samples in its own window. These counts overlap.
+The last packet's positions, velocities and error flags matched the
+observer's last sample for all 24 slots. No motor errors were reported.
+
+| Measured quantity | Result |
+| --- | --- |
+| Left knee | +9.650° to +9.672° |
+| Right knee | +10.415° to +10.437° |
+| Left elbow | −0.01093° in every packet of this window |
+| Largest accepted leg change during replay | 0.715° |
+| Ankle samples withheld and confirmed recovered during replay | 92 |
+
+The one positive elbow reading in the earlier observation remains in that
+record. A quiet interval cannot establish clearance for future motion.
+The 228-pose mirror showed ankle changes as large as 11.22°. Only the
+consecutive packets allowed the existing detector to check the next sample
+for recovery. No smoothing, changes to limits or encoder writes were used.
+
+The [offline review](../../cmd/e1_elbow_shadow/supported_review.mbt)
+uses a fresh second of telemetry, checks ordinary SDK leg travel and
+replays the supported controller in recorded time. It completed 1,598
+updates with a −5° peak and zero final reference offset. The recorded
+elbow remained stationary. Cutting the recording after 4,900 packets
+stopped the replay without producing a completion report.
+
+Replaying the same recording through the installed Atlas planner with
+rebased arrival times emitted one knee-mismatch stop and zero targets.
+No sender was attached. This confirms a commissioning mismatch even
+when the ordinary SDK check succeeds.
+
+Atlas denied direct capture on `eno1`. The [CycloneDDS trace](https://cyclonedds.io/docs/cyclonedds/latest/config/config_file_reference.html)
+uses reconstructed packet headers. It can establish the status payloads
+received by that participant. Independent wire capture still requires
+authentication in the stage's terminal. The installed planner and transport
+both require the November exception. A supported trial from this stance
+needs a commissioned nominal-stance path with a fresh live shadow.
+Powered tracking, physical stop and operator handback remain open.

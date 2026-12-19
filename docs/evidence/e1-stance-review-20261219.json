@@ -1,0 +1,79 @@
+{
+  "format": "moonrobo.e1-stance-review.v1",
+  "run": "supported-reassessment-20261219-WtPCw2Bl",
+  "replay_revision": "039c358d",
+  "hardware": {
+    "initial_preflight_samples": 687,
+    "final_preflight_samples": 690,
+    "competing_command_publishers_observed": 0,
+    "ethernet_capture_verified": false,
+    "command_writers_created": false,
+    "mode_requests_sent": 0,
+    "motor_frames_sent": 0,
+    "powered_trial_started": false,
+    "physical_stop_exercised": false,
+    "physical_handback_verified": false
+  },
+  "subscriber_trace": {
+    "source": "Atlas CycloneDDS receive-only participant, application pcap",
+    "independent_wire_audit": false,
+    "observer_samples": 8239,
+    "status_packets": 8325,
+    "sequence": [
+      610771,
+      619095
+    ],
+    "span_ms": 24002.669,
+    "motor_errors": 0,
+    "left_knee_range_deg": [
+      9.649855,
+      9.671712
+    ],
+    "right_knee_range_deg": [
+      10.414836,
+      10.436693
+    ],
+    "left_elbow_range_deg": [
+      -0.010928303,
+      -0.010928303
+    ],
+    "last_packet_matches_observer": true
+  },
+  "offline_range_review": {
+    "format": "moonrobo.e1-supported-replay.v1",
+    "published": false,
+    "power_qualified": false,
+    "physical_handback_verified": false,
+    "tracking": "unexecuted, recorded feedback only",
+    "baseline_sequence": 611118,
+    "end_sequence": 617533,
+    "baseline_knees_deg": [
+      9.671711789278136,
+      10.436692976319563
+    ],
+    "baseline_left_elbow_deg": -0.010928302672020402,
+    "max_accepted_leg_drift_deg": 0.7145434940908999,
+    "max_observed_elbow_drift_deg": 0,
+    "cleared_ankle_samples_during_trial": 92,
+    "replay_ticks": 1598,
+    "reference_peak_offset_deg": -5,
+    "reference_final_offset_deg": 0
+  },
+  "offline_deployed_planner": {
+    "stage": "supported-elbow",
+    "mode": "shadow, recording with rebased arrival clock",
+    "targets": 0,
+    "stop_events": 1,
+    "reason": "current knee differs from commissioned raw hold"
+  },
+  "sha256": {
+    "fresh.json": "99892540d7680ab9f9787d18d1bf9159d5319cc7dddb261f88cdcc1a6ea4454a",
+    "final.json": "175404a862293d7a164c5633188fae2118e36cff8349e5086e659400aab3baf8",
+    "poses.ndjson": "ea7ebf5943971cc8e78c6c2a081eff9d717a8af96bfe8bd38d5560259cac715f",
+    "subscriber.json": "7aa0cb44aa7933a8c6b4ddf841290e719815dc7af9449963ad2c7ec2e22bba5f",
+    "subscriber.pcap": "4ae3d297562f5ae4b96bbaee7482d71d0d7368df189851f47528f133dab8ec16",
+    "subscriber-status.ndjson": "4a5bdb9680b7d92fe3789339473c0b97913921ea9ac1f93afbb6537635256b25",
+    "review.json": "112ef48806362668a48331069e97e1677bb7b5d362c6dd187e0070a4af39c088",
+    "atlas-planner-events.txt": "445af425437a744a062b74ccbcc0caba211429c54157a75aabf7b91ff65a4f14"
+  }
+}

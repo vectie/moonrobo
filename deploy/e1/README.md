@@ -121,6 +121,22 @@ motion is requested. This entry point does not start an SDK or inference session
 See the [minimum-motion results](../../docs/E1_MINIMUM_MOTION_20261120.md) for the
 typing reference, live-shadow measurements and remaining control qualification.
 
+## Review a recorded supported stance
+
+From the repository root, use full-rate decoded status with original
+sequence numbers and timestamps. The 23-joint display mirror omits the
+information needed to resolve isolated ankle samples.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- --review-supported \
+  deploy/e1/supported-elbow-5deg.json "$RUN/status.ndjson" "$RUN/stance-review.json"
+```
+
+This compares the measured stance with ordinary SDK leg travel and runs
+the supported reference on recorded feedback. The [December review](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md)
+shows why that answer can differ from the commissioning check. The report
+contains no targets, live shadow proof or handback receipt.
+
 ## Shadow and explicit powered stages
 
 `$MOONROBO_E1_BIN preflight NEW_PREFLIGHT_JSON` is receive-only: it discovers the exact
