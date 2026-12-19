@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/math",
+  "vectie/moonrobo/src/e1_pose",
   "vectie/moonrobo/src/sdk_e1_low" @low,
 }
 
