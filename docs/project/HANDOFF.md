@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Right shoulder and natural rest
+
+- [Operator movement identified right shoulder roll](../qualification/E1_LOOK_AT_HAND_20261219.md#right-shoulder-identification-and-proposed-ready-pose--20-december)
+  as ID 12. Outward travel decreased its reading. The two rest samples
+  differed by 1.224°. Keep observed rest separate from a calibrated zero
+  or a powered ready pose.
+- The suspended hold also validates the gentle elbow fold. The latest
+  positive ID 3 reading would fail the fold's first zero-offset point.
+  No physical rejection occurred. The earlier successful hold shadows
+  used a slightly negative elbow reading.
+
 ## 2026-12-20 · Settling in the powered November captures
 
 - [November 19 feedback](../qualification/E1_HOLD_LOAD_20261219.md#did-the-powered-e1-settle-on-november-19)

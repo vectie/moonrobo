@@ -4,6 +4,42 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Right shoulder identification and proposed ready pose · 20 December
+
+The operator moved the robot's right shoulder and returned it to rest.
+Four direct status reads gave the following final samples. The times
+are local read completion times. These are separate observations with
+no trajectory recorded between them.
+
+| Observation | Samples | Left roll, ID 1 | Right roll, ID 12 | Left elbow pitch, ID 3 |
+| --- | ---: | ---: | ---: | ---: |
+| 01:04:19 before movement | 662 | −4.688° | +3.355° | −0.011° |
+| 01:11:49 right arm out | 664 | −5.278° | −47.637° | −0.011° |
+| 01:13:03 returned | 674 | −5.366° | +2.131° | +0.011° |
+| 01:15:11 latest read | 669 | −5.366° | +2.131° | +0.011° |
+
+ID 12 changed by −50.992° outward and +49.768° on return. This
+supports the [right shoulder mapping](../../deploy/e1/e1-joints.json)
+and the direction of outward travel. The returned reading differed
+from the initial reading by 1.224°. No left-only movement established
+the other shoulder's zero. These readings establish neither end stops
+nor a pair of powered ready-pose targets.
+
+Keep natural rest, holding the measured pose, opening the shoulders
+to a ready pose, and raising the left hand as distinct stages. The
+[November powered trials](E1_HOLD_LOAD_20261219.md#did-the-powered-e1-settle-on-november-19)
+kept both shoulder targets fixed during elbow movement. They did not
+exercise the transition to a ready pose or the four-axis reach.
+
+The latest left elbow reading is +0.00019073486328125 rad. Even a
+[hold-only request](../../cmd/e1_commission/main.mbt#L195) constructs
+the gentle fold path before accepting the hold. Its first offset is
+zero and the [path check](../../src/e1_elbow_control/path.mbt#L237)
+requires every target to be at most zero. This specific sample would
+fail that local comparison. This is a source-code finding. No planner
+or shadow ran, no motor or mode commands were sent, and no hand video
+was recorded during this check.
+
 ## Live support observation · 20 December
 
 The [5° allowance](../E1_SUPPORTED_ELBOW_5DEG_20261123.md) came from
