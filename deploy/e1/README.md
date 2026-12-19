@@ -141,6 +141,44 @@ null at startup or after a missing window. Check `raw_span_deg` and
 can coexist with little recent movement. This reader sends no commands
 and does not certify a hold. See the [E1 measurements](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#live-support-observation--20-december).
 
+## Compare live load with an archived hold
+
+For older Ethernet archives missing `packet.tau`, supply the original
+status writer GUID and new file paths. Keep the source export unchanged.
+
+```sh
+moon run scripts/audit_e1_torque_capture.mbtx -- \
+  "$RUN/wire.pcap" "$RUN/status.ndjson" "$STATUS_GUID" "$RUN/recovery.json" \
+  --recover-tau "$RUN/recovered.ndjson"
+moon run scripts/audit_e1_torque_capture.mbtx -- \
+  "$RUN/wire.pcap" "$RUN/recovered.ndjson" "$STATUS_GUID" "$RUN/check.json"
+```
+
+Set `PRIOR` to a full-rate status file with torque, and `SEED` to the
+sequence matching the first target's source timestamp. Use a prior with
+unchanged positions through the first second. The comparison reads
+the measured offset during 900–1000 ms and reports one estimate for
+each completed second of incoming decoded status.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- \
+  --compare-load "$PRIOR" "$SEED" < "$STATUS_STREAM"
+```
+
+For example, compare the two November 19 runs with the first as the
+prior. Supplying the second seed stops input there, before the second
+run's measured displacement becomes available to the estimator.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- \
+  --compare-load "$PRIOR" 210004 316929 < "$REPEAT"
+```
+
+Compare `prior_offset_deg` and `load_adjusted_prediction_deg` with the
+repeat's measured offset at 1000 ms. The [trial results](../../docs/qualification/E1_HOLD_LOAD_20261219.md#recovered-suspended-loads-and-live-comparison--20-december)
+show that the adjustment increased prediction error. This command only
+reads status and prints diagnostics.
+
 ## Review a recorded supported stance
 
 From the repository root, use full-rate decoded status with original

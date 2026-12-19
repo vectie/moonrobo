@@ -1,5 +1,15 @@
 # MoonRobo handoff
 
+## 2026-12-20 · November 19 torque recovery
+
+- The original November 19 JSON exports omit torque. [Recover it](../../deploy/e1/README.md#compare-live-load-with-an-archived-hold)
+  from the matching wire status, keeping the motor command feedforward
+  separate. For the [repeat comparison](../qualification/E1_HOLD_LOAD_20261219.md#recovered-suspended-loads-and-live-comparison--20-december)
+  use the optional second seed to exclude later feedback. A one-second
+  window anchored at the first input packet can cross the switch. Adding
+  a static load correction increased prediction error on all three
+  comparisons. No powered trial used these estimates.
+
 ## 2026-12-20 · E1 support under load
 
 - The [live support reader](../../deploy/e1/README.md#observe-support-on-the-live-status-stream)
