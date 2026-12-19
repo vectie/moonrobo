@@ -55,7 +55,9 @@ fn check_teach(
     if detector.pending is Some(_) {
       reason = Some("recording ends with an unconfirmed ankle excursion")
     } else if packets[packets.length() - 1].arrival_ns - start < duration {
-      reason = Some("recording ends before the full 15-second movement")
+      reason = Some(
+        "recording ends before the full \{duration_ms(clip) / 1000}-second movement",
+      )
     } else if max_error > clip.tracking_tolerance_deg() {
       reason = Some("measured elbow outside reference tracking tolerance")
     }

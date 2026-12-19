@@ -1,12 +1,26 @@
 ///|
-/// The 5-degree trial uses the vendor standing example in SDK slot order.
-/// The 90-degree regression retains its original synthetic fixture.
+fn peak_deg(clip : @elbow.Clip) -> Double {
+  clip.offset_degrees[clip.offset_degrees.length() / 2]
+}
+
+///|
+fn duration_ms(clip : @elbow.Clip) -> Int32 {
+  (clip.offset_degrees.length() - 1) * clip.step_ms
+}
+
+///|
+/// Only the original 15-second 90-degree regression uses synthetic gains.
+fn uses_fixture(clip : @elbow.Clip) -> Bool {
+  clip.offset_degrees.length() == @elbow.FRAMES && peak_deg(clip) == -90.0
+}
+
+///|
 fn shadow_hold(
   clip : @elbow.Clip,
   initial : @elbow.Sample,
 ) -> Array[@low.MotorCommand] raise {
   clip.validate()
-  if clip.offset_degrees[375] == -5.0 {
+  if !uses_fixture(clip) {
     return initial.stand_candidate()
   }
   guard initial.motors.length() == 24 else { fail("24 status motors required") }
@@ -30,6 +44,9 @@ fn shadow_hold(
 async fn read_reference(arg : String) -> @elbow.Clip {
   if arg == "--gentle" {
     return @elbow.Clip::gentle()
+  }
+  if arg == "--slow-fold-return" {
+    return @elbow.Clip::slow_fold_return()
   }
   @json.from_json(@fs.read_file(arg).json())
 }
@@ -128,9 +145,9 @@ async fn replay(
   }
   guard latched else { fail("candidate emitted after a stop") }
   if inputs is IdealTracking {
-    guard positions.length() == @elbow.FRAMES &&
+    guard positions.length() == clip.offset_degrees.length() &&
       stop_reason is None &&
-      positions[0] == positions[@elbow.FRAMES - 1] else {
+      positions[0] == positions[positions.length() - 1] else {
       fail("stationary-legs, following-elbow fixture did not complete")
     }
   }
@@ -194,8 +211,8 @@ async fn main {
   let samples : Array[@elbow.Sample] = @json.from_json(
     @fs.read_file(status_file).json(),
   )
-  guard samples.length() == @elbow.FRAMES else {
-    fail("751 recorded samples required")
+  guard samples.length() == clip.offset_degrees.length() else {
+    fail("\{clip.offset_degrees.length()} recorded samples required")
   }
   // Validate the complete recording before indexing or building any counterfactuals.
   for sample in samples {
@@ -232,17 +249,17 @@ async fn main {
     "sdk_slot": Json(@elbow.ELBOW_SLOT),
     "sdk_joint": "arm_l4_joint",
     "scope": "offline replay",
-    "reference_peak_deg": clip.offset_degrees[375],
+    "reference_peak_deg": peak_deg(clip),
     "tracking_tolerance_deg": clip.tracking_tolerance_deg(),
-    "hold_source": if clip.offset_degrees[375] == -5.0 {
-      "vendor standing example at initial pose"
-    } else {
+    "hold_source": if uses_fixture(clip) {
       "synthetic fixture"
+    } else {
+      "vendor standing example at initial pose"
     },
     "published": false,
     "unit_calibrated": false,
     "physical_hold_verified": false,
-    "duration_ms": 15000,
+    "duration_ms": Json(duration_ms(clip)),
     "step_ms": Json(@elbow.DT_MS),
     "stationary_legs_ideal_elbow": replay(clip, samples, IdealTracking),
     "recorded_status": replay(clip, samples, Recorded),

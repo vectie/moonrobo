@@ -10,6 +10,7 @@ priv struct StatusLine {
 priv struct Branch {
   path : @elbow.Path
   simulate_elbow : Bool
+  frame_count : Int32
   mut frames : Int32
   mut stop : String?
   mut stop_seq : Int32?
@@ -27,6 +28,7 @@ fn Branch::new(
   {
     path: @elbow.Path::new(clip, hold[:]),
     simulate_elbow,
+    frame_count: clip.offset_degrees.length(),
     frames: 0,
     stop: None,
     stop_seq: None,
@@ -38,7 +40,7 @@ fn Branch::new(
 
 ///|
 fn Branch::stop_at(self : Branch, reason : String, seq : Int32) -> Unit {
-  if self.stop is None && self.frames < @elbow.FRAMES {
+  if self.stop is None && self.frames < self.frame_count {
     self.path.cancel()
     self.stop = Some(reason)
     self.stop_seq = Some(seq)
@@ -225,7 +227,7 @@ async fn run_packet_stream(clip_file : String, output : String) -> Unit {
           max_late_ns = max_late_ns.max(p.arrival_ns - due)
           ticks += 1
           if (measured.stop is Some(_) && tracking.stop is Some(_)) ||
-            ticks == @elbow.FRAMES {
+            ticks == clip.offset_degrees.length() {
             break
           }
         }
@@ -255,8 +257,8 @@ async fn run_packet_stream(clip_file : String, output : String) -> Unit {
     "format": "moonrobo.e1-elbow-packet-shadow.v1",
     "published": false,
     "source": "receive-only packet stream",
-    "duration_ms": 15000,
-    "reference_peak_deg": clip.offset_degrees[375],
+    "duration_ms": Json(duration_ms(clip)),
+    "reference_peak_deg": peak_deg(clip),
     "tracking_tolerance_deg": clip.tracking_tolerance_deg(),
     "tick_ms": 20,
     "first_seq": Json(first.seq),
