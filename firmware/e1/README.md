@@ -80,12 +80,17 @@ deployment uses its existing DDS schema. It still runs Linux on ELF.
 
 | Component | Responsibility |
 | --- | --- |
-| [Control core](core/session.mbt) | Lock the 23 opening references, observe settling, run the shoulder task, confirm feedback and request release. |
+| [Shared control core](../../src/body_control/session.mbt) | Lock opening references, observe settling, run a timed task, confirm feedback and request release. |
+| [E1 task](core/session.mbt) | Preserve 23 opening references and use the settled roll measurements for the shoulder return. |
 | [Shoulder path](../../src/e1_pose/shoulder_return.mbt) | Evaluate the two roll references against elapsed time over ten seconds. |
 | [Snapshot reader](../../src/sdk_e1/boundary_pose.mbt) | Decode one preflight or SDK frame by motor ID, excluding reserved slot 23. |
 | [ELF observer](../../cmd/e1_core/observe.mbt) | Convert named Atlas samples to SDK order and retain the latest complete observation. |
 | [Software board](../../cmd/e1_core/bench.mbt) | Model an initial displacement and one tick of feedback delay, with an optional stuck shoulder. |
 | [Native runner](../../cmd/e1_core/main.mbt) | Use a local monotonic clock, advance the model and emit newline-delimited JSON. |
+
+The [LookAtHand simulator](../../docs/qualification/E1_T1_LOOK_AT_HAND.md)
+exercises the same core with E1 and T1 body definitions through the main
+MoonRobo CLI. It does not add a motion command to the ELF observer.
 
 The bench ticks every 20 ms. Its model adds a synthetic shoulder displacement
 over the first 300 ms. The initial hold ends after the span of **every**

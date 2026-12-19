@@ -1,5 +1,8 @@
 # Vectie T1 engineering proposal
 
+For the implemented upper body, see the [E1 and T1 LookAtHand simulation](../qualification/E1_T1_LOOK_AT_HAND.md)
+and the [pinned MoonLink model](../../examples/vectie-t1/README.md).
+
 Revision V0 · 2026-10-29 · **Proposal, not a released hardware design**
 
 Vectie T1 is our proposed humanoid platform. It first walks reliably, then performs

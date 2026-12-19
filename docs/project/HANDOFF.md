@@ -2,6 +2,15 @@
 
 ## 2026-12-20 · MoonLink and MoonMold body integration
 
+- [Shared LookAtHand runs](../qualification/E1_T1_LOOK_AT_HAND.md) use
+  the same session as the E1 roll bench. Follow the named parent for
+  each camera. Forearm rotation moves T1's wrist camera even if wrist
+  pitch and yaw are held. The right arm already has reflected URDF axes.
+  Do not apply the E1 sign twice.
+- With the R01 pose, the left arm needed 105° elbow flexion to center
+  the projected segment with roll fixed. Keeping the 90° fold and iterating
+  shoulder corrections alone diverged. A paired E1 recording still
+  uses its own root, joints and camera parameters.
 - MoonLink owns dimensions, joint axes, revisions and assembly evidence.
   MoonMold evaluates and exports geometry. MoonRobo owns kinematics, task
   execution and replay. The upper-body R01 scene contains 48 envelopes,
