@@ -90,8 +90,10 @@ found a different right-knee position from the commissioned hold and one
 positive left-elbow reading. Phase 5 stopped before takeover. Powered
 tracking, physical stop and factory handback still need a supervised trial.
 The subsequent full-rate recording completed a 5° offline replay using
-ordinary SDK ranges. The deployed planner still rejected the same stance
-against its commissioned exception.
+ordinary SDK leg ranges. The independent Ethernet capture confirmed
+the raw feedback. The physical planner stopped on its historical knee
+exception, and the full SDK check found two stationary shoulder offsets
+outside the guide. The natural standing pose is saved as a measured baseline.
 
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |

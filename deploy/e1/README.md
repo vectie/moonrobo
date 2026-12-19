@@ -132,10 +132,25 @@ moon run --target native cmd/e1_elbow_shadow -- --review-supported \
   deploy/e1/supported-elbow-5deg.json "$RUN/status.ndjson" "$RUN/stance-review.json"
 ```
 
-This compares the measured stance with ordinary SDK leg travel and runs
-the supported reference on recorded feedback. The [December review](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md)
-shows why that answer can differ from the commissioning check. The report
-contains no targets, live shadow proof or handback receipt.
+This preserves the 23 physical joint positions in `stance.baseline_rad_sdk_order`
+and runs the supported reference on recorded feedback. Check
+`stance.within_sdk_ranges` and `stance.outside_sdk_ranges` for absolute
+joint travel, including the stationary arms and the full planned fold.
+The [December review](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md)
+shows a completed replay with two out-of-range shoulders. The report
+contains no live shadow proof or handback receipt.
+
+For a captured Ethernet session, independently verify every decoded
+position, velocity and torque against the incoming packets. Use the
+status writer GUID from that session's preflight.
+
+```sh
+moon run scripts/audit_e1_torque_capture.mbtx "$RUN/wire.pcap" \
+  "$RUN/status.ndjson" "$STATUS_GUID" "$RUN/feedback-audit.json"
+```
+
+The audit also lists outbound DDS DATA and DATA_FRAG counts by writer
+entity. Discovery generates traffic even during a receive-only run.
 
 ## Shadow and explicit powered stages
 

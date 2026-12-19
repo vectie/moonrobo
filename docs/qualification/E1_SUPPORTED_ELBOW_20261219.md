@@ -1,5 +1,62 @@
 # Phase 5 · E1 supported left elbow, 19 December 2026
 
+## Latest result · Ethernet capture and natural standing pose
+
+**Atlas capture verified. Normal SDK commissioning remains blocked.**
+The operator identified the natural standing pose as the starting point.
+The [measured baseline and audit](../evidence/e1-sdk-stance-20261219.json)
+retain all 23 physical positions in SDK order from packet 825369. The
+reserved record is excluded. No encoder setting, gain or target was changed.
+
+The earlier replay checked leg travel and elbow motion. A hold also sends
+positions for both shoulders. In the full [Noetix E1 SDK joint table](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20SDK%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/),
+two positions fall outside the published intervals.
+
+| Joint | Natural start | SDK travel | Recorded change |
+| --- | ---: | ---: | ---: |
+| Left shoulder roll, SDK 1 | −4.579° | 0° to +135° | 0° |
+| Right shoulder roll, SDK 12 | +1.475° | −135° to 0° | 0° |
+
+Both readings were constant across all 10,450 status samples. They fit the
+[assembly model](../E1_COMMISSIONING_FINDINGS.md#shoulder-offsets-and-ankle-telemetry).
+The model does not specify this unit's mapping from raw feedback to accepted
+setpoints. Setting either angle to zero would command a change. Keep the
+signed observation as the baseline. For powered commissioning, resolve the
+mapping with Noetix or verify a supported stance within the published ranges.
+
+### Evidence from the E1
+
+The operator authenticated `sudo` in the Atlas terminal. The deployed
+receive-only supported shadow captured 10,610 Ethernet packets on `eno1`
+with zero kernel drops. The independent decoder matched all 752,400
+position, velocity and torque fields across sequences 825022–835471.
+The outbound capture contained DDS built-in writers only. The launcher
+used a file sink and created no motor or mode publishers.
+
+The deployed planner stopped on the November knee exception before its
+first target. There were zero mode requests and zero motor frames.
+The next three seconds included 1,087 status samples. The final
+receive-only preflight passed with 689 samples. This establishes
+continued feedback after the planner exited. The E1 never transferred
+control. A physical stop and operator handback remain untested.
+
+### Replay from the current baseline
+
+The local normal-range review replayed 18.5 s from the measured stance.
+The left elbow started at −0.01093°. Only its simulated position target
+changed, peaking at a −5° offset and returning exactly to the starting
+target. The measured elbow stayed still. The detector confirmed recovery
+of 90 isolated ankle samples. Maximum accepted leg drift was 0.715°.
+The new report separates the reference return from
+`stance.within_sdk_ranges = false`.
+
+The release build reproduced the same report. A recording cut at 5,000
+packets produced no completion report. The handback tool rejected a copy
+of the stopped shadow session and issued no receipt. Capture access was
+session-scoped. No persistent privilege or controller changes were made on Atlas.
+
+## Initial preflight
+
 **Blocked before takeover.** The operator confirmed support, clearance and a
 supervisor at the stop. MoonRobo read the E1 through Atlas, created no motor
 or mode writer and sent no commands. No live shadow, powered trial, physical
@@ -61,7 +118,7 @@ schema test and 26 cockpit rehearsal tests with the November elbow archive.
 The changes only affect diagnostics and tests. Joint limits, gains and
 the pose admission rule are unchanged.
 
-## Before the next attempt
+## Conditions after the initial check
 
 Reassess the supported stance and elbow extension against the commissioning
 procedure. Do not use the old knee value as a target, round the elbow into

@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-19 · E1 natural stance and independent capture
+
+- The [Atlas Ethernet run](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
+  verified all 10,450 decoded samples. The natural starting pose is
+  packet 825369. Shoulder rolls at SDK 1 and 12 stayed at −4.579° and
+  +1.475°. Both fit the assembly model and fall outside the SDK table.
+  Preserve raw signs. A stationary target still goes to the motor.
+- Check `stance.within_sdk_ranges` separately from the replay's final
+  offset. A shadow planner stop left a diagnostic line after its JSON
+  stop event. Count events by kind. A shadow has no command owner or
+  physical handback. Capture authentication applied only to that terminal.
+
 ## 2026-12-19 · E1 supported elbow preflight
 
 - A [full-rate follow-up](../qualification/E1_SUPPORTED_ELBOW_20261219.md#follow-up--fresh-stance-and-full-rate-replay)

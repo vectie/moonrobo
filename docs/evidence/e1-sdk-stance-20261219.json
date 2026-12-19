@@ -1,0 +1,140 @@
+{
+  "format": "moonrobo.e1-supported-sdk-stance-review.v1",
+  "run": "supported-sdk-20261219-hVaM0Nk7",
+  "capture_run": "supported-reassessment-20261219-WtPCw2Bl/wire-shadow",
+  "review_revision": "0cd3ddc4",
+  "result": "no-takeover",
+  "hardware": {
+    "stage": "supported-elbow",
+    "kind": "shadow",
+    "preflight_samples": 685,
+    "observer_samples": 10079,
+    "final_preflight_samples": 689,
+    "interface": "eno1",
+    "packets_captured": 10610,
+    "kernel_drops": 0,
+    "status_sequence": [
+      825022,
+      835471
+    ],
+    "unique_status_samples": 10450,
+    "matching_motor_fields": 752400,
+    "outbound_udp_datagrams": 130,
+    "outbound_data_submessages_by_writer_entity": {
+      "000100c2": 105,
+      "000200c2": 4,
+      "000300c3": 5,
+      "000004c2": 2
+    },
+    "planner_status": 1,
+    "stop_events": 1,
+    "reason": "current knee differs from commissioned raw hold",
+    "targets": 0,
+    "command_writers_created": false,
+    "mode_requests": 0,
+    "motor_frames": 0,
+    "recorded_status_samples_after_planner_disconnect": 1087,
+    "physical_stop_exercised": false,
+    "physical_handback_verified": false
+  },
+  "offline_replay": {
+    "format": "moonrobo.e1-supported-replay.v1",
+    "published": false,
+    "power_qualified": false,
+    "physical_handback_verified": false,
+    "tracking": "unexecuted, recorded feedback only",
+    "baseline_sequence": 825369,
+    "stance": {
+      "baseline_rad_sdk_order": [
+        -0.03108978271484375,
+        -0.07991886138916016,
+        -0.02231597900390625,
+        -0.00019073486328125,
+        -0.02422332763671875,
+        0.00820159912109375,
+        -0.00896453857421875,
+        0.01544952392578125,
+        0.16880321502685547,
+        -0.13552078665200318,
+        0.03998549324566644,
+        -0.02613067626953125,
+        0.02574920654296875,
+        0.033761024475097656,
+        -0.031472206115722656,
+        -0.02231597900390625,
+        -0.01125335693359375,
+        0.01239776611328125,
+        -0.02079010009765625,
+        0.18215465545654297,
+        -0.1370229096918799,
+        -0.020528119024470354,
+        -0.01392364501953125
+      ],
+      "within_sdk_ranges": false,
+      "outside_sdk_ranges": [
+        {
+          "slot": 1,
+          "sdk_deg": [
+            0,
+            135
+          ],
+          "observed_deg": [
+            -4.579013461089908,
+            -4.579013461089908
+          ],
+          "reference_deg": [
+            -4.579013461089908,
+            -4.579013461089908
+          ]
+        },
+        {
+          "slot": 12,
+          "sdk_deg": [
+            -135,
+            0
+          ],
+          "observed_deg": [
+            1.4753208607227541,
+            1.4753208607227541
+          ],
+          "reference_deg": [
+            1.4753208607227541,
+            1.4753208607227541
+          ]
+        }
+      ]
+    },
+    "end_sequence": 831831,
+    "baseline_knees_deg": [
+      9.671711789278136,
+      10.436692976319563
+    ],
+    "baseline_left_elbow_deg": -0.010928302672020402,
+    "max_accepted_leg_drift_deg": 0.7145434940908999,
+    "max_observed_elbow_drift_deg": 0,
+    "cleared_ankle_samples_during_trial": 90,
+    "replay_ticks": 1600,
+    "reference_peak_offset_deg": -5,
+    "reference_final_offset_deg": 0
+  },
+  "interrupted_recording_test": {
+    "input_samples": 5000,
+    "completion_report": false
+  },
+  "stopped_shadow_handback_test": {
+    "receipt_issued": false
+  },
+  "sha256": {
+    "initial.json": "e1cc17e89186d07f0e5764467c6acdc993505543e9a6cdc30a44f7cc993fc95c",
+    "wire-preflight.json": "5b51d280d7f1d0cfa8e7182ff2590e725668fbbdf8a00e57c6aded4cc3051b59",
+    "wire-shadow/capture.log": "41d8a2a09724498be1f596f6d9f1c4057ff3d86afde08832ddecfa78eb17a48c",
+    "wire-shadow/wire.pcap": "1b962d5988e7782002916ba5ae932e6e8b4fb84da7169d0181cca293dd3e25f2",
+    "wire-shadow/status.ndjson": "c17491d661127817ccaaed9073cb33f921b6ab04c502b69eb7df5b5e55681088",
+    "wire-shadow/session.json": "6a801749b0aaf75520e327e233da92f31b18666226d6785240e7a07338159a0e",
+    "wire-shadow/targets.ndjson": "445af425437a744a062b74ccbcc0caba211429c54157a75aabf7b91ff65a4f14",
+    "wire-shadow/observed.json": "cdb561e6cc2d975eeb4122ae5ac1f967f3d179b618635ec976121f0dfca9d2c6",
+    "wire-audit.json": "16dfba8a0b9850c5333e62cbce7bf5d0d8d72eeb39cc99715352e36cff232230",
+    "review.json": "31095ec8a80ed6acf246c19f0d551a2b9f248001aebde61ef641678904d7f41f",
+    "final.json": "327dde58ee276753af8a3491c303709466f7fb3da972b4cc6093f66230690e83"
+  }
+}
