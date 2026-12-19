@@ -546,15 +546,31 @@ for both knees and captures a fresh stationary baseline. The older
 measured-pose profile still requires its exact negative right-knee
 reading. Neither profile falls back to the other.
 
-The planner checks all 23 physical joints and the entire planned fold.
-Read `stance.shoulder_roll` for the raw starting angles and the signed
-changes from those angles. When shoulder roll alone is outside the
-SDK table at baseline, a shadow can observe the reference internally.
+With the SDK stance profile, the live `supported-elbow` planner starts in
+two steps.
+
+1. Check all 23 measured angles. For an out-of-range opening the planner
+   records the affected slots and nearest endpoints in `planner.log`
+   (`await-range`). The existing controller retains ownership. MoonRobo
+   sends no mode or motor commands during this wait. There is no powered
+   recovery actuator in this step. Each new packet must show all joints
+   in range together before the planner can advance.
+2. Start the existing one-second stationary check from the first in-range
+   packet. The final accepted packet supplies the whole-body hold reference.
+   The fold and sender checks still apply. The wait and stationary check
+   share the original ten-second startup window. A timeout stops the run.
+
+The completed report's `range_recovery` contains the opening changes
+and the first in-range sequence, or `null` when no wait occurred.
+Read `stance.shoulder_roll` for the raw baseline and the signed changes
+from that baseline. The active trial cannot re-enter the startup wait.
+
+When shoulder roll alone is outside the SDK table at baseline, a shadow
+can observe the reference internally.
 On successful observation the process exits normally and reports
 `observation_only = true`, zero target records and no moving slots. Its
 terminal event says `observation complete, no targets emitted`. It cannot
-serve as a completed command audit. The powered planner still rejects
-that stance before the first target.
+serve as a completed command audit.
 The native sender checks the seed, feedback and targets independently.
 An ordinary-stance trial requires a completed matching shadow audit with
 `sdk_stance = true`. A legacy audit cannot qualify this path.

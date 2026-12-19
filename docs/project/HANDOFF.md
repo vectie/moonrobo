@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-20 · E1 startup order
+
+- The [SDK stance startup](../../deploy/e1/README.md#natural-starting-pose)
+  now waits for measured recovery before constructing the stationary
+  detector. Starting that detector at the outlying pose would count
+  shoulder recovery as drift from the old reference. The original
+  startup deadline still runs during the wait.
+- The planner's stdout goes directly to the command sender. Keep
+  `await-range` diagnostics on stderr (`planner.log`). The current owner
+  must supply the movement. This change adds no motor command for recovery
+  or LookAtHand. The supported elbow still has its own fold limits.
+
 ## 2026-12-20 · Joint boundaries and the SDK standing pose
 
 - [`sdk-boundary-pose`](../../deploy/e1/README.md#nearest-in-range-pose)
