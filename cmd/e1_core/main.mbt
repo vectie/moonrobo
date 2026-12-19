@@ -164,6 +164,17 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 ///|
 fn main {
   match @env.args()[1:] {
+    ["observe"] =>
+      observe() catch {
+        err => {
+          log_event({
+            "kind": "error",
+            "reason": Json("\{err}"),
+            "physical_output": false,
+          })
+          @env.exit(1)
+        }
+      }
     ["bench", "normal" | "stop" | "blocked" as scenario, .. rest] if rest.length() <=
       1 =>
       run_bench(scenario, rest.get(0)) catch {
@@ -173,7 +184,9 @@ fn main {
         }
       }
     _ => {
-      println("usage: e1_core bench normal|stop|blocked [snapshot-json]")
+      println(
+        "usage: e1_core observe | bench normal|stop|blocked [snapshot-json]",
+      )
       @env.exit(2)
     }
   }

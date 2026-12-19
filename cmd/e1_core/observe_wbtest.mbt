@@ -1,0 +1,88 @@
+///|
+fn mirror_fixture() -> (Json, Json) {
+  // E1 model order from deploy/e1/e1-joints.json. Encode the ID in
+  // each angle so a change of order is visible on all 23 joints.
+  let order = [
+    5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 0, 1, 2, 3, 4, 11, 12, 13, 14,
+    15,
+  ]
+  let ids : Map[String, Int32] = Map([])
+  for id in order {
+    ids["j\{id}"] = id
+  }
+  let header : Json = {
+    "interface": "eno1",
+    "kind": "joint-map",
+    "ids": Json(ids),
+  }
+  let frame : Json = {
+    "mirror_ms": 1795063783738,
+    "status": {
+      "source_ns": "1795063783738061234",
+      "names": Json(order.map(id => "j\{id}")),
+      "q": Json(order.map(id => id.to_double() / 100.0)),
+    },
+  }
+  (header, frame)
+}
+
+///|
+test "the ELF observer reports a real link loss without inventing a pose" {
+  let state = Observer::new()
+  let end = state.receive({
+    "interface": "eno1",
+    "kind": "disconnected",
+    "reason": "no-carrier",
+  })
+  assert_true(
+    end
+    is Some(
+      {
+        "samples": 0,
+        "last_good": Null,
+        "reason": "no-carrier",
+        "physical_output": False,
+        ..
+      },
+    ),
+  )
+}
+
+///|
+test "join named positions by SDK ID and retain the last good sample" {
+  let state = Observer::new()
+  let (header, frame) = mirror_fixture()
+  assert_true(state.receive(header) is None)
+  guard state.receive(frame)
+    is Some(
+      { "kind": "feedback", "physical_output": False, "sample": sample, .. },
+    ) &&
+    sample
+    is {
+      "measured_rad_sdk_order": values,
+      "source_ns": "1795063783738061234",
+      "mirror_ms": 1795063783738,
+      ..
+    } else {
+    fail("missing E1 sample")
+  }
+  let q : Array[Double] = @json.from_json(values)
+  assert_eq(q.length(), 23)
+  for id, angle in q {
+    assert_eq(angle, id.to_double() / 100.0)
+  }
+  guard state.end_stream("end-of-stream")
+    is { "samples": 1, "last_good": last, "reason": "end-of-stream", .. } else {
+    fail("missing E1 end event")
+  }
+  assert_eq(last.stringify(), sample.stringify())
+}
+
+///|
+test "a timed mirror without a joint map cannot stand in for SDK order" {
+  let state = Observer::new()
+  let (_, frame) = mirror_fixture()
+  let result = Ok(state.receive(frame)) catch { e => Err(e) }
+  assert_true(result is Err(_))
+  assert_eq(state.samples, 0)
+}
