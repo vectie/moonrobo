@@ -1,0 +1,77 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/body_control"
+
+import {
+  "moonbitlang/core/json",
+  "vectie/moonnum/geometry",
+}
+
+// Values
+pub fn e1() -> Body
+
+pub fn e1_front() -> Mount
+
+pub fn t1() -> Body
+
+// Errors
+
+// Types and methods
+#derive(@json.ToJson)
+pub struct Body {
+  platform : String
+  joints : Array[Joint]
+  cameras : Array[Mount]
+  grippers : Array[String]
+}
+pub fn Body::index(Self, String) -> Int32?
+
+#derive(@json.ToJson)
+pub struct Camera {
+  eye : @geometry.Vec3
+  forward : @geometry.Vec3
+  right : @geometry.Vec3
+  down : @geometry.Vec3
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  width : Int32
+  height : Int32
+}
+pub fn Camera::fov_deg(Self) -> (Double, Double)
+pub fn Camera::hand(Self, Preview) -> (Double, Double)?
+pub fn Camera::in_frame(Self, @geometry.Vec3) -> Bool
+pub fn Camera::pixel(Self, @geometry.Vec3) -> (Double, Double)?
+
+#derive(@json.ToJson)
+pub struct Joint {
+  name : String
+  model_name : String
+}
+
+#derive(@json.ToJson)
+pub struct Mount {
+  name : String
+  parent : String
+  origin_m : @geometry.Vec3
+  pitch_rad : Double
+  width : Int32
+  height : Int32
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  source : String
+}
+pub fn Mount::at(Self, @geometry.Transform3) -> Camera
+
+pub(all) struct Preview {
+  row : Array[Double]
+  wrist : @geometry.Vec3
+  point : @geometry.Vec3
+  forearm : @geometry.Transform3
+}
+
+// Type aliases
+
+// Traits

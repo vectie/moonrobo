@@ -1,0 +1,9 @@
+import {
+  "vectie/moonnum/geometry" @geo,
+  "moonbitlang/core/math",
+}
+
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+} for "test"

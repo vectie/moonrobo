@@ -1,73 +1,15 @@
 ///|
-/// Simulated head attached to the turning torso. Lens values come from the
-/// E1's rectified 640 x 480 color stream. The mount is an estimate only.
-pub struct HandCamera {
-  eye : @geo.Vec3
-  forward : @geo.Vec3
-  right : @geo.Vec3
-  down : @geo.Vec3
-  fx : Double
-  fy : Double
-  cx : Double
-  cy : Double
-}
+pub type HandCamera = @body.Camera
 
 ///|
+/// Resolve the mount from the same named MJCF body as the arms.
 pub fn Rig::hand_camera(self : Rig, row : Array[Double]) -> HandCamera? {
-  guard row.length() == 30 else { return None }
-  let root = @art.orientation(row[6], row[3], row[4], row[5]) catch {
+  guard row.length() == self.columns.length() else { return None }
+  let q = self.columns.map(col => row[col])
+  let motion = self.tree.forward({ q, v: self.velocity, }) catch {
     _ => return None
   }
-  let yaw = row[self.editable["waist_yaw_joint"].0]
-  let torso = root.mul_basis3(@geo.yaw_basis3(yaw))
-  let waist = @geo.vec3(row[0], row[1], row[2]).add(
-    root.mul_vec3(@geo.vec3(0.039315, 0, 0.027475)),
-  )
-  let pitch = 20.9 * @math.PI / 180
-  let forward = torso.mul_vec3(
-    @geo.vec3(@math.cos(pitch), 0, -@math.sin(pitch)),
-  )
-  let right = torso.mul_vec3(@geo.vec3(0, -1, 0))
-  Some({
-    // The shipped head extends 96 mm forward of the waist yaw axis.
-    eye: waist.add(torso.mul_vec3(@geo.vec3(0.110, 0, 0.549))),
-    forward,
-    right,
-    down: forward.cross(right),
-    fx: 382.87549,
-    fy: 381.89377,
-    cx: 317.75241,
-    cy: 246.83856,
-  })
-}
-
-///|
-/// Keep off-screen coordinates so the next simulated correction has a sign.
-pub fn HandCamera::pixel(
-  self : HandCamera,
-  point : @geo.Vec3,
-) -> (Double, Double)? {
-  let d = point.sub(self.eye)
-  let z = d.dot(self.forward)
-  guard z > 0.02 else { return None }
-  Some(
-    (
-      self.cx + self.fx * d.dot(self.right) / z,
-      self.cy + self.fy * d.dot(self.down) / z,
-    ),
-  )
-}
-
-///|
-/// Project the distal segment of the shipped elbow-yaw mesh. Its endpoint
-/// alone can enter the picture while most of the hand is still below it.
-pub fn HandCamera::hand(self : HandCamera, pose : Preview) -> (Double, Double)? {
-  let wrist = pose.forearm.transform_point(@geo.vec3(0, 0, -0.165))
-  guard self.pixel(wrist) is Some((x, y)) &&
-    self.pixel(pose.point) is Some((u, v)) else {
-    return None
-  }
-  Some(((x + u) / 2, (y + v) / 2))
+  Some(@body.e1_front().at(motion.frames[self.camera_parent].pose))
 }
 
 ///|

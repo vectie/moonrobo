@@ -6,14 +6,11 @@ pub struct Rig {
   editable : Map[String, (Int32, (Double, Double))]
   left_link : Int32
   right_link : Int32
+  camera_parent : Int32
 }
 
 ///|
-pub struct Preview {
-  row : Array[Double]
-  point : @geo.Vec3
-  forearm : @geo.Transform3
-}
+pub type Preview = @body.Preview
 
 ///|
 /// Map the recording to MoonPhys once. Replay stores XYZW, MoonPhys WXYZ.
@@ -26,6 +23,9 @@ pub fn load_rig(xml : String, names : Array[String]) -> Rig? {
     return None
   }
   guard scene.bodies.search("r_arm_elbow_yaw_link") is Some(right_link) else {
+    return None
+  }
+  guard scene.bodies.search(@body.e1_front().parent) is Some(camera_parent) else {
     return None
   }
   let columns = [0, 1, 2, 6, 3, 4, 5]
@@ -49,6 +49,7 @@ pub fn load_rig(xml : String, names : Array[String]) -> Rig? {
     editable,
     left_link,
     right_link,
+    camera_parent,
   })
 }
 
@@ -84,8 +85,9 @@ pub fn Rig::preview(
   }
   let index = if left { self.left_link } else { self.right_link }
   let forearm = motion.frames[index].pose
-  Some({
+  Some(@body.Preview::{
     row: pose,
+    wrist: forearm.transform_point(@geo.vec3(0, 0, -0.165)),
     point: forearm.transform_point(forearm_tip(left)),
     forearm,
   })

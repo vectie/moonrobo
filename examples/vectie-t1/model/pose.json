@@ -1,0 +1,10 @@
+{
+  "revision": "t1-upper-body-r01",
+  "left_deg": [-22, 15, -12, -64, 15, 26, 14],
+  "right_deg": [-15, 6, 14, -52, -12, 20, -20],
+  "show_torso": true,
+  "show_cameras": true,
+  "show_left": true,
+  "show_right": true,
+  "show_tool_center": false
+}

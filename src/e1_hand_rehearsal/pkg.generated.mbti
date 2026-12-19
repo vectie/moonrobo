@@ -4,6 +4,7 @@ package "vectie/moonrobo/src/e1_hand_rehearsal"
 import {
   "vectie/moonnum/geometry",
   "vectie/moonphys/articulation",
+  "vectie/moonrobo/src/body_control",
 }
 
 // Values
@@ -14,34 +15,15 @@ pub fn load_rig(String, Array[String]) -> Rig?
 // Errors
 
 // Types and methods
-pub struct HandCamera {
-  eye : @geometry.Vec3
-  forward : @geometry.Vec3
-  right : @geometry.Vec3
-  down : @geometry.Vec3
-  fx : Double
-  fy : Double
-  cx : Double
-  cy : Double
-}
-pub fn HandCamera::hand(Self, Preview) -> (Double, Double)?
-pub fn HandCamera::pixel(Self, @geometry.Vec3) -> (Double, Double)?
-
 pub struct LookAtHand {
-  camera : HandCamera
+  camera : @body_control.Camera
   left : Bool
-  start : Preview
-  end : Preview
+  start : @body_control.Preview
+  end : @body_control.Preview
   rise_ticks : Int32
 }
 pub fn LookAtHand::last(Self) -> Int32
-pub fn LookAtHand::pose(Self, Rig, Int32) -> Preview?
-
-pub struct Preview {
-  row : Array[Double]
-  point : @geometry.Vec3
-  forearm : @geometry.Transform3
-}
+pub fn LookAtHand::pose(Self, Rig, Int32) -> @body_control.Preview?
 
 pub struct Rig {
   tree : @articulation.Tree
@@ -50,13 +32,17 @@ pub struct Rig {
   editable : Map[String, (Int32, (Double, Double))]
   left_link : Int32
   right_link : Int32
+  camera_parent : Int32
 }
-pub fn Rig::between(Self, Preview, Preview, Int32, Bool) -> Preview?
-pub fn Rig::hand_camera(Self, Array[Double]) -> HandCamera?
+pub fn Rig::between(Self, @body_control.Preview, @body_control.Preview, Int32, Bool) -> @body_control.Preview?
+pub fn Rig::hand_camera(Self, Array[Double]) -> @body_control.Camera?
 pub fn Rig::limits(Self, String) -> (Double, Double)?
 pub fn Rig::look_at_hand(Self, Array[Double], Bool, slow? : Bool) -> LookAtHand?
-pub fn Rig::preview(Self, Array[Double], Map[String, Double], Bool) -> Preview?
+pub fn Rig::preview(Self, Array[Double], Map[String, Double], Bool) -> @body_control.Preview?
 
 // Type aliases
+pub using @body_control {type Camera as HandCamera}
+
+pub using @body_control {type Preview}
 
 // Traits

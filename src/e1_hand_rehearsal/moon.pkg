@@ -1,4 +1,5 @@
 import {
+  "vectie/moonrobo/src/body_control" @body,
   "vectie/moonrobo/src/learning_physics/tree",
   "vectie/moonnum/geometry" @geo,
   "vectie/moonphys/articulation" @art,
