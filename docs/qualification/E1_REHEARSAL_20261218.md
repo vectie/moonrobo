@@ -33,7 +33,7 @@ the cursor mapping only. No media or local actor trace was added to Git.
 - [MoonRend](../../ui/rabbita-cockpit/browser/e1_viewer/main.mbt) supplies
   the existing viewer and verified E1 meshes. The [replay](../../ui/rabbita-cockpit/browser/e1_rehearsal/replay.mbt)
   accepts the existing unpublished policy format without running an actor.
-- The [forward model](../../ui/rabbita-cockpit/browser/e1_rehearsal/kinematics.mbt)
+- The [forward model](../../src/e1_hand_rehearsal/kinematics.mbt)
   uses MoonRobo's MJCF loader and MoonPhys articulation. The forearm point
   approximates the centroid of the distal 2 mm of each packed mesh within
   1 mm. It is not a calibrated tool center.

@@ -1,7 +1,7 @@
 ///|
 /// Simulated head attached to the turning torso. Lens values come from the
 /// E1's rectified 640 x 480 color stream. The mount is an estimate only.
-priv struct HandCamera {
+pub struct HandCamera {
   eye : @geo.Vec3
   forward : @geo.Vec3
   right : @geo.Vec3
@@ -13,7 +13,7 @@ priv struct HandCamera {
 }
 
 ///|
-fn Rig::hand_camera(self : Rig, row : Array[Double]) -> HandCamera? {
+pub fn Rig::hand_camera(self : Rig, row : Array[Double]) -> HandCamera? {
   guard row.length() == 30 else { return None }
   let root = @art.orientation(row[6], row[3], row[4], row[5]) catch {
     _ => return None
@@ -43,7 +43,10 @@ fn Rig::hand_camera(self : Rig, row : Array[Double]) -> HandCamera? {
 
 ///|
 /// Keep off-screen coordinates so the next simulated correction has a sign.
-fn HandCamera::pixel(self : HandCamera, point : @geo.Vec3) -> (Double, Double)? {
+pub fn HandCamera::pixel(
+  self : HandCamera,
+  point : @geo.Vec3,
+) -> (Double, Double)? {
   let d = point.sub(self.eye)
   let z = d.dot(self.forward)
   guard z > 0.02 else { return None }
@@ -58,7 +61,7 @@ fn HandCamera::pixel(self : HandCamera, point : @geo.Vec3) -> (Double, Double)? 
 ///|
 /// Project the distal segment of the shipped elbow-yaw mesh. Its endpoint
 /// alone can enter the picture while most of the hand is still below it.
-fn HandCamera::hand(self : HandCamera, pose : Preview) -> (Double, Double)? {
+pub fn HandCamera::hand(self : HandCamera, pose : Preview) -> (Double, Double)? {
   let wrist = pose.forearm.transform_point(@geo.vec3(0, 0, -0.165))
   guard self.pixel(wrist) is Some((x, y)) &&
     self.pixel(pose.point) is Some((u, v)) else {
@@ -68,7 +71,7 @@ fn HandCamera::hand(self : HandCamera, pose : Preview) -> (Double, Double)? {
 }
 
 ///|
-priv struct LookAtHand {
+pub struct LookAtHand {
   camera : HandCamera
   left : Bool
   start : Preview
@@ -80,7 +83,7 @@ priv struct LookAtHand {
 /// Flex and turn the forearm, then use projected error to adjust shoulder
 /// pitch and inward rotation. Each side starts from its own measured
 /// stance. Both shoulder rolls stay at their original readings.
-fn Rig::look_at_hand(
+pub fn Rig::look_at_hand(
   self : Rig,
   row : Array[Double],
   left : Bool,
@@ -128,14 +131,14 @@ fn Rig::look_at_hand(
 
 ///|
 /// One second looking at 50 Hz, then mirror the rise exactly.
-fn LookAtHand::last(self : LookAtHand) -> Int32 {
+pub fn LookAtHand::last(self : LookAtHand) -> Int32 {
   self.rise_ticks * 2 + 50
 }
 
 ///|
 /// Freeze all positions at the selected sample. Only interpolate deltas
 /// from that snapshot. A later sensor reading cannot move a held target.
-fn LookAtHand::pose(self : LookAtHand, rig : Rig, tick : Int32) -> Preview? {
+pub fn LookAtHand::pose(self : LookAtHand, rig : Rig, tick : Int32) -> Preview? {
   guard tick >= 0 && tick <= self.last() else { return None }
   let i = tick.min(self.last() - tick)
   if i == 0 {

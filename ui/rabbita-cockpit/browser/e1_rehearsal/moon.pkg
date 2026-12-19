@@ -1,6 +1,6 @@
 import {
+  "vectie/moonrobo/src/e1_hand_rehearsal" @hand,
   "vectie/moonrobo-rabbita-cockpit/browser/host",
-  "vectie/moonrobo/src/learning_physics/tree",
   "vectie/moonnum/geometry" @geo,
   "vectie/moonnum/linalg",
   "vectie/moonphys" @phys,
@@ -8,6 +8,10 @@ import {
   "moonbitlang/core/math",
   "moonbitlang/core/json",
 }
+
+import {
+  "vectie/moonrobo/src/learning_physics/tree",
+} for "wbtest"
 
 supported_targets = "js"
 

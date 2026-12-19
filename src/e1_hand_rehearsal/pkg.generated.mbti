@@ -1,0 +1,62 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/e1_hand_rehearsal"
+
+import {
+  "vectie/moonnum/geometry",
+  "vectie/moonphys/articulation",
+}
+
+// Values
+pub fn forearm_tip(Bool) -> @geometry.Vec3
+
+pub fn load_rig(String, Array[String]) -> Rig?
+
+// Errors
+
+// Types and methods
+pub struct HandCamera {
+  eye : @geometry.Vec3
+  forward : @geometry.Vec3
+  right : @geometry.Vec3
+  down : @geometry.Vec3
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+}
+pub fn HandCamera::hand(Self, Preview) -> (Double, Double)?
+pub fn HandCamera::pixel(Self, @geometry.Vec3) -> (Double, Double)?
+
+pub struct LookAtHand {
+  camera : HandCamera
+  left : Bool
+  start : Preview
+  end : Preview
+  rise_ticks : Int32
+}
+pub fn LookAtHand::last(Self) -> Int32
+pub fn LookAtHand::pose(Self, Rig, Int32) -> Preview?
+
+pub struct Preview {
+  row : Array[Double]
+  point : @geometry.Vec3
+  forearm : @geometry.Transform3
+}
+
+pub struct Rig {
+  tree : @articulation.Tree
+  velocity : Array[Double]
+  columns : Array[Int32]
+  editable : Map[String, (Int32, (Double, Double))]
+  left_link : Int32
+  right_link : Int32
+}
+pub fn Rig::between(Self, Preview, Preview, Int32, Bool) -> Preview?
+pub fn Rig::hand_camera(Self, Array[Double]) -> HandCamera?
+pub fn Rig::limits(Self, String) -> (Double, Double)?
+pub fn Rig::look_at_hand(Self, Array[Double], Bool, slow? : Bool) -> LookAtHand?
+pub fn Rig::preview(Self, Array[Double], Map[String, Double], Bool) -> Preview?
+
+// Type aliases
+
+// Traits

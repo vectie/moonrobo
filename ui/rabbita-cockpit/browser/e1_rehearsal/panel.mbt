@@ -1,4 +1,14 @@
 ///|
+using @hand {
+  type Rig,
+  type Preview,
+  type LookAtHand,
+  type HandCamera,
+  load_rig,
+  forearm_tip,
+}
+
+///|
 using @host {
   type V,
   v,

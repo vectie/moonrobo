@@ -60,7 +60,7 @@ and forearm rotation for this task. No four-axis hardware run took place.
 
 ## Simulation
 
-[LookAtHand](../../ui/rabbita-cockpit/browser/e1_rehearsal/look_at_hand.mbt)
+[LookAtHand](../../src/e1_hand_rehearsal/look_at_hand.mbt)
 works on a copy of one paired pose. It bends the elbow, turns the forearm
 and adjusts shoulder pitch and yaw from projected pixel error. The target
 is the optical center. The estimator averages projections of the distal tip

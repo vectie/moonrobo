@@ -1,5 +1,5 @@
 ///|
-priv struct Rig {
+pub struct Rig {
   tree : @art.Tree
   velocity : Array[Double]
   columns : Array[Int32]
@@ -9,7 +9,7 @@ priv struct Rig {
 }
 
 ///|
-priv struct Preview {
+pub struct Preview {
   row : Array[Double]
   point : @geo.Vec3
   forearm : @geo.Transform3
@@ -17,7 +17,7 @@ priv struct Preview {
 
 ///|
 /// Map the recording to MoonPhys once. Replay stores XYZW, MoonPhys WXYZ.
-fn load_rig(xml : String, names : Array[String]) -> Rig? {
+pub fn load_rig(xml : String, names : Array[String]) -> Rig? {
   let scene = @tree.load(xml) catch { _ => return None }
   guard names.length() == 23 && scene.joints.length() == names.length() else {
     return None
@@ -53,13 +53,13 @@ fn load_rig(xml : String, names : Array[String]) -> Rig? {
 }
 
 ///|
-fn Rig::limits(self : Rig, name : String) -> (Double, Double)? {
+pub fn Rig::limits(self : Rig, name : String) -> (Double, Double)? {
   self.editable.get(name).map(axis => axis.1)
 }
 
 ///|
 /// Return an independent pose, preserving every unedited recorded value.
-fn Rig::preview(
+pub fn Rig::preview(
   self : Rig,
   row : Array[Double],
   edits : Map[String, Double],
@@ -94,14 +94,14 @@ fn Rig::preview(
 ///|
 // Both packed meshes share the elbow yaw link's local frame. Use the
 // rounded centroid of the distal 2 mm as a reach proxy, with mirrored Y.
-fn forearm_tip(left : Bool) -> @geo.Vec3 {
+pub fn forearm_tip(left : Bool) -> @geo.Vec3 {
   @geo.vec3(0.028, if left { -0.040 } else { 0.040 }, -0.269)
 }
 
 ///|
 /// The shadow planner emits keyframes 100 ms apart. Interpolate joint
 /// angles, then recompute the forearm and tip for each 20 ms tick.
-fn Rig::between(
+pub fn Rig::between(
   self : Rig,
   a : Preview,
   b : Preview,
