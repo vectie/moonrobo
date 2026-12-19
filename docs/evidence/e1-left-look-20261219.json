@@ -1,0 +1,69 @@
+{
+  "format": "moonrobo.e1-left-look-observation.v1",
+  "revision": "71b69d5e",
+  "result": "observation-only",
+  "requested": "LookAtHand left, retain both shoulder rolls",
+  "camera": {
+    "capture_id": "cap-e1-d455-1797690239458",
+    "dataset_id": "ds-e1-d455-1797690239458",
+    "payload_count": 1200,
+    "frame_count": 600,
+    "paired": 587,
+    "unpaired": 13,
+    "gaps": 13,
+    "camera_age_ms": {
+      "p50": 62,
+      "p95": 87
+    },
+    "skew_ms": {
+      "p50": 0,
+      "p95": 39
+    },
+    "abs_skew_ms": {
+      "p50": 21,
+      "p95": 41
+    },
+    "source_fps": 29.964215,
+    "distinct_pose_stamps": 225,
+    "paired_left_arm_or_right_roll_mismatches": 0,
+    "original_jpegs_matched_in_mov": 600
+  },
+  "status": {
+    "source": "Atlas CycloneDDS application trace",
+    "preflight_samples": 1005,
+    "postflight_samples": 1008,
+    "samples": 11043,
+    "sequence": [
+      2646032,
+      2657074
+    ],
+    "motor_error_samples": 0,
+    "left_arm_rad_sdk_0_to_4": [
+      -0.03108978271484375,
+      -0.08106327056884766,
+      -0.02231597900390625,
+      -0.00019073486328125,
+      -0.02422332763671875
+    ],
+    "right_roll_rad_sdk_12": 0.058556556701660156,
+    "distinct_left_arm_and_right_roll_poses": 1
+  },
+  "detached_supported_planner": {
+    "stop": "Failure: cmd/e1_commission/supported_elbow.mbt:49:5-51:6@vectie/moonrobo FAILED: supported stance outside SDK travel at slots 1, 12",
+    "targets": 0
+  },
+  "recorded_time_review": {
+    "stop": "packet continuity lost",
+    "sequence": 2647692,
+    "source_interval_ms": 2.875848,
+    "arrival_interval_ms": 15.711
+  },
+  "motion_issued": false,
+  "physical_hand_in_view_verified": false,
+  "sha256": {
+    "E1-D455-baseline.mov": "7d2ca53d7af803e6a65b589db018d25660b4385cec18f1dc46ae6bbb0c3a8965",
+    "E1-D455-baseline.mp4": "130883f9943f09a9d2f00deb852b39aee19bcb3b0ea3b86b1666ca1eb4da6812",
+    "feedback.pcap": "0b205f53c6409d8d7c3bb3215e67808bb5335bc7364d0134d59d17c66f0fcffd",
+    "feedback.ndjson": "18d3bd4729580a31318f0e4322efa976ea2a4b9bc634da878793f93de1828567"
+  }
+}
