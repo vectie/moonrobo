@@ -3,6 +3,7 @@ package "vectie/moonrobo/internal/e1_ankle_shadow"
 
 import {
   "moonbitlang/core/json",
+  "vectie/moonrobo/src/e1_elbow_control",
 }
 
 // Values
@@ -44,6 +45,15 @@ pub(all) struct Packet {
 pub fn Packet::confirms_standing_start(Self, Self) -> Bool
 pub fn Packet::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Packet::starts_on_standing_spike(Self) -> Bool
+pub fn Packet::validate_sdk_legs(Self) -> Unit raise
+
+pub struct SupportedStance {
+  // private fields
+}
+pub fn SupportedStance::new(Packet, @e1_elbow_control.SupportedElbowSettings) -> Self
+pub fn SupportedStance::observe(Self, Packet) -> Unit
+pub fn SupportedStance::outside_sdk_slots(Self) -> Array[Int32]
+pub fn SupportedStance::report(Self) -> @json.Json
 
 pub(all) enum Verdict {
   Use

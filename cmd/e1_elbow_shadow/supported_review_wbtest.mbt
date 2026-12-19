@@ -87,8 +87,13 @@ async test "supported replay uses the observed stance and separates ankle recove
 }
 
 ///|
-test "full-range assessment checks both feedback and the planned fold" {
+async test "shoulder changes are relative while SDK limits include the full fold" {
+  let settings : @elbow.SupportedElbowSettings = @json.from_json(
+    @fs.read_file("deploy/e1/supported-elbow-5deg.json").json(),
+  )
   let q = Array::make(24, 0.0)
+  q[1] = -0.07991886138916016
+  q[12] = 0.02574920654296875
   q[3] = -128.0 * @ankle.RAD
   let packet : @ankle.Packet = {
     seq: 1,
@@ -98,15 +103,39 @@ test "full-range assessment checks both feedback and the planned fold" {
     qd: Array::make(24, 0.0),
     error: Array::make(24, 0),
   }
-  let low = q.copy()
-  low[1] = -0.01
+  let stance = @ankle.SupportedStance::new(packet, settings)
+  q[1] += @ankle.RAD
+  q[12] -= 0.5 * @ankle.RAD
+  stance.observe(packet)
+  assert_eq(stance.outside_sdk_slots(), [1, 3, 12])
+  guard stance.report()
+    is {
+      "shoulder_roll": [
+        {
+          "baseline_deg": Number(left, ..),
+          "change_deg": [Number(0, ..), Number(dl, ..)],
+          ..
+        },
+        {
+          "baseline_deg": Number(right, ..),
+          "change_deg": [Number(dr, ..), Number(0, ..)],
+          ..
+        },
+      ],
+      ..
+    } else {
+    fail("missing signed shoulder deltas")
+  }
+  assert_true(left < 0.0 && right > 0.0)
+  assert_true((dl - 1.0).abs() < 1.0e-10 && (dr + 0.5).abs() < 1.0e-10)
   assert_true(
-    sdk_stance_review(packet, low, q, -5.0 * @ankle.RAD)
+    stance.report()
     is {
       "within_sdk_ranges": False,
       "outside_sdk_ranges": [
         { "slot": Number(1, ..), .. },
         { "slot": Number(3, ..), .. },
+        { "slot": Number(12, ..), .. },
       ],
       ..
     },
