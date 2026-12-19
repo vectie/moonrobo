@@ -40,6 +40,43 @@ fn magnitude(x : Double) -> Double {
 }
 
 ///|
+/// Preserve raw extrema and show how much displacement lasted across
+/// samples after sending stopped. Use the same pre-send origin for all
+/// windows. A packet at the upper boundary closes the current window.
+fn post_send_motion(
+  samples : ArrayView[Packet],
+  seed : Packet,
+  last_ns : Int64,
+) -> Array[Json] {
+  let rad = 0.017453292519943295
+  let mut start = 0
+  Array::makei(30, index => {
+    let end_ms = (index + 1) * 100
+    let until = last_ns + end_ms.to_int64() * 1000000L
+    let mut end = start
+    while end < samples.length() && samples[end].arrival_ns <= until {
+      end += 1
+    }
+    let window = samples[start:end]
+    start = end
+    let n = window.length()
+    let offsets : Json = if n == 0 {
+      Json::null()
+    } else {
+      Json(
+        Array::makei(23, slot => {
+          let values = Array::makei(n, i => window[i].q[slot])
+          values.sort()
+          let median = (values[(n - 1) / 2] + values[n / 2]) / 2
+          (median - seed.q[slot]) / rad
+        }),
+      )
+    }
+    { "end_ms": Json(end_ms), "samples": Json(n), "median_offset_deg": offsets }
+  })
+}
+
+///|
 /// Observe signed movement relative to the last incoming measurement
 /// before the first motor packet. Use a single capture clock throughout.
 fn wire_motion(
@@ -91,7 +128,38 @@ fn wire_motion(
     "last_during_send_seq": Json(samples[after - 1].seq),
     "last_after_send_seq": Json(samples[limit - 1].seq),
     "raw_joints": Json(joints),
+    "post_send_windows": Json(
+      post_send_motion(samples[after:limit], seed, last_ns),
+    ),
   }
+}
+
+///|
+test "post-send windows separate a one-sample jump from sustained settling" {
+  let times = [0, 90, 91, 92, 100, 101, 200, 3000]
+  let samples : Array[Packet] = times.mapi((i, ms) => {
+    let q = Array::make(24, 0.25)
+    q[9] -= [0.0, 0.01, 0.5, 0.01, 0.01, 0.08, 0.10, 0.0][i]
+    let at = ms.to_int64() * 1000000L
+    { seq: i, arrival_ns: at, source_ns: at + 9000000000L, q, }
+  })
+  let windows = post_send_motion(samples[1:], samples[0], 0L)
+  guard windows[0]
+    is { "samples": Number(4, ..), "median_offset_deg": Array(early), .. } &&
+    windows[1]
+    is { "samples": Number(2, ..), "median_offset_deg": Array(late), .. } &&
+    early[9] is Number(a, ..) &&
+    late[9] is Number(b, ..) else {
+    fail("missing offsets")
+  }
+  assert_eq(early.length(), 23)
+  assert_true(a > -0.58 && a < -0.57 && b > -5.16 && b < -5.15)
+  assert_true(
+    windows[2] is { "samples": Number(0, ..), "median_offset_deg": Null, .. },
+  )
+  assert_true(
+    windows[29] is { "end_ms": Number(3000, ..), "samples": Number(1, ..), .. },
+  )
 }
 
 ///|
@@ -111,11 +179,14 @@ test "wire timing separates signed peaks and excludes the reserved slot" {
       "last_during_send_seq": Number(2, ..),
       "last_after_send_seq": Number(5, ..),
       "raw_joints": Array(joints),
+      "post_send_windows": Array(windows),
       ..
     } else {
     fail("wrong window boundaries")
   }
   assert_eq(joints.length(), 23)
+  assert_true(windows[0] is { "samples": Number(2, ..), .. })
+  assert_true(windows[29] is { "samples": Number(1, ..), .. })
   assert_true(
     joints[1]
     is {
