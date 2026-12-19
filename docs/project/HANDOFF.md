@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-19 · Whole-body takeover
+
+- The [two packet captures](../qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-body-takeover-review)
+  show a motor frame before the mode request. Use the same capture clock
+  for both events. A proposal timestamp does not locate the switch.
+- Reusing measured positions can discard the previous holding effort.
+  The [offline comparison](../../deploy/e1/README.md) needs an outgoing
+  control law matched to the same sample. A sensor `tau` field or a later
+  MoonRobo proposal cannot reconstruct the factory command. A null
+  `modeled_transfer` means the effort change is unknown.
+
 ## 2026-12-19 · LookAtHand
 
 - The [left-arm observation](../qualification/E1_LOOK_AT_HAND_20261219.md#left-hand-with-both-shoulder-rolls-fixed--physical-preflight)

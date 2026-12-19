@@ -140,6 +140,26 @@ The [December review](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md)
 shows a completed replay with two out-of-range shoulders. The report
 contains no live shadow proof or handback receipt.
 
+To review just the takeover, choose the full-rate status sequence for
+the desired initial pose. Supply `-` when only sensor readings exist.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- --review-takeover \
+  deploy/e1/supported-elbow-5deg.json "$RUN/status.ndjson" "$START_SEQUENCE" \
+  - "$RUN/takeover.json"
+```
+
+The reviewer checks three seconds of recorded feedback against 23 fixed
+position targets. Without the outgoing control law, `modeled_transfer`
+is null. To compare with a known law offline, replace `-` with a single
+JSON record containing the same `telemetry_source_ns` string and a
+`motors` array in SDK order. Each of its 24 records uses `motor_id`,
+`pos`, `vel`, `kp`, `kd` and `tau` as in the recorded planner output.
+Here `tau` is commanded feedforward. Never substitute measured motor torque.
+The [comparison](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-body-takeover-review)
+holds the measured state fixed to isolate the effect of changing controllers.
+It emits only a report and cannot verify the old command was active.
+
 For the slow 90° reference, use at least 184 seconds of continuous
 full-rate status with the original packet timestamps. Allow extra time
 for the first accepted packet and final tick.

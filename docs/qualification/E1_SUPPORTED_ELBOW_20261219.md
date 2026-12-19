@@ -1,6 +1,70 @@
 # Phase 5 · E1 supported left elbow, 19 December 2026
 
-## Latest result · Supported hold and slow 90° replay
+## Whole-body takeover review
+
+**No motor or mode commands were sent.** MoonRobo observed the E1 without
+taking control. Powered hold, left-hand lift, stop and handback remain unverified.
+
+### What happened at the earlier switches
+
+Both November Ethernet captures show the first outgoing motor frame
+before the mode request. The first changed left shoulder roll is timed
+from that request to an incoming status packet on the same Atlas clock.
+
+| Supported 5° run | First motor frame, epoch s | Mode request, epoch s | Lead | First changed roll |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1795421336.207936 | 1795421336.207983 | 47 µs | 15.231 ms, packet 6022854 |
+| 2 | 1795421689.530858 | 1795421689.530908 | 50 µs | 20.289 ms, packet 6145982 |
+
+This establishes wire order only. Neither capture identifies the firmware
+cycle that changed ownership. The subsequent [shoulder movement](#shoulder-movement-before-the-elbow-fold)
+preceded the first elbow change in both trials.
+
+### What the transfer calculation resolves
+
+The [offline reviewer](../../cmd/e1_elbow_shadow/hold_transfer.mbt)
+expresses the outgoing proportional and derivative terms around one
+measured pose, preserving the old response to position and speed errors.
+It uses the existing [effort match](../../src/e1_elbow_control/holding_effort.mbt)
+as the endpoint. A quintic blend changes stiffness, damping and feedforward
+together over the three-second replay. Both endpoints have the same modeled
+effort at the initial position and velocity. All intermediate blends retain
+that effort at that state. The reviewer never sends a command.
+
+The [regression](../../cmd/e1_elbow_shadow/hold_transfer_wbtest.mbt)
+uses the measured left shoulder and the known MoonRobo command at proposal
+20 from each November trial. A hypothetical second takeover that copied
+the angles and cleared the holding bias would reduce modeled left shoulder
+effort by 1.469 and 1.488 Nm. With the matched transfer the difference at
+the tested points was below 10⁻¹² Nm. These are calculations after MoonRobo
+had taken control. They do not measure the original factory effort or
+predict the physical joint trajectory.
+
+### Current E1 measurements
+
+The receive-only inventory exposed robot status, with motor and mode
+topics on the subscription side. It supplied neither active target angles
+nor gains. Of 3,465 consecutive status packets (3215247–3218711), 2,697
+reported zero torque for all 23 physical joints. At packets 3215250 and
+3215251, left roll position and velocity were identical while reported
+torque went from 0 to 0.369 Nm. These values have no command provenance.
+
+Capture `cap-e1-d455-1797692308144` recorded 300 images at 29.964 fps.
+The first five had no paired pose. All remaining 295 matched the
+corresponding raw status timestamps and all 23 positions. The second
+status trace contained 11,013 consecutive packets with zero motor error
+flags. The camera observed the room. No hand lift was recorded.
+
+Starting with frame 75 (packet 3378369), the [three-second offline review](../../deploy/e1/README.md)
+kept 23 position targets fixed for 151 samples. The existing detector
+confirmed 10 isolated ankle recoveries. The largest accepted change in
+measured position was 0.022°. Both rolls remained at −4.688° left and
++3.355° right, outside the [E1 joint table](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20%E7%BB%BC%E5%90%88%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3/).
+With no outgoing command, `modeled_transfer` was null. This leaves the
+factory handover and the unit's shoulder mapping unresolved. The existing
+elbow sender does not support a four-axis LookAtHand lift.
+
+## Supported hold and slow 90° replay
 
 **The powered hold did not start. The 90° movement ran only in simulation.**
 The [new observation](../evidence/e1-supported-hold90-20261219.json)
