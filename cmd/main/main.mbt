@@ -182,6 +182,7 @@ fn print_usage() -> Unit {
   println(
     "moon run cmd/main -- sdk-telemetry-file [robobook-root] [snapshot-json]",
   )
+  println("moon run cmd/main -- look-at-hand")
   println(
     "moon run cmd/main -- sdk-boundary-pose <robobook-root> <reading-json> [limits-json]",
   )
@@ -2081,6 +2082,19 @@ async fn main {
     "sdk-health" => sdk_health(root)
     "sdk-telemetry" => sdk_telemetry(root)
     "sdk-telemetry-file" => sdk_telemetry_file(root, snapshot_path)
+    "look-at-hand" => {
+      let result = @hand_sim.look_at_hand() catch {
+        err => {
+          let error : Json = {
+            "error": Json(err.to_string()),
+            "physical_output": false,
+          }
+          println(error.stringify())
+          @env.exit(1)
+        }
+      }
+      println(result.stringify())
+    }
     "sdk-boundary-pose" | "sdk-shoulder-return" =>
       sdk_pose_file(command, root, snapshot_path, cli_arg(args, index + 3))
     "receipts" => receipts(root)

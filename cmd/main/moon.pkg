@@ -9,6 +9,7 @@ import {
   "vectie/moonrobo/src/desktop_host",
   "vectie/moonrobo/src/design_builder",
   "vectie/moonrobo/src/host_api",
+  "vectie/moonrobo/src/hand_sim",
   "vectie/moonrobo/src/mock_bridge",
   "vectie/moonrobo/src/pipeline",
   "vectie/moonrobo/src/runtime",

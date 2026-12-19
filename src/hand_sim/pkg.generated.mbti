@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonrobo/src/hand_sim"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn look_at_hand() -> @json.Json raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

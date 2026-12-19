@@ -1,0 +1,11 @@
+import {
+  "vectie/moonrobo/src/body_control" @body,
+  "vectie/moonrobo/src/e1_hand_rehearsal" @hand,
+  "vectie/moonrobo/src/urdf",
+  "vectie/moonrobo/src/urdf_viewport" @viewport,
+  "vectie/moonrobo/src/core",
+  "vectie/moonnum/geometry" @geo,
+  "moonbitlang/core/math",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
