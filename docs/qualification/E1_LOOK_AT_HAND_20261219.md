@@ -16,7 +16,9 @@ feedback. There is no hand detector running on camera pixels.
 MoonPhys computes both the hand geometry and the displayed pose. MoonRend
 renders an eye view and an orbit view of that same pose. The five-second
 preview includes a one-second hold and restores the original measured row.
-Only the selected arm changes. These timings have no physical qualification.
+Only four joints of the selected arm change. Both shoulder rolls retain
+their measured values during all 251 samples, including the turn and
+return. These timings have no physical qualification.
 
 The virtual lens uses this D455's 640 × 480 rectified intrinsics. Its pitch
 of 20.9° is based on a floor estimate. The assumed optical center is 110 mm
@@ -37,9 +39,11 @@ age of 113 / 139 ms p50 / p95. This estimate uses software clocks.
 
 The browser froze frame 75 at camera timestamp `1797689339443022`, with a
 pose 7 ms earlier. The left and right elbow readings were −0.011° and
-−1.803°. Both arms stayed down across the paired samples. With the modeled
-mount the left and right hand centers reached (318, 247) and (317, 247)
-in separate simulations. The operator check exercised both sides, the
+−1.803°. Both arms stayed down across the paired samples. The initial
+simulation used a preset shoulder roll of ±0.14 rad and placed the hand
+centers at (318, 247) and (317, 247). The revised simulation preserved the
+natural rolls of −4.645° and +3.355° and reached (318, 248) for each hand
+in separate runs. The operator check exercised both sides, the
 return, stop and restoring the measured image at desktop and phone widths.
 It recorded zero writes, external calls and browser errors.
 
@@ -49,6 +53,11 @@ To reproduce with the private capture, set `CAPTURE` to its absolute path.
 (cd ui/rabbita-cockpit && MOONROBO_LOOK_FRAME="$CAPTURE/media/imports/75.json" moon test --target js browser/e1_rehearsal)
 MOONROBO_VERIFY_FRAME=75 node scripts/verify_operator.mjs "$COCKPIT_URL"
 ```
+
+Set `MOONROBO_LOOK_FRAMES` to an empty local directory for the operator
+check to export both views together as `left-%d.png` and `right-%d.png`.
+Each sequence starts at zero and contains 125 frames at 25 fps sampled
+from the simulation clock.
 
 ## Physical trial status
 
@@ -68,6 +77,6 @@ camera run and its post-check. Use a fresh baseline for any later trial.
 There were no motor or mode publishers from this test and no neck commands.
 The [supported hold](E1_SUPPORTED_ELBOW_20261219.md) needs a stance inside
 the SDK command ranges or verified unit-specific calibration. Its elbow-only
-scope does not cover the five simulated axes. A supervised multi-joint
+scope does not cover the four simulated axes. A supervised multi-joint
 trial still needs its own physical controller qualification, measured
 tracking, stop, handback and visible hand in the original D455 frames.

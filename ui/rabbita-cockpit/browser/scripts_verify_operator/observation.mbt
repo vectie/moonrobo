@@ -238,6 +238,22 @@ async fn verify_e1_observation(
         }
       }
     }
+    // Optional 25 fps side-by-side replay, sampled from the simulation
+    // clock so browser screenshot time never changes the motion speed.
+    let frames = @host.text(env, "MOONROBO_LOOK_FRAMES")
+    if frames != "" {
+      let views = at("#e1-obs-body .e1-pair")
+      for i in 0..<125 {
+        wait(() => call(at("#e1-obs-step"), "fill", [v((2 * i).to_string())]))
+        |> ignore
+        wait(() => {
+          call(views, "screenshot", [
+            obj([("path", v("\{frames}/\{arm}-\{i}.png"))]),
+          ])
+        })
+        |> ignore
+      }
+    }
     wait(() => call(at("#e1-obs-step"), "fill", [v("250")])) |> ignore
     equal(read("#e1-obs-phase"), v("Measured pose"))
     equal(read("#e1-obs-clock"), v("5.00 / 5.0 s"))

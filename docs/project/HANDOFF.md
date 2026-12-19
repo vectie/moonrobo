@@ -2,6 +2,9 @@
 
 ## 2026-12-19 · LookAtHand
 
+- Leave both shoulder roll joints out of the simulation edits. Repeating
+  the current reading as an edit clamps the left roll to the model limit.
+  The natural stance replay preserves both signed samples for all 251 ticks.
 - A centered projection can still be occluded. The initial virtual eye
   was 61 mm forward of the waist yaw axis, inside the head mesh, which
   reaches 96 mm. The [simulated mount](../qualification/E1_LOOK_AT_HAND_20261219.md)
