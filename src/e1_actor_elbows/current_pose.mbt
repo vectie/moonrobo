@@ -36,7 +36,9 @@ pub fn CurrentPoseProfile::validate_baseline(
   // Only the captured, sub-degree right-knee zero discrepancy is admitted.
   // A different current reading requires reassessment, never silent clipping.
   guard positions[19] == self.expected_knee_raw_rad else {
-    fail("current knee differs from commissioned raw hold")
+    fail(
+      "current knee differs from commissioned raw hold (right knee, SDK 19, measured \{positions[19]} rad, expected \{self.expected_knee_raw_rad} rad)",
+    )
   }
   for slot in 0..<24 {
     if @elbow.leg_slot(slot) &&

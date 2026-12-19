@@ -151,12 +151,22 @@ test "explicit current-pose commissioning permits elbows and still stops leg dri
   assert_true(
     hold.observe(drift) is Stop("stationary joint outside tolerance", 19),
   )
-  let changed = stationary_packet(3)
-  changed.q[19] = 0.0
-  try profile.validate_baseline(changed.q[:]) catch {
-    _ => ()
-  } noraise {
-    _ => fail("changed measured knee was silently admitted")
+  // The 19 December preflights passed ordinary SDK limits at +10.415°.
+  // That does not match the November raw-pose exception.
+  for measured in [0.0, 0.18177318572998047] {
+    let changed = stationary_packet(3)
+    changed.q[19] = measured
+    assert_true(@elbow.leg_position_in_range(19, measured))
+    try profile.validate_baseline(changed.q[:]) catch {
+      err => {
+        let reason = err.to_string()
+        assert_true(reason.contains("right knee, SDK 19"))
+        assert_true(reason.contains("measured \{measured} rad"))
+        assert_true(reason.contains("expected -0.00476837158203125 rad"))
+      }
+    } noraise {
+      _ => fail("changed measured knee was silently admitted")
+    }
   }
   let other = stationary_packet(3)
   other.q[8] = -0.01
