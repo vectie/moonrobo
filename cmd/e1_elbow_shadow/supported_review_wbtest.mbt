@@ -27,6 +27,7 @@ async test "supported replay uses the observed stance and separates ankle recove
       "published": False,
       "power_qualified": False,
       "physical_handback_verified": False,
+      "stance": { "within_sdk_ranges": True, "outside_sdk_ranges": [], .. },
       "baseline_sequence": Number(200, ..),
       "cleared_ankle_samples_during_trial": Number(1, ..),
       "reference_peak_offset_deg": Number(peak, ..),
@@ -36,6 +37,33 @@ async test "supported replay uses the observed stance and separates ankle recove
     } &&
     (peak + 5.0).abs() < 1.0e-9,
   )
+  // A stationary shoulder can be outside the SDK table even with zero
+  // tracking error. The replay must keep the signed measurements intact.
+  for packet in packets {
+    packet.q[1] = -0.07991886138916016
+    packet.q[12] = 0.02574920654296875
+    packet.q[23] = 12.5
+  }
+  let observed = packets[200].q.copy()
+  guard review_supported(settings, packets)
+    is {
+      "stance": {
+        "within_sdk_ranges": False,
+        "baseline_rad_sdk_order": raw,
+        "outside_sdk_ranges": [
+          { "slot": Number(1, ..), .. },
+          { "slot": Number(12, ..), .. },
+        ],
+        ..
+      },
+      "power_qualified": False,
+      ..
+    } else {
+    fail("expected both shoulder offsets and no reserved joint")
+  }
+  let saved_baseline : Array[Double] = @json.from_json(raw)
+  assert_eq(saved_baseline, observed[:23].to_owned())
+  assert_eq(packets[200].q, observed)
   for
     (index, slot, value, reason) in [
       (501, 10, packets[500].q[10], "ankle excursion persisted"),
@@ -56,4 +84,31 @@ async test "supported replay uses the observed stance and separates ankle recove
   } noraise {
     _ => fail("truncated hold reported as complete")
   }
+}
+
+///|
+test "full-range assessment checks both feedback and the planned fold" {
+  let q = Array::make(24, 0.0)
+  q[3] = -128.0 * @ankle.RAD
+  let packet : @ankle.Packet = {
+    seq: 1,
+    source_ns: 1L,
+    arrival_ns: 2L,
+    q,
+    qd: Array::make(24, 0.0),
+    error: Array::make(24, 0),
+  }
+  let low = q.copy()
+  low[1] = -0.01
+  assert_true(
+    sdk_stance_review(packet, low, q, -5.0 * @ankle.RAD)
+    is {
+      "within_sdk_ranges": False,
+      "outside_sdk_ranges": [
+        { "slot": Number(1, ..), .. },
+        { "slot": Number(3, ..), .. },
+      ],
+      ..
+    },
+  )
 }

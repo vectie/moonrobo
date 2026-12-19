@@ -1,5 +1,40 @@
 ///|
-/// Review an ordinary SDK stance in recorded time. This is an offline
+/// Compare absolute SDK limits separately from motion relative to the
+/// observed stance. Never replace an observed position with an endpoint.
+fn sdk_stance_review(
+  baseline : @ankle.Packet,
+  minimum : Array[Double],
+  maximum : Array[Double],
+  peak : Double,
+) -> Json {
+  let outside : Array[Json] = []
+  for i in 0..<23 {
+    let (lo, hi) = @elbow.sdk_travel_deg(i).unwrap()
+    let fold = if i == @elbow.ELBOW_SLOT { peak } else { 0.0 }
+    let reference_min = baseline.q[i] + fold
+    if minimum[i] < lo * @ankle.RAD ||
+      maximum[i] > hi * @ankle.RAD ||
+      reference_min < lo * @ankle.RAD {
+      outside.push({
+        "slot": Json(i),
+        "sdk_deg": Json([lo, hi]),
+        "observed_deg": Json([minimum[i] / @ankle.RAD, maximum[i] / @ankle.RAD]),
+        "reference_deg": Json([
+          reference_min / @ankle.RAD,
+          baseline.q[i] / @ankle.RAD,
+        ]),
+      })
+    }
+  }
+  {
+    "baseline_rad_sdk_order": Json(baseline.q[:23].to_owned()),
+    "within_sdk_ranges": Json(outside.is_empty()),
+    "outside_sdk_ranges": Json(outside),
+  }
+}
+
+///|
+/// Review a measured stance in recorded time. This is an offline
 /// comparison only. No commissioning receipt or target stream is produced.
 fn review_supported(
   settings : @elbow.SupportedElbowSettings,
@@ -16,6 +51,8 @@ fn review_supported(
   let mut last = 0.0
   let mut max_leg_drift = 0.0
   let mut max_elbow_drift = 0.0
+  let mut minimum : Array[Double] = []
+  let mut maximum : Array[Double] = []
   let slot = @elbow.ELBOW_SLOT
   let duration = (settings.hold_ms +
   settings.motion_ms +
@@ -41,6 +78,8 @@ fn review_supported(
         continue
       }
       baseline = p
+      minimum = baseline.q[:23].to_owned()
+      maximum = minimum.copy()
       detector = detector.begin_hold(
         leg_tolerance_rad=settings.feedback.maximum_error_rad,
         stationary_tolerance_rad=settings.stationary_tolerance_deg * @ankle.RAD,
@@ -50,6 +89,8 @@ fn review_supported(
     guard owner is Some(trial) else { fail("missing trial") }
     let now = p.arrival_ns / 1000000L
     for i in 0..<23 {
+      minimum[i] = minimum[i].min(p.q[i])
+      maximum[i] = maximum[i].max(p.q[i])
       if @elbow.leg_slot(i) {
         max_leg_drift = max_leg_drift.max((p.q[i] - baseline.q[i]).abs())
       }
@@ -66,6 +107,7 @@ fn review_supported(
         "physical_handback_verified": false,
         "tracking": "unexecuted, recorded feedback only",
         "baseline_sequence": Json(baseline.seq),
+        "stance": sdk_stance_review(baseline, minimum, maximum, peak),
         "end_sequence": Json(p.seq),
         "baseline_knees_deg": Json([
           baseline.q[8] / @ankle.RAD,
