@@ -18,6 +18,7 @@ priv struct Observation {
   mut xml : String
   mut rend : V
   mut shadow : Shadow?
+  mut fold_curve : Array[Double]
   mut mode : Transport
   mut status : String
   mut latest : Int32
@@ -56,7 +57,7 @@ fn observation_markup() -> String {
     #|    <div id="e1-obs-scene" class="e1-scene">
     #|      <canvas tabindex="0" aria-label="E1 pose · drag to orbit"></canvas>
     #|      <button type="button" id="e1-obs-view">Reset view</button>
-    #|      <strong id="e1-obs-previewing" hidden>Reach preview · simulation only</strong>
+    #|      <strong id="e1-obs-previewing" hidden>Motion preview · simulation only</strong>
     #|      <p id="e1-obs-unpaired" hidden>No paired joint sample for this frame.</p>
     #|    </div>
     #|  </div>
@@ -70,7 +71,7 @@ fn observation_markup() -> String {
     #|    <label><span>Measured joint</span><select id="e1-obs-joint" translate="no"></select></label>
     #|    <strong id="e1-obs-angle" translate="no"></strong>
     #|    <button type="button" id="e1-obs-inspect" hidden>Inspect depth</button>
-    #|    <button type="button" id="e1-obs-reach" disabled>Preview reach</button>
+    #|    <button type="button" id="e1-obs-reach" disabled>Preview motion</button>
     #|    <dl>
     #|      <div><dt>Camera age at receipt</dt><dd id="e1-obs-age" translate="no"></dd></div>
     #|      <div><dt>Pose − camera</dt><dd id="e1-obs-skew" translate="no"></dd></div>
@@ -207,6 +208,7 @@ fn Observation::new(root : V, engine : V) -> Observation {
     xml: "",
     rend: @host.absent,
     shadow: None,
+    fold_curve: [],
     mode: Follow,
     status: "",
     latest: 0,
@@ -229,6 +231,10 @@ fn mount_observation(root : V, bindings : V) -> V {
   let panel = Observation::new(root, prop(bindings, "dependency_0"))
   put(root, "innerHTML", v(observation_markup())) |> ignore
   panel.rend = prop(bindings, "dependency_2")
+  let offsets = get(bindings, "dependency_4.default.offset_degrees")
+  panel.fold_curve = Array::makei(scalar(offsets, "length").to_int(), i => {
+    @host.number(@host.lookup(offsets, v(i)))
+  })
   panel.connect_shadow()
   put(panel.at("joint"), "onchange", v(() => panel.angle())) |> ignore
   put(

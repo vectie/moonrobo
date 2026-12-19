@@ -3,7 +3,8 @@ priv struct Shadow {
   rig : Rig
   markers : Reach
   mut plane : TargetPlane
-  mut path : ShadowPath?
+  mut path : Motion?
+  mut timer : Int32
   mut u : Int32
   mut v : Int32
 }
@@ -13,6 +14,9 @@ fn shadow_markup() -> String {
   (
     #|<section id="e1-obs-shadow" hidden>
     #|  <div class="e1-tools">
+    #|    <label id="e1-obs-task-label"><span>Rehearsal</span>
+    #|      <select id="e1-obs-task"><option value="reach">Reach</option><option value="elbow">Elbow flexion · 5°</option></select>
+    #|    </label>
     #|    <label><span>Preview arm</span>
     #|      <select id="e1-obs-side"><option value="left">Left arm</option><option value="right">Right arm</option></select>
     #|    </label>
@@ -22,17 +26,19 @@ fn shadow_markup() -> String {
     #|  <p id="e1-obs-problem" role="status" hidden></p>
     #|  <div id="e1-obs-path" hidden>
     #|    <div class="e1-transport">
+    #|      <button type="button" id="e1-obs-run">Play from start</button>
     #|      <span id="e1-obs-phase"></span>
-    #|      <input type="range" min="0" max="40" step="1" id="e1-obs-step" aria-label="Approach, reach and return">
+    #|      <span id="e1-obs-clock" translate="no"></span>
+    #|      <input type="range" min="0" max="40" step="1" id="e1-obs-step" aria-label="Simulation progress">
     #|    </div>
-    #|    <div class="e1-tools">
+    #|    <div class="e1-tools" id="e1-obs-reach-stats">
     #|      <span>Tip miss at reach</span><strong id="e1-obs-miss" translate="no"></strong>
     #|      <span>Minimum plane clearance</span><strong id="e1-obs-clearance" translate="no"></strong>
     #|    </div>
     #|  </div>
     #|  <p id="e1-obs-instructions">Pick a point or use arrow keys. Scrub the simulated path. Only forearm clearance above a plane is estimated.</p>
     #|  <p id="e1-obs-optical" hidden>Choose a pixel for camera XYZ. A measured camera-to-base transform is needed to preview this reach.</p>
-    #|  <details><summary>Use aligned depth for this frame</summary>
+    #|  <details id="e1-obs-import"><summary>Use aligned depth for this frame</summary>
     #|    <label>Calibrated depth JSON<input type="file" id="e1-obs-depth" accept=".json,application/json"></label>
     #|  </details>
     #|</section>
@@ -41,6 +47,7 @@ fn shadow_markup() -> String {
 
 ///|
 fn Observation::measured(self : Observation, shadow : Shadow) -> Unit {
+  self.pause_motion()
   shadow.path = None
   for mesh in [shadow.markers.tip, shadow.markers.mark] {
     put(mesh, "visible", v(false)) |> ignore
@@ -66,40 +73,14 @@ fn Observation::discard_shadow(self : Observation) -> Unit {
   for id in ["shadow", "board", "previewing"] {
     put(self.at(id), "hidden", v(true)) |> ignore
   }
-  write(self.at("reach"), "Preview reach")
+  write(self.at("reach"), "Preview motion")
   put(self.at("inspect"), "disabled", v(false)) |> ignore
-}
-
-///|
-fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
-  guard self.shadow is Some(shadow) && shadow.path is Some(path) else { return }
-  let sample = path.sample(step)
-  for
-    (mesh, p) in [
-      (shadow.markers.tip, sample.point),
-      (shadow.markers.mark, path.target),
-    ] {
-    put(mesh, "visible", v(true)) |> ignore
-    call_void(prop(mesh, "position"), "set", [v(p.x), v(p.y), v(p.z)])
-  }
-  call_void(self.viewer, "pose", [v(FixedArray::makei(30, i => sample.row[i]))])
-  call_void(self.viewer, "render", [])
-  let phase = if step == 0 || step == 40 {
-    "Measured pose"
-  } else if step < 20 {
-    "Approach"
-  } else if step == 20 {
-    "Reach"
-  } else {
-    "Return"
-  }
-  write(self.at("phase"), phase)
-  put(self.at("step"), "value", v(step)) |> ignore
 }
 
 ///|
 fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
   guard self.shadow is Some(shadow) && self.row is Some(row) else { return }
+  self.pause_motion()
   shadow.u = u.clamp(min=0, max=639)
   shadow.v = y.clamp(min=0, max=479)
   let style = prop(self.at("cross"), "style")
@@ -140,7 +121,6 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
     write(problem, "Cannot fit this pose.")
     return
   }
-  shadow.path = Some(path)
   write(self.at("miss"), fixed(path.miss * 1000, 1) + " mm")
   write(self.at("clearance"), fixed(path.clearance * 1000, 1) + " mm")
   put(problem, "hidden", v(path.clearance > 0 && path.miss <= 0.002)) |> ignore
@@ -149,14 +129,16 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
   } else if path.miss > 0.002 {
     write(problem, "The fitted tip misses the target by more than 2 mm.")
   }
-  put(self.at("path"), "hidden", v(false)) |> ignore
-  self.step_shadow(20)
+  self.show_motion(shadow, FreeReach(path), 20)
 }
 
 ///|
 fn Observation::depth_mode(self : Observation, optical : Bool) -> Unit {
   put(self.at("previewing"), "hidden", v(optical)) |> ignore
   put(self.at("instructions"), "hidden", v(optical)) |> ignore
+  put(self.at("import"), "hidden", v(false)) |> ignore
+  put(self.at("task-label"), "hidden", v(optical)) |> ignore
+  put(self.at("task"), "value", v("reach")) |> ignore
   put(prop(self.at("side"), "parentElement"), "hidden", v(optical)) |> ignore
   put(self.at("optical"), "hidden", v(!optical)) |> ignore
   write(
@@ -190,6 +172,7 @@ fn Observation::begin_shadow(
     markers: new_reach(self.viewer, self.rend),
     plane: practice_plane(),
     path: None,
+    timer: 0,
     u: 0,
     v: 0,
   })
@@ -200,17 +183,7 @@ fn Observation::begin_shadow(
     self.inspect_depth()
     return
   }
-  put(self.at("board"), "hidden", v(false)) |> ignore
-  write(self.at("source"), "Virtual target plane · 350 mm forward")
-  put(self.at("board"), "className", v("e1-practice")) |> ignore
-  self.pick(
-    if @host.text(self.at("side"), "value") == "left" {
-      170
-    } else {
-      469
-    },
-    290,
-  )
+  self.select_motion()
 }
 
 ///|
@@ -243,6 +216,7 @@ fn Observation::import_depth(self : Observation, file : V) -> Unit {
     }
     shadow.plane = plane
     self.depth_mode(false)
+    put(self.at("task-label"), "hidden", v(true)) |> ignore
     put(self.at("board"), "className", v("")) |> ignore
     put(self.at("board"), "hidden", v(false)) |> ignore
     write(self.at("source"), "Imported depth · base coordinates")
@@ -261,14 +235,21 @@ fn Observation::connect_shadow(self : Observation) -> Unit {
   put(
     self.at("step"),
     "oninput",
-    v(() => self.step_shadow(scalar(self.at("step"), "valueAsNumber").to_int())),
+    v(() => {
+      self.pause_motion()
+      self.step_shadow(scalar(self.at("step"), "valueAsNumber").to_int())
+    }),
   )
   |> ignore
+  put(self.at("task"), "onchange", v(() => self.select_motion())) |> ignore
+  put(self.at("run"), "onclick", v(() => self.run_motion())) |> ignore
   put(
     self.at("side"),
     "onchange",
     v(() => {
-      if self.shadow is Some(s) && !truthy(prop(board, "hidden")) {
+      if @host.text(self.at("task"), "value") != "reach" {
+        self.select_motion()
+      } else if self.shadow is Some(s) && !truthy(prop(board, "hidden")) {
         self.pick(if s.plane.depth is None { 639 - s.u } else { s.u }, s.v)
       }
     }),

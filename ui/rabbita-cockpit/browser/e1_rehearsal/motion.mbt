@@ -1,0 +1,155 @@
+///|
+priv enum Motion {
+  FreeReach(ShadowPath)
+  Flex(ElbowTrial)
+}
+
+///|
+/// Only the elbow reference has native sample timing. A free reach
+/// plays at a display speed of ten path intervals per second.
+fn Motion::timing(self : Motion) -> (Int32, Int32) {
+  match self {
+    FreeReach(_) => (40, 100)
+    Flex(_) => (925, 20)
+  }
+}
+
+///|
+fn Observation::pause_motion(self : Observation) -> Unit {
+  guard self.shadow is Some(s) && s.timer != 0 else { return }
+  invoke(global_value("cancelAnimationFrame"), [v(s.timer)]) |> ignore
+  s.timer = 0
+  write(self.at("run"), "Play from start")
+}
+
+///|
+fn Observation::run_motion(self : Observation) -> Unit {
+  guard self.shadow is Some(s) && s.path is Some(path) else { return }
+  if s.timer != 0 {
+    self.pause_motion()
+    self.step_shadow(0)
+    return
+  }
+  let (last, dt) = path.timing()
+  let start = observation_now()
+  let mut shown = -1
+  fn tick(now : Double) -> Unit {
+    guard self.active() else { return }
+    let step = ((now - start) / dt.to_double()).to_int().clamp(min=0, max=last)
+    if step != shown {
+      self.step_shadow(step)
+      shown = step
+    }
+    if step == last {
+      self.pause_motion()
+    } else {
+      s.timer = @host.number(
+        invoke(global_value("requestAnimationFrame"), [v(tick)]),
+      ).to_int()
+    }
+  }
+  write(self.at("run"), "Stop simulation")
+  tick(start)
+}
+
+///|
+fn Observation::show_motion(
+  self : Observation,
+  shadow : Shadow,
+  path : Motion,
+  tick : Int32,
+) -> Unit {
+  shadow.path = Some(path)
+  put(self.at("step"), "max", v(path.timing().0)) |> ignore
+  put(self.at("path"), "hidden", v(false)) |> ignore
+  put(self.at("reach-stats"), "hidden", v(!(path is FreeReach(_)))) |> ignore
+  self.step_shadow(tick)
+}
+
+///|
+fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
+  guard self.shadow is Some(s) && s.path is Some(path) else { return }
+  let (sample, phase, target) = match path {
+    FreeReach(reach) => {
+      let phase = if step == 0 || step == 40 {
+        "Measured pose"
+      } else if step < 20 {
+        "Approach"
+      } else if step == 20 {
+        "Reach"
+      } else {
+        "Return"
+      }
+      (reach.sample(step), phase, Some(reach.target))
+    }
+    Flex(trial) => {
+      guard trial.pose(s.rig, step) is Some(pose) else { return }
+      write(
+        self.at("coords"),
+        degrees(trial.baseline[trial.column]) +
+        " → " +
+        degrees(pose.row[trial.column]),
+      )
+      (pose, elbow_phase(step), None)
+    }
+  }
+  put(s.markers.mark, "visible", v(target is Some(_))) |> ignore
+  if target is Some(p) {
+    call_void(prop(s.markers.mark, "position"), "set", [v(p.x), v(p.y), v(p.z)])
+  }
+  put(s.markers.tip, "visible", v(true)) |> ignore
+  let p = sample.point
+  call_void(prop(s.markers.tip, "position"), "set", [v(p.x), v(p.y), v(p.z)])
+  call_void(self.viewer, "pose", [v(FixedArray::makei(30, i => sample.row[i]))])
+  call_void(self.viewer, "render", [])
+  write(self.at("phase"), phase)
+  let (last, dt) = path.timing()
+  write(
+    self.at("clock"),
+    fixed((step * dt).to_double() / 1000, 2) +
+    " / " +
+    fixed((last * dt).to_double() / 1000, 1) +
+    " s",
+  )
+  put(self.at("step"), "value", v(step)) |> ignore
+}
+
+///|
+fn Observation::select_motion(self : Observation) -> Unit {
+  guard self.shadow is Some(s) && self.row is Some(row) else { return }
+  self.request += 1
+  self.measured(s)
+  let task = @host.text(self.at("task"), "value")
+  let left = @host.text(self.at("side"), "value") == "left"
+  for id in ["board", "instructions", "import"] {
+    put(self.at(id), "hidden", v(task != "reach")) |> ignore
+  }
+  put(self.at("problem"), "hidden", v(true)) |> ignore
+  if task == "elbow" {
+    write(
+      self.at("source"),
+      if left {
+        "Left elbow · supported profile"
+      } else {
+        "Right elbow · mirrored simulation"
+      },
+    )
+    guard s.rig.elbow_trial(row[:].to_owned(), left, self.fold_curve)
+      is Some(trial) else {
+      let angle = row[elbow_column(self.names, left)]
+      write(self.at("coords"), fixed(angle * 180 / @math.PI, 3) + "°")
+      write(
+        self.at("problem"),
+        "This 5° fold exceeds the joint limits. Choose another arm or frame.",
+      )
+      put(self.at("problem"), "hidden", v(false)) |> ignore
+      return
+    }
+    self.show_motion(s, Flex(trial), 0)
+    return
+  }
+  s.plane = practice_plane()
+  write(self.at("source"), "Virtual target plane · 350 mm forward")
+  put(self.at("board"), "className", v("e1-practice")) |> ignore
+  self.pick(if left { 170 } else { 469 }, 290)
+}

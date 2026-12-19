@@ -203,6 +203,42 @@ async fn verify_e1_observation(
   wait(() => call(at("#e1-obs-step"), "fill", [v("40")])) |> ignore
   equal(read("#e1-obs-phase"), v("Measured pose"))
   equal(read("#e1-obs-angle"), v(expected))
+  if @host.text(env, "MOONROBO_VERIFY_DEPTH") == "1" {
+    async fn select(id : String, option : String) -> Unit {
+      wait(() => call(at("#e1-obs-" + id), "selectOption", [v(option)]))
+      |> ignore
+    }
+    async fn scrub(step : String) -> Unit {
+      wait(() => call(at("#e1-obs-step"), "fill", [v(step)])) |> ignore
+    }
+    select("task", "elbow")
+    equal(visible("#e1-obs-board"), v(false))
+    equal(read("#e1-obs-phase"), v("Initial hold"))
+    let baseline = read("#e1-obs-coords")
+    scrub("525")
+    equal(read("#e1-obs-coords"), v("-1.8° → -6.8°"))
+    equal(read("#e1-obs-angle"), v(expected))
+    scrub("925")
+    equal(read("#e1-obs-phase"), v("Final hold"))
+    equal(read("#e1-obs-coords"), baseline)
+    press("#e1-obs-run")
+    equal(read("#e1-obs-run"), v("Stop simulation"))
+    press("#e1-obs-run")
+    equal(read("#e1-obs-phase"), v("Initial hold"))
+    equal(read("#e1-obs-clock"), v("0.00 / 18.5 s"))
+    select("side", "left")
+    equal(visible("#e1-obs-path"), v(false))
+    equal(visible("#e1-obs-problem"), v(true))
+    equal(read("#e1-obs-coords"), v("0.011°"))
+    select("side", "right")
+    press("#e1-obs-run")
+    seek("1")
+    equal(visible("#e1-obs-shadow"), v(false))
+    seek(frame)
+    press("#e1-obs-reach")
+    equal(read("#e1-obs-run"), v("Play from start"))
+    equal(read("#e1-obs-phase"), v("Reach"))
+  }
   press("#e1-obs-reach")
   equal(visible("#e1-obs-board"), v(false))
   press("#e1-obs-reach")
