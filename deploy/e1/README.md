@@ -37,6 +37,22 @@ range source. Compare `measured_rad_sdk_order` and
 The command computes an endpoint only. It leaves the input file, control
 limits and robot untouched.
 
+## Ten-second shoulder return
+
+Generate a pose timeline from the same saved preflight or SDK snapshot.
+
+```sh
+moon run cmd/main --target native -- sdk-shoulder-return examples/noetix-e1 angles.json > shoulder-return.json
+```
+
+Both shoulder rolls (IDs 1 and 12) start at their measured signed angles
+and reach zero together at 10 seconds. Each travels at its own constant
+angular speed. The other 21 references retain their exact opening values.
+The 501 frames include both endpoints at 20 ms intervals.
+`elapsed_ms` is time from the start and `position_rad_sdk_order` contains
+the 23 physical angles in radians. This command only exports a reference.
+It does not change modes, publish motor commands or start an elbow trial.
+
 ## Build and dependencies
 
 From the repository root:

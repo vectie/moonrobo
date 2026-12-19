@@ -9,20 +9,27 @@ fn read_pose_json(path : String) -> Json raise {
 }
 
 ///|
-fn sdk_boundary_pose(
+fn sdk_pose_file(
+  command : String,
   root : String,
   reading_path : String,
   limits_path : String?,
 ) -> Unit {
-  guard reading_path != "" else {
-    println(
-      "usage: sdk-boundary-pose <robobook-root> <reading-json> [limits-json]",
-    )
+  let returning = command == "sdk-shoulder-return"
+  guard reading_path != "" && (!returning || limits_path is None) else {
+    let options = if returning { "" } else { " [limits-json]" }
+    println("usage: \{command} <robobook-root> <reading-json>\{options}")
     @env.exit(2)
   }
   guard load_or_print(root) is Some(book) else { @env.exit(2) }
   try {
     let frame = read_pose_json(reading_path)
+    if returning {
+      println(
+        @sdk_e1.shoulder_return_trajectory(book.profile, frame).stringify(),
+      )
+      return
+    }
     let limits = match limits_path {
       Some(path) => Some(read_pose_json(path))
       None => None
@@ -31,7 +38,7 @@ fn sdk_boundary_pose(
     println(report.stringify(indent=2))
   } catch {
     error => {
-      println("MoonRobo E1 boundary pose failed: \{error}")
+      println("MoonRobo \{command} failed: \{error}")
       @env.exit(2)
     }
   }

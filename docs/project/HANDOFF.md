@@ -1,5 +1,15 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Shoulder roll reference
+
+- [Ten-second return](../../deploy/e1/README.md#ten-second-shoulder-return)
+  starts from the unmodified measured frame. Projecting the reading to
+  the nearest boundary first would erase both starting offsets. Sample
+  the fixed starting angles by elapsed time. Replacing them with each
+  new reading would change the speed.
+- The reference is independent of the live startup wait. Its endpoint
+  supplies no measured feedback or control handover.
+
 ## 2026-12-20 · E1 startup order
 
 - The [SDK stance startup](../../deploy/e1/README.md#natural-starting-pose)

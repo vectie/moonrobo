@@ -37,6 +37,8 @@ pub fn parse_snapshot(String) -> Result[SdkE1Snapshot, SdkE1AdapterIssue]
 
 pub fn read_only_capabilities() -> Array[String]
 
+pub fn shoulder_return_trajectory(@core.RobotProfile, @json.Json) -> @json.Json raise
+
 pub fn snapshot_json(SdkE1Snapshot, indent? : Int32) -> String
 
 pub fn telemetry_frame(@core.RobotProfile, SdkE1Snapshot) -> Result[@core.TelemetryFrame, SdkE1AdapterIssue]
