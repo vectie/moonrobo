@@ -138,6 +138,96 @@ test "wire timing separates signed peaks and excludes the reserved slot" {
 }
 
 ///|
+/// Compare a planner target to the exact feedback sample it used. The
+/// latest sample before transmission can be newer. Include delayed motion
+/// even if the sender stopped before the end of the first second.
+fn first_target_response(
+  samples : Array[Packet],
+  initial : Array[Motor],
+  source_ns : Int64?,
+  first_ns : Int64,
+) -> Json {
+  guard source_ns is Some(stamp) &&
+    samples.search_by(p => p.source_ns == stamp) is Some(index) &&
+    samples.search_by(p => p.arrival_ns >= first_ns) is Some(first) &&
+    index < first &&
+    samples.search_by(p => p.arrival_ns >= first_ns + 1000000000L) is Some(end) &&
+    first < end else {
+    return Json::null()
+  }
+  let seed = samples[index]
+  let rad = 0.017453292519943295
+  let joints : Array[Json] = Array::makei(23, i => {
+    let delta = (p : Packet) => p.q[i] - seed.q[i]
+    let mut peak = samples[first]
+    for p in samples[first:end] {
+      if magnitude(delta(p)) > magnitude(delta(peak)) {
+        peak = p
+      }
+    }
+    {
+      "slot": Json(i),
+      "source_deg": seed.q[i] / rad,
+      "planner_delta_deg": (initial[i].pos - seed.q[i]) / rad,
+      "measured_peak_delta_deg": delta(peak) / rad,
+      "peak_ms": (peak.arrival_ns - first_ns).to_double() / 1000000,
+    }
+  })
+  {
+    "source_seq": Json(seed.seq),
+    "source_to_first_motor_ms": (first_ns - seed.arrival_ns).to_double() /
+    1000000,
+    "first_second_samples": Json(end - first),
+    "raw_joints": Json(joints),
+  }
+}
+
+///|
+test "signed shoulder motion is separate from a copied or modified first target" {
+  let samples : Array[Packet] = [0L, 1L, 2L, 302L, 1002L].mapi((i, ms) => {
+    let q = Array::make(24, 0.0)
+    q[1] = [-0.08, -0.081, -0.082, -0.09, 0.0][i]
+    q[12] = 0.06
+    { seq: i, arrival_ns: ms * 1000000L, source_ns: ms + 50L, q, }
+  })
+  let initial = Array::makei(24, i => Motor::{
+    motor_id: i,
+    pos: if i == 1 {
+      -0.08
+    } else {
+      0.0
+    },
+  })
+  let review = first_target_response(samples, initial, Some(50L), 2000000L)
+  guard review is { "source_seq": Number(0, ..), "raw_joints": Array(rows), .. } else {
+    fail("expected the matched sample")
+  }
+  assert_eq(rows.length(), 23)
+  assert_true(
+    rows[1]
+    is {
+      "planner_delta_deg": Number(0, ..),
+      "measured_peak_delta_deg": Number(offset, ..),
+      "peak_ms": Number(300, ..),
+      ..
+    } &&
+    offset < 0,
+  )
+  assert_true(
+    rows[12]
+    is {
+      "planner_delta_deg": Number(change, ..),
+      "measured_peak_delta_deg": Number(0, ..),
+      ..
+    } &&
+    change < 0,
+  )
+  assert_true(
+    first_target_response(samples, initial, Some(49L), 2000000L) is Null,
+  )
+}
+
+///|
 async fn main {
   let (dir, output, wire) = match @env.args()[1:] {
     [dir] => (dir, dir + "/measured-motion.json", None)
@@ -160,6 +250,7 @@ async fn main {
   }
   let mut start_ms = 0L
   let mut initial : Array[Motor] = []
+  let mut initial_source_ns = None
   let mut targets = 0
   let mut command_min = 0.0
   let mut command_max = 0.0
@@ -188,6 +279,9 @@ async fn main {
       if targets == 0 {
         start_ms = @json.from_json(stamp)
         initial = current
+        if value is { "telemetry_source_ns": source, .. } {
+          initial_source_ns = Some(@json.from_json(source)) catch { _ => None }
+        }
       }
       let delta = current[3].pos - initial[3].pos
       command_min = if delta < command_min { delta } else { command_min }
@@ -329,6 +423,9 @@ async fn main {
   }
   if wire is Some((first, last)) && report is Object(fields) {
     fields["wire_window"] = wire_motion(samples, first, last)
+    fields["first_target_response"] = first_target_response(
+      samples, initial, initial_source_ns, first,
+    )
   }
   @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
   println(report.stringify(indent=2))

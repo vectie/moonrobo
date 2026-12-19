@@ -364,6 +364,15 @@ saved capture. Repeated runs use fresh ignored `runs/` subdirectories.
 analyze completed archives; they do not publish commands. Retain raw archives
 outside Git and record their hashes alongside a sanitized report.
 
+With `--wire-ns FIRST_MOTOR_NS LAST_MOTOR_NS`, `measure_trial.mbtx` separates
+two baselines. `wire_window` uses the last status before the first motor
+packet. `first_target_response` matches the first planner target to its
+exact `telemetry_source_ns` and reports the signed target difference and
+the largest signed measured change in the first second for each of the
+23 joints. The second starts at the first outgoing packet and can include
+motion after sending stops. Missing source evidence gives a null result.
+Use the independent command capture to verify what left the host.
+
 ## Position-feedback hold experiment
 
 `MOONROBO_E1_POSITION_HOLD_SHADOW` selects an explicit
