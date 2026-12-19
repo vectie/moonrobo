@@ -1,0 +1,3 @@
+import {
+  "vectie/moonrobo/src/e1_pose" @pose,
+}
