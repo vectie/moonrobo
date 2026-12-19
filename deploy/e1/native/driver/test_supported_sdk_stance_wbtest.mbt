@@ -77,7 +77,12 @@ test "SDK audit rejects shoulder offsets in raw inputs or targets, negative knee
       (19L, -0.00476837158203125),
       (8L, -0.001),
     ] {
-    for field in ["seed_position", "input_position", "motors"] {
+    for
+      (field, label) in [
+        ("seed_position", "seed"),
+        ("input_position", "feedback"),
+        ("motors", "target"),
+      ] {
       let (row, _) = sdk_stance_candidate()
       supported_sdk_stance_check(row)
       if field == "motors" {
@@ -89,9 +94,15 @@ test "SDK audit rejects shoulder offsets in raw inputs or targets, negative knee
           real(invalid),
         )
       }
-      under(call(testcase, "assertRaises", [built("AssertionError")]), _ => {
-        supported_sdk_stance_check(row)
-      })
+      under(
+        call(testcase, "assertRaisesRegex", [
+          built("AssertionError"),
+          txt(
+            "MoonRobo sender blocked \{label} at slot \{slot} against the published E1 joint table",
+          ),
+        ]),
+        _ => supported_sdk_stance_check(row),
+      )
     }
   }
   let (row, _) = sdk_stance_candidate()
@@ -100,7 +111,11 @@ test "SDK audit rejects shoulder offsets in raw inputs or targets, negative knee
     int(3L),
     real(-2.22),
   )
-  under(call(testcase, "assertRaises", [built("AssertionError")]), _ => {
-    supported_sdk_stance_check(row)
-  })
+  under(
+    call(testcase, "assertRaisesRegex", [
+      built("AssertionError"),
+      txt("MoonRobo sender blocked the planned fold at slot 3"),
+    ]),
+    _ => supported_sdk_stance_check(row),
+  )
 }

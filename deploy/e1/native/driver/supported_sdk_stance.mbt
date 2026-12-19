@@ -50,16 +50,21 @@ fn supported_sdk_stance_check(row : V) -> Unit raise {
     let lo = real(bounds.0 * rad)
     let hi = real(bounds.1 * rad)
     let q = get(seed, i)
-    for value in [q, get(actual, i), get(get(motors, i), txt("pos"))] {
+    for
+      (field, value) in [
+        ("seed", q),
+        ("feedback", get(actual, i)),
+        ("target", get(get(motors, i), txt("pos"))),
+      ] {
       ensure(
         truth(op("le", [lo, value])) && truth(op("le", [value, hi])),
-        "supported stance outside SDK range at slot \{slot}",
+        "MoonRobo sender blocked \{field} at slot \{slot} against the published E1 joint table.",
       )
     }
     if slot == 3 {
       ensure(
         truth(op("le", [lo, op("sub", [q, real(5.0 * rad)])])),
-        "supported fold outside SDK range",
+        "MoonRobo sender blocked the planned fold at slot 3 against the published E1 joint table.",
       )
     }
   }
