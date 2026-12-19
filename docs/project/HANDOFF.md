@@ -29,6 +29,11 @@
 
 ## 2026-12-19 · LookAtHand
 
+- [Run the hold and hand review together](../qualification/E1_LOOK_AT_HAND_20261219.md#from-one-measured-pose-through-hold-and-hand-projection)
+  with `--review-look-at-hand`. The four-axis simulation shares the
+  cockpit model. Replaying the November 19 roll pairs alone passes, but
+  both original settling traces stop at right ankle recovery. A successful
+  observation with no targets does not qualify a powered hold.
 - The [left-arm observation](../qualification/E1_LOOK_AT_HAND_20261219.md#left-hand-with-both-shoulder-rolls-fixed--physical-preflight)
   has continuous sequence numbers but a 15.711 ms application arrival
   interval. Check both source and arrival clocks. Zero drift in this

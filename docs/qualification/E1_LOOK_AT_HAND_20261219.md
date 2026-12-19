@@ -4,6 +4,70 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## From one measured pose through hold and hand projection
+
+The [native reviewer](../../cmd/e1_elbow_shadow/hand_review.mbt) now uses
+the same [four-axis simulation](../../src/e1_hand_rehearsal/look_at_hand.mbt)
+as the cockpit. Use [the replay command](../../deploy/e1/README.md) with
+the original D455 frame and full-rate feedback. An unchanged joint edit
+preserves the recorded value exactly, even outside a model hinge limit.
+The passive supported planner can finish observation in this stance
+without reporting a completed command trial. Powered admission is unchanged.
+
+### Live recording
+
+In capture `cap-e1-d455-1797695797926` the E1 sent 18,740 consecutive
+status packets from 4608345 through 4627084 with no motor errors.
+Left and right shoulder rolls remained at −4.688° and +3.355°.
+Of 1,200 frames at 29.964 fps, 1,199 matched all 23 positions by
+source timestamp. Frame 415 lacked a paired pose and produced no review.
+The receive-only checks before and after the capture found only the
+status publisher. No mode, motor or neck commands were sent.
+
+### Replay from frame 75
+
+The hold used packets 4610707–4611747 and the original source clock.
+It kept all 23 position references fixed across 151 updates and confirmed
+13 transient ankle recoveries. The largest accepted measured change was
+0.022° under the existing controller. The factory control law was absent
+and the modeled transfer remained null.
+
+The simulation then moved only left shoulder pitch and yaw, elbow pitch
+and forearm rotation. Both rolls and 17 other joints stayed fixed.
+The projected hand center first entered the simulated view 8.26 seconds
+into the 15-second lift. It reached (317.53, 247.89) pixels. The one-second
+pause and 15-second return ended at the exact captured pose. The maximum
+step was 0.180° per 20 ms. The 31-second simulation video is separate
+from the 40-second recording of the room.
+
+The built cockpit replayed the recording at 29.89 presentations per
+second. The operator test covered both arms at desktop and phone widths,
+with zero writes, external requests or browser errors. The left-hand
+movie contains 775 simulated views sampled at 25 fps.
+
+### Historical comparison
+
+The [two suspended trials](E1_HOLD_LOAD_20261219.md#signed-shoulders-in-earlier-motor-packets)
+supplied signed roll pairs for regression tests with otherwise stationary
+feedback. Replaying their actual full-body measurements from the first
+target's source packet gave different results. Both runs reached the
+existing ankle check during settling.
+
+| November 19 archive | Right ankle roll before, during and after spike | Change across spike | Stop sequence |
+| --- | --- | ---: | ---: |
+| Pipeline | −0.803°, −10.240°, −0.699° | +0.103° | 210059 |
+| Repeat | −2.027°, −11.573°, −1.862° | +0.165° | 316969 |
+
+The existing detector compares the recovery with the preceding good
+sample using 0.1°. Both histories exceed that difference. Neither
+establishes a stationary takeover under today's controller.
+
+Separate wall-clock replays on the laptop stopped on stale telemetry
+and an expired ankle confirmation. Repeating the measured start on a
+synthetic 3 ms clock exercised the passive completion path through
+reference frame 750, with zero targets and no qualification receipt.
+These exercises never tested physical ownership, tracking or handback.
+
 ## Slow lift from the measured whole-body pose
 
 Capture `cap-e1-d455-1797690656953` paired 210 of 210 images at
