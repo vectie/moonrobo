@@ -54,18 +54,34 @@ pub fn leg_slot(slot : Int32) -> Bool {
 ///|
 /// SDK development guide dated 29 January 2026, joint table on pages 10–11.
 /// Bounds use the degree column, avoiding the typo in right hip yaw radians.
+/// Slot 23 in the January status array is reserved.
+pub fn sdk_travel_deg(slot : Int32) -> (Double, Double)? {
+  Some(
+    match slot {
+      0 | 11 => (-163.0, 163.0)
+      1 => (0.0, 135.0)
+      12 => (-135.0, 0.0)
+      2 | 13 => (-150.0, 150.0)
+      3 | 14 => (-130.0, 10.0)
+      4 | 15 => (-160.0, 160.0)
+      5 => (-40.0, 53.0)
+      6 => (-40.0, 35.0)
+      7 | 18 => (-85.0, 50.0)
+      8 | 19 => (0.0, 135.0)
+      9 | 20 => (-58.0, 24.0)
+      10 | 22 => (-90.0, 90.0)
+      16 => (-53.0, 40.0)
+      17 => (-35.0, 40.0)
+      21 => (-15.0, 15.0)
+      _ => return None
+    },
+  )
+}
+
+///|
 pub fn leg_position_in_range(slot : Int32, position : Double) -> Bool {
-  let (minimum, maximum) = match slot {
-    5 => (-40.0, 53.0)
-    6 => (-40.0, 35.0)
-    7 | 18 => (-85.0, 50.0)
-    8 | 19 => (0.0, 135.0)
-    9 | 20 => (-58.0, 24.0)
-    10 => (-90.0, 90.0)
-    16 => (-53.0, 40.0)
-    17 => (-35.0, 40.0)
-    21 => (-15.0, 15.0)
-    _ => return false
+  guard leg_slot(slot) && sdk_travel_deg(slot) is Some((minimum, maximum)) else {
+    return false
   }
   finite(position) && position >= minimum * RAD && position <= maximum * RAD
 }

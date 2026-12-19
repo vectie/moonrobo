@@ -35,6 +35,8 @@ pub fn raised_drum_targets(Int32, Double, Double) -> (Double, Double) raise
 
 pub fn reported_leg_effort_shadow_available(ArrayView[Double]) -> Bool
 
+pub fn sdk_travel_deg(Int32) -> (Double, Double)?
+
 pub fn typing_elbow_targets(Int32, Double, Double) -> (Double, Double) raise
 
 // Errors
