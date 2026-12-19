@@ -1,5 +1,14 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Settling in the powered November captures
+
+- [November 19 feedback](../qualification/E1_HOLD_LOAD_20261219.md#did-the-powered-e1-settle-on-november-19)
+  shows stable ankle medians from 5 to 180 s under repeated elbow motion.
+  Relative to the 5 s orientation the IMU rotated at most 0.343° and
+  0.503°. Relative to the initial pose the first second reached about
+  5.56°. Report the reference and interval with each measurement. Neither
+  run tested a stationary five-second hold before elbow motion.
+
 ## 2026-12-20 · Suspended hold and delayed movement
 
 - The [two live zero-feedforward shadows](../qualification/E1_HOLD_LOAD_20261219.md#two-real-time-shadow-runs)
