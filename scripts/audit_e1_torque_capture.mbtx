@@ -1,10 +1,11 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
 }
+----
 
 ///|
 fn integer(bytes : BytesView, at : Int32, n : Int32, little : Bool) -> Int64 {
@@ -29,17 +30,28 @@ fn hex(bytes : BytesView) -> String {
 }
 
 ///|
+#derive(FromJson)
 struct Packet {
   seq : Int32
   q : Array[Double]
   qd : Array[Double]
   tau : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Row {
   packet : Packet
-} derive(FromJson)
+}
+
+///|
+/// Count DATA and DATA_FRAG even in shadow, where no sender GUID exists.
+/// Discovery also carries DATA, so retain the entity IDs for interpretation.
+fn outbound_writer(tag : Int32, body : BytesView) -> String? raise {
+  guard tag == 0x15 || tag == 0x16 else { return None }
+  guard body.length() >= 12 else { fail("missing RTPS writer entity") }
+  Some(hex(body[8:12]))
+}
 
 ///|
 async fn main {
@@ -62,6 +74,8 @@ async fn main {
   let seen : Map[Int32, Bytes] = Map([])
   let records : Map[Int32, Array[Int64]] = Map([])
   let masks : Map[Int32, Int32] = Map([])
+  let outbound : Map[String, Int32] = Map([])
+  let mut sent = 0
   let zero_temperature : Array[Array[Int32]] = Array::makei(24, _ => [])
   let nonzero_temperature : Array[Array[Int32]] = Array::makei(24, _ => [])
   let hip_events : Array[Json] = []
@@ -83,11 +97,16 @@ async fn main {
     at += 16 + length
     guard frame.length() >= 42 && frame[12:14] == b"\x08\x00" else { continue }
     let ip = frame[14:]
-    guard ip[9] == 17 && ip[12:20] == b"\xc0\xa8\x37\x66\xc0\xa8\x37\x65" else {
+    let outgoing = ip[12:20] == b"\xc0\xa8\x37\x65\xc0\xa8\x37\x66"
+    guard ip[9] == 17 &&
+      (outgoing || ip[12:20] == b"\xc0\xa8\x37\x66\xc0\xa8\x37\x65") else {
       continue
     }
+    if outgoing {
+      sent += 1
+    }
     guard (integer(ip, 6, 2, false) & 0x3fffL) == 0L else {
-      fail("fragmented status")
+      fail("fragmented E1 datagram")
     }
     let header = (ip[0].to_int() & 15) * 4
     let size = integer(ip, 2, 2, false).to_int()
@@ -108,6 +127,12 @@ async fn main {
       guard end <= data.length() else { fail("truncated RTPS submessage") }
       let body = data[sub + 4:end]
       sub = end
+      if outgoing {
+        if outbound_writer(tag, body) is Some(id) {
+          outbound[id] = outbound.get(id).unwrap_or(0) + 1
+        }
+        continue
+      }
       if tag != 0x15 || body.length() < 20 || prefix + hex(body[8:12]) != guid {
         continue
       }
@@ -188,7 +213,7 @@ async fn main {
     guard !decoded_seen.contains(row.packet.seq) else {
       fail("duplicate decoded sequence")
     }
-    decoded_seen.add(row.packet.seq)
+    decoded_seen.insert(row.packet.seq)
     assert_eq(row.packet.q.length(), 24)
     assert_eq(row.packet.qd.length(), 24)
     assert_eq(row.packet.tau.length(), 24)
@@ -211,6 +236,8 @@ async fn main {
     "duplicate_deliveries": Json(duplicates),
     "matching_decoded_samples": Json(matched),
     "matching_motor_fields": Json(matched * 24 * 3),
+    "outbound_udp_datagrams": Json(sent),
+    "outbound_data_submessages_by_writer_entity": Json(outbound),
     "writer_guid": guid,
     "torque_presence_masks": Json(
       masks
@@ -256,6 +283,16 @@ async fn main {
     " unique samples; " +
     output,
   )
+}
+
+///|
+test "outbound DATA writers are distinct from discovery and control acknowledgements" {
+  let discovery = b"\x00\x00\x10\x00\x00\x00\x00\x00\x00\x01\x00\xc2"
+  let application = b"\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x02\x03"
+  assert_eq(outbound_writer(0x15, discovery[:]), Some("000100c2"))
+  assert_eq(outbound_writer(0x15, application[:]), Some("00000203"))
+  assert_eq(outbound_writer(0x16, application[:]), Some("00000203"))
+  assert_eq(outbound_writer(0x06, application[:]), None)
 }
 
 ///|
