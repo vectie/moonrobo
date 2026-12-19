@@ -160,6 +160,21 @@ The [comparison](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-b
 holds the measured state fixed to isolate the effect of changing controllers.
 It emits only a report and cannot verify the old command was active.
 
+To review the left hand from the same D455 pose as the hold, run from
+the project root with the full-rate recording and one paired frame.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- --review-look-at-hand \
+  deploy/e1/supported-elbow-5deg.json "$RUN/status.ndjson" \
+  "$CAPTURE/media/imports/75.json" "$RUN/hand-review.json"
+```
+
+This matches the pose timestamp and all 23 angles by joint name. The
+recorded hold must finish before the cockpit's four-axis simulation
+starts. The time to first projection is measured from the start of the
+lift. It refers to the estimated hand center, with the simulated camera
+mount. The report contains no motor frames or physical hold receipt.
+
 For a recording with only measured position, speed and torque, use the
 [offline load estimate](../../docs/qualification/E1_HOLD_LOAD_20261219.md).
 It stops reading at the selected sequence. Both zero-inclusive and

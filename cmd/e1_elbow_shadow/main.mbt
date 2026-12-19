@@ -180,6 +180,16 @@ async fn replay(
 
 ///|
 async fn main {
+  if @env.args()[1:]
+    is ["--review-look-at-hand", profile, recording, frame, output] {
+    let report = review_look_at_hand(
+      @json.from_json(@fs.read_file(profile).json()),
+      recorded_packets(recording),
+      @fs.read_file(frame).json(),
+    )
+    @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
+    return
+  }
   if @env.args()[1:] is ["--estimate-hold", recording, start, output] {
     review_load(recording, @string.parse_int(start), output)
     return
@@ -231,7 +241,7 @@ async fn main {
   }
   guard @env.args()[1:] is [clip_file, status_file, output] else {
     fail(
-      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT | --estimate-hold STATUS_NDJSON START_SEQUENCE NEW_REPORT",
+      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT | --review-look-at-hand PROFILE STATUS_NDJSON FRAME_JSON NEW_REPORT | --estimate-hold STATUS_NDJSON START_SEQUENCE NEW_REPORT",
     )
   }
   let clip = read_reference(clip_file)
