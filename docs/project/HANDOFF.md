@@ -2,6 +2,12 @@
 
 ## 2026-12-19 · Whole-body takeover
 
+- The [holding load comparison](../qualification/E1_HOLD_LOAD_20261219.md)
+  found that torque-based estimates predicted shoulder movement direction
+  but a simple history average performed better on repeated poses. The
+  current left roll is outside every historical starting angle in that set.
+  Use the measured sample span and report count. Some actor recordings
+  have a gap just before their one-second observation window.
 - The [two packet captures](../qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-body-takeover-review)
   show a motor frame before the mode request. Use the same capture clock
   for both events. A proposal timestamp does not locate the switch.

@@ -160,6 +160,12 @@ The [comparison](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-b
 holds the measured state fixed to isolate the effect of changing controllers.
 It emits only a report and cannot verify the old command was active.
 
+For a recording with only measured position, speed and torque, use the
+[offline load estimate](../../docs/qualification/E1_HOLD_LOAD_20261219.md).
+It stops reading at the selected sequence. Both zero-inclusive and
+conditional medians are available for comparison. Its output cannot
+substitute for the outgoing command in the takeover review.
+
 For the slow 90° reference, use at least 184 seconds of continuous
 full-rate status with the original packet timestamps. Allow extra time
 for the first accepted packet and final tick.
