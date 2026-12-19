@@ -75,6 +75,8 @@
 }
 #e1-obs-shadow, #e1-obs-path { display: grid; gap: 8px; min-width: 0; }
 #e1-obs-shadow { border-top: 1px solid var(--line); padding-top: 10px; }
+#e1-obs-push-stats .e1-tools { gap: 8px 20px; margin-bottom: 6px; }
+#e1-obs-push-stats strong { white-space: nowrap; }
 #e1-obs-shadow summary { cursor: pointer; color: var(--muted); }
 #e1-obs-problem { color: var(--route); }
 #e1-obs-previewing, #e1-obs-board-label {
@@ -104,5 +106,7 @@
   .e1-files { grid-template-columns: minmax(0,1fr); }
   #e1-obs-body .e1-transport input { flex-basis: 100%; order: -1; }
   #e1-obs-body dl { width: 100%; }
+  #e1-obs-push-stats .e1-tools { display: grid; grid-template-columns: 1fr 1fr; }
+  #e1-obs-push-stats strong { display: block; }
   #e1-obs-image { height: auto; max-height: 230px; }
 }

@@ -93,3 +93,26 @@ fn Rig::preview(
 fn forearm_tip(left : Bool) -> @geo.Vec3 {
   @geo.vec3(0.028, if left { -0.040 } else { 0.040 }, -0.269)
 }
+
+///|
+/// The shadow planner emits keyframes 100 ms apart. Interpolate joint
+/// angles, then recompute the forearm and tip for each 20 ms tick.
+fn Rig::between(
+  self : Rig,
+  a : Preview,
+  b : Preview,
+  part : Int32,
+  left : Bool,
+) -> Preview? {
+  if part == 0 {
+    return Some(a)
+  }
+  if part == 5 {
+    return Some(b)
+  }
+  let u = part.to_double() / 5
+  let row = Array::makei(a.row.length(), i => {
+    a.row[i] + (b.row[i] - a.row[i]) * u
+  })
+  self.preview(row, {}, left)
+}

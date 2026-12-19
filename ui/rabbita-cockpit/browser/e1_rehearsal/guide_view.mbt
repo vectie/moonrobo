@@ -121,7 +121,7 @@ fn Observation::preview_push(
   let final_x = trial.block[trial.block.length() - 1].x
   fn event(tick : Int32?) {
     match tick {
-      Some(step) => fixed(step.to_double() / 10, 1) + " s"
+      Some(step) => fixed(step.to_double() / 50, 2) + " s"
       None => "—"
     }
   }

@@ -33,7 +33,7 @@ fn shadow_markup() -> String {
     #|      <button type="button" id="e1-obs-run">Play from start</button>
     #|      <span id="e1-obs-phase"></span>
     #|      <span id="e1-obs-clock" translate="no"></span>
-    #|      <input type="range" min="0" max="40" step="1" id="e1-obs-step" aria-label="Simulation progress">
+    #|      <input type="range" min="0" max="200" step="1" id="e1-obs-step" aria-label="Simulation progress">
     #|    </div>
     #|    <div class="e1-tools" id="e1-obs-reach-stats">
     #|      <span>Tip miss at reach</span><strong id="e1-obs-miss" translate="no"></strong>
@@ -41,10 +41,10 @@ fn shadow_markup() -> String {
     #|    </div>
     #|    <div id="e1-obs-push-stats" hidden>
     #|      <div class="e1-tools">
-    #|        <span>First touch</span><strong id="e1-obs-touch"></strong>
-    #|        <span>Release</span><strong id="e1-obs-release"></strong>
-    #|        <span>Net movement</span><strong id="e1-obs-travel" translate="no"></strong>
-    #|        <span>Final X</span><strong id="e1-obs-final" translate="no"></strong>
+    #|        <div><span>First touch</span> <strong id="e1-obs-touch"></strong></div>
+    #|        <div><span>Release</span> <strong id="e1-obs-release"></strong></div>
+    #|        <div><span>Net movement</span> <strong id="e1-obs-travel" translate="no"></strong></div>
+    #|        <div><span>Final X</span> <strong id="e1-obs-final" translate="no"></strong></div>
     #|      </div>
     #|      <p>Blue marks the simulated forearm tip. The orange block slides on one axis. X is measured forward from the base.</p>
     #|    </div>
@@ -146,7 +146,7 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
   } else if path.miss > 0.002 {
     write(problem, "The fitted tip misses the target by more than 2 mm.")
   }
-  self.show_motion(shadow, FreeReach(path), 20)
+  self.show_motion(shadow, FreeReach(path), 100)
 }
 
 ///|

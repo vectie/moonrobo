@@ -200,7 +200,7 @@ async fn verify_e1_observation(
     v(@host.string(read("#e1-obs-coords")).has_prefix("(3")),
   ])
   wait(() => call(at("#e1-obs-side"), "selectOption", [v("right")])) |> ignore
-  wait(() => call(at("#e1-obs-step"), "fill", [v("40")])) |> ignore
+  wait(() => call(at("#e1-obs-step"), "fill", [v("200")])) |> ignore
   equal(read("#e1-obs-phase"), v("Measured pose"))
   equal(read("#e1-obs-angle"), v(expected))
   if @host.text(env, "MOONROBO_VERIFY_DEPTH") == "1" {
@@ -263,15 +263,15 @@ async fn verify_e1_observation(
       select("side", arm)
       for
         (start, contact) in [
-          ("350", "2.7 s"),
-          ("400", "3.3 s"),
+          ("350", "2.66 s"),
+          ("400", "3.24 s"),
           ("500", "No contact"),
         ] {
         select("block", start)
         equal(read("#e1-obs-touch"), v(contact))
         equal(
           read("#e1-obs-release"),
-          v(if start == "500" { "—" } else { "4.1 s" }),
+          v(if start == "500" { "—" } else { "4.02 s" }),
         )
         @host.call_void(global_value("console"), "log", [
           v("Simulated push"),
@@ -283,12 +283,12 @@ async fn verify_e1_observation(
         if start == "500" {
           equal(read("#e1-obs-travel"), v("0.0 mm"))
         } else {
-          scrub(if start == "350" { "27" } else { "33" })
+          scrub(if start == "350" { "133" } else { "162" })
           equal(read("#e1-obs-phase"), v("Touch"))
-          scrub("41")
+          scrub("201")
           equal(read("#e1-obs-phase"), v("Release"))
         }
-        scrub("80")
+        scrub("400")
         equal(read("#e1-obs-clock"), v("8.00 / 8.0 s"))
         equal(read("#e1-obs-phase"), v("Measured pose"))
         equal(read("#e1-obs-source"), v("Separated"))

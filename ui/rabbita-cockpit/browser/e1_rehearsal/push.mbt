@@ -83,7 +83,7 @@ fn at_rest(p : @geo.Vec3) -> @geo.Transform3 {
 }
 
 ///|
-/// Five 20 ms substeps per display interval. Integrate free sliding
+/// One 20 ms step per simulated pose. Integrate free sliding
 /// under dry friction, then resolve closing speed in the moving tip's
 /// frame. Only a normal push against the back face is supported.
 fn BlockSample::advance(
@@ -93,43 +93,40 @@ fn BlockSample::advance(
 ) -> BlockSample? {
   let dt = 0.02
   let deceleration = 0.3 * 9.81
-  let velocity = to.sub(from).scale(10)
+  let velocity = to.sub(from).scale(1 / dt)
   let mut speed = self.speed
   let mut x = self.x
-  let mut touching = false
-  for i in 1..<=5 {
-    let t = dt.min(speed / deceleration)
-    x += (speed - 0.5 * deceleration * t) * t
-    speed = (speed - deceleration * dt).max(0)
-    let tip = at_rest(from.add(velocity.scale(i.to_double() * dt)))
-    if @phys.collision_pair_contact(
-        tip_shape,
-        tip,
-        rail_shape,
-        at_rest(rail_center),
-      ).in_contact {
-      return None
-    }
-    let box = at_rest(@geo.vec3(x, 0, 0))
-    let hit = @phys.collision_pair_contact(slider_shape, box, tip_shape, tip)
-    touching = hit.in_contact
-    if touching {
-      guard hit.normal.x < -0.999 else { return None }
-      let relative = @phys.rigid_body_state(
-        "slider",
-        0.1,
-        0,
-        box.translation,
-        @geo.vec3(speed, 0, 0).sub(velocity),
-      )
-      let response = @phys.resolve_collision_manifold(
-        relative,
-        @phys.collision_contact_manifold("push", [hit]),
-        @phys.material_contact_model("inelastic", 0, 0),
-      )
-      x = response.after.position.x
-      speed = (response.after.velocity.x + velocity.x).max(0)
-    }
+  let t = dt.min(speed / deceleration)
+  x += (speed - 0.5 * deceleration * t) * t
+  speed = (speed - deceleration * dt).max(0)
+  let tip = at_rest(to)
+  if @phys.collision_pair_contact(
+      tip_shape,
+      tip,
+      rail_shape,
+      at_rest(rail_center),
+    ).in_contact {
+    return None
+  }
+  let box = at_rest(@geo.vec3(x, 0, 0))
+  let hit = @phys.collision_pair_contact(slider_shape, box, tip_shape, tip)
+  let touching = hit.in_contact
+  if touching {
+    guard hit.normal.x < -0.999 else { return None }
+    let relative = @phys.rigid_body_state(
+      "slider",
+      0.1,
+      0,
+      box.translation,
+      @geo.vec3(speed, 0, 0).sub(velocity),
+    )
+    let response = @phys.resolve_collision_manifold(
+      relative,
+      @phys.collision_contact_manifold("push", [hit]),
+      @phys.material_contact_model("inelastic", 0, 0),
+    )
+    x = response.after.position.x
+    speed = (response.after.velocity.x + velocity.x).max(0)
   }
   Some({ x, speed, touching, })
 }
@@ -213,5 +210,14 @@ fn Rig::push(
     guard self.preview(row, edits, left) is Some(pose) else { return None }
     arm.push(pose)
   }
-  push_trace(guide, arm, start)
+  let poses = [arm[0]]
+  for i in 1..<arm.length() {
+    for part in 1..<=5 {
+      guard self.between(arm[i - 1], arm[i], part, left) is Some(pose) else {
+        return None
+      }
+      poses.push(pose)
+    }
+  }
+  push_trace(guide, poses, start)
 }

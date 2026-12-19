@@ -6,13 +6,13 @@ priv enum Motion {
 }
 
 ///|
-/// Only the elbow reference has native sample timing. A free reach
-/// plays at a display speed of ten path intervals per second.
-fn Motion::timing(self : Motion) -> (Int32, Int32) {
+/// All three simulations share a 20 ms timeline. The elbow profile
+/// has recorded reference timing. Reach and slide use rehearsal timing.
+fn Motion::last(self : Motion) -> Int32 {
   match self {
-    FreeReach(_) => (40, 100)
-    Flex(_) => (925, 20)
-    Slide(trial) => (trial.block.length() - 1, 100)
+    FreeReach(_) => 200
+    Flex(_) => 925
+    Slide(trial) => trial.block.length() - 1
   }
 }
 
@@ -32,12 +32,12 @@ fn Observation::run_motion(self : Observation) -> Unit {
     self.step_shadow(0)
     return
   }
-  let (last, dt) = path.timing()
+  let last = path.last()
   let start = observation_now()
   let mut shown = -1
   fn tick(now : Double) -> Unit {
     guard self.active() else { return }
-    let step = ((now - start) / dt.to_double()).to_int().clamp(min=0, max=last)
+    let step = ((now - start) / 20.0).to_int().clamp(min=0, max=last)
     if step != shown {
       self.step_shadow(step)
       shown = step
@@ -62,7 +62,7 @@ fn Observation::show_motion(
   tick : Int32,
 ) -> Unit {
   shadow.path = Some(path)
-  put(self.at("step"), "max", v(path.timing().0)) |> ignore
+  put(self.at("step"), "max", v(path.last())) |> ignore
   put(self.at("path"), "hidden", v(false)) |> ignore
   put(self.at("reach-stats"), "hidden", v(!(path is FreeReach(_)))) |> ignore
   put(self.at("push-stats"), "hidden", v(!(path is Slide(_)))) |> ignore
@@ -74,16 +74,26 @@ fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
   guard self.shadow is Some(s) && s.path is Some(path) else { return }
   let (sample, phase, target) = match path {
     FreeReach(reach) => {
-      let phase = if step == 0 || step == 40 {
+      let phase = if step == 0 || step == 200 {
         "Measured pose"
-      } else if step < 20 {
+      } else if step < 100 {
         "Approach"
-      } else if step == 20 {
+      } else if step == 100 {
         "Reach"
       } else {
         "Return"
       }
-      (reach.sample(step), phase, Some(reach.target))
+      let left = @host.text(self.at("side"), "value") == "left"
+      guard s.rig.between(
+          reach.sample(step / 5),
+          reach.sample((step + 4) / 5),
+          step % 5,
+          left,
+        )
+        is Some(pose) else {
+        return
+      }
+      (pose, phase, Some(reach.target))
     }
     Slide(trial) => {
       guard s.guide is Some(view) else { return }
@@ -111,12 +121,12 @@ fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
   call_void(self.viewer, "pose", [v(FixedArray::makei(30, i => sample.row[i]))])
   call_void(self.viewer, "render", [])
   write(self.at("phase"), phase)
-  let (last, dt) = path.timing()
+  let last = path.last()
   write(
     self.at("clock"),
-    fixed((step * dt).to_double() / 1000, 2) +
+    fixed((step * 20).to_double() / 1000, 2) +
     " / " +
-    fixed((last * dt).to_double() / 1000, 1) +
+    fixed((last * 20).to_double() / 1000, 1) +
     " s",
   )
   put(self.at("step"), "value", v(step)) |> ignore
