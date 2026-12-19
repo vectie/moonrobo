@@ -33,8 +33,8 @@
   has continuous sequence numbers but a 15.711 ms application arrival
   interval. Check both source and arrival clocks. Zero drift in this
   passive trace cannot establish roll tracking under power.
-- Leave both shoulder roll joints out of the simulation edits. Repeating
-  the current reading as an edit clamps the left roll to the model limit.
+- A preview that copies a measured shoulder roll must leave it unchanged.
+  Earlier previews clamped even identical edits to the assembly limits.
   The natural stance replay preserves both signed samples for all 1,551
   ticks at the default pace and 251 ticks in the short preview. Freeze
   the entire starting row once. Copying each feedback sample into the

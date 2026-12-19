@@ -72,7 +72,11 @@ fn Rig::preview(
       angle.is_finite() else {
       return None
     }
-    pose[col] = angle.clamp(min=lower, max=upper)
+    // A whole-body sample may include unchanged signed shoulder readings
+    // beyond the assembly hinge table. A no-op must preserve that sample.
+    if angle != row[col] {
+      pose[col] = angle.clamp(min=lower, max=upper)
+    }
   }
   let q = self.columns.map(col => pose[col])
   let motion = self.tree.forward({ q, v: self.velocity, }) catch {

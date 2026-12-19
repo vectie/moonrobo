@@ -26,6 +26,32 @@ fn rig_fixture() -> (String, Array[String], Array[Double]) {
 }
 
 ///|
+test "copying signed roll into a whole-body preview preserves the reading exactly" {
+  let (scene, names, row) = rig_fixture()
+  let rig = load_rig(scene, names).unwrap()
+  let left = "l_arm_shoulder_roll_joint"
+  let right = "r_arm_shoulder_roll_joint"
+  let l = 7 + names.search(left).unwrap()
+  let r = 7 + names.search(right).unwrap()
+  // Both suspended elbow runs on November 19, followed by the current pose.
+  for
+    (a, b) in [
+      (-0.07877445220947266, 0.10242652893066406),
+      (-0.10242652893066406, 0.12340736389160156),
+      (-0.08182621002197266, 0.058556556701660156),
+    ] {
+    row[l] = a
+    row[r] = b
+    let edits = Map([(left, a), (right, b)])
+    assert_eq(rig.preview(row, edits, true).unwrap().row, row)
+    edits[left] = -2.0
+    let changed = rig.preview(row, edits, true).unwrap().row
+    assert_eq(changed[l], rig.limits(left).unwrap().0)
+    assert_eq(changed[r], b)
+  }
+}
+
+///|
 test "rehearsal reads E1 hinge limits and edits only the selected upper-body joints" {
   let (scene, names, row) = rig_fixture()
   let rig = load_rig(scene, names).unwrap()
