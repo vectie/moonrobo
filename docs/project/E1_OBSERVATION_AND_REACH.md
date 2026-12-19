@@ -85,6 +85,11 @@ reference, free reach and guided push all run in the browser. Both hardware
 phases remain open. Replaying a profile cannot supply a fresh live baseline,
 physical handback or measured object contact.
 
+The [19 December E1 check](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
+found a different right-knee position from the commissioned hold and one
+positive left-elbow reading. Phase 5 stopped before takeover. Powered
+tracking, physical stop and factory handback still need a supervised trial.
+
 | Phase | Operator workflow and reuse | Evidence to advance |
 | --- | --- | --- |
 | 1 · Replay | Open **Robot → Simulator**. Scrub the bundled 50 Hz E1 lift or a local actor trace. Jump to a named elbow event. Pair an optional local camera recording using an explicit offset. | Check both arms against the original sample numbers. Show out-of-range video explicitly. Changing recording clears the pairing. |

@@ -1,0 +1,70 @@
+{
+  "format": "moonrobo.e1-supported-elbow-preflight-evidence.v1",
+  "run": "supported-elbow-20261219-ANDws2DV",
+  "outcome": "blocked-before-takeover",
+  "operator_confirmed_support_and_supervision": true,
+  "supported_profile_sha256": "739579e0d822a954cce3fa5713dcd8bf0ad10964b4fd299e1f504ba1ddd1afb9",
+  "commissioned_pose_sha256": "f2b9d46c7d02e73f525b015ac282f7bfc48e4fafe7d293a92410158be1793ded",
+  "expected_right_knee_rad": -0.00476837158203125,
+  "hardware": {
+    "mode_readback": null,
+    "status_checks": [
+      {"file": "initial.json", "end_utc": "2026-12-19T12:20:27Z", "samples": 666},
+      {"file": "repeat.json", "end_utc": "2026-12-19T12:22:42Z", "samples": 660},
+      {"file": "passive.json", "end_utc": "2026-12-19T12:23:14Z", "samples": 6167},
+      {"file": "final.json", "end_utc": "2026-12-19T12:27:47Z", "samples": 662}
+    ],
+    "motor_records_per_sample": 24,
+    "samples_with_motor_error": 0,
+    "competing_command_publishers_observed": 0,
+    "last_positions_rad_common_to_all_four_checks": {
+      "3": -0.00019073486328125,
+      "8": 0.16918468475341797,
+      "19": 0.18177318572998047
+    },
+    "separate_pose_mirrors": [
+      {"file": "mirror.ndjson", "intact_poses": 251, "span_ms": 22641, "positive_left_elbow_poses": 1},
+      {"file": "bounded.ndjson", "intact_poses": 224, "span_ms": 19450, "positive_left_elbow_poses": 0}
+    ],
+    "mirror_right_knee_rad": [0.18177318572998047],
+    "mirror_left_elbow_rad": [-0.00019073486328125, 0.00019073486328125],
+    "live_shadow_completed": false,
+    "command_writers_created": false,
+    "mode_requests_sent": 0,
+    "motor_frames_sent": 0,
+    "takeover": false,
+    "powered_tracking_measured": false,
+    "physical_stop_exercised": false,
+    "physical_handback_verified": false,
+    "handback_receipt_issued": false
+  },
+  "offline_planner_only": {
+    "revision": "dc8526a1",
+    "sender_attached": false,
+    "frozen_passive_snapshot_synthetic_timing": {"targets": 0, "stops": 1, "reason": "current knee differs from commissioned raw hold"},
+    "synthetic_stale_input": {"targets": 0, "stops": 1},
+    "synthetic_end_of_input": {"targets": 386, "stops": 1, "completed": false},
+    "synthetic_full_run": {
+      "active_ms": 18501,
+      "targets": 1622,
+      "moving_position_slots": [3],
+      "peak_offset_deg": -5,
+      "exact_target_return": true,
+      "final_reference_frame": 750,
+      "stops": 1
+    }
+  },
+  "sha256": {
+    "initial.json": "dd138ae19fd5e8a46b835cff7098a7a01a453df95ab9d517e17af9fd8b685ab6",
+    "repeat.json": "757a55812cb9addd994b97053454e430b67987952b8661b2f51f616fe0bf6c84",
+    "passive.json": "262c03f223ffa2928c4e6aa487a5fa0573e9a6017b215999ec32507879b0152e",
+    "final.json": "4141524807e31a7c5827011768e6bbb6a805605d1ef8d754d6a8852f7f8d39b5",
+    "mirror.ndjson": "f33780cd5538772a9c51c8ca7617e8d2c3eefa87ba8755dbc5e7de0283635cdc",
+    "bounded.ndjson": "0981b5879b1b545283cc8988216f7167c418475e923f57453873aad3a0510681",
+    "offline/snapshot.events.ndjson": "1ca67c7b8d58cabc2e1cd8d23555849189bb70be0fffcb7988527373826596ff",
+    "offline/interrupted.events.ndjson": "5f5b077ea1fbdfc8907ad34ecd5e0530b15d6be437558908193496dde50e512c",
+    "offline/eof.events.ndjson": "a37cd0e1915f81d60f283092780f903ea3262d6eb2ec661aa576a4cd4ec0eef3",
+    "offline/full-synthetic.events.ndjson": "0455349aa8505035742e9fc4f10802f5cf0a8ce343325e16eb7dc96be3d3bc0b",
+    "offline/full-synthetic.report.json": "29858dee838f7e6776e58d089cf59b040885ec099cd88ecc65039582de0971f5"
+  }
+}

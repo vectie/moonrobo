@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-19 · E1 supported elbow preflight
+
+- [The actual E1](../qualification/E1_SUPPORTED_ELBOW_20261219.md) passed
+  DDS discovery with a +10.415° right knee. The supported owner requires
+  the exact November raw-pose exception (−0.273°) even in shadow. The
+  5° drift budget does not apply to this check. No takeover occurred.
+- The left elbow crossed zero in one of 475 mirror poses. Preserve the
+  sign when diagnosing startup or tracking stops. The Atlas follower's
+  termination message damaged its first redirected row. A bounded pipe
+  retained complete rows on the second capture.
+
 ## E1 upper-body and contact rehearsal
 
 - All 1,725 poses in the December 18 RGB-D capture have a left elbow of
