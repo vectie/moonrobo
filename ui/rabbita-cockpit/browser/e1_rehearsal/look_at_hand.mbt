@@ -73,6 +73,7 @@ priv struct LookAtHand {
   left : Bool
   start : Preview
   end : Preview
+  rise_ticks : Int32
 }
 
 ///|
@@ -84,6 +85,7 @@ fn Rig::look_at_hand(
   self : Rig,
   row : Array[Double],
   left : Bool,
+  slow~ : Bool = false,
 ) -> LookAtHand? {
   guard self.hand_camera(row) is Some(camera) &&
     self.preview(row, {}, left) is Some(start) else {
@@ -107,7 +109,17 @@ fn Rig::look_at_hand(
     let dx = x - camera.cx
     let dy = y - camera.cy
     if dx * dx + dy * dy <= 4 {
-      return Some({ camera, left, start, end, })
+      return Some({
+        camera,
+        left,
+        start,
+        end,
+        rise_ticks: if slow {
+          750
+        } else {
+          100
+        },
+      })
     }
     edits[pitch] -= (0.75 * dy / camera.fy).clamp(min=-0.2, max=0.2)
     edits[yaw] += (0.85 * dx / camera.fx).clamp(min=-0.2, max=0.2)
@@ -116,18 +128,24 @@ fn Rig::look_at_hand(
 }
 
 ///|
-/// Two seconds up, one second looking, two seconds back. Mirror the
-/// interpolation index for an identical return and preserve the raw start.
+/// One second looking at 50 Hz, then mirror the rise exactly.
+fn LookAtHand::last(self : LookAtHand) -> Int32 {
+  self.rise_ticks * 2 + 50
+}
+
+///|
+/// Freeze all positions at the selected sample. Only interpolate deltas
+/// from that snapshot. A later sensor reading cannot move a held target.
 fn LookAtHand::pose(self : LookAtHand, rig : Rig, tick : Int32) -> Preview? {
-  guard tick >= 0 && tick <= 250 else { return None }
-  let i = tick.min(250 - tick)
+  guard tick >= 0 && tick <= self.last() else { return None }
+  let i = tick.min(self.last() - tick)
   if i == 0 {
     return Some(self.start)
   }
-  if i >= 100 {
+  if i >= self.rise_ticks {
     return Some(self.end)
   }
-  let t = i.to_double() / 100
+  let t = i.to_double() / self.rise_ticks.to_double()
   let u = t * t * (3 - 2 * t)
   let row = self.start.row.mapi((j, x) => x + u * (self.end.row[j] - x))
   rig.preview(row, {}, self.left)

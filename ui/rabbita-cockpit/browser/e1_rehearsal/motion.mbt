@@ -13,7 +13,7 @@ fn Motion::last(self : Motion) -> Int32 {
   match self {
     FreeReach(_) => 200
     Flex(_) => 925
-    Look(_, _) => 250
+    Look(trial, _) => trial.last()
     Slide(trial) => trial.block.length() - 1
   }
 }
@@ -85,9 +85,9 @@ fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
       write(self.at("coords"), pixel)
       let phase = if step == 0 || step == path.last() {
         "Measured pose"
-      } else if step < 100 {
+      } else if step < trial.rise_ticks {
         "Raise hand"
-      } else if step <= 150 {
+      } else if step <= trial.last() - trial.rise_ticks {
         "Look at hand"
       } else {
         "Return"
@@ -170,15 +170,21 @@ fn Observation::select_motion(self : Observation) -> Unit {
   }
   put(self.at("problem"), "hidden", v(true)) |> ignore
   put(self.at("block-label"), "hidden", v(task != "push")) |> ignore
+  put(self.at("rise-label"), "hidden", v(task != "look")) |> ignore
   if task == "look" {
+    let slow = @host.text(self.at("rise"), "value") == "slow"
     write(self.at("source"), "Simulated hand center · estimated D455 mount")
-    guard s.rig.look_at_hand(row[:].to_owned(), left) is Some(trial) else {
+    guard s.rig.look_at_hand(row[:].to_owned(), left, slow~) is Some(trial) else {
       write(self.at("problem"), "Cannot center the hand from this pose.")
       put(self.at("problem"), "hidden", v(false)) |> ignore
       return
     }
     self.show_eye(true)
-    self.show_motion(s, Look(trial, trial.camera.view(self.rend)), 125)
+    self.show_motion(
+      s,
+      Look(trial, trial.camera.view(self.rend)),
+      trial.last() / 2,
+    )
     return
   }
   if task == "push" {

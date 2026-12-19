@@ -71,6 +71,7 @@ pub fn initialize(bindings : V) -> V {
       ("Look at hand", v("看自己的手")),
       ("Simulated D455 view", v("D455 仿真画面")),
       ("Raise hand", v("抬手")),
+      ("Time to raise hand", v("抬手用时")),
       (
         "Simulated hand center · estimated D455 mount",
         v("仿真手部中心 · D455 安装位置为估算值"),

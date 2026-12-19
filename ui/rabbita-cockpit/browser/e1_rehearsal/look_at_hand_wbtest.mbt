@@ -47,6 +47,45 @@ test "LookAtHand follows the torso, centers either distal mesh and restores the 
 }
 
 ///|
+fn check_slow_lift(
+  rig : Rig,
+  names : Array[String],
+  row : Array[Double],
+  left : Bool,
+) -> Double raise {
+  let original = row.copy()
+  let arm = if left { "l_arm_" } else { "r_arm_" }
+  let moving = ["shoulder_pitch", "shoulder_yaw", "elbow_pitch", "elbow_yaw"].map(axis => {
+      7 + names.search(arm + axis + "_joint").unwrap()
+    },
+  )
+  let trial = rig.look_at_hand(row, left, slow=true).unwrap()
+  assert_eq(trial.last(), 1550)
+  assert_eq(trial.end.row, rig.look_at_hand(row, left).unwrap().end.row)
+  let mut previous = original
+  let mut max_step = 0.0
+  for tick in 0..<=1550 {
+    let pose = trial.pose(rig, tick).unwrap().row
+    if tick == 0 || tick == 1550 {
+      assert_eq(pose, original)
+    } else if tick >= 750 && tick <= 800 {
+      assert_eq(pose, trial.end.row)
+    }
+    for i, angle in pose {
+      if moving.contains(i) {
+        max_step = max_step.max((angle - previous[i]).abs())
+      } else {
+        assert_eq(angle, original[i])
+      }
+    }
+    previous = pose
+  }
+  assert_true(trial.pose(rig, 1551) is None)
+  assert_eq(row, original)
+  max_step * 180 / @math.PI
+}
+
+///|
 test "LookAtHand preserves the E1's asymmetric shoulder rolls for the entire motion" {
   let (scene, names, row) = rig_fixture()
   let rig = load_rig(scene, names).unwrap()
@@ -56,6 +95,8 @@ test "LookAtHand preserves the E1's asymmetric shoulder rolls for the entire mot
   row[7 + names.search("r_arm_shoulder_roll_joint").unwrap()] = 0.058556556701660156
   let original = row.copy()
   for left in [true, false] {
+    let step = check_slow_lift(rig, names, row, left)
+    assert_true(step > 0 && step <= 0.181)
     let arm = if left { "l_arm_" } else { "r_arm_" }
     let trial = rig.look_at_hand(row, left).unwrap()
     let moving = ["shoulder_pitch", "shoulder_yaw", "elbow_pitch", "elbow_yaw"].map(axis => {
@@ -113,6 +154,7 @@ test "LookAtHand on a paired private frame reports projections separately from m
   let rig = load_rig(scene, names).unwrap()
   let row = measured_row(names, prop(frame, "pose")).unwrap()[:].to_owned()
   for left in [true, false] {
+    let step = check_slow_lift(rig, names, row, left)
     let trial = rig.look_at_hand(row, left).unwrap()
     let (u, v) = trial.camera.hand(trial.end).unwrap()
     let side = if left { "left" } else { "right" }
@@ -121,7 +163,7 @@ test "LookAtHand on a paired private frame reports projections separately from m
       None => "behind lens"
     }
     println(
-      "LookAtHand \{side} measured pose projection \{first}, simulated hand (\{u}, \{v})",
+      "LookAtHand \{side} measured pose projection \{first}, simulated hand (\{u}, \{v}), largest slow step \{step} degrees",
     )
     assert_true((u - 320).abs() < 10 && (v - 240).abs() < 10)
     assert_eq(trial.pose(rig, 250).unwrap().row, row)

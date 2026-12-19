@@ -26,6 +26,9 @@ fn shadow_markup() -> String {
     #|    <label><span>Preview arm</span>
     #|      <select id="e1-obs-side"><option value="left">Left arm</option><option value="right">Right arm</option></select>
     #|    </label>
+    #|    <label id="e1-obs-rise-label" hidden><span>Time to raise hand</span>
+    #|      <select id="e1-obs-rise"><option value="slow">15 s</option><option value="short">2 s</option></select>
+    #|    </label>
     #|    <label id="e1-obs-block-label" hidden><span>Block start</span>
     #|      <select id="e1-obs-block"><option value="350">350 mm</option><option value="400">400 mm</option><option value="500">500 mm</option></select>
     #|    </label>
@@ -157,6 +160,7 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
 
 ///|
 fn Observation::depth_mode(self : Observation, optical : Bool) -> Unit {
+  put(self.at("rise-label"), "hidden", v(true)) |> ignore
   put(self.at("previewing"), "hidden", v(optical)) |> ignore
   put(self.at("instructions"), "hidden", v(optical)) |> ignore
   put(self.at("block-label"), "hidden", v(true)) |> ignore
@@ -267,6 +271,7 @@ fn Observation::connect_shadow(self : Observation) -> Unit {
   )
   |> ignore
   put(self.at("block"), "onchange", v(() => self.select_motion())) |> ignore
+  put(self.at("rise"), "onchange", v(() => self.select_motion())) |> ignore
   put(self.at("task"), "onchange", v(() => self.select_motion())) |> ignore
   put(self.at("run"), "onclick", v(() => self.run_motion())) |> ignore
   put(

@@ -204,8 +204,25 @@ async fn verify_e1_observation(
   equal(read("#e1-obs-phase"), v("Measured pose"))
   equal(read("#e1-obs-angle"), v(expected))
   wait(() => call(at("#e1-obs-task"), "selectOption", [v("look")])) |> ignore
+  equal(visible("#e1-obs-rise"), v(true))
+  equal(read("#e1-obs-clock"), v("15.50 / 31.0 s"))
+  let slow = @host.text(env, "MOONROBO_LOOK_RISE") == "15"
+  let last = if slow { 1550 } else { 250 }
   for arm in ["left", "right"] {
     wait(() => call(at("#e1-obs-side"), "selectOption", [v(arm)])) |> ignore
+    let pace = at("#e1-obs-rise")
+    wait(() => call(pace, "selectOption", [v("slow")])) |> ignore
+    let held = read("#e1-obs-coords")
+    wait(() => call(at("#e1-obs-step"), "fill", [v("749")])) |> ignore
+    equal(read("#e1-obs-phase"), v("Raise hand"))
+    wait(() => call(at("#e1-obs-step"), "fill", [v("801")])) |> ignore
+    equal(read("#e1-obs-phase"), v("Return"))
+    wait(() => call(pace, "selectOption", [v("short")])) |> ignore
+    equal(read("#e1-obs-clock"), v("2.50 / 5.0 s"))
+    equal(read("#e1-obs-coords"), held)
+    if slow {
+      wait(() => call(pace, "selectOption", [v("slow")])) |> ignore
+    }
     equal(read("#e1-obs-phase"), v("Look at hand"))
     equal(visible("#e1-obs-eye"), v(true))
     equal(visible("#e1-obs-image"), v(false))
@@ -243,7 +260,7 @@ async fn verify_e1_observation(
     let frames = @host.text(env, "MOONROBO_LOOK_FRAMES")
     if frames != "" {
       let views = at("#e1-obs-body .e1-pair")
-      for i in 0..<125 {
+      for i in 0..<(last / 2) {
         wait(() => call(at("#e1-obs-step"), "fill", [v((2 * i).to_string())]))
         |> ignore
         wait(() => {
@@ -254,13 +271,18 @@ async fn verify_e1_observation(
         |> ignore
       }
     }
-    wait(() => call(at("#e1-obs-step"), "fill", [v("250")])) |> ignore
+    wait(() => call(at("#e1-obs-step"), "fill", [v(last.to_string())]))
+    |> ignore
     equal(read("#e1-obs-phase"), v("Measured pose"))
-    equal(read("#e1-obs-clock"), v("5.00 / 5.0 s"))
+    equal(
+      read("#e1-obs-clock"),
+      v(if slow { "31.00 / 31.0 s" } else { "5.00 / 5.0 s" }),
+    )
   }
   press("#e1-obs-run")
   press("#e1-obs-reach")
   equal(visible("#e1-obs-eye"), v(false))
+  equal(visible("#e1-obs-rise"), v(false))
   equal(visible("#e1-obs-image"), v(true))
   press("#e1-obs-reach")
   equal(read("#e1-obs-phase"), v("Reach"))
