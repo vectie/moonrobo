@@ -47,6 +47,30 @@ test "LookAtHand follows the torso, centers either distal mesh and restores the 
 }
 
 ///|
+test "the simulated lens looks out from in front of the E1 head shell" {
+  let (xml, names, row) = rig_fixture()
+  let camera = load_rig(xml, names).unwrap().hand_camera(row).unwrap()
+  let scene = @tree.load(xml)
+  let q = scene.initial.q.copy()
+  for i in 0..<row.length() {
+    q[i] = row[i]
+  }
+  let motion = scene.tree.forward({ q, v: scene.initial.v, })
+  let name = "waist_roll_link.STL"
+  guard scene.collision_meshes.filter(v => v.mesh == name) is [mesh] else {
+    fail("expected the head and torso mesh")
+  }
+  let transform = motion.frames[mesh.body].pose.compose(mesh.placement)
+  let (vertices, _) = @tree.triangles(
+    read_rig_mesh("public/e1/assets/meshes/" + name + ".mesh"),
+    true,
+  )
+  for vertex in vertices {
+    assert_true(transform.transform_point(vertex).x < camera.eye.x)
+  }
+}
+
+///|
 test "LookAtHand on a paired private frame reports projections separately from measured angles" {
   let path = @host.text(global_value("process"), "env.MOONROBO_LOOK_FRAME")
   guard path != "" else { return }

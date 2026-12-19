@@ -104,7 +104,7 @@ test "camera, measured angle, 3D row and timing share one cursor through a telem
   assert_eq(@host.text(panel.at("skew"), "textContent"), "+10 ms")
   assert_eq(@host.text(panel.at("angle"), "textContent"), "5.7°")
   assert_eq(@host.number(@host.lookup(rendered, v(8))), 0.1)
-  assert_false(truthy(prop(node(root, "canvas"), "hidden")))
+  assert_false(truthy(prop(node(root, "#e1-obs-scene canvas"), "hidden")))
   put(frame, "sequence", v(3)) |> ignore
   put(frame, "camera_ms", v(panel.start_ms + 650)) |> ignore
   put(frame, "received_ms", v(panel.start_ms + 703)) |> ignore
@@ -116,12 +116,12 @@ test "camera, measured angle, 3D row and timing share one cursor through a telem
   assert_eq(@host.text(panel.at("timecode"), "textContent"), "#3 · 0.650 s")
   assert_eq(@host.text(panel.at("skew"), "textContent"), "—")
   assert_eq(@host.text(panel.at("angle"), "textContent"), "—")
-  assert_true(truthy(prop(node(root, "canvas"), "hidden")))
+  assert_true(truthy(prop(node(root, "#e1-obs-scene canvas"), "hidden")))
   assert_false(truthy(prop(panel.at("unpaired"), "hidden")))
   assert_false(truthy(prop(panel.at("gap"), "hidden")))
   put(frame, "pose", reversed_sample(names)) |> ignore
   put(frame, "skew_ms", v(-12)) |> ignore
   panel.present(frame, v("3.jpg"))
-  assert_false(truthy(prop(node(root, "canvas"), "hidden")))
+  assert_false(truthy(prop(node(root, "#e1-obs-scene canvas"), "hidden")))
   assert_eq(@host.text(panel.at("skew"), "textContent"), "-12 ms")
 }

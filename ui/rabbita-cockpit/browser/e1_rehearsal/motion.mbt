@@ -2,7 +2,7 @@
 priv enum Motion {
   FreeReach(ShadowPath)
   Flex(ElbowTrial)
-  Look(LookAtHand)
+  Look(LookAtHand, V)
   Slide(PushTrial)
 }
 
@@ -13,7 +13,7 @@ fn Motion::last(self : Motion) -> Int32 {
   match self {
     FreeReach(_) => 200
     Flex(_) => 925
-    Look(_) => 250
+    Look(_, _) => 250
     Slide(trial) => trial.block.length() - 1
   }
 }
@@ -75,7 +75,7 @@ fn Observation::show_motion(
 fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
   guard self.shadow is Some(s) && s.path is Some(path) else { return }
   let (sample, phase, target) = match path {
-    Look(trial) => {
+    Look(trial, _) => {
       guard trial.pose(s.rig, step) is Some(pose) else { return }
       let pixel = match trial.camera.hand(pose) {
         Some((x, y)) if x >= 0 && x < 640 && y >= 0 && y < 480 =>
@@ -140,6 +140,11 @@ fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
   let p = sample.point
   call_void(prop(s.markers.tip, "position"), "set", [v(p.x), v(p.y), v(p.z)])
   call_void(self.viewer, "pose", [v(FixedArray::makei(30, i => sample.row[i]))])
+  if path is Look(_, camera) {
+    put(s.markers.tip, "visible", v(false)) |> ignore
+    self.draw_hand(camera)
+    put(s.markers.tip, "visible", v(true)) |> ignore
+  }
   call_void(self.viewer, "render", [])
   write(self.at("phase"), phase)
   let last = path.last()
@@ -172,7 +177,8 @@ fn Observation::select_motion(self : Observation) -> Unit {
       put(self.at("problem"), "hidden", v(false)) |> ignore
       return
     }
-    self.show_motion(s, Look(trial), 125)
+    self.show_eye(true)
+    self.show_motion(s, Look(trial, trial.camera.view(self.rend)), 125)
     return
   }
   if task == "push" {

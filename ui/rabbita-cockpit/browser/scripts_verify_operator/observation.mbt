@@ -203,6 +203,51 @@ async fn verify_e1_observation(
   wait(() => call(at("#e1-obs-step"), "fill", [v("200")])) |> ignore
   equal(read("#e1-obs-phase"), v("Measured pose"))
   equal(read("#e1-obs-angle"), v(expected))
+  wait(() => call(at("#e1-obs-task"), "selectOption", [v("look")])) |> ignore
+  for arm in ["left", "right"] {
+    wait(() => call(at("#e1-obs-side"), "selectOption", [v(arm)])) |> ignore
+    equal(read("#e1-obs-phase"), v("Look at hand"))
+    equal(visible("#e1-obs-eye"), v(true))
+    equal(visible("#e1-obs-image"), v(false))
+    equal(visible("#e1-obs-board"), v(false))
+    equal(read("#e1-obs-angle"), v(expected))
+    let pixel = read("#e1-obs-coords")
+    @host.call_void(check, "ok", [v(@host.string(pixel).has_suffix(" px"))])
+    for width in [320, 1360] {
+      wait(() => {
+        call(page, "setViewportSize", [
+          obj([("width", v(width)), ("height", v(890))]),
+        ])
+      })
+      |> ignore
+      wait(() => invoke(fits, [])) |> ignore
+      if shot != "" {
+        wait(() => {
+          call(at("#e1-observation"), "screenshot", [
+            obj([("path", v("\{shot}-look-\{arm}-\{width}.png"))]),
+          ])
+        })
+        |> ignore
+        if width == 1360 {
+          wait(() => {
+            call(at("#e1-obs-eye-panel"), "screenshot", [
+              obj([("path", v("\{shot}-eye-\{arm}.png"))]),
+            ])
+          })
+          |> ignore
+        }
+      }
+    }
+    wait(() => call(at("#e1-obs-step"), "fill", [v("250")])) |> ignore
+    equal(read("#e1-obs-phase"), v("Measured pose"))
+    equal(read("#e1-obs-clock"), v("5.00 / 5.0 s"))
+  }
+  press("#e1-obs-run")
+  press("#e1-obs-reach")
+  equal(visible("#e1-obs-eye"), v(false))
+  equal(visible("#e1-obs-image"), v(true))
+  press("#e1-obs-reach")
+  equal(read("#e1-obs-phase"), v("Reach"))
   if @host.text(env, "MOONROBO_VERIFY_DEPTH") == "1" {
     async fn select(id : String, option : String) -> Unit {
       wait(() => call(at("#e1-obs-" + id), "selectOption", [v(option)]))

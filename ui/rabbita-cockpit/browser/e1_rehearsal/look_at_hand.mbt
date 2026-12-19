@@ -29,7 +29,8 @@ fn Rig::hand_camera(self : Rig, row : Array[Double]) -> HandCamera? {
   )
   let right = torso.mul_vec3(@geo.vec3(0, -1, 0))
   Some({
-    eye: waist.add(torso.mul_vec3(@geo.vec3(0.061, 0, 0.549))),
+    // The shipped head extends 96 mm forward of the waist yaw axis.
+    eye: waist.add(torso.mul_vec3(@geo.vec3(0.110, 0, 0.549))),
     forward,
     right,
     down: forward.cross(right),

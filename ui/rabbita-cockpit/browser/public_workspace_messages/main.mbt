@@ -69,6 +69,7 @@ pub fn initialize(bindings : V) -> V {
       ("Preview motion", v("动作预览")),
       ("Rehearsal", v("演练项目")),
       ("Look at hand", v("看自己的手")),
+      ("Simulated D455 view", v("D455 仿真画面")),
       ("Raise hand", v("抬手")),
       (
         "Simulated hand center · estimated D455 mount",

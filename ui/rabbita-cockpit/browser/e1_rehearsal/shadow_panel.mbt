@@ -66,6 +66,7 @@ fn shadow_markup() -> String {
 ///|
 fn Observation::measured(self : Observation, shadow : Shadow) -> Unit {
   self.pause_motion()
+  self.show_eye(false)
   if shadow.guide is Some(view) {
     view.close(self.viewer)
     shadow.guide = None

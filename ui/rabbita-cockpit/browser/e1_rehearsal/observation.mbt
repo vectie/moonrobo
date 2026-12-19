@@ -49,6 +49,10 @@ fn observation_markup() -> String {
     #|  <div class="e1-pair">
     #|    <div id="e1-obs-picture">
     #|      <img id="e1-obs-image" alt="D455">
+    #|      <div id="e1-obs-eye-panel" hidden>
+    #|        <canvas id="e1-obs-eye" width="640" height="480" aria-label="Simulated D455 view"></canvas>
+    #|        <strong id="e1-obs-eye-label">Simulated D455 view</strong>
+    #|      </div>
     #|      <button type="button" id="e1-obs-board" aria-label="Pick a target with the pointer or arrow keys" hidden>
     #|        <span id="e1-obs-board-label">Virtual target plane</span>
     #|        <span id="e1-obs-cross"></span>
@@ -148,7 +152,7 @@ fn Observation::present(self : Observation, frame : V, image : V) -> Unit {
   |> ignore
   put(self.at("reach"), "disabled", v(missing || truthy(prop(frame, "gap"))))
   |> ignore
-  put(node(self.root, "canvas"), "hidden", v(missing)) |> ignore
+  put(node(self.root, "#e1-obs-scene canvas"), "hidden", v(missing)) |> ignore
   put(self.at("view"), "hidden", v(missing)) |> ignore
   put(self.at("unpaired"), "hidden", v(!missing)) |> ignore
   if self.row is Some(row) {
@@ -180,7 +184,7 @@ async fn Observation::load_viewer(self : Observation) -> Unit {
   guard self.active() else { return }
   self.viewer = @host.checked(() => {
     @host.make(prop(self.engine, "E1Viewer"), [
-      node(self.root, "canvas"),
+      node(self.root, "#e1-obs-scene canvas"),
       assets,
     ])
   })
