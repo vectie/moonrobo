@@ -35,53 +35,16 @@ async test "the camera pose and whole-body hold share one measured reference" {
   let settings : @elbow.SupportedElbowSettings = @json.from_json(
     @fs.read_file("deploy/e1/supported-elbow-5deg.json").json(),
   )
-  // Validate consecutive full-rate packets before sampling the hold.
-  // Decimating first loses the packet that confirms an isolated ankle glitch.
-  let mut detector = @ankle.Detector::new(initial, confirm_isolated=true)
-  assert_true(detector.observe(initial) is Use)
-  initial.validate_sdk_legs()
-  detector = detector.begin_hold(
-    leg_tolerance_rad=settings.feedback.maximum_error_rad,
-    stationary_tolerance_rad=settings.stationary_tolerance_deg * @ankle.RAD,
+  let report = review_takeover(settings, packets[i:], None)
+  assert_true(
+    report
+    is {
+      "baseline_sequence": Number(seq, ..),
+      "fixed_position_targets": Number(23, ..),
+      "modeled_transfer": Null,
+      "physical_hold_verified": False,
+      ..
+    } &&
+    seq == initial.seq.to_double(),
   )
-  let owner = @elbow.SupportedHoldFeedback::new(
-    settings,
-    status_sample(initial),
-  )
-  let mut next = initial.source_ns
-  let mut peak = 0.0
-  let mut count = 0
-  for index, packet in packets[i:] {
-    if index > 0 {
-      match detector.observe(packet) {
-        Stop(reason, motor) =>
-          fail("packet \{packet.seq}, slot \{motor}, \{reason}")
-        Wait => continue
-        Use => ()
-      }
-      packet.validate_sdk_legs()
-    }
-    if packet.source_ns < next {
-      continue
-    }
-    let sample = status_sample(packet)
-    let targets = owner.next(sample, sample.receipt_ms)
-    for slot in 0..<23 {
-      assert_eq(targets[slot].position, initial.q[slot])
-      peak = peak.max((packet.q[slot] - initial.q[slot]).abs())
-    }
-    assert_eq(targets[23].position, 0.0)
-    assert_eq(targets[23].kp, 0.0)
-    count += 1
-    if packet.source_ns - initial.source_ns >=
-      settings.hold_ms.to_int64() * 1000000L {
-      let recovered = detector.left_events + detector.right_only_events
-      println(
-        "D455 pose matches packet \{initial.seq}, \{count} hold samples, \{recovered} recovered ankle samples, peak measured change \{peak / @ankle.RAD} degrees",
-      )
-      return
-    }
-    next += 20000000L
-  }
-  fail("recording ended during the hold")
 }

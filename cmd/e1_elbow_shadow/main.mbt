@@ -180,6 +180,25 @@ async fn replay(
 
 ///|
 async fn main {
+  if @env.args()[1:]
+    is ["--review-takeover", profile, recording, start, source, output] {
+    let packets = recorded_packets(recording)
+    let seq = @string.parse_int(start)
+    guard packets.search_by(p => p.seq == seq) is Some(i) else {
+      fail("missing start sequence")
+    }
+    let report = review_takeover(
+      @json.from_json(@fs.read_file(profile).json()),
+      packets[i:],
+      if source == "-" {
+        None
+      } else {
+        Some(@json.from_json(@fs.read_file(source).json()))
+      },
+    )
+    @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
+    return
+  }
   if @env.args()[1:] is [mode, profile, recording, output] &&
     (mode == "--review-supported" || mode == "--review-hold90") {
     let settings : @elbow.SupportedElbowSettings = @json.from_json(
@@ -208,7 +227,7 @@ async fn main {
   }
   guard @env.args()[1:] is [clip_file, status_file, output] else {
     fail(
-      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT",
+      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT",
     )
   }
   let clip = read_reference(clip_file)
