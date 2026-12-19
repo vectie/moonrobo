@@ -2,6 +2,7 @@
 priv enum Motion {
   FreeReach(ShadowPath)
   Flex(ElbowTrial)
+  Slide(PushTrial)
 }
 
 ///|
@@ -11,6 +12,7 @@ fn Motion::timing(self : Motion) -> (Int32, Int32) {
   match self {
     FreeReach(_) => (40, 100)
     Flex(_) => (925, 20)
+    Slide(trial) => (trial.block.length() - 1, 100)
   }
 }
 
@@ -63,6 +65,7 @@ fn Observation::show_motion(
   put(self.at("step"), "max", v(path.timing().0)) |> ignore
   put(self.at("path"), "hidden", v(false)) |> ignore
   put(self.at("reach-stats"), "hidden", v(!(path is FreeReach(_)))) |> ignore
+  put(self.at("push-stats"), "hidden", v(!(path is Slide(_)))) |> ignore
   self.step_shadow(tick)
 }
 
@@ -81,6 +84,11 @@ fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
         "Return"
       }
       (reach.sample(step), phase, Some(reach.target))
+    }
+    Slide(trial) => {
+      guard s.guide is Some(view) else { return }
+      self.display_block(view, trial, step)
+      (trial.pose(step), trial.phase(step), None)
     }
     Flex(trial) => {
       guard trial.pose(s.rig, step) is Some(pose) else { return }
@@ -125,6 +133,11 @@ fn Observation::select_motion(self : Observation) -> Unit {
     put(self.at(id), "hidden", v(task != "reach")) |> ignore
   }
   put(self.at("problem"), "hidden", v(true)) |> ignore
+  put(self.at("block-label"), "hidden", v(task != "push")) |> ignore
+  if task == "push" {
+    self.preview_push(s, row[:].to_owned(), left)
+    return
+  }
   if task == "elbow" {
     write(
       self.at("source"),

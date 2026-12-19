@@ -238,6 +238,76 @@ async fn verify_e1_observation(
     press("#e1-obs-reach")
     equal(read("#e1-obs-run"), v("Play from start"))
     equal(read("#e1-obs-phase"), v("Reach"))
+    select("task", "push")
+    equal(visible("#e1-obs-push-stats"), v(true))
+    equal(visible("#e1-obs-import"), v(false))
+    equal(read("#e1-obs-source"), v("In contact"))
+    for width in [320, 390, 1360] {
+      wait(() => {
+        call(page, "setViewportSize", [
+          obj([("width", v(width)), ("height", v(890))]),
+        ])
+      })
+      |> ignore
+      wait(() => invoke(fits, [])) |> ignore
+      if shot != "" && width != 390 {
+        wait(() => {
+          call(at("#e1-observation"), "screenshot", [
+            obj([("path", v("\{shot}-push-\{width}.png"))]),
+          ])
+        })
+        |> ignore
+      }
+    }
+    for arm in ["left", "right"] {
+      select("side", arm)
+      for
+        (start, contact) in [
+          ("350", "2.7 s"),
+          ("400", "3.3 s"),
+          ("500", "No contact"),
+        ] {
+        select("block", start)
+        equal(read("#e1-obs-touch"), v(contact))
+        equal(
+          read("#e1-obs-release"),
+          v(if start == "500" { "—" } else { "4.1 s" }),
+        )
+        @host.call_void(global_value("console"), "log", [
+          v("Simulated push"),
+          v(arm),
+          v(start),
+          read("#e1-obs-travel"),
+          read("#e1-obs-final"),
+        ])
+        if start == "500" {
+          equal(read("#e1-obs-travel"), v("0.0 mm"))
+        } else {
+          scrub(if start == "350" { "27" } else { "33" })
+          equal(read("#e1-obs-phase"), v("Touch"))
+          scrub("41")
+          equal(read("#e1-obs-phase"), v("Release"))
+        }
+        scrub("80")
+        equal(read("#e1-obs-clock"), v("8.00 / 8.0 s"))
+        equal(read("#e1-obs-phase"), v("Measured pose"))
+        equal(read("#e1-obs-source"), v("Separated"))
+        equal(read("#e1-obs-angle"), v(expected))
+      }
+    }
+    select("block", "350")
+    press("#e1-obs-run")
+    wait(() => call(at("#e1-obs-clock:has-text('8.00 / 8.0 s')"), "waitFor", []))
+    |> ignore
+    equal(read("#e1-obs-run"), v("Play from start"))
+    equal(read("#e1-obs-phase"), v("Measured pose"))
+    equal(
+      read("#e1-obs-coords"),
+      v("X = " + @host.string(read("#e1-obs-final"))),
+    )
+    select("task", "reach")
+    equal(visible("#e1-obs-push-stats"), v(false))
+    equal(visible("#e1-obs-board"), v(true))
   }
   press("#e1-obs-reach")
   equal(visible("#e1-obs-board"), v(false))

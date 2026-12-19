@@ -5,6 +5,7 @@ priv struct Shadow {
   mut plane : TargetPlane
   mut path : Motion?
   mut timer : Int32
+  mut guide : GuideView?
   mut u : Int32
   mut v : Int32
 }
@@ -15,10 +16,13 @@ fn shadow_markup() -> String {
     #|<section id="e1-obs-shadow" hidden>
     #|  <div class="e1-tools">
     #|    <label id="e1-obs-task-label"><span>Rehearsal</span>
-    #|      <select id="e1-obs-task"><option value="reach">Reach</option><option value="elbow">Elbow flexion · 5°</option></select>
+    #|      <select id="e1-obs-task"><option value="reach">Reach</option><option value="elbow">Elbow flexion · 5°</option><option value="push">Push a block</option></select>
     #|    </label>
     #|    <label><span>Preview arm</span>
     #|      <select id="e1-obs-side"><option value="left">Left arm</option><option value="right">Right arm</option></select>
+    #|    </label>
+    #|    <label id="e1-obs-block-label" hidden><span>Block start</span>
+    #|      <select id="e1-obs-block"><option value="350">350 mm</option><option value="400">400 mm</option><option value="500">500 mm</option></select>
     #|    </label>
     #|    <strong id="e1-obs-source" role="status"></strong>
     #|    <span id="e1-obs-coords" translate="no"></span>
@@ -35,6 +39,15 @@ fn shadow_markup() -> String {
     #|      <span>Tip miss at reach</span><strong id="e1-obs-miss" translate="no"></strong>
     #|      <span>Minimum plane clearance</span><strong id="e1-obs-clearance" translate="no"></strong>
     #|    </div>
+    #|    <div id="e1-obs-push-stats" hidden>
+    #|      <div class="e1-tools">
+    #|        <span>First touch</span><strong id="e1-obs-touch"></strong>
+    #|        <span>Release</span><strong id="e1-obs-release"></strong>
+    #|        <span>Net movement</span><strong id="e1-obs-travel" translate="no"></strong>
+    #|        <span>Final X</span><strong id="e1-obs-final" translate="no"></strong>
+    #|      </div>
+    #|      <p>Blue marks the simulated forearm tip. The orange block slides on one axis. X is measured forward from the base.</p>
+    #|    </div>
     #|  </div>
     #|  <p id="e1-obs-instructions">Pick a point or use arrow keys. Scrub the simulated path. Only forearm clearance above a plane is estimated.</p>
     #|  <p id="e1-obs-optical" hidden>Choose a pixel for camera XYZ. A measured camera-to-base transform is needed to preview this reach.</p>
@@ -48,6 +61,10 @@ fn shadow_markup() -> String {
 ///|
 fn Observation::measured(self : Observation, shadow : Shadow) -> Unit {
   self.pause_motion()
+  if shadow.guide is Some(view) {
+    view.close(self.viewer)
+    shadow.guide = None
+  }
   shadow.path = None
   for mesh in [shadow.markers.tip, shadow.markers.mark] {
     put(mesh, "visible", v(false)) |> ignore
@@ -136,6 +153,7 @@ fn Observation::pick(self : Observation, u : Int32, y : Int32) -> Unit {
 fn Observation::depth_mode(self : Observation, optical : Bool) -> Unit {
   put(self.at("previewing"), "hidden", v(optical)) |> ignore
   put(self.at("instructions"), "hidden", v(optical)) |> ignore
+  put(self.at("block-label"), "hidden", v(true)) |> ignore
   put(self.at("import"), "hidden", v(false)) |> ignore
   put(self.at("task-label"), "hidden", v(optical)) |> ignore
   put(self.at("task"), "value", v("reach")) |> ignore
@@ -173,6 +191,7 @@ fn Observation::begin_shadow(
     plane: practice_plane(),
     path: None,
     timer: 0,
+    guide: None,
     u: 0,
     v: 0,
   })
@@ -241,6 +260,7 @@ fn Observation::connect_shadow(self : Observation) -> Unit {
     }),
   )
   |> ignore
+  put(self.at("block"), "onchange", v(() => self.select_motion())) |> ignore
   put(self.at("task"), "onchange", v(() => self.select_motion())) |> ignore
   put(self.at("run"), "onclick", v(() => self.run_motion())) |> ignore
   put(
