@@ -75,7 +75,7 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
     SdkStance => request
   }
   let (opening, _) = @async.with_timeout(10000, read_status)
-  let mut first = if opening.starts_on_standing_spike() {
+  let initial = if opening.starts_on_standing_spike() {
     let (next, _) = @async.with_timeout(6, read_status)
     guard next.confirms_standing_start(opening) else {
       fail("startup ankle did not recover")
@@ -84,6 +84,15 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   } else {
     opening
   }
+  // Recovery uses the same startup deadline. Start the stationary window
+  // from the returned raw sample, never from the nearest-boundary calculation.
+  let startup_origin = initial.arrival_ns / 1000000L
+  let (start, range_recovery, waiting_packets) = if !shadow && pose is SdkStance {
+    await_sdk_range(initial, startup_origin)
+  } else {
+    (initial, Json::null(), 0)
+  }
+  let mut first = start
   let mut detector = @ankle.Detector::new(first, confirm_isolated=true)
   let mut owner : @elbow.SupportedElbowTrial? = None
   let mut baseline = first
@@ -91,10 +100,9 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   let mut active_start = 0L
   let mut last_tick = 0L
   let mut count = 0
-  let mut packets = 0
+  let mut packets = waiting_packets
   let mut max_leg_feedback_deg = 0.0
   let mut final_frame = -1
-  let startup_origin = first.arrival_ns / 1000000L
   let mut startup_restarts = 0
   let mut stance : @ankle.SupportedStance? = None
   let mut observation_only = false
@@ -264,6 +272,7 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
         "observation_only": Json(observation_only),
         "software_stage_completed": Json(!observation_only),
         "power_qualified": false,
+        "range_recovery": range_recovery,
         "stance": match stance {
           Some(measured) => measured.report()
           None => Json::null()

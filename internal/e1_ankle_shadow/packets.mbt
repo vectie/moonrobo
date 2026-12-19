@@ -249,7 +249,9 @@ fn slow_standing_ankles(a : Packet, b : Packet) -> Bool {
 }
 
 ///|
-fn status_check(p : Packet) -> Verdict {
+/// Check a raw status before selecting a stationary reference. This does
+/// not qualify a baseline or authorize a motor target.
+pub fn status_check(p : Packet) -> Verdict {
   if p.q.length() != 24 || p.qd.length() != 24 || p.error.length() != 24 {
     return Stop("incomplete status", -1)
   }

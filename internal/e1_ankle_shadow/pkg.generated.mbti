@@ -13,6 +13,8 @@ pub const RAD : Double = 0.017453292519943295
 
 pub fn review_hold_history(@e1_elbow_control.SupportedElbowSettings, ArrayView[Packet]) -> HoldHistory raise
 
+pub fn status_check(Packet) -> Verdict
+
 // Errors
 
 // Types and methods
