@@ -2,16 +2,18 @@
 priv enum Motion {
   FreeReach(ShadowPath)
   Flex(ElbowTrial)
+  Look(LookAtHand)
   Slide(PushTrial)
 }
 
 ///|
-/// All three simulations share a 20 ms timeline. The elbow profile
+/// All simulations share a 20 ms timeline. The elbow profile
 /// has recorded reference timing. Reach and slide use rehearsal timing.
 fn Motion::last(self : Motion) -> Int32 {
   match self {
     FreeReach(_) => 200
     Flex(_) => 925
+    Look(_) => 250
     Slide(trial) => trial.block.length() - 1
   }
 }
@@ -73,6 +75,25 @@ fn Observation::show_motion(
 fn Observation::step_shadow(self : Observation, step : Int32) -> Unit {
   guard self.shadow is Some(s) && s.path is Some(path) else { return }
   let (sample, phase, target) = match path {
+    Look(trial) => {
+      guard trial.pose(s.rig, step) is Some(pose) else { return }
+      let pixel = match trial.camera.hand(pose) {
+        Some((x, y)) if x >= 0 && x < 640 && y >= 0 && y < 480 =>
+          "(" + fixed(x, 0) + ", " + fixed(y, 0) + ") px"
+        _ => "—"
+      }
+      write(self.at("coords"), pixel)
+      let phase = if step == 0 || step == path.last() {
+        "Measured pose"
+      } else if step < 100 {
+        "Raise hand"
+      } else if step <= 150 {
+        "Look at hand"
+      } else {
+        "Return"
+      }
+      (pose, phase, None)
+    }
     FreeReach(reach) => {
       let phase = if step == 0 || step == 200 {
         "Measured pose"
@@ -144,6 +165,16 @@ fn Observation::select_motion(self : Observation) -> Unit {
   }
   put(self.at("problem"), "hidden", v(true)) |> ignore
   put(self.at("block-label"), "hidden", v(task != "push")) |> ignore
+  if task == "look" {
+    write(self.at("source"), "Simulated hand center · estimated D455 mount")
+    guard s.rig.look_at_hand(row[:].to_owned(), left) is Some(trial) else {
+      write(self.at("problem"), "Cannot center the hand from this pose.")
+      put(self.at("problem"), "hidden", v(false)) |> ignore
+      return
+    }
+    self.show_motion(s, Look(trial), 125)
+    return
+  }
   if task == "push" {
     self.preview_push(s, row[:].to_owned(), left)
     return

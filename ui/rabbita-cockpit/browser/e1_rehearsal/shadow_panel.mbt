@@ -16,7 +16,12 @@ fn shadow_markup() -> String {
     #|<section id="e1-obs-shadow" hidden>
     #|  <div class="e1-tools">
     #|    <label id="e1-obs-task-label"><span>Rehearsal</span>
-    #|      <select id="e1-obs-task"><option value="reach">Reach</option><option value="elbow">Elbow flexion · 5°</option><option value="push">Push a block</option></select>
+    #|      <select id="e1-obs-task">
+    #|        <option value="reach">Reach</option>
+    #|        <option value="look">Look at hand</option>
+    #|        <option value="elbow">Elbow flexion · 5°</option>
+    #|        <option value="push">Push a block</option>
+    #|      </select>
     #|    </label>
     #|    <label><span>Preview arm</span>
     #|      <select id="e1-obs-side"><option value="left">Left arm</option><option value="right">Right arm</option></select>

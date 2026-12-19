@@ -68,6 +68,16 @@ pub fn initialize(bindings : V) -> V {
       ("Measured joint", v("实测关节")),
       ("Preview motion", v("动作预览")),
       ("Rehearsal", v("演练项目")),
+      ("Look at hand", v("看自己的手")),
+      ("Raise hand", v("抬手")),
+      (
+        "Simulated hand center · estimated D455 mount",
+        v("仿真手部中心 · D455 安装位置为估算值"),
+      ),
+      (
+        "Cannot center the hand from this pose.",
+        v("当前姿态无法将手移到画面中心。"),
+      ),
       ("Elbow flexion · 5°", v("屈肘 · 5°")),
       (
         "Left elbow · supported profile",
