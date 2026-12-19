@@ -182,6 +182,9 @@ fn print_usage() -> Unit {
   println(
     "moon run cmd/main -- sdk-telemetry-file [robobook-root] [snapshot-json]",
   )
+  println(
+    "moon run cmd/main -- sdk-boundary-pose <robobook-root> <reading-json> [limits-json]",
+  )
   println("moon run cmd/main -- receipts [robobook-root]")
   println("moon run cmd/main -- receipt [robobook-root] [receipt-id]")
 }
@@ -2075,6 +2078,8 @@ async fn main {
     "sdk-health" => sdk_health(root)
     "sdk-telemetry" => sdk_telemetry(root)
     "sdk-telemetry-file" => sdk_telemetry_file(root, snapshot_path)
+    "sdk-boundary-pose" =>
+      sdk_boundary_pose(root, snapshot_path, cli_arg(args, index + 3))
     "receipts" => receipts(root)
     "receipt" => receipt(root, receipt_id)
     "help" | "--help" | "-h" => print_usage()
