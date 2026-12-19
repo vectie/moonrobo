@@ -8,7 +8,15 @@
   passive trace cannot establish roll tracking under power.
 - Leave both shoulder roll joints out of the simulation edits. Repeating
   the current reading as an edit clamps the left roll to the model limit.
-  The natural stance replay preserves both signed samples for all 251 ticks.
+  The natural stance replay preserves both signed samples for all 1,551
+  ticks at the default pace and 251 ticks in the short preview. Freeze
+  the entire starting row once. Copying each feedback sample into the
+  target would allow the reference to drift.
+- Match the frame's `pose.source_ns` to the original SDK packet, then
+  check the full-rate stream **before** sampling at 50 Hz. In the
+  [whole-body replay](../qualification/E1_LOOK_AT_HAND_20261219.md#slow-lift-from-the-measured-whole-body-pose),
+  sampling first hid the next packet that confirmed recovery at ankle
+  slot 21. The numeric hold test does not perform SDK command admission.
 - A centered projection can still be occluded. The initial virtual eye
   was 61 mm forward of the waist yaw axis, inside the head mesh, which
   reaches 96 mm. The [simulated mount](../qualification/E1_LOOK_AT_HAND_20261219.md)

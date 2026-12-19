@@ -146,8 +146,11 @@ The right pane shows the same simulated pose from outside. The blue dot
 marks the modeled fingertip. The pixel readout estimates the hand center
 between wrist and tip. A dash means the center is outside the virtual image.
 
-The preview opens at the middle of a one-second hold. Select **Play from
-start** to watch the arm rise and return. **Discard preview** restores the
+**Time to raise hand** defaults to 15 seconds. Choose 2 seconds for a
+short preview. Both use the selected frame as the starting pose, hold the
+other 19 joint targets fixed and take the same time to lower the arm.
+The preview opens midway through the one-second pause at the top.
+Select **Play from start** to watch the full lift. **Discard preview** restores the
 original D455 frame. The measured joint readout stays tied to that frame.
 The simulation uses an estimated camera mount and has no motor output.
 See [the E1 test and remaining physical steps](qualification/E1_LOOK_AT_HAND_20261219.md).

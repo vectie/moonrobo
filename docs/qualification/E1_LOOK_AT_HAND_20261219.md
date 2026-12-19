@@ -4,6 +4,31 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Slow lift from the measured whole-body pose
+
+Capture `cap-e1-d455-1797690656953` paired 210 of 210 images at
+29.963 fps. The Atlas trace contained 7,616 consecutive status packets
+with no motor errors. Frame 75 matched packet 2795264 by source timestamp
+and all 23 joint angles after mapping names to SDK slots. The two shoulder
+rolls read −4.688° and +3.355° throughout the trace and in the post-check.
+
+The [numeric hold test](../../cmd/e1_elbow_shadow/measured_hold_wbtest.mbt)
+froze this packet once and replayed three seconds of recorded feedback.
+The full-rate detector confirmed recovery of 14 isolated ankle samples.
+Across 151 samples at 50 Hz, the largest accepted joint change was
+0.022° and all 23 position targets stayed at the original readings.
+Slot 23 is reserved. This check does not open a sender or establish
+that the robot will track these targets under power.
+
+The left-arm simulation used the same frame. It changed shoulder pitch,
+shoulder yaw, elbow pitch and elbow yaw, with a largest step of 0.180°
+per 20 ms. The other 19 joints and the base pose stayed fixed. The
+estimated hand center reached (318, 248) in the virtual camera.
+The original pose was restored exactly. The phone and desktop checks
+covered both arms and both timings. No physical lift was attempted.
+Slowing the lift leaves the [initial powered hold](E1_SUPPORTED_ELBOW_20261219.md#shoulder-movement-before-the-elbow-fold)
+unchanged.
+
 ## Left hand with both shoulder rolls fixed · physical preflight
 
 The [follow-up recording](../evidence/e1-left-look-20261219.json)
@@ -43,11 +68,11 @@ and a second point 165 mm along the elbow-yaw link. This is simulated
 feedback. There is no hand detector running on camera pixels.
 
 MoonPhys computes both the hand geometry and the displayed pose. MoonRend
-renders an eye view and an orbit view of that same pose. The five-second
-preview includes a one-second hold and restores the original measured row.
-Only four joints of the selected arm change. Both shoulder rolls retain
-their measured values during all 251 samples, including the turn and
-return. These timings have no physical qualification.
+renders an eye view and an orbit view of that same pose. The default
+preview rises for 15 seconds, pauses for one second and reverses the
+same interpolation for 15 seconds. The short preview uses two seconds
+each way. The tests check all 1,551 and 251 samples respectively,
+including both endpoints. These timings have no physical qualification.
 
 The virtual lens uses this D455's 640 × 480 rectified intrinsics. Its pitch
 of 20.9° is based on a floor estimate. The assumed optical center is 110 mm
@@ -59,7 +84,7 @@ of both arms. A physical camera-to-base transform remains
 
 ## Live camera and pose
 
-The final receive-only run used capture `cap-e1-d455-1797689336992`.
+The earlier receive-only run used capture `cap-e1-d455-1797689336992`.
 MoonRobo paired all 1,980 D455 images at 29.965 fps without a reported
 gap. Atlas used the installed 80 ms mirror. Multiple frames can share one
 joint sample. The absolute pairing skew was 21 / 40 ms p50 / p95.
@@ -76,17 +101,22 @@ in separate runs. The operator check exercised both sides, the
 return, stop and restoring the measured image at desktop and phone widths.
 It recorded zero writes, external calls and browser errors.
 
-To reproduce with the private capture, set `CAPTURE` to its absolute path.
+To reproduce the slow lift with the private capture, set `CAPTURE` to
+its absolute directory and `FEEDBACK` to the matching decoded full-rate
+status recording in NDJSON. Load the same capture in the cockpit.
 
 ```sh
-(cd ui/rabbita-cockpit && MOONROBO_LOOK_FRAME="$CAPTURE/media/imports/75.json" moon test --target js browser/e1_rehearsal)
-MOONROBO_VERIFY_FRAME=75 node scripts/verify_operator.mjs "$COCKPIT_URL"
+export MOONROBO_LOOK_FRAME="$CAPTURE/media/imports/75.json"
+(cd ui/rabbita-cockpit && moon test --target js browser/e1_rehearsal)
+MOONROBO_LOOK_FEEDBACK="$FEEDBACK" moon test --target native cmd/e1_elbow_shadow
+MOONROBO_LOOK_RISE=15 MOONROBO_VERIFY_FRAME=75 node scripts/verify_operator.mjs "$COCKPIT_URL"
 ```
 
 Set `MOONROBO_LOOK_FRAMES` to an empty local directory for the operator
 check to export both views together as `left-%d.png` and `right-%d.png`.
-Each sequence starts at zero and contains 125 frames at 25 fps sampled
-from the simulation clock.
+Each sequence starts at zero and samples the simulation clock at 25 fps.
+The command above exports 775 frames per arm. Omit `MOONROBO_LOOK_RISE`
+to export the short preview with 125 frames per arm.
 
 ## Physical trial status
 
@@ -100,8 +130,8 @@ a target. A separate paced shadow replay expired waiting for ankle
 confirmation. Neither run produced a successful hold receipt.
 
 The shoulder readings changed between captures, from −4.623° and +1.475°
-to −4.645° and +3.355°. Each final value was consistent across the last
-camera run and its post-check. Use a fresh baseline for any later trial.
+to −4.645° and +3.355°, then to −4.688° and +3.355° in the slow-lift
+recording. Use a fresh baseline for any later trial.
 
 There were no motor or mode publishers from this test and no neck commands.
 The [supported hold](E1_SUPPORTED_ELBOW_20261219.md) needs a stance inside
