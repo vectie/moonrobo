@@ -141,6 +141,17 @@ fn parse_status_line(line : String) -> @ankle.Packet raise {
 }
 
 ///|
+async fn recorded_packets(recording : String) -> Array[@ankle.Packet] {
+  let packets : Array[@ankle.Packet] = []
+  for line in @fs.read_file(recording).text().split("\n") {
+    if !line.is_empty() {
+      packets.push(parse_status_line(line.to_owned()))
+    }
+  }
+  packets
+}
+
+///|
 async fn read_status() -> @ankle.Packet {
   let input : &@io.Reader = @stdio.stdin
   guard input.read_until("\n") is Some(line) else {

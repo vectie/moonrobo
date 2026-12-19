@@ -90,12 +90,7 @@ async fn check_teach_recording(
   output : String,
 ) -> Unit {
   let clip = read_reference(clip_file)
-  let packets : Array[@ankle.Packet] = []
-  for line in @fs.read_file(recording).text().split("\n") {
-    if !line.is_empty() {
-      packets.push(parse_status_line(line.to_owned()))
-    }
-  }
+  let packets = recorded_packets(recording)
   let (passed, report) = check_teach(clip, packets, start)
   @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
   guard passed else { fail("recorded motion did not match; see report") }
