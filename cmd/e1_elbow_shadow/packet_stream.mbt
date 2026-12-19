@@ -24,9 +24,10 @@ fn Branch::new(
   clip : @elbow.Clip,
   hold : Array[@low.MotorCommand],
   simulate_elbow~ : Bool,
+  suspended~ : Bool = false,
 ) -> Branch raise {
   {
-    path: @elbow.Path::new(clip, hold[:]),
+    path: @elbow.Path::new(clip, hold[:], suspended~),
     simulate_elbow,
     frame_count: clip.offset_degrees.length(),
     frames: 0,

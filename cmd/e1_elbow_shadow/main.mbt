@@ -180,11 +180,16 @@ async fn replay(
 
 ///|
 async fn main {
-  if @env.args()[1:] is ["--review-supported", profile, recording, output] {
+  if @env.args()[1:] is [mode, profile, recording, output] &&
+    (mode == "--review-supported" || mode == "--review-hold90") {
     let settings : @elbow.SupportedElbowSettings = @json.from_json(
       @fs.read_file(profile).json(),
     )
-    let report = review_supported(settings, recorded_packets(recording))
+    let report = review_supported(
+      settings,
+      recorded_packets(recording),
+      hold90=mode == "--review-hold90",
+    )
     @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
     return
   }
@@ -203,7 +208,7 @@ async fn main {
   }
   guard @env.args()[1:] is [clip_file, status_file, output] else {
     fail(
-      "usage: e1_elbow_shadow REFERENCE_JSON RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE_JSON NEW_REPORT | --check-teach REFERENCE_JSON STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported PROFILE STATUS_NDJSON NEW_REPORT",
+      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT",
     )
   }
   let clip = read_reference(clip_file)

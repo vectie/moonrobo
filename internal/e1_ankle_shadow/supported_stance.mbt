@@ -15,12 +15,22 @@ pub fn SupportedStance::new(
   baseline : Packet,
   settings : @elbow.SupportedElbowSettings,
 ) -> Self {
+  SupportedStance::for_reference(baseline, -settings.amplitude_deg)
+}
+
+///|
+/// Compare a recorded pose with a stationary hold (zero) or a fold relative
+/// to that pose. This changes only the range assessment in the report.
+pub fn SupportedStance::for_reference(
+  baseline : Packet,
+  minimum_offset_deg : Double,
+) -> Self {
   let start = baseline.q[:23].to_owned()
   {
     start,
     low: start.copy(),
     high: start.copy(),
-    fold_rad: -settings.amplitude_deg * RAD,
+    fold_rad: minimum_offset_deg * RAD,
   }
 }
 

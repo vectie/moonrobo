@@ -50,6 +50,7 @@ pub fn Packet::validate_sdk_legs(Self) -> Unit raise
 pub struct SupportedStance {
   // private fields
 }
+pub fn SupportedStance::for_reference(Packet, Double) -> Self
 pub fn SupportedStance::new(Packet, @e1_elbow_control.SupportedElbowSettings) -> Self
 pub fn SupportedStance::observe(Self, Packet) -> Unit
 pub fn SupportedStance::outside_sdk_slots(Self) -> Array[Int32]
