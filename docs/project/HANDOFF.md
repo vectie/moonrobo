@@ -2,6 +2,12 @@
 
 ## 2026-12-19 · Whole-body takeover
 
+- A [shoulder range stop](../qualification/E1_HOLD_LOAD_20261219.md#who-stopped-the-shoulder-targets)
+  in the supported planner or sender comes from MoonRobo's table comparison.
+  November 19 motor packets carried both signed rolls unchanged. For a
+  first-target audit use the planner's exact telemetry source timestamp.
+  The last pre-send packet can differ. The first second of measured
+  motion can extend past a short send window.
 - Measure the [movement after a short send](../qualification/E1_HOLD_LOAD_20261219.md#short-transfer-and-movement-after-the-last-packet)
   using `measure_trial.mbtx --wire-ns` with timestamps from the motor
   capture. Left shoulder roll peaked 103 ms after the last motor frame.
@@ -9,7 +15,7 @@
 - The [holding load comparison](../qualification/E1_HOLD_LOAD_20261219.md)
   found that torque-based estimates predicted shoulder movement direction
   but a simple history average performed better on repeated poses. The
-  current left roll is outside every historical starting angle in that set.
+  current left roll is outside the eight November 23 starts in that set.
   Use the measured sample span and report count. Some actor recordings
   have a gap just before their one-second observation window.
 - The [two packet captures](../qualification/E1_SUPPORTED_ELBOW_20261219.md#whole-body-takeover-review)
