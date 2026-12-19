@@ -11,8 +11,9 @@ using this on a different firmware or unit. The robot exposes 24 motor records
 for 23 modeled joints plus reserved slot 23. Mode 2 is a request, not a reported
 firmware acknowledgement. Endpoint deletion is not physical handback evidence.
 
-The separate [MoonRobo E1 control core on ELF](../../firmware/e1/README.md)
-runs the hold and shoulder return with software feedback on the ARM64 board.
+The [MoonRobo E1 control core on ELF](../../firmware/e1/README.md)
+can observe the Atlas mirror over the LAN. Its separate bench runs the
+hold and shoulder return with software feedback on the ARM64 board.
 
 ## Nearest in-range pose
 

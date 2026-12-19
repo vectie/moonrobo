@@ -9,6 +9,11 @@
   the shoulder rolls appear at zero-based indices 14 and 19, mapping to
   SDK IDs 1 and 12. Use the receiver's `joint-map.json` with the names
   in each sample. Keep `source_ns` as a decimal string throughout.
+- The [direct SSH pipe](../../firmware/e1/README.md#current-wiring)
+  ran between Atlas and ELF without routing sample data through the Mac.
+  The two machines use a separate SSH login from the Mac. The installed
+  follower and ELF observer matched all 23 angles on saved input. Carrier
+  was still zero during the live check. No actuator command was sent.
 
 ## 2026-12-20 · ELF control core
 
