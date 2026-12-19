@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-19 · Supported hold and 90° elbow replay
+
+- [The new review](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
+  separates three seconds of supported hold feedback from the suspended
+  `elbow90` path. The two calculations use different leg feedback.
+  A successful simulated return cannot establish physical handback.
+- Use `--review-hold90` on full-rate recordings. Both the short and
+  slow references can peak at −90°. Derive the duration, midpoint and
+  stop condition from the clip. A fixed 751-frame limit had truncated
+  the slow shadow before the first 16 seconds had elapsed.
+
 ## 2026-12-19 · E1 supported natural-stance shadow
 
 - [The fresh live shadow](../qualification/E1_SUPPORTED_ELBOW_20261219.md)

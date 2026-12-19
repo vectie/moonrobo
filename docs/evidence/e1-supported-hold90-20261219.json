@@ -1,0 +1,103 @@
+{
+  "format": "moonrobo.e1-hold90-observation.v1",
+  "run": "supported-hold90-20261219-YP11yoaR",
+  "review_revision": "0d3059d3",
+  "result": "stopped-before-takeover",
+  "observation": {
+    "source": "Atlas CycloneDDS subscriber trace",
+    "independent_ethernet_capture": false,
+    "preflight_samples": 691,
+    "observer_samples": 66771,
+    "post_observation_preflight_samples": 690,
+    "trace_samples": 67625,
+    "trace_sequence": [
+      1738930,
+      1806554
+    ],
+    "sequence_gaps": 0,
+    "motor_error_samples": 0,
+    "command_writers_created": false,
+    "feedback_records_in_three_seconds_after_replay_window": 1039
+  },
+  "detached_supported_planner": {
+    "targets": 0,
+    "stop_events": 1,
+    "reason": "supported stance outside SDK travel at slots 1, 12"
+  },
+  "hold_replay": {
+    "elapsed_ms": 3000,
+    "baseline_sequence": 1739278,
+    "end_sequence": 1740318,
+    "replay_ticks": 260,
+    "baseline_knees_deg": [
+      9.671711789278136,
+      10.436692976319563
+    ],
+    "baseline_left_elbow_deg": -0.010928302672020402,
+    "shoulder_roll": [
+      {
+        "slot": 1,
+        "baseline_deg": -4.62272667177799,
+        "change_deg": [
+          0,
+          0
+        ]
+      },
+      {
+        "slot": 12,
+        "baseline_deg": 1.4753208607227541,
+        "change_deg": [
+          0,
+          0
+        ]
+      }
+    ],
+    "outside_sdk_slots": [
+      1,
+      12
+    ],
+    "max_accepted_leg_drift_deg": 0.021856605344040804,
+    "max_calculated_leg_bias_nm": 0.0033554343986511226,
+    "max_observed_elbow_drift_deg": 0,
+    "cleared_ankle_samples": 12
+  },
+  "slow_fold_replay": {
+    "duration_ms": 180000,
+    "sequence": [
+      1740318,
+      1803087
+    ],
+    "max_observed_elbow_change_deg": 0,
+    "recorded_feedback": {
+      "candidate_frames": 683,
+      "last_reference_offset_deg": -5.005022516513484,
+      "stop_sequence": 1745052,
+      "stop_after_ms": 13660.551,
+      "stop_reason": "elbow following error"
+    },
+    "simulated_elbow_feedback": {
+      "candidate_frames": 9001,
+      "stop": null,
+      "stop_sequence": null,
+      "checked_leg_targets": 108012,
+      "max_leg_target_change_rad": 0,
+      "elbow_peak_offset_deg": -90,
+      "elbow_last_offset_deg": 0,
+      "simulated_elbow_feedback": true
+    }
+  },
+  "published": false,
+  "power_qualified": false,
+  "physical_hold_verified": false,
+  "physical_stop_verified": false,
+  "physical_handback_verified": false,
+  "sha256": {
+    "initial.json": "6e5f231aa521fd06851238755958d8b6b47a531b433109228a330f2acb65db36",
+    "feedback.json": "591aba9e1668ca51408242b715a10ad0514ba53d4279c40293ced7bc5ad6a784",
+    "feedback.pcap": "7d0e7dbcc5811368ab756f4940a28eca383b7f9aa3fea4d6f2993c14c2653b29",
+    "feedback.ndjson": "068346f1d90cf6c5665368107be036f935aeed637330917f44dba97f031d11b2",
+    "after.json": "1bb04a2bd060fa35b6dcc94f3806124a3d222b86822768307dacdda30d024068",
+    "review.json": "445e86a0311c0e399d95977e818a337468b45b5a03c095dd97b80ce969e306b9",
+    "detached.ndjson": "16310fa20fe6e6b755bf005c10203d409c5f9417ffd1434a63e08edc2bf58d7c"
+  }
+}

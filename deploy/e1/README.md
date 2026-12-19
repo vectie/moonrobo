@@ -140,6 +140,25 @@ The [December review](../../docs/qualification/E1_SUPPORTED_ELBOW_20261219.md)
 shows a completed replay with two out-of-range shoulders. The report
 contains no live shadow proof or handback receipt.
 
+For the slow 90° reference, use at least 184 seconds of continuous
+full-rate status with the original packet timestamps. Allow extra time
+for the first accepted packet and final tick.
+
+```sh
+moon run --target native cmd/e1_elbow_shadow -- --review-hold90 \
+  deploy/e1/supported-elbow-5deg.json "$RUN/status.ndjson" "$RUN/hold90.json"
+```
+
+This offline review takes one second to establish the natural baseline,
+then evaluates the first three seconds of the supported profile with all
+targets fixed. The independent slow fold uses that same baseline for
+9,001 frames. Compare `slow_fold.recorded_feedback` with
+`slow_fold.simulated_elbow_feedback`. Only the second substitutes the
+previous target for the measured elbow. A stationary recording should
+trigger the first branch's following check. A truncated recording can
+also produce a report, so check both stop fields and frame counts.
+No controller is started and no handback receipt is issued.
+
 For a captured Ethernet session, independently verify every decoded
 position, velocity and torque against the incoming packets. Use the
 status writer GUID from that session's preflight.

@@ -1,6 +1,36 @@
 # Phase 5 · E1 supported left elbow, 19 December 2026
 
-## Latest result · Natural stance on the live E1
+## Latest result · Supported hold and slow 90° replay
+
+**The powered hold did not start. The 90° movement ran only in simulation.**
+The [new observation](../evidence/e1-supported-hold90-20261219.json)
+uses 194 seconds of fresh E1 feedback. The Atlas subscriber created no
+motor or mode writer. Its CycloneDDS trace contained 67,625 consecutive
+status packets with zero motor error flags. The application consumed
+66,771 samples before closing. The separate receive-only checks before
+and after observation passed with 691 and 690 samples. This run used
+an application trace. The independent Ethernet audit below belongs to
+the earlier run.
+
+After one second, packet 1739278 established the natural starting pose.
+The supported planner, run locally with no sender, stopped at shoulder
+slots 1 and 12 before emitting any target. Their signed readings remained
+−4.623° and +1.475°. Neither angle changed during the hold window.
+
+| Check | Outcome |
+| --- | --- |
+| Three-second supported hold replay | 260 feedback updates, 12 confirmed ankle recoveries, 0.022° maximum accepted leg drift, zero elbow drift |
+| Slow fold with the recorded elbow | Following check stopped at 13.661 s after 683 candidate frames. The uncommanded elbow remained still as the reference passed −5°. |
+| Slow fold with simulated elbow tracking | All 9,001 frames over 180 s. The reference reached −90° relative to the starting angle and returned exactly. All 108,012 leg targets stayed fixed. |
+| Feedback after the replay window | The next three seconds contained 1,039 status records. The observer cannot verify factory ownership. |
+
+The hold computes leg compensation. The suspended `elbow90` planner
+uses fixed motor records for the other joints. The replay shares the
+measured pose across these calculations and produces no command stream
+or admission receipt. A stationary observation cannot verify a powered
+hold, physical stop or factory handback.
+
+## Earlier result · Natural stance on the live E1
 
 **The knee check passed. Both shoulder targets remain outside SDK travel.**
 The [new capture](../evidence/e1-supported-natural-shadow-20261219.json)
