@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-19 · LookAtHand
+
+- A centered projection can still be occluded. The initial virtual eye
+  was 61 mm forward of the waist yaw axis, inside the head mesh, which
+  reaches 96 mm. The [simulated mount](../qualification/E1_LOOK_AT_HAND_20261219.md)
+  uses 110 mm. Verify the rendered eye pass as well as the projection.
+  This offset is a rendering assumption. Keep it out of hardware calibration.
+- The observation panel now has two canvases. Target the orbit canvas
+  explicitly when loading the viewer and hiding an unpaired pose. The eye
+  pass is a simulation. Discarding the preview restores the original JPEG.
+
 ## 2026-12-19 · Supported hold and 90° elbow replay
 
 - [The new review](../qualification/E1_SUPPORTED_ELBOW_20261219.md)

@@ -137,6 +137,21 @@ and depth](../cmd/neck_camera/README.md#fit-a-stationary-camera) for the
 frozen frame. XYZ then uses the E1 base frame. Missing depth clears
 the proposal. All previews stay in the browser.
 
+## How do I see the hand from the E1's point of view?
+
+In **Robot → Simulator → Noetix E1 · D455 and measured pose**, choose a
+paired frame. Select **Preview motion → Look at hand** and choose an arm.
+The left pane switches from the photograph to **Simulated D455 view**.
+The right pane shows the same simulated pose from outside. The blue dot
+marks the modeled fingertip. The pixel readout estimates the hand center
+between wrist and tip. A dash means the center is outside the virtual image.
+
+The preview opens at the middle of a one-second hold. Select **Play from
+start** to watch the arm rise and return. **Discard preview** restores the
+original D455 frame. The measured joint readout stays tied to that frame.
+The simulation uses an estimated camera mount and has no motor output.
+See [the E1 test and remaining physical steps](qualification/E1_LOOK_AT_HAND_20261219.md).
+
 ## How do I rehearse an elbow fold or a push?
 
 Open **Robot → Simulator → Noetix E1 · D455 and measured pose**.
