@@ -2,29 +2,33 @@
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
   "moonbitlang/async@0.22.11",
   "moonbitlang/async@0.22.11/fs",
 }
 ----
 
 ///|
+#derive(FromJson)
 struct Packet {
   seq : Int32
   arrival_ns : Int64
   source_ns : Int64
   q : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Row {
   packet : Packet
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Motor {
   motor_id : Int32
   pos : Double
-} derive(FromJson)
+}
 
 ///|
 fn magnitude(x : Double) -> Double {
@@ -36,11 +40,118 @@ fn magnitude(x : Double) -> Double {
 }
 
 ///|
+/// Observe signed movement relative to the last incoming measurement
+/// before the first motor packet. Use a single capture clock throughout.
+fn wire_motion(
+  samples : Array[Packet],
+  first_ns : Int64,
+  last_ns : Int64,
+) -> Json raise {
+  let cutoff = last_ns + 3000000000L
+  guard first_ns <= last_ns &&
+    samples.search_by(p => p.arrival_ns >= first_ns) is Some(first) &&
+    first > 0 &&
+    samples.search_by(p => p.arrival_ns > last_ns) is Some(after) &&
+    after > first &&
+    samples.search_by(p => p.arrival_ns >= cutoff) is Some(end) else {
+    fail("need status before, during and for three seconds after motor frames")
+  }
+  let limit = if samples[end].arrival_ns == cutoff { end + 1 } else { end }
+  guard limit > after else { fail("missing post-send samples") }
+  let seed = samples[first - 1]
+  let rad = 0.017453292519943295
+  let joints : Array[Json] = Array::makei(23, i => {
+    let offset = (p : Packet) => (p.q[i] - seed.q[i]) / rad
+    let mut active_peak = 0.0
+    for p in samples[first:after] {
+      if magnitude(offset(p)) > magnitude(active_peak) {
+        active_peak = offset(p)
+      }
+    }
+    let mut peak = samples[after]
+    for p in samples[after:limit] {
+      if magnitude(offset(p)) > magnitude(offset(peak)) {
+        peak = p
+      }
+    }
+    {
+      "slot": Json(i),
+      "peak_during_send_deg": active_peak,
+      "last_during_send_deg": offset(samples[after - 1]),
+      "peak_after_send_deg": offset(peak),
+      "peak_after_send_ms": (peak.arrival_ns - last_ns).to_double() / 1000000,
+      "last_after_send_deg": offset(samples[limit - 1]),
+    }
+  })
+  {
+    "first_motor_ns": first_ns.to_string(),
+    "last_motor_ns": last_ns.to_string(),
+    "send_duration_ms": (last_ns - first_ns).to_double() / 1000000,
+    "baseline_seq": Json(seed.seq),
+    "last_during_send_seq": Json(samples[after - 1].seq),
+    "last_after_send_seq": Json(samples[limit - 1].seq),
+    "raw_joints": Json(joints),
+  }
+}
+
+///|
+test "wire timing separates signed peaks and excludes the reserved slot" {
+  let times = [
+    0L, 1000000L, 2000000L, 3000000L, 4000000L, 3002000000L, 3002000001L,
+  ]
+  let samples : Array[Packet] = times.mapi((i, at) => {
+    let q = Array::make(24, 0.0)
+    q[1] = 0.2 + [0.0, -0.02, 0.01, -0.03, -0.03, 0, 1][i]
+    q[23] = i.to_double()
+    { seq: i, arrival_ns: at, source_ns: at + 5000000000L, q, }
+  })
+  guard wire_motion(samples, 1000000L, 2000000L)
+    is {
+      "baseline_seq": Number(0, ..),
+      "last_during_send_seq": Number(2, ..),
+      "last_after_send_seq": Number(5, ..),
+      "raw_joints": Array(joints),
+      ..
+    } else {
+    fail("wrong window boundaries")
+  }
+  assert_eq(joints.length(), 23)
+  assert_true(
+    joints[1]
+    is {
+      "peak_during_send_deg": Number(during, ..),
+      "last_during_send_deg": Number(end, ..),
+      "peak_after_send_deg": Number(peak, ..),
+      "peak_after_send_ms": Number(1, ..),
+      "last_after_send_deg": Number(0, ..),
+      ..
+    } &&
+    peak < during &&
+    during < 0 &&
+    end > 0,
+  )
+  try wire_motion(samples, 1000000L, 4000000L) catch {
+    _ => ()
+  } noraise {
+    _ => fail("truncated tail reported as three seconds")
+  }
+}
+
+///|
 async fn main {
-  let (dir, output) = match @env.args()[1:] {
-    [dir] => (dir, dir + "/measured-motion.json")
-    [dir, output] => (dir, output)
-    _ => fail("TRIAL_DIRECTORY [NEW_REPORT]")
+  let (dir, output, wire) = match @env.args()[1:] {
+    [dir] => (dir, dir + "/measured-motion.json", None)
+    [dir, output] => (dir, output, None)
+    [dir, output, "--wire-ns", first, last] =>
+      (
+        dir,
+        output,
+        Some((@string.parse_int64(first), @string.parse_int64(last))),
+      )
+    _ =>
+      fail(
+        "TRIAL_DIRECTORY [NEW_REPORT [--wire-ns FIRST_MOTOR_NS LAST_MOTOR_NS]]",
+      )
   }
   let transport = @fs.read_file(dir + "/transport.json").json()
   guard transport
@@ -106,6 +217,7 @@ async fn main {
   let changes = Array::make(24, 0.0)
   let post_changes = Array::make(24, 0.0)
   let post_offsets = Array::make(24, 0.0)
+  let samples : Array[Packet] = []
   for line in @fs.read_file(dir + "/status.ndjson").text().split("\n") {
     if line.is_empty() {
       continue
@@ -113,6 +225,13 @@ async fn main {
     let row : Row = @json.from_json(@json.parse(line.to_owned()))
     let p = row.packet
     guard p.q.length() == 24 else { fail("incomplete telemetry") }
+    if wire is Some((_, last)) &&
+      (
+        samples.is_empty() ||
+        samples.last().unwrap().arrival_ns < last + 3000000000L
+      ) {
+      samples.push(p)
+    }
     let at_ms = p.arrival_ns.to_double() / 1000000.0
     let source_ms = p.source_ns.to_double() / 1000000.0
     if previous_arrival > 0.0 &&
@@ -157,7 +276,7 @@ async fn main {
       post_last = delta
       right_post = p.q[14] - initial[14].pos
       for slot in 0..<24 {
-        let delta = p.q[slot]-initial[slot].pos
+        let delta = p.q[slot] - initial[slot].pos
         post_changes[slot] = post_changes[slot].max(magnitude(delta))
         post_offsets[slot] = delta
       }
@@ -200,14 +319,17 @@ async fn main {
     "raw_max_offsets_deg_by_slot_including_spikes_and_reserved_slot": Json(
       changes.map(x => x / rad),
     ),
-    "raw_post_disconnect_3s_max_offsets_deg_by_slot": Json(post_changes.map(x => x/rad)),
-    "raw_post_disconnect_3s_last_offsets_deg_by_slot": Json(post_offsets.map(x => x/rad)),
+    "raw_post_disconnect_3s_max_offsets_deg_by_slot": Json(
+      post_changes.map(x => x / rad),
+    ),
+    "raw_post_disconnect_3s_last_offsets_deg_by_slot": Json(
+      post_offsets.map(x => x / rad),
+    ),
     "note": "Raw ankle maxima include unfiltered spikes. Slot 23 is reserved; its raw value is not a joint angle. Telemetry does not prove controller ownership.",
   }
-  @fs.write_file(
-    output,
-    report.stringify(indent=2),
-    create_mode=CreateNew,
-  )
+  if wire is Some((first, last)) && report is Object(fields) {
+    fields["wire_window"] = wire_motion(samples, first, last)
+  }
+  @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
   println(report.stringify(indent=2))
 }
