@@ -4,6 +4,50 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Ankle recovery review · 20 December
+
+The 0.1° return test is a MoonRobo decision. It compared two readings
+as if the joint had stayed still during the missing interval. The
+[recorded hold review](../../internal/e1_ankle_shadow/hold_history.mbt)
+now checks whether the endpoint velocities explain the displacement.
+It uses their mean times the elapsed robot time and ignores both angle
+and velocity in the intervening spike. Both velocities must agree with
+the direction of travel. The residual uses the same 0.1° tolerance.
+No recorded angles are replaced. The live control checks are unchanged.
+
+| November 19 archive | Right roll interval | Measured | Expected | Residual | Next stop in replay |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Pipeline | 5.735 ms | +0.103° | +0.094° | +0.009° | Left ankle pitch, packet 210126 at 351 ms |
+| Repeat | 5.732 ms | +0.165° | +0.140° | +0.025° | Left ankle pitch, packet 317043 at 327 ms |
+
+Both [suspended runs](E1_HOLD_LOAD_20261219.md#signed-shoulders-in-earlier-motor-packets)
+kept the shoulder and left ankle targets fixed. Compared with the initial
+reading at packet 210004 or 316929, left ankle pitch exceeded 5° in
+757 of 920 and 651 of 931 packets from the stop through three seconds.
+Median signed changes over the final 100 ms were −5.356° and −5.116°.
+An isolated spike cannot explain that duration. The two November 23
+traces used the legacy knee exception and stop at slot 19 under the
+ordinary stance profile. Neither historical profile is evidence of a
+stationary hold at the current pose.
+
+### Current E1
+
+Capture `cap-e1-d455-1797696525322` recorded 840 frames at 29.964 fps.
+All 835 paired images matched the full-rate recording by timestamp and
+23 joint positions. Five lacked a pose. The 14,582 consecutive status
+packets had no motor errors. Right ankle roll had 185 excursions from
+−1.176° to −8.404°. Each immediately returned to its preceding value.
+Both shoulder rolls remained at −4.688° and +3.355°.
+
+Frame 75 matched packet 4867187. The offline hold completed 151 updates
+with all 23 references fixed, seven withheld ankle samples and no need
+for the new motion comparison. Peak accepted change was 0.715°. The
+four-axis simulation kept both rolls fixed, projected the left hand
+center into view after 8.26 seconds and returned to the original pose.
+The actual D455 recorded the room. No mode or motor commands were sent.
+The outgoing factory control law remained unavailable. Physical takeover,
+hold and lift were not tested.
+
 ## From one measured pose through hold and hand projection
 
 The [native reviewer](../../cmd/e1_elbow_shadow/hand_review.mbt) now uses

@@ -1,5 +1,14 @@
 # MoonRobo handoff
 
+## 2026-12-20 · E1 ankle recovery
+
+- The [November 19 comparison](../qualification/E1_LOOK_AT_HAND_20261219.md#ankle-recovery-review--20-december)
+  found two right-roll offsets consistent with measured velocity.
+  The recorded hold review now explains both, then stops on sustained
+  left ankle pitch drift. Use the original source timestamps and keep
+  the pre-switch reference. Do not infer a stationary hold from a
+  completed suspended elbow trajectory.
+
 ## 2026-12-19 · Whole-body takeover
 
 - A [shoulder range stop](../qualification/E1_HOLD_LOAD_20261219.md#who-stopped-the-shoulder-targets)
@@ -31,8 +40,8 @@
 
 - [Run the hold and hand review together](../qualification/E1_LOOK_AT_HAND_20261219.md#from-one-measured-pose-through-hold-and-hand-projection)
   with `--review-look-at-hand`. The four-axis simulation shares the
-  cockpit model. Replaying the November 19 roll pairs alone passes, but
-  both original settling traces stop at right ankle recovery. A successful
+  cockpit model. Replaying the November 19 roll pairs alone passes. The
+  original full-trace review stopped at right ankle recovery. A successful
   observation with no targets does not qualify a powered hold.
 - The [left-arm observation](../qualification/E1_LOOK_AT_HAND_20261219.md#left-hand-with-both-shoulder-rolls-fixed--physical-preflight)
   has continuous sequence numbers but a 15.711 ms application arrival
