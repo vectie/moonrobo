@@ -9,15 +9,60 @@ import {
 ----
 
 ///|
+async fn link_reason() -> String? {
+  let path = "/sys/class/net/eno1/carrier"
+  if !@fs.exists(path) {
+    return Some("interface-missing")
+  }
+  let carrier = @fs.read_file(path).text() catch {
+    _ => return Some("interface-unavailable")
+  }
+  if carrier.trim() == "1" {
+    None
+  } else {
+    Some("no-carrier")
+  }
+}
+
+///|
+async fn disconnected(output : &@io.Writer, reason : String) -> Unit {
+  let event : Json = {
+    "interface": "eno1",
+    "kind": "disconnected",
+    "reason": Json(reason),
+  }
+  output.write(event.stringify() + "\n")
+}
+
+///|
 async fn main {
-  let (file, timed) = match @env.args()[1:] {
-    [file] => (file, false)
-    [file, "--timed"] => (file, true)
-    _ => fail("usage: follow.mbtx REMOTE_POSE_JSON [--timed]")
+  let (file, timed, map_path) = match @env.args()[1:] {
+    [file] => (file, false, None)
+    [file, "--timed"] => (file, true, None)
+    ["--eno1", dir] =>
+      (dir + "/latest.json", true, Some(dir + "/joint-map.json"))
+    _ =>
+      fail("usage: follow.mbtx REMOTE_POSE_JSON [--timed] | --eno1 MIRROR_DIR")
   }
   let output : &@io.Writer = @stdio.stdout
   let mut previous = ""
+  let mut last_update = @env.now().reinterpret_as_int64()
+  let mut next_check = last_update
   for ;; {
+    if map_path is Some(_) {
+      let now = @env.now().reinterpret_as_int64()
+      if now >= next_check {
+        if link_reason() is Some(reason) {
+          disconnected(output, reason)
+          return
+        }
+        next_check = now + 100L
+      }
+      if now - last_update >= 800L {
+        disconnected(output, "no-fresh-feedback")
+        return
+      }
+    }
     if @fs.exists(file) {
       // The mirror atomically replaces latest.json. Timestamp the same inode
       // that supplies the joints, even if the next sample arrives mid-read.
@@ -29,6 +74,15 @@ async fn main {
       if age >= 0L && age < 800L {
         let value = sample.read_all().json()
         if value is { "source_ns": String(stamp), .. } && stamp != previous {
+          if map_path is Some(path) {
+            if previous == "" {
+              let mapping = @fs.read_file(path).json()
+              output.write(
+                "{\"kind\":\"joint-map\",\"interface\":\"eno1\",\"ids\":\{mapping.stringify()}}\n",
+              )
+            }
+            last_update = stamp_ms
+          }
           if timed {
             output.write(
               "{\"mirror_ms\":\{stamp_ms},\"status\":\{value.stringify()}}\n",

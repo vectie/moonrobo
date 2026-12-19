@@ -134,6 +134,15 @@ provides orientation. For an SSH relay, run `follow.mbtx` remotely and pipe its
 output to `relay.mbtx LOCAL_POSE_JSON` locally. A stale source stops refreshing
 the file rather than replaying old telemetry.
 
+Use `moon run follow.mbtx -- --eno1 /tmp/e1-mirror` on Atlas to feed
+the [ELF core](../../firmware/e1/README.md) from that same receiver.
+This variant checks Linux carrier on Atlas, sends the receiver's
+`joint-map.json` once, then streams the same timestamped data as
+`--timed`. It reports a disconnect if the interface is missing, carrier
+is down or the mirror stops advancing for 800 ms. It exits without
+starting another DDS reader. The existing camera and website modes keep
+their original formats.
+
 From `ui/rabbita-cockpit`, set `MOONROBO_E1_LIVE_FILE` to that local file and run
 `npm run dev:e1-live`; open `/e1-live.html`. The left pane is measured telemetry,
 the right is a labeled reference preview. The endpoint accepts local GET only;

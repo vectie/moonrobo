@@ -1,5 +1,15 @@
 # MoonRobo handoff
 
+## 2026-12-20 · Atlas eno1 and ELF
+
+- The E1 Ethernet interface belongs to Atlas (`.191`). ELF (`.192`)
+  currently has management connectivity over Wi-Fi. Check carrier on Atlas
+  even when both SSH sessions work.
+- The E1 mirror orders joints by model name. In the November 19 capture
+  the shoulder rolls appear at zero-based indices 14 and 19, mapping to
+  SDK IDs 1 and 12. Use the receiver's `joint-map.json` with the names
+  in each sample. Keep `source_ns` as a decimal string throughout.
+
 ## 2026-12-20 · ELF control core
 
 - The [native bench](../../firmware/e1/README.md) runs on ELF
