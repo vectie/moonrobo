@@ -2,6 +2,10 @@
 
 ## 2026-12-19 · Whole-body takeover
 
+- Measure the [movement after a short send](../qualification/E1_HOLD_LOAD_20261219.md#short-transfer-and-movement-after-the-last-packet)
+  using `measure_trial.mbtx --wire-ns` with timestamps from the motor
+  capture. Left shoulder roll peaked 103 ms after the last motor frame.
+  Planner timestamps and sender teardown describe different intervals.
 - The [holding load comparison](../qualification/E1_HOLD_LOAD_20261219.md)
   found that torque-based estimates predicted shoulder movement direction
   but a simple history average performed better on repeated poses. The
