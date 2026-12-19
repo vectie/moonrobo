@@ -116,7 +116,16 @@ async test "recorded hold distinguishes unknown effort from a time-matched outgo
       "modeled_transfer": Null,
       "fixed_position_targets": Number(23, ..),
       "hold_samples": Number(151, ..),
-      "stance": { "within_sdk_ranges": False, .. },
+      "stance": {
+        "within_sdk_ranges": False,
+        "range_check": {
+          "owner": "MoonRobo",
+          "reference": "Noetix E1 joint table",
+          "checks_firmware_acceptance": False,
+          ..
+        },
+        ..
+      },
       ..
     },
   )

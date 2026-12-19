@@ -45,7 +45,19 @@ test "only a passive shadow may observe the two shoulder offsets" {
         assert_true(supported_observation_only(slots, shadow~))
       } else {
         try supported_observation_only(slots, shadow~) catch {
-          err => assert_true(err.to_string().contains("outside SDK travel"))
+          err => {
+            let reason = err.to_string()
+            assert_true(
+              reason.contains(
+                "MoonRobo planner blocked the pose before sending",
+              ),
+            )
+            assert_true(
+              reason.contains(
+                "Slots \{slots.map(i => i.to_string()).join(", ")} fall outside the published E1 joint table",
+              ),
+            )
+          }
         } noraise {
           _ => fail("out-of-range setpoint admitted")
         }

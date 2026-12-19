@@ -87,6 +87,11 @@ pub fn SupportedStance::report(self : Self) -> Json {
   {
     "baseline_rad_sdk_order": Json(self.start),
     "shoulder_roll": Json(shoulders),
+    "range_check": {
+      "owner": "MoonRobo",
+      "reference": "Noetix E1 joint table",
+      "checks_firmware_acceptance": false,
+    },
     "within_sdk_ranges": Json(outside.is_empty()),
     "outside_sdk_ranges": Json(ranges),
   }

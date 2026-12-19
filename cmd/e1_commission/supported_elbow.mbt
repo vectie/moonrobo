@@ -47,7 +47,7 @@ fn supported_observation_only(
   }
   guard shadow && outside.all(i => i == 1 || i == 12) else {
     fail(
-      "supported stance outside SDK travel at slots \{outside.map(i => i.to_string()).join(", ")}",
+      "MoonRobo planner blocked the pose before sending. Slots \{outside.map(i => i.to_string()).join(", ")} fall outside the published E1 joint table.",
     )
   }
   true
@@ -292,7 +292,7 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   )
   if observation_only && stance is Some(measured) {
     fail(
-      "observation complete, shoulder roll outside SDK travel at slots \{measured.outside_sdk_slots().map(i => i.to_string()).join(", ")}",
+      "MoonRobo planner completed observation without sending targets. Shoulder roll at slots \{measured.outside_sdk_slots().map(i => i.to_string()).join(", ")} falls outside the published E1 joint table.",
     )
   }
 }
