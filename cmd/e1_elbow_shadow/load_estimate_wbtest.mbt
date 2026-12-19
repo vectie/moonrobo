@@ -67,3 +67,43 @@ test "gaps before the window have no effect and gaps inside it are reported" {
     _ => fail("incomplete history accepted")
   }
 }
+
+///|
+test "load comparison uses the measured shift and only the difference in static predictions" {
+  let prior = [load_fixture(1, 7.5), load_fixture(2, 0)]
+  guard estimate_load(prior[:]) is { "joints": Array(before), .. } else {
+    fail("missing prior")
+  }
+  let baseline : HoldHistory = {
+    sequence: 2,
+    before,
+    offset_deg: Array::make(23, -5.32),
+  }
+  let current = [load_fixture(3, 2.5)]
+  let report = estimate_load(current[:])
+  guard baseline.compare(report)
+    is {
+      "published": False,
+      "power_qualified": False,
+      "sequence": Number(3, ..),
+      "prior_sequence": Number(2, ..),
+      "joints": Array(joints),
+      ..
+    } else {
+    fail("missing comparison")
+  }
+  assert_eq(joints.length(), 23)
+  assert_true(joints[0] is { "load_adjusted_prediction_deg": Null, .. })
+  guard joints[1] is { "load_adjusted_prediction_deg": Number(value, ..), .. } else {
+    fail("missing estimate")
+  }
+  assert_true((value - (-5.32 + 5.0 / 50.0 / @ankle.RAD)).abs() < 1.0e-10)
+  assert_true(report is { "format": "moonrobo.e1-static-load-estimate.v1", .. })
+  guard baseline.compare(estimate_load(prior[:]))
+    is { "joints": Array(same), .. } else {
+    fail("missing comparison")
+  }
+  assert_true(
+    same[1] is { "load_adjusted_prediction_deg": Number(-5.32, ..), .. },
+  )
+}

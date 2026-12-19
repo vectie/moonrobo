@@ -180,6 +180,15 @@ async fn replay(
 
 ///|
 async fn main {
+  if @env.args()[1:] is ["--compare-load", recording, start, .. rest] {
+    let selected = match rest {
+      [] => None
+      [seq] => Some(@string.parse_int(seq))
+      _ => fail("expected at most one comparison sequence")
+    }
+    compare_load_stream(recording, @string.parse_int(start), selected)
+    return
+  }
   if @env.args()[1:] is ["--observe-support"] {
     observe_support()
     return
@@ -245,7 +254,7 @@ async fn main {
   }
   guard @env.args()[1:] is [clip_file, status_file, output] else {
     fail(
-      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --observe-support | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT | --review-look-at-hand PROFILE STATUS_NDJSON FRAME_JSON NEW_REPORT | --estimate-hold STATUS_NDJSON START_SEQUENCE NEW_REPORT",
+      "usage: e1_elbow_shadow REFERENCE RECORDED_STATUS_JSON NEW_REPORT | --observe-support | --compare-load HISTORY START_SEQUENCE [COMPARISON_SEQUENCE] | --packet-stream REFERENCE NEW_REPORT | --check-teach REFERENCE STATUS_NDJSON START_SEQUENCE NEW_REPORT | --review-supported|--review-hold90 PROFILE STATUS_NDJSON NEW_REPORT | --review-takeover PROFILE STATUS_NDJSON START_SEQUENCE OUTGOING_JSON_OR_- NEW_REPORT | --review-look-at-hand PROFILE STATUS_NDJSON FRAME_JSON NEW_REPORT | --estimate-hold STATUS_NDJSON START_SEQUENCE NEW_REPORT",
     )
   }
   let clip = read_reference(clip_file)

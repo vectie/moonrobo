@@ -101,10 +101,10 @@ fn estimate_load(history : ArrayView[LoadReading]) -> Json raise {
 ///|
 /// Stop decoding at the selected packet. Later observations are never
 /// available to the estimator, even for a recorded powered trial.
-async fn review_load(recording : String, seq : Int32, output : String) -> Unit {
-  let file = @fs.open(recording, mode=ReadOnly)
-  defer file.close()
-  let reader : &@io.Reader = file
+async fn read_load_until(
+  reader : &@io.Reader,
+  seq : Int32,
+) -> (Json, @ankle.Packet) {
   let mut history : Array[LoadReading] = []
   while reader.read_until("\n") is Some(line) {
     if line.trim().is_empty() {
@@ -113,9 +113,7 @@ async fn review_load(recording : String, seq : Int32, output : String) -> Unit {
     let reading = load_reading(line)
     history.push(reading)
     if reading.status.seq == seq {
-      let report = estimate_load(history[:])
-      @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
-      return
+      return (estimate_load(history[:]), reading.status)
     }
     // Bound memory on long recordings. A gap before the observation
     // window has no bearing on the samples inside it.
@@ -129,4 +127,12 @@ async fn review_load(recording : String, seq : Int32, output : String) -> Unit {
     }
   }
   fail("missing selected sequence")
+}
+
+///|
+async fn review_load(recording : String, seq : Int32, output : String) -> Unit {
+  let file = @fs.open(recording, mode=ReadOnly)
+  defer file.close()
+  let (report, _) = read_load_until(file, seq)
+  @fs.write_file(output, report.stringify(indent=2), create_mode=CreateNew)
 }
