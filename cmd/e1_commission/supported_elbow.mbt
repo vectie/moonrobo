@@ -245,15 +245,23 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   guard final_frame == 750 && final_offset == 0.0 else {
     fail("supported elbow reference incomplete")
   }
-  if !observation_only {
-    emit_event({ "kind": "stop", "reason": "stage complete" })
-  }
+  // A complete passive recording is useful on its own. Only a run with
+  // targets can report stage completion to the separate command audit.
+  emit_event({
+    "kind": "stop",
+    "reason": if observation_only {
+      "observation complete, no targets emitted"
+    } else {
+      "stage complete"
+    },
+  })
   @fs.write_file(
     report_file,
     (
       {
         "stage": "supported-elbow",
         "shadow": Json(shadow),
+        "observation_only": Json(observation_only),
         "software_stage_completed": Json(!observation_only),
         "power_qualified": false,
         "stance": match stance {
@@ -274,9 +282,15 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
         "startup_restarts": Json(startup_restarts),
         "packets": Json(packets),
         "final_reference_frame": Json(final_frame),
-        "fixed_position_records": 23,
-        "fixed_leg_position_records": 12,
-        "moving_slots": [3],
+        "fixed_position_records": Json(if observation_only { 0 } else { 23 }),
+        "fixed_leg_position_records": Json(
+          if observation_only {
+            0
+          } else {
+            12
+          },
+        ),
+        "moving_slots": Json(if observation_only { [] } else { [3] }),
         "max_leg_feedback_change_deg": max_leg_feedback_deg,
         "cleared_left_spikes": Json(detector.left_events),
         "cleared_right_only_spikes": Json(detector.right_only_events),
@@ -290,9 +304,4 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
       } : Json).stringify(indent=2),
     create_mode=CreateNew,
   )
-  if observation_only && stance is Some(measured) {
-    fail(
-      "MoonRobo planner completed observation without sending targets. Shoulder roll at slots \{measured.outside_sdk_slots().map(i => i.to_string()).join(", ")} falls outside the published E1 joint table.",
-    )
-  }
 }

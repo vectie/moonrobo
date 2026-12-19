@@ -443,8 +443,11 @@ The planner checks all 23 physical joints and the entire planned fold.
 Read `stance.shoulder_roll` for the raw starting angles and the signed
 changes from those angles. When shoulder roll alone is outside the
 SDK table at baseline, a shadow can observe the reference internally.
-It emits zero targets and exits with a stop after writing the diagnostic
-report. A powered planner rejects that stance before the first target.
+On successful observation the process exits normally and reports
+`observation_only = true`, zero target records and no moving slots. Its
+terminal event says `observation complete, no targets emitted`. It cannot
+serve as a completed command audit. The powered planner still rejects
+that stance before the first target.
 The native sender checks the seed, feedback and targets independently.
 An ordinary-stance trial requires a completed matching shadow audit with
 `sdk_stance = true`. A legacy audit cannot qualify this path.
