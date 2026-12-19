@@ -1,0 +1,163 @@
+{
+  "format": "moonrobo.e1-supported-natural-shadow.v1",
+  "run": "supported-stance-20261219-wMwZZArs",
+  "planner_revision": "7d5de4e3",
+  "sender_test_revision": "47586068",
+  "pose_profile": "deploy/e1/supported-sdk-stance.json",
+  "motion_profile": "deploy/e1/supported-elbow-5deg.json",
+  "result": "observed-without-takeover",
+  "hardware": {
+    "stage": "supported-elbow",
+    "kind": "shadow",
+    "interface": "eno1",
+    "preflight_samples": 688,
+    "observer_samples": 10403,
+    "final_preflight_samples": 690,
+    "packets_captured": 10705,
+    "kernel_drops": 0,
+    "status_sequence": [
+      1304239,
+      1314783
+    ],
+    "unique_status_samples": 10545,
+    "matching_motor_fields": 759240,
+    "samples_with_motor_errors": 0,
+    "outbound_udp_datagrams": 132,
+    "outbound_data_submessages_by_writer_entity": {
+      "000100c2": 105,
+      "000200c2": 4,
+      "000300c3": 5,
+      "000004c2": 2
+    },
+    "planner_status": 1,
+    "command_writers_created": false,
+    "stop_events": 1,
+    "stop_reason": "observation complete, shoulder roll outside SDK travel at slots 1, 12",
+    "target_events": 0,
+    "mode_requests": 0,
+    "motor_frames": 0,
+    "post_disconnect_observation_ms": 3000,
+    "post_disconnect_records": 1040,
+    "physical_stop_exercised": false,
+    "physical_handback_verified": false
+  },
+  "live_observation": {
+    "baseline_sequence": 1304586,
+    "end_sequence": 1311142,
+    "stance": {
+      "baseline_rad_sdk_order": [
+        -0.03108978271484375,
+        -0.08068180084228516,
+        -0.02231597900390625,
+        -0.00019073486328125,
+        -0.02422332763671875,
+        0.00782012939453125,
+        -0.00858306884765625,
+        0.01544952392578125,
+        0.16880321502685547,
+        -0.13552078665200318,
+        0.03998549324566644,
+        -0.02613067626953125,
+        0.02574920654296875,
+        0.033761024475097656,
+        -0.031472206115722656,
+        -0.02231597900390625,
+        -0.01125335693359375,
+        0.01239776611328125,
+        -0.02079010009765625,
+        0.18215465545654297,
+        -0.1370229096918799,
+        -0.020528119024470354,
+        -0.01392364501953125
+      ],
+      "shoulder_roll": [
+        {
+          "slot": 1,
+          "baseline_deg": -4.62272667177799,
+          "change_deg": [
+            0,
+            0
+          ]
+        },
+        {
+          "slot": 12,
+          "baseline_deg": 1.4753208607227541,
+          "change_deg": [
+            0,
+            0
+          ]
+        }
+      ],
+      "within_sdk_ranges": false,
+      "outside_sdk_ranges": [
+        {
+          "slot": 1,
+          "sdk_deg": [
+            0,
+            135
+          ],
+          "observed_deg": [
+            -4.62272667177799,
+            -4.62272667177799
+          ],
+          "reference_deg": [
+            -4.62272667177799,
+            -4.62272667177799
+          ]
+        },
+        {
+          "slot": 12,
+          "sdk_deg": [
+            -135,
+            0
+          ],
+          "observed_deg": [
+            1.4753208607227541,
+            1.4753208607227541
+          ],
+          "reference_deg": [
+            1.4753208607227541,
+            1.4753208607227541
+          ]
+        }
+      ]
+    },
+    "baseline_knees_deg": [
+      9.671711789278136,
+      10.436692976319563
+    ],
+    "baseline_left_elbow_deg": -0.010928302672020402,
+    "max_observed_elbow_drift_deg": 0,
+    "max_accepted_leg_drift_deg": 0.021856605344040804,
+    "cleared_left_spikes": 83,
+    "cleared_right_only_spikes": 20,
+    "active_ms": 18502,
+    "guarded_updates": 1607,
+    "final_reference_frame": 750,
+    "reference_peak_offset_deg": -5,
+    "reference_final_offset_deg": 0,
+    "software_stage_completed": false,
+    "power_qualified": false
+  },
+  "offline_checks": {
+    "replay_ticks": 1606,
+    "matching_stance": true,
+    "detached_planner_target_events": 0,
+    "shadow_proof_issued": false,
+    "handback_receipt_issued": false
+  },
+  "sha256": {
+    "fresh.json": "e50341eeede6b5d721340d1efe8fa306899f7c210a9cd1dbb1c0dfcb1393c732",
+    "wire-preflight.json": "55c398259648d032832ea46a357ecd724fcf7f7ec0f6142bae1efcb0d3bb5d9e",
+    "wire-shadow/capture.log": "f48b9764404b421ef8eb2809f09314a42e693bb808b83e76057cd2111fa83167",
+    "wire-shadow/wire.pcap": "1d9ded62b4bb62432b792352e238985f735c3293b2e0648cb795e24a7f7dfa0a",
+    "wire-shadow/status.ndjson": "6ba21882f6d4bf297c86683c6752a1f59be86def05be86fe6ebcfad21e9509e6",
+    "wire-shadow/session.json": "ebb96ce27c27c25bf716d0faaf2f34305a7837d494d0f817f2453f5e6828565f",
+    "wire-shadow/planner.json": "bb354dde065ab2a85d0b00a36fd24fb22ffe937c8d0a9c728503eb62adb9834c",
+    "wire-shadow/targets.ndjson": "68a612a2b965b2edae98a8ec0dda3dbf9ff987c44d743c929910783fbfcf7d77",
+    "wire-shadow/observed.json": "17fa47865835479e82cae4991f14b76cb1383922eafd5ab926b1c7737c289076",
+    "wire-audit.json": "480c214b5632e30342a5d5df04960d9b8b1a05efa5758f6b540f87026ffad04e",
+    "captured-review.json": "d087331ccd1daf9ee99809d537849e89797a30adc56253df4e6fc807c298a12c",
+    "final.json": "0f02478b48d9b4751ba9b766571c66c8fdc4785cb36aa3e9ef6c9716961930fb"
+  }
+}

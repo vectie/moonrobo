@@ -376,6 +376,25 @@ is retained for historical Python audits and requires its corresponding older
 owner for reproduction. See the
 [completed v2 run and measured tracking limits](../../docs/E1_SUPPORTED_ELBOW_5DEG_20261123.md).
 
+### Natural starting pose
+
+For the supported elbow only, pair the v2 gesture with
+[`supported-sdk-stance.json`](supported-sdk-stance.json) as
+`MOONROBO_E1_CURRENT_POSE_PROFILE`. This selects ordinary SDK travel
+for both knees and captures a fresh stationary baseline. The older
+measured-pose profile still requires its exact negative right-knee
+reading. Neither profile falls back to the other.
+
+The planner checks all 23 physical joints and the entire planned fold.
+Read `stance.shoulder_roll` for the raw starting angles and the signed
+changes from those angles. When shoulder roll alone is outside the
+SDK table at baseline, a shadow can observe the reference internally.
+It emits zero targets and exits with a stop after writing the diagnostic
+report. A powered planner rejects that stance before the first target.
+The native sender checks the seed, feedback and targets independently.
+An ordinary-stance trial requires a completed matching shadow audit with
+`sdk_stance = true`. A legacy audit cannot qualify this path.
+
 ## Supported live-inference elbows
 
 `MOONROBO_E1_ACTOR_HOLD_PROFILE` opts `actor-elbows` into the explicitly

@@ -1,6 +1,54 @@
 # Phase 5 · E1 supported left elbow, 19 December 2026
 
-## Latest result · Ethernet capture and natural standing pose
+## Latest result · Natural stance on the live E1
+
+**The knee check passed. Both shoulder targets remain outside SDK travel.**
+The [new capture](../evidence/e1-supported-natural-shadow-20261219.json)
+used the supported planner from `7d5de4e3` in an isolated Atlas build.
+The installed November controller and sender were left in place. The
+updated native sender was tested separately without connecting it to E1.
+
+After one stationary second, packet 1304586 established the baseline.
+Both knees were in their ordinary SDK range at +9.672° and +10.437°.
+The right knee varied by one reported increment across the capture.
+The left elbow started at −0.01093° and stayed there.
+
+| Shoulder roll | Earlier capture | New capture | Change during new trial |
+| --- | ---: | ---: | ---: |
+| Left, SDK 1 | −4.579° | −4.623° | 0° |
+| Right, SDK 12 | +1.475° | +1.475° | 0° |
+
+The fresh readings define zero **change** for this run. They do not
+determine encoder calibration. The new left reading was −0.0806818 rad,
+below the [assembly model](../../ui/rabbita-cockpit/public/e1/assets/scene.xml)
+minimum of −0.08 rad. The [Noetix SDK](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20SDK%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/)
+specifies 0° to 135° left and −135° to 0° right. The full-body hold
+commands both shoulder positions with gain. In the November 23 powered
+logs, fixed left targets still accompanied 1.68° and 1.70° of measured
+shoulder motion. Substituting zero would also request a real movement.
+
+The live observation completed 18.502 seconds and 1,607 guarded updates
+through frame 750. The internal reference reached −5° and returned to
+zero. The detector confirmed recovery of 103 isolated ankle samples.
+Maximum accepted leg change was 0.02186°. Replay used the same start
+and end packets and reproduced the stance and return. The recorded
+arrival clock yielded 1,606 updates, one fewer than the live planner.
+
+The planner emitted one stop and zero targets. Its nonzero exit and
+`software_stage_completed = false` indicate that the observation could
+not qualify the hold. Atlas captured 10,705 Ethernet packets with zero
+kernel drops. The independent decoder matched 759,240 motor fields on
+10,545 consecutive samples. No motor or mode writer was created. The
+next three seconds contained 1,040 more status records within that capture.
+The final receive-only preflight passed with 690 samples.
+
+The disconnected planner rejected this recording before any target.
+The shadow audit and handback tool both rejected the stopped session.
+No powered tracking, physical stop or factory handback was exercised.
+For a powered run, obtain a supported stance within SDK travel or a
+verified Noetix mapping for this unit, then repeat the live shadow.
+
+## Earlier Ethernet capture and natural standing pose
 
 **Atlas capture verified. Normal SDK commissioning remains blocked.**
 The operator identified the natural standing pose as the starting point.

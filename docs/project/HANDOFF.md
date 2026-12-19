@@ -1,5 +1,20 @@
 # MoonRobo handoff
 
+## 2026-12-19 · E1 supported natural-stance shadow
+
+- [The fresh live shadow](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
+  accepted normal knees with `deploy/e1/supported-sdk-stance.json`. The
+  Atlas test used an isolated planner build. The installed November
+  launcher still selects the older profile and sender.
+- Shoulder roll stayed constant within each recording, but the left
+  baseline changed from −4.579° to −4.623° between recordings. The
+  latter falls below the assembly model's −0.08 rad limit. A natural
+  pose defines relative movement only. Preserve both raw signs.
+- Frame 750 with zero target events is possible in observation mode.
+  The stopped session cannot supply the SDK-stance audit. The following
+  1,040 feedback records show continued reception after planner exit.
+  They cannot identify the physical controller.
+
 ## 2026-12-19 · E1 natural stance and independent capture
 
 - The [Atlas Ethernet run](../qualification/E1_SUPPORTED_ELBOW_20261219.md)
