@@ -1,7 +1,8 @@
 ///|
 /// Both the preflight recorder and the SDK snapshot report radians.
 /// Use the declared motor ID even when a capture was sorted for display.
-fn measured_pose_rad(frame : Json) -> Array[Double] raise {
+/// For example, measured_pose_rad(frame)[1] is the left shoulder roll.
+pub fn measured_pose_rad(frame : Json) -> Array[Double] raise {
   let (rows, field) = match frame {
     { "last_motors": Array(rows), .. } => (rows, "pos")
     { "joints": Array(rows), .. } => (rows, "position")

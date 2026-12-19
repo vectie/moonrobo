@@ -1,0 +1,15 @@
+import {
+  "vectie/moonrobo/firmware/e1/core" @control,
+  "vectie/moonrobo/src/e1_pose" @pose,
+  "vectie/moonrobo/src/sdk_e1",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "clock.c" ],
+)
