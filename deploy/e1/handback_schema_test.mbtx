@@ -14,23 +14,32 @@ fn main {
 }
 
 ///|
-async test "current hold report schema accepts observation and rejects drift or expired receipt" {
+async test "only a completed live hold with disconnect can record observed factory control" {
   let directory = @env.current_dir().unwrap()
   let root = directory + "/_build/e1-handback-schema-" + @env.now().to_string()
   @fs.mkdir(root, recursive=true)
-  for kind in ["valid", "drift", "expired"] {
+  for
+    kind in [
+      "valid", "drift", "expired", "stopped", "shadow", "connected", "supported-elbow",
+    ] {
     let dir = root + "/" + kind
     @fs.mkdir(dir)
+    let stage = if kind == "supported-elbow" { kind } else { "hold" }
+    let session : Json = {
+      "stage": Json(stage),
+      "planner_status": Json(if kind == "stopped" { 1 } else { 0 }),
+      "sender_status": 0,
+    }
     let planner : Json = {
-      "stage": "hold",
+      "stage": Json(stage),
       "software_stage_completed": true,
       "max_fixed_target_change": Json(if kind == "drift" { 0.01 } else { 0.0 }),
     }
     let transport : Json = {
-      "stage": "hold",
+      "stage": Json(stage),
       "result": "stage complete",
-      "live": true,
-      "participant_deleted": true,
+      "live": Json(kind != "shadow"),
+      "participant_deleted": Json(kind != "connected"),
       "peer_prefix": "000000000000000000000000",
       "finished_epoch": Json(
         @env.now().to_double() / 1000.0 -
@@ -51,7 +60,7 @@ async test "current hold report schema accepts observation and rejects drift or 
     )
     @fs.write_file(
       dir + "/session.json",
-      "{\"stage\":\"hold\",\"planner_status\":0,\"sender_status\":0}",
+      session.stringify(),
       create_mode=CreateNew,
     )
     let output = dir + "/confirmed.json"
@@ -68,5 +77,24 @@ async test "current hold report schema accepts observation and rejects drift or 
     }
     assert_eq(status == 0, kind == "valid")
     assert_eq(@fs.exists(output), kind == "valid")
+    if kind == "valid" {
+      assert_true(
+        @fs.read_file(output).json()
+        is {
+          "operator_confirmed_factory_control": True,
+          "operator_observation": "Synthetic test input; no physical observation",
+          "physical_handback_verified": False,
+          ..
+        },
+      )
+    } else {
+      let reason = match kind {
+        "stopped" | "supported-elbow" =>
+          "successful completed hold session required"
+        "drift" => "valid pose-hold planner receipt required"
+        _ => "recent real hold and disconnect required"
+      }
+      assert_true(error.text().contains(reason))
+    }
   }
 }
