@@ -7,6 +7,50 @@ fn opening() -> Array[Double] {
 }
 
 ///|
+test "return only uses all three settled starts, fixes the other twenty and never lifts" {
+  let q = opening()
+  let owner = @core.arm_return_session(500L, q, settle_ms=100L, band_rad=0.001)
+  let settled = q.copy()
+  settled[1] = -0.093
+  settled[3] = 0.00019073486328125
+  settled[12] = 0.026
+  settled[9] -= 0.01
+  guard owner.tick(520L, settled) is Reference(held) else { fail("hold") }
+  assert_eq(held, q)
+  let mut feedback = settled
+  for tick in 0..<=500 {
+    let elapsed = tick.to_int64() * 20L
+    guard owner.tick(620L + elapsed, feedback) is Reference(row) else {
+      fail("early release")
+    }
+    for id, angle in row {
+      let expected = if id is (1 | 3 | 12) {
+        settled[id] * ((10000L - elapsed).to_double() / 10000.0)
+      } else {
+        q[id]
+      }
+      assert_eq(angle, expected)
+    }
+    feedback = row
+  }
+  assert_true(owner.phase() is Confirm)
+  assert_true(owner.tick(10720L, settled) is Reference(_))
+  assert_true(owner.tick(10740L, feedback) is Reference(_))
+  assert_true(owner.tick(10840L, feedback) is Release(Completed))
+  assert_true(owner.tick(11000L, feedback) is Release(Completed))
+  assert_true(owner.released() is Finished(Completed))
+}
+
+///|
+test "an already zero arm still waits for observed settling and ends without a reach" {
+  let q = Array::make(23, 0.0)
+  let owner = @core.arm_return_session(0L, q, settle_ms=100L, band_rad=0.001)
+  assert_true(owner.tick(100L, q) is Reference(_))
+  assert_true(owner.phase() is Confirm)
+  assert_true(owner.tick(200L, q) is Release(Completed))
+}
+
+///|
 test "hold uses a snapshot, roll starts after settling, completion needs feedback and release" {
   let q = opening()
   let owner = @core.Session::begin(0L, q, settle_ms=100L, band_rad=0.001)

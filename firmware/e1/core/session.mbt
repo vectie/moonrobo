@@ -27,21 +27,13 @@ pub fn Session::begin(
   settle_ms~ : Int64,
   band_rad~ : Double,
 ) -> Session raise {
-  guard q.length() == @pose.JOINT_COUNT else {
-    fail("expected 23 E1 positions")
-  }
-  let e1 = @body.e1()
-  let left = e1.index("left_shoulder_roll").unwrap()
-  let right = e1.index("right_shoulder_roll").unwrap()
-  let inner = @body.Session::begin(now_ms, q, settle_ms~, band_rad~, prepare=(
-    start,
-    settled,
-  ) => {
-    start[left] = settled[left]
-    start[right] = settled[right]
-    let path = @pose.ShoulderReturn::new(start)
-    { duration_ms: @pose.SHOULDER_RETURN_MS, at_ms: ms => path.at_ms(ms), }
-  })
+  let inner = return_session(
+    now_ms,
+    q,
+    settle_ms~,
+    band_rad~,
+    include_elbow=false,
+  )
   { inner, }
 }
 
