@@ -3,8 +3,7 @@ test "ELF projects only the supplied measured pose and keeps camera evidence sep
   let model = @fs.read_file_to_string(
     "ui/rabbita-cockpit/public/e1/assets/scene.xml",
   )
-  let names = @body.e1().joints.map(j => j.model_name)
-  let rig = @hand.load_rig(model, names).unwrap()
+  let rig = @hand.SdkRig::load(model)
   let (header, frame) = mirror_fixture()
   let state = Observer::new(rig~)
   ignore(state.receive(header))
@@ -35,10 +34,8 @@ test "ELF projects only the supplied measured pose and keeps camera evidence sep
     },
   )
   assert_true(projection == measured_left_hand(rig, q))
-  let path = rig
-    .look_at_hand([0.0, 0, 0, 0, 0, 0, 1, ..Array::make(23, 0.0)], true)
-    .unwrap()
-  let end = measured_left_hand(rig, path.end.row[7:].to_owned())
+  let path = @body.e1().look_at_hand(rig, Array::make(23, 0.0), true).unwrap()
+  let end = measured_left_hand(rig, path.end.row)
   assert_true(
     end is { "in_frame": True, "wrist_px": [_, _], "tip_px": [_, _], .. },
   )

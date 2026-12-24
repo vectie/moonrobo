@@ -165,6 +165,17 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 fn main {
   let args = @env.args()[1:]
   match args {
+    ["bench", "look-left", xml, snapshot] =>
+      try {
+        let rig = @hand.SdkRig::load(xml)
+        let q = @sdk_e1.measured_pose_rad(@json.parse(snapshot))
+        log_event(left_hand_bench(rig, q))
+      } catch {
+        err => {
+          println("E1 bench failed: \{err}")
+          @env.exit(1)
+        }
+      }
     ["observe"] | ["observe", "--left-hand", _] =>
       observe(args.get(2)) catch {
         err => {
@@ -186,7 +197,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json]",
+        "usage: e1_core observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
       )
       @env.exit(2)
     }

@@ -1,0 +1,90 @@
+///|
+fn ready_changes(q : Array[Double]) -> Json raise {
+  let end = @pose.left_arm_ready_rad(q)
+  let changes : Array[Json] = []
+  for id, angle in q {
+    if angle != end[id] {
+      changes.push({
+        "slot": Json(id),
+        "from_deg": Json(angle / @pose.RAD_PER_DEG),
+        "to_deg": Json(end[id] / @pose.RAD_PER_DEG),
+      })
+    }
+  }
+  Json(changes)
+}
+
+///|
+// The one-tick software joint model uses a deterministic 20 ms clock.
+// Return a measurement summary, never a motor record or a hold receipt.
+fn left_hand_bench(rig : @hand.SdkRig, opening : Array[Double]) -> Json raise {
+  let session = @control.left_hand_session(
+    rig,
+    0L,
+    opening,
+    settle_ms=500L,
+    band_rad=0.0001,
+  )
+  let ready = @pose.left_arm_ready_rad(opening)
+  let mut feedback = opening.copy()
+  let mut lift : Int64? = None
+  let mut entry : Int64? = None
+  let mut peak = Json::null()
+  let mut held = 0
+  for tick in 1..<=2200 {
+    let ms = tick.to_int64() * 20L
+    let before = session.phase()
+    match session.tick(ms, feedback) {
+      Reference(q) => {
+        if before == Confirm && session.phase() == Track {
+          lift = Some(ms)
+        }
+        if lift is Some(origin) {
+          for i, angle in q {
+            guard i is (0 | 2 | 3 | 4) || angle == ready[i] else {
+              fail("lift changed a held axis")
+            }
+          }
+          let projection = measured_left_hand(rig, feedback)
+          let visible = projection is { "in_frame": True, .. }
+          if visible && entry is None {
+            entry = Some(ms - origin)
+          }
+          // Feedback reflects the previous tick's reference.
+          let age = ms - origin - 20L
+          if age >= 15000L && age < 16000L {
+            guard visible else { fail("lost projected hand at the top") }
+            held += 1
+            peak = projection
+          }
+        }
+        feedback = q
+      }
+      Release(Completed) => {
+        guard lift is Some(start_ms) &&
+          entry is Some(entry_ms) &&
+          feedback == ready &&
+          held == 50 &&
+          session.released() is Finished(Completed) else {
+          fail("incomplete left hand cycle")
+        }
+        return {
+          "kind": "result",
+          "board": "software",
+          "scenario": "look-left",
+          "physical_output": false,
+          "boundary": ready_changes(opening),
+          "lift_start_ms": Json(start_ms.to_int()),
+          "first_in_frame_ms_from_lift": Json(entry_ms.to_int()),
+          "projected_dwell_samples": Json(held),
+          "peak": peak,
+          "returned_to_ready": true,
+          "software_released": true,
+          "elapsed_ms": Json(ms.to_int()),
+        }
+      }
+      _ => fail("unexpected left hand session outcome")
+    }
+  }
+  fail("left hand bench did not complete")
+}

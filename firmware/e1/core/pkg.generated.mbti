@@ -7,6 +7,7 @@ import {
 }
 
 // Values
+pub fn[R : @body_control.Kinematics] left_hand_session(R, Int64, ArrayView[Double], settle_ms~ : Int64, band_rad~ : Double) -> @body_control.Session raise
 
 // Errors
 

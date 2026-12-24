@@ -142,7 +142,7 @@ pub fn look_at_hand() -> Json raise {
   )
   let runs : Array[Json] = []
   for left in [true, false] {
-    runs.push(trial(e1, first, first.start, left))
+    runs.push(trial(e1, first.rig, first.start, left))
     runs.push(trial(second.body, second, second.start, left))
   }
   {

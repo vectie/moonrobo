@@ -68,6 +68,7 @@ pub struct Session {
   priv mut last : Int64
   priv mut window : Window?
   priv prepare : (Array[Double], Array[Double]) -> Motion raise
+  priv mut after_confirm : ((Array[Double], Array[Double]) -> Motion? raise)?
   priv mut path : (Int64, Motion)?
   priv mut phase : Phase
   priv mut outcome : Outcome?
@@ -83,10 +84,14 @@ fn valid(q : ArrayView[Double]) -> Bool {
 /// settling window and angular band for its model.
 ///
 /// Prepare the path once, with copies of the opening and settled positions.
+/// An optional second motion starts on the same clock after confirmation.
+/// It receives the preceding endpoint and the actual settled positions.
+/// Returning None keeps the endpoint held for another confirmation window.
 pub fn Session::begin(
   now_ms : Int64,
   q : ArrayView[Double],
   prepare~ : (Array[Double], Array[Double]) -> Motion raise,
+  after_confirm? : (Array[Double], Array[Double]) -> Motion? raise,
   settle_ms~ : Int64,
   band_rad~ : Double,
 ) -> Session raise {
@@ -101,6 +106,7 @@ pub fn Session::begin(
     window: Some(Window::new(now_ms, q)),
     path: None,
     prepare,
+    after_confirm,
     phase: Hold,
     outcome: None,
   }
@@ -196,6 +202,16 @@ pub fn Session::tick(
     }
   }
   if self.settled(now_ms, measured) {
+    if self.after_confirm is Some(next) {
+      self.window = None
+      guard next(end.copy(), measured.to_owned()) is Some(motion) else {
+        return Reference(end)
+      }
+      self.after_confirm = None
+      self.phase = Track
+      self.path = Some((now_ms, motion))
+      return Reference((motion.at_ms)(0L))
+    }
     return self.release(Completed)
   }
   Reference(end)

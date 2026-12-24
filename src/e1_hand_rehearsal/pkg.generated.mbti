@@ -31,6 +31,12 @@ pub fn Rig::look_at_hand(Self, Array[Double], Bool, slow? : Bool) -> @body_contr
 pub fn Rig::preview(Self, Array[Double], Map[String, Double], Bool) -> @body_control.Preview?
 pub impl @body_control.Kinematics for Rig
 
+pub struct SdkRig {
+  // private fields
+}
+pub fn SdkRig::load(String) -> Self raise
+pub impl @body_control.Kinematics for SdkRig
+
 // Type aliases
 pub using @body_control {type Camera as HandCamera}
 

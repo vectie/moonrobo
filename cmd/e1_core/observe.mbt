@@ -4,14 +4,14 @@ extern "c" fn read_line(buffer : FixedArray[Byte]) -> Int32 = "moonrobo_e1_read_
 
 ///|
 priv struct Observer {
-  rig : @hand.Rig?
+  rig : @hand.SdkRig?
   mut ids : Map[String, Int32]?
   mut last : Json
   mut samples : Int32
 }
 
 ///|
-fn Observer::new(rig? : @hand.Rig) -> Observer {
+fn Observer::new(rig? : @hand.SdkRig) -> Observer {
   { rig, ids: None, last: Json::null(), samples: 0, }
 }
 
@@ -26,10 +26,9 @@ fn pixel_json(pixel : (Double, Double)?) -> Json {
 ///|
 // Both the D455 mount and the hand share the same floating root. A common
 // rigid base transform cancels in camera space. Keep the measured waist.
-fn measured_left_hand(rig : @hand.Rig, q : Array[Double]) -> Json raise {
-  let row = [0.0, 0, 0, 0, 0, 0, 1, ..q]
-  guard rig.hand_camera(row) is Some(camera) &&
-    rig.preview(row, {}, true) is Some(pose) else {
+fn measured_left_hand(rig : @hand.SdkRig, q : Array[Double]) -> Json raise {
+  guard @body.Kinematics::cameras(rig, q) is Some([camera]) &&
+    @body.Kinematics::preview(rig, q, {}, true) is Some(pose) else {
     fail("cannot project the measured E1 row")
   }
   {
@@ -99,6 +98,7 @@ fn Observer::receive(self : Observer, event : Json) -> Json? raise {
       }
       if self.rig is Some(rig) {
         sample["left_hand_projection"] = measured_left_hand(rig, q)
+        sample["left_arm_boundary"] = ready_changes(q)
       }
       self.last = Json(sample)
       self.samples += 1
@@ -118,13 +118,7 @@ fn Observer::receive(self : Observer, event : Json) -> Json? raise {
 fn observe(xml : String?) -> Unit raise {
   let state = match xml {
     None => Observer::new()
-    Some(model) => {
-      let names = @body.e1().joints.map(j => j.model_name)
-      guard @hand.load_rig(model, names) is Some(rig) else {
-        fail("expected the E1 MJCF and its 23 named axes")
-      }
-      Observer::new(rig~)
-    }
+    Some(model) => Observer::new(rig=@hand.SdkRig::load(model))
   }
   let buffer = FixedArray::make(16384, b'\x00')
   for ;; {

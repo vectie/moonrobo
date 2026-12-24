@@ -116,7 +116,7 @@ pub(all) struct Preview {
 pub struct Session {
   // private fields
 }
-pub fn Session::begin(Int64, ArrayView[Double], prepare~ : (Array[Double], Array[Double]) -> Motion raise, settle_ms~ : Int64, band_rad~ : Double) -> Self raise
+pub fn Session::begin(Int64, ArrayView[Double], prepare~ : (Array[Double], Array[Double]) -> Motion raise, after_confirm? : (Array[Double], Array[Double]) -> Motion? raise, settle_ms~ : Int64, band_rad~ : Double) -> Self raise
 pub fn Session::phase(Self) -> Phase
 pub fn Session::released(Self) -> Output raise
 pub fn Session::stop(Self) -> Output
