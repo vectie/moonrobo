@@ -1,21 +1,28 @@
 ///|
 // The board receives one selected measurement, never a motor command.
 // It owns only the fixed joint vector. Atlas owns the publication clock.
-fn hold_reference(event : Json) -> Json raise {
+fn measurement(event : Json, kind : String) -> (String, Array[Double]) raise {
   guard event
     is {
-      "kind": "hold-opening",
+      "kind": String(actual),
       "source_ns": String(stamp),
       "measured_rad_sdk_order": angles,
       ..
     } &&
+    actual == kind &&
     @string.parse_int64(stamp) > 0L else {
-    fail("expected an E1 hold opening with a source stamp")
+    fail("expected stamped E1 measurement")
   }
   let q : Array[Double] = @json.from_json(angles)
   guard q.length() == @pose.JOINT_COUNT else {
     fail("expected 23 measured E1 positions")
   }
+  (stamp, q)
+}
+
+///|
+fn hold_reference(event : Json) -> Json raise {
+  let (stamp, q) = measurement(event, "hold-opening")
   let hold = @body.Hold::capture(q)
   {
     "kind": "hold-reference",
