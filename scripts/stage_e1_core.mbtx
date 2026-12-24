@@ -29,6 +29,7 @@ async fn main {
       (build, ["e1_core.c"]),
       ("cmd/e1_core", ["clock.c", "input.c"]),
       ("firmware/e1", ["CMakeLists.txt"]),
+      ("ui/rabbita-cockpit/public/e1/assets", ["scene.xml"]),
       (home + "/lib/runtime", ["runtime.c", "env.c", "utf.c", "backtrace.c"]),
       (
         home + "/include",

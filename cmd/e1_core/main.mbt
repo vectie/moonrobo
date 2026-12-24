@@ -163,9 +163,10 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 
 ///|
 fn main {
-  match @env.args()[1:] {
-    ["observe"] =>
-      observe() catch {
+  let args = @env.args()[1:]
+  match args {
+    ["observe"] | ["observe", "--left-hand", _] =>
+      observe(args.get(2)) catch {
         err => {
           log_event({
             "kind": "error",
@@ -185,7 +186,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core observe | bench normal|stop|blocked [snapshot-json]",
+        "usage: e1_core observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json]",
       )
       @env.exit(2)
     }

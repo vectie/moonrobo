@@ -1,11 +1,17 @@
 import {
   "vectie/moonrobo/firmware/e1/core" @control,
+  "vectie/moonrobo/src/body_control" @body,
+  "vectie/moonrobo/src/e1_hand_rehearsal" @hand,
   "vectie/moonrobo/src/e1_pose" @pose,
   "vectie/moonrobo/src/sdk_e1",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }
+
+import {
+  "moonbitlang/x/fs",
+} for "wbtest"
 
 pkgtype(kind: "executable")
 

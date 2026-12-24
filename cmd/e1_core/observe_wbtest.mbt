@@ -1,4 +1,50 @@
 ///|
+test "ELF projects only the supplied measured pose and keeps camera evidence separate" {
+  let model = @fs.read_file_to_string(
+    "ui/rabbita-cockpit/public/e1/assets/scene.xml",
+  )
+  let names = @body.e1().joints.map(j => j.model_name)
+  let rig = @hand.load_rig(model, names).unwrap()
+  let (header, frame) = mirror_fixture()
+  let state = Observer::new(rig~)
+  ignore(state.receive(header))
+  guard state.receive(frame)
+    is Some(
+      {
+        "physical_output": False,
+        "sample": {
+          "left_hand_projection": projection,
+          "measured_rad_sdk_order": angles,
+          ..
+        },
+        ..
+      },
+    ) else {
+    fail("missing projection")
+  }
+  let q : Array[Double] = @json.from_json(angles)
+  assert_eq(q[1], 0.01)
+  assert_eq(q[12], 0.12)
+  assert_true(
+    projection
+    is {
+      "estimated_mount": True,
+      "in_frame": False,
+      "camera": "front_optical",
+      ..
+    },
+  )
+  assert_true(projection == measured_left_hand(rig, q))
+  let path = rig
+    .look_at_hand([0.0, 0, 0, 0, 0, 0, 1, ..Array::make(23, 0.0)], true)
+    .unwrap()
+  let end = measured_left_hand(rig, path.end.row[7:].to_owned())
+  assert_true(
+    end is { "in_frame": True, "wrist_px": [_, _], "tip_px": [_, _], .. },
+  )
+}
+
+///|
 fn mirror_fixture() -> (Json, Json) {
   // E1 model order from deploy/e1/e1-joints.json. Encode the ID in
   // each angle so a change of order is visible on all 23 joints.
