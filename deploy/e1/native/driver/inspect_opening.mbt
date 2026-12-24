@@ -9,6 +9,16 @@ fn opening_report(event : V) -> V raise {
   )
   let sample = get(event, txt("sample"))
   let q = get(sample, txt("measured_rad_sdk_order"))
+  fields([
+    ("kind", txt("opening-intervals")),
+    ("source_ns", get(sample, txt("source_ns"))),
+    ("outside_slots", sender_outside_slots(q)),
+    ("physical_output", flag(false)),
+  ])
+}
+
+///|
+fn sender_outside_slots(q : V) -> V raise {
   let travel = supported_sdk_travel()
   ensure(
     truth(
@@ -26,12 +36,7 @@ fn opening_report(event : V) -> V raise {
       ignore(call(outside, "append", [id]))
     }
   }
-  fields([
-    ("kind", txt("opening-intervals")),
-    ("source_ns", get(sample, txt("source_ns"))),
-    ("outside_slots", outside),
-    ("physical_output", flag(false)),
-  ])
+  outside
 }
 
 ///|

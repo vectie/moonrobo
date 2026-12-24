@@ -18,7 +18,10 @@ fn preflight_endpoint_summary(v_ep : V) -> V raise {
 }
 
 ///|
-fn preflight_main() -> V raise {
+fn preflight_main(arm_opening~ : Bool = false) -> V raise {
+  let mut last_stamp = obj_none()
+  let mut last_received = obj_none()
+  let mut prepare_ns = obj_none()
   let mut v_output = obj_none()
   let mut v_p = obj_none()
   let mut v_sources = obj_none()
@@ -44,7 +47,14 @@ fn preflight_main() -> V raise {
   let mut v_m = obj_none()
   let mut v_prefix = obj_none()
   v_output = call(dependency("pathlib"), "Path", [
-    get(attr(dependency("sys"), "argv"), int(1L)),
+    get(
+      attr(dependency("sys"), "argv"),
+      if arm_opening {
+        int(2L)
+      } else {
+        int(1L)
+      },
+    ),
   ])
   ensure(!truth(call(v_output, "exists", [])), "preflight_main guard 1")
   v_p = invoke(attr(dependency("cyclonedds.domain"), "DomainParticipant"), [
@@ -204,12 +214,17 @@ fn preflight_main() -> V raise {
           }
         }
         if !same(v_reader, obj_none()) {
+          let received = call(dependency("time"), "monotonic_ns", [])
           let cursor_6 = iterator(call(v_reader, "take", [int(256L)]))
           while step(cursor_6) is Some(element_7) {
             v_s = element_7
             if !truth(attr(attr(v_s, "sample_info"), "valid_data")) {
               continue
             }
+            last_stamp = invoke(built("str"), [
+              attr(attr(v_s, "sample_info"), "source_timestamp"),
+            ])
+            last_received = received
             v_motors = attr(attr(v_s, "motorstatearray"), "motorstates")
             ensure(
               truth(op("eq", [invoke(built("len"), [v_motors]), int(24L)])) &&
@@ -322,7 +337,17 @@ fn preflight_main() -> V raise {
               int(2L),
             ]),
           ) {
-          break
+          if !arm_opening ||
+            (!same(prepare_ns, obj_none()) && !same(v_last, obj_none())) {
+            break
+          }
+          if same(prepare_ns, obj_none()) {
+            // Complete the readiness round trip before selecting the sample.
+            // Drain feedback queued while ELF was starting its task.
+            prepare_ns = prepare_arm_link()
+            ignore(call(v_reader, "take", [int(256L)]))
+            v_last = obj_none()
+          }
         }
         ignore(call(dependency("time"), "sleep", [real(0.002)]))
       }
@@ -330,6 +355,7 @@ fn preflight_main() -> V raise {
         truth(op("eq", [invoke(built("len"), [v_found]), int(3L)])) &&
         truth(op("gt", [v_good, int(300L)])) &&
         !same(v_first, obj_none()) &&
+        !same(v_last, obj_none()) &&
         truth(
           op("ge", [
             op("sub", [call(dependency("time"), "monotonic", []), v_first]),
@@ -369,6 +395,13 @@ fn preflight_main() -> V raise {
         ),
         "endpoints belong to different participants",
       )
+      let opening = if arm_opening {
+        let result = exchange_arm_opening(last_stamp, last_received, v_last)
+        set(result, txt("prepare_ns"), prepare_ns)
+        result
+      } else {
+        obj_none()
+      }
       ignore(
         call(v_output, "write_text", [
           op("add", [
@@ -377,7 +410,14 @@ fn preflight_main() -> V raise {
               "dumps",
               [
                 dict([
-                  (txt("passed"), flag(true)),
+                  (
+                    txt("passed"),
+                    if arm_opening {
+                      get(opening, txt("opening_accepted"))
+                    } else {
+                      flag(true)
+                    },
+                  ),
                   (txt("created_epoch"), call(dependency("time"), "time", [])),
                   (txt("peer_prefix"), v_prefix),
                   (txt("status_guid"), get(v_found, txt("Robot_Status_Topic"))),
@@ -388,6 +428,8 @@ fn preflight_main() -> V raise {
                     invoke(built("list"), [invoke(built("range"), [int(24L)])]),
                   ),
                   (txt("last_motors"), v_last),
+                  (txt("source_ns"), last_stamp),
+                  (txt("arm_return"), opening),
                   (txt("command_writers_created"), flag(false)),
                   (txt("discovered_publications"), v_publications),
                   (txt("discovered_subscriptions"), v_subscriptions),

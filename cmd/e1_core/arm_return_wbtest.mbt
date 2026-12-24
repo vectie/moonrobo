@@ -11,6 +11,8 @@ fn arm_packet(ms : Int64, q : Array[Double]) -> Json {
 test "ELF returns the signed opening, separates SDK and requested changes, and stops on demand" {
   let q = opening_arm()
   let task = ArmReturn::new()
+  assert_eq(task.advance({ "kind": "prepare" }, 0L), { "kind": "prepared" })
+  assert_true(task.session is None)
   let first = task.advance(arm_packet(0L, q), 6000L)
   guard first
     is {

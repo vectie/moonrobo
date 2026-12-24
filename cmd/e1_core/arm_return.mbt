@@ -17,6 +17,9 @@ fn ArmReturn::advance(
   event : Json,
   now : Int64,
 ) -> Json raise {
+  if event is { "kind": "prepare", .. } && self.session is None {
+    return { "kind": "prepared" }
+  }
   if event is { "kind": "stop", .. } {
     if self.session is Some(owner) {
       ignore(owner.stop())

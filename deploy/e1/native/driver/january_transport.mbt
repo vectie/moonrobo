@@ -1125,6 +1125,11 @@ fn january_transport_command_timestamp_ns(
 
 ///|
 fn january_transport_main() -> V raise {
+  // Bind the exact live opening before creating any motor or mode writers.
+  // The opening exchange alone never grants a powered stage.
+  if @env.args()[:] is [_, "january_transport", "--arm-opening", _] {
+    return arm_opening_main()
+  }
   let mut v_ap = obj_none()
   let mut v_args = obj_none()
   let mut v_actor_validator = obj_none()
