@@ -1,5 +1,21 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Powered LookAtHand with five-frame following
+
+- ELF ran the stage directly over `eth0`. The recorded targets held
+  all 23 positions during the opening, then changed only both shoulder
+  rolls during boundary return. Just before lift, the roll targets
+  were −0.011° and +0.005°. Feedback was −3.202° and +3.158°.
+- The first lift target was at 13.002 s. At 17.335 s the planner
+  stopped on motor 2 (left shoulder yaw). The latest target was
+  −6.307° and the first five outlying feedback frames reported
+  −1.279°, a 5.028° difference.
+- The sender published 8,082 motor frames and one mode request before
+  deleting its DDS participant. The independent capture retained
+  1,046 samples during the three-second observation after disconnect.
+  Physical handback is for the on-site operator to verify. The ELF run
+  files are in `~/moonrobo/e1-core/runs/look-left-five-cOPeL0Oc`.
+
 ## 2026-12-24 · Single-packet ankle roll excursions
 
 - The powered `look-left` capture contains isolated excursions on both
