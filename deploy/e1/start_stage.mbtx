@@ -48,6 +48,9 @@ async fn main {
     )
   }
   let live = kind == "live"
+  let robot_interface = @env.get_env_var("MOONROBO_E1_ROBOT_INTERFACE").unwrap_or(
+    "eno1",
+  )
   guard @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_PROFILE") is None ||
     stage == "supported-elbow" else {
     fail("supported elbow profile is stage-specific")
@@ -87,6 +90,8 @@ async fn main {
       stage,
       "--peer-prefix",
       peer,
+      "--robot-interface",
+      robot_interface,
       "--ready",
       dir + "/ready.json",
       "--receipt",
@@ -211,7 +216,7 @@ async fn main {
             "/usr/bin/tcpdump",
             "--immediate-mode",
             "-i",
-            "eno1",
+            robot_interface,
             "-p",
             "-n",
             "-U",
@@ -462,7 +467,11 @@ async fn main {
             "max_kernel_arrival_to_planner_feed": max_status_pipeline_age_ms.to_string(),
             "max_planner_pipe_write": max_planner_write_ms.to_string(),
           },
-          "operator_action": if live { "confirm handheld factory control after disconnect" } else { Json::null() },
+          "operator_action": if live {
+            "confirm handheld factory control after disconnect"
+          } else {
+            Json::null()
+          },
         }
         @fs.write_file(
           dir + "/session.json",

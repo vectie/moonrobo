@@ -1254,6 +1254,14 @@ fn january_transport_main() -> V raise {
       kw=fields([("required", flag(true))]),
     ),
   )
+  ignore(
+    call(
+      v_ap,
+      "add_argument",
+      [txt("--robot-interface")],
+      kw=fields([("default", txt("eno1"))]),
+    ),
+  )
   v_args = call(v_ap, "parse_args", [])
   v_actor_validator = obj_none()
   v_supported_validator = obj_none()
@@ -1377,7 +1385,7 @@ fn january_transport_main() -> V raise {
           int(35093L),
           call(dependency("struct"), "pack", [
             txt("256s"),
-            raw(b"\x65\x6e\x6f\x31"),
+            call(attr(v_args, "robot_interface"), "encode", []),
           ]),
         ])
         ensure(
@@ -1389,7 +1397,7 @@ fn january_transport_main() -> V raise {
               txt("192.168.55.101"),
             ]),
           ),
-          "january_transport_main guard 8",
+          "robot interface must have 192.168.55.101",
         )
       },
     )
