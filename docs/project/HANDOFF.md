@@ -1,5 +1,19 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Motor frame encoding on ELF
+
+- [Local encoder pipeline](../../firmware/e1/README.md#motor-frame-encoding-on-elf)
+  runs on `.192`. Its packet constructor is shared with the existing
+  January sender. The reader and deployment connection bypassed Atlas.
+- Source `1798123679310208183` supplied the opening from 582 received
+  samples. The selected sample contained 23 body motor readings with
+  zero error codes. The timeline kept the left elbow at its measured
+  value through the three-second hold and ten-second shoulder return.
+  The encoder produced 1,401 frames through 28 seconds in software.
+- The live January entry still validates its existing stage set. The
+  encoder only prepares packets in memory. No mode or motor command
+  was sent, and powered motion was not observed.
+
 ## 2026-12-24 · Nearest-boundary left-hand reference
 
 - [`bench look-left --nearest`](../../firmware/e1/README.md#nearest-boundary-lookathand)
