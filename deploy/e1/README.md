@@ -66,11 +66,12 @@ local sample receipt. The reader closes the task after that reference
 and creates no command writer. This does not verify takeover, loaded
 stability, a physical stop or handback.
 
-The previous Atlas `inspect-opening` classifier has been removed. The
-[ELF reference task](../../firmware/e1/README.md#three-axis-return)
-reports SDK differences and the requested three-axis changes separately.
-A positive elbow reading can be in SDK range and still have zero as its
-requested endpoint.
+After the exchange ends, the reader writes `<receipt>.joints.md`
+from the saved receipt. This separate process lists feedback presence
+and raw error codes for IDs 0–22. It does not compare angles, select
+actions or indicate drive enablement. Logging errors go to stderr.
+Regenerate the same log from a saved opening with
+`bin/e1_core joint-log "$(cat opening.json)" > opening.json.joints.md`.
 
 ## Nearest in-range pose
 

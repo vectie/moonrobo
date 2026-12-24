@@ -36,9 +36,9 @@ The [board task](../../cmd/e1_core/arm_return.mbt) starts with `arm-ready`.
 After an optional `prepare` / `prepared` exchange, each `arm-feedback`
 carries an advancing source timestamp and 23 SDK angles. The initial
 `arm-reference` has phase `hold` and copies the measured row exactly.
-`sdk_differences` lists the differences from the SDK table.
-`zero_return` lists the nonzero axes in the requested task. These lists
-can differ when an angle is in range and the requested endpoint is zero.
+The [motor feedback log](../../deploy/e1/README.md#direct-elf-opening)
+is generated separately after receipt capture. It has no role in
+choosing tasks or advancing phases.
 
 With continuing feedback, the [shared session](core/arm_return.mbt)
 waits for settling. It takes the settled positions of IDs 1, 3 and 12
@@ -89,8 +89,7 @@ bin/link receive /tmp/e1-mirror --camera --stream eth0 |
 ```
 
 `--camera` selects the faster mirror cadence. The recorder starts
-separately. `sample.left_arm_boundary` compares the measured row to the
-ready pose. The [observer](../../cmd/e1_core/observe.mbt) uses measured
+separately. The [observer](../../cmd/e1_core/observe.mbt) uses measured
 waist and arm angles to project the wrist and tip into the estimated
 640 × 480 image. `in_frame` requires both projections inside the image.
 Only a camera frame can establish actual visibility.

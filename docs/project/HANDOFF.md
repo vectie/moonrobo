@@ -17,9 +17,11 @@
   `CPATH`. Overriding the distribution's entire `CFLAGS` changed the
   build and caused an assertion in `serdata_to_sample` during reception.
 - A former sender check incorrectly applied the January fold's zero
-  elbow ceiling to raw measurements. The reader now preserves every
-  angle and ELF reports SDK differences separately from requested zeros.
-  The observer also used to label all streams `eno1`.
+  elbow ceiling to raw measurements. The reader preserves every angle.
+  Only feedback presence and raw error codes go into the separate
+  [motor log](../qualification/E1_MOTOR_FEEDBACK_20261224.md).
+  The log cannot confirm drive enablement.
+  The log runs after the session and supplies no inputs to it.
 - [Direct measurements](../qualification/E1_LOOK_AT_HAND_20261219.md#direct-elf-feedback--24-december)
   matched 328 complete observer events and four one-shot references.
   Keep source timestamps as strings. E1 and ELF differed by roughly
