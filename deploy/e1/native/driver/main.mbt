@@ -12,7 +12,6 @@ fn run(args : Array[String]) -> Unit raise {
   ignore(
     match args[1] {
       "verify-codec" => verify_codec()
-      "inspect-opening" => inspect_opening()
       "january_transport" => january_transport_main()
       "e1_status_packets" => e1_status_packets_main()
       "e1_command_packets" => e1_command_packets_main()
@@ -21,7 +20,12 @@ fn run(args : Array[String]) -> Unit raise {
       "robot_fixture" => robot_fixture_main()
       "receive" => receive_main(camera=args.get(3) == Some("--camera"))
       "observe" => observe_main()
-      "preflight" => preflight_main()
+      "preflight" | "arm-opening" => {
+        guard args.length() == 3 else {
+          fail("expected an output path for \{args[1]}")
+        }
+        read_live_status(args[2], arm_opening=args[1] == "arm-opening")
+      }
       _ => fail("Unknown E1 command")
     },
   )

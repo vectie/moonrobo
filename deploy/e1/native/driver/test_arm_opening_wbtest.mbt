@@ -22,9 +22,9 @@ test "arm opening binds to 23 physical positions and the original status timesta
   boot()
   let (input, reference) = arm_pair()
   let report = arm_opening_result(input, reference, int(40000000L))
-  assert_true(truth(get(report, txt("opening_accepted"))))
+  assert_true(truth(get(report, txt("fresh"))))
   let stale = arm_opening_result(input, reference, int(40000001L))
-  assert_false(truth(get(stale, txt("opening_accepted"))))
+  assert_false(truth(get(stale, txt("fresh"))))
   let testcase = call(dependency("unittest"), "TestCase", [])
   for fault in ["stamp", "position", "phase", "reserved"] {
     let (measurement, row) = arm_pair()
@@ -42,7 +42,7 @@ test "arm opening binds to 23 physical positions and the original status timesta
 }
 
 ///|
-test "matching signed measurements reach the sender interval check without projection" {
+test "Atlas preserves both roll offsets and positive elbow pitch without a local pose policy" {
   boot()
   let (input, reference) = arm_pair()
   for (id, pos) in [(1L, -0.09289), (3L, 0.00019073486328125), (12L, 0.02575)] {
@@ -50,14 +50,10 @@ test "matching signed measurements reach the sender interval check without proje
     set(get(reference, txt("positions_rad_sdk_order")), int(id), real(pos))
   }
   let report = arm_opening_result(input, reference, int(2300000L))
-  assert_false(truth(get(report, txt("opening_accepted"))))
   assert_true(truth(get(report, txt("fresh"))))
-  assert_true(
-    truth(
-      op("eq", [
-        get(report, txt("outside_slots")),
-        sequence([int(1L), int(3L), int(12L)]),
-      ]),
-    ),
-  )
+  assert_true(truth(get(report, txt("matched"))))
+  assert_true(same(get(report, txt("reference")), reference))
+  for key in ["outside_slots", "opening_accepted", "passed"] {
+    assert_false(truth(op("contains", [report, txt(key)])))
+  }
 }

@@ -18,7 +18,7 @@ fn preflight_endpoint_summary(v_ep : V) -> V raise {
 }
 
 ///|
-fn preflight_main(arm_opening~ : Bool = false) -> V raise {
+fn read_live_status(output : String, arm_opening~ : Bool) -> V raise {
   let mut last_stamp = obj_none()
   let mut last_received = obj_none()
   let mut prepare_ns = obj_none()
@@ -46,17 +46,11 @@ fn preflight_main(arm_opening~ : Bool = false) -> V raise {
   let mut v_i = obj_none()
   let mut v_m = obj_none()
   let mut v_prefix = obj_none()
-  v_output = call(dependency("pathlib"), "Path", [
-    get(
-      attr(dependency("sys"), "argv"),
-      if arm_opening {
-        int(2L)
-      } else {
-        int(1L)
-      },
-    ),
-  ])
-  ensure(!truth(call(v_output, "exists", [])), "preflight_main guard 1")
+  v_output = call(dependency("pathlib"), "Path", [txt(output)])
+  ensure(!truth(call(v_output, "exists", [])), "output already exists")
+  if arm_opening {
+    await_arm_ready()
+  }
   v_p = invoke(attr(dependency("cyclonedds.domain"), "DomainParticipant"), [
     int(0L),
   ])
@@ -395,12 +389,43 @@ fn preflight_main(arm_opening~ : Bool = false) -> V raise {
         ),
         "endpoints belong to different participants",
       )
-      let opening = if arm_opening {
-        let result = exchange_arm_opening(last_stamp, last_received, v_last)
-        set(result, txt("prepare_ns"), prepare_ns)
-        result
+      let report = if arm_opening {
+        arm_opening_receipt(
+          last_stamp, last_received, v_last, prepare_ns, v_good,
+        )
       } else {
-        obj_none()
+        dict([
+          (txt("passed"), flag(true)),
+          (txt("created_epoch"), call(dependency("time"), "time", [])),
+          (txt("peer_prefix"), v_prefix),
+          (txt("status_guid"), get(v_found, txt("Robot_Status_Topic"))),
+          (txt("expected_reader_types"), v_expected),
+          (txt("received_samples"), v_good),
+          (
+            txt("motor_ids"),
+            invoke(built("list"), [invoke(built("range"), [int(24L)])]),
+          ),
+          (txt("last_motors"), v_last),
+          (txt("command_writers_created"), flag(false)),
+          (txt("discovered_publications"), v_publications),
+          (txt("discovered_subscriptions"), v_subscriptions),
+          (
+            txt("holding_effort"),
+            invoke(
+              built("dict"),
+              [],
+              kw=fields([
+                ("reported_torque_min_nm", v_torque_min),
+                ("reported_torque_max_nm", v_torque_max),
+                ("nonzero_reported_torque_samples", v_torque_nonzero),
+                ("factory_commanded_effort_available", flag(false)),
+                ("reported_torque_semantics_qualified", flag(false)),
+                ("zero_reported_torque_proves_zero_load", flag(false)),
+              ]),
+            ),
+          ),
+          (txt("physical_controller_mode"), txt("operator must identify")),
+        ])
       }
       ignore(
         call(v_output, "write_text", [
@@ -408,52 +433,7 @@ fn preflight_main(arm_opening~ : Bool = false) -> V raise {
             call(
               dependency("json"),
               "dumps",
-              [
-                dict([
-                  (
-                    txt("passed"),
-                    if arm_opening {
-                      get(opening, txt("opening_accepted"))
-                    } else {
-                      flag(true)
-                    },
-                  ),
-                  (txt("created_epoch"), call(dependency("time"), "time", [])),
-                  (txt("peer_prefix"), v_prefix),
-                  (txt("status_guid"), get(v_found, txt("Robot_Status_Topic"))),
-                  (txt("expected_reader_types"), v_expected),
-                  (txt("received_samples"), v_good),
-                  (
-                    txt("motor_ids"),
-                    invoke(built("list"), [invoke(built("range"), [int(24L)])]),
-                  ),
-                  (txt("last_motors"), v_last),
-                  (txt("source_ns"), last_stamp),
-                  (txt("arm_return"), opening),
-                  (txt("command_writers_created"), flag(false)),
-                  (txt("discovered_publications"), v_publications),
-                  (txt("discovered_subscriptions"), v_subscriptions),
-                  (
-                    txt("holding_effort"),
-                    invoke(
-                      built("dict"),
-                      [],
-                      kw=fields([
-                        ("reported_torque_min_nm", v_torque_min),
-                        ("reported_torque_max_nm", v_torque_max),
-                        ("nonzero_reported_torque_samples", v_torque_nonzero),
-                        ("factory_commanded_effort_available", flag(false)),
-                        ("reported_torque_semantics_qualified", flag(false)),
-                        ("zero_reported_torque_proves_zero_load", flag(false)),
-                      ]),
-                    ),
-                  ),
-                  (
-                    txt("physical_controller_mode"),
-                    txt("operator must identify"),
-                  ),
-                ]),
-              ],
+              [report],
               kw=fields([("indent", int(2L))]),
             ),
             txt("\n"),

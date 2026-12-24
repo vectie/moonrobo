@@ -31,16 +31,14 @@ fn arm_opening_result(input : V, reference : V, age_ns : V) -> V raise {
     truth(op("eq", [positions, get(input, txt("measured_rad_sdk_order"))])),
     "ELF opening must match the selected E1 status exactly",
   )
-  let outside = sender_outside_slots(positions)
   let fresh = truth(op("le", [int(0L), age_ns])) &&
     truth(op("le", [age_ns, int(40000000L)]))
   fields([
     ("source_ns", stamp),
     ("reference", reference),
-    ("outside_slots", outside),
+    ("matched", flag(true)),
     ("receiver_to_reference_ns", age_ns),
     ("fresh", flag(fresh)),
-    ("opening_accepted", flag(fresh && !truth(outside))),
     ("motor_samples_sent", int(0L)),
     ("mode_requests_sent", int(0L)),
   ])
@@ -97,11 +95,31 @@ fn prepare_arm_link() -> V raise {
 }
 
 ///|
-fn arm_opening_main() -> V raise {
+fn await_arm_ready() -> Unit raise {
   let ready = arm_read()
   ensure(
     truth(op("eq", [get(ready, txt("kind")), txt("arm-ready")])),
     "expected ELF arm-return ready",
   )
-  preflight_main(arm_opening=true)
+}
+
+///|
+// This is a measurement receipt, never admission to a powered stage.
+fn arm_opening_receipt(
+  stamp : V,
+  received : V,
+  motors : V,
+  prepare_ns : V,
+  samples : V,
+) -> V raise {
+  let result = exchange_arm_opening(stamp, received, motors)
+  set(result, txt("prepare_ns"), prepare_ns)
+  fields([
+    ("kind", txt("arm-opening")),
+    ("source_ns", stamp),
+    ("received_samples", samples),
+    ("last_motors", motors),
+    ("arm_return", result),
+    ("command_writers_created", flag(false)),
+  ])
 }
