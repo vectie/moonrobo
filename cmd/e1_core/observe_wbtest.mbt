@@ -81,6 +81,7 @@ test "the ELF observer reports a real link loss without inventing a pose" {
     end
     is Some(
       {
+        "interface": "eno1",
         "samples": 0,
         "last_good": Null,
         "reason": "no-carrier",
@@ -128,4 +129,22 @@ test "a timed mirror without a joint map cannot stand in for SDK order" {
   let result = Ok(state.receive(frame)) catch { e => Err(e) }
   assert_true(result is Err(_))
   assert_eq(state.samples, 0)
+}
+
+///|
+test "an ELF stream keeps the direct interface through feedback and EOF" {
+  let state = Observer::new()
+  let (header, frame) = mirror_fixture()
+  guard header is { "ids": ids, .. } else { fail("missing fixture map") }
+  ignore(
+    state.receive({ "interface": "eth0", "kind": "joint-map", "ids": ids }),
+  )
+  assert_true(
+    state.receive(frame)
+    is Some({ "interface": "eth0", "kind": "feedback", .. }),
+  )
+  assert_true(
+    state.end_stream("end-of-stream")
+    is { "interface": "eth0", "samples": 1, .. },
+  )
 }

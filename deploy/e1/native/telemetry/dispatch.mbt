@@ -1,7 +1,15 @@
 ///|
 pub fn request(args : Array[String]) -> V raise {
   match args[1] {
-    "receive" => receive_main(camera=args.get(3) == Some("--camera"))
+    "receive" =>
+      match args[2:] {
+        [_] => receive_main(camera=false)
+        [_, "--camera"] => receive_main(camera=true)
+        [_, "--stream", link] => receive_main(camera=false, stream=link)
+        [_, "--camera", "--stream", link] =>
+          receive_main(camera=true, stream=link)
+        _ => fail("expected receive DIR [--camera] [--stream INTERFACE]")
+      }
     "observe" => observe_main()
     "preflight" | "arm-opening" => {
       guard args.length() == 3 else {

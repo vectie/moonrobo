@@ -5,6 +5,7 @@ extern "c" fn read_line(buffer : FixedArray[Byte]) -> Int32 = "moonrobo_e1_read_
 ///|
 priv struct Observer {
   rig : @hand.SdkRig?
+  mut interface : Json
   mut ids : Map[String, Int32]?
   mut last : Json
   mut samples : Int32
@@ -12,7 +13,7 @@ priv struct Observer {
 
 ///|
 fn Observer::new(rig? : @hand.SdkRig) -> Observer {
-  { rig, ids: None, last: Json::null(), samples: 0, }
+  { rig, interface: Json::null(), ids: None, last: Json::null(), samples: 0, }
 }
 
 ///|
@@ -43,7 +44,7 @@ fn measured_left_hand(rig : @hand.SdkRig, q : Array[Double]) -> Json raise {
 ///|
 fn Observer::end_stream(self : Observer, reason : String) -> Json {
   {
-    "interface": "eno1",
+    "interface": self.interface,
     "kind": "disconnected",
     "reason": Json(reason),
     "samples": Json(self.samples),
@@ -58,12 +59,16 @@ fn Observer::end_stream(self : Observer, reason : String) -> Json {
 fn Observer::receive(self : Observer, event : Json) -> Json? raise {
   match event {
     {
-      "interface": "eno1",
+      "interface": String(link),
       "kind": "disconnected",
       "reason": String(reason),
       ..
-    } => Some(self.end_stream(reason))
-    { "interface": "eno1", "kind": "joint-map", "ids": ids, .. } => {
+    } => {
+      self.interface = Json(link)
+      Some(self.end_stream(reason))
+    }
+    { "interface": String(link), "kind": "joint-map", "ids": ids, .. } => {
+      self.interface = Json(link)
       self.ids = Some(@json.from_json(ids))
       None
     }
@@ -103,7 +108,7 @@ fn Observer::receive(self : Observer, event : Json) -> Json? raise {
       self.last = Json(sample)
       self.samples += 1
       Some({
-        "interface": "eno1",
+        "interface": self.interface,
         "kind": "feedback",
         "sample": self.last,
         "physical_output": false,

@@ -20,7 +20,18 @@ fn receive_save(v_path : V, v_value : V) -> V raise {
 }
 
 ///|
-fn receive_main(camera~ : Bool) -> V raise {
+fn stream_event(event : V) -> Unit raise {
+  ignore(
+    invoke(
+      built("print"),
+      [call(dependency("json"), "dumps", [event])],
+      kw=fields([("flush", flag(true))]),
+    ),
+  )
+}
+
+///|
+fn receive_main(camera~ : Bool, stream? : String) -> V raise {
   let mut v_out = obj_none()
   let mut v_mapping = obj_none()
   let mut v_participant = obj_none()
@@ -150,13 +161,23 @@ fn receive_main(camera~ : Bool) -> V raise {
               v_schema,
             ]),
           ])
-          ignore(
-            invoke(
-              built("print"),
-              [txt("Subscribed read-only E1 status")],
-              kw=fields([("flush", flag(true))]),
-            ),
-          )
+          if stream is Some(link) {
+            stream_event(
+              fields([
+                ("kind", txt("joint-map")),
+                ("interface", txt(link)),
+                ("ids", v_mapping),
+              ]),
+            )
+          } else {
+            ignore(
+              invoke(
+                built("print"),
+                [txt("Subscribed read-only E1 status")],
+                kw=fields([("flush", flag(true))]),
+              ),
+            )
+          }
           break
         }
         ignore(call(dependency("time"), "sleep", [real(0.015)]))
@@ -171,6 +192,7 @@ fn receive_main(camera~ : Bool) -> V raise {
       v_orientation0 = value_4
       v_stamp = int(0L)
       v_last_write = real(0.0)
+      let started = call(dependency("time"), "monotonic", [])
       while true {
         ignore(call(dependency("time"), "sleep", [real(0.02)]))
         v_samples = {
@@ -191,6 +213,25 @@ fn receive_main(camera~ : Bool) -> V raise {
           collection_5
         }
         if !truth(v_samples) {
+          if stream is Some(link) {
+            // Preserve the follower's feedback expiry on a direct pipe.
+            let last = if truth(v_last_write) { v_last_write } else { started }
+            if truth(
+                op("ge", [
+                  op("sub", [call(dependency("time"), "monotonic", []), last]),
+                  real(0.8),
+                ]),
+              ) {
+              stream_event(
+                fields([
+                  ("kind", txt("disconnected")),
+                  ("interface", txt(link)),
+                  ("reason", txt("no-fresh-feedback")),
+                ]),
+              )
+              break
+            }
+          }
           continue
         }
         v_sample = invoke(
@@ -281,23 +322,25 @@ fn receive_main(camera~ : Bool) -> V raise {
               real(0.08),
             ]),
           ) {
-          ignore(
-            receive_save(
-              op("truediv", [v_out, txt("latest.json")]),
-              invoke(
-                built("dict"),
-                [],
-                kw=fields([
-                  ("source_ns", invoke(built("str"), [v_stamp])),
-                  ("names", invoke(built("list"), [v_mapping])),
-                  ("q", v_q),
-                  ("ori", v_orientation),
-                  ("baseline", v_baseline),
-                  ("baseline_ori", v_orientation0),
-                ]),
-              ),
-            ),
-          )
+          let latest = op("truediv", [v_out, txt("latest.json")])
+          let sample = fields([
+            ("source_ns", invoke(built("str"), [v_stamp])),
+            ("names", invoke(built("list"), [v_mapping])),
+            ("q", v_q),
+            ("ori", v_orientation),
+            ("baseline", v_baseline),
+            ("baseline_ori", v_orientation0),
+          ])
+          ignore(receive_save(latest, sample))
+          if stream is Some(_) {
+            let stamp = attr(call(latest, "stat", []), "st_mtime_ns")
+            stream_event(
+              fields([
+                ("mirror_ms", op("floordiv", [stamp, int(1000000L)])),
+                ("status", sample),
+              ]),
+            )
+          }
           v_last_write = call(dependency("time"), "monotonic", [])
         }
       }
