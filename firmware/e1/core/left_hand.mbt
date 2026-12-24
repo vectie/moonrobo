@@ -1,6 +1,6 @@
 ///|
-// Project only the outliers. Do not move an in-range shoulder toward zero
-// or turn a leg discrepancy into a leg movement during arm preparation.
+// The three named axes start at settled feedback, even when already in
+// range. Keep every other reference at its original acquisition value.
 fn prepare_arm(
   opening : Array[Double],
   settled : Array[Double],
@@ -8,39 +8,25 @@ fn prepare_arm(
   let start = opening.copy()
   let ready = @pose.left_arm_ready_rad(settled)
   let initial = @pose.left_arm_ready_rad(opening)
-  let changed = []
   for i, angle in settled {
-    if angle != ready[i] || opening[i] != initial[i] {
-      guard i is (1 | 3 | 12) else {
-        fail("left arm preparation cannot move E1 slot \{i}")
-      }
+    if i is (1 | 3 | 12) {
       start[i] = angle
-      changed.push(i)
+    } else if angle != ready[i] || opening[i] != initial[i] {
+      fail("left arm preparation cannot move E1 slot \{i}")
     }
   }
-  let duration = if changed.is_empty() { 0L } else { @pose.SHOULDER_RETURN_MS }
-  {
-    duration_ms: duration,
-    at_ms: ms => {
-      let reference = start.copy()
-      for i in changed {
-        reference[i] = if ms >= duration {
-          ready[i]
-        } else if ms <= 0L {
-          start[i]
-        } else {
-          start[i] +
-          (ready[i] - start[i]) * ms.to_double() / duration.to_double()
-        }
-      }
-      reference
-    },
+  let path = @pose.ShoulderReturn::for_left_hand(start)
+  let duration = if start == path.at_ms(@pose.SHOULDER_RETURN_MS) {
+    0L
+  } else {
+    @pose.SHOULDER_RETURN_MS
   }
+  { duration_ms: duration, at_ms: ms => path.at_ms(ms), }
 }
 
 ///|
-/// A single software ownership interval spans the opening hold, boundary
-/// recovery and slow lift. The previous endpoint remains held until the
+/// A single software ownership interval spans the opening hold, three-axis
+/// zero return and slow lift. The previous endpoint remains held until the
 /// measured row is both settled and on the permitted side of each boundary.
 pub fn[R : @body.Kinematics] left_hand_session(
   rig : R,

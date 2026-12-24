@@ -1,6 +1,5 @@
 ///|
-fn ready_changes(q : Array[Double]) -> Json raise {
-  let end = @pose.left_arm_ready_rad(q)
+fn angle_changes(q : Array[Double], end : Array[Double]) -> Json {
   let changes : Array[Json] = []
   for id, angle in q {
     if angle != end[id] {
@@ -15,6 +14,11 @@ fn ready_changes(q : Array[Double]) -> Json raise {
 }
 
 ///|
+fn ready_changes(q : Array[Double]) -> Json raise {
+  angle_changes(q, @pose.left_arm_ready_rad(q))
+}
+
+///|
 // The one-tick software joint model uses a deterministic 20 ms clock.
 // Return a measurement summary, never a motor record or a hold receipt.
 fn left_hand_bench(rig : @hand.SdkRig, opening : Array[Double]) -> Json raise {
@@ -25,7 +29,9 @@ fn left_hand_bench(rig : @hand.SdkRig, opening : Array[Double]) -> Json raise {
     settle_ms=500L,
     band_rad=0.0001,
   )
-  let ready = @pose.left_arm_ready_rad(opening)
+  let ready = @pose.ShoulderReturn::for_left_hand(opening).at_ms(
+    @pose.SHOULDER_RETURN_MS,
+  )
   let mut feedback = opening.copy()
   let mut lift : Int64? = None
   let mut entry : Int64? = None
@@ -74,6 +80,7 @@ fn left_hand_bench(rig : @hand.SdkRig, opening : Array[Double]) -> Json raise {
           "scenario": "look-left",
           "physical_output": false,
           "boundary": ready_changes(opening),
+          "zero_return": angle_changes(opening, ready),
           "lift_start_ms": Json(start_ms.to_int()),
           "first_in_frame_ms_from_lift": Json(entry_ms.to_int()),
           "projected_dwell_samples": Json(held),

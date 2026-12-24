@@ -42,6 +42,29 @@ test "one ownership interval returns all three outliers before the slow reach" {
 }
 
 ///|
+test "in-range shoulders and elbow still return to zero before the lift" {
+  let q = opening_arm()
+  q[1] = 0.05
+  q[3] = -0.18
+  q[12] = -0.032
+  let report = left_hand_bench(left_rig(), q)
+  assert_true(
+    report
+    is {
+      "boundary": [],
+      "zero_return": [
+        { "slot": 1, "to_deg": 0, .. },
+        { "slot": 3, "to_deg": 0, .. },
+        { "slot": 12, "to_deg": 0, .. },
+      ],
+      "lift_start_ms": 11020,
+      "returned_to_ready": True,
+      ..
+    },
+  )
+}
+
+///|
 test "settled feedback starts the line and all other opening references stay fixed" {
   let q = opening_arm()
   let session = @control.left_hand_session(
@@ -53,6 +76,8 @@ test "settled feedback starts the line and all other opening references stay fix
   )
   let settled = q.copy()
   settled[1] -= 0.02
+  settled[3] = -0.04
+  settled[12] = -0.09
   settled[8] += 0.01
   guard session.tick(20L, settled) is Reference(hold) else { fail("hold") }
   assert_eq(hold, q)
