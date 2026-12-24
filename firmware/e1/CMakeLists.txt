@@ -25,6 +25,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/motor_codec.c")
   target_link_libraries(motor_codec PRIVATE ${CMAKE_DL_LIBS})
 endif()
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/driver.c")
+  e1_program(e1_sender driver.c abi.c)
+  target_link_libraries(e1_sender PRIVATE ${CMAKE_DL_LIBS})
+  install(FILES start_stage.mbtx DESTINATION .)
+endif()
+
 enable_testing()
 foreach(scenario IN ITEMS normal stop blocked)
   add_test(NAME bench-${scenario} COMMAND e1_core bench ${scenario})

@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-24 · LookAtHand sender on ELF
+
+- The `--with-sender` build adds `bin/e1_sender` and the core's
+  `look-left-live` input. The [new stage](../../deploy/e1/README.md#shadow-and-explicit-powered-stages)
+  uses the existing January publication and stop loop. The stage
+  coordinator supplies current decoded feedback.
+- The sender reuses the current full-body handback requirement.
+  An elbow-only commissioning record does not cover this gesture.
+  Building the sender and running the telemetry service never open
+  its motor or mode writers.
+
 ## 2026-12-24 · Continuous motor readings on ELF
 
 - The user service `moonrobo-e1-telemetry.service` runs

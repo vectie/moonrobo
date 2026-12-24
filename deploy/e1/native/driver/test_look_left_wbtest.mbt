@@ -46,11 +46,12 @@ test "look-left keeps an in-range elbow fixed through recovery and limits the li
   let midpoint = initial.copy()
   midpoint[1] = -0.04
   midpoint[12] = 0.01
+  let previous = left_meta(7980L, end, sample)
   let transfer = left_meta(8000L, end, sample)
-  validate_left_reference(transfer, left_rows(midpoint), baseline, opening)
+  validate_left_reference(transfer, left_rows(midpoint), baseline, previous)
   midpoint[3] = 0.0
   let rejected = try {
-    validate_left_reference(transfer, left_rows(midpoint), baseline, opening)
+    validate_left_reference(transfer, left_rows(midpoint), baseline, previous)
     false
   } catch {
     _ => true

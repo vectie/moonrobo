@@ -10,13 +10,14 @@ import {
 /// Export the MoonBit native build as a self-contained source directory for
 /// a Linux host with a C compiler. Device access and SSH are outside staging.
 async fn main {
-  let (output, with_link, with_codec) = match @env.args()[1:] {
-    [output] => (output, false, false)
-    [output, "--with-link"] => (output, true, false)
-    [output, "--with-motor-codec"] => (output, true, true)
+  let (output, components) = match @env.args()[1:] {
+    [output] => (output, [])
+    [output, "--with-link"] => (output, ["link"])
+    [output, "--with-motor-codec"] => (output, ["link", "motor_codec"])
+    [output, "--with-sender"] => (output, ["link", "driver"])
     _ =>
       fail(
-        "usage: stage_e1_core.mbtx NEW_DIRECTORY [--with-link|--with-motor-codec]",
+        "usage: stage_e1_core.mbtx NEW_DIRECTORY [--with-link|--with-motor-codec|--with-sender]",
       )
   }
   guard !@fs.exists(output) else { fail("output already exists") }
@@ -43,41 +44,25 @@ async fn main {
       ],
     ),
   ]
-  if with_link {
+  if !components.is_empty() {
     let native = "deploy/e1/native"
-    guard @process.run(
-        "moon",
-        ["build", "--target", "native", "--release", "link"],
-        cwd=native,
-      ) ==
-      0 else {
-      fail("E1 telemetry build failed")
+    let args = ["build", "--target", "native", "--release", ..components]
+    guard @process.run("moon", args, cwd=native) == 0 else {
+      fail("ELF transport build failed")
     }
-    files.push(
-      (
-        native + "/_build/native/release/build/vectie/e1-commission/link",
-        ["link.c"],
-      ),
-    )
+    for name in components {
+      files.push(
+        (
+          native + "/_build/native/release/build/vectie/e1-commission/" + name,
+          [name + ".c"],
+        ),
+      )
+    }
     files.push(("providers/cpython/bridge", ["abi.c"]))
     files.push(("deploy/e1", ["e1-joints.json", "dds-elf.example.xml"]))
   }
-  if with_codec {
-    let native = "deploy/e1/native"
-    guard @process.run(
-        "moon",
-        ["build", "--target", "native", "--release", "motor_codec"],
-        cwd=native,
-      ) ==
-      0 else {
-      fail("E1 motor codec build failed")
-    }
-    files.push(
-      (
-        native + "/_build/native/release/build/vectie/e1-commission/motor_codec",
-        ["motor_codec.c"],
-      ),
-    )
+  if components.contains("driver") {
+    files.push(("deploy/e1", ["start_stage.mbtx"]))
   }
   @fs.mkdir(output, recursive=true)
   for (dir, names) in files {

@@ -64,6 +64,7 @@ fn validate_left_reference(
   } else {
     let last = left_reference(previous)
     guard elapsed > last.elapsed_ms &&
+      elapsed - last.elapsed_ms <= 40 &&
       lift_ms == last.lift_ms &&
       reference.lift_end_rad == last.lift_end_rad else {
       fail("LookAtHand timeline or lift endpoint changed")

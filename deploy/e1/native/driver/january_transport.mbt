@@ -666,7 +666,9 @@ fn january_transport_validate_frame(
     }
   }
   if look_left {
-    validate_left_reference(v_row, v_motors, v_baseline, v_previous)
+    validate_left_reference(v_row, v_motors, v_baseline, v_previous) catch {
+      cause => ensure(false, cause.to_string())
+    }
     return v_motors
   }
   ensure(

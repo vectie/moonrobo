@@ -416,7 +416,7 @@ moon run --target native --release start_stage.mbtx live|shadow STAGE PREFLIGHT 
   HANDBACK_OR_DASH CONTROLLER_BINARY DECODER_LIBRARY MIRROR_DIR_OR_DASH
 ```
 
-The legacy January driver accepts seven stages. The independent `hold` stage, its shadow mode
+The January driver accepts the stages below. The independent `hold` stage, its shadow mode
 and its finite position-feedback trial were removed on 24 December 2026.
 Fixed targets and the settling interval within an elbow gesture remain.
 
@@ -429,12 +429,29 @@ Fixed targets and the settling interval within an elbow gesture remain.
 | `typing-elbows` | Yes | 60-second approach, two-second pause and 60-second return, requires prior handback |
 | `actor-elbows` | Yes | Default profile requires prior handback. The [supported profile](#supported-live-inference-elbows) has separate evidence requirements. |
 | `supported-elbow` | Yes | [Supported elbow trial](#explicitly-supported-elbow-trial) with its own profile and matching audit |
+| `look-left` | No | ELF whole-body opening, nearest-boundary return and left LookAtHand. Uses the existing handback admission. |
 
 Stages requiring prior handback still need a fresh, completed physical
 hold and operator confirmation through `HANDBACK_OR_DASH`. The current
 deployment cannot produce that prerequisite. The retained
 `confirm_handback.mbtx` checks historical receipt structure and freshness.
 A position vector from ELF cannot satisfy it.
+
+For `look-left`, use the `e1_core` binary as the coordinator's
+controller. Set `MOONROBO_E1_DIR` to the ELF directory containing
+`scene.xml` and `MOONROBO_E1_BIN` to its `bin/e1_sender`. The
+`--with-sender` staging option builds both binaries. The coordinator
+uses decoded live status and writes the same status and target logs as
+the other stages. Use that coordinator capture during a powered run.
+The independent `link record` stream is the receive-only path outside
+that run.
+
+The stage holds the measured opening for 3 seconds. If a joint needs
+correction, the core interpolates to the nearest SDK boundary over 10
+seconds. In-range joints keep their original references until the slow
+left-arm rise begins. The sender checks the planned path and retains
+its command freshness and stop behavior. A completed sender result
+is still followed by a physical handback observation.
 
 Shadow uses a file sink. Drum and typing shadows simulate elbow tracking.
 Actor shadows retain measured feedback.
