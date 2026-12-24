@@ -1442,12 +1442,7 @@ fn january_transport_main() -> V raise {
       )
     } else if truth(
         op("contains", [
-          tuple([
-            txt("elbow"),
-            txt("typing-elbows"),
-            txt("actor-elbows"),
-            txt("look-left"),
-          ]),
+          tuple([txt("elbow"), txt("typing-elbows"), txt("actor-elbows")]),
           attr(v_args, "stage"),
         ]),
       ) {
@@ -1514,12 +1509,6 @@ fn january_transport_main() -> V raise {
       v_handback_profile = call(v_previous, "get", [
         txt("current_pose_commissioning"),
       ])
-      if truth(op("eq", [attr(v_args, "stage"), txt("look-left")])) {
-        ensure(
-          same(v_handback_profile, obj_none()),
-          "elbow-only handback does not qualify LookAtHand",
-        )
-      }
     }
   } else {
     ensure(

@@ -429,7 +429,7 @@ Fixed targets and the settling interval within an elbow gesture remain.
 | `typing-elbows` | Yes | 60-second approach, two-second pause and 60-second return, requires prior handback |
 | `actor-elbows` | Yes | Default profile requires prior handback. The [supported profile](#supported-live-inference-elbows) has separate evidence requirements. |
 | `supported-elbow` | Yes | [Supported elbow trial](#explicitly-supported-elbow-trial) with its own profile and matching audit |
-| `look-left` | No | ELF whole-body opening, nearest-boundary return and left LookAtHand. Uses the existing handback admission. |
+| `look-left` | No | ELF whole-body opening, nearest-boundary return and left LookAtHand using current preflight and feedback. |
 
 Stages requiring prior handback still need a fresh, completed physical
 hold and operator confirmation through `HANDBACK_OR_DASH`. The current
@@ -437,8 +437,8 @@ deployment cannot produce that prerequisite. The retained
 `confirm_handback.mbtx` checks historical receipt structure and freshness.
 A position vector from ELF cannot satisfy it.
 
-For `look-left`, use the `e1_core` binary as the coordinator's
-controller. Set `MOONROBO_E1_DIR` to the ELF directory containing
+For `look-left`, pass `-` in the handback argument and use the
+`e1_core` binary as the coordinator's controller. Set `MOONROBO_E1_DIR` to the ELF directory containing
 `scene.xml` and `MOONROBO_E1_BIN` to its `bin/e1_sender`. The
 `--with-sender` staging option builds both binaries. The coordinator
 uses decoded live status and writes the same status and target logs as

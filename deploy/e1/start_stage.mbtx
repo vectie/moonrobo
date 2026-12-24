@@ -121,12 +121,7 @@ async fn main {
     }
   }
   if live &&
-    (
-      stage == "elbow" ||
-      stage == "typing-elbows" ||
-      stage == "actor-elbows" ||
-      stage == "look-left"
-    ) {
+    (stage == "elbow" || stage == "typing-elbows" || stage == "actor-elbows") {
     sender_args.push("--handback-from")
     sender_args.push(handback_file)
   }

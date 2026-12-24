@@ -6,8 +6,9 @@
   `look-left-live` input. The [new stage](../../deploy/e1/README.md#shadow-and-explicit-powered-stages)
   uses the existing January publication and stop loop. The stage
   coordinator supplies current decoded feedback.
-- The sender reuses the current full-body handback requirement.
-  An elbow-only commissioning record does not cover this gesture.
+- The LookAtHand stage uses current preflight and decoded feedback.
+  Pass `-` for the coordinator's handback argument. Prior handback
+  stays part of the legacy elbow and actor workflows that require it.
   Building the sender and running the telemetry service never open
   its motor or mode writers.
 
