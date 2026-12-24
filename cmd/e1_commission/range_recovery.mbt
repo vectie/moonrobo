@@ -2,14 +2,15 @@
 /// Before the stationary check, the existing owner still controls the E1.
 /// A boundary is a recovery goal, never a replacement for encoder feedback.
 priv struct RangeRecovery {
+  fold_deg : Double
   mut previous : @ankle.Packet?
   mut pending : Array[Int32]
   mut first_request : Json?
 }
 
 ///|
-fn RangeRecovery::new() -> RangeRecovery {
-  { previous: None, pending: [], first_request: None, }
+fn RangeRecovery::new(fold_deg~ : Double = 0.0) -> RangeRecovery {
+  { fold_deg, previous: None, pending: [], first_request: None, }
 }
 
 ///|
@@ -47,7 +48,10 @@ fn RangeRecovery::observe(
       fail("packet continuity lost during range recovery")
     }
   }
-  let nearest = @e1_pose.nearest_pose_rad(p.q[:@e1_pose.JOINT_COUNT])
+  let nearest = @e1_pose.left_arm_ready_rad(
+    p.q[:@e1_pose.JOINT_COUNT],
+    fold_deg=self.fold_deg,
+  )
   let outside = []
   for slot, angle in nearest {
     if angle != p.q[slot] {
@@ -80,8 +84,9 @@ fn RangeRecovery::observe(
 async fn await_sdk_range(
   first : @ankle.Packet,
   startup_origin : Int64,
+  fold_deg~ : Double,
 ) -> (@ankle.Packet, Json, Int32) {
-  let recovery = RangeRecovery::new()
+  let recovery = RangeRecovery::new(fold_deg~)
   let mut p = first
   let mut waiting_packets = 0
   let log : &@io.Writer = @stdio.stderr

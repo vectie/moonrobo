@@ -190,12 +190,9 @@ pub fn Clip::validate(clip : Clip) -> Unit raise {
 }
 
 ///|
-pub fn Path::new(
-  clip : Clip,
+fn validate_stationary_records(
   hold : ArrayView[@low.MotorCommand],
-  suspended~ : Bool = false,
-) -> Path raise {
-  clip.validate()
+) -> Unit raise {
   guard hold.length() == 24 else {
     fail("complete stationary 24-slot hold required")
   }
@@ -213,6 +210,30 @@ pub fn Path::new(
   guard hold[ELBOW_SLOT].kp > 0.0 else {
     fail("elbow hold has no position gain")
   }
+}
+
+///|
+/// A stationary request has no future fold. Use the overlap of the E1
+/// degree table and the sender's stationary elbow interval.
+pub fn validate_stationary_hold(
+  hold : ArrayView[@low.MotorCommand],
+) -> Unit raise {
+  validate_stationary_records(hold)
+  let (lower, _) = sdk_travel_deg(ELBOW_SLOT).unwrap()
+  let position = hold[ELBOW_SLOT].position
+  guard position >= lower * RAD && position <= 0.0 else {
+    fail("left elbow hold outside the E1 ready interval")
+  }
+}
+
+///|
+pub fn Path::new(
+  clip : Clip,
+  hold : ArrayView[@low.MotorCommand],
+  suspended~ : Bool = false,
+) -> Path raise {
+  clip.validate()
+  validate_stationary_records(hold)
   let start = hold[ELBOW_SLOT].position
   guard clip.offset_degrees.all(d => {
     let target = start + d * RAD

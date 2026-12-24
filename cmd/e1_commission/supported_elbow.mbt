@@ -88,7 +88,7 @@ async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   // from the returned raw sample, never from the nearest-boundary calculation.
   let startup_origin = initial.arrival_ns / 1000000L
   let (start, range_recovery, waiting_packets) = if !shadow && pose is SdkStance {
-    await_sdk_range(initial, startup_origin)
+    await_sdk_range(initial, startup_origin, fold_deg=profile.amplitude_deg)
   } else {
     (initial, Json::null(), 0)
   }

@@ -1,4 +1,24 @@
 ///|
+test "arm preparation distinguishes SDK travel, absolute reach and relative fold" {
+  let q = Array::make(23, 0.0)
+  q[1] = -0.08
+  q[3] = 0.00019073486328125
+  q[12] = 0.025
+  q[14] = q[3]
+  q[22] = -0.17
+  assert_eq(@e1_pose.nearest_pose_rad(q)[3], q[3])
+  let ready = @e1_pose.left_arm_ready_rad(q)
+  for i, angle in ready {
+    assert_eq(angle, if i is (1 | 3 | 12) { 0.0 } else { q[i] })
+  }
+  assert_eq(@e1_pose.left_arm_ready_rad(ready), ready)
+  let rad = @e1_pose.RAD_PER_DEG
+  q[3] = -128 * rad
+  assert_eq(@e1_pose.left_arm_ready_rad(q)[3], q[3])
+  assert_eq(@e1_pose.left_arm_ready_rad(q, fold_deg=5)[3], -125 * rad)
+}
+
+///|
 test "nearest endpoint in either direction, inclusive bounds and exact interior" {
   let rad = @e1_pose.RAD_PER_DEG
   let limits_deg = { 1: (-5.0, 100.0) }

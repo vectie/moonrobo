@@ -24,6 +24,18 @@ fn hold_fixture() -> Array[@low.MotorCommand] {
 }
 
 ///|
+test "stationary admission checks only the held record, fold still checks its path" {
+  let hold = hold_fixture()
+  hold[3] = { ..hold[3], position: -130 * RAD, }
+  validate_stationary_hold(hold)
+  assert_true(rejected(() => ignore(Path::new(Clip::slow_fold_return(), hold))))
+  for pos in [0.00019073486328125, -131 * RAD] {
+    hold[3] = { ..hold[3], position: pos, }
+    assert_true(rejected(() => validate_stationary_hold(hold)))
+  }
+}
+
+///|
 fn sample(tick : Int32, hold : Array[@low.MotorCommand]) -> Sample {
   {
     source_ns: 3000000000L + tick.to_int64() * 20000000L,

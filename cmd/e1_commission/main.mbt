@@ -179,7 +179,9 @@ async fn commission(
             if current_pose is Some(profile) {
               profile.validate_baseline(p.q[:])
             }
-            if dual {
+            if stage == "hold" {
+              @elbow.validate_stationary_hold(current[:])
+            } else if dual {
               ignore(
                 if raised {
                   if stage == "typing-elbows" {

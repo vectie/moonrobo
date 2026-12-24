@@ -54,6 +54,23 @@ test "wait for both shoulders then qualify the actual returned pose" {
 }
 
 ///|
+test "a shoulder correction cannot hide positive left elbow feedback" {
+  let recovery = RangeRecovery::new(fold_deg=5)
+  let initial = range_packet(0, -4.623, 1.475)
+  initial.q[3] = 0.00019073486328125
+  let before = initial.q.copy()
+  assert_true(recovery.observe(initial, 1000L, 1000L) is AwaitRange)
+  assert_eq(recovery.pending, [1, 3, 12])
+  assert_eq(initial.q, before)
+  let partial = range_packet(1, 0, 0)
+  partial.q[3] = initial.q[3]
+  assert_true(recovery.observe(partial, 1003L, 1000L) is AwaitRange)
+  assert_eq(recovery.pending, [3])
+  let returned = range_packet(2, 0, 0)
+  assert_true(recovery.observe(returned, 1006L, 1000L) is BeginStationary(_))
+}
+
+///|
 test "in-range opening including exact endpoints skips recovery" {
   let recovery = RangeRecovery::new()
   let p = range_packet(0, 0.0, -135.0)

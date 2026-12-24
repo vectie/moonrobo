@@ -62,3 +62,19 @@ pub fn nearest_pose_rad(
     angle.clamp(min=lower * RAD_PER_DEG, max=upper * RAD_PER_DEG)
   })
 }
+
+///|
+/// The E1 degree table admits a positive elbow pitch. The commissioning
+/// sender ends its left elbow interval at zero. For a relative fold the
+/// opening also needs room below it for the full requested excursion.
+/// This is a destination, never a substitute for the measured starting row.
+pub fn left_arm_ready_rad(
+  measured : ArrayView[Double],
+  fold_deg~ : Double = 0.0,
+) -> Array[Double] raise {
+  let (lower, _) = sdk_travel_deg(3).unwrap()
+  guard fold_deg >= 0 && fold_deg <= -lower else {
+    fail("invalid relative left elbow fold")
+  }
+  nearest_pose_rad(measured, limits_deg={ 3: (lower + fold_deg, 0.0) })
+}

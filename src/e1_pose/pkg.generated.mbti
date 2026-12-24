@@ -8,6 +8,8 @@ pub const RAD_PER_DEG : Double = 0.017453292519943295
 
 pub const SHOULDER_RETURN_MS : Int64 = 10000
 
+pub fn left_arm_ready_rad(ArrayView[Double], fold_deg? : Double) -> Array[Double] raise
+
 pub fn nearest_pose_rad(ArrayView[Double], limits_deg? : Map[Int32, (Double, Double)]) -> Array[Double] raise
 
 pub fn sdk_travel_deg(Int32) -> (Double, Double)?
