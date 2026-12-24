@@ -14,9 +14,9 @@ joint data between the E1 and the task.
   `--left-hand` argument takes the contents of the staged E1 scene.
 - `hold-reference` captures one opening measurement. The shared body core
   copies all 23 physical joint angles without changing their signs.
-- `bench` runs a hold and shoulder return or the left-hand sequence on
-  **software joints**. A snapshot can supply the opening angles.
-  All subsequent feedback is synthetic.
+- `bench` uses **software joints**. A snapshot can supply the opening
+  angles. [Nearest-boundary LookAtHand](#nearest-boundary-lookathand)
+  samples a timed reference. Other bench modes model joint feedback.
 
 These commands leave the original controller in charge. The installed core
 has no motor or mode publisher. A physical hold and return remain untested.
@@ -132,6 +132,29 @@ deployment uses its existing DDS schema. It still runs Linux on ELF.
 The [LookAtHand simulator](../../docs/qualification/E1_T1_LOOK_AT_HAND.md)
 exercises the same core with E1 and T1 body definitions through the main
 MoonRobo CLI. It does not add a motion command to the ELF observer.
+
+### Nearest-boundary LookAtHand
+
+On ELF, pass the saved [opening receipt](../../deploy/e1/README.md#direct-elf-opening)
+and the scene to the installed core.
+
+```sh
+bin/e1_core bench look-left --nearest "$(cat scene.xml)" "$(cat reading.json)"
+```
+
+The [shared task](core/left_hand.mbt) preserves the exact 23 measured
+angles for three seconds. Each outlying joint then travels linearly
+to its nearest SDK bound over ten seconds. Every in-range position
+stays fixed during that segment, including a positive elbow angle
+within its interval. When all joints start inside their intervals,
+the lift starts after the initial hold. The separate motor feedback
+log supplies no inputs to this calculation.
+
+The slow left LookAtHand rise starts from that endpoint and ends at
+the raised pose after 15 seconds. The report keeps the source timestamp
+and gives times in simulated milliseconds. The wrist and tip are
+projections through the estimated D455 mount. The command has no
+motor output and captures no images.
 
 ### Left-hand bench
 

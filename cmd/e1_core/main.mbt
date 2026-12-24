@@ -185,11 +185,17 @@ fn main {
           @env.exit(1)
         }
       }
-    ["bench", "look-left", xml, snapshot] =>
+    ["bench", "look-left", xml, snapshot]
+    | ["bench", "look-left", "--nearest", xml, snapshot] =>
       try {
         let rig = @hand.SdkRig::load(xml)
-        let q = @sdk_e1.measured_pose_rad(@json.parse(snapshot))
-        log_event(left_hand_bench(rig, q))
+        let frame = @json.parse(snapshot)
+        let q = @sdk_e1.measured_pose_rad(frame)
+        if args.length() == 5 {
+          log_event(nearest_left_report(rig, q, frame))
+        } else {
+          log_event(left_hand_bench(rig, q))
+        }
       } catch {
         err => {
           println("E1 bench failed: \{err}")
@@ -217,7 +223,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core joint-log RECEIPT | hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
+        "usage: e1_core joint-log RECEIPT | hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left [--nearest] MJCF snapshot-json",
       )
       @env.exit(2)
     }

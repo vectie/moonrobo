@@ -95,3 +95,46 @@ fn left_hand_bench(rig : @hand.SdkRig, opening : Array[Double]) -> Json raise {
   }
   fail("left hand bench did not complete")
 }
+
+///|
+// Sample the board's software timeline. No feedback is synthesized or
+// sent to the status reader. Only the opening comes from the robot.
+fn nearest_left_report(
+  rig : @hand.SdkRig,
+  opening : Array[Double],
+  frame : Json,
+) -> Json raise {
+  let (lift_ms, motion) = @control.nearest_left_hand(rig, opening)
+  let ready = (motion.at_ms)(lift_ms)
+  let mut first_in_frame = Json::null()
+  let mut peak = Json::null()
+  let mut ms = 0L
+  while ms <= motion.duration_ms {
+    let row = (motion.at_ms)(ms)
+    if ms >= lift_ms {
+      peak = measured_left_hand(rig, row)
+      if first_in_frame is Null && peak is { "in_frame": True, .. } {
+        first_in_frame = Json(ms.to_int())
+      }
+    }
+    ms += 20L
+  }
+  {
+    "kind": "result",
+    "scenario": "look-left",
+    "board": "software",
+    "physical_output": false,
+    "source_ns": match frame {
+      { "source_ns": String(stamp), .. } => Json(stamp)
+      _ => Json::null()
+    },
+    "recovery": "nearest",
+    "hold_ms": 3000,
+    "recovery_ms": Json(lift_ms.to_int() - 3000),
+    "boundary": angle_changes(opening, ready),
+    "lift_start_ms": Json(lift_ms.to_int()),
+    "first_projected_in_frame_ms": first_in_frame,
+    "peak": peak,
+    "elapsed_ms": Json(motion.duration_ms.to_int()),
+  }
+}
