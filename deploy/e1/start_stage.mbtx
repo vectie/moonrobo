@@ -36,18 +36,7 @@ async fn main {
     ] &&
     (kind == "live" || kind == "shadow") &&
     (
-      stage == "hold" ||
-      stage == "supported-elbow" ||
-      stage == "elbow" ||
-      stage == "elbow90" ||
-      stage == "drums" ||
-      stage == "raised-drums" ||
-      stage == "typing-elbows" ||
-      stage == "actor-elbows"
-    ) &&
-    (
-      kind == "live" ||
-      stage == "hold" ||
+      (kind == "live" && (stage == "elbow" || stage == "elbow90")) ||
       stage == "supported-elbow" ||
       stage == "drums" ||
       stage == "raised-drums" ||
@@ -63,21 +52,13 @@ async fn main {
     stage == "supported-elbow" else {
     fail("supported elbow profile is stage-specific")
   }
-  let position_trial = @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL")
-  if position_trial is Some(path) {
-    guard stage == "hold" &&
-      @fs.exists(path) &&
-      @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is None &&
-      @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") else {
-      fail(
-        "finite position-feedback commissioning is a separate hold-only stage",
-      )
-    }
-  }
-  if @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is Some(_) {
-    guard !live && stage == "hold" else {
-      fail("position-feedback experiment requires a receive-only hold shadow")
-    }
+  guard @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL") is None &&
+    @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is None &&
+    (
+      @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") ||
+      (kind == "shadow" && stage == "actor-elbows")
+    ) else {
+    fail("retired Atlas hold settings")
   }
   let preflight = @fs.read_file(preflight_file).json()
   guard preflight
@@ -113,16 +94,6 @@ async fn main {
     ]
   } else {
     [dir + "/shadow-sink.ndjson"]
-  }
-  if live && position_trial is Some(profile) {
-    guard @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT")
-      is Some(audit) &&
-      @fs.exists(audit) else {
-      fail("position-feedback shadow evidence required before commissioning")
-    }
-    sender_args.append([
-      "--position-hold-trial", profile, "--position-hold-shadow-audit", audit,
-    ])
   }
   if stage == "supported-elbow" {
     guard @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_PROFILE")
@@ -360,15 +331,7 @@ async fn main {
           }
         }
         let planner_args = [stage, dir + "/planner.json"]
-        if !live &&
-          (
-            stage == "hold" ||
-            stage == "supported-elbow" ||
-            stage == "drums" ||
-            stage == "raised-drums" ||
-            stage == "typing-elbows" ||
-            stage == "actor-elbows"
-          ) {
+        if !live {
           planner_args.push("--shadow")
         }
         let planner = @process.spawn(
@@ -499,7 +462,7 @@ async fn main {
             "max_kernel_arrival_to_planner_feed": max_status_pipeline_age_ms.to_string(),
             "max_planner_pipe_write": max_planner_write_ms.to_string(),
           },
-          "operator_action": "confirm handheld factory control after live hold disconnect before elbow stage",
+          "operator_action": if live { "confirm handheld factory control after disconnect" } else { Json::null() },
         }
         @fs.write_file(
           dir + "/session.json",

@@ -58,10 +58,7 @@ fn supported_observation_only(
 /// powered runs share the same calculation; only shadow omits elbow following.
 async fn supported_elbow(report_file : String, shadow : Bool) -> Unit {
   guard @env.get_env_var("MOONROBO_E1_SUPPORTED_ELBOW_PROFILE") is Some(path) &&
-    @env.get_env_var("MOONROBO_E1_CURRENT_POSE_PROFILE") is Some(pose_path) &&
-    @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL") is None &&
-    @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is None &&
-    @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") else {
+    @env.get_env_var("MOONROBO_E1_CURRENT_POSE_PROFILE") is Some(pose_path) else {
     fail("separate supported-elbow and measured-pose profiles required")
   }
   let profile : @elbow.SupportedElbowSettings = @json.from_json(

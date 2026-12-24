@@ -213,20 +213,6 @@ fn validate_stationary_records(
 }
 
 ///|
-/// A stationary request has no future fold. Use the overlap of the E1
-/// degree table and the sender's stationary elbow interval.
-pub fn validate_stationary_hold(
-  hold : ArrayView[@low.MotorCommand],
-) -> Unit raise {
-  validate_stationary_records(hold)
-  let (lower, _) = sdk_travel_deg(ELBOW_SLOT).unwrap()
-  let position = hold[ELBOW_SLOT].position
-  guard position >= lower * RAD && position <= 0.0 else {
-    fail("left elbow hold outside the E1 ready interval")
-  }
-}
-
-///|
 pub fn Path::new(
   clip : Clip,
   hold : ArrayView[@low.MotorCommand],

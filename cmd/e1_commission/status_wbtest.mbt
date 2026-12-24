@@ -15,7 +15,7 @@ fn raw_status(tau : Json) -> Json {
 }
 
 ///|
-test "position hold status ignores optional torque while preserving all 24 raw positions" {
+test "supported elbow status ignores optional torque while preserving all 24 raw positions" {
   for
     tau in [
       Json::null(),

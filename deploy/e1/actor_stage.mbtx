@@ -19,38 +19,23 @@ fn required(name : String) -> String raise {
 async fn main {
   guard @env.args()[1:] is [kind, stage, preflight, directory, handback] &&
     (kind == "shadow" || kind == "live") &&
-    (stage == "hold" || stage == "actor-elbows" || stage == "supported-elbow") else {
+    (stage == "actor-elbows" || stage == "supported-elbow") else {
     fail(
-      "usage: shadow|live hold|actor-elbows PREFLIGHT NEW_RUN HANDBACK_OR_DASH",
+      "usage: shadow|live actor-elbows|supported-elbow PREFLIGHT NEW_RUN HANDBACK_OR_DASH",
     )
   }
-  guard kind == "shadow" ||
-    @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") else {
-    fail("reported-effort hypothesis cannot create live command publishers")
-  }
-  if @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is Some(_) {
-    guard kind == "shadow" && stage == "hold" else {
-      fail(
-        "position-feedback experiment cannot create live command publishers or actor stages",
-      )
-    }
-  }
-  if @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL") is Some(path) {
-    guard stage == "hold" &&
-      @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is None &&
-      @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") &&
-      @fs.exists(path) &&
-      @fs.exists(required("MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT")) else {
-      fail(
-        "finite position-hold trial requires separate evidence and hold-only admission",
-      )
-    }
+  guard @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL") is None &&
+    @env.get_env_var("MOONROBO_E1_POSITION_HOLD_SHADOW") is None &&
+    (
+      @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") ||
+      (kind == "shadow" && stage == "actor-elbows")
+    ) else {
+    fail("retired Atlas hold settings")
   }
   let deploy = required("MOONROBO_E1_DEPLOY_DIR")
   if @env.get_env_var("MOONROBO_E1_ACTOR_HOLD_PROFILE") is Some(path) {
     guard stage == "actor-elbows" &&
       @fs.exists(path) &&
-      @env.get_env_var("MOONROBO_E1_POSITION_HOLD_TRIAL") is None &&
       @env.get_env_var("MOONROBO_E1_REPORTED_EFFORT_SHADOW") != Some("1") else {
       fail("supported actor feedback requires its explicit actor-only path")
     }
@@ -77,7 +62,7 @@ async fn main {
   let coordinator = required("MOONROBO_E1_COORDINATOR")
   let controller = required(
     if stage != "actor-elbows" {
-      "MOONROBO_E1_HOLD_CONTROLLER"
+      "MOONROBO_E1_CONTROLLER"
     } else {
       "MOONROBO_E1_ACTOR_CONTROLLER"
     },

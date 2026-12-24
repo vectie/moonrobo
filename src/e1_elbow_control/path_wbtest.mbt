@@ -24,14 +24,13 @@ fn hold_fixture() -> Array[@low.MotorCommand] {
 }
 
 ///|
-test "stationary admission checks only the held record, fold still checks its path" {
+test "a fold checks the full trajectory from the measured starting angle" {
   let hold = hold_fixture()
-  hold[3] = { ..hold[3], position: -130 * RAD, }
-  validate_stationary_hold(hold)
-  assert_true(rejected(() => ignore(Path::new(Clip::slow_fold_return(), hold))))
-  for pos in [0.00019073486328125, -131 * RAD] {
+  for pos in [-130.0 * RAD, 0.00019073486328125, -131.0 * RAD] {
     hold[3] = { ..hold[3], position: pos, }
-    assert_true(rejected(() => validate_stationary_hold(hold)))
+    assert_true(
+      rejected(() => ignore(Path::new(Clip::slow_fold_return(), hold))),
+    )
   }
 }
 
