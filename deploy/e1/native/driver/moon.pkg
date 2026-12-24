@@ -2,6 +2,7 @@ import {
   "vectie/cpython/bridge",
   "vectie/e1-commission/telemetry",
   "vectie/e1-commission/wire",
+  "moonbitlang/core/json",
 }
 
 pkgtype(kind: "executable")

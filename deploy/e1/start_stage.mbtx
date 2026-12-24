@@ -36,7 +36,10 @@ async fn main {
     ] &&
     (kind == "live" || kind == "shadow") &&
     (
-      (kind == "live" && (stage == "elbow" || stage == "elbow90")) ||
+      (
+        kind == "live" &&
+        (stage == "elbow" || stage == "elbow90" || stage == "look-left")
+      ) ||
       stage == "supported-elbow" ||
       stage == "drums" ||
       stage == "raised-drums" ||
@@ -118,7 +121,12 @@ async fn main {
     }
   }
   if live &&
-    (stage == "elbow" || stage == "typing-elbows" || stage == "actor-elbows") {
+    (
+      stage == "elbow" ||
+      stage == "typing-elbows" ||
+      stage == "actor-elbows" ||
+      stage == "look-left"
+    ) {
     sender_args.push("--handback-from")
     sender_args.push(handback_file)
   }
@@ -335,7 +343,12 @@ async fn main {
             fail("sender readiness timeout")
           }
         }
-        let planner_args = [stage, dir + "/planner.json"]
+        let planner_args = if stage == "look-left" {
+          let deployment = @env.get_env_var("MOONROBO_E1_DIR").unwrap_or(".")
+          ["look-left-live", @fs.read_file(deployment + "/scene.xml").text()]
+        } else {
+          [stage, dir + "/planner.json"]
+        }
         if !live {
           planner_args.push("--shadow")
         }
@@ -397,6 +410,8 @@ async fn main {
             "195"
           } else if stage == "drums" {
             "60"
+          } else if stage == "look-left" {
+            "39"
           } else if stage == "supported-elbow" {
             "30"
           } else {

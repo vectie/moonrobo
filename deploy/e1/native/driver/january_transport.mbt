@@ -322,6 +322,7 @@ fn january_transport_stages() -> V raise {
     txt("typing-elbows"),
     txt("actor-elbows"),
     txt("supported-elbow"),
+    txt("look-left"),
   ])
 }
 
@@ -339,6 +340,7 @@ fn january_transport_validate_frame(
     truth(op("contains", [january_transport_stages(), v_stage])),
     "unsupported transport stage",
   )
+  let look_left = truth(op("eq", [v_stage, txt("look-left")]))
   let mut v_dual = obj_none()
   let mut v_motors = obj_none()
   let mut v_i = obj_none()
@@ -615,7 +617,9 @@ fn january_transport_validate_frame(
     } else {
       tuple([int(3L)])
     }
-    if truth(v_baseline) && !truth(op("contains", [v_movable, v_i])) {
+    if !look_left &&
+      truth(v_baseline) &&
+      !truth(op("contains", [v_movable, v_i])) {
       if !same(v_actor_hold_validator, obj_none()) &&
         truth(op("contains", [shadow_effort_validation_legs(), v_i])) {
         ensure(
@@ -660,6 +664,10 @@ fn january_transport_validate_frame(
         )
       }
     }
+  }
+  if look_left {
+    validate_left_reference(v_row, v_motors, v_baseline, v_previous)
+    return v_motors
   }
   ensure(
     truth(op("eq", [get(get(v_motors, int(23L)), txt("pos")), int(0L)])) &&
@@ -1153,6 +1161,7 @@ fn january_transport_main() -> V raise {
   let mut v_latest = obj_none()
   let mut v_baseline = obj_none()
   let mut v_first_send = obj_none()
+  let mut last_left_frame_sent = false
   let mut v_last_send = obj_none()
   let mut v_last_command_timestamp = obj_none()
   let mut v_result = obj_none()
@@ -1263,6 +1272,7 @@ fn january_transport_main() -> V raise {
     ),
   )
   v_args = call(v_ap, "parse_args", [])
+  let look_left = truth(op("eq", [attr(v_args, "stage"), txt("look-left")]))
   v_actor_validator = obj_none()
   v_supported_validator = obj_none()
   v_supported_profile = obj_none()
@@ -1430,7 +1440,12 @@ fn january_transport_main() -> V raise {
       )
     } else if truth(
         op("contains", [
-          tuple([txt("elbow"), txt("typing-elbows"), txt("actor-elbows")]),
+          tuple([
+            txt("elbow"),
+            txt("typing-elbows"),
+            txt("actor-elbows"),
+            txt("look-left"),
+          ]),
           attr(v_args, "stage"),
         ]),
       ) {
@@ -1497,6 +1512,12 @@ fn january_transport_main() -> V raise {
       v_handback_profile = call(v_previous, "get", [
         txt("current_pose_commissioning"),
       ])
+      if truth(op("eq", [attr(v_args, "stage"), txt("look-left")])) {
+        ensure(
+          same(v_handback_profile, obj_none()),
+          "elbow-only handback does not qualify LookAtHand",
+        )
+      }
     }
   } else {
     ensure(
@@ -1855,6 +1876,13 @@ fn january_transport_main() -> V raise {
               v_row = call(dependency("json"), "loads", [v_line])
               if truth(op("eq", [get(v_row, txt("kind")), txt("stop")])) {
                 v_result = get(v_row, txt("reason"))
+                if look_left &&
+                  truth(op("eq", [v_result, txt("stage complete")])) &&
+                  !last_left_frame_sent {
+                  v_result = txt(
+                    "LookAtHand ended before publishing its final target",
+                  )
+                }
                 return ()
               }
               v_motors = january_transport_validate_frame(
@@ -1936,7 +1964,9 @@ fn january_transport_main() -> V raise {
               truth(
                 op("le", [
                   op("sub", [v_now, v_first_send]),
-                  if truth(v_supported_validator) {
+                  if look_left {
+                    real(29.0)
+                  } else if truth(v_supported_validator) {
                     real(19.0)
                   } else if truth(v_actor_validator) {
                     op("truediv", [
@@ -1993,6 +2023,15 @@ fn january_transport_main() -> V raise {
                 kw=fields([("timestamp", v_stamp_ns)]),
               ),
             )
+            if look_left {
+              let meta = get(v_latest, txt("look_left"))
+              last_left_frame_sent = truth(
+                op("eq", [
+                  get(meta, txt("elapsed_ms")),
+                  op("add", [get(meta, txt("lift_ms")), int(15000L)]),
+                ]),
+              )
+            }
             v_last_command_timestamp = v_stamp_ns
             v_count = op("iadd", [v_count, int(1L)])
             v_last_send = v_now
