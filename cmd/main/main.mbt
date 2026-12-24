@@ -183,6 +183,7 @@ fn print_usage() -> Unit {
     "moon run cmd/main -- sdk-telemetry-file [robobook-root] [snapshot-json]",
   )
   println("moon run cmd/main -- look-at-hand")
+  println("moon run cmd/main -- look-at-hand e1-right <reading-json>")
   println(
     "moon run cmd/main -- sdk-boundary-pose <robobook-root> <reading-json> [limits-json]",
   )
@@ -2083,7 +2084,7 @@ async fn main {
     "sdk-telemetry" => sdk_telemetry(root)
     "sdk-telemetry-file" => sdk_telemetry_file(root, snapshot_path)
     "look-at-hand" => {
-      let result = @hand_sim.look_at_hand() catch {
+      let result = simulate_look_at_hand(args, index + 1) catch {
         err => {
           let error : Json = {
             "error": Json(err.to_string()),
@@ -2105,5 +2106,18 @@ async fn main {
       print_usage()
       @env.exit(2)
     }
+  }
+}
+
+///|
+fn simulate_look_at_hand(args : Array[String], index : Int32) -> Json raise {
+  match args[index:] {
+    [] => @hand_sim.look_at_hand()
+    ["e1-right", path] => {
+      let reading = @json.parse(@fsx.read_file_to_string(path))
+      let pose = @sdk_e1.measured_pose_rad(reading)
+      @hand_sim.look_at_hand(e1_right_from=pose)
+    }
+    _ => fail("usage: look-at-hand [e1-right <reading-json>]")
   }
 }

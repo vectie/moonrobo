@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn look_at_hand() -> @json.Json raise
+pub fn look_at_hand(e1_right_from? : Array[Double]) -> @json.Json raise
 
 // Errors
 

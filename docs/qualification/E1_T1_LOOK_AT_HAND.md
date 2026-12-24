@@ -12,6 +12,18 @@ moon test --target native src/urdf src/body_control src/hand_sim firmware/e1/cor
 moon -C ui/rabbita-cockpit test --target js browser/e1_rehearsal
 ```
 
+For a slow right-hand rehearsal from an E1 feedback snapshot, pass the
+recorded SDK row to the same command.
+
+```sh
+moon run --target native cmd/main -- look-at-hand e1-right "$READING_JSON" > look-at-right-hand.json
+```
+
+The simulated lift and descent take 15 seconds each, with a one-second
+pause in view. Both shoulder rolls and the 17 other axes hold their
+recorded angles. The report contains a 50 Hz simulated trajectory and
+the wrist and tip projections in the estimated D455 view.
+
 ## From engineering model to observation
 
 ```text

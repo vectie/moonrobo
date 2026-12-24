@@ -14,6 +14,7 @@ fn[R : @body.Kinematics] trial(
   rig : R,
   initial : Array[Double],
   left : Bool,
+  slow~ : Bool = false,
 ) -> Json raise {
   let side = if left { "left" } else { "right" }
   let task = body.platform + " " + side
@@ -24,7 +25,7 @@ fn[R : @body.Kinematics] trial(
     settle_ms=500L,
     band_rad=0.0001,
     prepare=(_, settled) => {
-      guard body.look_at_hand(rig, settled, left) is Some(plan) else {
+      guard body.look_at_hand(rig, settled, left, slow~) is Some(plan) else {
         fail("cannot center \{task} in the front camera")
       }
       planned = Some(plan)
@@ -41,7 +42,7 @@ fn[R : @body.Kinematics] trial(
   let active = [
     "shoulder_pitch", "shoulder_yaw", "elbow_pitch", "forearm_rotation",
   ].map(suffix => side + "_" + suffix)
-  for step in 1..<=320 {
+  for step in 1..<=1620 {
     let ms = step * 20
     match session.tick(ms.to_int64(), q) {
       Reference(target) => q = target
@@ -125,25 +126,38 @@ fn[R : @body.Kinematics] trial(
 }
 
 ///|
-/// Run both hands from the packaged poses and return their projected
-/// segments plus the per-tick body vectors. No device or bridge is opened.
-pub fn look_at_hand() -> Json raise {
+/// Simulate both arms of the packaged bodies, or the slow E1 right-hand
+/// action from a measured 23-position row in SDK order.
+pub fn look_at_hand(e1_right_from? : Array[Double]) -> Json raise {
   let assets = "ui/rabbita-cockpit/public/e1/assets/"
   let e1 = @body.e1()
-  let first = E1::load(
-    e1,
-    @fs.read_file_to_string(assets + "scene.xml"),
-    @json.parse(@fs.read_file_to_string(assets + "manifest.json")),
-  )
-  let t1 = "examples/vectie-t1/model/"
-  let second = T1::load(
-    @fs.read_file_to_string(t1 + "upper-body-r01.urdf"),
-    @json.parse(@fs.read_file_to_string(t1 + "pose.json")),
-  )
-  let runs : Array[Json] = []
-  for left in [true, false] {
-    runs.push(trial(e1, first.rig, first.start, left))
-    runs.push(trial(second.body, second, second.start, left))
+  let xml = @fs.read_file_to_string(assets + "scene.xml")
+  let (bodies, runs) = match e1_right_from {
+    Some(start) => {
+      guard start.length() == e1.joints.length() else {
+        fail("expected 23 E1 positions in SDK order")
+      }
+      let rig = @hand.SdkRig::load(xml)
+      ([e1], [trial(e1, rig, start, false, slow=true)])
+    }
+    None => {
+      let first = E1::load(
+        e1,
+        xml,
+        @json.parse(@fs.read_file_to_string(assets + "manifest.json")),
+      )
+      let t1 = "examples/vectie-t1/model/"
+      let second = T1::load(
+        @fs.read_file_to_string(t1 + "upper-body-r01.urdf"),
+        @json.parse(@fs.read_file_to_string(t1 + "pose.json")),
+      )
+      let runs : Array[Json] = []
+      for left in [true, false] {
+        runs.push(trial(e1, first.rig, first.start, left))
+        runs.push(trial(second.body, second, second.start, left))
+      }
+      ([e1, second.body], runs)
+    }
   }
   {
     "format": "moonrobo.look-at-hand.simulation.v1",
@@ -151,7 +165,7 @@ pub fn look_at_hand() -> Json raise {
     "simulation": "kinematic",
     "visibility": "two projected endpoints, no occlusion test",
     "tick_ms": 20,
-    "bodies": Json([e1, second.body]),
+    "bodies": Json(bodies),
     "runs": Json(runs),
   }
 }
