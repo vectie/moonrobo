@@ -15,23 +15,28 @@ priv struct LookLeftStatus {
 }
 
 ///|
-// A roll encoder can report an excursion for exactly one packet. Keep
-// the previous target until the next packet either clears or repeats it.
-fn provisional_ankle_rolls(
+const ANKLE_ROLL_STOP_FRAMES : Int32 = 5
+
+///|
+// Hold the last target through up to four outlying feedback packets.
+// Count each ankle separately and clear its streak on recovery.
+fn ankle_roll_streak(
   target : ArrayView[Double],
   measured : ArrayView[Double],
-  pending : ArrayView[Int32],
-) -> Array[Int32] raise {
-  let provisional = []
+  previous : (Int32, Int32),
+) -> (Int32, Int32) raise {
+  let mut left = 0
+  let mut right = 0
   for slot, angle in target {
     if (measured[slot] - angle).abs() > 5.0 * @pose.RAD_PER_DEG {
-      guard slot is (10 | 21) && !pending.contains(slot) else {
-        fail("E1 following error at slot \{slot}")
+      match slot {
+        10 if previous.0 + 1 < ANKLE_ROLL_STOP_FRAMES => left = previous.0 + 1
+        21 if previous.1 + 1 < ANKLE_ROLL_STOP_FRAMES => right = previous.1 + 1
+        _ => fail("E1 following error at slot \{slot}")
       }
-      provisional.push(slot)
     }
   }
-  provisional
+  (left, right)
 }
 
 ///|
@@ -45,7 +50,7 @@ fn send_left_references(xml : String) -> Unit raise {
   let mut next_reference = 0L
   let mut sequence = 0
   let mut last_target : Array[Double]? = None
-  let mut pending_rolls : Array[Int32] = []
+  let mut pending_rolls = (0, 0)
   let mut end_sent = false
   for ;; {
     let length = read_line(buffer)
@@ -78,8 +83,8 @@ fn send_left_references(xml : String) -> Unit raise {
       continue
     }
     if last_target is Some(target) {
-      pending_rolls = provisional_ankle_rolls(target, packet.q, pending_rolls)
-      if !pending_rolls.is_empty() {
+      pending_rolls = ankle_roll_streak(target, packet.q, pending_rolls)
+      if pending_rolls != (0, 0) {
         continue
       }
     }

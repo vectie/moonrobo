@@ -4,9 +4,9 @@
 
 - The powered `look-left` capture contains isolated excursions on both
   ankle roll slots, 10 and 21. The core leaves the previous target in
-  effect for an isolated excursion and uses the next valid packet if
-  that slot recovers. Sustained error still uses the existing following
-  limit. The raw capture and latest feedback retain the original values.
+  effect during an excursion. Each ankle roll stops the stage on its
+  fifth consecutive outlying feedback packet. Recovery clears that ankle's
+  count. The raw capture and latest feedback retain their original values.
 - The preflight reader, independent observer and LookAtHand planner
   retain the reserved status record at slot 23 in the received layout.
   They no longer interpret its fields as motor health.

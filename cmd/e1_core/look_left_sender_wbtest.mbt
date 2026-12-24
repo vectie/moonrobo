@@ -1,5 +1,5 @@
 ///|
-test "LookAtHand skips an isolated ankle roll packet and stops for sustained error" {
+test "LookAtHand stops on the fifth consecutive outlying frame from one ankle" {
   let target = Array::make(23, 0.0)
   target[10] = 0.03478893695216914
   target[21] = -0.023525054355950092
@@ -10,15 +10,18 @@ test "LookAtHand skips an isolated ankle roll packet and stops for sustained err
   let right_spike = normal.copy()
   right_spike[21] -= 6.028827259228699 * @pose.RAD_PER_DEG
 
-  let left = provisional_ankle_rolls(target, left_spike, [])
-  assert_eq(left, [10])
-  assert_eq(provisional_ankle_rolls(target, normal, left), [])
-  let right = provisional_ankle_rolls(target, right_spike, left)
-  assert_eq(right, [21])
-  assert_eq(provisional_ankle_rolls(target, normal, right), [])
+  let mut left = (0, 0)
+  for count in 1..<=4 {
+    left = ankle_roll_streak(target, left_spike, left)
+    assert_eq(left, (count, 0))
+  }
+  assert_eq(ankle_roll_streak(target, normal, left), (0, 0))
+  let right = ankle_roll_streak(target, right_spike, left)
+  assert_eq(right, (0, 1))
+  assert_eq(ankle_roll_streak(target, normal, right), (0, 0))
 
   let stopped = try {
-    ignore(provisional_ankle_rolls(target, left_spike, left))
+    ignore(ankle_roll_streak(target, left_spike, left))
     false
   } catch {
     err => err.to_string().contains("E1 following error at slot 10")
