@@ -156,6 +156,26 @@ and gives times in simulated milliseconds. The wrist and tip are
 projections through the estimated D455 mount. The command has no
 motor output and captures no images.
 
+### Motor frame encoding on ELF
+
+Stage the board with `--with-motor-codec` to include the existing
+[January motor frame codec](../../deploy/e1/native/wire/idl.mbt).
+With the [ELF DDS environment](../../deploy/e1/README.md#direct-elf-opening)
+loaded, capture one current reading to a new path and run the local pipe.
+
+```sh
+bin/link arm-opening reading.json
+bin/e1_core look-left-references "$(cat scene.xml)" "$(cat reading.json)" |
+  bin/motor_codec encode
+```
+
+The core emits one reference every 20 ms, including the opening and raised
+endpoint. The encoder converts all 23 positions, appends the reserved
+24th slot, and uses the same packet constructor as the live January
+sender. Its receipt reports the source timestamp, frame count and
+encoded size. This path creates frames in memory with zero gains and
+does not open a command writer. The live sender still needs a controller that supports this gesture.
+
 ### Left-hand bench
 
 Use the staged scene and an E1 preflight snapshot on the same host.
@@ -222,7 +242,8 @@ moon run scripts/stage_e1_core.mbtx -- output/e1-core-source --with-link
 ```
 
 The `--with-link` option adds the telemetry binary sources, the joint map
-and the ELF DDS profile. Omit it for the standalone core. Copy the
+and the ELF DDS profile. `--with-motor-codec` also includes the shared
+January packet encoder. Omit both flags for the standalone core. Copy the
 directory to ELF and build it there.
 
 ```sh

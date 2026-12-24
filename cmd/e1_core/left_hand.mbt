@@ -138,3 +138,33 @@ fn nearest_left_report(
     "elapsed_ms": Json(motion.duration_ms.to_int()),
   }
 }
+
+///|
+// Positions are sampled from the same task as the board bench. A source
+// timestamp identifies the opening only. It is not live per-tick feedback.
+fn write_left_references(xml : String, snapshot : String) -> Unit raise {
+  let receipt = @json.parse(snapshot)
+  guard receipt is { "source_ns": String(stamp), .. } else {
+    fail("expected a timestamped E1 opening receipt")
+  }
+  let q = @sdk_e1.measured_pose_rad(receipt)
+  let rig = @hand.SdkRig::load(xml)
+  let (lift_ms, motion) = @control.nearest_left_hand(rig, q)
+  for elapsed_ms = 0L
+      elapsed_ms <= motion.duration_ms
+      elapsed_ms = elapsed_ms + 20L {
+    log_event({
+      "kind": "look-left-reference",
+      "opening_source_ns": Json(stamp),
+      "elapsed_ms": Json(elapsed_ms.to_int()),
+      "phase": if elapsed_ms < 3000L {
+        "hold"
+      } else if elapsed_ms < lift_ms {
+        "return"
+      } else {
+        "lift"
+      },
+      "positions_rad_sdk_order": Json((motion.at_ms)(elapsed_ms)),
+    })
+  }
+}

@@ -165,6 +165,13 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 fn main {
   let args = @env.args()[1:]
   match args {
+    ["look-left-references", xml, receipt] =>
+      write_left_references(xml, receipt) catch {
+        err => {
+          eprintln("E1 left-hand references failed: \{err}")
+          @env.exit(1)
+        }
+      }
     ["joint-log", receipt] =>
       println(joint_log(@json.parse(receipt))) catch {
         err => {
@@ -223,7 +230,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core joint-log RECEIPT | hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left [--nearest] MJCF snapshot-json",
+        "usage: e1_core look-left-references MJCF RECEIPT | joint-log RECEIPT | hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left [--nearest] MJCF snapshot-json",
       )
       @env.exit(2)
     }

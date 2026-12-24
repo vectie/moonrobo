@@ -20,6 +20,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/link.c")
   install(FILES dds-elf.example.xml DESTINATION . RENAME dds-elf.xml)
 endif()
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/motor_codec.c")
+  e1_program(motor_codec motor_codec.c abi.c)
+  target_link_libraries(motor_codec PRIVATE ${CMAKE_DL_LIBS})
+endif()
+
 enable_testing()
 foreach(scenario IN ITEMS normal stop blocked)
   add_test(NAME bench-${scenario} COMMAND e1_core bench ${scenario})

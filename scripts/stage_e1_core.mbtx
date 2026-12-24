@@ -10,10 +10,14 @@ import {
 /// Export the MoonBit native build as a self-contained source directory for
 /// a Linux host with a C compiler. Device access and SSH are outside staging.
 async fn main {
-  let (output, with_link) = match @env.args()[1:] {
-    [output] => (output, false)
-    [output, "--with-link"] => (output, true)
-    _ => fail("usage: stage_e1_core.mbtx NEW_DIRECTORY [--with-link]")
+  let (output, with_link, with_codec) = match @env.args()[1:] {
+    [output] => (output, false, false)
+    [output, "--with-link"] => (output, true, false)
+    [output, "--with-motor-codec"] => (output, true, true)
+    _ =>
+      fail(
+        "usage: stage_e1_core.mbtx NEW_DIRECTORY [--with-link|--with-motor-codec]",
+      )
   }
   guard !@fs.exists(output) else { fail("output already exists") }
   let home = @env.get_env_var("MOON_HOME").unwrap_or(
@@ -57,6 +61,23 @@ async fn main {
     )
     files.push(("providers/cpython/bridge", ["abi.c"]))
     files.push(("deploy/e1", ["e1-joints.json", "dds-elf.example.xml"]))
+  }
+  if with_codec {
+    let native = "deploy/e1/native"
+    guard @process.run(
+        "moon",
+        ["build", "--target", "native", "--release", "motor_codec"],
+        cwd=native,
+      ) ==
+      0 else {
+      fail("E1 motor codec build failed")
+    }
+    files.push(
+      (
+        native + "/_build/native/release/build/vectie/e1-commission/motor_codec",
+        ["motor_codec.c"],
+      ),
+    )
   }
   @fs.mkdir(output, recursive=true)
   for (dir, names) in files {
