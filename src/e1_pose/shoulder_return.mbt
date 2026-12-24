@@ -6,6 +6,7 @@ pub const SHOULDER_RETURN_MS : Int64 = 10000L
 /// Angles use SDK motor order in radians, excluding the reserved slot.
 pub struct ShoulderReturn {
   priv start : Array[Double]
+  priv include_left_elbow : Bool
 }
 
 ///|
@@ -20,7 +21,18 @@ pub fn ShoulderReturn::new(measured : ArrayView[Double]) -> Self raise {
   for id, angle in measured {
     guard angle.is_finite() else { fail("invalid angle for E1 motor \{id}") }
   }
-  { start: measured.to_owned(), }
+  { start: measured.to_owned(), include_left_elbow: false, }
+}
+
+///|
+/// Use the same ten-second ramp for both rolls and left elbow pitch.
+/// The normal shoulder-only constructor continues to hold the elbow.
+///
+///     let path = @e1_pose.ShoulderReturn::for_left_hand(positions[:23])
+pub fn ShoulderReturn::for_left_hand(
+  measured : ArrayView[Double],
+) -> Self raise {
+  { ..ShoulderReturn::new(measured), include_left_elbow: true, }
 }
 
 ///|
@@ -32,11 +44,17 @@ pub fn ShoulderReturn::at_ms(self : Self, elapsed_ms : Int64) -> Array[Double] {
   if elapsed_ms >= SHOULDER_RETURN_MS {
     pose[1] = 0.0
     pose[12] = 0.0
+    if self.include_left_elbow {
+      pose[3] = 0.0
+    }
   } else if elapsed_ms > 0L {
     let remaining = (SHOULDER_RETURN_MS - elapsed_ms).to_double() /
       SHOULDER_RETURN_MS.to_double()
     pose[1] *= remaining
     pose[12] *= remaining
+    if self.include_left_elbow {
+      pose[3] *= remaining
+    }
   }
   pose
 }

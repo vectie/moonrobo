@@ -21,6 +21,7 @@ pub struct ShoulderReturn {
   // private fields
 }
 pub fn ShoulderReturn::at_ms(Self, Int64) -> Array[Double]
+pub fn ShoulderReturn::for_left_hand(ArrayView[Double]) -> Self raise
 pub fn ShoulderReturn::new(ArrayView[Double]) -> Self raise
 
 // Type aliases

@@ -23,6 +23,29 @@ test "both rolls reach zero together over 10 seconds, other 21 positions stay ex
 }
 
 ///|
+test "LookAtHand zeros three in-range axes on one clock and leaves the other twenty untouched" {
+  let q = Array::makei(23, i => i.to_double() / 200.0)
+  q[1] = 0.2
+  q[3] = -0.8
+  q[12] = -0.3
+  let before = q.copy()
+  let path = @e1_pose.ShoulderReturn::for_left_hand(q)
+  assert_eq(path.at_ms(0L), before)
+  for ms in [1L, 3257L, 5000L, 9999L, 10000L, 12000L] {
+    let remaining = (10000L - ms).max(0L).to_double() / 10000
+    for slot, angle in path.at_ms(ms) {
+      if slot is (1 | 3 | 12) {
+        assert_eq(angle, before[slot] * remaining)
+      } else {
+        assert_eq(angle, before[slot])
+      }
+    }
+  }
+  assert_eq(q, before)
+  assert_eq(@e1_pose.ShoulderReturn::new(q).at_ms(10000L)[3], -0.8)
+}
+
+///|
 test "a late tick uses absolute elapsed time and cannot move the starting pose" {
   let reading = Array::make(@e1_pose.JOINT_COUNT, 0.0)
   reading[1] = 0.25
