@@ -334,18 +334,8 @@ fn supported_elbow_validation_supported_elbow_validator_validate(
   ])
   v_motors = get(v_row, txt("motors"))
   ensure(
-    ({
-      let lower_5 = op("neg", [real(2.44)])
-      let middle_6 = get(v_actual, int(3L))
-      truth(op("le", [lower_5, middle_6])) &&
-      truth(op("le", [middle_6, int(0L)]))
-    }) &&
-    ({
-      let lower_7 = op("neg", [real(2.44)])
-      let middle_8 = v_target
-      truth(op("le", [lower_7, middle_8])) &&
-      truth(op("le", [middle_8, int(0L)]))
-    }),
+    sender_elbow_in_range(get(v_actual, int(3L))) &&
+    sender_elbow_in_range(v_target),
     "supported_elbow_validation_supported_elbow_validator_validate guard 9",
   )
   ensure(

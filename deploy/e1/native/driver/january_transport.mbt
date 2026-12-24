@@ -665,12 +665,7 @@ fn january_transport_validate_frame(
   }
   ensure(
     truth(op("eq", [get(get(v_motors, int(23L)), txt("pos")), int(0L)])) &&
-    ({
-      let lower_21 = op("neg", [real(2.44)])
-      let middle_22 = get(get(v_motors, int(3L)), txt("pos"))
-      truth(op("le", [lower_21, middle_22])) &&
-      truth(op("le", [middle_22, int(0L)]))
-    }),
+    sender_elbow_in_range(get(get(v_motors, int(3L)), txt("pos"))),
     "january_transport_validate_frame guard 22",
   )
   ignore(

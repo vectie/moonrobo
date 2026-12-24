@@ -53,6 +53,39 @@ fn check_sdk_stance_frame(row : V, validator : V) -> Unit raise {
 }
 
 ///|
+test "ELF opening reports all three raw offsets before movement and accepts exact endpoints" {
+  boot()
+  let q = invoke(built("list"), [op("mul", [tuple([real(0.0)]), int(23L)])])
+  let stamp = txt("1798116487033591950")
+  let row = fields([
+    ("interface", txt("eno1")),
+    ("kind", txt("feedback")),
+    ("sample", fields([("source_ns", stamp), ("measured_rad_sdk_order", q)])),
+  ])
+  let testcase = call(dependency("unittest"), "TestCase", [])
+  for (id, angle) in [(1L, -0.08), (3L, 0.00019073486328125), (12L, 0.026)] {
+    set(q, int(id), real(angle))
+  }
+  let report = opening_report(row)
+  ignore(
+    call(testcase, "assertEqual", [
+      get(report, txt("outside_slots")),
+      sequence([int(1L), int(3L), int(12L)]),
+    ]),
+  )
+  ignore(call(testcase, "assertEqual", [get(report, txt("source_ns")), stamp]))
+  for id in [1L, 3L, 12L] {
+    set(q, int(id), real(0.0))
+  }
+  ignore(
+    call(testcase, "assertEqual", [
+      get(opening_report(row), txt("outside_slots")),
+      sequence([]),
+    ]),
+  )
+}
+
+///|
 test "SDK stance sender checks a normal bent knee and requires matching shadow scope" {
   boot()
   let testcase = call(dependency("unittest"), "TestCase", [])

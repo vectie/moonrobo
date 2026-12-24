@@ -14,13 +14,8 @@ fn supported_sdk_stance_marker(pose : V) -> Bool raise {
 }
 
 ///|
-fn supported_sdk_stance_check(row : V) -> Unit raise {
-  let meta = get(row, txt("supported_elbow_trial"))
-  let seed = get(meta, txt("seed_position"))
-  let actual = get(meta, txt("input_position"))
-  let motors = get(row, txt("motors"))
-  let rad = 0.017453292519943295
-  let travel : Array[(Double, Double)] = [
+fn supported_sdk_travel() -> Array[(Double, Double)] {
+  [
     (-163.0, 163.0),
     (0.0, 135.0),
     (-150.0, 150.0),
@@ -45,7 +40,26 @@ fn supported_sdk_stance_check(row : V) -> Unit raise {
     (-15.0, 15.0),
     (-90.0, 90.0),
   ]
-  for slot, bounds in travel {
+}
+
+///|
+fn sender_elbow_in_range(value : V) -> Bool raise {
+  truth(op("le", [real(-2.44), value])) && truth(op("le", [value, int(0L)]))
+}
+
+///|
+fn inside_sdk_interval(value : V, lo : V, hi : V) -> Bool raise {
+  truth(op("le", [lo, value])) && truth(op("le", [value, hi]))
+}
+
+///|
+fn supported_sdk_stance_check(row : V) -> Unit raise {
+  let meta = get(row, txt("supported_elbow_trial"))
+  let seed = get(meta, txt("seed_position"))
+  let actual = get(meta, txt("input_position"))
+  let motors = get(row, txt("motors"))
+  let rad = 0.017453292519943295
+  for slot, bounds in supported_sdk_travel() {
     let i = int(slot.to_int64())
     let lo = real(bounds.0 * rad)
     let hi = real(bounds.1 * rad)
@@ -57,7 +71,7 @@ fn supported_sdk_stance_check(row : V) -> Unit raise {
         ("target", get(get(motors, i), txt("pos"))),
       ] {
       ensure(
-        truth(op("le", [lo, value])) && truth(op("le", [value, hi])),
+        inside_sdk_interval(value, lo, hi),
         "MoonRobo sender blocked \{field} at slot \{slot} against the published E1 joint table.",
       )
     }

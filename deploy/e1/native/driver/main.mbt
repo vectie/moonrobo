@@ -12,6 +12,7 @@ fn run(args : Array[String]) -> Unit raise {
   ignore(
     match args[1] {
       "verify-codec" => verify_codec()
+      "inspect-opening" => inspect_opening()
       "january_transport" => january_transport_main()
       "e1_status_packets" => e1_status_packets_main()
       "e1_command_packets" => e1_command_packets_main()
