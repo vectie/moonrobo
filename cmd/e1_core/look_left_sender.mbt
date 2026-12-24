@@ -15,6 +15,26 @@ priv struct LookLeftStatus {
 }
 
 ///|
+// A roll encoder can report an excursion for exactly one packet. Keep
+// the previous target until the next packet either clears or repeats it.
+fn provisional_ankle_rolls(
+  target : ArrayView[Double],
+  measured : ArrayView[Double],
+  pending : ArrayView[Int32],
+) -> Array[Int32] raise {
+  let provisional = []
+  for slot, angle in target {
+    if (measured[slot] - angle).abs() > 5.0 * @pose.RAD_PER_DEG {
+      guard slot is (10 | 21) && !pending.contains(slot) else {
+        fail("E1 following error at slot \{slot}")
+      }
+      provisional.push(slot)
+    }
+  }
+  provisional
+}
+
+///|
 // The coordinator forwards the independent packet capture here. Saved
 // reference files do not supply the timing or feedback for a live run.
 fn send_left_references(xml : String) -> Unit raise {
@@ -25,6 +45,7 @@ fn send_left_references(xml : String) -> Unit raise {
   let mut next_reference = 0L
   let mut sequence = 0
   let mut last_target : Array[Double]? = None
+  let mut pending_rolls : Array[Int32] = []
   let mut end_sent = false
   for ;; {
     let length = read_line(buffer)
@@ -45,8 +66,10 @@ fn send_left_references(xml : String) -> Unit raise {
       packet.error.length() == 24 else {
       fail("stale or incomplete E1 motor feedback")
     }
-    for slot, id in state.motor_ids {
-      guard id == slot && packet.error[slot] == 0 && packet.q[slot].is_finite() else {
+    for slot in 0..<@pose.JOINT_COUNT {
+      guard state.motor_ids[slot] == slot &&
+        packet.error[slot] == 0 &&
+        packet.q[slot].is_finite() else {
         fail("invalid E1 motor feedback at slot \{slot}")
       }
     }
@@ -55,10 +78,9 @@ fn send_left_references(xml : String) -> Unit raise {
       continue
     }
     if last_target is Some(target) {
-      for slot, angle in target {
-        guard (packet.q[slot] - angle).abs() <= 5.0 * @pose.RAD_PER_DEG else {
-          fail("E1 following error at slot \{slot}")
-        }
+      pending_rolls = provisional_ankle_rolls(target, packet.q, pending_rolls)
+      if !pending_rolls.is_empty() {
+        continue
       }
     }
     if end_sent {
