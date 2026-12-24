@@ -1,11 +1,36 @@
 # MoonRobo handoff
 
+## 2026-12-24 · E1 cable moved to ELF
+
+- [Current wiring](../../firmware/e1/README.md#current-wiring) puts the
+  direct reader and the shared core on ELF (`.192`). Atlas (`.191`,
+  `QaQ`) is for compute. Its former `~/moonrobo/e1-core/bin/driver`
+  was removed. Treat the Atlas commands and recordings below as historical.
+- [ELF setup](../../deploy/e1/README.md#direct-elf-opening) uses `eth0`
+  with `192.168.55.101/24`. The temporary NetworkManager profile
+  `MoonRobo-E1` expires on reboot. Ethernet carrier alone does not
+  establish the route to `192.168.55.102`. Wi-Fi keeps the default route.
+- Stage with `--with-link`. For the ARM64 CycloneDDS 11.1.0 Python build
+  use matching Python headers. Supply private include paths through
+  `CPATH`. Overriding the distribution's entire `CFLAGS` changed the
+  build and caused an assertion in `serdata_to_sample` during reception.
+- A former sender check incorrectly applied the January fold's zero
+  elbow ceiling to raw measurements. The reader now preserves every
+  angle and ELF reports SDK differences separately from requested zeros.
+  The observer also used to label all streams `eno1`.
+- [Direct measurements](../qualification/E1_LOOK_AT_HAND_20261219.md#direct-elf-feedback--24-december)
+  matched 328 complete observer events and four one-shot references.
+  Keep source timestamps as strings. E1 and ELF differed by roughly
+  1,591 s. Measure durations with one monotonic clock.
+- `link arm-opening` stops after one local reference. No motor writer,
+  loaded hold, physical return or handback was tested.
+
 ## 2026-12-24 · Standalone Atlas hold retired
 
 - ELF at `.192` owns [one measured reference](../../firmware/e1/README.md#one-measured-reference).
   The installed ARM64 binary returned all 23 saved angles unchanged in
   a CLI test with a synthetic timestamp. This test had no motor output.
-- The installed Atlas `~/moonrobo/e1-core/bin/driver` rejects `--stage hold`
+- Before its removal the Atlas `~/moonrobo/e1-core/bin/driver` rejected `--stage hold`
   during argument parsing. Both launchers and the planner dropped the
   standalone live and shadow routes. Use `MOONROBO_E1_CONTROLLER` for
   the supported elbow planner.

@@ -4,10 +4,50 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Direct ELF feedback · 24 December
+
+After the Ethernet cable moved, E1 (`192.168.55.102`) sent status
+directly to ELF (`eth0`, `192.168.55.101/24`, 1 Gbit/s link).
+Wi-Fi retained `192.168.2.192` and its default route. Atlas
+(`192.168.2.191`) no longer had carrier on `eno1`. The [installed package](../../deploy/e1/README.md#direct-elf-opening)
+contains the telemetry reader and the MoonRobo core.
+
+A separate status read collected 301 healthy samples. The latest
+24 records, including reserved slot 23, had zero motor error codes.
+The final installed build then returned the following opening receipts.
+Each run submitted one newly received status after discovery and preparation.
+
+| Run | Healthy samples | Receiver to reference | Exact positions and timestamp |
+| --- | ---: | ---: | --- |
+| 1 | 593 | 1.733 ms | 23 of 23, yes |
+| 2 | 592 | 1.678 ms | 23 of 23, yes |
+| 3 | 590 | 1.729 ms | 23 of 23, yes |
+| After removing build files | 592 | 1.746 ms | 23 of 23, yes |
+
+Times cover the local sample handling and reference exchange on ELF.
+They exclude network transit, camera latency and actuator response.
+The last source stamp was `1798122108889164286`. All four rows agreed
+on left shoulder roll −5.388°, right shoulder roll +1.475° and left
+elbow pitch +0.011°. The SDK comparison identified the two shoulders.
+The requested zero endpoint included the elbow as well. The first
+reference preserved the signs and values of every joint.
+
+The direct observation pipeline delivered 328 distinct source stamps
+over 8.593 s. Each event matched the input time and all 23 angles
+after the name-to-ID join. The final mirror file also matched the
+last input. Ending the reader produced `end-of-stream` on `eth0`.
+The first status timestamp and local mirror time differed by about
+1,591 s. These two clocks cannot measure one-way latency.
+
+No mode request or motor command was sent. The software task stopped
+after the opening reference. The run did not test load transfer,
+ten-second physical return, handback or hand visibility. The camera
+measurements below predate the cable change.
+
 ## Arm recovery and opening check · 24 December
 
 **The ARM64 software session completed. Physical control stayed with
-the existing owner.** The current full-body reading identifies three
+the existing owner.** The earlier full-body reading identified three
 differences from the left-arm ready pose.
 
 | SDK slot | Joint | Opening | Nearest ready angle |
@@ -34,7 +74,7 @@ samples the model returned to the ready pose. The adapter acknowledged
 software release at 42.52 s on the simulated clock.
 
 During the live run, Atlas received the ELF observer's first feedback
-event over the management LAN. The [sender interval check](../../deploy/e1/README.md#elf-opening-intervals)
+event over the management LAN. The [retired sender check](../../deploy/e1/README.md#direct-elf-opening)
 returned the same source timestamp and slots 1, 3 and 12. All 896 ELF
 observations across 20.354 s identified those same slots. Direct status
 checks before and after collected 672 and 669 samples with no motor errors.

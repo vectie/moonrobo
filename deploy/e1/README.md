@@ -1,20 +1,61 @@
-# E1 commissioning deployment
+# E1 deployment
 
-This directory preserves the January-protocol E1 transport and isolated
-fixtures used on the Atlas host. MoonBit owns reference generation, checks and the independent
-`january_transport` DDS publisher. The live website is
-read-only. This is deterministic commissioning, separate from LunaKine actor
-inference and LunaFlux/MiniCPM planning.
+**ELF (`.192`) connects directly to E1 over `eth0`.** The board runs
+[MoonRobo's shared core](../../firmware/e1/README.md) and a receive-only
+`link`. Atlas (`.191`, host `QaQ`) is reserved for compute. Its former
+`~/moonrobo/e1-core/bin/driver` has been removed. Neither its old
+`eno1` relay nor its launchers participate in the current path.
+
+The January commissioning driver and archived trial tools describe
+a separate historical setup. The ELF package excludes that publisher.
 
 See [findings and trial results](../../docs/E1_COMMISSIONING_FINDINGS.md) before
 using this on a different firmware or unit. The robot exposes 24 motor records
 for 23 modeled joints plus reserved slot 23. Mode 2 is a request, not a reported
 firmware acknowledgement. Endpoint deletion is not physical handback evidence.
 
-The [MoonRobo E1 control core on ELF](../../firmware/e1/README.md)
-owns the 23 measured reference angles. Its `hold-reference` command
-returns one fixed vector. Atlas no longer offers a standalone `hold`
-stage. The vector has no connection to a motor publisher.
+## Direct ELF opening
+
+[Stage the board package](../../firmware/e1/README.md#build-on-elf-without-installing-moonbit)
+using `--with-link`. The current ARM64 installation uses CPython 3.10
+and a private CycloneDDS 11.1.0 C library and Python binding under
+`dds-11.1.0`. Both are runtime dependencies of `link` only.
+On ELF use a new output filename for each measurement.
+
+```sh
+cd ~/moonrobo/e1-core
+ip route get 192.168.55.102
+export MOONROBO_E1_DIR="$PWD"
+export MOONROBO_E1_PYTHON=/usr/bin/python3
+export MOONROBO_E1_LIBPYTHON=libpython3.10.so.1.0
+export CYCLONEDDS_HOME="$PWD/dds-11.1.0"
+export PYTHONPATH="$CYCLONEDDS_HOME/python"
+export LD_LIBRARY_PATH="$CYCLONEDDS_HOME/lib"
+export CYCLONEDDS_URI="file://$PWD/dds-elf.xml"
+bin/link arm-opening "opening-$(date +%s).json"
+```
+
+The route should say `dev eth0 src 192.168.55.101`. The December 24
+NetworkManager connection `MoonRobo-E1` is in memory and does not
+autoconnect. After a reboot, re-establish the dedicated Ethernet
+address before expecting feedback. Keep the default route on Wi-Fi.
+The [DDS profile](dds-elf.example.xml) selects the Ethernet interface
+and E1 peer, leaving management traffic separate.
+
+The reader starts its local `bin/e1_core arm-return` child, waits for
+a complete stream, prepares the task, drains queued samples and submits
+a new status. Compare `source_ns` and slots 0–22 with the returned
+`arm_return.reference`. Slot 23 remains in the raw receipt only.
+`matched` and `fresh` report the exchange. The elapsed time begins at
+local sample receipt. The reader closes the task after that reference
+and creates no command writer. This does not verify takeover, loaded
+stability, a physical stop or handback.
+
+The previous Atlas `inspect-opening` classifier has been removed. The
+[ELF reference task](../../firmware/e1/README.md#three-axis-return)
+reports SDK differences and the requested three-axis changes separately.
+A positive elbow reading can be in SDK range and still have zero as its
+requested endpoint.
 
 ## Nearest in-range pose
 
@@ -59,6 +100,9 @@ the 23 physical angles in radians. This command only exports a reference.
 It does not change modes, publish motor commands or start an elbow trial.
 
 ## Build and dependencies
+
+For the direct board installation use [the ELF package](#direct-elf-opening).
+The following commands build the historical commissioning tools.
 
 From the repository root:
 
@@ -110,21 +154,15 @@ ctest --test-dir /tmp/e1-status-tests --output-on-failure
 
 ## Receive-only telemetry and website
 
-The qualified link is `eno1`, host `192.168.55.101/24`, E1
-`192.168.55.102`; management uses a separate port. These are deployment-specific
-addresses. Confirm this is the only development computer before adopting the
-reserved `.101` address. `dds-robot.example.xml` is an example, not an automatic
-network configuration script.
-
-From this directory, with the robot link already configured:
+On ELF use the same environment as the [opening](#direct-elf-opening).
+Start a single receiver for both the mirror and the observer.
 
 ```sh
-export CYCLONEDDS_URI="file://$PWD/dds-robot.example.xml"
-"$MOONROBO_E1_BIN" receive /tmp/e1-mirror
+bin/link receive /tmp/e1-mirror --stream eth0 | bin/e1_core observe
 ```
 
 For a [paired D455 recording](../../cmd/neck_camera/README.md#paired-e1-observations)
-append `--camera` to this same `receive` invocation. The reader then publishes
+insert `--camera` before `--stream` in this `receive` invocation. The reader then writes
 every new sample from its existing 20 ms loop to the same atomic file.
 Without this option the usual 80 ms write interval remains in effect.
 Run one receiver, and point the camera follower at its directory.
@@ -136,14 +174,12 @@ provides orientation. For an SSH relay, run `follow.mbtx` remotely and pipe its
 output to `relay.mbtx LOCAL_POSE_JSON` locally. A stale source stops refreshing
 the file rather than replaying old telemetry.
 
-Use `moon run follow.mbtx -- --eno1 /tmp/e1-mirror` on Atlas to feed
-the [ELF core](../../firmware/e1/README.md) from that same receiver.
-This variant checks Linux carrier on Atlas, sends the receiver's
-`joint-map.json` once, then streams the same timestamped data as
-`--timed`. It reports a disconnect if the interface is missing, carrier
-is down or the mirror stops advancing for 800 ms. It exits without
-starting another DDS reader. The existing camera and website modes keep
-their original formats.
+The optional `--stream eth0` labels the observer events. The DDS
+profile chooses the actual interface. The stream sends the joint map
+once, then the timestamp and contents of each atomic mirror update.
+A gap of 800 ms without new status ends that stream. See the
+[local camera pipeline](../../firmware/e1/README.md#paired-d455-observation)
+for the two processes on ELF.
 
 From `ui/rabbita-cockpit`, set `MOONROBO_E1_LIVE_FILE` to that local file and run
 `npm run dev:e1-live`; open `/e1-live.html`. The left pane is measured telemetry,
@@ -196,17 +232,6 @@ null at startup or after a missing window. Check `raw_span_deg` and
 `median_speed_deg_s` alongside both measures. A persistent load offset
 can coexist with little recent movement. This reader sends no commands
 and does not certify a hold. See the [E1 measurements](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#live-support-observation--20-december).
-
-## ELF opening intervals
-
-Pipe one complete `e1_core observe --left-hand` feedback line to
-`"$MOONROBO_E1_BIN" inspect-opening` on Atlas. The command reads one
-line of stdin and compares the original 23 measured positions using
-the sender's SDK table and left elbow interval. It returns the original
-`source_ns` string and all `outside_slots` together. The command does
-not open a DDS participant. An empty `outside_slots` array says
-only that these angles fit. Stationary feedback, control ownership and
-physical release require separate evidence.
 
 ## Compare live load with an archived hold
 
@@ -357,7 +382,7 @@ moon run --target native --release start_stage.mbtx live|shadow STAGE PREFLIGHT 
   HANDBACK_OR_DASH CONTROLLER_BINARY DECODER_LIBRARY MIRROR_DIR_OR_DASH
 ```
 
-Atlas accepts seven stages. The independent `hold` stage, its shadow mode
+The legacy January driver accepts seven stages. The independent `hold` stage, its shadow mode
 and its finite position-feedback trial were removed on 24 December 2026.
 Fixed targets and the settling interval within an elbow gesture remain.
 
@@ -452,7 +477,7 @@ Set `MOONROBO_E1_PYTHON`, the existing CycloneDDS Python environment and the
 interface-bound `CYCLONEDDS_URI` as for the January owner. The launcher obtains
 capture credentials through sudo's terminal and stores no password.
 
-On `.191`, the private launchers have their deployment paths preconfigured.
+The archived `.191` launchers contain the old deployment paths.
 Under `actor-elbows-20261121`, `e1-actor-stage.mbtx` and
 `e1-current-pose-stage-20261123.mbtx` now select only `actor-elbows`.
 Under `typing-transfer-20261120`, `e1-typing-stage.mbtx` and

@@ -1,9 +1,14 @@
 # E1 control core on ELF
 
 The MoonBit session runs locally on the ELF board at `192.168.2.192`.
-ELF supplies the task clock. The Mac builds the source package. The two
-Linux hosts exchange feedback directly over their management LAN.
+ELF supplies the task clock and reads joint feedback over its own
+Ethernet port. Atlas (`192.168.2.191`) is reserved for compute.
+The Mac can stage a release over SSH. Neither machine carries live
+joint data between the E1 and the task.
 
+- `arm-return` runs the [three-axis reference task](#three-axis-return).
+  The installed [opening command](../../deploy/e1/README.md#direct-elf-opening)
+  captures the first reference and stops there.
 - `observe` reads the existing E1 feedback stream on ELF. It exits with
   the last complete measurement and disconnect reason. The optional
   `--left-hand` argument takes the contents of the staged E1 scene.
@@ -25,79 +30,75 @@ angles in radians, IDs 0 through 22. The process returns a single
 `hold-reference` with the same stamp and `positions_rad_sdk_order`,
 then exits. Reserved slot 23 stays outside the reference.
 
-The Atlas sender no longer has a standalone `hold` stage. This command
-does not select a control mode, send the reference to motors or report
-physical stability.
+## Three-axis return
+
+The [board task](../../cmd/e1_core/arm_return.mbt) starts with `arm-ready`.
+After an optional `prepare` / `prepared` exchange, each `arm-feedback`
+carries an advancing source timestamp and 23 SDK angles. The initial
+`arm-reference` has phase `hold` and copies the measured row exactly.
+`sdk_differences` lists the differences from the SDK table.
+`zero_return` lists the nonzero axes in the requested task. These lists
+can differ when an angle is in range and the requested endpoint is zero.
+
+With continuing feedback, the [shared session](core/arm_return.mbt)
+waits for settling. It takes the settled positions of IDs 1, 3 and 12
+as the starts of three linear paths to zero over ten seconds. The other
+20 references keep their initial values. It waits for measured
+confirmation, then releases without starting a lift. A `stop` event or
+loss of the feedback stream ends reference generation. The installed
+link asks for `stop` after the first reference. Software release provides
+no evidence of physical handback.
 
 ## Current wiring
 
 ```text
 E1 192.168.55.102
-  │  DDS status
+  │  DDS status over the direct Ethernet cable
   ▼
-Atlas eno1 192.168.55.101 → existing receiver → latest.json + joint-map.json
-  │  follow.mbtx --eno1
-  │  SSH over the management LAN from 192.168.2.191
-  ▼
-ELF 192.168.2.192 → e1_core observe → 23 measured positions in SDK order
+ELF eth0 192.168.55.101/24                ELF Wi-Fi 192.168.2.192
+  │  bin/link                             management and deployment
+  ├─ arm-opening  ↔  bin/e1_core arm-return     local pipes, one reference
+  └─ receive      →  bin/e1_core observe        local observation stream
+                  →  joint-map.json + latest.json
 ```
 
-Use the [existing receiver](../../deploy/e1/README.md#receive-only-telemetry-and-website)
-on Atlas with the [eno1 DDS profile](../../deploy/e1/dds-robot.example.xml).
-Point the follower at that receiver's directory. If the packet observer
-already owns the mirror, use its directory and leave the standalone
-receiver stopped. The follower reads the mirror and Linux carrier state.
-It makes no network configuration changes.
-
-The installed Atlas copy in `~/moonrobo/e1-core` uses the
-[September Moon toolchain syntax](../../cmd/neck_camera/README.md#paired-e1-observations).
-The host key file there contains the public host key verified from ELF.
-Run the following on Atlas with the actual mirror directory.
+The [ELF profile](../../deploy/e1/dds-elf.example.xml) binds DDS to
+`eth0`. See [deployment](../../deploy/e1/README.md#direct-elf-opening)
+for the runtime environment. With those variables set, use a single
+reader for the local mirror and the core.
 
 ```sh
-cd ~/moonrobo/e1-core
-MIRROR=/tmp/e1-mirror
-~/.moon/bin/moon run follow.mbtx -- --eno1 "$MIRROR" |
-  ssh -o UserKnownHostsFile="$PWD/elf_known_hosts" -o StrictHostKeyChecking=yes \
-    elf@192.168.2.192 '~/moonrobo/e1-core/bin/e1_core observe'
+bin/link receive /tmp/e1-mirror --stream eth0 | bin/e1_core observe
 ```
 
-The first event on a fresh stream carries the name-to-motor map.
-ELF joins each sample by name, keeps `source_ns` as a decimal string,
-and reports `mirror_ms` separately. The terminal event includes
-`samples`, `last_good` and `reason`. An absent interface, loss of carrier,
-an expired mirror and EOF are distinct outcomes. `last_good` is historical.
-The 800 ms mirror timeout belongs to observation only.
+The map travels once. ELF joins samples by name and preserves
+`source_ns` as a decimal string. `mirror_ms` is the local file timestamp.
+The clocks have different offsets. Use the E1 stamp for matching and
+ELF monotonic time for elapsed intervals. The terminal event includes
+the interface, reason, sample count and last complete observation.
 
 ### Paired D455 observation
 
-For a recording, start the existing receiver as `receive "$MIRROR" --camera`
-on Atlas. Both the [camera recorder](../../cmd/neck_camera/README.md#paired-e1-observations)
-and the ELF follower read that same directory. Use this pipeline in place
-of the plain observer above, with the staged `scene.xml` on ELF.
+For [camera pairing](../../cmd/neck_camera/README.md#paired-e1-observations),
+use the same mirror for the recorder and observer. Run this pipeline
+in place of the plain observer.
 
 ```sh
-~/.moon/bin/moon run follow.mbtx -- --eno1 "$MIRROR" |
-  ssh -o UserKnownHostsFile="$PWD/elf_known_hosts" -o StrictHostKeyChecking=yes \
-    elf@192.168.2.192 'cd ~/moonrobo/e1-core && bin/e1_core observe --left-hand "$(cat scene.xml)"'
+bin/link receive /tmp/e1-mirror --camera --stream eth0 |
+  bin/e1_core observe --left-hand "$(cat scene.xml)"
 ```
 
-The observer evaluates the current waist and arm angles with the shared
-E1 model. The common root transform cancels in camera coordinates.
-`sample.left_arm_boundary` lists differences between the measured row
-and the nearest ready pose. The raw 23 angles travel unchanged. The
-[sender's interval check](../../deploy/e1/README.md#elf-opening-intervals)
-uses those angles directly.
-`sample.left_hand_projection` contains the wrist and distal point in
-pixels. A point behind the near plane has a null projection. `in_frame`
-requires both points within the estimated 640 × 480 image. Occlusion,
-the physical mount and the camera pixels need independent checks.
+`--camera` selects the faster mirror cadence. The recorder starts
+separately. `sample.left_arm_boundary` compares the measured row to the
+ready pose. The [observer](../../cmd/e1_core/observe.mbt) uses measured
+waist and arm angles to project the wrist and tip into the estimated
+640 × 480 image. `in_frame` requires both projections inside the image.
+Only a camera frame can establish actual visibility.
 
-On December 20 Atlas reported `no-carrier` and the direct pipe carried
-only a saved sample. On December 24 the [live measurement](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#atlas-to-elf-feedback-and-d455--24-december)
-matched 300 distinct camera poses to ELF by `source_ns` and all 23 angles.
-The receiver stopped at the end of the run. The observer reported
-`no-fresh-feedback` and exited with the carrier still up.
+The [direct run](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#direct-elf-feedback--24-december)
+tested telemetry and projection. The earlier
+[paired recording](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#atlas-to-elf-feedback-and-d455--24-december)
+used the former Atlas cable.
 
 ## Moving to our own board and MoonOS
 
@@ -107,7 +108,7 @@ names, wire formats and Linux file handling stay in the adapters.
 
 | Layer | Current deployment | Replacement boundary |
 | --- | --- | --- |
-| Board | Atlas Ethernet and the E1 controller | Use [MoonWatt's board definition](https://github.com/vectie/moonwatt/blob/86940e10260e28514c3c83853420bdaee4c18659/t1/interfaces.mbt) for revision-specific wiring. T1 Compute routes UART9_M2 to P4.21/23. |
+| Board | ELF Ethernet and the E1 controller | Use [MoonWatt's board definition](https://github.com/vectie/moonwatt/blob/86940e10260e28514c3c83853420bdaee4c18659/t1/interfaces.mbt) for revision-specific wiring. T1 Compute routes UART9_M2 to P4.21/23. |
 | OS | Linux carrier, stdin and a monotonic clock | [MoonOS](https://github.com/vectie/moonos/blob/173bc848df4884f11f434972983578f43a7a563c/docs/board-and-robot.md) supplies scheduling, time and separate receive and transmit grants. Service readiness and controller connectivity stay independent. |
 | Robot | E1 mirror and SDK motor IDs 0–22 | Replace the transport and map at the adapter. Keep one owner of the controller link. Preserve the measured sample and disconnect reason across the boundary. |
 
@@ -125,7 +126,7 @@ deployment uses its existing DDS schema. It still runs Linux on ELF.
 | [E1 task](core/session.mbt) | Preserve 23 opening references and use the settled roll measurements for the shoulder return. |
 | [Shoulder path](../../src/e1_pose/shoulder_return.mbt) | Evaluate the two roll references against elapsed time over ten seconds. |
 | [Snapshot reader](../../src/sdk_e1/boundary_pose.mbt) | Decode one preflight or SDK frame by motor ID, excluding reserved slot 23. |
-| [ELF observer](../../cmd/e1_core/observe.mbt) | Convert named Atlas samples to SDK order and retain the latest complete observation. |
+| [ELF observer](../../cmd/e1_core/observe.mbt) | Convert named E1 samples to SDK order and retain the latest complete observation. |
 | [Software board](../../cmd/e1_core/bench.mbt) | Model an initial displacement and one tick of feedback delay, with an optional stuck shoulder. |
 | [Native runner](../../cmd/e1_core/main.mbt) | Use a local monotonic clock, advance the model and emit newline-delimited JSON. |
 
@@ -195,15 +196,18 @@ the clock and stdin bindings, the CMake project and the E1 cockpit's
 `scene.xml`. It performs no network operations.
 
 ```sh
-moon run scripts/stage_e1_core.mbtx -- output/e1-core-source
+moon run scripts/stage_e1_core.mbtx -- output/e1-core-source --with-link
 ```
 
-Copy that directory to ELF. In the copied directory run
+The `--with-link` option adds the telemetry binary sources, the joint map
+and the ELF DDS profile. Omit it for the standalone core. Copy the
+directory to ELF and build it there.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 ctest --test-dir build --output-on-failure
+cmake --install build --prefix "$HOME/moonrobo/e1-core"
 ./build/e1_core bench normal
 ```
 
