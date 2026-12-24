@@ -46,6 +46,12 @@ pub fn Camera::hand(Self, Preview) -> (Double, Double)?
 pub fn Camera::in_frame(Self, @geometry.Vec3) -> Bool
 pub fn Camera::pixel(Self, @geometry.Vec3) -> (Double, Double)?
 
+pub struct Hold {
+  // private fields
+}
+pub fn Hold::capture(ArrayView[Double]) -> Self raise
+pub fn Hold::reference(Self) -> Array[Double]
+
 #derive(@json.ToJson)
 pub struct Joint {
   name : String

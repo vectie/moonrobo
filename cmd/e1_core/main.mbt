@@ -165,6 +165,13 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 fn main {
   let args = @env.args()[1:]
   match args {
+    ["hold-reference"] =>
+      read_hold_opening() catch {
+        err => {
+          log_event({ "kind": "error", "reason": Json("\{err}") })
+          @env.exit(1)
+        }
+      }
     ["bench", "look-left", xml, snapshot] =>
       try {
         let rig = @hand.SdkRig::load(xml)
@@ -197,7 +204,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
+        "usage: e1_core hold-reference | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
       )
       @env.exit(2)
     }

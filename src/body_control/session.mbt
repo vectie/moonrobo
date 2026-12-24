@@ -62,7 +62,7 @@ fn Window::accept(self : Window, q : ArrayView[Double], band : Double) -> Bool {
 /// The host supplies a monotonic clock and one observation per tick.
 /// No vendor SDK, device access or elapsed wall time is implicit here.
 pub struct Session {
-  priv opening : Array[Double]
+  priv opening : Hold
   priv settle_ms : Int64
   priv band : Double
   priv mut last : Int64
@@ -77,6 +77,26 @@ pub struct Session {
 ///|
 fn valid(q : ArrayView[Double]) -> Bool {
   !q.is_empty() && q.all(x => x.is_finite())
+}
+
+///|
+/// Freeze a measurement without starting a motion or choosing a controller.
+/// A hold-only owner uses the same opening as a timed body session.
+pub struct Hold {
+  priv angles : Array[Double]
+}
+
+///|
+/// Capture once, for example `let hold = @body_control.Hold::capture(q)`.
+pub fn Hold::capture(q : ArrayView[Double]) -> Hold raise {
+  guard valid(q) else { fail("expected finite opening positions") }
+  { angles: q.to_owned(), }
+}
+
+///|
+/// Each call to `hold.reference()` returns an independent copy.
+pub fn Hold::reference(self : Hold) -> Array[Double] {
+  self.angles.copy()
 }
 
 ///|
@@ -95,11 +115,11 @@ pub fn Session::begin(
   settle_ms~ : Int64,
   band_rad~ : Double,
 ) -> Session raise {
-  guard valid(q) && settle_ms > 0L && band_rad.is_finite() && band_rad > 0 else {
+  guard settle_ms > 0L && band_rad.is_finite() && band_rad > 0 else {
     fail("expected finite positions and a positive settling window and band")
   }
   {
-    opening: q.to_owned(),
+    opening: Hold::capture(q),
     settle_ms,
     band: band_rad,
     last: now_ms,
@@ -172,16 +192,16 @@ pub fn Session::tick(
     return self.release(reason)
   }
   guard now_ms > self.last &&
-    measured.length() == self.opening.length() &&
+    measured.length() == self.opening.angles.length() &&
     valid(measured) else {
     return self.release(FeedbackLost)
   }
   self.last = now_ms
   if self.phase == Hold {
     if !self.settled(now_ms, measured) {
-      return Reference(self.opening.copy())
+      return Reference(self.opening.reference())
     }
-    let motion = (self.prepare)(self.opening.copy(), measured.to_owned())
+    let motion = (self.prepare)(self.opening.reference(), measured.to_owned())
     self.path = Some((now_ms, motion))
     self.phase = Track
     self.window = None
