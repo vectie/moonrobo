@@ -245,7 +245,10 @@ fn read_live_status(output : String, core? : V) -> V raise {
                 invoke(built("all"), [
                   {
                     let collection_11 = sequence([])
-                    let cursor_13 = iterator(v_motors)
+                    // The reserved 24th status record has no motor health.
+                    let cursor_13 = iterator(
+                      get(v_motors, slice(obj_none(), int(23L), obj_none())),
+                    )
                     while step(cursor_13) is Some(item_12) {
                       let v_m = item_12
                       ignore(

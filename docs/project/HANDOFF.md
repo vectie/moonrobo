@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Single-packet ankle roll excursions
+
+- The powered `look-left` capture contains isolated excursions on both
+  ankle roll slots, 10 and 21. The core leaves the previous target in
+  effect for an isolated excursion and uses the next valid packet if
+  that slot recovers. Sustained error still uses the existing following
+  limit. The raw capture and latest feedback retain the original values.
+- The preflight reader, independent observer and LookAtHand planner
+  retain the reserved status record at slot 23 in the received layout.
+  They no longer interpret its fields as motor health.
+
 ## 2026-12-24 · First powered LookAtHand run on ELF
 
 - The `.192` coordinator ran directly over `eth0` and issued one mode
@@ -11,7 +22,7 @@
   The single excursion tripped the planner's existing following limit.
 - The sender deleted its DDS participant. The coordinator recorded
   1,040 further status samples during its post-disconnect observation.
-  Verify factory control locally. The actual run data are in
+  The on-site operator confirmed factory control was restored. The run data are in
   `~/moonrobo/e1-core/runs/look-left-mp7fv6Ka` on ELF.
 
 ## 2026-12-24 · LookAtHand sender on ELF

@@ -268,7 +268,10 @@ fn observe_main() -> V raise {
                 invoke(built("all"), [
                   {
                     let collection_16 = sequence([])
-                    let cursor_18 = iterator(v_motors)
+                    // Ignore the reserved status slot for motor health.
+                    let cursor_18 = iterator(
+                      get(v_motors, slice(obj_none(), int(23L), obj_none())),
+                    )
                     while step(cursor_18) is Some(item_17) {
                       let v_m = item_17
                       ignore(
