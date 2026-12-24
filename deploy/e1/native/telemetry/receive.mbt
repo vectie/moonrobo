@@ -31,18 +31,73 @@ fn stream_event(event : V) -> Unit raise {
 }
 
 ///|
+// Use the same advertised status type and partition for both E1 readers.
+fn discover_status_reader(participant : V) -> V raise {
+  let discovery = invoke(
+    attr(dependency("cyclonedds.builtin"), "BuiltinDataReader"),
+    [
+      participant,
+      attr(dependency("cyclonedds.builtin"), "BuiltinTopicDcpsPublication"),
+    ],
+  )
+  let time = dependency("time")
+  let deadline = op("add", [call(time, "monotonic", []), int(25L)])
+  while truth(op("lt", [call(time, "monotonic", []), deadline])) {
+    let endpoints = iterator(call(discovery, "take", [int(32L)]))
+    while step(endpoints) is Some(endpoint) {
+      let topic = attr(endpoint, "topic_name")
+      let type_id = attr(endpoint, "type_id")
+      if !truth(attr(attr(endpoint, "sample_info"), "valid_data")) ||
+        !truth(op("eq", [topic, txt("Robot_Status_Topic")])) ||
+        !truth(type_id) {
+        continue
+      }
+      let duration = invoke(
+        attr(dependency("cyclonedds.util"), "duration"),
+        [],
+        kw=fields([("seconds", int(4L))]),
+      )
+      let types = invoke(
+        attr(dependency("cyclonedds.dynamic"), "get_types_for_typeid"),
+        [participant, type_id, duration],
+      )
+      let schema = get(types, int(0L))
+      let qos = dependency("cyclonedds.qos")
+      let partition = get(
+        attr(endpoint, "qos"),
+        attr(attr(qos, "Policy"), "Partition"),
+      )
+      let subscriber = invoke(
+        attr(dependency("cyclonedds.sub"), "Subscriber"),
+        [participant],
+        kw=fields([
+          (
+            "qos",
+            if truth(partition) {
+              invoke(attr(qos, "Qos"), [partition])
+            } else {
+              obj_none()
+            },
+          ),
+        ]),
+      )
+      return invoke(attr(dependency("cyclonedds.sub"), "DataReader"), [
+        subscriber,
+        invoke(attr(dependency("cyclonedds.topic"), "Topic"), [
+          participant, topic, schema,
+        ]),
+      ])
+    }
+    ignore(call(time, "sleep", [real(0.015)]))
+  }
+  fail("E1 status publisher unavailable")
+}
+
+///|
 fn receive_main(camera~ : Bool, stream? : String) -> V raise {
   let mut v_out = obj_none()
   let mut v_mapping = obj_none()
   let mut v_participant = obj_none()
-  let mut v_reader = obj_none()
-  let mut v_discovery = obj_none()
-  let mut v_end = obj_none()
-  let mut v_endpoint = obj_none()
-  let mut v_schema = obj_none()
-  let mut _discard = obj_none()
-  let mut v_partition = obj_none()
-  let mut v_subscriber = obj_none()
   let mut v_baseline = obj_none()
   let mut v_orientation0 = obj_none()
   let mut v_stamp = obj_none()
@@ -90,101 +145,24 @@ fn receive_main(camera~ : Bool, stream? : String) -> V raise {
     attr(dependency("cyclonedds.domain"), "DomainParticipant"),
     [int(0L)],
   )
-  v_reader = obj_none()
   protect(
     () => {
-      v_discovery = invoke(
-        attr(dependency("cyclonedds.builtin"), "BuiltinDataReader"),
-        [
-          v_participant,
-          attr(dependency("cyclonedds.builtin"), "BuiltinTopicDcpsPublication"),
-        ],
-      )
-      v_end = op("add", [call(dependency("time"), "monotonic", []), int(25L)])
-      while same(v_reader, obj_none()) &&
-            truth(op("lt", [call(dependency("time"), "monotonic", []), v_end])) {
-        let cursor_1 = iterator(call(v_discovery, "take", [int(32L)]))
-        while step(cursor_1) is Some(element_2) {
-          v_endpoint = element_2
-          if !truth(attr(attr(v_endpoint, "sample_info"), "valid_data")) ||
-            truth(
-              op("ne", [
-                attr(v_endpoint, "topic_name"),
-                txt("Robot_Status_Topic"),
-              ]),
-            ) ||
-            !truth(attr(v_endpoint, "type_id")) {
-            continue
-          }
-          let unpacked_3 = unpack(
-            invoke(
-              attr(dependency("cyclonedds.dynamic"), "get_types_for_typeid"),
-              [
-                v_participant,
-                attr(v_endpoint, "type_id"),
-                invoke(
-                  attr(dependency("cyclonedds.util"), "duration"),
-                  [],
-                  kw=fields([("seconds", int(4L))]),
-                ),
-              ],
-            ),
-            2,
-          )
-          v_schema = get(unpacked_3, int(0L))
-          _discard = get(unpacked_3, int(1L))
-          v_partition = get(
-            attr(v_endpoint, "qos"),
-            attr(attr(dependency("cyclonedds.qos"), "Policy"), "Partition"),
-          )
-          v_subscriber = invoke(
-            attr(dependency("cyclonedds.sub"), "Subscriber"),
-            [v_participant],
-            kw=fields([
-              (
-                "qos",
-                if truth(v_partition) {
-                  invoke(attr(dependency("cyclonedds.qos"), "Qos"), [
-                    v_partition,
-                  ])
-                } else {
-                  obj_none()
-                },
-              ),
-            ]),
-          )
-          v_reader = invoke(attr(dependency("cyclonedds.sub"), "DataReader"), [
-            v_subscriber,
-            invoke(attr(dependency("cyclonedds.topic"), "Topic"), [
-              v_participant,
-              attr(v_endpoint, "topic_name"),
-              v_schema,
-            ]),
-          ])
-          if stream is Some(link) {
-            stream_event(
-              fields([
-                ("kind", txt("joint-map")),
-                ("interface", txt(link)),
-                ("ids", v_mapping),
-              ]),
-            )
-          } else {
-            ignore(
-              invoke(
-                built("print"),
-                [txt("Subscribed read-only E1 status")],
-                kw=fields([("flush", flag(true))]),
-              ),
-            )
-          }
-          break
-        }
-        ignore(call(dependency("time"), "sleep", [real(0.015)]))
-      }
-      if same(v_reader, obj_none()) {
-        raise @bridge.Dependency(
-          invoke(built("RuntimeError"), [txt("status publisher unavailable")]),
+      let v_reader = discover_status_reader(v_participant)
+      if stream is Some(link) {
+        stream_event(
+          fields([
+            ("kind", txt("joint-map")),
+            ("interface", txt(link)),
+            ("ids", v_mapping),
+          ]),
+        )
+      } else {
+        ignore(
+          invoke(
+            built("print"),
+            [txt("Subscribed read-only E1 status")],
+            kw=fields([("flush", flag(true))]),
+          ),
         )
       }
       let value_4 = obj_none()

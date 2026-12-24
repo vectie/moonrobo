@@ -10,6 +10,10 @@ pub fn request(args : Array[String]) -> V raise {
           receive_main(camera=true, stream=link)
         _ => fail("expected receive DIR [--camera] [--stream INTERFACE]")
       }
+    "record" => {
+      guard args.length() == 3 else { fail("expected record OUTPUT_JSON") }
+      record_latest(args[2])
+    }
     "observe" => observe_main()
     "preflight" | "arm-opening" => {
       guard args.length() == 3 else {

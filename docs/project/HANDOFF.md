@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Continuous motor readings on ELF
+
+- The user service `moonrobo-e1-telemetry.service` runs
+  [`link record`](../../deploy/e1/README.md#latest-motor-values-on-elf)
+  on ELF. It replaces `/run/user/1000/moonrobo-e1/latest.json` in
+  memory. The source and receive timestamps distinguish a new sample
+  from the last sample retained during a gap.
+- Source `1798124414830700247` was saved from the stream. The board
+  generated 1,401 left-hand references from that snapshot. These are
+  target angles. The live stream records actual angles, velocities,
+  torques and error codes. No motor writer was started.
+
 ## 2026-12-24 · Motor frame encoding on ELF
 
 - [Local encoder pipeline](../../firmware/e1/README.md#motor-frame-encoding-on-elf)

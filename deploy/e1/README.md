@@ -14,6 +14,21 @@ using this on a different firmware or unit. The robot exposes 24 motor records
 for 23 modeled joints plus reserved slot 23. Mode 2 is a request, not a reported
 firmware acknowledgement. Endpoint deletion is not physical handback evidence.
 
+## Latest motor values on ELF
+
+The `record` command subscribes to DDS status and replaces one JSON
+file with the latest sample. It uses the [ELF environment](#direct-elf-opening).
+The JSON contains the source timestamp, the ELF receipt time and all
+motor records as received, including their raw error codes.
+
+```sh
+bin/link record "$XDG_RUNTIME_DIR/latest-e1.json"
+```
+
+The stream keeps the last values and their timestamp across a feedback
+gap. It writes no history to disk. Playback, actuator decisions and old
+handback reports are outside this recording path.
+
 ## Direct ELF opening
 
 [Stage the board package](../../firmware/e1/README.md#build-on-elf-without-installing-moonbit)
@@ -391,7 +406,10 @@ entity. Discovery generates traffic even during a receive-only run.
 `$MOONROBO_E1_BIN preflight NEW_PREFLIGHT_JSON` is receive-only: it discovers the exact
 January motor/mode subscriber types, rejects existing command publishers and
 requires complete healthy status. A preflight is valid for 120 seconds.
-Run `start_stage.mbtx` from this directory with all paths explicit:
+Run `start_stage.mbtx` from this directory with all paths explicit.
+On ELF, set `MOONROBO_E1_ROBOT_INTERFACE=eth0` for both the sender and
+the packet capture. The [ELF DDS profile](dds-elf.example.xml) binds
+the middleware to the same port. Existing callers default to `eno1`.
 
 ```text
 moon run --target native --release start_stage.mbtx live|shadow STAGE PREFLIGHT NEW_RUN_DIR \
