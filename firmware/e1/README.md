@@ -128,13 +128,18 @@ bin/e1_core bench look-left "$(cat scene.xml)" \
 ```
 
 The [two-step task](core/left_hand.mbt) holds all 23 opening references.
-After settling, only outlying shoulder rolls and left elbow pitch can move
-to their nearest boundaries. The line runs for ten seconds from settled
-feedback. An already valid opening skips the line. The session confirms
-the endpoint before solving LookAtHand. The simulation keeps both rolls
+After settling, both shoulder rolls and left elbow pitch move linearly
+from their settled readings to zero over ten seconds. The other 20
+references stay fixed. Only three exact zeros skip the return.
+`boundary` reports the interval differences. `zero_return` lists the
+axes that move, including any in-range, nonzero starting angles.
+The session confirms the endpoint before solving LookAtHand.
+The simulation keeps both rolls
 fixed for a 15 s lift, 1 s dwell and 15 s return to the ready pose.
 The clock advances in 20 ms steps with one tick of software feedback lag.
 The reported pixels are projections through the estimated mount.
+
+### Shoulder-only bench
 
 The bench ticks every 20 ms. Its model adds a synthetic shoulder displacement
 over the first 300 ms. The initial hold ends after the span of **every**
