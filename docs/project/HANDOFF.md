@@ -1,5 +1,16 @@
 # MoonRobo handoff
 
+## 2026-12-24 · E1 feedback on ELF
+
+- The [live D455 comparison](../qualification/E1_LOOK_AT_HAND_20261219.md#atlas-to-elf-feedback-and-d455--24-december)
+  matched all 23 angles on ELF for 300 distinct frame poses. Use one
+  Atlas receiver with `receive DIR --camera` for both followers. The
+  installed 80 ms mirror could pair every frame while reusing 120 poses
+  for 300 frames. Count distinct `source_ns` strings as well as pairs.
+- Stopping the receiver expires the mirror while `eno1` still has
+  carrier. A terminal `last_good` is historical. The estimated optical
+  projection cannot certify hand visibility or a powered hold.
+
 ## 2026-12-20 · MoonLink and MoonMold body integration
 
 - [Shared LookAtHand runs](../qualification/E1_T1_LOOK_AT_HAND.md) use

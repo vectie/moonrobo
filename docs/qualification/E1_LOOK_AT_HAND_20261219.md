@@ -4,6 +4,52 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Atlas to ELF feedback and D455 · 24 December
+
+**Live feedback and recording passed. Powered hold and LookAtHand remain
+untested.** Atlas reported carrier and 1 Gbit/s on `eno1`. One receiver
+read E1 status. The [ELF core](../../firmware/e1/README.md#paired-d455-observation)
+ran on the camera board, receiving the named mirror directly from Atlas
+over SSH. The Mac recorded the D455 and a second view of the same mirror.
+The initial and final direct status reads returned 670 and 679 samples
+with no motor errors. Neither created a command writer.
+
+| Atlas receiver | Paired D455 frames | Distinct matching source timestamps on ELF | Absolute skew p50 / p95 |
+| --- | ---: | ---: | ---: |
+| Installed 80 ms mirror | 300 / 300 | 120 | 21 / 40 ms |
+| Installed mirror, repeat | 296 / 300 | 117 | 21 / 40 ms |
+| MoonRobo `receive --camera` | 300 / 300 | 300 | 5 / 11 ms |
+
+In the repeat, two mirror intervals of 194 and 390 ms overlapped frame
+119 and frames 298–300. Those four frames retained null poses. In the
+final run the median mirror interval was 22 ms and the longest was 42 ms.
+The 640 × 480 camera delivered 29.60 fps by frame timestamps. Estimated
+capture-to-recorder age was 61 / 83 ms p50 / p95, distinct from pairing
+skew. The original 300 JPEG payloads matched the exported MOV packets
+byte for byte. The recording and raw telemetry stay local.
+
+For each pair, join the camera's `pose.source_ns` to the observer's
+`sample.source_ns` as strings. Map each pose name through the receiver's
+joint map and compare its value with `measured_rad_sdk_order` at that ID.
+All 6,900 comparisons matched in the final clip. The observer recorded
+824 measurements in 17.924 s including the time outside the clip.
+The estimated wrist and tip never projected together inside the image.
+Inspection of the original view showed no left hand. The mount remains
+an estimate.
+
+Left and right shoulder roll stayed at −4.623° and +1.475°. These signed
+readings fall outside the [local supported-elbow check](../../deploy/e1/native/driver/supported_sdk_stance.mbt).
+The separate suspended hold also constructs a fold path, whose zero-offset
+sample would reject the measured +0.011° left elbow pitch. These are
+local code comparisons. No firmware rejection occurred. The ELF observer
+has no actuator publisher and the elbow sender has no four-axis reach.
+No control transfer, powered stability check, stop or handback occurred.
+
+Eight left and thirteen right ankle roll readings differed from the
+respective baselines. Each reverted by the next mirror sample. These
+sparse samples cannot resolve the physical motion between readings.
+The three ELF bench cases exercised software joints only.
+
 ## Right shoulder identification and proposed ready pose · 20 December
 
 The operator moved the robot's right shoulder and returned it to rest.

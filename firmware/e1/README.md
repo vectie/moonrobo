@@ -5,7 +5,8 @@ ELF supplies the task clock. The Mac builds the source package. The two
 Linux hosts exchange feedback directly over their management LAN.
 
 - `observe` reads the existing E1 feedback stream on ELF. It exits with
-  the last complete measurement and disconnect reason.
+  the last complete measurement and disconnect reason. The optional
+  `--left-hand` argument takes the contents of the staged E1 scene.
 - `bench` runs one hold and shoulder return on **software joints**.
   It accepts an optional snapshot. All subsequent feedback is synthetic.
 
@@ -52,11 +53,31 @@ and reports `mirror_ms` separately. The terminal event includes
 an expired mirror and EOF are distinct outcomes. `last_good` is historical.
 The 800 ms mirror timeout belongs to observation only.
 
-On December 20 the direct Atlas-to-ELF pipe transported a saved November
-19 sample. All 23 positions and the source timestamp matched on ELF and
-Mac. The actual Atlas interface reported `no-carrier` with zero samples.
-ELF was reachable over Wi-Fi. Physical feedback remains unverified on
-this path.
+### Paired D455 observation
+
+For a recording, start the existing receiver as `receive "$MIRROR" --camera`
+on Atlas. Both the [camera recorder](../../cmd/neck_camera/README.md#paired-e1-observations)
+and the ELF follower read that same directory. Use this pipeline in place
+of the plain observer above, with the staged `scene.xml` on ELF.
+
+```sh
+~/.moon/bin/moon run follow.mbtx -- --eno1 "$MIRROR" |
+  ssh -o UserKnownHostsFile="$PWD/elf_known_hosts" -o StrictHostKeyChecking=yes \
+    elf@192.168.2.192 'cd ~/moonrobo/e1-core && bin/e1_core observe --left-hand "$(cat scene.xml)"'
+```
+
+The observer evaluates the current waist and arm angles with the shared
+E1 model. The common root transform cancels in camera coordinates.
+`sample.left_hand_projection` contains the wrist and distal point in
+pixels. A point behind the near plane has a null projection. `in_frame`
+requires both points within the estimated 640 × 480 image. Occlusion,
+the physical mount and the camera pixels need independent checks.
+
+On December 20 Atlas reported `no-carrier` and the direct pipe carried
+only a saved sample. On December 24 the [live measurement](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#atlas-to-elf-feedback-and-d455--24-december)
+matched 300 distinct camera poses to ELF by `source_ns` and all 23 angles.
+The receiver stopped at the end of the run. The observer reported
+`no-fresh-feedback` and exited with the carrier still up.
 
 ## Moving to our own board and MoonOS
 
@@ -127,7 +148,8 @@ moon run --target native cmd/e1_core -- bench normal \
 
 From the repository root run the following command with a new directory.
 The script generates C and includes the matching MoonBit runtime sources,
-the clock and stdin bindings and the CMake project. It performs no network operations.
+the clock and stdin bindings, the CMake project and the E1 cockpit's
+`scene.xml`. It performs no network operations.
 
 ```sh
 moon run scripts/stage_e1_core.mbtx -- output/e1-core-source
