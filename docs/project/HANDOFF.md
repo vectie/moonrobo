@@ -5,10 +5,10 @@
 - The powered `look-left` capture contains isolated excursions on both
   ankle roll slots, 10 and 21. The core omits following-error checks
   during the opening hold and the boundary return. It begins them
-  after emitting the first lift target. Each ankle roll stops the stage
-  on its fifth consecutive
-  outlying feedback packet. Recovery clears that ankle's count. The raw
-  capture and latest feedback retain their original values.
+  after emitting the first lift target. The planner counts every raw
+  feedback frame for each physical motor. Five consecutive outlying
+  frames on any one motor stop the stage. A return within tolerance
+  clears that motor's count. The raw capture retains the original values.
 - The preflight reader, independent observer and LookAtHand planner
   retain the reserved status record at slot 23 in the received layout.
   They no longer interpret its fields as motor health.

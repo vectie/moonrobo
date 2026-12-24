@@ -15,32 +15,33 @@ priv struct LookLeftStatus {
 }
 
 ///|
-const ANKLE_ROLL_STOP_FRAMES : Int32 = 5
+const FOLLOWING_STOP_FRAMES : Int32 = 5
 
 ///|
-// During the lift, allow up to four outlying
-// packets per ankle and clear that ankle's streak on recovery.
+// Count every received frame against the last target during the lift.
+// Each motor has its own count so a recovery clears only that motor.
 fn look_left_following(
   target : ArrayView[Double],
   measured : ArrayView[Double],
-  previous : (Int32, Int32),
+  streaks : FixedArray[Int32],
   lift_started~ : Bool,
-) -> (Int32, Int32) raise {
+) -> Bool raise {
   if !lift_started {
-    return (0, 0)
+    return true
   }
-  let mut left = 0
-  let mut right = 0
+  let mut ready = true
   for slot, angle in target {
-    if (measured[slot] - angle).abs() > 5.0 * @pose.RAD_PER_DEG {
-      match slot {
-        10 if previous.0 + 1 < ANKLE_ROLL_STOP_FRAMES => left = previous.0 + 1
-        21 if previous.1 + 1 < ANKLE_ROLL_STOP_FRAMES => right = previous.1 + 1
-        _ => fail("E1 following error at slot \{slot}")
+    if (measured[slot] - angle).abs() <= 5.0 * @pose.RAD_PER_DEG {
+      streaks[slot] = 0
+    } else {
+      streaks[slot] += 1
+      guard streaks[slot] < FOLLOWING_STOP_FRAMES else {
+        fail("E1 following error at slot \{slot} for \{streaks[slot]} frames")
       }
+      ready = false
     }
   }
-  (left, right)
+  ready
 }
 
 ///|
@@ -54,7 +55,7 @@ fn send_left_references(xml : String) -> Unit raise {
   let mut next_reference = 0L
   let mut sequence = 0
   let mut last_target : Array[Double]? = None
-  let mut pending_rolls = (0, 0)
+  let following_streaks = FixedArray::make(@pose.JOINT_COUNT, 0)
   let mut lift_started = false
   let mut end_sent = false
   for ;; {
@@ -84,19 +85,12 @@ fn send_left_references(xml : String) -> Unit raise {
       }
     }
     last_source = packet.source_ns
-    if monotonic < next_reference {
+    if last_target is Some(target) &&
+      !look_left_following(target, packet.q, following_streaks, lift_started~) {
       continue
     }
-    if last_target is Some(target) {
-      pending_rolls = look_left_following(
-        target,
-        packet.q,
-        pending_rolls,
-        lift_started~,
-      )
-      if pending_rolls != (0, 0) {
-        continue
-      }
+    if monotonic < next_reference {
+      continue
     }
     if end_sent {
       log_event({ "kind": "stop", "reason": "stage complete" })
