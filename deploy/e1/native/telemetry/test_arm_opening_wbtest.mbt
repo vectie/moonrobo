@@ -50,7 +50,7 @@ test "arm opening binds to 23 physical positions and the original status timesta
 }
 
 ///|
-test "Atlas preserves both roll offsets and positive elbow pitch without a local pose policy" {
+test "The link preserves both roll offsets and positive elbow pitch without a local pose policy" {
   boot()
   let (input, reference) = arm_pair()
   for (id, pos) in [(1L, -0.09289), (3L, 0.00019073486328125), (12L, 0.02575)] {

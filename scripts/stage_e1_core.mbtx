@@ -10,9 +10,12 @@ import {
 /// Export the MoonBit native build as a self-contained source directory for
 /// a Linux host with a C compiler. Device access and SSH are outside staging.
 async fn main {
-  guard @env.args() is [_, output] && !@fs.exists(output) else {
-    fail("usage: stage_e1_core.mbtx NEW_DIRECTORY")
+  let (output, with_link) = match @env.args()[1:] {
+    [output] => (output, false)
+    [output, "--with-link"] => (output, true)
+    _ => fail("usage: stage_e1_core.mbtx NEW_DIRECTORY [--with-link]")
   }
+  guard !@fs.exists(output) else { fail("output already exists") }
   let home = @env.get_env_var("MOON_HOME").unwrap_or(
     @env.get_env_var("HOME").unwrap() + "/.moon",
   )
@@ -23,21 +26,40 @@ async fn main {
     fail("E1 core native build failed")
   }
   let build = "_build/native/release/build/vectie/moonrobo/cmd/e1_core"
-  @fs.mkdir(output, recursive=true)
-  for
-    (dir, names) in [
-      (build, ["e1_core.c"]),
-      ("cmd/e1_core", ["clock.c", "input.c"]),
-      ("firmware/e1", ["CMakeLists.txt"]),
-      ("ui/rabbita-cockpit/public/e1/assets", ["scene.xml"]),
-      (home + "/lib/runtime", ["runtime.c", "env.c", "utf.c", "backtrace.c"]),
+  let files = [
+    (build, ["e1_core.c"]),
+    ("cmd/e1_core", ["clock.c", "input.c"]),
+    ("firmware/e1", ["CMakeLists.txt"]),
+    ("ui/rabbita-cockpit/public/e1/assets", ["scene.xml"]),
+    (home + "/lib/runtime", ["runtime.c", "env.c", "utf.c", "backtrace.c"]),
+    (
+      home + "/include",
+      [
+        "moonbit.h", "moonbit_runtime.h", "moonbit_simd.h", "moonbit-fundamental.h",
+      ],
+    ),
+  ]
+  if with_link {
+    let native = "deploy/e1/native"
+    guard @process.run(
+        "moon",
+        ["build", "--target", "native", "--release", "link"],
+        cwd=native,
+      ) ==
+      0 else {
+      fail("E1 telemetry build failed")
+    }
+    files.push(
       (
-        home + "/include",
-        [
-          "moonbit.h", "moonbit_runtime.h", "moonbit_simd.h", "moonbit-fundamental.h",
-        ],
+        native + "/_build/native/release/build/vectie/e1-commission/link",
+        ["link.c"],
       ),
-    ] {
+    )
+    files.push(("providers/cpython/bridge", ["abi.c"]))
+    files.push(("deploy/e1", ["e1-joints.json", "dds-elf.example.xml"]))
+  }
+  @fs.mkdir(output, recursive=true)
+  for (dir, names) in files {
     for name in names {
       @fs.write_file(
         output + "/" + name,

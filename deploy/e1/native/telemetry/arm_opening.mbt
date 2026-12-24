@@ -1,5 +1,5 @@
 ///|
-// The raw driver keeps the reserved record on Atlas. The task sees the
+// The raw receipt keeps the reserved record. The task sees the
 // 23 physical angles in SDK order, without a mirror or model reordering.
 fn arm_feedback(stamp : V, motors : V) -> V raise {
   let q = sequence([])
@@ -45,36 +45,61 @@ fn arm_opening_result(input : V, reference : V, age_ns : V) -> V raise {
 }
 
 ///|
-fn arm_read() -> V raise {
-  let line = call(attr(dependency("sys"), "stdin"), "readline", [])
+// Launch a sibling on ELF. The two processes exchange NDJSON over local
+// pipes. Closing stdin also ends the task if discovery fails.
+fn read_local_opening(output : String) -> V raise {
+  let process = dependency("subprocess")
+  let pipe = attr(process, "PIPE")
+  let program = @env.get_env_var("MOONROBO_E1_DIR").unwrap_or(".") +
+    "/bin/e1_core"
+  let core = invoke(
+    attr(process, "Popen"),
+    [sequence([txt(program), txt("arm-return")])],
+    kw=fields([("stdin", pipe), ("stdout", pipe), ("text", flag(true))]),
+  )
+  protect(() => ignore(read_live_status(output, core~)), () => {
+    ignore(call(attr(core, "stdin"), "close", []))
+    ignore(call(core, "wait", []))
+    ignore(call(attr(core, "stdout"), "close", []))
+  })
+  obj_none()
+}
+
+///|
+fn arm_read(core : V) -> V raise {
+  let line = call(attr(core, "stdout"), "readline", [])
   ensure(truth(line), "ELF ended the opening exchange")
   call(dependency("json"), "loads", [line])
 }
 
 ///|
-fn arm_write(event : V) -> Unit raise {
+fn arm_write(core : V, event : V) -> Unit raise {
   ignore(
     invoke(
       built("print"),
       [call(dependency("json"), "dumps", [event])],
-      kw=fields([("flush", flag(true))]),
+      kw=fields([("file", attr(core, "stdin")), ("flush", flag(true))]),
     ),
   )
 }
 
 ///|
-// The SSH connection and ELF process must already be warm. The entire
-// exchange is measured on Atlas, never by subtracting remote wall clocks.
-fn exchange_arm_opening(stamp : V, received : V, motors : V) -> V raise {
+// Receipt and reference are timed on the same monotonic clock on ELF.
+fn exchange_arm_opening(
+  core : V,
+  stamp : V,
+  received : V,
+  motors : V,
+) -> V raise {
   let input = arm_feedback(stamp, motors)
-  arm_write(input)
-  let reference = arm_read()
+  arm_write(core, input)
+  let reference = arm_read(core)
   let elapsed = op("sub", [
     call(dependency("time"), "monotonic_ns", []),
     received,
   ])
-  arm_write(fields([("kind", txt("stop"))]))
-  let end = arm_read()
+  arm_write(core, fields([("kind", txt("stop"))]))
+  let end = arm_read(core)
   ensure(
     truth(op("eq", [get(end, txt("kind")), txt("release")])) &&
     truth(op("eq", [get(end, txt("reason")), txt("stopped")])),
@@ -84,19 +109,19 @@ fn exchange_arm_opening(stamp : V, received : V, motors : V) -> V raise {
 }
 
 ///|
-fn prepare_arm_link() -> V raise {
+fn prepare_arm_link(core : V) -> V raise {
   let start = call(dependency("time"), "monotonic_ns", [])
-  arm_write(fields([("kind", txt("prepare"))]))
+  arm_write(core, fields([("kind", txt("prepare"))]))
   ensure(
-    truth(op("eq", [get(arm_read(), txt("kind")), txt("prepared")])),
+    truth(op("eq", [get(arm_read(core), txt("kind")), txt("prepared")])),
     "ELF not prepared to receive opening measurement",
   )
   op("sub", [call(dependency("time"), "monotonic_ns", []), start])
 }
 
 ///|
-fn await_arm_ready() -> Unit raise {
-  let ready = arm_read()
+fn await_arm_ready(core : V) -> Unit raise {
+  let ready = arm_read(core)
   ensure(
     truth(op("eq", [get(ready, txt("kind")), txt("arm-ready")])),
     "expected ELF arm-return ready",
@@ -106,13 +131,14 @@ fn await_arm_ready() -> Unit raise {
 ///|
 // This is a measurement receipt, never admission to a powered stage.
 fn arm_opening_receipt(
+  core : V,
   stamp : V,
   received : V,
   motors : V,
   prepare_ns : V,
   samples : V,
 ) -> V raise {
-  let result = exchange_arm_opening(stamp, received, motors)
+  let result = exchange_arm_opening(core, stamp, received, motors)
   set(result, txt("prepare_ns"), prepare_ns)
   fields([
     ("kind", txt("arm-opening")),

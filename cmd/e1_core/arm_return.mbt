@@ -42,7 +42,7 @@ fn ArmReturn::advance(
       )
       self.session = Some(session)
       // At acquisition the reference is the measured vector, never a
-      // projected or zeroed substitute. Atlas checks its wire intervals.
+      // projected or zeroed substitute. Report planned changes separately.
       return {
         "kind": "arm-reference",
         "phase": "hold",

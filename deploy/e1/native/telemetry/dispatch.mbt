@@ -7,7 +7,11 @@ pub fn request(args : Array[String]) -> V raise {
       guard args.length() == 3 else {
         fail("expected an output path for \{args[1]}")
       }
-      read_live_status(args[2], arm_opening=args[1] == "arm-opening")
+      if args[1] == "arm-opening" {
+        read_local_opening(args[2])
+      } else {
+        read_live_status(args[2])
+      }
     }
     _ => fail("Unknown E1 telemetry command")
   }

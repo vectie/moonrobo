@@ -1,6 +1,6 @@
 ///|
 // The board receives one selected measurement, never a motor command.
-// It owns only the fixed joint vector. Atlas owns the publication clock.
+// The resulting fixed joint vector carries no publication schedule.
 fn measurement(event : Json, kind : String) -> (String, Array[Double]) raise {
   guard event
     is {

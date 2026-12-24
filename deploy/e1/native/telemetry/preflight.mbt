@@ -18,7 +18,7 @@ fn preflight_endpoint_summary(v_ep : V) -> V raise {
 }
 
 ///|
-fn read_live_status(output : String, arm_opening~ : Bool) -> V raise {
+fn read_live_status(output : String, core? : V) -> V raise {
   let mut last_stamp = obj_none()
   let mut last_received = obj_none()
   let mut prepare_ns = obj_none()
@@ -48,8 +48,8 @@ fn read_live_status(output : String, arm_opening~ : Bool) -> V raise {
   let mut v_prefix = obj_none()
   v_output = call(dependency("pathlib"), "Path", [txt(output)])
   ensure(!truth(call(v_output, "exists", [])), "output already exists")
-  if arm_opening {
-    await_arm_ready()
+  if core is Some(task) {
+    await_arm_ready(task)
   }
   v_p = invoke(attr(dependency("cyclonedds.domain"), "DomainParticipant"), [
     int(0L),
@@ -331,14 +331,14 @@ fn read_live_status(output : String, arm_opening~ : Bool) -> V raise {
               int(2L),
             ]),
           ) {
-          if !arm_opening ||
+          if core is None ||
             (!same(prepare_ns, obj_none()) && !same(v_last, obj_none())) {
             break
           }
-          if same(prepare_ns, obj_none()) {
+          if core is Some(task) && same(prepare_ns, obj_none()) {
             // Complete the readiness round trip before selecting the sample.
             // Drain feedback queued while ELF was starting its task.
-            prepare_ns = prepare_arm_link()
+            prepare_ns = prepare_arm_link(task)
             ignore(call(v_reader, "take", [int(256L)]))
             v_last = obj_none()
           }
@@ -389,9 +389,9 @@ fn read_live_status(output : String, arm_opening~ : Bool) -> V raise {
         ),
         "endpoints belong to different participants",
       )
-      let report = if arm_opening {
+      let report = if core is Some(task) {
         arm_opening_receipt(
-          last_stamp, last_received, v_last, prepare_ns, v_good,
+          task, last_stamp, last_received, v_last, prepare_ns, v_good,
         )
       } else {
         dict([
