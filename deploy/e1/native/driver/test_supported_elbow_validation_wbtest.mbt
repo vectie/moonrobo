@@ -224,7 +224,6 @@ fn test_supported_elbow_validation_supported_elbow_tests_test_explicit_three_deg
     obj_none(),
     txt("supported-elbow"),
     obj_none(),
-    obj_none(),
     v_validator,
     obj_none(),
   )
@@ -234,7 +233,6 @@ fn test_supported_elbow_validation_supported_elbow_tests_test_explicit_three_deg
       v_baseline,
       v_first,
       txt("supported-elbow"),
-      obj_none(),
       obj_none(),
       v_validator,
       obj_none(),
@@ -411,7 +409,6 @@ fn test_supported_elbow_validation_supported_elbow_tests_test_unprofiled_transpo
         obj_none(),
         obj_none(),
         txt("supported-elbow"),
-        obj_none(),
         obj_none(),
         obj_none(),
         obj_none(),

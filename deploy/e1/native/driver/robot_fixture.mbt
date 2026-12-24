@@ -12,7 +12,6 @@ fn robot_fixture_main() -> V raise {
   let mut v_seen = obj_none()
   let mut v_first = obj_none()
   let mut v_finish = obj_none()
-  let mut v_position_hold = obj_none()
   let mut v_supported = obj_none()
   let mut v_maximum_position_hold_bias_nm = obj_none()
   let mut v_raised = obj_none()
@@ -141,28 +140,6 @@ fn robot_fixture_main() -> V raise {
   v_seen = flag(false)
   v_first = obj_none()
   v_finish = obj_none()
-  v_position_hold = {
-    let candidate_4 = flag(
-      truth(
-        op("gt", [
-          invoke(built("len"), [attr(dependency("sys"), "argv")]),
-          int(2L),
-        ]),
-      ),
-    )
-    if truth(candidate_4) {
-      flag(
-        truth(
-          op("eq", [
-            get(attr(dependency("sys"), "argv"), int(2L)),
-            txt("position-hold"),
-          ]),
-        ),
-      )
-    } else {
-      candidate_4
-    }
-  }
   v_supported = {
     let candidate_5 = flag(
       truth(
@@ -593,64 +570,6 @@ fn robot_fixture_main() -> V raise {
             ensure(
               truth(op("eq", [get(v_m, txt("tau")), int(0L)])),
               "robot_fixture_main guard 12",
-            )
-          }
-          continue
-        }
-        if truth(v_position_hold) {
-          ensure(
-            truth(
-              invoke(built("all"), [
-                {
-                  let collection_39 = sequence([])
-                  let cursor_41 = iterator(
-                    tuple([
-                      txt("motor_id"),
-                      txt("pos"),
-                      txt("vel"),
-                      txt("kp"),
-                      txt("kd"),
-                    ]),
-                  )
-                  while step(cursor_41) is Some(item_40) {
-                    let v_k = item_40
-                    ignore(
-                      call(collection_39, "append", [
-                        flag(
-                          truth(
-                            op("eq", [
-                              get(v_m, v_k),
-                              get(get(v_baseline, v_i), v_k),
-                            ]),
-                          ),
-                        ),
-                      ]),
-                    )
-                  }
-                  collection_39
-                },
-              ]),
-            ),
-            "robot_fixture_main guard 13",
-          )
-          if truth(op("eq", [v_i, int(7L)])) {
-            ensure(
-              {
-                let lower_42 = int(0L)
-                let middle_43 = get(v_m, txt("tau"))
-                truth(op("le", [lower_42, middle_43])) &&
-                truth(op("lt", [middle_43, real(0.1)]))
-              },
-              "robot_fixture_main guard 14",
-            )
-            v_maximum_position_hold_bias_nm = invoke(built("max"), [
-              v_maximum_position_hold_bias_nm,
-              get(v_m, txt("tau")),
-            ])
-          } else {
-            ensure(
-              truth(op("eq", [get(v_m, txt("tau")), int(0L)])),
-              "robot_fixture_main guard 15",
             )
           }
           continue

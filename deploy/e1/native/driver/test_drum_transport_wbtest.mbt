@@ -90,7 +90,6 @@ fn test_drum_transport_drum_transport_test_test_valid_baseline_and_each_arm(
     obj_none(),
     obj_none(),
     obj_none(),
-    obj_none(),
   )
   let cursor_1 = iterator(tuple([int(3L), int(14L)]))
   while step(cursor_1) is Some(element_2) {
@@ -110,7 +109,6 @@ fn test_drum_transport_drum_transport_test_test_valid_baseline_and_each_arm(
         v_baseline,
         obj_none(),
         txt("drums"),
-        obj_none(),
         obj_none(),
         obj_none(),
         obj_none(),
@@ -144,7 +142,6 @@ fn test_drum_transport_drum_transport_test_test_shadow_and_wrong_joints_and_simu
     obj_none(),
     obj_none(),
     txt("drums"),
-    obj_none(),
     obj_none(),
     obj_none(),
     obj_none(),
@@ -211,7 +208,6 @@ fn test_drum_transport_drum_transport_test_test_shadow_and_wrong_joints_and_simu
           v_baseline,
           obj_none(),
           txt("drums"),
-          obj_none(),
           obj_none(),
           obj_none(),
           obj_none(),

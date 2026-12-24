@@ -38,7 +38,7 @@ async fn main {
         [
           "january_transport",
           "--stage",
-          "hold",
+          "elbow",
           "--ready",
           dir + "/ready.json",
           "--receipt",
@@ -65,7 +65,7 @@ async fn main {
       let stamp = started.to_string()
       let row : Json = {
         "kind": "target",
-        "stage": "hold",
+        "stage": "elbow",
         "profile": "suspended",
         "sequence": 0,
         "receipt_ms": stamp,

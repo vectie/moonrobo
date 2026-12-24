@@ -260,7 +260,6 @@ fn test_actor_hold_validation_actor_hold_tests_test_powered_transport_requires_b
             ),
             obj_none(),
             obj_none(),
-            obj_none(),
           ),
         )
       })
@@ -271,7 +270,6 @@ fn test_actor_hold_validation_actor_hold_tests_test_powered_transport_requires_b
           obj_none(),
           txt("actor-elbows"),
           actor_validation_actor_validator_new(test_actor_validation_profile()),
-          obj_none(),
           obj_none(),
           actor_hold_validation_actor_hold_validator_new(v_profile, flag(true)),
         ),
@@ -292,7 +290,6 @@ fn test_actor_hold_validation_actor_hold_tests_test_powered_transport_requires_b
             actor_validation_actor_validator_new(
               test_actor_validation_profile(),
             ),
-            obj_none(),
             obj_none(),
             actor_hold_validation_actor_hold_validator_new(
               v_profile,

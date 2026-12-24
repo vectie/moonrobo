@@ -12,6 +12,7 @@ import {
 ----
 
 ///|
+#derive(FromJson)
 struct Packet {
   seq : Int32
   source_ns : Int64
@@ -19,13 +20,14 @@ struct Packet {
   q : Array[Double]
   qd : Array[Double]
   error : Array[Int32]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Row {
   packet : Packet
   motor_ids : Array[Int32]
-} derive(FromJson)
+}
 
 ///|
 async fn main {
@@ -40,7 +42,7 @@ async fn main {
       let q = Array::make(24, 0.0)
       q[3] = -0.1
       q[14] = -0.1
-      if scenario == "position-hold" || scenario == "supported-elbow" { q[19] = -0.00476837158203125 }
+      if scenario == "supported-elbow" { q[19] = -0.00476837158203125 }
       rows.push({
         packet: {
           seq: i,
@@ -104,11 +106,8 @@ async fn main {
     if scenario == "settling" && delta > 1400000000L {
       p.q[9] = -14.0 * 0.017453292519943295
     }
-    if scenario == "position-hold" && delta >= 1200000000L {
-      p.q[7] = -0.001 // A test-only 0.057-degree displacement after capture.
-    }
     if scenario == "supported-elbow" && delta >= 2200000000L { p.q[7] = -0.02 }
-    if scenario == "elbow" || scenario == "elbow90" {
+    if scenario == "elbow" || scenario == "elbow90" || scenario == "settling" {
       let duration = if scenario == "elbow90" { 180000.0 } else { 15000.0 }
       let half_peak = if scenario == "elbow90" { 45.0 } else { 2.5 }
       let t = ((delta.to_double() / 1.0e6 - 2000.0) / duration).clamp(

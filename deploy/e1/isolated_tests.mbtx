@@ -26,24 +26,15 @@ async fn main {
   @async.with_task_group(g => {
     let link = @process.spawn(g, "/usr/sbin/ip", ["link", "set", "lo", "up"])
     guard link.wait() == 0 else { fail("loopback setup failed") }
-    let scenarios = if @env.args()[1:] is ["recorded-only"] {
-      ["recorded-hold"]
-    } else if @env.args()[1:] is ["typing-only"] {
-      ["typing-elbows"]
-    } else if @env.args()[1:] is ["raised-only"] {
-      ["raised-drums"]
-    } else if @env.args()[1:] is ["drums-only"] {
-      ["drums"]
-    } else if @env.args()[1:] is ["hold-only"] {
-      ["hold"]
-    } else if @env.args()[1:] is ["slow-only"] {
-      ["elbow90"]
-    } else if @env.args()[1:] is ["elbow-only"] {
-      ["elbow"]
-    } else if @env.args()[1:] is ["safety-only"] {
-      ["stall", "watchdog"]
-    } else {
-      ["hold", "settling", "elbow", "motor-error", "stall", "watchdog"]
+    let scenarios = match @env.args()[1:] {
+      [] => ["settling", "elbow", "motor-error", "stall", "watchdog"]
+      ["typing-only"] => ["typing-elbows"]
+      ["raised-only"] => ["raised-drums"]
+      ["drums-only"] => ["drums"]
+      ["slow-only"] => ["elbow90"]
+      ["elbow-only"] => ["elbow"]
+      ["safety-only"] => ["stall", "watchdog"]
+      _ => fail("unknown isolated test selection")
     }
     for scenario in scenarios {
       let args = if scenario == "watchdog" {

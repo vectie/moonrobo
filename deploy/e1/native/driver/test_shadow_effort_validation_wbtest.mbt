@@ -535,6 +535,7 @@ fn test_shadow_effort_validation_shadow_effort_tests_test_toggling_shadow_or_zer
   let mut v_motor = obj_none()
   v_current = test_shadow_effort_validation_candidate()
   set(v_current, txt("shadow"), flag(false))
+  set(v_current, txt("stage"), txt("elbow"))
   let cursor_1 = iterator(get(v_current, txt("motors")))
   while step(cursor_1) is Some(element_2) {
     v_motor = element_2
@@ -551,8 +552,7 @@ fn test_shadow_effort_validation_shadow_effort_tests_test_toggling_shadow_or_zer
           v_current,
           obj_none(),
           obj_none(),
-          txt("hold"),
-          obj_none(),
+          txt("elbow"),
           obj_none(),
           obj_none(),
           obj_none(),
@@ -829,6 +829,7 @@ fn test_shadow_effort_validation_position_feedback_tests_test_position_shadow_ca
   let mut v_current = obj_none()
   v_current = get(test_shadow_effort_validation_position_candidates(), int(0L))
   set(v_current, txt("shadow"), flag(false))
+  set(v_current, txt("stage"), txt("elbow"))
   under(
     call(v_self, "assertRaisesRegex", [
       built("AssertionError"),
@@ -840,8 +841,7 @@ fn test_shadow_effort_validation_position_feedback_tests_test_position_shadow_ca
           v_current,
           obj_none(),
           obj_none(),
-          txt("hold"),
-          obj_none(),
+          txt("elbow"),
           obj_none(),
           obj_none(),
           obj_none(),
@@ -863,215 +863,38 @@ test "PositionFeedbackTests position shadow cannot be promoted even after zeroin
 }
 
 ///|
-fn test_shadow_effort_validation_position_hold_trial_tests_test_live_trial_requires_explicit_profile_and_independent_math(
-  v_self : V,
-) -> V raise {
-  let mut v_profile = obj_none()
-  let mut v_first = obj_none()
-  let mut v_second = obj_none()
-  let mut v_validator = obj_none()
-  let mut v_baseline = obj_none()
-  let unpacked_1 = unpack(test_shadow_effort_validation_trial_candidates(), 2)
-  v_profile = get(unpacked_1, int(0L))
-  let unpacked_2 = unpack(get(unpacked_1, int(1L)), 2)
-  v_first = get(unpacked_2, int(0L))
-  v_second = get(unpacked_2, int(1L))
-  under(
-    call(v_self, "assertRaisesRegex", [
-      built("AssertionError"),
-      txt("explicit finite"),
-    ]),
-    _ => {
-      ignore(
-        january_transport_validate_frame(
-          v_first,
-          obj_none(),
-          obj_none(),
-          txt("hold"),
-          obj_none(),
-          obj_none(),
-          obj_none(),
-          obj_none(),
-        ),
-      )
-    },
-  )
-  v_validator = shadow_effort_validation_position_hold_audit_new(v_profile)
-  v_baseline = january_transport_validate_frame(
-    v_first,
-    obj_none(),
-    obj_none(),
-    txt("hold"),
-    obj_none(),
-    v_validator,
-    obj_none(),
-    obj_none(),
-  )
-  ignore(
-    january_transport_validate_frame(
-      v_second,
-      v_baseline,
-      v_first,
-      txt("hold"),
-      obj_none(),
-      v_validator,
-      obj_none(),
-      obj_none(),
-    ),
-  )
-  ignore(
-    call(v_self, "assertGreater", [
-      get(get(get(v_second, txt("motors")), int(7L)), txt("tau")),
-      int(0L),
-    ]),
-  )
-  ignore(
-    call(v_self, "assertEqual", [
-      {
-        let collection_3 = sequence([])
-        let cursor_5 = iterator(v_baseline)
-        while step(cursor_5) is Some(item_4) {
-          let v_m = item_4
-          ignore(call(collection_3, "append", [get(v_m, txt("pos"))]))
-        }
-        collection_3
-      },
-      {
-        let collection_6 = sequence([])
-        let cursor_8 = iterator(get(v_second, txt("motors")))
-        while step(cursor_8) is Some(item_7) {
-          let v_m = item_7
-          ignore(call(collection_6, "append", [get(v_m, txt("pos"))]))
-        }
-        collection_6
-      },
-    ]),
-  )
-  obj_none()
-}
-
-///|
-test "PositionHoldTrialTests live trial requires explicit profile and independent math" {
+test "archived position trials are auditable but cannot enter the sender" {
   boot()
-  ignore(
-    test_shadow_effort_validation_position_hold_trial_tests_test_live_trial_requires_explicit_profile_and_independent_math(
-      call(dependency("unittest"), "TestCase", []),
-    ),
+  let pair = test_shadow_effort_validation_trial_candidates()
+  let rows = get(pair, int(1L))
+  let audit = shadow_effort_validation_position_hold_audit_new(
+    get(pair, int(0L)),
   )
-}
-
-///|
-fn test_shadow_effort_validation_position_hold_trial_tests_test_trial_rejects_forged_effort_changed_positions_and_missing_metadata(
-  v_self : V,
-) -> V raise {
-  let mut v_fault = obj_none()
-  let mut v_profile = obj_none()
-  let mut v_first = obj_none()
-  let mut v_second = obj_none()
-  let mut v_validator = obj_none()
-  let mut v_baseline = obj_none()
-  let cursor_1 = iterator(
-    tuple([
-      txt("effort"),
-      txt("position"),
-      txt("gain"),
-      txt("metadata"),
-      txt("nonleg"),
-      txt("shadow"),
-    ]),
-  )
-  while step(cursor_1) is Some(element_2) {
-    v_fault = element_2
-    let unpacked_3 = unpack(test_shadow_effort_validation_trial_candidates(), 2)
-    v_profile = get(unpacked_3, int(0L))
-    let unpacked_4 = unpack(get(unpacked_3, int(1L)), 2)
-    v_first = get(unpacked_4, int(0L))
-    v_second = get(unpacked_4, int(1L))
-    v_validator = shadow_effort_validation_position_hold_audit_new(v_profile)
-    v_baseline = january_transport_validate_frame(
-      v_first,
-      obj_none(),
-      obj_none(),
-      txt("hold"),
-      obj_none(),
-      v_validator,
-      obj_none(),
-      obj_none(),
-    )
-    if truth(op("eq", [v_fault, txt("effort")])) {
-      set(
-        get(get(v_second, txt("motors")), int(7L)),
-        txt("tau"),
-        op("iadd", [
-          get(get(get(v_second, txt("motors")), int(7L)), txt("tau")),
-          real(0.1),
-        ]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("position")])) {
-      set(
-        get(get(v_second, txt("motors")), int(7L)),
-        txt("pos"),
-        op("iadd", [
-          get(get(get(v_second, txt("motors")), int(7L)), txt("pos")),
-          real(0.001),
-        ]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("gain")])) {
-      set(
-        get(get(v_second, txt("motors")), int(7L)),
-        txt("kp"),
-        op("iadd", [
-          get(get(get(v_second, txt("motors")), int(7L)), txt("kp")),
-          int(1L),
-        ]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("metadata")])) {
-      ignore(call(v_second, "pop", [txt("position_hold_trial")]))
-    }
-    if truth(op("eq", [v_fault, txt("nonleg")])) {
-      set(
-        get(get(v_second, txt("motors")), int(3L)),
-        txt("tau"),
-        op("iadd", [
-          get(get(get(v_second, txt("motors")), int(3L)), txt("tau")),
-          real(0.1),
-        ]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("shadow")])) {
-      set(v_second, txt("shadow"), flag(true))
-    }
-    under(call(v_self, "subTest", [], kw=fields([("fault", v_fault)])), _ => {
-      under(call(v_self, "assertRaises", [built("AssertionError")]), _ => {
+  let testcase = call(dependency("unittest"), "TestCase", [])
+  for index in [0L, 1L] {
+    let row = get(rows, int(index))
+    ignore(call(audit, "observe", [row]))
+    set(row, txt("stage"), txt("elbow"))
+    under(
+      call(testcase, "assertRaisesRegex", [
+        built("AssertionError"),
+        txt("retired position-hold trial"),
+      ]),
+      _ => {
         ignore(
           january_transport_validate_frame(
-            v_second,
-            v_baseline,
-            v_first,
-            txt("hold"),
+            row,
             obj_none(),
-            v_validator,
+            obj_none(),
+            txt("elbow"),
+            obj_none(),
             obj_none(),
             obj_none(),
           ),
         )
-      })
-    })
+      },
+    )
   }
-  obj_none()
-}
-
-///|
-test "PositionHoldTrialTests trial rejects forged effort changed positions and missing metadata" {
-  boot()
-  ignore(
-    test_shadow_effort_validation_position_hold_trial_tests_test_trial_rejects_forged_effort_changed_positions_and_missing_metadata(
-      call(dependency("unittest"), "TestCase", []),
-    ),
-  )
 }
 
 ///|

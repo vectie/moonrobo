@@ -25,175 +25,70 @@ fn test_current_pose_transport_current() -> V raise {
 }
 
 ///|
-fn test_current_pose_transport_current_pose_tests_test_exact_current_hold_is_admitted(
-  v_self : V,
-) -> V raise {
-  let mut v_sample = obj_none()
-  v_sample = test_current_pose_transport_current()
-  ignore(
-    call(v_self, "assertEqual", [
-      january_transport_validate_frame(
-        v_sample,
-        obj_none(),
-        obj_none(),
-        txt("hold"),
-        obj_none(),
-        obj_none(),
-        obj_none(),
-        obj_none(),
-      ),
-      get(v_sample, txt("motors")),
-    ]),
-  )
-  obj_none()
-}
-
-///|
-test "CurrentPoseTests exact current hold is admitted" {
+test "the retired Atlas hold is not a sender stage, even with a measured pose" {
   boot()
-  ignore(
-    test_current_pose_transport_current_pose_tests_test_exact_current_hold_is_admitted(
-      call(dependency("unittest"), "TestCase", []),
-    ),
+  let row = test_current_pose_transport_current()
+  let testcase = call(dependency("unittest"), "TestCase", [])
+  under(
+    call(testcase, "assertRaisesRegex", [
+      built("AssertionError"),
+      txt("unsupported transport stage"),
+    ]),
+    _ => {
+      ignore(
+        january_transport_validate_frame(
+          row,
+          obj_none(),
+          obj_none(),
+          txt("hold"),
+          obj_none(),
+          obj_none(),
+          obj_none(),
+        ),
+      )
+    },
   )
 }
 
 ///|
-fn test_current_pose_transport_current_pose_tests_test_changed_raw_knee_other_leg_bad_profile_and_shadow_are_rejected(
-  v_self : V,
-) -> V raise {
-  let mut v_fault = obj_none()
-  let mut v_sample = obj_none()
-  let cursor_1 = iterator(
-    tuple([
-      txt("knee"),
-      txt("other-leg"),
-      txt("scope"),
-      txt("digest"),
-      txt("shadow"),
-      txt("stage"),
-    ]),
-  )
-  while step(cursor_1) is Some(element_2) {
-    v_fault = element_2
-    v_sample = test_current_pose_transport_current()
-    if truth(op("eq", [v_fault, txt("knee")])) {
-      set(
-        get(get(v_sample, txt("motors")), int(19L)),
-        txt("pos"),
-        op("iadd", [
-          get(get(get(v_sample, txt("motors")), int(19L)), txt("pos")),
-          real(0.001),
-        ]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("other-leg")])) {
-      set(
-        get(get(v_sample, txt("motors")), int(8L)),
-        txt("pos"),
-        op("neg", [real(0.001)]),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("scope")])) {
-      set(
-        get(v_sample, txt("current_pose_commissioning")),
-        txt("scope"),
-        txt("whole-body"),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("digest")])) {
-      set(
-        get(v_sample, txt("current_pose_commissioning")),
-        txt("evidence_sha256"),
-        txt("not-evidence"),
-      )
-    }
-    if truth(op("eq", [v_fault, txt("shadow")])) {
-      set(v_sample, txt("shadow"), flag(true))
-    }
-    if truth(op("eq", [v_fault, txt("stage")])) {
-      set(v_sample, txt("stage"), txt("elbow"))
-    }
-    under(call(v_self, "subTest", [], kw=fields([("fault", v_fault)])), _ => {
-      under(call(v_self, "assertRaises", [built("AssertionError")]), _ => {
+test "measured knee and leg bounds still apply to supported and actor elbows" {
+  boot()
+  let testcase = call(dependency("unittest"), "TestCase", [])
+  for stage in ["actor-elbows", "supported-elbow"] {
+    let row = test_current_pose_transport_current()
+    let profile = get(row, txt("current_pose_commissioning"))
+    let motors = get(row, txt("motors"))
+    ignore(
+      january_transport_validate_current_pose_profile(
+        profile,
+        motors,
+        txt(stage),
+      ),
+    )
+    for fault in ["knee", "other-leg", "scope", "digest", "stage"] {
+      let sample = test_current_pose_transport_current()
+      let p = get(sample, txt("current_pose_commissioning"))
+      let m = get(sample, txt("motors"))
+      match fault {
+        "knee" => set(get(m, int(19L)), txt("pos"), real(0.0))
+        "other-leg" => set(get(m, int(8L)), txt("pos"), real(-0.001))
+        "scope" => set(p, txt("scope"), txt("other"))
+        "digest" => set(p, txt("evidence_sha256"), txt("not-evidence"))
+        _ => ()
+      }
+      under(call(testcase, "assertRaises", [built("AssertionError")]), _ => {
         ignore(
-          january_transport_validate_frame(
-            v_sample,
-            obj_none(),
-            obj_none(),
-            get(v_sample, txt("stage")),
-            obj_none(),
-            obj_none(),
-            obj_none(),
-            obj_none(),
+          january_transport_validate_current_pose_profile(
+            p,
+            m,
+            if fault == "stage" {
+              txt("elbow")
+            } else {
+              txt(stage)
+            },
           ),
         )
       })
-    })
+    }
   }
-  obj_none()
-}
-
-///|
-test "CurrentPoseTests changed raw knee other leg bad profile and shadow are rejected" {
-  boot()
-  ignore(
-    test_current_pose_transport_current_pose_tests_test_changed_raw_knee_other_leg_bad_profile_and_shadow_are_rejected(
-      call(dependency("unittest"), "TestCase", []),
-    ),
-  )
-}
-
-///|
-fn test_current_pose_transport_current_pose_tests_test_held_targets_cannot_change(
-  v_self : V,
-) -> V raise {
-  let mut v_sample = obj_none()
-  let mut v_baseline = obj_none()
-  let mut v_changed = obj_none()
-  v_sample = test_current_pose_transport_current()
-  v_baseline = january_transport_validate_frame(
-    v_sample,
-    obj_none(),
-    obj_none(),
-    txt("hold"),
-    obj_none(),
-    obj_none(),
-    obj_none(),
-    obj_none(),
-  )
-  v_changed = call(dependency("copy"), "deepcopy", [v_sample])
-  set(
-    get(get(v_changed, txt("motors")), int(18L)),
-    txt("pos"),
-    op("iadd", [
-      get(get(get(v_changed, txt("motors")), int(18L)), txt("pos")),
-      real(0.001),
-    ]),
-  )
-  under(call(v_self, "assertRaises", [built("AssertionError")]), _ => {
-    ignore(
-      january_transport_validate_frame(
-        v_changed,
-        v_baseline,
-        obj_none(),
-        txt("hold"),
-        obj_none(),
-        obj_none(),
-        obj_none(),
-        obj_none(),
-      ),
-    )
-  })
-  obj_none()
-}
-
-///|
-test "CurrentPoseTests held targets cannot change" {
-  boot()
-  ignore(
-    test_current_pose_transport_current_pose_tests_test_held_targets_cannot_change(
-      call(dependency("unittest"), "TestCase", []),
-    ),
-  )
 }

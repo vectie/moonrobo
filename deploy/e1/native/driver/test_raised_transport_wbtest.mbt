@@ -26,7 +26,6 @@ fn test_raised_transport_raised_transport_test_test_raised_hold_alternating_drop
     obj_none(),
     obj_none(),
     obj_none(),
-    obj_none(),
   )
   let cursor_1 = iterator(
     tuple([
@@ -62,7 +61,6 @@ fn test_raised_transport_raised_transport_test_test_raised_hold_alternating_drop
         obj_none(),
         obj_none(),
         obj_none(),
-        obj_none(),
       ),
     )
   }
@@ -93,7 +91,6 @@ fn test_raised_transport_raised_transport_test_test_wrong_frame_shadow_other_joi
     obj_none(),
     obj_none(),
     txt("raised-drums"),
-    obj_none(),
     obj_none(),
     obj_none(),
     obj_none(),
@@ -131,7 +128,6 @@ fn test_raised_transport_raised_transport_test_test_wrong_frame_shadow_other_joi
           obj_none(),
           obj_none(),
           obj_none(),
-          obj_none(),
         ),
       )
     })
@@ -163,7 +159,6 @@ fn test_raised_transport_raised_transport_test_test_skipped_reference_and_expire
     obj_none(),
     obj_none(),
     txt("raised-drums"),
-    obj_none(),
     obj_none(),
     obj_none(),
     obj_none(),
@@ -206,7 +201,6 @@ fn test_raised_transport_raised_transport_test_test_skipped_reference_and_expire
         obj_none(),
         obj_none(),
         obj_none(),
-        obj_none(),
       ),
     )
   })
@@ -223,7 +217,6 @@ fn test_raised_transport_raised_transport_test_test_skipped_reference_and_expire
         v_baseline,
         obj_none(),
         txt("raised-drums"),
-        obj_none(),
         obj_none(),
         obj_none(),
         obj_none(),
@@ -269,7 +262,6 @@ fn test_raised_transport_typing_transport_test_test_typing_entry_hold_and_exact_
     obj_none(),
     obj_none(),
     obj_none(),
-    obj_none(),
   )
   let cursor_1 = iterator(
     tuple([int(0L), int(1500L), int(3000L), int(3100L), int(4600L), int(6100L)]),
@@ -298,7 +290,6 @@ fn test_raised_transport_typing_transport_test_test_typing_entry_hold_and_exact_
         v_baseline,
         obj_none(),
         txt("typing-elbows"),
-        obj_none(),
         obj_none(),
         obj_none(),
         obj_none(),
@@ -332,7 +323,6 @@ fn test_raised_transport_typing_transport_test_test_non_elbow_change_wrong_targe
     obj_none(),
     obj_none(),
     txt("typing-elbows"),
-    obj_none(),
     obj_none(),
     obj_none(),
     obj_none(),
@@ -384,7 +374,6 @@ fn test_raised_transport_typing_transport_test_test_non_elbow_change_wrong_targe
           v_baseline,
           obj_none(),
           txt("typing-elbows"),
-          obj_none(),
           obj_none(),
           obj_none(),
           obj_none(),

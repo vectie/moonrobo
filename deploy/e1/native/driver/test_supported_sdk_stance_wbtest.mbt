@@ -45,7 +45,6 @@ fn check_sdk_stance_frame(row : V, validator : V) -> Unit raise {
       obj_none(),
       txt("supported-elbow"),
       obj_none(),
-      obj_none(),
       validator,
       obj_none(),
     ),

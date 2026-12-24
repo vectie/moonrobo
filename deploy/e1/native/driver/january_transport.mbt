@@ -216,7 +216,7 @@ fn january_transport_validate_current_pose_profile(
   ensure(
     truth(
       op("contains", [
-        tuple([txt("hold"), txt("actor-elbows"), txt("supported-elbow")]),
+        tuple([txt("actor-elbows"), txt("supported-elbow")]),
         v_stage,
       ]),
     ),
@@ -313,16 +313,32 @@ fn january_transport_validate_current_pose_profile(
 }
 
 ///|
+fn january_transport_stages() -> V raise {
+  tuple([
+    txt("elbow"),
+    txt("elbow90"),
+    txt("drums"),
+    txt("raised-drums"),
+    txt("typing-elbows"),
+    txt("actor-elbows"),
+    txt("supported-elbow"),
+  ])
+}
+
+///|
 fn january_transport_validate_frame(
   v_row : V,
   v_baseline : V,
   v_previous : V,
   v_stage : V,
   v_actor_validator : V,
-  v_position_validator : V,
   v_supported_validator : V,
   v_actor_hold_validator : V,
 ) -> V raise {
+  ensure(
+    truth(op("contains", [january_transport_stages(), v_stage])),
+    "unsupported transport stage",
+  )
   let mut v_dual = obj_none()
   let mut v_motors = obj_none()
   let mut v_i = obj_none()
@@ -445,18 +461,10 @@ fn january_transport_validate_frame(
     same(call(v_row, "get", [txt("reported_leg_effort_shadow")]), obj_none()),
     "unqualified reported effort cannot drive live transport",
   )
-  if !same(call(v_row, "get", [txt("position_hold_trial")]), obj_none()) {
-    ensure(
-      truth(op("eq", [v_stage, txt("hold")])) &&
-      !same(v_position_validator, obj_none()),
-      "explicit finite position-hold trial required",
-    )
-  } else {
-    ensure(
-      same(v_position_validator, obj_none()),
-      "position-hold trial metadata disappeared",
-    )
-  }
+  ensure(
+    same(call(v_row, "get", [txt("position_hold_trial")]), obj_none()),
+    "retired position-hold trial",
+  )
   ensure(
     truth(op("eq", [get(v_row, txt("kind")), txt("target")])) &&
     truth(op("eq", [get(v_row, txt("stage")), v_stage])) &&
@@ -564,10 +572,7 @@ fn january_transport_validate_frame(
       truth(op("eq", [get(v_m, txt("vel")), int(0L)])),
       "january_transport_validate_frame guard 16",
     )
-    if (
-        same(v_position_validator, obj_none()) &&
-        same(v_actor_hold_validator, obj_none())
-      ) ||
+    if same(v_actor_hold_validator, obj_none()) ||
       !truth(op("contains", [shadow_effort_validation_legs(), v_i])) {
       ensure(
         truth(op("eq", [get(v_m, txt("tau")), int(0L)])),
@@ -610,15 +615,8 @@ fn january_transport_validate_frame(
     } else {
       tuple([int(3L)])
     }
-    if truth(v_baseline) &&
-      (
-        !truth(op("contains", [v_movable, v_i])) ||
-        truth(op("eq", [v_stage, txt("hold")]))
-      ) {
-      if (
-          !same(v_position_validator, obj_none()) ||
-          !same(v_actor_hold_validator, obj_none())
-        ) &&
+    if truth(v_baseline) && !truth(op("contains", [v_movable, v_i])) {
+      if !same(v_actor_hold_validator, obj_none()) &&
         truth(op("contains", [shadow_effort_validation_legs(), v_i])) {
         ensure(
           truth(
@@ -685,13 +683,6 @@ fn january_transport_validate_frame(
       ),
       "commissioning profile changed",
     )
-  }
-  if !same(v_position_validator, obj_none()) {
-    ensure(
-      !same(call(v_row, "get", [txt("current_pose_commissioning")]), obj_none()),
-      "january_transport_validate_frame guard 23",
-    )
-    ignore(call(v_position_validator, "observe", [v_row]))
   }
   if truth(v_dual) {
     ensure(
@@ -1137,8 +1128,6 @@ fn january_transport_main() -> V raise {
   let mut v_ap = obj_none()
   let mut v_args = obj_none()
   let mut v_actor_validator = obj_none()
-  let mut v_position_validator = obj_none()
-  let mut v_position_profile = obj_none()
   let mut v_supported_validator = obj_none()
   let mut v_supported_profile = obj_none()
   let mut v_handback_profile = obj_none()
@@ -1204,19 +1193,7 @@ fn january_transport_main() -> V raise {
       [txt("--stage")],
       kw=fields([
         ("required", flag(true)),
-        (
-          "choices",
-          tuple([
-            txt("hold"),
-            txt("elbow"),
-            txt("elbow90"),
-            txt("drums"),
-            txt("raised-drums"),
-            txt("typing-elbows"),
-            txt("actor-elbows"),
-            txt("supported-elbow"),
-          ]),
-        ),
+        ("choices", january_transport_stages()),
       ]),
     ),
   )
@@ -1225,8 +1202,6 @@ fn january_transport_main() -> V raise {
   ignore(call(v_ap, "add_argument", [txt("--actor-profile")]))
   ignore(call(v_ap, "add_argument", [txt("--actor-hold-profile")]))
   ignore(call(v_ap, "add_argument", [txt("--actor-hold-shadow-audit")]))
-  ignore(call(v_ap, "add_argument", [txt("--position-hold-trial")]))
-  ignore(call(v_ap, "add_argument", [txt("--position-hold-shadow-audit")]))
   ignore(
     call(
       v_ap,
@@ -1281,8 +1256,6 @@ fn january_transport_main() -> V raise {
   )
   v_args = call(v_ap, "parse_args", [])
   v_actor_validator = obj_none()
-  v_position_validator = obj_none()
-  v_position_profile = obj_none()
   v_supported_validator = obj_none()
   v_supported_profile = obj_none()
   if truth(op("eq", [attr(v_args, "stage"), txt("supported-elbow")])) {
@@ -1310,27 +1283,6 @@ fn january_transport_main() -> V raise {
       same(attr(v_args, "supported_elbow_profile"), obj_none()) &&
       same(attr(v_args, "supported_elbow_shadow_audit"), obj_none()),
       "january_transport_main guard 2",
-    )
-  }
-  if truth(attr(v_args, "position_hold_trial")) {
-    ensure(
-      truth(op("eq", [attr(v_args, "stage"), txt("hold")])) &&
-      truth(attr(v_args, "position_hold_shadow_audit")),
-      "january_transport_main guard 3",
-    )
-    v_position_profile = shadow_effort_validation_load_position_trial(
-      call(dependency("pathlib"), "Path", [attr(v_args, "position_hold_trial")]),
-      call(dependency("pathlib"), "Path", [
-        attr(v_args, "position_hold_shadow_audit"),
-      ]),
-    )
-    v_position_validator = shadow_effort_validation_position_hold_audit_new(
-      v_position_profile,
-    )
-  } else {
-    ensure(
-      same(attr(v_args, "position_hold_shadow_audit"), obj_none()),
-      "january_transport_main guard 4",
     )
   }
   v_handback_profile = obj_none()
@@ -1903,7 +1855,6 @@ fn january_transport_main() -> V raise {
                 v_latest,
                 attr(v_args, "stage"),
                 v_actor_validator,
-                v_position_validator,
                 v_supported_validator,
                 v_actor_hold_validator,
               )
@@ -2014,10 +1965,6 @@ fn january_transport_main() -> V raise {
                     ) {
                     real(203.0)
                   } else if truth(
-                      op("eq", [attr(v_args, "stage"), txt("hold")]),
-                    ) {
-                    real(1.25)
-                  } else if truth(
                       op("eq", [attr(v_args, "stage"), txt("drums")]),
                     ) {
                     real(50.0)
@@ -2119,7 +2066,6 @@ fn january_transport_main() -> V raise {
             call(v_latest, "get", [txt("current_pose_commissioning")])
           },
         ),
-        (txt("position_hold_trial"), v_position_profile),
         (txt("supported_elbow_trial"), v_supported_profile),
         (txt("actor_position_hold_profile"), v_actor_hold_profile),
         (txt("participant_deleted"), flag(true)),
