@@ -1,5 +1,25 @@
 # MoonRobo handoff
 
+## 2026-12-24 · First powered right-hand LookAtHand
+
+- ELF ran `look-right` directly on `eth0`. The capture contained one mode
+  request and eight motor frames over 14.4 ms. ID 13 held +1.934° in the
+  commands and feedback. The left and right shoulder roll targets held
+  −8.273° and +3.901°.
+- The sender stopped on `source telemetry expired` and deleted its DDS
+  participant before the lift. The independent receiver recorded 1,042
+  samples in the three-second observation window. The planner continued
+  to log proposed references until it exited. Use the packet capture to
+  establish which targets left the host. Physical handback remained for
+  the on-site operator to confirm.
+- Initial corrupt D455 buffers carried old timestamps and exhausted the
+  timestamp-limited recording before the first valid frame. The next
+  recording assigned presentation timestamps to decoded frames and
+  captured 1,410 frames at 30 fps. Use the separate host timing log and
+  raw joint timestamps for synchronization.
+- Private video and logs remain on ELF in
+  `~/moonrobo/e1-core/runs/look-right-live-3gvd6s`.
+
 ## 2026-12-24 · Powered LookAtHand with five-frame following
 
 - ELF ran the stage directly over `eth0`. The recorded targets held
