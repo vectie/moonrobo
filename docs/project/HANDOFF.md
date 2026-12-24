@@ -1,5 +1,19 @@
 # MoonRobo handoff
 
+## 2026-12-24 · First powered LookAtHand run on ELF
+
+- The `.192` coordinator ran directly over `eth0` and issued one mode
+  request and 727 motor frames. It stopped after 1.568 s during the
+  opening hold. Neither the boundary return nor the lift started.
+- The left ankle roll target stayed at +1.993°. The status frames
+  around the stop read +1.759°, −9.890° and +1.759°. The first sample
+  after the spike arrived 2.9 ms later. These are encoder reports.
+  The single excursion tripped the planner's existing following limit.
+- The sender deleted its DDS participant. The coordinator recorded
+  1,040 further status samples during its post-disconnect observation.
+  Verify factory control locally. The actual run data are in
+  `~/moonrobo/e1-core/runs/look-left-mp7fv6Ka` on ELF.
+
 ## 2026-12-24 · LookAtHand sender on ELF
 
 - The `--with-sender` build adds `bin/e1_sender` and the core's
