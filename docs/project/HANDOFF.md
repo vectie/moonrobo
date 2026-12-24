@@ -1,5 +1,18 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Nearest-boundary left-hand reference
+
+- [`bench look-left --nearest`](../../firmware/e1/README.md#nearest-boundary-lookathand)
+  uses all 23 readings. Omitting `--nearest` selects the older three-axis
+  zeroing bench, which also changes a positive in-range elbow angle.
+- On ELF, source `1798123050628925647` gave two corrections, IDs 1
+  and 12. The remaining 21 references held their initial angles until
+  the lift at 13 s. Wrist and tip first projected into the estimated
+  frame at 21.88 s. The software rise ended at 28 s.
+- The Ethernet reader and the SSH deployment both ran without Atlas.
+  The measurements were real, the reference times and projections were
+  computed, and no motor or mode commands were sent.
+
 ## 2026-12-24 · E1 cable moved to ELF
 
 - [Current wiring](../../firmware/e1/README.md#current-wiring) puts the
