@@ -1,0 +1,5 @@
+import {
+  "vectie/cpython/bridge",
+}
+
+supported_targets = "native"

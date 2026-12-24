@@ -33,6 +33,9 @@ using @bridge {
 using @telemetry {unpack, protect}
 
 ///|
+using @wire {idl_motor_cmd_array, idl_set_mode, verify_codec}
+
+///|
 fn bind_method(receiver : V, name : String, handler : V) -> Unit raise {
   assign(
     receiver,

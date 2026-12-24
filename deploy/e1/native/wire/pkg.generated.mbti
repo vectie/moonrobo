@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/e1-commission/wire"
+
+import {
+  "vectie/cpython/bridge",
+}
+
+// Values
+pub fn idl_motor_cmd_array() -> @bridge.V raise
+
+pub fn idl_set_mode() -> @bridge.V raise
+
+pub fn motor_frame(@bridge.V) -> @bridge.V raise
+
+pub fn verify_codec() -> @bridge.V raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

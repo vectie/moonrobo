@@ -1875,26 +1875,7 @@ fn january_transport_main() -> V raise {
               }
               v_latest = v_row
               v_last_update = call(dependency("time"), "monotonic", [])
-              v_active = invoke(idl_motor_cmd_array(), [
-                {
-                  let collection_17 = sequence([])
-                  let cursor_19 = iterator(v_motors)
-                  while step(cursor_19) is Some(item_18) {
-                    let v_m = item_18
-                    ignore(
-                      call(collection_17, "append", [
-                        invoke(idl_motor_cmd(), [], kw=v_m),
-                      ]),
-                    )
-                  }
-                  collection_17
-                },
-                invoke(idl_control_cmd(), [
-                  sequence([real(0.0), real(0.0)]),
-                  int(11L),
-                ]),
-                int(0L),
-              ])
+              v_active = @wire.motor_frame(v_motors)
             }
           }
           v_now = call(dependency("time"), "monotonic", [])

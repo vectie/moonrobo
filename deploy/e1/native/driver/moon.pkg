@@ -1,6 +1,7 @@
 import {
   "vectie/cpython/bridge",
   "vectie/e1-commission/telemetry",
+  "vectie/e1-commission/wire",
 }
 
 pkgtype(kind: "executable")
