@@ -13,6 +13,8 @@ pub fn[R : @body_control.Kinematics] left_hand_session(R, Int64, ArrayView[Doubl
 
 pub fn[R : @body_control.Kinematics] nearest_left_hand(R, ArrayView[Double]) -> (Int64, @body_control.Motion) raise
 
+pub fn[R : @body_control.Kinematics] right_hand_lift(R, ArrayView[Double]) -> (Int64, @body_control.Motion) raise
+
 // Errors
 
 // Types and methods

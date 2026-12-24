@@ -430,6 +430,7 @@ Fixed targets and the settling interval within an elbow gesture remain.
 | `actor-elbows` | Yes | Default profile requires prior handback. The [supported profile](#supported-live-inference-elbows) has separate evidence requirements. |
 | `supported-elbow` | Yes | [Supported elbow trial](#explicitly-supported-elbow-trial) with its own profile and matching audit |
 | `look-left` | No | ELF whole-body opening, nearest-boundary return and left LookAtHand using current preflight and feedback. |
+| `look-right` | No | ELF whole-body opening and a slow right LookAtHand with both shoulder rolls held at their measured opening angles. |
 
 Stages requiring prior handback still need a fresh, completed physical
 hold and operator confirmation through `HANDBACK_OR_DASH`. The current
@@ -437,7 +438,7 @@ deployment cannot produce that prerequisite. The retained
 `confirm_handback.mbtx` checks historical receipt structure and freshness.
 A position vector from ELF cannot satisfy it.
 
-For `look-left`, pass `-` in the handback argument and use the
+For `look-left` and `look-right`, pass `-` in the handback argument and use the
 `e1_core` binary as the coordinator's controller. Set `MOONROBO_E1_DIR` to the ELF directory containing
 `scene.xml` and `MOONROBO_E1_BIN` to its `bin/e1_sender`. The
 `--with-sender` staging option builds both binaries. The coordinator
@@ -446,12 +447,17 @@ the other stages. Use that coordinator capture during a powered run.
 The independent `link record` stream is the receive-only path outside
 that run.
 
-The stage holds the measured opening for 3 seconds. If a joint needs
+Both stages hold the measured opening for 3 seconds. For `look-left`, if a joint needs
 correction, the core interpolates to the nearest SDK boundary over 10
 seconds. In-range joints keep their original references until the slow
 left-arm rise begins. The sender checks the planned path and retains
 its command freshness and stop behavior. A completed sender result
 is still followed by a physical handback observation.
+
+`look-right` raises the right hand over 15 seconds using SDK slots 11,
+13, 14 and 15. Every other target holds its opening angle. The target
+log includes `look_right.feedback_rad` from the same telemetry sample
+as each reference.
 
 Shadow uses a file sink. Drum and typing shadows simulate elbow tracking.
 Actor shadows retain measured feedback.

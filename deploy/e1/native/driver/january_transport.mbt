@@ -323,6 +323,7 @@ fn january_transport_stages() -> V raise {
     txt("actor-elbows"),
     txt("supported-elbow"),
     txt("look-left"),
+    txt("look-right"),
   ])
 }
 
@@ -340,7 +341,8 @@ fn january_transport_validate_frame(
     truth(op("contains", [january_transport_stages(), v_stage])),
     "unsupported transport stage",
   )
-  let look_left = truth(op("eq", [v_stage, txt("look-left")]))
+  let look_right = truth(op("eq", [v_stage, txt("look-right")]))
+  let look_at_hand = look_right || truth(op("eq", [v_stage, txt("look-left")]))
   let mut v_dual = obj_none()
   let mut v_motors = obj_none()
   let mut v_i = obj_none()
@@ -617,7 +619,7 @@ fn january_transport_validate_frame(
     } else {
       tuple([int(3L)])
     }
-    if !look_left &&
+    if !look_at_hand &&
       truth(v_baseline) &&
       !truth(op("contains", [v_movable, v_i])) {
       if !same(v_actor_hold_validator, obj_none()) &&
@@ -665,8 +667,14 @@ fn january_transport_validate_frame(
       }
     }
   }
-  if look_left {
-    validate_left_reference(v_row, v_motors, v_baseline, v_previous) catch {
+  if look_at_hand {
+    validate_hand_reference(
+      v_row,
+      v_motors,
+      v_baseline,
+      v_previous,
+      right=look_right,
+    ) catch {
       cause => ensure(false, cause.to_string())
     }
     return v_motors
@@ -1163,7 +1171,7 @@ fn january_transport_main() -> V raise {
   let mut v_latest = obj_none()
   let mut v_baseline = obj_none()
   let mut v_first_send = obj_none()
-  let mut last_left_frame_sent = false
+  let mut last_hand_frame_sent = false
   let mut v_last_send = obj_none()
   let mut v_last_command_timestamp = obj_none()
   let mut v_result = obj_none()
@@ -1274,7 +1282,10 @@ fn january_transport_main() -> V raise {
     ),
   )
   v_args = call(v_ap, "parse_args", [])
-  let look_left = truth(op("eq", [attr(v_args, "stage"), txt("look-left")]))
+  let stage = attr(v_args, "stage")
+  let look_right = truth(op("eq", [stage, txt("look-right")]))
+  let look_at_hand = look_right || truth(op("eq", [stage, txt("look-left")]))
+  let hand_metadata = if look_right { "look_right" } else { "look_left" }
   v_actor_validator = obj_none()
   v_supported_validator = obj_none()
   v_supported_profile = obj_none()
@@ -1867,9 +1878,9 @@ fn january_transport_main() -> V raise {
               v_row = call(dependency("json"), "loads", [v_line])
               if truth(op("eq", [get(v_row, txt("kind")), txt("stop")])) {
                 v_result = get(v_row, txt("reason"))
-                if look_left &&
+                if look_at_hand &&
                   truth(op("eq", [v_result, txt("stage complete")])) &&
-                  !last_left_frame_sent {
+                  !last_hand_frame_sent {
                   v_result = txt(
                     "LookAtHand ended before publishing its final target",
                   )
@@ -1955,7 +1966,7 @@ fn january_transport_main() -> V raise {
               truth(
                 op("le", [
                   op("sub", [v_now, v_first_send]),
-                  if look_left {
+                  if look_at_hand {
                     real(29.0)
                   } else if truth(v_supported_validator) {
                     real(19.0)
@@ -2014,9 +2025,9 @@ fn january_transport_main() -> V raise {
                 kw=fields([("timestamp", v_stamp_ns)]),
               ),
             )
-            if look_left {
-              let meta = get(v_latest, txt("look_left"))
-              last_left_frame_sent = truth(
+            if look_at_hand {
+              let meta = get(v_latest, txt(hand_metadata))
+              last_hand_frame_sent = truth(
                 op("eq", [
                   get(meta, txt("elapsed_ms")),
                   op("add", [get(meta, txt("lift_ms")), int(15000L)]),

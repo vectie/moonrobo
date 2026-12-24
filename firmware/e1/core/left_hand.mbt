@@ -50,6 +50,29 @@ pub fn[R : @body.Kinematics] nearest_left_hand(
 }
 
 ///|
+/// Hold the measured opening, then raise the right hand with both shoulder
+/// rolls and the rest of the body held at their opening angles.
+pub fn[R : @body.Kinematics] right_hand_lift(
+  rig : R,
+  q : ArrayView[Double],
+) -> (Int64, @body.Motion) raise {
+  let opening = q.to_owned()
+  guard @body.e1().look_at_hand(rig, opening, false, slow=true) is Some(path) else {
+    fail("right hand cannot reach the estimated E1 camera center")
+  }
+  let hold_ms = 3000L
+  let rise_ms = path.rise_ticks.to_int64() * 20L
+  let lift = path.motion()
+  let timeline : @body.Motion = {
+    duration_ms: hold_ms + rise_ms,
+    at_ms: elapsed => {
+      (lift.at_ms)((elapsed - hold_ms).clamp(min=0L, max=rise_ms))
+    },
+  }
+  (hold_ms, timeline)
+}
+
+///|
 /// A single software ownership interval spans the opening hold, three-axis
 /// zero return and slow lift. The previous endpoint remains held until the
 /// measured row is both settled and on the permitted side of each boundary.

@@ -47,8 +47,10 @@ fn look_left_following(
 ///|
 // The coordinator forwards the independent packet capture here. Saved
 // reference files do not supply the timing or feedback for a live run.
-fn send_left_references(xml : String) -> Unit raise {
+fn send_hand_references(xml : String, right~ : Bool) -> Unit raise {
   let rig = @hand.SdkRig::load(xml)
+  let stage = if right { "look-right" } else { "look-left" }
+  let metadata = if right { "look_right" } else { "look_left" }
   let buffer = FixedArray::make(16384, b'\x00')
   let mut task : (Int64, Int64, @body.Motion)? = None
   let mut last_source = 0L
@@ -99,7 +101,11 @@ fn send_left_references(xml : String) -> Unit raise {
     let (start, lift_ms, motion) = match task {
       Some(active) => active
       None => {
-        let (lift, motion) = @control.nearest_left_hand(rig, packet.q[:23])
+        let (lift, motion) = if right {
+          @control.right_hand_lift(rig, packet.q[:23])
+        } else {
+          @control.nearest_left_hand(rig, packet.q[:23])
+        }
         let active = (monotonic, lift, motion)
         task = Some(active)
         active
@@ -125,9 +131,9 @@ fn send_left_references(xml : String) -> Unit raise {
         5.0
       },
     })
-    log_event({
+    let event : Map[String, Json] = {
       "kind": "target",
-      "stage": "look-left",
+      "stage": Json(stage),
       "profile": "suspended",
       "sequence": Json(sequence),
       "action": 11,
@@ -135,14 +141,15 @@ fn send_left_references(xml : String) -> Unit raise {
       "receipt_ms": Json(@env.now().to_string()),
       "telemetry_receipt_ms": Json(received_ms.to_string()),
       "telemetry_source_ns": Json(packet.source_ns.to_string()),
-      "look_left": {
-        "elapsed_ms": Json(elapsed.to_int()),
-        "lift_ms": Json(lift_ms.to_int()),
-        "lift_end_rad": Json((motion.at_ms)(motion.duration_ms)),
-        "feedback_rad": Json(packet.q[:23].to_owned()),
-      },
       "motors": Json(motors),
-    })
+    }
+    event[metadata] = {
+      "elapsed_ms": Json(elapsed.to_int()),
+      "lift_ms": Json(lift_ms.to_int()),
+      "lift_end_rad": Json((motion.at_ms)(motion.duration_ms)),
+      "feedback_rad": Json(packet.q[:23].to_owned()),
+    }
+    log_event(Json(event))
     sequence += 1
     lift_started = elapsed > lift_ms
     last_target = Some(target)
