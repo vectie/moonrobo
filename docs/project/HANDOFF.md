@@ -7,9 +7,11 @@
   `QaQ`) is for compute. Its former `~/moonrobo/e1-core/bin/driver`
   was removed. Treat the Atlas commands and recordings below as historical.
 - [ELF setup](../../deploy/e1/README.md#direct-elf-opening) uses `eth0`
-  with `192.168.55.101/24`. The temporary NetworkManager profile
-  `MoonRobo-E1` expires on reboot. Ethernet carrier alone does not
-  establish the route to `192.168.55.102`. Wi-Fi keeps the default route.
+  with `192.168.55.101/24`. `MoonRobo-E1` now persists under
+  `/etc/NetworkManager/system-connections/` with autoconnect priority 100.
+  The original in-memory profile had no autoconnect. Reloading the saved
+  profile preserved the direct route to `192.168.55.102` and the Wi-Fi
+  default route. No reboot or automatic motion service was involved.
 - Stage with `--with-link`. For the ARM64 CycloneDDS 11.1.0 Python build
   use matching Python headers. Supply private include paths through
   `CPATH`. Overriding the distribution's entire `CFLAGS` changed the

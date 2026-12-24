@@ -35,10 +35,25 @@ export CYCLONEDDS_URI="file://$PWD/dds-elf.xml"
 bin/link arm-opening "opening-$(date +%s).json"
 ```
 
-The route should say `dev eth0 src 192.168.55.101`. The December 24
-NetworkManager connection `MoonRobo-E1` is in memory and does not
-autoconnect. After a reboot, re-establish the dedicated Ethernet
-address before expecting feedback. Keep the default route on Wi-Fi.
+The route should say `dev eth0 src 192.168.55.101`. NetworkManager
+persists `MoonRobo-E1` in
+`/etc/NetworkManager/system-connections/MoonRobo-E1.nmconnection`.
+The profile selects the dedicated port before automatic Ethernet DHCP.
+Wi-Fi keeps the default route. On a replacement ELF with no such profile,
+create it once with the cable connected.
+
+```sh
+sudo nmcli connection add type ethernet ifname eth0 con-name MoonRobo-E1 \
+  connection.autoconnect yes connection.autoconnect-priority 100 \
+  ipv4.method manual ipv4.addresses 192.168.55.101/24 \
+  ipv4.never-default yes ipv6.method disabled
+```
+
+To persist an existing temporary profile in place, use
+`sudo nmcli connection modify MoonRobo-E1 connection.autoconnect yes connection.autoconnect-priority 100`.
+Check `nmcli -f NAME,DEVICE,AUTOCONNECT,FILENAME connection show`
+for the file under `/etc`. This enables the network only.
+
 The [DDS profile](dds-elf.example.xml) selects the Ethernet interface
 and E1 peer, leaving management traffic separate.
 
