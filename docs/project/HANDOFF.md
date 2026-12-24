@@ -1,5 +1,17 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Left arm preparation
+
+- [Opening intervals and board result](../qualification/E1_LOOK_AT_HAND_20261219.md#arm-recovery-and-opening-check--24-december).
+  The SDK accepts +0.011° at elbow ID 3. The sender's elbow interval
+  ends at zero. Comparing the SDK table alone allowed startup to advance
+  past the roll corrections and fail at the elbow. Preserve raw sensor
+  values and use the task-specific boundary for preparation.
+- The stationary path previously constructed the gentle fold even for
+  a hold. Keep the fold excursion in the relative motion check. The
+  shared session confirms the boundary from feedback before solving
+  the slow lift. Only the software board executes that sequence.
+
 ## 2026-12-24 · E1 feedback on ELF
 
 - The [live D455 comparison](../qualification/E1_LOOK_AT_HAND_20261219.md#atlas-to-elf-feedback-and-d455--24-december)

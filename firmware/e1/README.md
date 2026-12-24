@@ -7,8 +7,9 @@ Linux hosts exchange feedback directly over their management LAN.
 - `observe` reads the existing E1 feedback stream on ELF. It exits with
   the last complete measurement and disconnect reason. The optional
   `--left-hand` argument takes the contents of the staged E1 scene.
-- `bench` runs one hold and shoulder return on **software joints**.
-  It accepts an optional snapshot. All subsequent feedback is synthetic.
+- `bench` runs a hold and shoulder return or the left-hand sequence on
+  **software joints**. A snapshot can supply the opening angles.
+  All subsequent feedback is synthetic.
 
 Both modes leave the original controller in charge. The installed core
 has no motor or mode publisher. A physical hold and return remain untested.
@@ -68,6 +69,10 @@ of the plain observer above, with the staged `scene.xml` on ELF.
 
 The observer evaluates the current waist and arm angles with the shared
 E1 model. The common root transform cancels in camera coordinates.
+`sample.left_arm_boundary` lists differences between the measured row
+and the nearest ready pose. The raw 23 angles travel unchanged. The
+[sender's interval check](../../deploy/e1/README.md#elf-opening-intervals)
+uses those angles directly.
 `sample.left_hand_projection` contains the wrist and distal point in
 pixels. A point behind the near plane has a null projection. `in_frame`
 requires both points within the estimated 640 × 480 image. Occlusion,
@@ -112,6 +117,24 @@ deployment uses its existing DDS schema. It still runs Linux on ELF.
 The [LookAtHand simulator](../../docs/qualification/E1_T1_LOOK_AT_HAND.md)
 exercises the same core with E1 and T1 body definitions through the main
 MoonRobo CLI. It does not add a motion command to the ELF observer.
+
+### Left-hand bench
+
+Use the staged scene and an E1 preflight snapshot on the same host.
+
+```sh
+bin/e1_core bench look-left "$(cat scene.xml)" \
+  "$(jq -c '{last_motors:[.last_motors[]|{motor_id,pos}]}' readings.json)"
+```
+
+The [two-step task](core/left_hand.mbt) holds all 23 opening references.
+After settling, only outlying shoulder rolls and left elbow pitch can move
+to their nearest boundaries. The line runs for ten seconds from settled
+feedback. An already valid opening skips the line. The session confirms
+the endpoint before solving LookAtHand. The simulation keeps both rolls
+fixed for a 15 s lift, 1 s dwell and 15 s return to the ready pose.
+The clock advances in 20 ms steps with one tick of software feedback lag.
+The reported pixels are projections through the estimated mount.
 
 The bench ticks every 20 ms. Its model adds a synthetic shoulder displacement
 over the first 300 ms. The initial hold ends after the span of **every**

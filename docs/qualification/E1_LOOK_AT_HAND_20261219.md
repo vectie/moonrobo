@@ -4,6 +4,48 @@
 MoonRobo control.** The inspected D455 frame shows the room without a hand.
 [Operator steps](../OPERATOR_WORKFLOW.md#how-do-i-see-the-hand-from-the-e1s-point-of-view)
 
+## Arm recovery and opening check · 24 December
+
+**The ARM64 software session completed. Physical control stayed with
+the existing owner.** The current full-body reading identifies three
+differences from the left-arm ready pose.
+
+| SDK slot | Joint | Opening | Nearest ready angle |
+| --- | --- | ---: | ---: |
+| 1 | Left shoulder roll | −4.623° | 0° |
+| 3 | Left elbow pitch | +0.011° | 0° |
+| 12 | Right shoulder roll | +1.475° | 0° |
+
+The [E1 table](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20%E7%BB%BC%E5%90%88%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3/)
+allows positive left elbow pitch up to 10°. The January sender stops at
+zero. The [stationary check](../../src/e1_elbow_control/path.mbt) now
+uses the overlap of these intervals without constructing a fold. The
+supported 5° fold additionally reserves 5° of travel below the opening.
+The sender still compares the original seed, feedback and target.
+
+On ELF the [left-hand bench](../../firmware/e1/README.md#left-hand-bench)
+used a fresh preflight snapshot. Software joints followed one tick behind.
+The session held for 500 ms, ran the ten-second boundary line, confirmed
+the returned row and started the lift at 11.02 s. Both projected endpoints
+first entered the estimated image 8.90 s into the lift. At the top the
+wrist projected to (272, 328) and the tip to (362, 168). After 50 dwell
+samples the model returned to the ready pose. The adapter acknowledged
+software release at 42.52 s on the simulated clock.
+
+During the live run, Atlas received the ELF observer's first feedback
+event over the management LAN. The [sender interval check](../../deploy/e1/README.md#elf-opening-intervals)
+returned the same source timestamp and slots 1, 3 and 12. All 896 ELF
+observations across 20.354 s identified those same slots. Direct status
+checks before and after collected 672 and 669 samples with no motor errors.
+The D455 recorded 300 frames at 29.96 fps. Each matched a distinct ELF
+sample on all 23 positions. Absolute skew was 6 / 11 ms p50 / p95.
+The hand remained outside the observed view.
+
+Only feedback reached the sender's interval check. A calculated endpoint
+cannot replace the starting measurement. The current interface has no
+powered recovery from these angles or four-axis LookAtHand stage.
+No mode request, powered hold, lift, physical stop or handback occurred.
+
 ## Atlas to ELF feedback and D455 · 24 December
 
 **Live feedback and recording passed. Powered hold and LookAtHand remain
@@ -39,9 +81,9 @@ an estimate.
 
 Left and right shoulder roll stayed at −4.623° and +1.475°. These signed
 readings fall outside the [local supported-elbow check](../../deploy/e1/native/driver/supported_sdk_stance.mbt).
-The separate suspended hold also constructs a fold path, whose zero-offset
-sample would reject the measured +0.011° left elbow pitch. These are
-local code comparisons. No firmware rejection occurred. The ELF observer
+The earlier suspended hold also constructed a fold path. Its zero-offset
+check would have rejected the measured +0.011° elbow pitch locally.
+No firmware rejection occurred. The ELF observer
 has no actuator publisher and the elbow sender has no four-axis reach.
 No control transfer, powered stability check, stop or handback occurred.
 
@@ -77,9 +119,9 @@ to a ready pose, and raising the left hand as distinct stages. The
 kept both shoulder targets fixed during elbow movement. They did not
 exercise the transition to a ready pose or the four-axis reach.
 
-The latest left elbow reading is +0.00019073486328125 rad. Even a
-[hold-only request](../../cmd/e1_commission/main.mbt#L195) constructs
-the gentle fold path before accepting the hold. Its first offset is
+The December 20 left elbow reading was +0.00019073486328125 rad. At
+that revision even a hold-only request constructed the gentle fold
+path before accepting the hold. Its first offset is
 zero and the [path check](../../src/e1_elbow_control/path.mbt#L237)
 requires every target to be at most zero. This specific sample would
 fail that local comparison. This is a source-code finding. No planner

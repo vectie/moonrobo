@@ -196,6 +196,17 @@ null at startup or after a missing window. Check `raw_span_deg` and
 can coexist with little recent movement. This reader sends no commands
 and does not certify a hold. See the [E1 measurements](../../docs/qualification/E1_LOOK_AT_HAND_20261219.md#live-support-observation--20-december).
 
+## ELF opening intervals
+
+Pipe one complete `e1_core observe --left-hand` feedback line to
+`"$MOONROBO_E1_BIN" inspect-opening` on Atlas. The command reads one
+line of stdin and compares the original 23 measured positions using
+the sender's SDK table and left elbow interval. It returns the original
+`source_ns` string and all `outside_slots` together. The command does
+not open a DDS participant. An empty `outside_slots` array says
+only that these angles fit. Stationary feedback, control ownership and
+physical release require separate evidence.
+
 ## Compare live load with an archived hold
 
 For older Ethernet archives missing `packet.tau`, supply the original
@@ -578,7 +589,9 @@ reading. Neither profile falls back to the other.
 With the SDK stance profile, the live `supported-elbow` planner starts in
 two steps.
 
-1. Check all 23 measured angles. For an out-of-range opening the planner
+1. Check all 23 measured angles. Include the sender's zero upper limit
+   on left elbow pitch and reserve room below the start for the 5° fold.
+   For an out-of-range opening the planner
    records the affected slots and nearest endpoints in `planner.log`
    (`await-range`). The existing controller retains ownership. MoonRobo
    sends no mode or motor commands during this wait. There is no powered
