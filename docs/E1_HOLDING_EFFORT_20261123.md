@@ -130,13 +130,14 @@ independent target audit passed their original deadlines. The preparation
 artifact retains the full session diagnostics instead of calling the archive
 unconditionally clean.
 
-`deploy/e1/prepare_hold_trial.mbtx` checks the completed shadow receipts, pins
-the January SDK source/config hashes, and writes the reviewable next sequence.
+The former `deploy/e1/prepare_hold_trial.mbtx` checked the completed shadow
+receipts, pinned January SDK hashes and recorded the proposed sequence.
+It was retired with the Atlas hold stage on 24 December.
 Its artifact explicitly says `ready_for_powered_takeover:false` and identifies
 the missing active-effort information. It does not create a handback receipt,
 alter a profile to authorize torque or start a controller.
 
-The remaining sequence is:
+The November proposal was recorded in four steps.
 
 1. Establish fresh active targets/gains/feedforward, or independently qualify
    a holding-effort signal including its zero/validity/age semantics, sign and

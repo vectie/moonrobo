@@ -18,9 +18,10 @@ differences from the left-arm ready pose.
 
 The [E1 table](https://web.noetixrobotics.com/docs/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA/E1%20%E7%BB%BC%E5%90%88%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3/)
 allows positive left elbow pitch up to 10°. The January sender stops at
-zero. The [stationary check](../../src/e1_elbow_control/path.mbt) now
-uses the overlap of these intervals without constructing a fold. The
-supported 5° fold additionally reserves 5° of travel below the opening.
+zero. Atlas retired the standalone stationary check with the `hold`
+stage later that day. [ELF reference capture](../../firmware/e1/README.md#one-measured-reference)
+keeps measured angles unchanged. The supported 5° fold still reserves
+5° of travel below the opening.
 The sender still compares the original seed, feedback and target.
 
 On ELF the [left-hand bench](../../firmware/e1/README.md#left-hand-bench)

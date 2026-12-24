@@ -12,8 +12,9 @@ for 23 modeled joints plus reserved slot 23. Mode 2 is a request, not a reported
 firmware acknowledgement. Endpoint deletion is not physical handback evidence.
 
 The [MoonRobo E1 control core on ELF](../../firmware/e1/README.md)
-can observe the Atlas mirror over the LAN. Its separate bench runs the
-hold and shoulder return with software feedback on the ARM64 board.
+owns the 23 measured reference angles. Its `hold-reference` command
+returns one fixed vector. Atlas no longer offers a standalone `hold`
+stage. The vector has no connection to a motor publisher.
 
 ## Nearest in-range pose
 
@@ -356,20 +357,28 @@ moon run --target native --release start_stage.mbtx live|shadow STAGE PREFLIGHT 
   HANDBACK_OR_DASH CONTROLLER_BINARY DECODER_LIBRARY MIRROR_DIR_OR_DASH
 ```
 
-Stages are `hold`, `elbow` (15-second 5°), `elbow90` (180-second fold/return),
-`drums` (four 10° strokes), `raised-drums` (90°/60° alternating sequence) and
-`typing-elbows` (60-second smooth entry into the typing reference's two elbow
-angles, two-second hold, 60-second return). Shadow accepts hold/drums/
-raised-drums/typing-elbows and creates no command publisher.
-Shadow motion feedback is explicitly simulated while other telemetry remains
-measured; this validates the target path, not actual elbow tracking. Live
-`elbow` and `typing-elbows` require a fresh hold/handback receipt through `HANDBACK_OR_DASH`.
-After reviewing a successful real hold and observing actual handheld/factory
-control, `confirm_handback.mbtx HOLD_RUN OPERATOR OBSERVATION NEW_RECEIPT`
-records that operator observation. It does not perform the physical check and
-refuses an expired or unsuccessful hold.
-Other stages retain the deployed suspended commissioning behavior; accepting
-their arguments does not establish physical support or handback.
+Atlas accepts seven stages. The independent `hold` stage, its shadow mode
+and its finite position-feedback trial were removed on 24 December 2026.
+Fixed targets and the settling interval within an elbow gesture remain.
+
+| Stage | Shadow | Live execution |
+| --- | --- | --- |
+| `elbow` | No | 15-second 5° fold, requires prior handback |
+| `elbow90` | No | 180-second fold and return |
+| `drums` | Yes | Four 10° strokes |
+| `raised-drums` | Yes | Alternating 90° and 60° |
+| `typing-elbows` | Yes | 60-second approach, two-second pause and 60-second return, requires prior handback |
+| `actor-elbows` | Yes | Default profile requires prior handback. The [supported profile](#supported-live-inference-elbows) has separate evidence requirements. |
+| `supported-elbow` | Yes | [Supported elbow trial](#explicitly-supported-elbow-trial) with its own profile and matching audit |
+
+Stages requiring prior handback still need a fresh, completed physical
+hold and operator confirmation through `HANDBACK_OR_DASH`. The current
+deployment cannot produce that prerequisite. The retained
+`confirm_handback.mbtx` checks historical receipt structure and freshness.
+A position vector from ELF cannot satisfy it.
+
+Shadow uses a file sink. Drum and typing shadows simulate elbow tracking.
+Actor shadows retain measured feedback.
 
 The [elbow-transfer record](../../docs/E1_ELBOW_TRANSFER_20261120.md) separates
 its isolated tests/live-shadow result from the partial powered trial. Only SDK
@@ -411,7 +420,7 @@ Nominal SDK leg ranges are reported as diagnostics for unqualified raw feedback
 in shadow. Powered admission keeps the strict SDK range gate. See the
 [right-knee investigation](../../docs/E1_KNEE_SHADOW_FIX_20261123.md); shadow does
 not calibrate zeros or qualify a physical hold.
-Live execution requires the same fresh real hold and observed-handback receipt
+The default live profile requires the same hold and handback receipt
 as the typing stage. Neither offline qualification nor a shadow result proves
 handback or physical following.
 
@@ -428,14 +437,14 @@ commissioning; no compilation should consume the fresh handback interval.
 The `actor_stage` launcher accepts:
 
 ```
-shadow|live hold|actor-elbows PREFLIGHT NEW_RUN HANDBACK_OR_DASH
+shadow|live actor-elbows|supported-elbow PREFLIGHT NEW_RUN HANDBACK_OR_DASH
 ```
 
-Set absolute paths in `MOONROBO_E1_DEPLOY_DIR`, `MOONROBO_E1_COORDINATOR`,
-`MOONROBO_E1_HOLD_CONTROLLER`, `MOONROBO_E1_ACTOR_CONTROLLER` and
-`MOONROBO_E1_DECODER_LIBRARY`; optionally set `MOONROBO_E1_MIRROR_DIR`.
-The coordinator is the compiled `start_stage` executable, and the hold owner
-is the already commissioned `e1_commission` executable. The actor also needs
+Set absolute paths in `MOONROBO_E1_DEPLOY_DIR`, `MOONROBO_E1_COORDINATOR`
+(compiled `start_stage`) and `MOONROBO_E1_DECODER_LIBRARY`. The mirror directory
+`MOONROBO_E1_MIRROR_DIR` is optional. For `supported-elbow`, set
+`MOONROBO_E1_CONTROLLER` to the compiled `e1_commission`. For `actor-elbows`,
+set `MOONROBO_E1_ACTOR_CONTROLLER` to the actor executable. The actor also needs
 `MOONROBO_E1_ACTOR_BUNDLE`, `MOONROBO_E1_ACTOR_MODEL`,
 `MOONROBO_E1_ACTOR_CONFIG`, `MOONROBO_E1_ACTOR_REFERENCE` and
 `MOONROBO_E1_CANN_LIBRARY`, with the installed CANN/driver loader paths.
@@ -443,10 +452,12 @@ Set `MOONROBO_E1_PYTHON`, the existing CycloneDDS Python environment and the
 interface-bound `CYCLONEDDS_URI` as for the January owner. The launcher obtains
 capture credentials through sudo's terminal and stores no password.
 
-On `.191`, the private native `e1-actor-stage.mbtx` wrapper is installed under
-`/home/jiaanguo/lunakine-deployment-20261117/actor-elbows-20261121` with these paths
-preconfigured. Nothing starts automatically. A receive-only fresh `$MOONROBO_E1_BIN preflight`
-receipt is required before either live shadow or a powered stage.
+On `.191`, the private launchers have their deployment paths preconfigured.
+Under `actor-elbows-20261121`, `e1-actor-stage.mbtx` and
+`e1-current-pose-stage-20261123.mbtx` now select only `actor-elbows`.
+Under `typing-transfer-20261120`, `e1-typing-stage.mbtx` and
+`e1-typing-native-stage.mbtx` now select only `typing-elbows`.
+All four require a fresh preflight. Nothing starts automatically.
 
 `$MOONROBO_E1_BIN audit_actor_targets CONFIG TARGET_TRACE NEW_REPORT` checks every saved
 proposal, model sequence, original model-input age, affine conversion, applied
@@ -475,7 +486,7 @@ rebases saved sensor clocks for recorded-input NPU tests and never sends command
 
 The raw-packet [torque investigation](../../docs/E1_TORQUE_SOURCE_20261123.md)
 locates intermittent zeros upstream of the host SDK. Set
-`MOONROBO_E1_REPORTED_EFFORT_SHADOW=1` only with `shadow hold` or
+`MOONROBO_E1_REPORTED_EFFORT_SHADOW=1` only with
 `shadow actor-elbows` to test the nonzero preload counterfactual. It waits for
 a complete nonzero leg report after stationary validation, freezes the leg
 positions and damping-compensated feedforward, and records the full source
@@ -483,11 +494,10 @@ sample with `power_qualified:false`. This does not establish torque validity.
 The launcher/owners/sender prohibit promoting this hypothesis to live control.
 Default powered gains, zero feedforward and admission limits are unchanged.
 
-`$MOONROBO_E1_BIN audit_shadow_hold_effort RUN NEW_REPORT` checks the hold. For actor traces
+`$MOONROBO_E1_BIN audit_shadow_hold_effort RUN NEW_REPORT` checks archived holds. For actor traces
 with this marker, `$MOONROBO_E1_BIN audit_actor_targets CONFIG TARGETS NEW_REPORT --status STATUS`
 requires a captured-status match in addition to the original model/target
-checks. `prepare_hold_trial.mbtx` preserves both hypotheses and remains unarmed
-until a reliable active effort source and the physical transition are qualified.
+checks.
 
 ### Existing commissioning regression suite
 
@@ -501,11 +511,10 @@ sudo -E unshare --net "$MOONROBO_MOON" run isolated_tests.mbtx raised-only
 
 The harness refuses any namespace containing an interface other than `lo`,
 brings loopback up and forces `dds-loopback.xml`. It cannot reach the E1 link.
-The default suite checks hold, accepted suspended settling, gentle elbow,
+The default suite checks suspended settling during the gentle elbow sequence,
 motor error, input stall and sender watchdog. Raised-only checks the full
 two-elbow reference against decoded wire commands and simulated feedback.
-`recorded-only` additionally needs `MOONROBO_E1_RECORDED_STATUS`, an external
-saved capture. Repeated runs use fresh ignored `runs/` subdirectories.
+Repeated runs use fresh ignored `runs/` subdirectories.
 
 `measure_trial.mbtx`, `measure_strokes.mbtx` and the MoonBit transport auditors
 analyze completed archives; they do not publish commands. Retain raw archives
@@ -520,39 +529,14 @@ the largest signed measured change in the first second for each of the
 motion after sending stops. Missing source evidence gives a null result.
 Use the independent command capture to verify what left the host.
 
-## Position-feedback hold experiment
+## Archived position-feedback holds
 
-`MOONROBO_E1_POSITION_HOLD_SHADOW` selects an explicit
-[`position-hold-shadow.json`](position-hold-shadow.json) configuration for the
-existing **`shadow hold`** stage only. It keeps all 24 position records fixed
-and computes bounded leg effort from position error without using reported
-torque. This stage observes 15 seconds; it creates no mode/motor publishers.
-Live and actor stages reject this experiment. Its target marker is also
-rejected by the independent live transport, even with the shadow flag removed.
-Do not combine it with `MOONROBO_E1_REPORTED_EFFORT_SHADOW=1`.
-
-After a completed run, `$MOONROBO_E1_BIN audit_shadow_hold_effort RUN NEW_REPORT` independently
-checks every proposal against the captured inputs. See the
-[implementation, parameters and live evidence](../../docs/E1_POSITION_HOLD_SHADOW_20261123.md).
-The successful shadow does not prove powered holding or handback.
-
-## Finite position-feedback hold commissioning
-
-The separate [`position-hold-trial.json`](position-hold-trial.json) request
-admits a one-second **hold-only** commissioning attempt after explicit operator
-authorization and current physical setup confirmation. Set
-`MOONROBO_E1_POSITION_HOLD_TRIAL` to this request and
-`MOONROBO_E1_POSITION_HOLD_SHADOW_AUDIT` to its pinned prior shadow audit. Use
-`shadow hold` to preview this exact path, then one separately requested
-`live hold`. Keep older shadow/reported-effort flags unset. No actor or elbow
-stage follows automatically.
-
-The sender independently checks the evidence digest, fixed references,
-feedback calculation and deadline. See
-[completed tests and handback verification](../../docs/E1_POSITION_HOLD_TRIAL_20261123.md).
-The first real attempt stopped for continuous left-hip drift; powered holding
-has not been qualified. The operator reported steadiness and normal handheld
-response after the stop. Do not use this failed trial to commission actor takeover.
+The [November shadow](../../docs/E1_POSITION_HOLD_SHADOW_20261123.md)
+and [powered trial](../../docs/E1_POSITION_HOLD_TRIAL_20261123.md)
+describe the retired implementation. The trial stopped during left-hip
+drift. Keep the original configurations for archive audits.
+`audit_shadow_hold_effort` and `e1_command_packets` can still read the
+old records. The launcher and sender no longer run these trials.
 
 ## Explicitly supported elbow trial
 
@@ -572,7 +556,7 @@ bound, before any elbow fold target. See
 The operator subsequently authorized a 5° envelope for all joints. The new
 supported owner uses the explicit v2
 [`supported-elbow-5deg.json`](supported-elbow-5deg.json), with a fresh matching
-shadow audit. Default hold/actor profiles remain unchanged. The prior v1 JSON
+shadow audit. The default actor profile remains unchanged. The prior v1 JSON
 is retained for historical Python audits and requires its corresponding older
 owner for reproduction. See the
 [completed v2 run and measured tracking limits](../../docs/E1_SUPPORTED_ELBOW_5DEG_20261123.md).

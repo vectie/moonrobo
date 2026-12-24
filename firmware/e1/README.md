@@ -7,12 +7,27 @@ Linux hosts exchange feedback directly over their management LAN.
 - `observe` reads the existing E1 feedback stream on ELF. It exits with
   the last complete measurement and disconnect reason. The optional
   `--left-hand` argument takes the contents of the staged E1 scene.
+- `hold-reference` captures one opening measurement. The shared body core
+  copies all 23 physical joint angles without changing their signs.
 - `bench` runs a hold and shoulder return or the left-hand sequence on
   **software joints**. A snapshot can supply the opening angles.
   All subsequent feedback is synthetic.
 
-Both modes leave the original controller in charge. The installed core
+These commands leave the original controller in charge. The installed core
 has no motor or mode publisher. A physical hold and return remain untested.
+
+## One measured reference
+
+Run `~/moonrobo/e1-core/bin/e1_core hold-reference` on ELF. After
+`hold-ready`, supply one JSON line with `kind` set to `hold-opening`,
+`source_ns` as a decimal string and `measured_rad_sdk_order` as 23
+angles in radians, IDs 0 through 22. The process returns a single
+`hold-reference` with the same stamp and `positions_rad_sdk_order`,
+then exits. Reserved slot 23 stays outside the reference.
+
+The Atlas sender no longer has a standalone `hold` stage. This command
+does not select a control mode, send the reference to motors or report
+physical stability.
 
 ## Current wiring
 

@@ -1,13 +1,32 @@
 # MoonRobo handoff
 
+## 2026-12-24 · Standalone Atlas hold retired
+
+- ELF at `.192` owns [one measured reference](../../firmware/e1/README.md#one-measured-reference).
+  The installed ARM64 binary returned all 23 saved angles unchanged in
+  a CLI test with a synthetic timestamp. This test had no motor output.
+- The installed Atlas `~/moonrobo/e1-core/bin/driver` rejects `--stage hold`
+  during argument parsing. Both launchers and the planner dropped the
+  standalone live and shadow routes. Use `MOONROBO_E1_CONTROLLER` for
+  the supported elbow planner.
+- Four private [Atlas launchers](../../deploy/e1/README.md#feedback-driven-actor-elbows)
+  had their own stage selectors outside this checkout. Their sources and
+  the two installed release executables were updated directly on Atlas.
+  Reinstalling an older November wrapper would restore its obsolete menu.
+- [Prior handback](../../deploy/e1/README.md#shadow-and-explicit-powered-stages)
+  remains a dependency of live `elbow`, `typing-elbows` and default
+  `actor-elbows`. No current stage issues a new qualifying hold receipt.
+  Preserve the old records for analysis. A successful reference capture
+  on ELF supplies no evidence of control transfer or stability.
+
 ## 2026-12-24 · Left arm preparation
 
 - For LookAtHand, an empty interval report can still require movement.
   The [ELF software task](../../firmware/e1/README.md#left-hand-bench)
   returns SDK IDs 1, 3 and 12 to zero even when the initial readings
   lie within travel. The older shoulder-only task keeps ID 3 fixed.
-  The Atlas `hold` stage fixes all targets and the elbow stages keep
-  shoulders fixed. Neither can run this three-axis trajectory.
+  The remaining Atlas elbow stages keep shoulders fixed and cannot run
+  this three-axis trajectory.
 - [Opening intervals and board result](../qualification/E1_LOOK_AT_HAND_20261219.md#arm-recovery-and-opening-check--24-december).
   The SDK accepts +0.011° at elbow ID 3. The sender's elbow interval
   ends at zero. Comparing the SDK table alone allowed startup to advance
