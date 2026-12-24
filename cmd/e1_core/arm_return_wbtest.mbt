@@ -8,7 +8,7 @@ fn arm_packet(ms : Int64, q : Array[Double]) -> Json {
 }
 
 ///|
-test "ELF returns the signed opening, separates SDK and requested changes, and stops on demand" {
+test "ELF returns only the signed opening and stops on demand" {
   let q = opening_arm()
   let task = ArmReturn::new()
   assert_eq(task.advance({ "kind": "prepare" }, 0L), { "kind": "prepared" })
@@ -19,14 +19,18 @@ test "ELF returns the signed opening, separates SDK and requested changes, and s
       "kind": "arm-reference",
       "phase": "hold",
       "source_ns": "1798116487033591950",
-      "sdk_differences": [{ "slot": 1, .. }, { "slot": 12, .. }],
-      "zero_return": [{ "slot": 1, .. }, { "slot": 3, .. }, { "slot": 12, .. }],
       "positions_rad_sdk_order": positions,
       ..
     } else {
     fail(first.stringify())
   }
   assert_eq(positions, Json(q))
+  assert_eq(first, {
+    "kind": "arm-reference",
+    "phase": "hold",
+    "source_ns": "1798116487033591950",
+    "positions_rad_sdk_order": Json(q),
+  })
   assert_true(
     task.advance({ "kind": "stop" }, 6020L)
     is { "kind": "release", "reason": "stopped", .. },

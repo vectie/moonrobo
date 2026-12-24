@@ -42,17 +42,12 @@ fn ArmReturn::advance(
       )
       self.session = Some(session)
       // At acquisition the reference is the measured vector, never a
-      // projected or zeroed substitute. Report planned changes separately.
+      // projected or zeroed substitute. The log reads the completed receipt.
       return {
         "kind": "arm-reference",
         "phase": "hold",
         "source_ns": Json(stamp),
         "positions_rad_sdk_order": Json(q),
-        "sdk_differences": angle_changes(q, @pose.nearest_pose_rad(q)),
-        "zero_return": angle_changes(
-          q,
-          @pose.ShoulderReturn::for_left_hand(q).at_ms(@pose.SHOULDER_RETURN_MS),
-        ),
       }
     }
     Some(active) => active

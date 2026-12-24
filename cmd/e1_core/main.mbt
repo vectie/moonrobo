@@ -165,6 +165,13 @@ fn run_bench(scenario : String, snapshot : String?) -> Unit raise {
 fn main {
   let args = @env.args()[1:]
   match args {
+    ["joint-log", receipt] =>
+      println(joint_log(@json.parse(receipt))) catch {
+        err => {
+          println("E1 joint log failed: \{err}")
+          @env.exit(1)
+        }
+      }
     ["hold-reference"] | ["arm-return"] =>
       try {
         if args[0] == "arm-return" {
@@ -210,7 +217,7 @@ fn main {
       }
     _ => {
       println(
-        "usage: e1_core hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
+        "usage: e1_core joint-log RECEIPT | hold-reference | arm-return | observe [--left-hand MJCF] | bench normal|stop|blocked [snapshot-json] | bench look-left MJCF snapshot-json",
       )
       @env.exit(2)
     }

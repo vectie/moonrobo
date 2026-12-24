@@ -103,7 +103,6 @@ fn Observer::receive(self : Observer, event : Json) -> Json? raise {
       }
       if self.rig is Some(rig) {
         sample["left_hand_projection"] = measured_left_hand(rig, q)
-        sample["left_arm_boundary"] = ready_changes(q)
       }
       self.last = Json(sample)
       self.samples += 1

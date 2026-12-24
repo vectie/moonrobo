@@ -62,7 +62,23 @@ fn read_local_opening(output : String) -> V raise {
     ignore(call(core, "wait", []))
     ignore(call(attr(core, "stdout"), "close", []))
   })
+  // Only a completed receipt reaches the logger. Its result is never
+  // fed back to the session, including when the log cannot be written.
+  write_joint_log(program, output) catch {
+    _ => eprintln("E1 joint log unavailable for \{output}")
+  }
   obj_none()
+}
+
+///|
+fn write_joint_log(program : String, output : String) -> Unit raise {
+  let path = dependency("pathlib")
+  let receipt = call(path, "Path", [txt(output)])
+  let markdown = call(dependency("subprocess"), "check_output", [
+    sequence([txt(program), txt("joint-log"), call(receipt, "read_text", [])]),
+  ])
+  let log = call(path, "Path", [txt(output + ".joints.md")])
+  ignore(call(log, "write_bytes", [markdown]))
 }
 
 ///|
