@@ -18,13 +18,17 @@ priv struct LookLeftStatus {
 const ANKLE_ROLL_STOP_FRAMES : Int32 = 5
 
 ///|
-// Hold the last target through up to four outlying feedback packets.
-// Count each ankle separately and clear its streak on recovery.
-fn ankle_roll_streak(
+// During the lift, allow up to four outlying
+// packets per ankle and clear that ankle's streak on recovery.
+fn look_left_following(
   target : ArrayView[Double],
   measured : ArrayView[Double],
   previous : (Int32, Int32),
+  lift_started~ : Bool,
 ) -> (Int32, Int32) raise {
+  if !lift_started {
+    return (0, 0)
+  }
   let mut left = 0
   let mut right = 0
   for slot, angle in target {
@@ -51,6 +55,7 @@ fn send_left_references(xml : String) -> Unit raise {
   let mut sequence = 0
   let mut last_target : Array[Double]? = None
   let mut pending_rolls = (0, 0)
+  let mut lift_started = false
   let mut end_sent = false
   for ;; {
     let length = read_line(buffer)
@@ -83,7 +88,12 @@ fn send_left_references(xml : String) -> Unit raise {
       continue
     }
     if last_target is Some(target) {
-      pending_rolls = ankle_roll_streak(target, packet.q, pending_rolls)
+      pending_rolls = look_left_following(
+        target,
+        packet.q,
+        pending_rolls,
+        lift_started~,
+      )
       if pending_rolls != (0, 0) {
         continue
       }
@@ -140,6 +150,7 @@ fn send_left_references(xml : String) -> Unit raise {
       "motors": Json(motors),
     })
     sequence += 1
+    lift_started = elapsed > lift_ms
     last_target = Some(target)
     end_sent = elapsed == motion.duration_ms
     next_reference = monotonic + 20L

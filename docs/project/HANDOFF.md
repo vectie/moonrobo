@@ -3,10 +3,12 @@
 ## 2026-12-24 · Single-packet ankle roll excursions
 
 - The powered `look-left` capture contains isolated excursions on both
-  ankle roll slots, 10 and 21. The core leaves the previous target in
-  effect during an excursion. Each ankle roll stops the stage on its
-  fifth consecutive outlying feedback packet. Recovery clears that ankle's
-  count. The raw capture and latest feedback retain their original values.
+  ankle roll slots, 10 and 21. The core omits following-error checks
+  during the opening hold and the boundary return. It begins them
+  after emitting the first lift target. Each ankle roll stops the stage
+  on its fifth consecutive
+  outlying feedback packet. Recovery clears that ankle's count. The raw
+  capture and latest feedback retain their original values.
 - The preflight reader, independent observer and LookAtHand planner
   retain the reserved status record at slot 23 in the received layout.
   They no longer interpret its fields as motor health.
