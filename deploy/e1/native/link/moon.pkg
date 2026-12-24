@@ -1,0 +1,7 @@
+import {
+  "vectie/e1-commission/telemetry",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

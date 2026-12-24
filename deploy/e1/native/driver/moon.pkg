@@ -1,6 +1,8 @@
 import {
   "vectie/cpython/bridge",
-  "moonbitlang/core/env",
+  "vectie/e1-commission/telemetry",
 }
 
 pkgtype(kind: "executable")
+
+supported_targets = "native"

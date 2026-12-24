@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/e1-commission/telemetry"
+
+import {
+  "vectie/cpython/bridge",
+}
+
+// Values
+pub fn boot() -> Unit raise
+
+pub fn deployment_file() -> @bridge.V
+
+pub fn launch((Array[String]) -> @bridge.V raise) -> Unit
+
+pub fn protect(() -> Unit raise, () -> Unit raise) -> Unit raise
+
+pub fn request(Array[String]) -> @bridge.V raise
+
+pub fn unpack(@bridge.V, Int32) -> @bridge.V raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

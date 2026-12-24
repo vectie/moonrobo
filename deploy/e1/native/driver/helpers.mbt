@@ -30,17 +30,7 @@ using @bridge {
 }
 
 ///|
-fn boot() -> Unit raise {
-  @bridge.boot(
-    @env.get_env_var("MOONROBO_E1_LIBPYTHON").unwrap_or("libpython3.10.so.1.0"),
-    @env.get_env_var("MOONROBO_E1_PYTHON").unwrap_or(""),
-  )
-}
-
-///|
-fn deployment_file() -> V {
-  txt(@env.get_env_var("MOONROBO_E1_DIR").unwrap_or(".") + "/entry")
-}
+using @telemetry {unpack, protect}
 
 ///|
 fn bind_method(receiver : V, name : String, handler : V) -> Unit raise {
@@ -49,25 +39,6 @@ fn bind_method(receiver : V, name : String, handler : V) -> Unit raise {
     name,
     call(dependency("types"), "MethodType", [handler, receiver]),
   )
-}
-
-///|
-fn unpack(items : V, count : Int32) -> V raise {
-  let values = invoke(built("tuple"), [items])
-  ensure(
-    truth(op("eq", [invoke(built("len"), [values]), int(count.to_int64())])),
-    "unexpected field count",
-  )
-  values
-}
-
-///|
-fn protect(body : () -> Unit raise, cleanup : () -> Unit raise) -> Unit raise {
-  {
-    errdefer cleanup()
-    body()
-  }
-  cleanup()
 }
 
 ///|

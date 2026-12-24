@@ -49,7 +49,9 @@ fn test_preflight_inventory_inventory_tests_test_advertised_type_identifier_is_k
           dependency("types"),
           "SimpleNamespace",
           [],
-          kw=fields([("serialize", callback((_, _) => raw(b"\x00\x07\xab")))]),
+          kw=fields([
+            ("serialize", callback((_, _) => @bridge.raw(b"\x00\x07\xab"))),
+          ]),
         ),
       ),
     ]),

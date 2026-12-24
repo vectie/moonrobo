@@ -1,10 +1,14 @@
 ///|
 fn arm_pair() -> (V, V) raise {
-  let motors = get(test_drum_transport_row(), txt("motors"))
-  for index in 0..<24 {
-    set(get(motors, int(index.to_int64())), txt("error"), int(0L))
+  let motors = sequence([])
+  for id in 0..<24 {
+    let record = fields([
+      ("motor_id", int(id.to_int64())),
+      ("error", int(0L)),
+      ("pos", real(if id == 23 { 90.0 } else { 0.0 })),
+    ])
+    ignore(call(motors, "append", [record]))
   }
-  set(get(motors, int(23L)), txt("pos"), real(90.0))
   let stamp = txt("1798116487033591950")
   let input = arm_feedback(stamp, motors)
   let q = get(input, txt("measured_rad_sdk_order"))
@@ -25,7 +29,6 @@ test "arm opening binds to 23 physical positions and the original status timesta
   assert_true(truth(get(report, txt("fresh"))))
   let stale = arm_opening_result(input, reference, int(40000001L))
   assert_false(truth(get(stale, txt("fresh"))))
-  let testcase = call(dependency("unittest"), "TestCase", [])
   for fault in ["stamp", "position", "phase", "reserved"] {
     let (measurement, row) = arm_pair()
     let q = get(row, txt("positions_rad_sdk_order"))
@@ -35,9 +38,14 @@ test "arm opening binds to 23 physical positions and the original status timesta
       "phase" => set(row, txt("phase"), txt("return"))
       _ => ignore(call(q, "append", [real(0.0)]))
     }
-    under(call(testcase, "assertRaises", [built("AssertionError")]), _ => {
+    let rejected = try {
       ignore(arm_opening_result(measurement, row, int(3000000L)))
-    })
+      false
+    } catch {
+      @bridge.Dependency(_) => true
+      err => raise err
+    }
+    assert_true(rejected)
   }
 }
 
@@ -55,5 +63,18 @@ test "Atlas preserves both roll offsets and positive elbow pitch without a local
   assert_true(same(get(report, txt("reference")), reference))
   for key in ["outside_slots", "opening_accepted", "passed"] {
     assert_false(truth(op("contains", [report, txt(key)])))
+  }
+}
+
+///|
+test "a telemetry-only installation has no commissioning or angle classifier route" {
+  for cmd in ["january_transport", "inspect-opening", "robot_fixture", "hold"] {
+    let rejected = try {
+      ignore(request(["link", cmd]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(rejected)
   }
 }
