@@ -952,3 +952,14 @@ These local builds do not publish the site or connect to a live robot.
   names, horizons and boundary, and does not subtract errors for unequal
   active prefix lengths. Keep the input motion catalog and scene provenance
   with both outputs; a score report is not proof of their identity.
+
+## Factory 01 transfer screen
+
+- See [the offline check](../FACTORY_MOTION.md) for the job format and
+  modeled assumptions. The 25 mm forward, 15 mm right T2 tray displacement
+  overlaps the standard inspection plate by 12 mm even if the board path
+  clears the station. Check the side rails and installed footprints together.
+- The archived Wrist65 R03 shoulder is 180 mm lower than the R04-derived
+  one. Copying its final pose misses the target by over 200 mm on either
+  new chain. A zero joint margin in a nominal transfer leaves no allowance
+  for uncertainty. No result here releases motion or validates a cup seal.

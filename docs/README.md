@@ -11,6 +11,10 @@ durable robot data artifacts.
 
 ## Reading Map
 
+- [Factory 01 motion screen](FACTORY_MOTION.md) runs offline board-transfer
+  comparisons, including the T1 wrist alternatives and a separate side-grasp
+  replay.
+
 - [Noetix E1 replay and reach rehearsal](project/E1_OBSERVATION_AND_REACH.md)
   translates the Skydive study into a phased plan for video, upper-body
   control and manipulation. See the [paired E1 recording](../cmd/neck_camera/README.md#paired-e1-observations)

@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+  "vectie/moonrobo/src/factory_motion" @motion,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
