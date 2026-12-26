@@ -1,3 +1,5 @@
+<img align="right" src="assets/moonrobo.svg" width="88" height="88" alt="MoonRobo" />
+
 # MoonRobo
 
 [中文文档](README_CN.md)
